@@ -83,6 +83,11 @@ export const USES_LIBRARY_STRINGS = Object.freeze(["decl_uses_library_one", "dec
    the page reads no heading key. */
 export const READING_STRINGS = Object.freeze(["decl_reading_show", "decl_reading_hide", "decl_reading_about", "readings_byline"]);
 export const readingWordsOn = (strings) => READING_STRINGS.some((k) => has(strings, k));
+/* THE READING CUE's words (Ariadne's reading-cues note v1): the tag on a box that has a reading and the count line on the boxes above it. All four or none; only with the
+   reading words on (`bad-cue-strings` names the first missing or empty one, or says the reading words are missing); `count_reading_many` holds `{n}` (filled as TEXT).
+   A map with the reading words and no cue words draws no cue. */
+export const CUE_STRINGS = Object.freeze(["face_reading_cue", "count_reading_one", "count_reading_many", "key_reading_cue_text"]);
+export const cueWordsOn = (strings) => CUE_STRINGS.some((k) => has(strings, k));
 export const statementsOn = (strings) => STATEMENT_STRINGS.some((k) => has(strings, k));
 /* One more word of the Graph view that a map MAY hold (Lei, 11-26: the way back from a card to the box it was opened from): present, the sheet shows the control; absent, it does not. Present it is not empty. */
 export const GRAPH_VIEW_OPTIONAL = Object.freeze(["spine_back_to_graph"]);
@@ -282,6 +287,11 @@ export function validateIndex(raw) {
     refuseEmptyOptional(raw.strings, [READING_NONE, ...DECL_KIND_STRINGS, ...USES_LIBRARY_STRINGS]);
     for (const k of USES_LIBRARY_STRINGS) if (!has(raw.strings, k) && USES_LIBRARY_STRINGS.some((o) => has(raw.strings, o))) throw new DataError("bad-statement-strings", "index strings holds only one of decl_uses_library_one and decl_uses_library_many, lacks " + k);
     for (const k of READING_STRINGS) if (readingWordsOn(raw.strings) && (!has(raw.strings, k) || raw.strings[k] === "")) throw new DataError("bad-reading-strings", "index strings holds part of the reading words, lacks " + k);
+    if (cueWordsOn(raw.strings)) {
+      if (!readingWordsOn(raw.strings)) throw new DataError("bad-cue-strings", "index strings holds cue words but no reading words");
+      for (const k of CUE_STRINGS) if (!has(raw.strings, k) || raw.strings[k] === "") throw new DataError("bad-cue-strings", "index strings holds part of the cue words, lacks " + k);
+      if (!raw.strings.count_reading_many.includes("{n}")) throw new DataError("bad-cue-strings", "count_reading_many holds no {n}");
+    }
   }
   /* The page treats a map as carrying notes only when strings hold BOTH note words; one alone would open note-carrying cards silently without their note. */
   if (has(raw.strings, "note_label") !== has(raw.strings, "note_source"))
@@ -301,7 +311,7 @@ export function validateIndex(raw) {
     if (has(raw.strings, k) && !viewOn) throw new DataError("bad-view-words", "index strings holds " + k + " without the Graph view words");
     if (has(raw.strings, k) && raw.strings[k] === "") throw new DataError("empty-string", "index strings holds an empty Graph view word " + k);
   }
-  const known = (k) => need.includes(k) || edgeStrings.includes(k) || OPTIONAL_STRINGS.includes(k) || (viewOn && (GRAPH_VIEW_STRINGS.includes(k) || GRAPH_VIEW_OPTIONAL.includes(k))) || (stmtOn && (STATEMENT_STRINGS.includes(k) || k === "spine_content_label" || k === READING_NONE || DECL_KIND_STRINGS.includes(k) || USES_LIBRARY_STRINGS.includes(k) || READING_STRINGS.includes(k)));
+  const known = (k) => need.includes(k) || edgeStrings.includes(k) || OPTIONAL_STRINGS.includes(k) || (viewOn && (GRAPH_VIEW_STRINGS.includes(k) || GRAPH_VIEW_OPTIONAL.includes(k))) || (stmtOn && (STATEMENT_STRINGS.includes(k) || k === "spine_content_label" || k === READING_NONE || DECL_KIND_STRINGS.includes(k) || USES_LIBRARY_STRINGS.includes(k) || READING_STRINGS.includes(k) || CUE_STRINGS.includes(k)));
   const leftover = Object.keys(raw.strings).filter((k) => !known(k));
   if (viewOn && leftover.length === 0) throw new DataError("bad-view-words", "index strings carries no spine sentence key beside the Graph view words");
   for (const k of viewOn ? leftover.slice(1) : leftover) throw new DataError("extra-string", "index strings holds a key the page does not read: " + k);
@@ -346,8 +356,9 @@ function spineRowsOf(v) {
   return v.slice();
 }
 
+const NUMBER_SHAPE = /^[1-9][0-9]{0,5}\.[1-9][0-9]{0,5}$/;
 function closedOf(c, ctx, isChild, where) {
-  exactKeys(c, ["id", "title", "kind", "state", "proof", "child_count", "path"].concat(isChild ? ["parent_rests_on"] : []), ["role", "child_kind"], where);
+  exactKeys(c, ["id", "title", "kind", "state", "proof", "child_count", "path"].concat(isChild ? ["parent_rests_on"] : []), ["role", "child_kind", "reading_count", "number"], where);
   idOf(c.id, where + ".id");
   if (!isStr(c.title) || c.title === "") throw new DataError("bad-title", where + " has no title");
   if (!isStr(c.kind) || !ctx.symbols.names.kinds.includes(c.kind)) throw new DataError("unknown-kind", where + " has a kind that symbols does not list");
@@ -365,6 +376,18 @@ function closedOf(c, ctx, isChild, where) {
   if (has(c, "role")) out.role = c.role;
   if (has(c, "child_kind")) out.child_kind = c.child_kind;
   if (isChild) out.parent_rests_on = c.parent_rests_on;
+  /* THE READING COUNT (optional): the number of statements WITH a reading on or under this card, an integer of 1 or more, ABSENT when there is none (never 0). The sums are checked
+     in validateStep and across steps in createData, so a builder slip cannot show a false cue. */
+  if (has(c, "reading_count")) {
+    if (!isInt(c.reading_count) || c.reading_count < 1) throw new DataError("bad-reading-count", where + " has a reading_count that is not an integer of 1 or more");
+    out.reading_count = c.reading_count;
+  }
+  /* THE NUMBER (optional, maths-first part 1; Sol's contract section 34 B1/B2): "<file>.<n>", two counters of 1 or more, joined by one full stop, no zero and no leading zero (`2.1`, `1.24`). The page draws
+     nothing from it yet; it only refuses a malformed one, and createData refuses a parent's entry and the step's own card that disagree. */
+  if (has(c, "number")) {
+    if (!isStr(c.number) || !NUMBER_SHAPE.test(c.number)) throw new DataError("bad-number", where + " has a number that is not <file>.<n>, two counters of 1 or more");
+    out.number = c.number;
+  }
   return out;
 }
 
@@ -444,17 +467,51 @@ function readingOf(raw, id) {
   return { text: raw.text, by: raw.by, secondReadBy: raw.second_read_by, date: raw.date };
 }
 
+/* THE MATHS-FIRST KEYS (part 1; Sol's contract section 34 B1 to B3, Kepler 40464: the page ACCEPTS and VALIDATES them and draws nothing new; the surface is a later PR). All three are optional.
+   `math` on a statement step: exactly {status, text}: status `draft` or `read`, text a statement of ours, 1 to 600 characters (code points), no control character and no lone surrogate (the builder's
+   rules, here as the net). `human` on a statement step: exactly {rule, status}: rule one of the four naming rules, status `draft` or `read`. `notation` on a step that is not a statement (the file's):
+   a list of at most 200 rows, each exactly {lean, status, symbol, text}: lean a list of at most 50 non-empty names of at most 300 characters (it may be empty), status as above, symbol 1 to 200 and text
+   1 to 600 characters with the same character rule. A wrong shape is `bad-maths` naming the step and the key. The page does not look at a kind or a name to decide any of it. */
+const MATHS_STATUS = ["draft", "read"];
+const NAME_RULES = ["repository-bold", "classical", "lean-name", "ours"];
+const MATHS_TEXT_MAX = 600, NOTATION_SYMBOL_MAX = 200, NOTATION_ROWS_MAX = 200, NOTATION_LEAN_MAX = 50;
+const visibleText = (v, max) => isStr(v) && v !== "" && [...v].length <= max && !/[\p{Cc}]/u.test(v) && (typeof v.isWellFormed !== "function" || v.isWellFormed());
+function mathsErr(id, key, why) { return new DataError("bad-maths", "step " + id + " has a " + key + " " + why); }
+function mathOf(v, id) {
+  if (!isObj(v) || Object.keys(v).length !== 2 || !has(v, "status") || !has(v, "text")) throw mathsErr(id, "math", "that is not exactly {status, text}");
+  if (!isStr(v.status) || !MATHS_STATUS.includes(v.status)) throw mathsErr(id, "math", "whose status is not draft or read");
+  if (!visibleText(v.text, MATHS_TEXT_MAX)) throw mathsErr(id, "math", "whose text is not 1 to " + MATHS_TEXT_MAX + " characters of visible text");
+  return { status: v.status, text: v.text };
+}
+function humanOf(v, id) {
+  if (!isObj(v) || Object.keys(v).length !== 2 || !has(v, "rule") || !has(v, "status")) throw mathsErr(id, "human", "that is not exactly {rule, status}");
+  if (!isStr(v.rule) || !NAME_RULES.includes(v.rule)) throw mathsErr(id, "human", "whose rule is not one of the four");
+  if (!isStr(v.status) || !MATHS_STATUS.includes(v.status)) throw mathsErr(id, "human", "whose status is not draft or read");
+  return { rule: v.rule, status: v.status };
+}
+function notationOf(v, id) {
+  if (!Array.isArray(v) || v.length > NOTATION_ROWS_MAX) throw mathsErr(id, "notation", "that is not a list of at most " + NOTATION_ROWS_MAX + " rows");
+  return v.map((r) => {
+    if (!isObj(r) || Object.keys(r).length !== 4 || !["lean", "status", "symbol", "text"].every((k) => has(r, k))) throw mathsErr(id, "notation", "with a row that is not exactly {lean, status, symbol, text}");
+    if (!Array.isArray(r.lean) || r.lean.length > NOTATION_LEAN_MAX || r.lean.some((n) => !visibleText(n, NAME_MAX))) throw mathsErr(id, "notation", "with a lean that is not a list of at most " + NOTATION_LEAN_MAX + " names of 1 to " + NAME_MAX + " characters of visible text");
+    if (!isStr(r.status) || !MATHS_STATUS.includes(r.status)) throw mathsErr(id, "notation", "with a row whose status is not draft or read");
+    if (!visibleText(r.symbol, NOTATION_SYMBOL_MAX)) throw mathsErr(id, "notation", "with a symbol that is not 1 to " + NOTATION_SYMBOL_MAX + " characters of visible text");
+    if (!visibleText(r.text, MATHS_TEXT_MAX)) throw mathsErr(id, "notation", "with a text that is not 1 to " + MATHS_TEXT_MAX + " characters of visible text");
+    return { lean: r.lean.slice(), status: r.status, symbol: r.symbol, text: r.text };
+  });
+}
+
 export function validateStep(raw, ctx) {
   const carriesStatement = isObj(raw) && (STMT_KEYS.some((k) => has(raw, k)) || has(raw, "heading"));
   if (carriesStatement && !statementsOn(ctx.strings || {}))
     throw new DataError("bad-statement-strings", "step " + (isStr(raw.id) ? raw.id.slice(0, 80) : "?") + " carries a statement but the index strings hold no statement words");
   if (carriesStatement && !STMT_KEYS.some((k) => has(raw, k))) throw new DataError("bad-statement", "step " + (isStr(raw.id) ? raw.id.slice(0, 80) : "?") + " has a heading but no statement");
   if (carriesStatement) {      // an unknown key on a statement step is bad-statement (named), where on any other step it is extra-key
-    const known = new Set(["format", "commit", "id", "path", "card", "children", "rests_on", "note", "index_rows", "spine_rows", "heading", "reading", ...STMT_KEYS]);
+    const known = new Set(["format", "commit", "id", "path", "card", "children", "rests_on", "note", "index_rows", "spine_rows", "heading", "reading", "math", "human", ...STMT_KEYS]);
     const extra = Object.keys(raw).find((k) => !known.has(k));
     if (extra !== undefined) throw new DataError("bad-statement", "step " + (isStr(raw.id) ? raw.id.slice(0, 80) : "?") + " has a key a statement step does not: " + extra.slice(0, 40));
   }
-  exactKeys(raw, ["format", "commit", "id", "path", "card", "children", "rests_on"], ["note", "index_rows", "spine_rows", ...(carriesStatement ? [...STMT_KEYS, "heading", "reading"] : [])], "step");
+  exactKeys(raw, ["format", "commit", "id", "path", "card", "children", "rests_on"], ["note", "index_rows", "spine_rows", "notation", ...(carriesStatement ? [...STMT_KEYS, "heading", "reading", "math", "human"] : [])], "step");
   if (raw.format !== 1) throw new DataError("bad-format", "step format is not 1");
   if (!isStr(raw.commit) || raw.commit === "") throw new DataError("bad-commit", "step commit is not a non-empty string");
   if (raw.commit !== ctx.commit) throw new DataError("commit-mismatch", "step commit differs from the index's");
@@ -490,6 +547,13 @@ export function validateStep(raw, ctx) {
   if (has(raw, "index_rows")) out.index_rows = indexRowsOf(raw.index_rows);
   if (has(raw, "spine_rows")) out.spine_rows = spineRowsOf(raw.spine_rows);
   if (has(raw, "note")) out.note = { ...noteOf(raw.note, ctx, raw.id), commit: raw.commit };
+  /* The counts are CHECKED only on a map that holds the cue words (the map that asks for the cue): a map with readings and no counts, which is the data before the cue, must still load. */
+  const cueOn = cueWordsOn(ctx.strings || {});
+  if (!carriesStatement && has(raw, "notation")) out.notation = notationOf(raw.notation, raw.id);
+  if (cueOn && !carriesStatement) {      // a card above statements counts the readings below it: its reading_count is the SUM of its children entries' (absent = 0)
+    const below = children.reduce((n, c) => n + (c.reading_count || 0), 0);
+    if ((card.reading_count || 0) !== below) throw new DataError("bad-reading-count", "step " + raw.id + " has a reading_count of " + (card.reading_count || 0) + " but its children hold " + below);
+  }
   if (carriesStatement) {
     if (card.child_count !== 0 || children.length !== 0) throw new DataError("bad-statement", "step " + raw.id + " is a statement but has children");
     out.decl = declOf(raw, ctx, raw.id);
@@ -497,6 +561,10 @@ export function validateStep(raw, ctx) {
       if (!readingWordsOn(ctx.strings || {})) throw new DataError("bad-reading-strings", "step " + raw.id + " carries a reading but the index strings hold no reading words");
       out.decl.reading = readingOf(raw.reading, raw.id);
     }
+    if (has(raw, "math")) out.decl.math = mathOf(raw.math, raw.id);
+    if (has(raw, "human")) out.decl.human = humanOf(raw.human, raw.id);
+    const own = out.card.reading_count || 0;
+    if (cueOn && own !== (out.decl.reading ? 1 : 0)) throw new DataError("bad-reading-count", "step " + raw.id + " has a reading_count of " + own + " but " + (out.decl.reading ? "carries a reading" : "carries none"));
   }
   return out;
 }
@@ -542,9 +610,18 @@ export function createData(fetchLike) {
   const steps = new Map();      // id -> Promise of a validated step (bounded, oldest out)
   const metaOf = new Map();     // id -> what the breadcrumb needs about a step already seen
 
-  function note(c) {
+  const numbers = new Map();    // id -> the number the page was first told of this card ("" when none): a parent's entry and the step's own card must agree
+  const counts = new Map();     // id -> the reading_count the page was first told of this card (a parent's entry or its own step), 0 when none
+  function note(c, cueOn) {
     const m = { id: c.id, title: c.title, kind: c.kind, state: c.state, proof: c.proof, childCount: c.child_count, path: c.path.slice() };
     if (has(c, "role")) m.role = c.role;
+    /* One card, one count: the parent's entry for a step and the step's own card must say the same (a builder slip would show a cue on the box and none on the card, or the reverse). */
+    const n = c.reading_count || 0;
+    if (cueOn && counts.has(c.id) && counts.get(c.id) !== n) throw new DataError("bad-reading-count", "step " + c.id + " is told as holding " + counts.get(c.id) + " readings and as holding " + n);
+    counts.set(c.id, n);
+    const nb = has(c, "number") ? c.number : "";
+    if (numbers.has(c.id) && numbers.get(c.id) !== nb) throw new DataError("bad-number", "step " + c.id + " is told as numbered '" + numbers.get(c.id) + "' and as '" + nb + "'");
+    numbers.set(c.id, nb);
     metaOf.set(c.id, m);
   }
 
@@ -568,8 +645,9 @@ export function createData(fetchLike) {
       p.catch(() => { if (steps.get(id) === p) steps.delete(id); });
     }
     const v = await steps.get(id);
-    note(v.card);
-    v.children.forEach(note);
+    const cueOn = cueWordsOn(ctx.strings);
+    note(v.card, cueOn);
+    v.children.forEach((c) => note(c, cueOn));
     return v;
   }
 
@@ -606,6 +684,7 @@ export function createData(fetchLike) {
 function dataOf(c) {
   const d = { title: c.title, kind: c.kind, state: c.state };
   if (has(c, "role")) d.role = c.role;
+  if (has(c, "reading_count")) d.readingCount = c.reading_count;
   if (has(c, "child_kind")) d.childKind = c.child_kind;
   return d;
 }
