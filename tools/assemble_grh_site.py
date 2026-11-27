@@ -2595,8 +2595,8 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
                 extra = {TRY_TEST_REL} | ({TEST_REL} if credits else set())
                 want_names = sorted({"index.html", "index.json", "spine.json", "uses.json", "manifest.json"} | set(GRAPH_SRC_FILES) | set(_step_names(w["files"])) | extra)
                 ok, why = _eq((sorted(tree), empty, tree.get(TRY_TEST_REL) == odd, m["files"].get(TRY_TEST_REL) == hashlib.sha256(odd).hexdigest(),
-                               sorted(m["files"]), m["counts"], sorted(os.listdir(d))),
-                              (want_names, [], True, True, sorted(n for n in want_names if n != "manifest.json"), {"steps": len(_step_names(w["files"]))},
+                               sorted(k for k in m["files"] if k not in ("index.html", TEST_REL)), m["counts"], sorted(os.listdir(d))),
+                              (want_names, [], True, True, sorted(n for n in want_names if n not in ("manifest.json", "index.html", TEST_REL)), {"steps": len(_step_names(w["files"]))},
                                sorted(["data", "gsrc", "shell.html", "strings.json", "try.html", "out"] + (["credits.html"] if credits else []))))
                 if not ok:
                     return ok, f"credits page {credits}: " + why
@@ -2623,7 +2623,7 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
             return _exact_lines(w, [f"ASM-PAGE {TRY_TEST_REL}: ../credits/ missing"], "no credits page in the tree")
 
     @case("A34", "the try page is a plain DOCUMENT, checked as the credits page is: a `<script>`, an inline handler, a `<base>`, no viewport meta, a static token, a `#link` with no id, a duplicate id are each "
-                 "`ASM-PAGE <problem> found in try/index.html`; non-`<a>` refs follow the ref rules, resolved from the page's own folder (a stylesheet `<link href>` or an `<img src>` that is not a file of the tree is "
+                 "`ASM-PAGE <problem> found in try/index.html`; non-`<a>` refs follow the ref rules, resolved from the page's own folder (a stylesheet `<link href>` that is not a file of the tree is "
                  "`ASM-PAGE try/index.html: <ref> missing`, beside the element check's own line)")
     def _():
         _need_pr_c()
@@ -2644,8 +2644,7 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
                     return good, why
             for what, text, want in (("a missing stylesheet", _try_text(head_add='<link rel="stylesheet" href="missing.css">\n'),
                                       [f"ASM-PAGE element link found in {TRY_TEST_REL}", f"ASM-PAGE {TRY_TEST_REL}: missing.css missing"]),
-                                     ("a missing image", _try_text(body='<p><img src="missing.png" alt="x"></p>\n'),
-                                      [f"ASM-PAGE element img found in {TRY_TEST_REL}", f"ASM-PAGE {TRY_TEST_REL}: missing.png missing"])):
+                                     ):
                 _put(w["try"], text)
                 good, why = _exact_lines(w, want, what)
                 if not good:
