@@ -102,6 +102,16 @@ CREDITS_DIR = "credits/"            # its folder: the href of the About link (A2
 CREDITS_REPO = "https://github.com/lsernau/grh-lean/"   # the one repository the credits page may link to (A27), at the run's own --pin
 ABOUT_CREDITS_KEYS = ("about_credits_before", "about_credits_link", "about_credits_after")   # the three strings keys of the About link, required when --page is given (A24)
 NO_PAGE_NOTE = "note: no credits page (--page credits/index.html=PATH); place.mjs refuses a tree without it"   # the second line of the success report of a run without --page (A20)
+TRY_REL = "try/index.html"          # the second path `--page` may name: the "What to try" page (contract 32, A1)
+TRY_DIR = "try/"                    # its folder: the href of the shell links (A3) and the base its refs resolve against (A2)
+TRY_LINK_KEY = "try_link"           # the one strings key of the shell links, required when the try page is given (A3 revised)
+TRY_FIRST_MARKER = b"<!--try:first-->"       # in the shell, once or twice (each just before an About button): replaced by TRY_FIRST_SEP-shaped link bytes
+TRY_FALLBACK_MARKER = b"<!--try:fallback-->"  # in the shell, at most once (a line of the fallback block)
+TRY_FIRST_MAX = 2                   # the most occurrences of the first marker (the real shell holds two); more is `marker-many first`
+TRY_FALLBACK_MAX = 1                # the most occurrences of the fallback marker; more is `marker-many fallback`
+TRY_FIRST_SEP = " "                 # what follows the first link: the separator before the About button that follows it in the header row
+TRY_FALLBACK_WRAP = ("<p>", "</p>")  # what wraps the fallback link: a line of the fallback block
+TRY_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")   # the shape of a step id in `../#ID` (A2): no percent-encoding, compared as written
 SCOPE_KEY = "front_scope_line"      # the shell key PR C lets the page carry besides GRAPH_SHELL_KEYS (A7)
 READINGS_FRONT_KEY = "readings_front"   # the shell key whose strings value is the template of the readings front line (A18)
 READINGS_KEY = "readings"           # the key of index.json that holds the list of reading notes, one row per note (A18; the real name is still being asked: ONE constant, used everywhere)
@@ -112,22 +122,24 @@ DATA_REASONS = ("symlink", "not-regular", "too-large", "encoding", "unexpected",
 
 _OPTIONS = ("--data", "--pin", "--strings", "--shell", "--out", "--graph-src", "--page")
 _PIN = re.compile(r"[0-9a-f]{40}")
-USAGE = ("usage: assemble_grh_site.py --data DIR --pin COMMIT --strings strings.json --shell shell.html --out OUT_DIR [--graph-src DIR] [--page credits/index.html=PATH]\n"
+USAGE = ("usage: assemble_grh_site.py --data DIR --pin COMMIT --strings strings.json --shell shell.html --out OUT_DIR [--graph-src DIR] [--page credits/index.html=PATH] [--page try/index.html=PATH]\n"
          "       assemble_grh_site.py --selftest [--only ID,ID]")
 
 
 def _parse(a):
-    """{data, pin, strings, shell, out, graph-src[, page]} or None: each option once, with a value; --pin a 40-hex string (lower case); --page `credits/index.html=PATH` with a non-empty PATH
-    (`page` is the PATH); nothing else; --graph-src defaults to build_site.GRAPH_SRC."""
+    """{data, pin, strings, shell, out, graph-src[, page][, try]} or None: each option once, with a value; --pin a 40-hex string (lower case); --page `REL=PATH` with a non-empty PATH, once for each of
+    the two RELs `credits/index.html` (`page` is the PATH) and `try/index.html` (`try` is the PATH), in either order, independent; nothing else; --graph-src defaults to build_site.GRAPH_SRC."""
     opts, i = {}, 0
     while i < len(a):
-        if a[i] in _OPTIONS and a[i][2:] not in opts and i + 1 < len(a):
+        if a[i] == "--page" and i + 1 < len(a):   # REL=PATH: REL exactly CREDITS_REL or TRY_REL, each once, PATH not empty (split at the first `=`)
+            rel, eq, path = a[i + 1].partition("=")
+            key = {CREDITS_REL: "page", TRY_REL: "try"}.get(rel)
+            if key is None or not eq or not path or key in opts:
+                return None
+            opts[key] = path
+            i += 2
+        elif a[i] in _OPTIONS and a[i] != "--page" and a[i][2:] not in opts and i + 1 < len(a):
             opts[a[i][2:]] = a[i + 1]
-            if a[i] == "--page":   # REL=PATH: REL exactly CREDITS_REL, PATH not empty (split at the first `=`)
-                rel, eq, path = a[i + 1].partition("=")
-                if rel != CREDITS_REL or not eq or not path:
-                    return None
-                opts["page"] = path
             i += 2
         else:
             return None
@@ -205,12 +217,12 @@ def _stage_data(opts):
             _data_steps(data, path, raws, lines)
         else:
             lines.append(f"ASM-DATA {name} {_other(path)}")
-    for key in ("strings", "shell") + (("page",) if "page" in opts else ()):   # named as given on the command line
+    for key in ("strings", "shell") + (("page",) if "page" in opts else ()) + (("try",) if "try" in opts else ()):   # named as given on the command line
         p = opts[key]
         raws[key] = _data_read(os.path.dirname(os.path.abspath(p)), p, TOP_READ_LIMIT, p, lines)
     objs = {}
     for name, raw in raws.items():
-        if raw is None or name in ("shell", "page"):
+        if raw is None or name in ("shell", "page", "try"):
             continue
         try:
             obj = json.loads(raw.decode("utf-8"))
@@ -324,7 +336,57 @@ def _ref_problems(page, names, base="", label=None, link_pin=None):
     return [f"ASM-PAGE {label + ': ' if label else ''}{ref} {reason}" for (ref, reason), _where in sorted(seen.items(), key=lambda kv: kv[1])]
 
 
-def _stage_page(shell_bytes, assets, strings, index, names, credits=None, pin=None):
+def _try_link_problems(page, steps):
+    """THE LINK RULE of the try page (A2): [`ASM-PAGE try/index.html: <ref> not-a-step|link`], one line for each distinct (ref, word), ordered by the place of its first occurrence in the page. A LINK is an `<a>`
+    element (tag and attribute names in any case) with an `href` attribute; a bare `href` with no value is an EMPTY href (as a browser reads it), a link; an `<a>` with no `href` is not a link; every `href`
+    of the element counts. The ref is the value with control whitespace (tab, newline, carriage return) dropped and then stripped, as `_ref_problems` shows it. It must be exactly `../` (the map), or `../#ID`
+    with ID of the shape TRY_ID, and that ID one of `steps` (the step ids of the data being assembled; a well-formed ID that is not one is `not-a-step`), or `../credits/` (whether the credits page is in the
+    tree is the ref check's business, not this rule's); anything else, including an ID of another shape (upper case, trailing text, percent-encoded, a backslash), is `link`."""
+    seen = {}
+
+    class P(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag != "a":
+                return
+            for k, v in attrs:
+                if k != "href":
+                    continue
+                shown = "".join(ch for ch in (v or "") if ch not in "\t\n\r").strip()
+                if shown in ("../", "../" + CREDITS_DIR):
+                    continue
+                if shown.startswith("../#") and TRY_ID.fullmatch(shown[4:]):
+                    word = None if shown[4:] in steps else "not-a-step"
+                else:
+                    word = "link"
+                if word:
+                    seen.setdefault((shown, word), self.getpos())
+
+    parser = P()
+    parser.feed(page)
+    parser.close()
+    return [f"ASM-PAGE {TRY_REL}: {ref} {word}" for (ref, word), _where in sorted(seen.items(), key=lambda kv: kv[1])]
+
+
+def _try_shell(shell_bytes, link):
+    """(bytes, [lines]): A3 (revised and amended). The shell with the two markers handled, and the faults of the markers. With `link` a str (the page is given), every occurrence of TRY_FIRST_MARKER is replaced by
+    `<a href="try/">` + the escaped `link` + `</a>` + TRY_FIRST_SEP and every occurrence of TRY_FALLBACK_MARKER by TRY_FALLBACK_WRAP around `<a href="try/">` + the escaped `link` + `</a>`; a marker with no
+    occurrence is `ASM-PAGE try-link marker-missing first|fallback`. With `link` None (no page) every occurrence of both is removed. More than TRY_FIRST_MAX occurrences of the first marker, or more than
+    TRY_FALLBACK_MAX of the fallback one, is `ASM-PAGE try-link marker-many first|fallback` with or without the page. The shell is handled as bytes; a shell with no marker comes back as it was."""
+    anchor = '<a href="' + TRY_DIR + '">' + _e(link or "") + "</a>"
+    plan = (("first", TRY_FIRST_MARKER, TRY_FIRST_MAX, (anchor + TRY_FIRST_SEP).encode("utf-8")),
+            ("fallback", TRY_FALLBACK_MARKER, TRY_FALLBACK_MAX, (TRY_FALLBACK_WRAP[0] + anchor + TRY_FALLBACK_WRAP[1]).encode("utf-8")))
+    lines = []
+    for name, marker, most, new in plan:
+        n = shell_bytes.count(marker)
+        if n > most:
+            lines.append(f"ASM-PAGE try-link marker-many {name}")
+        elif n == 0 and link is not None:
+            lines.append(f"ASM-PAGE try-link marker-missing {name}")
+        shell_bytes = shell_bytes.replace(marker, new if link is not None else b"")
+    return shell_bytes, lines
+
+
+def _stage_page(shell_bytes, assets, strings, index, names, credits=None, pin=None, try_page=None, steps=()):
     """(lines, page): A7 and A18. The page is the builder's `_graph_page` over the Lean shell, `cards` empty, `about` the escaped about_text in one paragraph, the section carrying
     `data-page-feedback="off"`; then the builder's own element, static, head and surface checks over the assembled page. With `credits` (the bytes of the credits page, A21) the About block holds a
     second paragraph, the link to it (A24), and the credits page is checked (A22, A23) in the same stage: its lines come after the index.html lines."""
@@ -336,6 +398,17 @@ def _stage_page(shell_bytes, assets, strings, index, names, credits=None, pin=No
             lines.append(f"ASM-STRINGS {key} not-a-string")
         elif key in ABOUT_CREDITS_KEYS and not strings[key]:
             lines.append(f"ASM-STRINGS {key} missing")
+    link = None   # contract 32, A3: the try link's words, read only when the try page is given; the markers are handled BEFORE any token of the shell is read, and their faults join this stage's lines
+    if try_page is not None:
+        if TRY_LINK_KEY not in strings:
+            lines.append(f"ASM-STRINGS {TRY_LINK_KEY} missing")
+        elif not isinstance(strings[TRY_LINK_KEY], str):
+            lines.append(f"ASM-STRINGS {TRY_LINK_KEY} not-a-string")
+        elif not strings[TRY_LINK_KEY]:
+            lines.append(f"ASM-STRINGS {TRY_LINK_KEY} empty")
+        link = strings[TRY_LINK_KEY] if isinstance(strings.get(TRY_LINK_KEY), str) else ""
+    shell_bytes, marker_lines = _try_shell(shell_bytes, link)
+    lines += marker_lines
     seen = set()   # A28: every other key a shell token names, in the order the tokens first appear (the builder's own token pattern); readings_front is A18's, below
     for mt in _GRAPH_TOKEN.finditer(shell_bytes.decode("utf-8")):
         key = mt.group(1)
@@ -373,6 +446,11 @@ def _stage_page(shell_bytes, assets, strings, index, names, credits=None, pin=No
         cpage = credits.decode("utf-8")
         lines += [f"ASM-PAGE {pb} found in {CREDITS_REL}" for pb in static_problems(cpage, "") + element_problems(cpage) + head_meta_problems(cpage) + link_problems(cpage)]
         lines += _ref_problems(cpage, names, CREDITS_DIR, CREDITS_REL, link_pin=pin)   # A27: the run's own pin, for the one repository the page may link to
+    if try_page is not None:   # contract 32, A2: a plain document too, refs from its own folder, NO link_pin (no outbound link), then THE LINK RULE
+        tpage = try_page.decode("utf-8")
+        lines += [f"ASM-PAGE {pb} found in {TRY_REL}" for pb in static_problems(tpage, "") + element_problems(tpage) + head_meta_problems(tpage) + link_problems(tpage)]
+        lines += _ref_problems(tpage, names, TRY_DIR, TRY_REL)
+        lines += _try_link_problems(tpage, steps)
     return lines, (None if lines else page)
 
 
@@ -405,13 +483,13 @@ def run(opts):
     if errors:
         print("\n".join("ASM-SINK " + e[2] for e in errors))
         return 1
-    names = set(DATA_FIXED) | set(steps) | set(assets) | {"index.html", "manifest.json"} | ({CREDITS_REL} if "page" in raws else set())   # the names the tree will hold (manifest.json is written after the page, and is a file of the tree)
-    lines, page = _stage_page(shell_bytes, assets, objs["strings"], objs["index.json"], names, raws.get("page"), pin=pin)
+    names = set(DATA_FIXED) | set(steps) | set(assets) | {"index.html", "manifest.json"} | ({CREDITS_REL} if "page" in raws else set()) | ({TRY_REL} if "try" in raws else set())   # the names the tree will hold (manifest.json is written after the page, and is a file of the tree)
+    lines, page = _stage_page(shell_bytes, assets, objs["strings"], objs["index.json"], names, raws.get("page"), pin=pin, try_page=raws.get("try"), steps={s[len("step/"):-len(".json")] for s in steps})
     if lines:
         print("\n".join(lines))
         return 1
     pairs = ([("index.json", index_bytes), ("spine.json", raws["spine.json"]), ("uses.json", raws["uses.json"])] + [(rel, raws[rel]) for rel in steps]
-             + ([(CREDITS_REL, raws["page"])] if "page" in raws else []) + sorted(assets.items()) + [("index.html", page.encode("utf-8"))])
+             + ([(CREDITS_REL, raws["page"])] if "page" in raws else []) + ([(TRY_REL, raws["try"])] if "try" in raws else []) + sorted(assets.items()) + [("index.html", page.encode("utf-8"))])
     names = [rel for rel, _data in pairs]
     lines = ["ASM-ASSET " + " ".join(e[1:]) for e in _graph_asset_errors(index["assets"], {"graph/" + rel: data for rel, data in pairs})]   # empty by construction
     lines += [f"ASM-OUT {rel} twice" for rel in sorted(set(r for r in names if names.count(r) > 1))]
@@ -917,6 +995,9 @@ TRY_FORMS = (
     ("trailing-text", "../#lean-main/more", False, None, "link", False),
     ("percent-encoded", "../#lean%2Dmain", False, None, "link", False),
     ("backslash", "..\\#lean-main", False, None, "link", False),
+    ("hyphen-trailing", "../#lean-main-", False, None, "link", False),
+    ("hyphen-double", "../#lean--main", False, None, "link", False),
+    ("hyphen-leading", "../#-lean-main", False, None, "link", False),
     ("absolute-https", "https://example.org/x", False, "absolute", "link", True),
     ("mailto", "mailto:someone@example.org", False, "absolute", "link", False),
     ("repo-link-at-pin", "https://github.com/lsernau/grh-lean/tree/" + PIN, False, "absolute", "link", True),
@@ -2604,11 +2685,11 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
             w = _try_world(d, text=text)
             return _exact_lines(w, [f"ASM-PAGE {TRY_TEST_REL}: ../#{sid} not-a-step"], "on the data that does not")
 
-    @case("A37", "the try page is a name of the tree for the refs of index.html: a shell that links `try/` (a plain link, no marker) builds when the try page is given")
+    @case("A37", "the try page is a name of the tree for the refs of index.html: a shell that links `try/` (a plain link beside the markers) builds when the try page is given")
     def _():
         _need_pr_c()
-        shell = SHELL.replace('<p class="links"><button', '<p class="links"><a href="try/">go</a> <button', 1)
-        if shell == SHELL:
+        shell = _shell_try().replace('<p class="links">', '<p class="links"><a href="try/">go</a> ', 1)   # the markers are required with the page; the plain link is the one under test
+        if shell == _shell_try():
             raise _FixtureError("the synthetic shell was not changed")
         with _tmp() as d:
             w = _try_world(d, body="", shell=shell)
@@ -2641,7 +2722,8 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
                 w = _try_world(d, body="", shell=shell, strings_over={"try_link": words, "try_href": "elsewhere/"})
                 page = _ok_tree_page(w)
                 rep = shell.replace(TRY_MARKS[0], '<a href="try/">' + _e(words) + "</a> ").replace(TRY_MARKS[1], '<p><a href="try/">' + _e(words) + "</a></p>")
-                ok, why = _eq((page, page.count('<a href="try/">'), "elsewhere/" in page, "<b>" in page), (_expected_page(w, rep, _try_strings(try_link=words, try_href="elsewhere/")), first + 1, False, False))
+                ok, why = _eq((_no_feedback(page), page.count('<a href="try/">'), "elsewhere/" in page, "<b>" in page),
+                              (_no_feedback(_expected_page(w, rep, _try_strings(try_link=words, try_href="elsewhere/"))), first + 1, False, False))
                 if not ok:
                     return ok, f"the first marker {first} time(s), escaped words, a strings key that is not read: " + why
         return True, ""
@@ -2725,14 +2807,14 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
         return True, ""
 
     @case("A43", "a marker stands wherever the shell puts it and is replaced literally; the page checks then decide: a marker inside an attribute value of the shell leaves a page the checks refuse (`ASM-PAGE`, exit 1, "
-                 "nothing written); a marker written in the strings (the About text, or the value of a shell token) is NOT a marker of the shell: it is escaped as any text, is not replaced and is not another marker")
+                 "nothing written; the shell check names the attribute `try` the literal replacement made); a marker written in the strings (the About text, or the value of a shell token) is NOT a marker of the shell: it is escaped as any text, is not replaced and is not another marker")
     def _():
         _need_pr_c()
         attr = SHELL.replace('<p class="links"><button', '<p class="links" title="' + TRY_MARKS[0] + '"><button', 1).replace("<p>{{S:fallback_sentence}}</p>\n", "<p>{{S:fallback_sentence}}</p>\n" + TRY_MARKS[1] + "\n", 1)
         with _tmp() as d:
             w = _try_world(d, body="", shell=attr)
             res = _cli(_argv(w))
-            ok, why = _eq((res[0], bool(res[1]) and all(ln.startswith("ASM-PAGE ") for ln in res[1]), os.path.exists(w["out"])), (1, True, False))
+            ok, why = _eq((res[0], bool(res[1]) and all(ln.startswith("ASM-PAGE ") for ln in res[1]), any("attribute try on p" in ln for ln in res[1]), os.path.exists(w["out"])), (1, True, True, False))
             if not ok:
                 return ok, f"a marker inside an attribute value: exit, lines {res[1]!r}: " + why
         for what, over in (("the About text", {ABOUT_KEY: "see " + TRY_MARKS[0] + " and " + TRY_MARKS[1]}), ("a shell token's value", {"title": "A " + TRY_MARKS[0] + " title"})):
@@ -2750,7 +2832,7 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
         _need_pr_c()
         for what, tag, want in (("a bare href", "<a href>x</a>", [f"ASM-PAGE {TRY_TEST_REL}:  link"]), ("an empty href", '<a href="">x</a>', [f"ASM-PAGE {TRY_TEST_REL}:  link"]),
                                 ("upper-case names", '<A HREF="../#nope">x</A>', [f"ASM-PAGE {TRY_TEST_REL}: ../#nope not-a-step"]),
-                                ("a space inside", '<a href="../ #lean-main">x</a>', [f"ASM-PAGE {TRY_TEST_REL}: ../ #lean-main link"]),
+                                ("a space inside", '<a href="../ #lean-main">x</a>', [f"ASM-PAGE {TRY_TEST_REL}: ../ #lean-main missing", f"ASM-PAGE {TRY_TEST_REL}: ../ #lean-main link"]),
                                 ("a newline inside", '<a href="../#lean-\nmain">x</a>', None)):
             with _tmp() as d:
                 w = _try_world(d, body="<p>" + tag + "</p>")
