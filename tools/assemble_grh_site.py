@@ -1091,7 +1091,7 @@ MUTATION_EDITS = {
     "M-u": ('        if key in SHELL_KEYS and key != READINGS_FRONT_KEY and key in strings and key not in seen:\n', '        if False:\n'),
     "M-v": ('return not any(g in (".", "..") for g in segs) and "" not in segs[:-1]', 'return "" not in segs[:-1]'),
 }
-MUTATION_TIMEOUT = 120   # seconds, for the self-test of one mutated copy
+MUTATION_TIMEOUT = 240   # seconds, for the self-test of one mutated copy (120 until the try-page cases A29 to A44 added about 45 s to the A-cases every control runs)
 
 
 def _mutation_case(mid):
