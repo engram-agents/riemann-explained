@@ -444,7 +444,7 @@ ids that were cut, and one line per group (files, use edges, reduction edges, fi
 Exit: 0 built; 1 refused, `OUT_DIR` not written (a `SKEL-*` or `GRAPH-*` code, a strings file `build_site.py` refuses, or `OUT-NOT-EMPTY` when `OUT_DIR` already holds files); 2 usage error or an input that cannot be read; 4 is not used by a normal run.
 `python3 tools/build_grh_skeleton.py --grh DIR --pin COMMIT --strings site/strings.json --out OUT_DIR --ilean-dir DIR`
 
-**`tools/assemble_grh_site.py --data DIR --pin COMMIT --strings strings.json --shell shell.html --out OUT_DIR [--graph-src DIR] [--page credits/index.html=PATH]`** answers: what is the page of a map whose data
+**`tools/assemble_grh_site.py --data DIR --pin COMMIT --strings strings.json --shell shell.html --out OUT_DIR [--graph-src DIR] [--page credits/index.html=PATH] [--page try/index.html=PATH]`** answers: what is the page of a map whose data
 the skeleton builder wrote? `DIR` is the skeleton's `graph/` folder (`index.json`, `spine.json`, `uses.json`, `step/<id>.json` and nothing else). The tool writes ONE flat tree into
 `OUT_DIR`, the way the page reads it (the page fetches `index.json` and `step/<id>.json` and loads its scripts relative to its own address): `index.html`, `index.json`, `spine.json`,
 `uses.json`, `step/`, the engine and page files and `graph.css` (every asset of `build_site._graph_assets` over `--graph-src`, default `viewer/graph/`), and `manifest.json`. With `--page` this tree IS the one the website keeps: the map's files, the credits page at `credits/index.html` listed in the manifest, and a link to it from the map's page (the website's `place.mjs` refuses a kept map folder unless all three are there). WITHOUT `--page` the website still refuses it, loudly and by name: the run writes neither the page nor the link, and prints the note line. It has no
@@ -469,6 +469,22 @@ from the one, and the bounded, non-following reader `_read_in` from the other.
   REL, never from the strings). The page is copied byte for byte to `credits/index.html` and listed in `manifest.json`; nothing else is added. Without `--page` the three keys are ignored, and the
   success line `assembled N steps, M files, into OUT` is followed by `note: no credits page (--page credits/index.html=PATH); place.mjs refuses a tree without it`. A tree assembled without
   `--page` is refused downstream by `place.mjs` (website PR 86).
+- **The "What to try" page (`--page try/index.html=PATH`, once; independent of the credits page: either, both in either order, or none).** The tool takes the finished page. It is checked as a plain
+  document exactly like the credits page (`ASM-PAGE <problem> found in try/index.html`, then the ref lines `ASM-PAGE try/index.html: <ref> absolute|escapes|missing`, refs resolved from `try/`), but it gets no
+  outbound repository link: every absolute or scheme address is `absolute`. THE LINK RULE then lists, one line each, deduplicated, in order of first occurrence, after the ref lines: a LINK is an `<a>` element
+  (any case of the names) with an `href` attribute (a bare `href` is an empty one; an `<a>` with no `href` is not a link, and only `<a>` is judged: a stylesheet or an image follows the ref rules). The
+  value, control whitespace dropped and then stripped, must be exactly `../`, `../credits/` (it resolves only when the credits page is in the tree: the ref check says `missing` otherwise), or `../#ID`
+  with ID a step id of the data being assembled (shape `[a-z0-9]+(-[a-z0-9]+)*`, no percent-encoding, compared as written). A well-formed ID that is not a step id is
+  `ASM-PAGE try/index.html: <ref> not-a-step`; every other `<a href>` (`../index.html`, `../#`, `../?x`, `../credits/#x`, `#frag`, an empty href, `credits/`, an upper-case id, an id with trailing text, a
+  backslash form) is `ASM-PAGE try/index.html: <ref> link`. The page is copied byte for byte to `try/index.html`, listed in `manifest.json`, counted in the success line, and a name of the tree for the
+  refs of `index.html`; no new report line (the note line still names the credits page only). THE SHELL LINKS: the shell may hold `<!--try:first-->` (once or twice, each just before an About button) and
+  `<!--try:fallback-->` (at most once, a line of the fallback block). With the try page given, `try_link` (a non-empty string of the run's `--strings`: `ASM-STRINGS try_link missing|not-a-string|empty`; not
+  read without the page) fills them BEFORE the page is built and checked: each first marker becomes `<a href="try/">` + the escaped `try_link` + `</a> `, the fallback marker `<p><a href="try/">` + the
+  escaped `try_link` + `</a></p>` (the constants `TRY_FIRST_SEP` and `TRY_FALLBACK_WRAP`; the href is the folder, never a strings value), so the page checks cover them, and a marker with no occurrence is
+  `ASM-PAGE try-link marker-missing first|fallback`. More occurrences than allowed is `ASM-PAGE try-link marker-many first|fallback`, with the page or without it (the contract's first wording called this
+  `marker-twice`). A marker written in the strings is text, not a marker of the shell. WITHOUT the try page every occurrence of both markers is removed, and a run is byte-identical, in every file and in the
+  report lines, to the run of the same shell with the markers deleted, and to a build by the tool before this page existed (with or without the credits page): the case pins the first, the second was
+  compared against a build of the earlier tool. The graph page's element table accepts an `<a href>` in the three places the self-test shells put the markers (a links paragraph, a paragraph of the header, a fallback paragraph); the real shell's own positions are checked by running it.
 - **Data is carried, not changed.** `spine.json`, `uses.json`, every step file and every asset are written exactly as read; `index.json` is the builder's index with ONLY `assets` replaced by
   the sha256 of each asset, written by the builder's own serialiser.
 - **`manifest.json`** is `{"commits": {"notes": PIN}, "counts": {"steps": N}, "files": {path: sha256}}`: the sha256 of every other written file, `index.html` included. There is no release id
