@@ -552,7 +552,7 @@ the visible-text rule, and the sidecar, and it derives each reading's status: `r
 author has a matching hash for every item and the order hash matches, else `draft` with the reasons. A `draft` is not a
 refusal here. Refusals are one line each, `LREAD-<KIND> where msg`, all listed, then `REFUSED: nothing written` on stderr.
 The hash domain, the sentence rule and the keys are in the tool's docstring (`CONTRACT`). The module is importable:
-`check_reading(md_path, sidecar_path=None, statement_id=None)` returns `(refusals, report)`. A run writes nothing in the folder it reads; its self-test uses, and removes, folders in the system's temporary directory. A file named almost like a reading or a sidecar (upper-case `.MD`, `x.second_read.json`) is refused as `misnamed`, never skipped.
+`check_reading(md_path, sidecar_path=None, statement_id=None)` returns `(refusals, report)`. A run writes nothing in the folder it reads; its self-test uses, and removes, folders in the system's temporary directory. `misnamed` refusals are of exactly two kinds: a reading whose extension is `.md` in another letter case, and a sidecar whose name differs from `<id>.second-read.json` only by letter case or by `_` for `-`. A file named exactly `.md` or `.second-read.json` is refused for having no statement id. Other near-misses (`.bak`, a trailing `~`, `.markdown`, a trailing dot) are not read and not reported.
 `python3 tools/check_layered_readings.py DIR` and `python3 tools/check_layered_readings.py --selftest`
 
 **`tools/import_closure.py`** is the size-and-folder summary of one closure. `in_closure.py` answers the

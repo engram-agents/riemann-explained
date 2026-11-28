@@ -38,11 +38,10 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      counting distinct hashes per list and `about` as 1 when it differs from the current About.
  D   The report also says which steps and Uses lines have no Lean place and how many of those are checked.
  V   Visible text = the item's text with the markers parsed out (a marker and the blanks before it are cut). Refused:
-     `.lean`, `line <digits>` (case-insensitive), a code fence, that is a line whose first non-blank characters are ``` or
-     ~~~ (LREAD-VISIBLE); a leftover `{lean`, `{cite` or `{ai`, an unknown or malformed marker, an unclosed brace, a stray `}`
+     `.lean`, `line <digits>` (case-insensitive), a code fence, that is ``` anywhere in a line or a line whose first non-blank
+     characters are ~~~ (LREAD-VISIBLE); a leftover `{lean`, `{cite` or `{ai`, an unknown or malformed marker, an unclosed brace, a stray `}`
      (LREAD-MARKER).
- N   Counting: code points are Python `len` of the visible text; a text over its code-point limit is refused for that alone
-     (its sentences are not counted). A SENTENCE ends at `.`, `?` or `!`, outside backticks and outside a `$...$` span, followed
+ N   Counting: code points are Python `len` of the visible text; a text over both limits gets both refusal lines. A SENTENCE ends at `.`, `?` or `!`, outside backticks and outside a `$...$` span, followed
      by any closing characters (`"` `'` `)` `]` `}` and the curly quotes U+201D U+2019) and then whitespace or the end of the
      text; text after the last end counts as one more sentence. A period does not end one when it belongs, by the 8 characters
      before it, to: `e.g.` `i.e.` `cf.` (any letter case), `et al.` `vs.` (case-sensitive, whatever follows), or `Prop.` `Thm.`
@@ -64,7 +63,9 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      1; with no refusal one report block per reading on stdout, exit 0 (a `draft` is not a refusal here). A reading with
      refusals prints refusals only, sidecar or not. Nothing is ever written. In a folder a directory is never a reading or a
      sidecar; a file that differs from `<id>.md` only by the case of the extension, or from `<id>.second-read.json` only by
-     case or by `_` for `-`, is one refusal line saying `misnamed`, not skipped.
+     case or by `_` for `-`, is one refusal line saying `misnamed`, not skipped; a file named exactly `.md` or `.second-read.json`
+     is one refusal line (`no statement id in the file name`). Other near-misses (`.bak`, a trailing `~`, `.markdown`) are neither
+     read nor reported.
 
 The module is importable: `check_reading(md_path, sidecar_path=None, statement_id=None)` returns `(refusals, report)`, two lists
 of lines; `sidecar_path` None means no sidecar. `statement_id` defaults to the file name without `.md`.
@@ -236,25 +237,24 @@ class _Out:
 
 
 def _visible_checks(out, key, text, lines=None):
-    """`lines` are the raw lines the fence rule looks at (a fence is a line whose first non-blank characters are ``` or ~~~);
+    """`lines` are the raw lines the fence rule looks at (a fence is ``` anywhere in a line, or a line whose first non-blank characters are ~~~);
     by default the text itself is the one line."""
     if re.search(r"\.lean", text, re.I):
         out.add("LREAD-VISIBLE", key, "visible text names a Lean file (`.lean`)")
     if LINE_N.search(text):
         out.add("LREAD-VISIBLE", key, "visible text names a line number (`line N`)")
-    if any(ln.lstrip().startswith(("```", "~~~")) for ln in (lines if lines is not None else [text])):
+    if any("```" in ln or ln.lstrip().startswith("~~~") for ln in (lines if lines is not None else [text])):
         out.add("LREAD-VISIBLE", key, "visible text holds a code fence")
     if LEFTOVER.search(text):
         out.add("LREAD-MARKER", key, "a `{lean`, `{cite` or `{ai` is left in the visible text")
 
 
 def _limit(out, code, key, what, text, max_sent, max_cp):
-    if len(text) > max_cp:     # refused by length alone: the sentences of a huge text are not counted
-        out.add(code, key, f"{what} has {len(text)} code points (limit {max_cp})")
-        return
     n = _sentences(text)
     if n > max_sent:
         out.add(code, key, f"{what} has {n} sentences (limit {max_sent})")
+    if len(text) > max_cp:
+        out.add(code, key, f"{what} has {len(text)} code points (limit {max_cp})")
 
 
 def _split_sections(lines, out):
@@ -559,8 +559,8 @@ def run_dir(folder):
         return 2
     tail = ".second-read.json"
     names = sorted(n for n in os.listdir(folder) if os.path.isfile(os.path.join(folder, n)))   # a directory is never a reading
-    mds = [n[:-3] for n in names if n.endswith(".md")]
-    sides = {n[:-len(tail)] for n in names if n.endswith(tail)}
+    mds = [n[:-3] for n in names if n.endswith(".md") and n != ".md"]
+    sides = {n[:-len(tail)] for n in names if n.endswith(tail) and n != tail}
     refusals, reports = [], []
     try:
         for sid in mds:
@@ -574,6 +574,10 @@ def run_dir(folder):
     for sid in sorted(sides - set(mds)):
         refusals.append(f"LREAD-SIDECAR {sid} the sidecar has no reading beside it ({sid}.md)")
     for n in names:
+        if n == ".md":
+            refusals.append(f"LREAD-SHAPE {n} no statement id in the file name")
+        elif n == tail:
+            refusals.append(f"LREAD-SIDECAR {n} no statement id in the file name")
         if n.endswith(".md") or n.endswith(tail):
             continue
         if n.lower().endswith(".md"):
@@ -1316,7 +1320,7 @@ def _selftest_cases():
     def _():
         return _eq(_rd(_comment1("The outline 3 is short."))[0], [])
 
-    @case("V6", "[V] a fence is a line whose first non-blank characters are ``` or ~~~: in a comment it is exactly one LREAD-VISIBLE; a tilde fence too; in About too")
+    @case("V6", "[V] a fence is ``` anywhere in a line, or ~~~ as the first non-blank characters of a line: in a comment it is exactly one LREAD-VISIBLE; a tilde fence too; in About too")
     def _():
         a = _only(_rd(_sub(BASE_MD, "   The split point", "   ```\n   The split point"))[0], "LREAD-VISIBLE")
         b = _only(_rd(_sub(BASE_MD, "   The split point", "   ~~~\n   The split point"))[0], "LREAD-VISIBLE")
@@ -1715,12 +1719,22 @@ def _selftest_cases():
     def _():
         return _eq((_sentences("Use ``x` y. z`` now. Done."), _sentences("Use `x`` y. z` now. Done.")), (2, 2))
 
-    @case("P1", "[N] speed: a 60000-code-point step line (`a. ` 20000 times) is refused by length alone, in under 2 seconds, as exactly one LREAD-STEP-LIMIT")
+    @case("P1", "[N] speed: a 60000-code-point step line (`a. ` 20000 times) is checked in under 2 seconds and gives exactly TWO LREAD-STEP-LIMIT lines at "
+                "`toy#1`, the code-point line and the sentence line (both limits are listed)")
     def _():
         t0 = time.monotonic()
         refs = _rd(_step1("a. " * 20000))[0]
         took = time.monotonic() - t0
-        return _eq((refs[0].split(" ", 1)[0] if refs else None, len(refs), took < 2.0), ("LREAD-STEP-LIMIT", 1, True))
+        return _eq((sorted(r.split(" ", 2)[0:2] for r in refs), sorted("code points" in r for r in refs), sorted("sentences" in r for r in refs), took < 2.0),
+                   ([["LREAD-STEP-LIMIT", "toy#1"]] * 2, [False, True], [False, True], True))
+
+    @case("LS7", "[L] a 300-code-point step of 3 sentences breaks both limits: two LREAD-STEP-LIMIT lines, one saying code points and one sentences")
+    def _():
+        t = " ".join(["a" * 98 + ".", "a" * 98 + ".", "a" * 99 + "."])
+        assert len(t) == 300
+        refs = _rd(_step1(t))[0]
+        return _eq((_codes(refs), sorted("code points" in r for r in refs), sorted("sentences" in r for r in refs)),
+                   (["LREAD-STEP-LIMIT"] * 2, [False, True], [False, True]))
 
     # run_dir naming
     @case("MIS1", "[R] a sidecar whose name differs by `_` for `-` (`x.second_read.json`) is one LREAD-SIDECAR line `misnamed`, exit 1, not skipped")
@@ -1738,6 +1752,33 @@ def _selftest_cases():
         rc, out, err = _cli({"x.MD": BASE_MD})
         return _eq((rc, [o.split(" ", 1)[0] for o in out], "misnamed" in out[0] if out else None, err.strip()),
                    (1, ["LREAD-SHAPE"], True, "REFUSED: nothing written"))
+
+    @case("NAME1", "[R] a file named exactly `.md` is one LREAD-SHAPE `no statement id in the file name` (exit 1), not an empty-id reading")
+    def _():
+        rc, out, err = _cli({".md": BASE_MD})
+        return _eq((rc, [o.split(" ", 2)[:2] for o in out], "no statement id in the file name" in out[0] if out else None, err.strip()),
+                   (1, [["LREAD-SHAPE", ".md"]], True, "REFUSED: nothing written"))
+
+    @case("NAME2", "[R] a file named exactly `.second-read.json` is one LREAD-SIDECAR `no statement id in the file name` (exit 1), not an orphan of an empty id")
+    def _():
+        rc, out, err = _cli({"x.md": BASE_MD, ".second-read.json": GOOD_SC})
+        return _eq((rc, [o.split(" ", 2)[:2] for o in out], "no statement id in the file name" in out[0] if out else None),
+                   (1, [["LREAD-SIDECAR", ".second-read.json"]], True))
+
+    @case("N19", "[N] `Prop.) 3` and `Prop.\" 3` END a sentence: the digit must follow whitespace directly after the period")
+    def _():
+        return _eq((_sentences("By Prop.) 3 we get it."), _sentences('By Prop." 3 we get it.'), _sentences("By Prop. 3 we get it.")), (2, 2, 1))
+
+    @case("IN6", "[L] the unit is fixed by the first nesting: unit 3, then a second nesting at 5 columns is exactly one `inconsistent indentation`")
+    def _():
+        return _only(_rd(_mini_md("1. A.\n   1. B.\n2. C.\n     1. D.\n"))[0], "LREAD-SHAPE", msg="inconsistent indentation")
+
+    @case("IN7", "[L] the first nesting must extend the open level: after an indented first step `  1. A` a step at `\\t\\t\\t` (longer, not an extension) "
+                 "is `inconsistent indentation` besides `the first step is indented` (the prefix test of the first nesting is not dead)")
+    def _():
+        refs = _rd(_mini_md("  1. A.\n\t\t\t1. B.\n"))[0]
+        return _eq((_codes(refs), sorted("first step is indented" in r for r in refs), sorted("inconsistent indentation" in r for r in refs)),
+                   (["LREAD-SHAPE"] * 2, [False, True], [False, True]))
 
     @case("DIR1", "[R] a directory named like a reading is not a reading: alone it is CHECKED NOTHING (exit 1), and it is skipped silently beside a real one")
     def _():
@@ -1765,10 +1806,13 @@ def _selftest_cases():
         b = _only(swap("3. Combine the parts; the total is at most `2 n²`.", "3. Combine} the parts."), "LREAD-MARKER", msg="stray brace")
         return a[0] and b[0], repr((a[1], b[1]))
 
-    @case("V6b", "[V] a fence is a line whose first non-blank characters are ``` or ~~~: ``` or ~~~ in the middle of a line is not one")
+    @case("V6b", "[V] ``` in the middle of a line is a fence (exactly one LREAD-VISIBLE, in a comment, About and a step), while ~~~ in the middle of a line is not")
     def _():
-        return _eq((_rd(_comment1("Use ``` inside the text and ~~~ too."))[0], _rd(_about("Text with ``` inside."))[0],
-                    _rd(_step1("Use ``` here."))[0]), ([], [], []))
+        a = _only(_rd(_comment1("Use ``` inside the text."))[0], "LREAD-VISIBLE", where="toy#2")
+        b = _only(_rd(_about("Text with ``` inside."))[0], "LREAD-VISIBLE", where="toy#about")
+        c = _only(_rd(_step1("Use ``` here."))[0], "LREAD-VISIBLE", where="toy#1")
+        d = _eq((_rd(_comment1("Use ~~~ inside the text."))[0], _rd(_about("Text with ~~~ inside."))[0], _rd(_step1("Use ~~~ here."))[0]), ([], [], []))
+        return a[0] and b[0] and c[0] and d[0], repr((a[1], b[1], c[1], d[1]))
 
     # the reviewer's missing cells
     POOL_MD = ("## What this proof uses\n- Same words here.\n\n## Proof\n1. Same words here.\n\n## About this proof\nText.\n\n"
