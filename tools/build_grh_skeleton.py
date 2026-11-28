@@ -3939,6 +3939,22 @@ def _mtf_cli(d, g, files=None, names=True, statements=True, notation=True, extra
     return _mth_cli(d, g, names=T if names is True else names, statements=T if statements is True else statements, notation=T if notation is True else notation, extra=more + list(extra), ids=ids, out=out)
 
 
+REPO_READINGS_REL = ("readings", "en")   # the folder of the committed English readings, under the repository root
+REPO_READING_TEXTS = ("PrimeNumberTheorem.eventually_abs_primeRemainder_le.md", "Criterion.LFunction_ne_zero_of_primeRemainder_le.md")   # the two committed texts, in the order MTR-REAL takes them
+
+
+def _repo_root():
+    return os.path.dirname(_HERE)
+
+
+def _repo_readings_problems(root):
+    return ["not implemented"]
+
+
+def _mtr_real_paths(value):
+    return []
+
+
 def _selftest_cases():
     cases = []
 
@@ -9724,6 +9740,94 @@ def _selftest_cases():
         many = _mtr_go([], readings=False, words=MTR_WORDS)
         return _eq((a[0], [k for k, v in files.items() if b'"reading' in v], [x for x in a[1] if x.startswith("readings ") or x.startswith("maths reading")], plain[:2], many[0], "SKEL-STATEMENT-WORDS decl_reading_sources is not a statement word" in many[1]),
                    (0, [], [], (0, []), 1, True))
+
+    @case("MTR-REPO-READINGS", "the committed English readings (`readings/en/readings.json` under the repository root found from this file; no environment variable, no real source): `_repo_readings_problems` is empty for the real folder (a list of exactly 2 entries "
+                              "with the six string keys, each `text_path` a bare file name of a file beside the file, the file shape, the text, the names and the date all passing the builder's own `_reading_entries`, each text ending with one `## Sources` heading, "
+                              "`by` differing from `second_read_by`, the two statements distinct) and names the problem for each of 10 planted defects in scratch copies (an extra key, a missing text file, a carriage return, 20001 bytes, `by` equal to `second_read_by`, "
+                              "a `..` path, the date 2026-02-30, one entry only, a repeated statement, no Sources heading; a text of exactly 20000 bytes is clean); and `MTR-REAL`'s default paths are the two committed texts, the variable's own two paths when it is set")
+    def _():
+        root = _repo_root()
+        en = os.path.join(root, *REPO_READINGS_REL)
+        with open(os.path.join(en, "readings.json"), "rb") as fh:
+            real = json.loads(fh.read().decode("utf-8"))
+        n0 = _safe(real[0]["statement"])
+        t0 = real[0]["text_path"]
+
+        def scratch(mut):
+            with _tmp() as d:
+                shutil.copytree(en, os.path.join(d, *REPO_READINGS_REL))
+                mut(os.path.join(d, *REPO_READINGS_REL))
+                return _repo_readings_problems(d)
+
+        def edit_json(fn):
+            def mut(p):
+                with open(os.path.join(p, "readings.json"), "rb") as fh:
+                    obj = json.loads(fh.read().decode("utf-8"))
+                obj = fn(obj)
+                with open(os.path.join(p, "readings.json"), "w", encoding="utf-8") as fh:
+                    json.dump(obj, fh)
+            return mut
+
+        def edit_text(fn):
+            def mut(p):
+                with open(os.path.join(p, t0), "rb") as fh:
+                    raw = fh.read()
+                with open(os.path.join(p, t0), "wb") as fh:
+                    fh.write(fn(raw))
+            return mut
+
+        def pad_to(size):
+            def fn(raw):
+                base = raw.decode("utf-8")
+                base = base[:-1] if base.endswith("\n") else base
+                k = size - len(base.encode("utf-8")) - 1
+                first = base.index("\n") + 1
+                return (base[:first] + "x" * k + "\n" + base[first:] + "\n").encode("utf-8")
+            return fn
+
+        def with_key(obj):
+            obj[0]["extra"] = "x"
+            return obj
+
+        def same_by(obj):
+            obj[0]["second_read_by"] = obj[0]["by"]
+            return obj
+
+        def dotdot(obj):
+            obj[0]["text_path"] = "../" + obj[0]["text_path"]
+            return obj
+
+        def bad_date(obj):
+            obj[0]["date"] = "2026-02-30"
+            return obj
+
+        def one_entry(obj):
+            return obj[:1]
+
+        def same_statement(obj):
+            obj[1]["statement"] = obj[0]["statement"]
+            return obj
+
+        T = "SKEL-STATEMENT-READING-"
+        rows = [
+            ("extra-key", edit_json(with_key), [T + "FILE entry 1 keys"]),
+            ("missing-text", lambda p: os.remove(os.path.join(p, t0)), [T + "FILE entry 1 text_path missing"]),
+            ("carriage-return", edit_text(lambda raw: raw.replace(b"\n", b"\r\n", 1)), [T + "TEXT " + n0 + " carriage-return"]),
+            ("20001-bytes", edit_text(pad_to(20001)), [T + "TEXT " + n0 + " size 20001 bytes, at most 20000"]),
+            ("20000-bytes-clean", edit_text(pad_to(20000)), []),
+            ("by-equals-second", edit_json(same_by), ["readings entry 1 by equals second_read_by"]),
+            ("dotdot", edit_json(dotdot), [T + "FILE entry 1 text_path dotdot", "readings entry 1 text_path is not a bare file name"]),
+            ("date", edit_json(bad_date), [T + "DATE " + n0]),
+            ("one-entry", edit_json(one_entry), ["readings count 1, want 2"]),
+            ("same-statement", edit_json(same_statement), ["readings statements are not distinct"]),
+            ("no-sources", edit_text(lambda raw: raw.replace(b"## Sources", b"## Notes")), ["readings entry 1 does not end with a ## Sources heading"]),
+        ]
+        got = {name: scratch(mut) for name, mut, _want in rows}
+        want = {name: w for name, _mut, w in rows}
+        paths = _mtr_real_paths("")
+        mine = [os.path.join(en, x) for x in REPO_READING_TEXTS]
+        return _eq((_repo_readings_problems(root), got, paths, [os.path.isfile(p) for p in paths], _mtr_real_paths("/a/one.md:/b/two.md"), _mtr_real_paths(None)),
+                   ([], want, mine, [True, True], ["/a/one.md", "/b/two.md"], mine))
 
     # ---- the two real readings of Kepler and Halley with Ariadne's read tables (paths given by the environment; never copied into the repository)
 
