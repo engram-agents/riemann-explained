@@ -22,7 +22,12 @@ Checks, each a `LEAN-SHELL <what> <reason>` line on failure (exit 1; 0 when clea
      over that page, and the code-on-surface check only when build_site.CODE_ON_SURFACE_REFUSES is set, as the assembler does. With inputs
      limited to a shell and escaped words, the element and head checks cannot find what _graph_page's own shell checks did not; they are run
      because the assembler runs them, and no case can tell them apart (said here so it is not mistaken for coverage).
-It reads the shell and the strings file and imports build_site and build_grh_credits; it writes nothing.
+The shell holds three What-to-try markers (html comments the assembler handles on bytes before it builds the page). S4 and S6 therefore run twice, over
+the shell as the assembler hands it on: (a) with no try page (the markers removed), (b) with a try page (the markers replaced by the link, the word try_link,
+and `try/` a ref the assembler then resolves). The handling is the assembler's own `_try_shell`, called and not copied; its marker faults are findings
+(`LEAN-SHELL try-link marker-many first`, the assembler's ASM-PAGE line without the ASM- prefix). try_link is a word the assembler reads itself. A shell
+with no marker is run once, as before. Any other html comment is still refused.
+It reads the shell and the strings file and imports build_site, build_grh_credits and assemble_grh_site; it writes nothing.
 """
 
 import sys
@@ -62,7 +67,7 @@ STRINGS = os.path.join(_ROOT, "site", "strings-lean-shell.json")
 REPO_STRINGS = os.path.join(_ROOT, "site", "strings.json")
 SHELL_KEYS = bs.GRAPH_SHELL_KEYS + ("front_scope_line", "readings_front")   # the tokens the assembler lets a shell hold (PR 103, SHELL_KEYS)
 CREDITS_KEYS = ("about_credits_before", "about_credits_link", "about_credits_after")   # the About credits words the assembler's --page change reads (Luria, 39195)
-ASSEMBLER_KEYS = ("about_text", "root_only_note_single") + CREDITS_KEYS   # words the assembler reads itself, not through a token
+ASSEMBLER_KEYS = ("about_text", "root_only_note_single") + CREDITS_KEYS + (asm.TRY_LINK_KEY,)   # words the assembler reads itself, not through a token
 SECTION_ATTRS = (("data-page-feedback", "off"),)
 CREDITS_REF = "credits/"
 _TOKEN = re.compile(r"\{\{S:([A-Za-z0-9_]+)\}\}")
@@ -119,23 +124,47 @@ def problems(shell_text, words, pin, forbidden):
     if errs:
         return out + [f"LEAN-SHELL graph assets {e}" for e in errs]
     names = set(assets) | {CREDITS_REF}
-    out += [f"LEAN-SHELL ref {r!r} is not an asset or {CREDITS_REF}" for r in dict.fromkeys(_refs(shell_text)) if r not in names]          # S4
+    runs = _runs(shell_text, words)
+    out += list(dict.fromkeys("LEAN-SHELL " + line.removeprefix("ASM-PAGE ") for _t, _x, lines in runs for line in lines))               # the markers' own faults, once
+    bad = dict.fromkeys(r for text, extra, _lines in runs for r in _refs(text) if r not in names | extra)                              # S4, each run against its own refs
+    out += [f"LEAN-SHELL ref {r!r} is not an asset or {CREDITS_REF}" for r in bad]
     if out:
         return out
-    errs, page = bs._graph_page(shell_text.encode("utf-8"), set(assets), words, about_markup(words), "",                               # S6
-                                shell_keys=SHELL_KEYS, section_attrs=SECTION_ATTRS)
-    if errs:
-        return ["LEAN-SHELL page " + " ".join(e[1:]) for e in errs]
-    found = bs.static_problems(page, "") + bs.graph_element_problems(page) + bs.head_meta_problems(page)
-    out += [f"LEAN-SHELL page {f}" for f in found]
-    if bs.CODE_ON_SURFACE_REFUSES:   # read at the call, as the assembler does
-        out += [f"LEAN-SHELL page code on the surface: {text[:60]} x{k}" for _card, text, k in bs.code_spans(bs.surface_scan(page)[1])]
-    return out
+    for text, _extra, _lines in runs:                                                                                                   # S6, each run's page
+        errs, page = _page(text, assets, words)
+        if errs:
+            out += ["LEAN-SHELL page " + " ".join(e[1:]) for e in errs]
+            continue
+        found = bs.static_problems(page, "") + bs.graph_element_problems(page) + bs.head_meta_problems(page)
+        out += [f"LEAN-SHELL page {f}" for f in found]
+        if bs.CODE_ON_SURFACE_REFUSES:   # read at the call, as the assembler does
+            out += [f"LEAN-SHELL page code on the surface: {t[:60]} x{k}" for _card, t, k in bs.code_spans(bs.surface_scan(page)[1])]
+    return list(dict.fromkeys(out))   # the two runs can find one thing; it is said once
+
+
+def _runs(shell_text, words):
+    """[(shell text, refs the run adds, [marker lines])]: the shell as the assembler hands it to the page builder, once for each way it is run. Run (a): no try page, the markers removed.
+    Run (b): a try page, the markers replaced by the link (the try_link word) and the ref `try/` the assembler resolves then. The handling is the assembler's own _try_shell, called, not copied.
+    A shell with no marker at all is handled the same by both, so run (b) is skipped for it (and then needs no link)."""
+    raw = shell_text.encode("utf-8")
+    text_a, lines_a = asm._try_shell(raw, None)
+    runs = [(text_a.decode("utf-8"), frozenset(), lines_a)]
+    if asm.TRY_FIRST_MARKER in raw or asm.TRY_FALLBACK_MARKER in raw:
+        link = words.get(asm.TRY_LINK_KEY)
+        text_b, lines_b = asm._try_shell(raw, link if isinstance(link, str) else "")   # a missing or non-string word is reported by S2 and S3; the run goes on with an empty link
+        runs.append((text_b.decode("utf-8"), frozenset({asm.TRY_DIR}), lines_b))
+    return runs
+
+
+def _page(text, assets, words):
+    """(errs, page): the builder's _graph_page over one run's shell, as the assembler calls it."""
+    return bs._graph_page(text.encode("utf-8"), set(assets), words, about_markup(words), "", shell_keys=SHELL_KEYS, section_attrs=SECTION_ATTRS)
 
 
 def _pages(shell_text, words):
-    """RED-commit stub: the pages of the two runs. Filled in by the next commit."""
-    return []
+    """[str]: the page each run builds (an empty string where the builder refused it), run (a) first."""
+    errs, assets, _src_shell = bs._graph_assets(bs.GRAPH_SRC)
+    return [("" if e else p) for e, p in (_page(t, assets, words) for t, _x, _l in _runs(shell_text, words))] if not errs else []
 
 
 def _forbidden():
