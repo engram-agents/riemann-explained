@@ -369,7 +369,8 @@ function spineRowsOf(v) {
   return v.slice();
 }
 
-const NUMBER_SHAPE = /^[1-9][0-9]{0,5}\.[1-9][0-9]{0,5}$/;
+/* The number of a statement: `<file>.<n>` (two counters) or, in the one-view numbering (Ariadne's one-view note v2.1, Kepler 40933), `<part>.<group>.<n>` (three); each counter 1 to 6 digits, no zero, no leading zero. */
+const NUMBER_SHAPE = /^[1-9][0-9]{0,5}(\.[1-9][0-9]{0,5}){1,2}$/;
 function closedOf(c, ctx, isChild, where) {
   exactKeys(c, ["id", "title", "kind", "state", "proof", "child_count", "path"].concat(isChild ? ["parent_rests_on"] : []), ["role", "child_kind", "reading_count", "number"], where);
   idOf(c.id, where + ".id");
@@ -398,7 +399,7 @@ function closedOf(c, ctx, isChild, where) {
   /* THE NUMBER (optional, maths-first part 1; Sol's contract section 34 B1/B2): "<file>.<n>", two counters of 1 or more, joined by one full stop, no zero and no leading zero (`2.1`, `1.24`). The page draws
      nothing from it yet; it only refuses a malformed one, and createData refuses a parent's entry and the step's own card that disagree. */
   if (has(c, "number")) {
-    if (!isStr(c.number) || !NUMBER_SHAPE.test(c.number)) throw new DataError("bad-number", where + " has a number that is not <file>.<n>, two counters of 1 or more");
+    if (!isStr(c.number) || !NUMBER_SHAPE.test(c.number)) throw new DataError("bad-number", where + " has a number that is not two or three counters of 1 or more joined by full stops");
     out.number = c.number;
   }
   return out;
