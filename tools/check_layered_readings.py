@@ -65,8 +65,10 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex, a key
      repeated in any object, JSON nested too deep to read.
  I   The id of a reading (its file stem; a Lean qualified name such as `New.Foo.bar'`) must be a safe file name on Linux, macOS and Windows,
-     and is refused, never escaped: only ASCII letters, digits, `_`, `.` and `'`, not empty, not starting or ending with `.`
-     (`LREAD-SHAPE <id>.md not a safe file name: letters, digits, underscore, dot and apostrophe only | starts or ends with a dot`);
+     and is refused, never escaped: only ASCII letters, digits, `_`, `.` and `'`, not empty, not starting or ending with `.`, the part
+     before its first dot not a Windows device name (CON PRN AUX NUL COM1 to COM9 LPT1 to LPT9, any letter case), at most 200 characters
+     (`LREAD-SHAPE <id>.md not a safe file name: letters, digits, underscore, dot and apostrophe only | starts or ends with a dot | a Windows
+     device name | longer than 200 characters`);
      the same for a sidecar's stem (`LREAD-SIDECAR <id>.second-read.json ...`); two reading files that are equal up to letter case
      are both refused, each naming the other (`... not a safe file name: equal up to letter case to <other>`); one line per bad name.
  B   Input is bounded and contained: a reading or sidecar is read only if `lstat` says it is a regular file (not a symlink, a FIFO, a
@@ -516,12 +518,21 @@ SAFE_ID = re.compile(r"[A-Za-z0-9_.']+")
 SIDE_TAIL = ".second-read.json"
 
 
+WINDOWS_DEVICES = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
+MAX_ID = 200
+
+
 def _unsafe_why(stem):
-    """None when `stem` is a safe file name on Linux, macOS and Windows (ASCII letters, digits, `_`, `.`, `'`; not empty; no dot at either end), else why not."""
+    """None when `stem` is a safe file name on Linux, macOS and Windows, else why not: only ASCII letters, digits, `_`, `.`, `'`; not empty; no dot at either end;
+    the part before the first dot is not a Windows device name (CON PRN AUX NUL COM1-COM9 LPT1-LPT9, any letter case); at most MAX_ID characters."""
     if not SAFE_ID.fullmatch(stem):
         return "letters, digits, underscore, dot and apostrophe only"
     if stem.startswith(".") or stem.endswith("."):
         return "starts or ends with a dot"
+    if stem.split(".", 1)[0].upper() in WINDOWS_DEVICES:
+        return "a Windows device name"
+    if len(stem) > MAX_ID:
+        return f"longer than {MAX_ID} characters"
     return None
 
 
@@ -2139,6 +2150,33 @@ def _selftest_cases():
             got.append((rc3, out3))
             want.append((1, ["LREAD-SHAPE Foo.md " + why + "equal up to letter case to foo.md", "LREAD-SHAPE foo.md " + why + "equal up to letter case to Foo.md"]))
         return _eq(got, want)
+
+    @case("SAFE6", "[I] a Windows device name is not a safe id: the part of the id before its first dot, compared without case, is CON PRN AUX NUL COM1 to COM9 or LPT1 to LPT9: `con`, `NUL`, `aux.x`, `com1`, `LPT9.foo` are each one "
+                   "`LREAD-SHAPE <id>.md not a safe file name: a Windows device name`; `console`, `lptx`, `com10`, `com0` and `x.con` are fine; the same for a sidecar. "
+                   "Catches: a match on the whole id only (`aux.x` passes), a prefix match (`console` refused), a case-sensitive match, a list that stops at COM1/LPT1")
+    def _():
+        why = "a Windows device name"
+        bad = ["con", "NUL", "aux.x", "com1", "LPT9.foo", "Prn", "com9", "lpt1"]
+        got = [_rd(BASE_MD, stem=x)[0] for x in bad]
+        good = [_rd(BASE_MD, stem=x)[0] for x in ("console", "lptx", "com10", "com0", "x.con")]
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "ok.md", BASE_MD)
+            _put(d, "nul.second-read.json", GOOD_SC)
+            side = check_reading(os.path.join(d, "ok.md"), os.path.join(d, "nul.second-read.json"))
+        return _eq((got, good, side), ([["LREAD-SHAPE %s.md not a safe file name: %s" % (x, why)] for x in bad], [[]] * 5,
+                                      (["LREAD-SIDECAR nul.second-read.json not a safe file name: " + why], [])))
+
+    @case("SAFE7", "[I] an id longer than 200 characters is refused (`LREAD-SHAPE <id>.md not a safe file name: longer than 200 characters`), exactly 200 passes; the same for a sidecar's stem. "
+                   "Catches: no length rule, a limit of 199 or 201, the length counted with the extension")
+    def _():
+        ok, bad = "a" * 200, "a" * 201
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "ok.md", BASE_MD)
+            _put(d, bad + ".second-read.json", GOOD_SC)
+            side = check_reading(os.path.join(d, "ok.md"), os.path.join(d, bad + ".second-read.json"))
+        return _eq((_rd(BASE_MD, stem=ok)[0], _rd(BASE_MD, stem=bad)[0], side),
+                   ([], ["LREAD-SHAPE %s.md not a safe file name: longer than 200 characters" % bad],
+                    (["LREAD-SIDECAR %s.second-read.json not a safe file name: longer than 200 characters" % bad], [])))
 
     # bounded, contained input
     MIB = 1048576

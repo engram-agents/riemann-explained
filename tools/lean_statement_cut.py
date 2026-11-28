@@ -11,7 +11,7 @@ CONTRACT (cases are named by these tags; the self-test plants small made-up Lean
      string literals blanked (`strip_noise`), `name_off` the offset of the declared name.
      S1  kind `structure`, `class` or `inductive`: no proof part, `(None, "nostruct")`: the whole declaration is statement.
          Otherwise the cut is the FIRST of, at bracket depth 0 after the name (brackets are `( [ { ⟨` and their closers): the token
-         `:=` (cut kind `assign`); the word `where` (`where`); a `|` that is the first non-blank character of its line AND has `=>`
+         `:=` (cut kind `assign`); the word `where` (`where`; a whole word, by the edge rule of S2 and also not followed by `.`: `foo_where`, `Foo.where`, `where_x`, `where.x` and `where'` are names); a `|` that is the first non-blank character of its line AND has `=>`
          later on the same line (`match`). A line-start `|` with no `=>` on its line is an absolute value opening a continuation line
          and is skipped. No such token: `(None, "none")`, the whole declaration is statement.
      S2  A depth-0 word `let` or `have` (a whole word: not part of a longer name, not after `_` `.` or `'`) OWNS the next depth-0
@@ -125,7 +125,7 @@ def find_split(code, name_off, kind, limit=None):
                     pending -= 1
                 else:
                     return i, "assign"
-            if code.startswith("where", i) and _word_edge(code, i, 5, "", ""):
+            if code.startswith("where", i) and _word_edge(code, i, 5, "_.'", "_.'"):
                 return i, "where"
             if c == "|" and code[code.rfind("\n", 0, i) + 1:i].strip() == "":
                 eol = code.find("\n", i)
@@ -351,6 +351,25 @@ def _selftest_cases():
     def _():
         out = [_cut(f"def {w} : Nat := 1", "def", w, ":= 1")["cut_kind"] for w in ("anywhere", "wherever")]
         return _eq(out, ["assign", "assign"])
+
+    @case("B4", "[S1] `where` inside an identifier is not the keyword, by the same edge rule as `let`/`have`: `foo_where`, `Foo.where`, `where_x`, `x.where` and `where'` in the NAME do not cut, the cut is the real `:=` and the part is "
+                "the whole statement up to it (not a fragment of the name such as `theorem foo_`). Catches: `_`, `.` or `'` counted as a word boundary for `where` (the part is then `theorem foo_`, `theorem Foo.`, ...)")
+    def _():
+        names = ("foo_where", "Foo.where", "where_x", "x.where", "where'")
+        out = [_cut(f"theorem {n} : P := by simp", "theorem", n, "by simp") for n in names]
+        return _eq([(d["cut_kind"], d["part"]) for d in out], [("assign", f"theorem {n} : P ") for n in names])
+
+    @case("B5", "[S1] a real `where` still cuts when it follows a space, a newline or a `)`: `def f : C where`, `def f : C` + newline + `where`, `def f (x : Nat)where`; the part ends right at it. "
+                "Catches: a boundary rule so strict that `where` after a closer or a newline is missed")
+    def _():
+        out = [_cut(t, "def f", "f", "a := 1") for t in ("def f : C where\n  a := 1", "def f : C\nwhere\n  a := 1", "def f (x : Nat)where\n  a := 1")]
+        return _eq([(d["cut_kind"], d["part"]) for d in out], [("where", "def f : C "), ("where", "def f : C\n"), ("where", "def f (x : Nat)")])
+
+    @case("B6", "[S1] a decision, pinned: a `where` directly followed by a dot is not the keyword (`theorem t : where.x = 1 := by simp` cuts at the `:=`), as one directly preceded by a dot is not; "
+                "`where` followed by `_` or `'` is not either. Catches: the dot treated as a boundary after `where`")
+    def _():
+        out = [_cut(f"theorem t : {w} = 1 := by simp", "theorem t", "t", "by simp") for w in ("where.x", "where_y", "where'")]
+        return _eq([(d["cut_kind"], d["part"]) for d in out], [("assign", f"theorem t : {w} = 1 ") for w in ("where.x", "where_y", "where'")])
 
     @case("D1", "[D] a nested block comment inside the doc comment stays inside it: `doc` runs to the `-/` that closes the outer comment, and the statement "
                 "begins after it. Catches: a doc comment cut at the first `-/`")

@@ -563,7 +563,8 @@ author has a matching hash for every item and the order hash matches, else `draf
 refusal here. Refusals are one line each, `LREAD-<KIND> where msg`, all listed, then `REFUSED: nothing written` on stderr.
 The hash domain, the sentence rule and the keys are in the tool's docstring (`CONTRACT`). In the repository a reading is `readings/<lang>/layered/<Lean qualified name of the statement>.md`, one version, and the
 statement id is that Lean name. The id must be a safe file name on Linux, macOS and Windows, and is refused, never escaped:
-only ASCII letters, digits, `_`, `.` and `'`, not empty, no dot at either end (`LREAD-SHAPE <id>.md not a safe file name: ...`, and
+only ASCII letters, digits, `_`, `.` and `'`, not empty, no dot at either end, the part before the first dot not a Windows device name
+(CON, PRN, AUX, NUL, COM1 to COM9, LPT1 to LPT9, any letter case), at most 200 characters (`LREAD-SHAPE <id>.md not a safe file name: ...`, and
 `LREAD-SIDECAR` for a sidecar's stem); two reading files that are equal up to letter case are both refused, each naming the other.
 The module is importable:
 `check_reading(md_path, sidecar_path=None, statement_id=None)` returns `(refusals, report)`. A run writes nothing in the folder it reads; its self-test uses, and removes, folders in the system's temporary directory. `misnamed` refusals are of exactly two kinds: a reading whose extension is `.md` in another letter case, and a sidecar whose name differs from `<id>.second-read.json` only by letter case or by `_` for `-`. A file named exactly `.md` or `.second-read.json` is refused for having no statement id. Other near-misses (`.bak`, a trailing `~`, `.markdown`, a trailing dot) are not read and not reported.
@@ -573,23 +574,26 @@ The module is importable:
 is the host build of the layered readings. It runs on the build host, because it needs the compiled index and the source at the pin, and its
 output holds repository text, so that output is never committed. It runs `check_layered_readings` on the folder first (every refusal of the
 check is printed first, unchanged, and nothing else is looked at), then resolves each Lean pointer: `{lean Name}` must be a declaration of the
-index (`LREAD-LEAN-NAME`; an absent name lists up to 3 index names that end with it, `; did you mean <a>, <b>`, and never takes one); a name the index lists in more than one place is `LREAD-LEAN-AMBIGUOUS`, and the author writes
+index (`LREAD-LEAN-NAME`; an absent name lists up to 3 index names that end with it, `; did you mean <a>, <b>`, and never takes one); a name the index lists in more than one place is `LREAD-LEAN-AMBIGUOUS` (a name listed twice in one file is too, with its own message), and the author writes
 `{lean Name in New/Path/File.lean}` (accepted only for an ambiguous name that is listed in that file); `{lean lines a-b}` is checked against the
 statement's own file (`LREAD-LEAN-LINES`); `{cite X}` must be a statement of the map index (`LREAD-CITE`); a reading whose id is not a statement of the map index is `LREAD-STATEMENT`,
 with up to 3 nearest map ids (the id without a trailing `.s<digits>` or `.d<digits>`, else the ids that end with `.` and the id, else the ids
 with the same last component), never taken; a Uses line's map step is derived
-from its `{lean Name}` and a `{cite X}` beside it must equal it (`LREAD-USES-STEP`); and the visible text must name no Lean identifier the
+from its `{lean Name}` and a `{cite X}` beside it must equal it (`LREAD-USES-STEP`; when the name belongs to several map statements the
+`{cite X}` on the line chooses); and the visible text must name no Lean identifier the
 index knows (`LREAD-VISIBLE-NAME`: a token equal to a full qualified name, or a last component of 6 or more characters with an underscore).
 The index range of a name is checked against the source before anything is cut. The index counts columns in UTF-16 code units, as the
 language server does. A Lean place carries the file, the first and last line, the pin, a window of at most 40 lines with the count of the rest,
 and the repository's doc comment byte for byte. The status is the check's, then the sidecar's optional `lean` list is applied: a list of
 sha256 of the Lean text the second reader compared with (for `{lean lines a-b}` exactly those lines; for `{lean Name}` the doc comment and the
 statement part up to the cut of `lean_statement_cut.py`, not the proof), so that a reading whose Lean text changed is `draft` with the reason
-`lean lines changed: <keys>`, and a sidecar with no `lean` list is `draft` with `no lean hashes`. Known gap: `variable` and `include` lines in
+`lean lines changed: <keys>`, and a sidecar with no `lean` list is `draft` with `no lean hashes` (when a Lean place is there to compare). Known gap: `variable` and `include` lines in
 scope are in no hash. With `--for-publication` a `draft` reading is refused `SKEL-MATHS-DRAFT reading <id>`. The output is
 `OUT/<lang>/<statement id>.json`, the language being the readings folder's name (the folder above it when it is called `layered`): sorted keys, fixed separators, UTF-8, the same bytes on every
 run; with any refusal nothing is written and OUT is not touched; `--out` is required, has no default and may not lie inside or around an input
-folder. `--map-index` is JSON `{"statements": [{"id": ..., "lean": <Lean name>, "file": <path under --src>}, ...]}`. The tool changes nothing it
+folder. A fault of the output side is exit 2 (`cannot write output: ...`), never a refusal; every temporary file is written before any is
+renamed. A CRLF source keeps its `\r` in the windows and hashes; a possessive `Toy.Alpha.sum_le's` is not flagged by the visible-name rule; the build
+uses the check's private helpers, so a change to the check's parsing must re-run the host's self-test. `--map-index` is JSON `{"statements": [{"id": ..., "lean": <Lean name>, "file": <path under --src>}, ...]}`. The tool changes nothing it
 reads; an index file, a source file and the map index are read only if they are regular files, not symlinks, under their folder and at most
 8 MiB, else the input is unreadable (exit 2). The module is importable: `build_readings(readings_dir, ilean_dir, src_dir, pin, map_index,
 out_dir, for_publication=False, lang=None)` returns `(refusals, report)`. Contract in the tool's docstring.

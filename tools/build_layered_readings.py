@@ -32,7 +32,8 @@ CONTRACT (cases are named by these tags; the self-test plants made-up index, sou
      ends `; did you mean <a>, <b>` with up to 3 index names whose full name ends with `.` and the written name, sorted (none: no
      suffix); a candidate is only a hint and is never taken, the one spelling stays the full qualified name. A name the index lists in
      more than one place (a place is a source file and a range) is `LREAD-LEAN-AMBIGUOUS`, the message listing every file, never
-     choosing one; listings of one file and one range are one place. `{lean Name in File}` (File as in the map index, e.g.
+     choosing one; listings of one file and one range are one place. A name listed twice in ONE file (two ranges) is `LREAD-LEAN-AMBIGUOUS`
+     `... is listed twice in <file> (lines a-b and c-d): `in FILE` cannot tell them apart`, with or without `in File`. `{lean Name in File}` (File as in the map index, e.g.
      `Toy/Alpha.lean`) is accepted only for an ambiguous name and only when the name is listed in File; a file the name is not in, a
      file for a name that is not ambiguous (`names a file for a name that is not ambiguous`), and a name the index does not know are
      `LREAD-LEAN-NAME`. The range is checked against the source: its lines exist, its columns fit its lines, and the declared name
@@ -41,7 +42,9 @@ CONTRACT (cases are named by these tags; the self-test plants made-up index, sou
      the file (a file ending in LF has no line after it), else `LREAD-LEAN-LINES`. Exactly lines a to b are cut.
  K   `{cite X}`: X must be a statement id of the map index, else `LREAD-CITE` (the reading's own id is the check's refusal). A Uses
      line's map step is DERIVED from its first `{lean Name}` marker: the id of the map statement whose Lean name is Name (null when
-     none, and for a line with no `{lean Name}`); a `{cite X}` on that line must equal it, else `LREAD-USES-STEP`.
+     none, and for a line with no `{lean Name}`); a `{cite X}` on that line must equal it, else `LREAD-USES-STEP`. When the Lean name belongs to
+     several map statements, the author chooses: exactly one `{cite X}` on the line with X one of them makes X the step; otherwise the
+     refusal says `write {cite <one of these>} on the line`.
      A reading whose id is not a statement of the map index is `LREAD-STATEMENT <id> ...; did you mean <a>, <b>` with up to 3 map ids, sorted,
      by the first of these rules that gives any: (1) the id with a trailing `.s<digits>` or `.d<digits>` removed, if that is a map id; (2) the
      map ids that end with `.` and the id; (3) the map ids with the same last component. None found: no suffix. A candidate is never taken.
@@ -59,7 +62,7 @@ CONTRACT (cases are named by these tags; the self-test plants made-up index, sou
      and the STATEMENT part of the declaration by the cut of record (`lean_statement_cut`, hash_text), not the proof. An item with
      several places hashes their texts in marker order joined by LF. The hash is sha256 of the UTF-8 text, hex. An item with a Lean
      place is lean-checked iff its hash is in `lean`. The status is the check's, then: no `lean` (also an old v1 sidecar) adds the
-     reason `no lean hashes`; items with a place not lean-checked add `lean lines changed: <keys>` (keys as the check writes them,
+     reason `no lean hashes` when at least one item has a Lean place (with none there is nothing to compare); items with a place not lean-checked add `lean lines changed: <keys>` (keys as the check writes them,
      in its item order); either makes the reading `draft`. A `lean` that is not a list of 64 lowercase hex is `LREAD-SIDECAR
      <id>#lean`. KNOWN GAP: `variable` and `include` lines in scope are hypotheses of a statement and are in no hash, so a change of
      one leaves an item checked. Writing a sidecar is never done by this tool.
@@ -68,7 +71,10 @@ CONTRACT (cases are named by these tags; the self-test plants made-up index, sou
  O   Output: `OUT/<lang>/<id>.json` for each reading; a JSON object, keys sorted, separators `,` and `:`, non-ASCII written as is,
      UTF-8, one LF at the end; byte-identical on a second run. Keys: statement, lang, pin, status, reasons, by, second_read_by, date,
      uses [{key, name, gives, step, cites, places}], steps [{key, maths, places, cites, ai, comment, children}], about, not_opened.
-     All or nothing: with any refusal nothing is written, OUT is untouched and not created; the tool deletes nothing in OUT.
+     All or nothing: with any refusal nothing is written, OUT is untouched and not created; the tool deletes nothing in OUT. A fault of the output
+     side (`--out` a file or a dangling symlink, a folder that cannot be written, a failed write) is never a refusal: exit 2, `cannot write output:
+     <reason>`. Every temporary file is written first and then replaced: a failure while writing them removes them and the folders this run made, so
+     OUT is as it was; a failure while replacing names the files already replaced.
  B   Every input is read read-only. A reading or sidecar as the check does (a regular file, no symlink, 1 MiB). An index file, a
      source file and the map index: a regular file, not a symlink, its real path under its folder, at most 8 MiB (8,388,608 bytes; one
      byte more is refused); a fault is an unreadable input, exit 2, not a refusal.
@@ -82,7 +88,11 @@ The module is importable: `build_readings(readings_dir, ilean_dir, src_dir, pin,
 returns `(refusals, report)`, two lists of lines, and writes only when there is no refusal; it raises `InputError` for an input that
 cannot be read.
 
-LIMIT. The windows and hashes are of the source at the pin the build was given, which the tool cannot verify. A matching hash says the
+LIMIT. The windows and hashes are of the source at the pin the build was given, which the tool cannot verify. A source is read as the file has it:
+a CRLF source keeps its `\r` in a place's `text`, in its `comment` and in the hashed Lean text. The visible-name token class includes `'`, so a
+possessive such as `Toy.Alpha.sum_le's` is not flagged. The build stands on the check's private helpers: `_read_file`, `_Out`, `_split_sections`,
+`_bullets`, `_parse_proof`, `_strip_markers`, `_mask`, `_sidecar`, `HEX64`, and its `run_dir`; a change to the check's parsing must re-run this
+self-test (HP1 and the C cells first). A matching hash says the
 text is the text the second reader saw, never that the reading is right.
 """
 
@@ -90,6 +100,7 @@ import sys
 if sys.version_info[:2] < (3, 12):
     raise SystemExit("build_layered_readings.py: needs Python 3.12 or newer (tested with 3.12); this is %d.%d.%d at %s" % (sys.version_info[0], sys.version_info[1], sys.version_info[2], sys.executable))
 
+import builtins
 import contextlib
 import hashlib
 import importlib.util
@@ -133,6 +144,10 @@ WINDOW_LINES = 40
 
 class InputError(Exception):
     """An input that cannot be read (exit 2): the message names it."""
+
+
+class OutputError(InputError):
+    """An output that cannot be written (exit 2, `cannot write output: ...`): never a refusal."""
 
 
 def _sha(text):
@@ -315,6 +330,11 @@ def _name_place(ctx, out, key, name, in_file):
         if not listed:
             out.add("LREAD-LEAN-NAME", key, f"{{lean {name} in {in_file}}}: the name is not listed in that file")
             return None
+    if len(listed) > 1 and len({f for f, _r in listed}) == 1:
+        spans = [f"{r[0] + 1}-{r[2] + 1}" for _f, r in listed]
+        out.add("LREAD-LEAN-AMBIGUOUS", key, f"{{lean {name}}} is listed twice in {listed[0][0]} (lines " + (", ".join(spans[:-1]) + " and " if len(spans) > 1 else "") + spans[-1]
+                + "): `in FILE` cannot tell them apart")
+        return None
     if len(listed) > 1:
         out.add("LREAD-LEAN-AMBIGUOUS", key, f"{{lean {name}}} is listed in more than one place: "
                 + ", ".join(f"{f} (lines {r[0] + 1}-{r[2] + 1})" for f, r in listed) + "; write {lean " + name + " in FILE}")
@@ -464,12 +484,18 @@ def _build_one(ctx, sid, md_path, side_path, check_lines):
         step = None
         first = next((mk for mk in marks if mk[0] == "lean"), None)
         if first is not None:
-            ids = ctx.by_lean.get(first[1], [])
-            if len(ids) > 1:
-                out.add("LREAD-USES-STEP", key, f"{{lean {first[1]}}} belongs to several statements of the map index: {', '.join(ids)}")
+            ids = sorted(ctx.by_lean.get(first[1], []))
+            refused = False
+            if len(ids) > 1:       # the author chooses with a `{cite X}` on the line, X one of them
+                chosen = sorted({c for c in cites if c in ids})
+                if len(chosen) == 1:
+                    step = chosen[0]
+                else:
+                    refused = True
+                    out.add("LREAD-USES-STEP", key, f"{{lean {first[1]}}} belongs to several statements of the map index: {', '.join(ids)}; write {{cite <one of these>}} on the line")
             elif ids:
                 step = ids[0]
-            if len(ids) <= 1:
+            if not refused:
                 for c in cites:
                     if c != step:
                         out.add("LREAD-USES-STEP", key, f"{{cite {c}}} is not the map step of {{lean {first[1]}}}: "
@@ -509,7 +535,8 @@ def _build_one(ctx, sid, md_path, side_path, check_lines):
 
     reasons = []
     if side is not None and "lean" not in side:
-        reasons.append("no lean hashes")
+        if steps_lean or uses_lean:         # with no Lean place there is nothing to compare
+            reasons.append("no lean hashes")
     elif lean is not None:
         known = set(lean)
         changed = [k for k, texts in steps_lean + uses_lean if _sha("\n".join(texts)) not in known]
@@ -532,6 +559,55 @@ def _lang_of(readings_dir, lang):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", lang or ""):
         raise InputError(f"the language {lang!r} is not a plain name (letters, digits, `-`, `_`)")
     return lang
+
+
+def _write_all(target, files):
+    """Write `files` [(name, bytes)] into `target`: EVERY temporary file first, then the replaces. A failure while writing the temporary files removes them and
+    the folders this call made, so OUT is as it was; a failure while replacing removes the temporary files left and names the files already replaced.
+    Raises OutputError."""
+    made, d = [], target
+    while not os.path.lexists(d):
+        made.append(d)
+        d = os.path.dirname(d)
+    temps = []
+
+    def undo():
+        for t in temps:
+            try:
+                os.remove(t)
+            except OSError:
+                pass
+        for m in made:
+            try:
+                os.rmdir(m)
+            except OSError:
+                pass
+    try:
+        os.makedirs(target, exist_ok=True)
+    except OSError as e:
+        undo()
+        raise OutputError(f"{target}: {e.strerror or e}")
+    for name, data in files:
+        tmp = os.path.join(target, name) + ".tmp"
+        temps.append(tmp)
+        try:
+            with open(tmp, "wb") as f:
+                f.write(data)
+        except OSError as e:
+            undo()
+            raise OutputError(f"{os.path.join(target, name)}: {e.strerror or e}")
+    done = []
+    for (name, _data), tmp in zip(files, temps):
+        try:
+            os.replace(tmp, os.path.join(target, name))
+        except OSError as e:
+            for t in temps[len(done):]:
+                try:
+                    os.remove(t)
+                except OSError:
+                    pass
+            raise OutputError(f"{os.path.join(target, name)}: {e.strerror or e}" + ("; already replaced: " + ", ".join(done) if done else "; nothing replaced yet"))
+        done.append(name)
 
 
 def build_readings(readings_dir, ilean_dir, src_dir, pin, map_index, out_dir, for_publication=False, lang=None):
@@ -569,13 +645,7 @@ def build_readings(readings_dir, ilean_dir, src_dir, pin, map_index, out_dir, fo
                 refusals.append(f"SKEL-MATHS-DRAFT reading {sid}")
     if refusals:
         return refusals, []
-    os.makedirs(target, exist_ok=True)
-    for sid, obj in objs:
-        path = os.path.join(target, sid + ".json")
-        data = (json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
-        with open(path + ".tmp", "wb") as f:
-            f.write(data)
-        os.replace(path + ".tmp", path)
+    _write_all(target, [(sid + ".json", (json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")) for sid, obj in objs])
     return [], report
 
 
@@ -613,6 +683,9 @@ def main(a, selftest_first=True):
         return 4
     try:
         refusals, report = build_readings(opts["--readings"], opts["--ilean-dir"], opts["--src"], opts["--pin"], opts["--map-index"], opts["--out"], for_publication=flag)
+    except OutputError as e:
+        print(f"cannot write output: {e}", file=sys.stderr)
+        return 2
     except InputError as e:
         print(f"cannot read input: {e}", file=sys.stderr)
         return 2
@@ -1616,6 +1689,190 @@ def _selftest_cases():
         with _fx(lang="zh", sub="layered") as f:
             refs = f.build()[0]
             return _eq((refs, os.listdir(f.out), os.listdir(os.path.join(f.out, "zh"))), ([], ["zh"], ["Toy.Alpha.classify.json"]))
+
+    # ---- IO: a fault of the output side is exit 2, never exit 1
+    def two():
+        return {"Toy.Alpha.classify": BASE_MD, "Toy.Alpha.sum_le": BASE_MD}
+
+    def leftovers(root):
+        return [n for _r, _d, fs in os.walk(root) for n in fs if n.endswith(".tmp")]
+
+    @case("IO1", "[B] `--out` that is a file is an unreadable output: exit 2, `cannot write output: ...` on stderr, nothing on stdout, the file untouched (never exit 1, which means refused). Catches: an uncaught OSError, exit 1")
+    def _():
+        with _fx() as f:
+            _put(f.out, "keep me")
+            rc, so, se = _cli(f)
+            return _eq((rc, so, se.startswith("cannot write output: "), open(f.out).read()), (2, [], True, "keep me"))
+
+    @case("IO2", "[B] `--out` that is a dangling symlink is exit 2 `cannot write output`, the link as it was. Catches: an uncaught FileExistsError / FileNotFoundError, a link followed and created through")
+    def _():
+        with _fx() as f:
+            os.symlink(os.path.join(f.root, "nowhere", "deeper"), f.out)
+            rc, so, se = _cli(f)
+            return _eq((rc, so, se.startswith("cannot write output: "), os.readlink(f.out) == os.path.join(f.root, "nowhere", "deeper"), os.path.exists(os.path.join(f.root, "nowhere"))),
+                       (2, [], True, True, False))
+
+    @case("IO3", "[B] an `--out` folder without write permission is exit 2 `cannot write output`, and nothing is in it (the permission is restored by the cell; with a user who can write anyway, e.g. root, the cell passes without running). "
+                 "Catches: an uncaught PermissionError")
+    def _():
+        with _fx() as f:
+            os.makedirs(f.out)
+            os.chmod(f.out, 0o555)
+            try:
+                if os.access(f.out, os.W_OK):
+                    return True, "skipped: the folder is writable although its mode is 555"
+                rc, so, se = _cli(f)
+            finally:
+                os.chmod(f.out, 0o755)
+            return _eq((rc, so, se.startswith("cannot write output: "), os.listdir(f.out)), (2, [], True, []))
+
+    @case("IO4", "[H9] a write failure in the middle of the temporary-file phase (the second temporary file fails) leaves OUT as it was: with OUT absent nothing is created at all (no folder, no temporary file), with an existing `out/en/old.json` "
+                 "OUT is byte- and mtime-identical, no `.tmp` is left, and the run is exit 2 `cannot write output`. Catches: writing and replacing one file at a time, a leftover temporary file, a folder left behind")
+    def _():
+        g, real = globals(), builtins.open
+        n = [0]
+
+        def fake(path, mode="r", *a, **k):
+            if str(path).endswith(".tmp") and "w" in mode:
+                n[0] += 1
+                if n[0] == 2:
+                    raise OSError(28, "No space left on device")
+            return real(path, mode, *a, **k)
+        out = []
+        for existing in (False, True):
+            n[0] = 0
+            with _fx(readings=two(), sidecars={}) as f:
+                if existing:
+                    _put(os.path.join(f.out, "en", "old.json"), '{"old":1}\n')
+                before = _snap(f.out) if existing else None
+                g["open"] = fake
+                try:
+                    rc, so, se = _cli(f)
+                finally:
+                    g.pop("open", None)
+                out.append((rc, so, se.startswith("cannot write output: "), (_snap(f.out) == before) if existing else os.path.exists(f.out), leftovers(f.root), n[0]))
+        return _eq(out, [(2, [], True, False, [], 2), (2, [], True, True, [], 2)])
+
+    @case("IO5", "[H9] a failure during the replace phase (the second `os.replace` fails) is exit 2 `cannot write output` and the message NAMES the file already replaced (`Toy.Alpha.classify.json`); the first file is in OUT, "
+                 "the second is not, and no temporary file is left. Catches: an unreported partial result, a temporary file left behind")
+    def _():
+        real, n = os.replace, [0]
+
+        def fake(a, b):
+            n[0] += 1
+            if n[0] == 2:
+                raise OSError(13, "Permission denied")
+            return real(a, b)
+        with _fx(readings=two(), sidecars={}) as f:
+            os.replace = fake
+            try:
+                try:
+                    f.build()
+                    msg = "no error"
+                except InputError as e:
+                    msg = str(e)
+            finally:
+                os.replace = real
+            names = sorted(os.listdir(os.path.join(f.out, "en")))
+            return _eq(("already replaced: Toy.Alpha.classify.json" in msg, "Toy.Alpha.sum_le.json" in msg.split("already replaced")[0], names, leftovers(f.root)),
+                       (True, True, ["Toy.Alpha.classify.json"], []))
+
+    # ---- a name listed twice in one file
+    @case("DUP2", "[N] a name listed twice in the SAME file (two ranges) is `LREAD-LEAN-AMBIGUOUS` with its own message: `... is listed twice in Toy/Dup.lean (lines 1-1 and 3-4): `in FILE` cannot tell them apart`, "
+                  "and never the advice to write `in FILE`; the same for the `in File` form. Catches: the circular advice, the form with a file accepted")
+    def _():
+        over = {"Toy/Dup3.ilean": _ilean("Toy.Dup", {"Toy.Dup.twice": [2, 0, 3, 5, 2, 8]})}
+        out = []
+        for marker in ("{lean Toy.Dup.twice}", "{lean Toy.Dup.twice in Toy/Dup.lean}"):
+            with _fx(readings={"Toy.Alpha.classify": _s3(BASE_MD, "Combine. " + marker)}, sidecars={}, index_over=over) as f:
+                refs = f.build()[0]
+                out.append((_codes(refs), "is listed twice in Toy/Dup.lean (lines 1-1 and 3-4): `in FILE` cannot tell them apart" in " ".join(refs), "write {lean" in " ".join(refs), os.path.exists(f.out)))
+        return _eq(out, [(["LREAD-LEAN-AMBIGUOUS"], True, False, False)] * 2)
+
+    # ---- the sidecar without `lean`
+    MINI_MD = "## What this proof uses\n- Standing assumptions: those of the statement.\n\n## Proof\n1. Combine the parts.\n\n## About this proof\nPlain.\n\n## Not opened\n- Nothing.\n"
+    MINI_ITEMS = [("1", "Combine the parts."), ("u1", "Standing assumptions: those of the statement."), ("about", "Plain."), ("n1", "Nothing.")]
+
+    @case("NL1", "[H] a reading with NO Lean place at all and a sidecar without `lean` is `read`, not `draft` for `no lean hashes` (nothing to compare); the same reading with a Lean place keeps `no lean hashes` (H2). "
+                 "Catches: `no lean hashes` whenever the list is absent")
+    def _():
+        with _fx(readings={"Toy.Alpha.classify": MINI_MD}, sidecars={"Toy.Alpha.classify": _sc(MINI_ITEMS, drop_lean=True)}) as f:
+            refs, rep = f.build()
+            a = (refs, rep[0], [x for x in rep if x.startswith("  reason: ")])
+        with _fx(sidecars={"Toy.Alpha.classify": _sc(drop_lean=True)}) as g:
+            refs, rep = g.build()
+            b = (refs, rep[0], [x for x in rep if x.startswith("  reason: ")])
+        return _eq((a, b), ((([], "READING Toy.Alpha.classify: read", [])), (([], "READING Toy.Alpha.classify: draft", ["  reason: no lean hashes"]))))
+
+    @case("SC0", "[C] an old path-keyed sidecar (`steps` an object keyed by path) reaches the host as the check's own line, `LREAD-SIDECAR Toy.Alpha.classify#steps ... the old shape`, and nothing is written. Catches: the host reading the sidecar itself")
+    def _():
+        d = json.loads(GOOD_SC)
+        d["steps"] = {"1": _h("x")}
+        with _fx(sidecars={"Toy.Alpha.classify": json.dumps(d)}) as f:
+            refs, rep = f.build()
+            return _eq((refs, rep, os.path.exists(f.out)), (["LREAD-SIDECAR Toy.Alpha.classify#steps `steps` is an object keyed by path, the old shape: it is now a list of sha256 hex, one for each step or sub-step read"], [], False))
+
+    # ---- K2 again: a Lean name that belongs to several map statements
+    def shared_map():
+        return {"statements": MAP_OBJ["statements"] + [{"id": "Toy.Beta.pos2", "lean": "Toy.Beta.pos", "file": "Toy/Beta.lean"}]}
+
+    def line_with(extra):
+        return _sub(BASE_MD, "- Lemma Alpha, bounded sums: the sum is at most `n²`. {lean Toy.Alpha.sum_le}", "- Lemma B, sign: the quantity is positive. {lean Toy.Beta.pos}" + extra)
+
+    @case("K3", "[K] a Lean name that belongs to SEVERAL map statements (`Toy.Beta.pos` is the Lean name of `Toy.Beta.pos` and of `Toy.Beta.pos2`): a `{cite X}` on the line with X one of them chooses the step (`Toy.Beta.pos2`, then `Toy.Beta.pos`); "
+                "a cite that is not one of them, no cite, and two cites among them are each `LREAD-USES-STEP` whose message lists the statements and says `write {cite <one of these>} on the line`. Catches: no way out for the author, "
+                "any cite accepted, the first statement taken")
+    def _():
+        def go(extra):
+            with _fx(readings={"Toy.Alpha.classify": line_with(extra)}, sidecars={}, map_obj=shared_map()) as f:
+                refs = f.build()[0]
+                return refs, (_jd(f, "Toy.Alpha.classify")["uses"][1] if not refs else None)
+        a, ua = go(" {cite Toy.Beta.pos2}")
+        b, ub = go(" {cite Toy.Beta.pos}")
+        c, _uc = go(" {cite Toy.Alpha.sum_le}")
+        d, _ud = go("")
+        e, _ue = go(" {cite Toy.Beta.pos} {cite Toy.Beta.pos2}")
+        hint = "write {cite <one of these>} on the line"
+        refused = lambda r: (_codes(r), "Toy.Beta.pos, Toy.Beta.pos2" in r[0], hint in r[0])
+        return _eq((a, ua["step"], b, ub["step"], refused(c), refused(d), refused(e)),
+                   ([], "Toy.Beta.pos2", [], "Toy.Beta.pos", (["LREAD-USES-STEP"], True, True), (["LREAD-USES-STEP"], True, True), (["LREAD-USES-STEP"], True, True)))
+
+    # ---- the messages of an unreadable source, index file and map index
+    @case("O4b", "[B] the texts are pinned, so that removing one check cannot hide behind another: a symlinked source file is `source file Toy/Alpha.lean is a symlink: not read` (a mutant without the lstat check is still refused "
+                 "by O_NOFOLLOW, with another text); a FIFO is `... is not a regular file`; a source folder that is a link out of --src is `... is outside src: not read`; a symlinked index file is `index file Toy/Beta.ilean is a symlink: not read`; "
+                 "a symlinked map index is `map index is a symlink: not read`. Catches: any one check removed")
+    def _():
+        out = {}
+
+        def attempt(name, f):
+            try:
+                f.build()
+                out[name] = "no error"
+            except InputError as e:
+                out[name] = str(e)
+        with _fx() as f:
+            os.rename(os.path.join(f.src, "Toy", "Alpha.lean"), os.path.join(f.root, "real.lean"))
+            os.symlink(os.path.join(f.root, "real.lean"), os.path.join(f.src, "Toy", "Alpha.lean"))
+            attempt("src link", f)
+        with _fx() as f:
+            os.remove(os.path.join(f.src, "Toy", "Alpha.lean"))
+            os.mkfifo(os.path.join(f.src, "Toy", "Alpha.lean"))
+            attempt("src fifo", f)
+        with _fx() as f:
+            os.rename(os.path.join(f.src, "Toy"), os.path.join(f.root, "elsewhere"))
+            os.symlink(os.path.join(f.root, "elsewhere"), os.path.join(f.src, "Toy"))
+            attempt("src dir link", f)
+        with _fx() as f:
+            os.rename(os.path.join(f.idx, "Toy", "Beta.ilean"), os.path.join(f.root, "real.ilean"))
+            os.symlink(os.path.join(f.root, "real.ilean"), os.path.join(f.idx, "Toy", "Beta.ilean"))
+            attempt("idx link", f)
+        with _fx() as f:
+            os.rename(f.map, os.path.join(f.root, "real.json"))
+            os.symlink(os.path.join(f.root, "real.json"), f.map)
+            attempt("map link", f)
+        return _eq(out, {"src link": "source file Toy/Alpha.lean is a symlink: not read", "src fifo": "source file Toy/Alpha.lean is not a regular file",
+                         "src dir link": "source file Toy/Alpha.lean is outside src: not read", "idx link": "index file Toy/Beta.ilean is a symlink: not read",
+                         "map link": "map index is a symlink: not read"})
 
     @case("E3", "[INPUTS] the map index is the contract of its input: a repeated statement id, a statement without `id`, `lean` or `file`, and a document that is not `{\"statements\": [...]}` are an unreadable input "
                 "(InputError). Catches: a map index read without checking its shape")
