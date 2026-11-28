@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """The page of the new map: the data tree of the skeleton builder, plus the shell, the engine, the page layer and the stylesheet, plus a manifest, as ONE flat tree.
 
-usage: assemble_grh_site.py --data DIR --pin COMMIT --strings strings.json --shell shell.html --out OUT_DIR [--graph-src DIR]
+usage: assemble_grh_site.py --data DIR --pin COMMIT --strings strings.json --shell shell.html --out OUT_DIR [--graph-src DIR] [--preview]
        assemble_grh_site.py --selftest [--only ID,ID]
+
+FOR PUBLICATION: a tree is for publication when its index.json holds `"for_publication": true` (the JSON value true; the stamp `build_grh_skeleton.py --for-publication` writes). The tool REFUSES a tree
+without it by default (`ASM-STAMP index.json unstamped`, exit 1, nothing written: absent, "true", 1, null and false are all absent). `--preview` (a flag with no value, once) is the only way to assemble
+an unstamped tree: the run then prints one line, `PREVIEW: not for publication`, first on stdout, when it has assembled. `--preview` on a stamped tree is accepted and prints no such line (the line says the
+tree is not for publication, and this one is). A missing index.json is `ASM-DATA index.json missing`, as before.
 
 The tool writes, from the data of `build_grh_skeleton.py` (index.json, spine.json, uses.json, step/<id>.json; DATA holds nothing else), the graph assets of `build_site._graph_assets`,
 and a page made by `build_site._graph_page`, the tree below, FLAT (the page loads its data and scripts relative to its own address):
@@ -122,18 +127,21 @@ READINGS_FRONT_KEY = "readings_front"   # the shell key whose strings value is t
 READINGS_KEY = "readings"           # the key of index.json that holds the list of reading notes, one row per note (A18; the real name is still being asked: ONE constant, used everywhere)
 SHELL_KEYS = bs.GRAPH_SHELL_KEYS + ("front_scope_line", "readings_front")   # the `{{S:key}}` tokens the shell may hold: the builder's eleven, the scope line (A7), the readings front line (A18)
 PAGE_SECTION_ATTRS = (("data-page-feedback", "off"),)   # A7, A8
-CODES = ("ASM-DATA", "ASM-PIN", "ASM-OUT", "ASM-ASSET", "ASM-SINK", "ASM-PAGE", "ASM-STRINGS", "ASM-READINGS", "ASM-STATIC")   # the codes of a refusal line: `<CODE> <what> <reason>`
+CODES = ("ASM-DATA", "ASM-PIN", "ASM-OUT", "ASM-ASSET", "ASM-SINK", "ASM-PAGE", "ASM-STRINGS", "ASM-READINGS", "ASM-STATIC", "ASM-STAMP")   # the codes of a refusal line: `<CODE> <what> <reason>`
+STAMP_KEY = "for_publication"       # the key of index.json that `build_grh_skeleton.py --for-publication` writes, as the JSON value true: the stamp of a tree that is for publication
+PREVIEW_LINE = "PREVIEW: not for publication"   # the one line a `--preview` run prints (first on stdout) when it assembled a tree that carries no stamp
 DATA_REASONS = ("symlink", "not-regular", "too-large", "encoding", "unexpected", "missing")   # the reasons of ASM-DATA
 
 _OPTIONS = ("--data", "--pin", "--strings", "--shell", "--out", "--graph-src", "--page")
 _PIN = re.compile(r"[0-9a-f]{40}")
-USAGE = ("usage: assemble_grh_site.py --data DIR --pin COMMIT --strings strings.json --shell shell.html --out OUT_DIR [--graph-src DIR] [--page credits/index.html=PATH] [--page try/index.html=PATH]\n"
+USAGE = ("usage: assemble_grh_site.py --data DIR --pin COMMIT --strings strings.json --shell shell.html --out OUT_DIR [--graph-src DIR] [--page credits/index.html=PATH] [--page try/index.html=PATH] [--preview]\n"
          "       assemble_grh_site.py --selftest [--only ID,ID]")
 
 
 def _parse(a):
     """{data, pin, strings, shell, out, graph-src[, page][, try]} or None: each option once, with a value; --pin a 40-hex string (lower case); --page `REL=PATH` with a non-empty PATH, once for each of
-    the two RELs `credits/index.html` (`page` is the PATH) and `try/index.html` (`try` is the PATH), in either order, independent; nothing else; --graph-src defaults to build_site.GRAPH_SRC."""
+    the two RELs `credits/index.html` (`page` is the PATH) and `try/index.html` (`try` is the PATH), in either order, independent; `--preview` once, with no value (`preview` is then True); nothing else;
+    --graph-src defaults to build_site.GRAPH_SRC."""
     opts, i = {}, 0
     while i < len(a):
         if a[i] == "--page" and i + 1 < len(a):   # REL=PATH: REL exactly CREDITS_REL or TRY_REL, each once, PATH not empty (split at the first `=`)
@@ -146,6 +154,9 @@ def _parse(a):
         elif a[i] in _OPTIONS and a[i] != "--page" and a[i][2:] not in opts and i + 1 < len(a):
             opts[a[i][2:]] = a[i + 1]
             i += 2
+        elif a[i] == "--preview" and "preview" not in opts:   # the one option with no value: once
+            opts["preview"] = True
+            i += 1
         else:
             return None
     if not {"data", "pin", "strings", "shell", "out"} <= set(opts) or not _PIN.fullmatch(opts["pin"]):
@@ -471,6 +482,11 @@ def run(opts):
     """The whole of A1 to A18: every check before the first write; one `ASM-<CODE> <what> <reason>` line per refusal of the first stage that fails, exit 1; 0 built."""
     pin, out = opts["pin"], opts["out"]
     lines, raws, objs = _stage_data(opts)
+    stamped = False
+    if not lines:   # the stamp stage: right after the data stage (it reads the parsed index.json), before the pin stage; `--preview` skips this stage and no other
+        stamped = objs["index.json"].get(STAMP_KEY) is True   # `is True`: the JSON value true and nothing else (not "true", not 1)
+        if not stamped and "preview" not in opts:
+            lines = ["ASM-STAMP index.json unstamped"]
     if not lines:
         lines = _stage_pin(pin, objs)
     if lines:
@@ -525,6 +541,8 @@ def run(opts):
     except OSError as e:
         print(f"ASM-OUT {out} {e.strerror or type(e).__name__}")
         return 1
+    if not stamped:   # only a `--preview` run gets here with no stamp; `--preview` on a stamped tree is accepted and says nothing
+        print(PREVIEW_LINE)
     print(f"assembled {len(steps)} steps, {len(files)} files, into {out}")
     if "page" not in raws:   # A20
         print(NO_PAGE_NOTE)
@@ -544,6 +562,7 @@ def main(argv):
 
 # ==== self-test ====
 # Everything above this marker is the tool; everything below is the self-test. Case A16 reads the text above the marker (and only that) for anything that could execute what the tool reads.
+# A run of the self-test on a mutated copy of the tool (a mutant run) reddens the 22 M-controls (M-a to M-v) as well as the cases the mutant is aimed at, because any mutant breaks the baseline each of them compares against, so the reader of a mutant run expects them red.
 import ast
 import contextlib
 import hashlib
@@ -779,18 +798,25 @@ def _world(d, big=False, scope=False, strings=None, shell=None, pin=PIN):
     return w
 
 
-def _argv(w, pin=PIN, drop=(), **over):
+def _argv(w, pin=PIN, drop=(), preview=True, **over):
     pairs = [("--data", w["data"]), ("--pin", pin), ("--strings", w["strings"]), ("--shell", w["shell"]), ("--out", w["out"]), ("--graph-src", w["gsrc"])]
-    return [x for k, v in pairs if k not in drop for x in (k, over.get(k[2:], v))] + list(w.get("page_argv", ()))   # a world made by `_page_world` also passes --page (A20 on)
+    return (["--preview"] if preview else []) + [x for k, v in pairs if k not in drop for x in (k, over.get(k[2:], v))] + list(w.get("page_argv", ()))   # a world made by `_page_world` also passes --page (A20 on); every fixture is an unstamped tree, so every run is a preview build (the P11 cases pass `preview=False`)
 
 
-def _cli(argv, env=None, cwd=None, preexec=None):
+def _cli_raw(argv, env=None, cwd=None, preexec=None):
     """(exit code, stdout lines, stderr) of the tool run in a SUBPROCESS (`-I`, 60 s timeout: a tool that blocks on a FIFO fails the case, it does not hang the self-test).
     The stub's NotImplementedError is `_Absent`: the case is red because the behaviour is absent."""
     r = _spawn([sys.executable, "-I", TOOL] + argv, 60, capture_output=True, text=True, env=env, cwd=cwd, preexec_fn=preexec)
     if "NotImplementedError: phase 2" in r.stderr:
         raise _Absent("behaviour absent: the stub raised NotImplementedError('phase 2')")
     return r.returncode, r.stdout.splitlines(), r.stderr
+
+
+def _cli(argv, env=None, cwd=None, preexec=None):
+    """`_cli_raw` with the one PREVIEW line a `--preview` run of an unstamped tree prints first on stdout taken off: every fixture is built through `_argv`, which passes `--preview`, and the older cases
+    assert the success report and the refusal lines alone. The P11 cases, which assert that line, read `_cli_raw`."""
+    rc, lines, err = _cli_raw(argv, env, cwd, preexec)
+    return rc, (lines[1:] if "--preview" in argv and lines[:1] == [PREVIEW_LINE] else lines), err
 
 
 def _refused(w, argv, want, what, out_state="absent"):
@@ -1015,6 +1041,7 @@ TRY_FORMS = (
     ("mailto", "mailto:someone@example.org", False, "absolute", "link", False),
     ("repo-link-at-pin", "https://github.com/lsernau/grh-lean/tree/" + PIN, False, "absolute", "link", True),
 )
+PUB_CASE_IDS = ("P11a", "P11b", "P11c", "P11d", "P11e", "P11f", "P11g", "P11h")   # the cases of the for-publication contract, the assembler's half (C9, cell P11)
 TRY_CASE_IDS = ("A29", "A30", "A31") + tuple("A32-" + f[0] for f in TRY_FORMS) + ("A33", "A34", "A35", "A36", "A37", "A38", "A39", "A40", "A41", "A42", "A43", "A44")
 
 
@@ -1030,7 +1057,7 @@ def _limit_writes(n):
 
 # ---------------------------------------------------------------- the mutation controls: exact specifications, for phase 2 to turn into live checks
 
-CLAUSES = tuple(f"A{i}" for i in range(1, 19)) + ("A7b-element", "A7b-static", "A7b-head", "A7b-surface", "A11b", "A11b-attrs", "A19", "A19-call") + tuple(f"A{i}" for i in range(20, 29)) + TRY_CASE_IDS   # A7b is four cases, one per check the builder's `_run` applies; A11b and A19 are two
+CLAUSES = tuple(f"A{i}" for i in range(1, 19)) + ("A7b-element", "A7b-static", "A7b-head", "A7b-surface", "A11b", "A11b-attrs", "A19", "A19-call") + tuple(f"A{i}" for i in range(20, 29)) + TRY_CASE_IDS + PUB_CASE_IDS   # A7b is four cases, one per check the builder's `_run` applies; A11b and A19 are two
 MUTATIONS = {
     "M-a": ("A3", "in the pin stage, skip the comparison of `commit` with --pin for every step/<id>.json (index.json, spine.json and uses.json are still compared)", ("A3",)),
     "M-b": ("A1", "in the data stage, read a step/<id>.json that is a symlink as if it were a regular file (follow it; no `symlink` refusal for it). Every other symlink refusal "
@@ -1913,7 +1940,8 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
             for k, v in saved.items():
                 setattr(m, k, v)
             m.bs.CODE_ON_SURFACE_REFUSES = flag_was
-        return rc, buf.getvalue().splitlines()
+        lines = buf.getvalue().splitlines()
+        return rc, (lines[1:] if lines[:1] == [PREVIEW_LINE] else lines)   # the PREVIEW line of a `--preview` build is not what these cases assert
 
     def a7b_refuses(fname, stand_in, want, flag=False):
         """(a) a stand-in returning one problem: `run` returns 1, prints one ASM-PAGE line carrying it, writes nothing (no OUT_DIR, no sibling folder)."""
@@ -2910,6 +2938,166 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
         if not ok:
             return ok, "a token in try_link, no page, against the real words: " + why
         return _eq(outs[0][0], 0)
+
+    # ---- P11: the for-publication contract (C9), the assembler's half. A tree is for publication when its index.json holds `"for_publication": true` (the stamp of `build_grh_skeleton.py --for-publication`);
+    # the assembler refuses every other tree by default, and `--preview` is the one way to assemble it. Every tree here is a made-up fixture.
+    PREVIEW = "PREVIEW: not for publication"
+    STAMP_LINE = "ASM-STAMP index.json unstamped"
+    NOKEY = object()
+
+    def pub_world(d, stamp=True, where="index.json"):
+        """`_world` with the stamp `stamp` written under `for_publication` in DATA's `where` (NOKEY: the key removed); a `where` other than index.json leaves index.json as built (unstamped)."""
+        w = _world(d)
+        obj = json.loads(w["files"][where])
+        if stamp is NOKEY:
+            obj.pop("for_publication", None)
+        else:
+            obj["for_publication"] = stamp
+        data = _graph_bytes({"x": obj})["x"]
+        w["files"][where] = data
+        _put(os.path.join(w["data"], *where.split("/")), data)
+        return w
+
+    def pub_built(w, argv, preview):
+        """(ok, why, tree): the run exits 0, stdout is exactly [PREVIEW (when `preview`), the success line, the credits note], stderr is empty; the tree is what was written."""
+        rc, lines, err = _cli_raw(argv)
+        tree = _read_tree(w["out"])[0] if os.path.isdir(w["out"]) else {}
+        want = ([PREVIEW] if preview else []) + [f"assembled {len(_step_names(w['files']))} steps, {len(tree)} files, into {w['out']}", NO_PAGE_LINE]
+        ok, why = _eq((rc, lines, err), (0, want, ""))
+        return ok, why, tree
+
+    def pub_refused(w, argv, want, what):
+        """(ok, why): exit 1, stdout exactly `want`, stderr empty, OUT_DIR absent."""
+        rc, lines, err = _cli_raw(argv)
+        ok, why = _eq((rc, lines, err, os.path.exists(w["out"])), (1, want, "", False))
+        return ok, f"{what}: {why}"
+
+    @case("P11a", "C9: a tree whose index.json carries no `for_publication` key is refused BY DEFAULT: exit 1, exactly one stdout line `ASM-STAMP index.json unstamped`, nothing on stderr, OUT_DIR not created "
+                  "(and an existing empty OUT_DIR left empty)")
+    def _():
+        with _tmp() as d:
+            w = _world(d)
+            ok, why = pub_refused(w, _argv(w, preview=False), [STAMP_LINE], "no stamp, no --preview")
+            if not ok:
+                return ok, why
+            os.mkdir(w["out"])
+            rc, lines, err = _cli_raw(_argv(w, preview=False))
+            return _eq((rc, lines, err, sorted(os.listdir(w["out"]))), (1, [STAMP_LINE], "", []))
+
+    @case("P11b", "C9: with `--preview` an unstamped tree assembles: exit 0, stdout exactly `PREVIEW: not for publication`, then the success line and the credits note, nothing on stderr; the tree is written "
+                  "without a stamp of its own, and `--preview` may stand anywhere among the options")
+    def _():
+        with _tmp() as d:
+            w = _world(d)
+            ok, why, tree = pub_built(w, _argv(w, preview=False) + ["--preview"], True)
+            if not ok:
+                return ok, "--preview last: " + why
+            if "index.json" not in tree or "for_publication" in json.loads(tree["index.json"]):
+                return False, "the unstamped tree was written with a stamp of its own"
+        with _tmp() as d:
+            w = _world(d)
+            ok, why, _tree = pub_built(w, ["--preview"] + _argv(w, preview=False), True)
+            return ok, "--preview first: " + why
+
+    @case("P11c", "C9: a stamped tree assembles with no PREVIEW line (exit 0, the success line and the credits note only, nothing on stderr), and its tree is the tree of the same data built as a preview "
+                  "except index.json and manifest.json: the stamp is carried into the written index.json, and nothing else differs")
+    def _():
+        with _tmp() as d:
+            w = pub_world(d)
+            ok, why, tree = pub_built(w, _argv(w, preview=False), False)
+            if not ok:
+                return ok, why
+        with _tmp() as d:
+            w2 = _world(d)
+            ok, why, tree2 = pub_built(w2, _argv(w2, preview=False) + ["--preview"], True)
+            if not ok:
+                return ok, "the preview build: " + why
+        differ = sorted(k for k in set(tree) | set(tree2) if tree.get(k) != tree2.get(k))
+        ix, ix2 = json.loads(tree["index.json"]), json.loads(tree2["index.json"])
+        return _eq((differ, ix.get("for_publication"), dict(ix, for_publication=None) == dict(ix2, for_publication=None)), (["index.json", "manifest.json"], True, True))
+
+    @case("P11d", "C9, decided here: `--preview` on a STAMPED tree is accepted and prints no PREVIEW line (the line says the tree is not for publication, and this one is): the same exit, stdout, stderr and "
+                  "tree as the run without it")
+    def _():
+        outs = []
+        for extra in ([], ["--preview"]):
+            with _tmp() as d:
+                w = pub_world(d)
+                ok, why, tree = pub_built(w, _argv(w, preview=False) + extra, False)
+                if not ok:
+                    return ok, f"stamped tree, {extra or 'no --preview'}: " + why
+                outs.append(tree)
+        return _eq(outs[0] == outs[1], True)
+
+    @case("P11e", "C9: `--preview` is a flag with no value, at most once: `--preview` twice, `--preview x`, `--preview=1` and `--preview` among no other options are the usage error (exit 2, nothing on "
+                  "stdout, USAGE on stderr, nothing written), on an unstamped and on a stamped tree; USAGE lists `[--preview]`")
+    def _():
+        with _tmp() as d:
+            w = _world(d)
+            bad = {"twice": _argv(w, preview=False) + ["--preview", "--preview"], "with a value": _argv(w, preview=False) + ["--preview", "x"], "with a value, first": ["--preview", "x"] + _argv(w, preview=False), "=1": _argv(w, preview=False) + ["--preview=1"],
+                   "alone": ["--preview"]}
+            for what, argv in bad.items():
+                rc, lines, err = _cli_raw(argv)
+                ok, why = _eq((rc, lines, err.startswith("usage:"), os.path.exists(w["out"])), (2, [], True, False))
+                if not ok:
+                    return ok, f"--preview {what}: " + why
+            rc, lines, err = _cli_raw([])
+            ok, why = _eq((rc, lines, "[--preview]" in err), (2, [], True))
+            if not ok:
+                return ok, "the usage text shows the option: " + why
+        with _tmp() as d:
+            w = pub_world(d)
+            rc, lines, err = _cli_raw(_argv(w, preview=False) + ["--preview", "--preview"])
+            return _eq((rc, lines, err.startswith("usage:"), os.path.exists(w["out"])), (2, [], True, False))
+
+    @case("P11f", "C9: a data tree with no index.json is refused as the data stage always refused it (`ASM-DATA index.json missing`, exit 1), with `--preview` or without, and no stamp line is added on top: "
+                  "the stamp stage reads a parsed index.json; nothing is written")
+    def _():
+        for extra in ([], ["--preview"]):
+            with _tmp() as d:
+                w = pub_world(d)
+                os.remove(os.path.join(w["data"], "index.json"))
+                ok, why = pub_refused(w, _argv(w, preview=False) + extra, ["ASM-DATA index.json missing"], f"index.json missing, {extra or 'no --preview'}")
+                if not ok:
+                    return ok, why
+        return True, ""
+
+    @case("P11g", "C9: a stamp that is not boolean `true` is an absent stamp: the strings \"true\" and \"True\", the numbers 1 and 0, null, false, a list and an object are each refused by default "
+                  "(`ASM-STAMP index.json unstamped`, exit 1, nothing written) and assembled, with the PREVIEW line, under `--preview`; so is a stamp in spine.json with none in index.json")
+    def _():
+        for what, stamp, where in (("\"true\"", "true", "index.json"), ("\"True\"", "True", "index.json"), ("1", 1, "index.json"), ("0", 0, "index.json"), ("null", None, "index.json"),
+                                   ("false", False, "index.json"), ("[true]", [True], "index.json"), ("{}", {}, "index.json"), ("true in spine.json only", True, "spine.json")):
+            with _tmp() as d:
+                w = pub_world(d, stamp, where)
+                ok, why = pub_refused(w, _argv(w, preview=False), [STAMP_LINE], f"stamp {what}")
+                if not ok:
+                    return ok, why
+                ok, why, _tree = pub_built(w, _argv(w, preview=False) + ["--preview"], True)
+                if not ok:
+                    return ok, f"stamp {what} with --preview: " + why
+        return True, ""
+
+    @case("P11h", "C9: the stamp stage comes right after the data stage and before the pin stage, and `--preview` skips only the stamp stage: an unstamped tree with a wrong --pin is refused with the stamp line "
+                  "alone by default, and with `ASM-PIN` lines alone (no PREVIEW line: a refused run prints none) under `--preview`; a STAMPED tree with a wrong --pin is the `ASM-PIN` lines in both")
+    def _():
+        with _tmp() as d:
+            w = _world(d)
+            bad = _argv(w, pin=BAD_PIN, preview=False)
+            ok, why = pub_refused(w, bad, [STAMP_LINE], "unstamped, wrong pin")
+            if not ok:
+                return ok, why
+            rc, lines, err = _cli_raw(bad + ["--preview"])
+            if not (rc == 1 and lines and all(ln.startswith("ASM-PIN ") for ln in lines) and err == "" and not os.path.exists(w["out"])):
+                return False, f"unstamped, wrong pin, --preview: exit {rc}, stdout {lines!r}, stderr {err[-200:]!r}"
+            n_pin = len(lines)
+        with _tmp() as d:
+            w = pub_world(d)
+            for extra in ([], ["--preview"]):
+                rc, lines, err = _cli_raw(_argv(w, pin=BAD_PIN, preview=False) + extra)
+                ok, why = _eq((rc, len(lines), all(ln.startswith("ASM-PIN ") for ln in lines), err, os.path.exists(w["out"])), (1, n_pin, True, "", False))
+                if not ok:
+                    return ok, f"stamped, wrong pin, {extra or 'no --preview'}: " + why
+        return True, ""
 
     for mid in MUTATIONS:
         case(mid, f"mutation control for {MUTATIONS[mid][0]}: {MUTATIONS[mid][1]}; red set {', '.join(MUTATIONS[mid][2])}; every other A-case stays green (live: the A-cases run on a mutated copy of tools/)")(
