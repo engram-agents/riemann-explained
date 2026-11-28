@@ -1,0 +1,1364 @@
+#!/usr/bin/env python3
+"""Repo check of the layered readings: shape, markers, limits, visible-text rule, sidecar, hashes, derived status. Read-only.
+
+A layered reading is an author's Markdown file `<statement id>.md` with four sections in this order:
+`## What this proof uses` (bullets `- label: gives {markers}`), `## Proof` (numbered steps, sub-steps indented, an indented
+comment paragraph under a step), `## About this proof` (prose), `## Not opened` (bullets). Markers on a step or a Uses
+line: `{lean Name}`, `{lean lines a-b}`, `{ai}`, `{cite STATEMENT_ID}`. Beside it may sit `<statement id>.second-read.json`:
+`by`, `second_read_by`, `date`, `order`, and `steps`, a map from item key to the sha256 of the text the second reader read.
+This tool needs no index and no Lean source. Resolving names and line ranges, and cutting Lean windows, is the host build's.
+
+ITEMS. Keys: top-level steps `1`, `2`, ...; sub-steps `2.1`, ...; Uses lines `u1`, `u2`, ...; `about`; Not-opened lines
+`n1`, `n2`, .... Keys come from POSITION: the number written in front of a step is not read, so renumbering changes nothing.
+
+CONTRACT (cases are named by these tags; the self-test plants one small reading per case)
+ T   Item text, the hashed text (UTF-8, LF, sha256 hex, no Unicode normalisation): a step: its first line with the indent
+     and the number token (`N.` and the blanks after it) removed, then its continuation lines (the indented comment) as
+     written, trailing blanks stripped from every line, joined with LF; its sub-steps are NOT part of it. A Uses or
+     Not-opened line: the line with `-` and the blanks after it removed. `about`: the section's lines, blank lines at both
+     ends dropped, trailing blanks stripped, joined with LF. The markers are part of the text.
+ O   Order hash: the steps in document pre-order, one line each `<depth>:<hash>` (depth 0 for top level), joined with LF,
+     sha256 hex. Uses and Not-opened order is not part of it.
+ S   Status: `read` iff a sidecar is present, `by` differs from `second_read_by`, every item has a matching hash and `order`
+     matches; else `draft`. Reasons, one report line each: `no second read`, `by equals second_read_by`,
+     `not checked: <keys>`, `order changed`. An absent sidecar, a missing hash and a stale hash are NOT refusals.
+ K   Keys in `not checked:` are listed in this order: steps in pre-order, Uses lines, `about`, Not-opened lines.
+ D   The report also says which steps and Uses lines have no Lean place and how many of those are checked.
+ V   Visible text = the item's text with the markers parsed out. Refused: `.lean`, `line <digits>` (case-insensitive), a code
+     fence (LREAD-VISIBLE); a leftover `{lean`, `{cite` or `{ai`, an unknown marker, an unclosed brace (LREAD-MARKER).
+ N   Counting: code points are Python `len` of the visible text; a SENTENCE ends at `.`, `?` or `!` followed by whitespace or
+     the end of the text, outside backticks and outside a `$...$` span, not at `e.g.`, `i.e.`, `cf.`; text after the last
+     end counts as one more sentence.
+ L   Limits (refused, never cut): step or sub-step maths at most 2 sentences and 280 code points (LREAD-STEP-LIMIT); a Uses
+     `gives` (the text after the first `: `) at most 2 sentences and 350 (LREAD-GIVES-LIMIT); a comment at most 600 per step
+     or sub-step and About at most 1,500 (LREAD-AI-LIMIT); at most 12 top steps, at most 2 levels below, at least 1 step,
+     the four headings exactly (the old `## Uses` and `## Cited results` are refused, naming the new heading), every step
+     numbered (LREAD-SHAPE); `{cite X}` with X the reading's own statement id (LREAD-CITE).
+ X   LREAD-SIDECAR only for: malformed JSON, a missing key among `by`, `second_read_by`, `date`, `order`, `steps`, a hash
+     that is not 64 lowercase hex, a `steps` key that names nothing in the reading.
+ R   Output: refusals one line each `CODE where msg` on stdout, ALL listed, then `REFUSED: nothing written` on stderr, exit
+     1; with no refusal one report block per reading on stdout, exit 0 (a `draft` is not a refusal here). A reading with
+     refusals prints refusals only, sidecar or not. Nothing is ever written.
+
+The module is importable: `check_reading(md_path, sidecar_path=None, statement_id=None)` returns `(refusals, report)`, two lists
+of lines; `sidecar_path` None means no sidecar. `statement_id` defaults to the file name without `.md`.
+Exit codes: 0 no refusal; 1 a refusal, or CHECKED NOTHING; 2 usage error or an input that cannot be read; 4 the self-test
+failed (a normal run does it quietly first and then reports nothing). `--selftest` prints one `CASE <id> PASS|FAIL` line per case and
+`SELFTEST PASS|FAIL`; exit 0 or 4.
+
+LIMIT. The repo check cannot know whether a Lean name or a line range exists, whether a `{cite}` names a statement node, or
+whether a Lean identifier sits in visible text: those need the index and are the host build's. A matching hash says the text is the
+text the second reader saw, never that the reading is right.
+
+usage: check_layered_readings.py DIR      (DIR holds <statement id>.md and optional <statement id>.second-read.json)
+       check_layered_readings.py --selftest
+"""
+
+import sys
+if sys.version_info[:2] < (3, 12):
+    raise SystemExit("check_layered_readings.py: needs Python 3.12 or newer (tested with 3.12); this is %d.%d.%d at %s" % (sys.version_info[0], sys.version_info[1], sys.version_info[2], sys.executable))
+
+import contextlib
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import tempfile
+
+USAGE = __doc__.split("usage:")[1].strip()
+
+
+# ---------------------------------------------------------------- the tool
+
+HEAD_USES = "## What this proof uses"
+HEADS = [HEAD_USES, "## Proof", "## About this proof", "## Not opened"]
+OLD_HEADS = ("## Uses", "## Cited results")
+MAX_TOP, MAX_DEPTH = 12, 2
+STEP_SENT, STEP_CP, GIVES_SENT, GIVES_CP, AI_STEP, AI_ABOUT = 2, 280, 2, 350, 600, 1500
+STEP_RE = re.compile(r"^([ \t]*)(\d+)\.(?:[ \t]+(.*))?$")
+BULLET_RE = re.compile(r"^-(?:[ \t]+(.*))?$")
+HEX64 = re.compile(r"[0-9a-f]{64}")
+LEFTOVER = re.compile(r"\{(?:lean|cite|ai)")
+LINE_N = re.compile(r"\bline\s+\d+", re.I)
+ABBREV = re.compile(r"(?:^|[^A-Za-z])(?:e\.g|i\.e|cf)$", re.I)
+
+
+def _sha(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _mask(text):
+    """inside[i] is True where text[i] is in a backtick span or a `$...$` span (an opener with no closer is plain text)."""
+    n, inside, i = len(text), [False] * len(text), 0
+    while i < n:
+        c = text[i]
+        if c == "`":
+            j = i
+            while j < n and text[j] == "`":
+                j += 1
+            run, k, found = j - i, j, -1
+            while k < n:
+                if text[k] == "`":
+                    e = k
+                    while e < n and text[e] == "`":
+                        e += 1
+                    if e - k == run:
+                        found = e
+                        break
+                    k = e
+                else:
+                    k += 1
+            if found > 0:
+                for x in range(i, found):
+                    inside[x] = True
+                i = found
+            else:
+                i = j
+        elif c == "$":
+            k = text.find("$", i + 1)
+            if k > 0:
+                for x in range(i, k + 1):
+                    inside[x] = True
+                i = k + 1
+            else:
+                i += 1
+        else:
+            i += 1
+    return inside
+
+
+def _sentences(text):
+    inside, count, last_end = _mask(text), 0, 0
+    for i, ch in enumerate(text):
+        if inside[i] or ch not in ".?!":
+            continue
+        if i + 1 < len(text) and not text[i + 1].isspace():
+            continue
+        if ch == "." and ABBREV.search(text[:i]):
+            continue
+        count += 1
+        last_end = i + 1
+    if text[last_end:].strip():
+        count += 1
+    return count
+
+
+def _strip_markers(text):
+    """(visible text, markers, problems). Markers are parsed outside spans; every marker, good or not, is cut out together
+    with the blanks before it. A marker is a tuple: ("lean", name), ("lines", a, b), ("ai",), ("cite", id)."""
+    mask, pieces, markers, problems, last, i = _mask(text), [], [], [], 0, 0
+    while i < len(text):
+        if text[i] == "{" and not mask[i]:
+            j = text.find("}", i + 1)
+            if j == -1:
+                problems.append("unclosed brace")
+                end = len(text)
+            else:
+                body, end = text[i + 1:j], j + 1
+                m = re.fullmatch(r"lean lines (\d+)-(\d+)", body)
+                if m:
+                    markers.append(("lines", int(m.group(1)), int(m.group(2))))
+                elif re.fullmatch(r"lean (\S+)", body):
+                    markers.append(("lean", body[5:]))
+                elif body == "ai":
+                    markers.append(("ai",))
+                elif re.fullmatch(r"cite (\S+)", body):
+                    markers.append(("cite", body[5:]))
+                else:
+                    problems.append("unknown or malformed marker {" + body + "}")
+            s = i
+            while s > last and text[s - 1] in " \t":
+                s -= 1
+            pieces.append(text[last:s])
+            last, i = end, end
+        else:
+            i += 1
+    pieces.append(text[last:])
+    return "".join(pieces).strip(), markers, problems
+
+
+class _Out:
+    def __init__(self, sid):
+        self.sid, self.lines = sid, []
+
+    def add(self, code, key, msg):
+        where = self.sid if key is None else f"{self.sid}#{key}"
+        self.lines.append(f"{code} {where} {' '.join(msg.split())}")
+
+
+def _visible_checks(out, key, text):
+    if re.search(r"\.lean", text, re.I):
+        out.add("LREAD-VISIBLE", key, "visible text names a Lean file (`.lean`)")
+    if LINE_N.search(text):
+        out.add("LREAD-VISIBLE", key, "visible text names a line number (`line N`)")
+    if "```" in text or "~~~" in text:
+        out.add("LREAD-VISIBLE", key, "visible text holds a code fence")
+    if LEFTOVER.search(text):
+        out.add("LREAD-MARKER", key, "a `{lean`, `{cite` or `{ai` is left in the visible text")
+
+
+def _limit(out, code, key, what, text, max_sent, max_cp):
+    n = _sentences(text)
+    if n > max_sent:
+        out.add(code, key, f"{what} has {n} sentences (limit {max_sent})")
+    if len(text) > max_cp:
+        out.add(code, key, f"{what} has {len(text)} code points (limit {max_cp})")
+
+
+def _split_sections(lines, out):
+    """{slot index: [lines]} for the four sections; shape refusals for the headings."""
+    body, order, cur, pre = {}, [], None, False
+    for ln in lines:
+        s = ln.rstrip(" \t")
+        if s.startswith("## "):
+            if s in OLD_HEADS:
+                out.add("LREAD-SHAPE", None, f"the heading `{s}` is not accepted any more: write `{HEAD_USES}`")
+                slot = 0
+            elif s in HEADS:
+                slot = HEADS.index(s)
+            else:
+                out.add("LREAD-SHAPE", None, f"unknown heading `{s}`")
+                cur = None
+                continue
+            if slot in body:
+                out.add("LREAD-SHAPE", None, f"heading `{HEADS[slot]}` appears twice")
+                cur = None
+                continue
+            body[slot] = []
+            order.append(slot)
+            cur = slot
+        elif cur is not None:
+            body[cur].append(ln)
+        elif not order and s.strip():
+            pre = True
+    if pre:
+        out.add("LREAD-SHAPE", None, "text before the first heading")
+    for slot, h in enumerate(HEADS):
+        if slot not in body:
+            out.add("LREAD-SHAPE", None, f"missing heading `{h}`")
+    if order != sorted(order):
+        out.add("LREAD-SHAPE", None, "the four headings are out of order: " + ", ".join(f"`{h}`" for h in HEADS))
+    return body
+
+
+def _bullets(out, lines, prefix, what):
+    items = []
+    for ln in lines:
+        if not ln.strip():
+            continue
+        m = BULLET_RE.match(ln.rstrip(" \t"))
+        if m is None:
+            out.add("LREAD-SHAPE", None, f"a {what} line must be a `- ` bullet: {ln.strip()[:40]}")
+            continue
+        text = m.group(1) or ""
+        if not text.strip():
+            out.add("LREAD-SHAPE", f"{prefix}{len(items) + 1}", f"a {what} bullet has no text")
+        items.append((f"{prefix}{len(items) + 1}", text.rstrip(" \t")))
+    return items
+
+
+def _parse_proof(out, lines):
+    steps, stack, counters, last = [], [], [], None
+    for ln in lines:
+        if not ln.strip():
+            if last is not None:
+                last["cont"].append("")
+            continue
+        m = STEP_RE.match(ln)
+        indent = len(re.match(r"[ \t]*", ln).group(0))
+        if m:
+            while stack and stack[-1] > indent:
+                stack.pop()
+            if stack and stack[-1] == indent:
+                stack.pop()
+                depth = len(stack)
+            elif stack:
+                depth = len(stack)
+            else:
+                depth = 0
+                if indent:
+                    out.add("LREAD-SHAPE", None, "the first step is indented")
+            counters = counters[:depth + 1]
+            if len(counters) == depth + 1:
+                counters[depth] += 1
+            else:
+                counters.append(1)
+            key = ".".join(str(c) for c in counters)
+            first = (m.group(3) or "").rstrip(" \t")
+            if not first.strip():
+                out.add("LREAD-SHAPE", key, "a step has no text")
+            if depth > MAX_DEPTH:
+                out.add("LREAD-SHAPE", key, f"a step is {depth} levels below the top (limit {MAX_DEPTH})")
+            if depth == 0 and counters[0] == MAX_TOP + 1:
+                out.add("LREAD-SHAPE", None, f"more than {MAX_TOP} top-level steps")
+            last = {"key": key, "depth": depth, "indent": indent, "first": first, "cont": []}
+            steps.append(last)
+            stack.append(indent)
+        elif last is None:
+            out.add("LREAD-SHAPE", None, f"a line in Proof before the first step, which is not numbered: {ln.strip()[:40]}")
+        elif indent <= last["indent"]:
+            out.add("LREAD-SHAPE", None, f"a step not numbered, or a comment not indented below its step: {ln.strip()[:40]}")
+        else:
+            last["cont"].append(ln.rstrip(" \t"))
+    if not steps:
+        out.add("LREAD-SHAPE", None, "Proof has no step")
+    for s in steps:
+        cont = list(s["cont"])
+        while cont and not cont[-1].strip():
+            cont.pop()
+        s["text"] = "\n".join([s["first"]] + cont)
+        s["comment"] = " ".join(c.strip() for c in cont if c.strip())
+    return steps
+
+
+def _sidecar(out, path, keys):
+    """None when absent or unreadable as an object (faults are added to `out`); else the parsed dict."""
+    if path is None or not os.path.isfile(path):
+        return None
+    try:
+        with open(path, "rb") as f:
+            data = json.loads(f.read().decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as e:
+        out.add("LREAD-SIDECAR", "sidecar", f"malformed JSON: {e}")
+        return None
+    if not isinstance(data, dict):
+        out.add("LREAD-SIDECAR", "sidecar", "the sidecar must be a JSON object")
+        return None
+    for k in ("by", "second_read_by", "date", "order", "steps"):
+        if k not in data:
+            out.add("LREAD-SIDECAR", "sidecar", f"missing key `{k}`")
+    for k in ("by", "second_read_by", "date"):
+        if k in data and not (isinstance(data[k], str) and data[k].strip()):
+            out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` must be a non-empty string")
+    if "order" in data and not (isinstance(data["order"], str) and HEX64.fullmatch(data["order"])):
+        out.add("LREAD-SIDECAR", "order", "`order` is not 64 lowercase hex digits")
+    if "steps" in data:
+        if not isinstance(data["steps"], dict):
+            out.add("LREAD-SIDECAR", "steps", "`steps` must be an object from item key to hash")
+        else:
+            for k, v in data["steps"].items():
+                if k not in keys:
+                    out.add("LREAD-SIDECAR", k, f"the key `{k}` names nothing in the reading")
+                if not (isinstance(v, str) and HEX64.fullmatch(v)):
+                    out.add("LREAD-SIDECAR", k, f"the hash of `{k}` is not 64 lowercase hex digits")
+    return data
+
+
+def check_reading(md_path, sidecar_path=None, statement_id=None):
+    """(refusals, report): two lists of lines. Refusals are `CODE where msg`; with any refusal the report is empty.
+    Raises OSError or UnicodeDecodeError when the reading cannot be read; the caller decides what that means."""
+    sid = statement_id
+    if sid is None:
+        base = os.path.basename(md_path)
+        sid = base[:-3] if base.endswith(".md") else base
+    with open(md_path, "rb") as f:
+        text = f.read().decode("utf-8").replace("\r\n", "\n")
+    out = _Out(sid)
+    body = _split_sections(text.split("\n"), out)
+
+    # Uses
+    uses_items = []
+    for key, t in _bullets(out, body.get(0, []), "u", "Uses"):
+        vis, marks, probs = _strip_markers(t)
+        for p in probs:
+            out.add("LREAD-MARKER", key, p)
+        if any(mk[0] == "cite" and mk[1] == sid for mk in marks):
+            out.add("LREAD-CITE", key, "a reading may not cite its own statement")
+        mask, colon = _mask(vis), None
+        for i, ch in enumerate(vis):
+            if ch == ":" and not mask[i] and (i + 1 == len(vis) or vis[i + 1].isspace()):
+                colon = i
+                break
+        gives = vis[colon + 1:].strip() if colon is not None else vis
+        _limit(out, "LREAD-GIVES-LIMIT", key, "the `gives` text", gives, GIVES_SENT, GIVES_CP)
+        _visible_checks(out, key, vis)
+        uses_items.append((key, t, any(mk[0] in ("lean", "lines") for mk in marks)))
+
+    # Proof
+    steps = _parse_proof(out, body.get(1, []))
+    step_items = []
+    for s in steps:
+        key = s["key"]
+        vis, marks, probs = _strip_markers(s["first"])
+        for p in probs:
+            out.add("LREAD-MARKER", key, p)
+        if any(mk[0] == "cite" and mk[1] == sid for mk in marks):
+            out.add("LREAD-CITE", key, "a reading may not cite its own statement")
+        _limit(out, "LREAD-STEP-LIMIT", key, "the maths", vis, STEP_SENT, STEP_CP)
+        _visible_checks(out, key, vis)
+        if s["comment"]:
+            if len(s["comment"]) > AI_STEP:
+                out.add("LREAD-AI-LIMIT", key, f"the comment has {len(s['comment'])} code points (limit {AI_STEP})")
+            _visible_checks(out, key, s["comment"])
+        step_items.append((key, s["text"], any(mk[0] in ("lean", "lines") for mk in marks), s["depth"]))
+
+    # About
+    about_lines = [ln.rstrip(" \t") for ln in body.get(2, [])]
+    while about_lines and not about_lines[0].strip():
+        about_lines.pop(0)
+    while about_lines and not about_lines[-1].strip():
+        about_lines.pop()
+    about_vis = " ".join(x.strip() for x in about_lines if x.strip())
+    if len(about_vis) > AI_ABOUT:
+        out.add("LREAD-AI-LIMIT", "about", f"About has {len(about_vis)} code points (limit {AI_ABOUT})")
+    _visible_checks(out, "about", about_vis)
+
+    # Not opened
+    nots = _bullets(out, body.get(3, []), "n", "Not-opened")
+    for key, t in nots:
+        _visible_checks(out, key, t.strip())
+
+    all_items = ([(k, t, h) for k, t, h, _d in step_items] + uses_items + [("about", "\n".join(about_lines), None)]
+                 + [(k, t, None) for k, t in nots])
+    side = _sidecar(out, sidecar_path, {k for k, _t, _h in all_items})
+    if out.lines:
+        return out.lines, []
+
+    hashes = {k: _sha(t) for k, t, _h in all_items}
+    order_now = _sha("\n".join(f"{d}:{hashes[k]}" for k, _t, _h, d in step_items))
+    checked, reasons = set(), []
+    if side is None:
+        reasons.append("no second read")
+    else:
+        checked = {k for k in hashes if side["steps"].get(k) == hashes[k]}
+        if side["by"] == side["second_read_by"]:
+            reasons.append("by equals second_read_by")
+        missing = [k for k, _t, _h in all_items if k not in checked]
+        if missing:
+            reasons.append("not checked: " + ", ".join(missing))
+        if side["order"] != order_now:
+            reasons.append("order changed")
+    no_lean = [k for k, _t, h in all_items if h is False]
+    report = [f"READING {sid}: {'draft' if reasons else 'read'}"]
+    report += [f"  reason: {r}" for r in reasons]
+    report.append("  no Lean place: " + (", ".join(no_lean) if no_lean else "none"))
+    report.append(f"  checked with no Lean place: {sum(1 for k in no_lean if k in checked)}")
+    report.append(f"  checked: {len(checked)} of {len(all_items)}")
+    return [], report
+
+
+def run_dir(folder):
+    if not os.path.isdir(folder):
+        print(f"not a folder: {folder}", file=sys.stderr)
+        return 2
+    names = sorted(os.listdir(folder))
+    mds = [n[:-3] for n in names if n.endswith(".md") and os.path.isfile(os.path.join(folder, n))]
+    tail = ".second-read.json"
+    sides = {n[:-len(tail)] for n in names if n.endswith(tail) and os.path.isfile(os.path.join(folder, n))}
+    refusals, reports = [], []
+    try:
+        for sid in mds:
+            sp = os.path.join(folder, sid + tail) if sid in sides else None
+            r, rep = check_reading(os.path.join(folder, sid + ".md"), sp, statement_id=sid)
+            refusals += r
+            reports += rep
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"cannot read input: {e}", file=sys.stderr)
+        return 2
+    for sid in sorted(sides - set(mds)):
+        refusals.append(f"LREAD-SIDECAR {sid} the sidecar has no reading beside it ({sid}.md)")
+    if not mds and not refusals:
+        print(f"CHECKED NOTHING: no reading in {folder}")
+        return 1
+    if refusals:
+        for r in refusals:
+            print(r)
+        print("REFUSED: nothing written", file=sys.stderr)
+        return 1
+    for ln in reports:
+        print(ln)
+    return 0
+
+
+def main(a, selftest_first=True):
+    if a[1:] == ["--selftest"]:
+        return selftest()
+    pos = []
+    for x in a[1:]:
+        if x.startswith("--"):
+            print(f"unknown option {x}", file=sys.stderr)
+            print(USAGE, file=sys.stderr)
+            return 2
+        pos.append(x)
+    if len(pos) != 1:
+        print(USAGE, file=sys.stderr)
+        return 2
+    if selftest_first and selftest_quiet() != 0:
+        print("REFUSED: selftest failed; no result reported", file=sys.stderr)
+        return 4
+    return run_dir(pos[0])
+
+
+# ---------------------------------------------------------------- self-test
+# Hashes in the cells are computed HERE from the item text written out by hand, never by the tool, so a wrong hash domain
+# in the tool cannot agree with itself.
+
+def _h(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+BASE_MD = """## What this proof uses
+- Standing assumptions: those of the statement, for the data `D`.
+- Lemma Alpha, bounded sums: the sum of the first `n` terms is at most `n²`. {lean Toy.Alpha.sum_le}
+- Lemma Beta, sign: the quantity `q` is positive. {lean Toy.Beta.pos}
+
+## Proof
+1. By Lemma Alpha, the sum `S` is at most `n²`. {lean lines 10-12}
+2. Split the range in two parts. {lean lines 13-20} {ai}
+   The split point is chosen so both parts have equal weight.
+   1. The left part is bounded by Lemma Alpha. {lean Toy.Alpha.sum_le}
+   2. The right part is positive by Lemma Beta. {lean lines 16-18}
+3. Combine the parts; the total is at most `2 n²`.
+
+## About this proof
+The proof adds two bounds and nothing else. It opens no proof of the lemmas.
+
+## Not opened
+- The proof of Lemma Alpha.
+- The proof of Lemma Beta.
+"""
+
+# (key, text that is hashed), steps in pre-order first, then Uses, about, Not-opened.
+BASE_ITEMS = [
+    ("1", "By Lemma Alpha, the sum `S` is at most `n²`. {lean lines 10-12}"),
+    ("2", "Split the range in two parts. {lean lines 13-20} {ai}\n   The split point is chosen so both parts have equal weight."),
+    ("2.1", "The left part is bounded by Lemma Alpha. {lean Toy.Alpha.sum_le}"),
+    ("2.2", "The right part is positive by Lemma Beta. {lean lines 16-18}"),
+    ("3", "Combine the parts; the total is at most `2 n²`."),
+    ("u1", "Standing assumptions: those of the statement, for the data `D`."),
+    ("u2", "Lemma Alpha, bounded sums: the sum of the first `n` terms is at most `n²`. {lean Toy.Alpha.sum_le}"),
+    ("u3", "Lemma Beta, sign: the quantity `q` is positive. {lean Toy.Beta.pos}"),
+    ("about", "The proof adds two bounds and nothing else. It opens no proof of the lemmas."),
+    ("n1", "The proof of Lemma Alpha."),
+    ("n2", "The proof of Lemma Beta."),
+]
+STEP_KEYS = ["1", "2", "2.1", "2.2", "3"]
+
+
+def _order_of(items):
+    lines = ["%d:%s" % (k.count("."), _h(t)) for k, t in items if k in STEP_KEYS or (k[0].isdigit())]
+    return _h("\n".join(lines))
+
+
+def _sc(items=None, by="Ada", second="Bo", date="2026-11-28", order=None, drop=(), edit=None, top=None):
+    """A sidecar as a dict, built from hand-written item texts."""
+    items = BASE_ITEMS if items is None else items
+    steps = {k: _h(t) for k, t in items if k not in drop}
+    d = {"by": by, "second_read_by": second, "date": date, "order": order if order is not None else _order_of(items), "steps": steps}
+    if edit:
+        edit(d)
+    if top:
+        d.update(top)
+    return d
+
+
+def _js(d):
+    return json.dumps(d)
+
+
+GOOD_SC = _js(_sc())
+
+
+def _sub(md, old, new):
+    assert old in md, f"fixture bug: {old!r} not in the reading"
+    return md.replace(old, new, 1)
+
+
+def _put(d, name, data):
+    with open(os.path.join(d, name), "wb") as f:
+        f.write(data if isinstance(data, bytes) else data.encode("utf-8"))
+
+
+def _rd(md, sc=None, stem="toy"):
+    """(refusals, report) of one planted reading; sc is the sidecar text (or bytes), None for no sidecar."""
+    with tempfile.TemporaryDirectory() as d:
+        _put(d, stem + ".md", md)
+        sp = None
+        if sc is not None:
+            _put(d, stem + ".second-read.json", sc)
+            sp = os.path.join(d, stem + ".second-read.json")
+        return check_reading(os.path.join(d, stem + ".md"), sp)
+
+
+def _cli(files, args=None):
+    """(rc, stdout lines, stderr) of the CLI over a planted folder; files is {name: text}."""
+    with tempfile.TemporaryDirectory() as d:
+        for n, t in files.items():
+            _put(d, n, t)
+        argv = ["check_layered_readings.py"] + (args if args is not None else [d])
+        buf, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
+            rc = main(argv, selftest_first=False)
+        return rc, [x for x in buf.getvalue().split("\n") if x], err.getvalue()
+
+
+def _eq(actual, expected):
+    return actual == expected, f"expected {expected!r}, got {actual!r}"
+
+
+def _codes(refs):
+    return [r.split(" ", 1)[0] for r in refs]
+
+
+def _only(refs, code, n=1, where=None, msg=None):
+    """Exactly n refusal lines, all of `code`; optionally one of them has `where` as its second token and `msg` in its text."""
+    got = _codes(refs)
+    ok = got == [code] * n
+    if ok and where is not None:
+        ok = any(r.split(" ", 2)[1] == where for r in refs)
+    if ok and msg is not None:
+        ok = any(msg in r for r in refs)
+    return ok, f"expected {n} x {code} (where {where!r}, msg {msg!r}), got {refs!r}"
+
+
+def _reasons(rep):
+    return [x for x in rep if x.startswith("  reason: ")]
+
+
+def _rs(rep):
+    """The reason lines except `order changed`: a reworded step changes the hash the order is taken over, so that line
+    comes with every stale step (case S4 pins it); the cells that name keys look at the key line alone."""
+    return [x for x in _reasons(rep) if x != "  reason: order changed"]
+
+
+def _step1(maths, md=BASE_MD):
+    return _sub(md, "By Lemma Alpha, the sum `S` is at most `n²`. {lean lines 10-12}", maths + " {lean lines 10-12}")
+
+
+def _gives(text, md=BASE_MD):
+    return _sub(md, "- Lemma Beta, sign: the quantity `q` is positive. {lean Toy.Beta.pos}", "- Lemma Gamma, long: " + text + " {lean Toy.Gamma.x}")
+
+
+def _comment1(text, md=BASE_MD):
+    return _sub(md, "The split point is chosen so both parts have equal weight.", text)
+
+
+def _about(text, md=BASE_MD):
+    return _sub(md, "The proof adds two bounds and nothing else. It opens no proof of the lemmas.", text)
+
+
+FULL_READ = ["READING toy: read", "  no Lean place: 3, u1", "  checked with no Lean place: 2", "  checked: 11 of 11"]
+
+
+def _selftest_cases():
+    cases = []
+
+    def case(cid, desc):
+        def deco(fn):
+            cases.append((cid, desc, fn))
+            return fn
+        return deco
+
+    # ---- S: status, X: the absent / missing / stale hash are not refusals
+    @case("S1", "[S,D,R] a valid reading with a matching sidecar is `read`: no refusal, the exact report block")
+    def _():
+        return _eq(_rd(BASE_MD, GOOD_SC), ([], FULL_READ))
+
+    @case("S2", "[S,X] an absent sidecar: `draft`, reason `no second read`, no refusal, 0 of 11 checked")
+    def _():
+        refs, rep = _rd(BASE_MD)
+        return _eq((refs, rep[0], _rs(rep), "  checked: 0 of 11" in rep), ([], "READING toy: draft", ["  reason: no second read"], True))
+
+    @case("S2b", "[X] a sidecar path that names no file is an absent sidecar")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "toy.md", BASE_MD)
+            refs, rep = check_reading(os.path.join(d, "toy.md"), os.path.join(d, "toy.second-read.json"))
+        return _eq((refs, rep[0], _rs(rep)), ([], "READING toy: draft", ["  reason: no second read"]))
+
+    @case("S2c", "[X] sidecar_path None means no sidecar even when a file sits beside the reading")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "toy.md", BASE_MD)
+            _put(d, "toy.second-read.json", GOOD_SC)
+            refs, rep = check_reading(os.path.join(d, "toy.md"))
+        return _eq((refs, rep[0]), ([], "READING toy: draft"))
+
+    @case("S3", "[S] `by` equal to `second_read_by` is `draft` with reason `by equals second_read_by` and nothing else")
+    def _():
+        refs, rep = _rd(BASE_MD, _js(_sc(by="Ada", second="Ada")))
+        return _eq((refs, rep[0], _rs(rep)), ([], "READING toy: draft", ["  reason: by equals second_read_by"]))
+
+    @case("S3b", "[S] the names are compared exactly: `ada` and `Ada` differ, so the reading is `read`")
+    def _():
+        refs, rep = _rd(BASE_MD, _js(_sc(by="Ada", second="ada")))
+        return _eq((refs, rep[0]), ([], "READING toy: read"))
+
+    @case("S4", "[S,X,O] one stale hash (step 2.2 reworded) is `draft`, naming the key, not a refusal; the order hash is over the "
+                "current step hashes, so `order changed` comes with it (the literal contract)")
+    def _():
+        md = _sub(BASE_MD, "positive by Lemma Beta.", "positive by Lemma Gamma.")
+        refs, rep = _rd(md, GOOD_SC)
+        return _eq((refs, rep[0], _reasons(rep), "  checked: 10 of 11" in rep),
+                   ([], "READING toy: draft", ["  reason: not checked: 2.2", "  reason: order changed"], True))
+
+    @case("S5", "[S,X] a missing hash for an existing sub-step (2.1) is `draft` naming it, not a refusal")
+    def _():
+        refs, rep = _rd(BASE_MD, _js(_sc(drop=("2.1",))))
+        return _eq((refs, rep[0], _rs(rep)), ([], "READING toy: draft", ["  reason: not checked: 2.1"]))
+
+    @case("S5b", "[S,X] a missing hash for a step with no Lean place (3) and for a Uses line with none (u1): both named")
+    def _():
+        refs, rep = _rd(BASE_MD, _js(_sc(drop=("3", "u1"))))
+        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 3, u1"]))
+
+    @case("S6", "[K] `not checked` lists steps in pre-order, then Uses, then about, then Not-opened lines")
+    def _():
+        md = BASE_MD
+        for old, new in [("Combine the parts", "Join the parts"), ("for the data `D`", "for the data `E`"), ("two bounds", "three bounds"),
+                         ("proof of Lemma Beta.", "proof of Lemma Gamma."), ("By Lemma Alpha, the sum", "By Lemma Alpha the sum")]:
+            md = _sub(md, old, new)
+        refs, rep = _rd(md, GOOD_SC)
+        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 1, 3, u1, about, n2"]))
+
+    @case("S7", "[S] a changed Uses line makes the reading `draft` naming `u2`")
+    def _():
+        refs, rep = _rd(_sub(BASE_MD, "first `n` terms", "first `m` terms"), GOOD_SC)
+        return _eq((refs, rep[0], _rs(rep)), ([], "READING toy: draft", ["  reason: not checked: u2"]))
+
+    @case("S8", "[S] a changed About makes the reading `draft` naming `about`")
+    def _():
+        refs, rep = _rd(_sub(BASE_MD, "two bounds", "three bounds"), GOOD_SC)
+        return _eq((refs, rep[0], _rs(rep)), ([], "READING toy: draft", ["  reason: not checked: about"]))
+
+    @case("S9", "[S] a changed Not-opened line makes the reading `draft` naming `n2` (not n1)")
+    def _():
+        refs, rep = _rd(_sub(BASE_MD, "proof of Lemma Beta.", "proof of Lemma Beta in full."), GOOD_SC)
+        return _eq((refs, rep[0], _rs(rep)), ([], "READING toy: draft", ["  reason: not checked: n2"]))
+
+    @case("S10", "[T,S] a changed comment under step 2 stales `2` only; its sub-steps stay checked")
+    def _():
+        refs, rep = _rd(_comment1("The split point is chosen so the parts differ."), GOOD_SC)
+        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 2"]))
+
+    @case("S11", "[T] a changed sub-step (2.1) stales `2.1` only; the parent's hash does not include its sub-steps")
+    def _():
+        refs, rep = _rd(_sub(BASE_MD, "The left part is bounded", "The left part is also bounded"), GOOD_SC)
+        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 2.1"]))
+
+    @case("S12", "[T] the markers are part of the hashed text: a changed line range stales `1`")
+    def _():
+        refs, rep = _rd(_sub(BASE_MD, "lines 10-12", "lines 10-13"), GOOD_SC)
+        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 1"]))
+
+    @case("S13", "[S] two reasons at once, in the order: by equals second_read_by, then not checked")
+    def _():
+        refs, rep = _rd(_sub(BASE_MD, "Combine the parts", "Join the parts"), _js(_sc(by="Ada", second="Ada")))
+        return _eq(_rs(rep), ["  reason: by equals second_read_by", "  reason: not checked: 3"])
+
+    @case("S14", "[O,S] a stale `order` alone, every hash matching: `draft`, the only reason is `order changed`")
+    def _():
+        refs, rep = _rd(BASE_MD, _js(_sc(order="0" * 64)))
+        return _eq((refs, rep[0], _reasons(rep)), ([], "READING toy: draft", ["  reason: order changed"]))
+
+    @case("S15", "[O,S] a reorder of two top steps (1 and 3 swapped, numbers rewritten 1,2,3) is `draft` and says `order changed`")
+    def _():
+        md = _sub(BASE_MD, "1. By Lemma Alpha, the sum `S` is at most `n²`. {lean lines 10-12}", "1. Combine the parts; the total is at most `2 n²`.")
+        md = _sub(md, "3. Combine the parts; the total is at most `2 n²`.", "3. By Lemma Alpha, the sum `S` is at most `n²`. {lean lines 10-12}")
+        refs, rep = _rd(md, GOOD_SC)
+        return _eq((refs, rep[0], _reasons(rep)), ([], "READING toy: draft", ["  reason: not checked: 1, 3", "  reason: order changed"]))
+
+    @case("S16", "[T] renumbering only (numbers rewritten, texts and order the same) stays `read`")
+    def _():
+        md = BASE_MD
+        for old, new in [("\n1. By", "\n7. By"), ("\n2. Split", "\n9. Split"), ("\n3. Combine", "\n40. Combine"),
+                         ("   1. The left", "   4. The left"), ("   2. The right", "   5. The right")]:
+            md = _sub(md, old, new)
+        return _eq(_rd(md, GOOD_SC), ([], FULL_READ))
+
+    @case("S17", "[S,D] a step with no Lean place, checked, keeps the reading `read` and is counted; unchecked it makes `draft`")
+    def _():
+        good = _rd(BASE_MD, GOOD_SC)[1]
+        bad = _rd(BASE_MD, _js(_sc(drop=("3",))))[1]
+        return _eq((good[1:3], bad[0], _rs(bad)), (["  no Lean place: 3, u1", "  checked with no Lean place: 2"], "READING toy: draft", ["  reason: not checked: 3"]))
+
+    @case("S18", "[D] with an absent sidecar the report still lists the steps with no Lean place, and 0 checked among them")
+    def _():
+        rep = _rd(BASE_MD)[1]
+        return _eq(("  no Lean place: 3, u1" in rep, "  checked with no Lean place: 0" in rep), (True, True))
+
+    @case("S19", "[D] a reading in which every item has a Lean place reports `no Lean place: none`")
+    def _():
+        md = _sub(BASE_MD, "- Standing assumptions: those of the statement, for the data `D`.", "- Standing assumptions: those of the statement. {lean Toy.D}")
+        md = _sub(md, "3. Combine the parts; the total is at most `2 n²`.", "3. Combine the parts. {lean lines 21-22}")
+        items = [(k, t) for k, t in BASE_ITEMS]
+        items = [("u1", "Standing assumptions: those of the statement. {lean Toy.D}") if k == "u1" else (k, t) for k, t in items]
+        items = [("3", "Combine the parts. {lean lines 21-22}") if k == "3" else (k, t) for k, t in items]
+        refs, rep = _rd(md, _js(_sc(items=items)))
+        return _eq((refs, rep), ([], ["READING toy: read", "  no Lean place: none", "  checked with no Lean place: 0", "  checked: 11 of 11"]))
+
+    # ---- T: the hash domain
+    @case("T1", "[T] trailing blanks on a step line, a comment line, a Uses line, an About line and a Not-opened line change nothing")
+    def _():
+        md = BASE_MD
+        for old in ["`n²`. {lean lines 10-12}", "have equal weight.", "for the data `D`.", "and nothing else. It opens no proof of the lemmas.", "proof of Lemma Alpha."]:
+            md = _sub(md, old, old + " \t ")
+        return _eq(_rd(md, GOOD_SC), ([], FULL_READ))
+
+    @case("T2", "[T] a CRLF file hashes like the same file with LF")
+    def _():
+        return _eq(_rd(BASE_MD.replace("\n", "\r\n").encode("utf-8"), GOOD_SC), ([], FULL_READ))
+
+    @case("T3", "[T] a comment's indent is part of the text as written: 3 spaces to 4 stales `2`")
+    def _():
+        refs, rep = _rd(_sub(BASE_MD, "   The split point", "    The split point"), GOOD_SC)
+        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 2"]))
+
+    @case("T4", "[T] no Unicode normalisation: a composed letter against its decomposed form stales the step")
+    def _():
+        items = [("1", "By the café lemma. {lean lines 10-12}") if k == "1" else (k, t) for k, t in BASE_ITEMS]
+        md = _step1("By the café lemma.")
+        ok = _rd(md, _js(_sc(items=items)))
+        bad = _rd(_step1("By the café lemma."), _js(_sc(items=items)))
+        return _eq((ok[0], ok[1][0], bad[1][0], _rs(bad[1])), ([], "READING toy: read", "READING toy: draft", ["  reason: not checked: 1"]))
+
+    @case("T5", "[T] blank lines at both ends of the About section are dropped")
+    def _():
+        md = _sub(BASE_MD, "## About this proof\n", "## About this proof\n\n\n")
+        md = _sub(md, "lemmas.\n\n## Not opened", "lemmas.\n\n\n\n## Not opened")
+        return _eq(_rd(md, GOOD_SC), ([], FULL_READ))
+
+    @case("T6", "[T] extra blank lines between steps and between Uses lines change nothing")
+    def _():
+        md = _sub(BASE_MD, "\n2. Split", "\n\n\n2. Split")
+        md = _sub(md, "\n3. Combine", "\n\n3. Combine")
+        md = _sub(md, "\n- Lemma Beta, sign", "\n\n- Lemma Beta, sign")
+        return _eq(_rd(md, GOOD_SC), ([], FULL_READ))
+
+    @case("T7", "[T] a blank line inside a comment is kept in the hashed text (as written)")
+    def _():
+        md = _sub(BASE_MD, "\n2. Split", "\n   First paragraph here.\n\n   Second paragraph here.\n2. Split")
+        # step 1 now carries a two-paragraph comment
+        t1 = "By Lemma Alpha, the sum `S` is at most `n²`. {lean lines 10-12}\n   First paragraph here.\n\n   Second paragraph here."
+        items = [("1", t1) if k == "1" else (k, t) for k, t in BASE_ITEMS]
+        items_no_blank = [("1", t1.replace("\n\n", "\n")) if k == "1" else (k, t) for k, t in BASE_ITEMS]
+        return _eq((_rd(md, _js(_sc(items=items)))[1][0], _rd(md, _js(_sc(items=items_no_blank)))[1][0]), ("READING toy: read", "READING toy: draft"))
+
+    @case("T8", "[T] the number token takes the blanks after it: `1.   By` hashes like `1. By`")
+    def _():
+        return _eq(_rd(_sub(BASE_MD, "\n1. By", "\n1.   By"), GOOD_SC), ([], FULL_READ))
+
+    @case("T9", "[T] the bullet takes the blanks after it: `-   Lemma` hashes like `- Lemma`")
+    def _():
+        return _eq(_rd(_sub(BASE_MD, "- Lemma Beta, sign", "-   Lemma Beta, sign"), GOOD_SC), ([], FULL_READ))
+
+    @case("T10", "[T] a sub-step's own text is hashed after removing its indent and number: sub-step 2.2 matches `The right part ...`")
+    def _():
+        refs, rep = _rd(BASE_MD, _js(_sc(edit=lambda d: d["steps"].update({"2.2": _h("   2. The right part is positive by Lemma Beta. {lean lines 16-18}")}))))
+        return _eq(_rs(rep), ["  reason: not checked: 2.2"])
+
+    @case("O1", "[O] the order hash is over steps only, `<depth>:<hash>` lines joined by LF: a sidecar built by hand from it matches")
+    def _():
+        lines = ["0:" + _h(BASE_ITEMS[0][1]), "0:" + _h(BASE_ITEMS[1][1]), "1:" + _h(BASE_ITEMS[2][1]), "1:" + _h(BASE_ITEMS[3][1]), "0:" + _h(BASE_ITEMS[4][1])]
+        return _eq(_rd(BASE_MD, _js(_sc(order=_h("\n".join(lines)))))[1][0], "READING toy: read")
+
+    @case("O2", "[O] the depth is part of each order line: a sidecar whose order was taken with every depth 0 does not match a reading with a sub-step")
+    def _():
+        md = "## What this proof uses\n\n## Proof\n1. Alpha.\n   1. Beta.\n2. Gamma.\n\n## About this proof\nText.\n\n## Not opened\n"
+        its = [("1", "Alpha."), ("1.1", "Beta."), ("2", "Gamma."), ("about", "Text.")]
+        steps = {k: _h(t) for k, t in its}
+
+        def sc(order_lines):
+            return _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("\n".join(order_lines)), "steps": steps})
+        right = ["0:" + _h("Alpha."), "1:" + _h("Beta."), "0:" + _h("Gamma.")]
+        flat = ["0:" + _h("Alpha."), "0:" + _h("Beta."), "0:" + _h("Gamma.")]
+        return _eq((_rd(md, sc(right))[1][0], _reasons(_rd(md, sc(flat))[1])), ("READING toy: read", ["  reason: order changed"]))
+
+    # ---- shape
+    def swap(old, new):
+        return _rd(_sub(BASE_MD, old, new))[0]
+
+    @case("SH1", "[L] the old heading `## Uses`: exactly one LREAD-SHAPE, the message names `## What this proof uses`")
+    def _():
+        return _only(swap("## What this proof uses", "## Uses"), "LREAD-SHAPE", msg="## What this proof uses")
+
+    @case("SH1b", "[L] the old heading `## Cited results`: exactly one LREAD-SHAPE naming the new heading")
+    def _():
+        return _only(swap("## What this proof uses", "## Cited results"), "LREAD-SHAPE", msg="## What this proof uses")
+
+    @case("SH2", "[L] a missing heading is LREAD-SHAPE: exactly one refusal for `## Not opened`; only SHAPE refusals when any of the other three is missing")
+    def _():
+        one = _only(swap("## Not opened\n", ""), "LREAD-SHAPE")
+        rest = [set(_codes(swap(h, ""))) for h in ["## About this proof\n", "## Proof\n", "## What this proof uses\n"]]
+        return one[0] and rest == [{"LREAD-SHAPE"}] * 3, repr((one[1], rest))
+
+    @case("SH3", "[L] exactly 12 top steps passes, 13 is one LREAD-SHAPE")
+    def _():
+        def md(n):
+            body = "".join("%d. Step number %d is short.\n" % (i, i) for i in range(1, n + 1))
+            return "## What this proof uses\n- Standing: those.\n\n## Proof\n" + body + "\n## About this proof\nText.\n\n## Not opened\n- Nothing.\n"
+        return _eq((_rd(md(12))[0], _codes(_rd(md(13))[0])), ([], ["LREAD-SHAPE"]))
+
+    @case("SH4", "[L] two levels below the top (2.1.1) passes, three (2.1.1.1) is one LREAD-SHAPE")
+    def _():
+        two = _sub(BASE_MD, "   2. The right part", "      1. Deep one.\n   2. The right part")
+        three = _sub(two, "      1. Deep one.", "      1. Deep one.\n         1. Too deep.")
+        return _eq((_rd(two)[0], _codes(_rd(three)[0])), ([], ["LREAD-SHAPE"]))
+
+    @case("SH5", "[L] a Proof with no step is LREAD-SHAPE (one refusal)")
+    def _():
+        md = "## What this proof uses\n- Standing: those.\n\n## Proof\n\n## About this proof\nText.\n\n## Not opened\n- Nothing.\n"
+        return _only(_rd(md)[0], "LREAD-SHAPE")
+
+    @case("SH6", "[L] a line in Proof that is not numbered (a bullet) is LREAD-SHAPE")
+    def _():
+        return _only(swap("3. Combine the parts", "- Combine the parts"), "LREAD-SHAPE")
+
+    @case("SH7", "[L] text under a step that is not indented below the step's number is LREAD-SHAPE")
+    def _():
+        return _only(swap("   The split point is chosen", "The split point is chosen"), "LREAD-SHAPE")
+
+    @case("SH8", "[L] the headings must be exact and in order: an unknown heading, a duplicate and a swapped pair are each LREAD-SHAPE")
+    def _():
+        unknown = _rd(BASE_MD + "\n## Extra\nText.\n")[0]
+        dup = _rd(BASE_MD + "\n## Not opened\n- Again.\n")[0]
+        swapped = _rd(_sub(_sub(BASE_MD, "## About this proof", "## @@"), "## Not opened", "## About this proof").replace("## @@", "## Not opened"))[0]
+        return _eq((set(_codes(unknown)), set(_codes(dup)), set(_codes(swapped))), ({"LREAD-SHAPE"},) * 3)
+
+    @case("SH9", "[L] text before the first heading is LREAD-SHAPE")
+    def _():
+        return _only(_rd("A title line.\n\n" + BASE_MD)[0], "LREAD-SHAPE")
+
+    @case("SH10", "[L] a Uses or Not-opened line that is not a `- ` bullet is LREAD-SHAPE")
+    def _():
+        a = _only(swap("- Lemma Beta, sign", "Lemma Beta, sign"), "LREAD-SHAPE")
+        b = _only(swap("- The proof of Lemma Beta.", "The proof of Lemma Beta."), "LREAD-SHAPE")
+        return a[0] and b[0], repr((a[1], b[1]))
+
+    @case("SH11", "[L] a step with a number token and no text is LREAD-SHAPE")
+    def _():
+        return _only(swap("3. Combine the parts; the total is at most `2 n²`.", "3."), "LREAD-SHAPE")
+
+    @case("SH12", "[L] a Uses section with no bullet and a Not-opened section with none are accepted (a reading may use or leave nothing)")
+    def _():
+        md = _sub(BASE_MD, "- The proof of Lemma Alpha.\n- The proof of Lemma Beta.\n", "")
+        md = _sub(md, "- Standing assumptions: those of the statement, for the data `D`.\n- Lemma Alpha, bounded sums: the sum of the first `n` terms is at most `n²`. {lean Toy.Alpha.sum_le}\n- Lemma Beta, sign: the quantity `q` is positive. {lean Toy.Beta.pos}\n", "")
+        return _eq(_rd(md)[0], [])
+
+    @case("SH13", "[L] positions, not written numbers, make the keys: steps numbered 5, 5, 5 are three steps `1`, `2`, `3`")
+    def _():
+        md = "## What this proof uses\n\n## Proof\n5. One.\n5. Two.\n5. Three.\n\n## About this proof\nText.\n\n## Not opened\n"
+        its = [("1", "One."), ("2", "Two."), ("3", "Three."), ("about", "Text.")]
+        sc = _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("\n".join("0:" + _h(t) for _k, t in its[:3])), "steps": {k: _h(t) for k, t in its}})
+        return _eq(_rd(md, sc), ([], ["READING toy: read", "  no Lean place: 1, 2, 3", "  checked with no Lean place: 3", "  checked: 4 of 4"]))
+
+    # ---- markers
+    @case("M1", "[V] a `{ai}` left in a comment is exactly one LREAD-MARKER (naming the item)")
+    def _():
+        return _only(swap("have equal weight.", "have equal weight. {ai}"), "LREAD-MARKER", where="toy#2")
+
+    @case("M2", "[V] a leftover `{lean` in About and a leftover `{cite` in a Not-opened line are LREAD-MARKER")
+    def _():
+        a = _only(_rd(_about("The proof is plain {lean X}."))[0], "LREAD-MARKER", where="toy#about")
+        b = _only(swap("- The proof of Lemma Beta.", "- The proof of {cite other}."), "LREAD-MARKER", where="toy#n2")
+        return a[0] and b[0], repr((a[1], b[1]))
+
+    @case("M3", "[V] an unknown marker on a step is LREAD-MARKER")
+    def _():
+        return _only(swap("3. Combine the parts; the total is at most `2 n²`.", "3. Combine the parts. {note here}"), "LREAD-MARKER", where="toy#3")
+
+    @case("M4", "[V] an unclosed brace on a step is LREAD-MARKER")
+    def _():
+        return _only(swap("3. Combine the parts; the total is at most `2 n²`.", "3. Combine the parts. {lean Toy.X"), "LREAD-MARKER", where="toy#3")
+
+    @case("M5", "[V] malformed markers (`{lean}`, `{cite}`, `{lean lines 9}`, `{ai now}`) are each LREAD-MARKER")
+    def _():
+        out = [_only(swap("3. Combine the parts; the total is at most `2 n²`.", "3. Combine the parts. " + m), "LREAD-MARKER") for m in ["{lean}", "{cite}", "{lean lines 9}", "{ai now}"]]
+        return all(o[0] for o in out), repr([o[1] for o in out if not o[0]])
+
+    @case("M6", "[V] braces inside a backtick span or a `$...$` span are not markers")
+    def _():
+        md = _sub(BASE_MD, "3. Combine the parts; the total is at most `2 n²`.", "3. The set `{a, b}` and $\\frac{1}{2}$ are used.")
+        return _eq(_rd(md)[0], [])
+
+    @case("M7", "[V] a marker in the middle of a line is parsed out; a cite of another statement is fine")
+    def _():
+        md = _sub(BASE_MD, "3. Combine the parts; the total is at most `2 n²`.", "3. Combine by {cite other_id} the parts.")
+        return _eq(_rd(md)[0], [])
+
+    @case("M8", "[V] markers parsed out are not visible text: `{lean lines 10-12}` does not trip `line <digits>`")
+    def _():
+        return _eq(_rd(BASE_MD)[0], [])
+
+    @case("M9", "[V] a `{lean` inside backticks in a comment is still a leftover (the rule is literal)")
+    def _():
+        return _only(swap("have equal weight.", "have equal `{lean X}` weight."), "LREAD-MARKER")
+
+    # ---- limits: steps
+    def n_dot(n):
+        return "a" * (n - 1) + "."
+
+    @case("LS1", "[L,N] step maths of exactly 280 code points passes; 281 is exactly one LREAD-STEP-LIMIT")
+    def _():
+        return _eq((_rd(_step1(n_dot(280)))[0], _codes(_rd(_step1(n_dot(281)))[0])), ([], ["LREAD-STEP-LIMIT"]))
+
+    @case("LS2", "[L,N] code points are counted, not bytes: 280 two-byte letters pass, 281 refuse; 280 four-byte letters pass")
+    def _():
+        e = "é"
+        return _eq((_rd(_step1(e * 279 + "."))[0], _codes(_rd(_step1(e * 280 + "."))[0]), _rd(_step1("\U0001d52d" * 279 + "."))[0]), ([], ["LREAD-STEP-LIMIT"], []))
+
+    @case("LS3", "[L] two sentences pass, three are exactly one LREAD-STEP-LIMIT (short text, so the count alone triggers it)")
+    def _():
+        return _eq((_rd(_step1("One. Two."))[0], _codes(_rd(_step1("One. Two. Three."))[0])), ([], ["LREAD-STEP-LIMIT"]))
+
+    @case("LS4", "[L] the limit holds for a sub-step: a three-sentence sub-step 2.1 is LREAD-STEP-LIMIT at `toy#2.1`")
+    def _():
+        return _only(swap("The left part is bounded by Lemma Alpha.", "One. Two. Three."), "LREAD-STEP-LIMIT", where="toy#2.1")
+
+    @case("LS5", "[L,N] the markers are not counted: 280 visible code points plus markers pass")
+    def _():
+        return _eq(_rd(_step1(n_dot(280) + " {ai} {cite other_id}"))[0], [])
+
+    @case("LS6", "[L] a long comment does not count against the step maths limit (the maths line alone is limited)")
+    def _():
+        return _eq(_rd(_comment1("a" * 300 + ". Two. Three. Four."))[0], [])
+
+    # ---- gives
+    @case("LG1", "[L,N] a Uses `gives` of exactly 350 code points passes; 351 is exactly one LREAD-GIVES-LIMIT")
+    def _():
+        return _eq((_rd(_gives(n_dot(350)))[0], _codes(_rd(_gives(n_dot(351)))[0])), ([], ["LREAD-GIVES-LIMIT"]))
+
+    @case("LG2", "[L] a Uses `gives` of three sentences is exactly one LREAD-GIVES-LIMIT; two pass")
+    def _():
+        return _eq((_rd(_gives("One. Two."))[0], _codes(_rd(_gives("One. Two. Three."))[0])), ([], ["LREAD-GIVES-LIMIT"]))
+
+    @case("LG3", "[L] `gives` is the text after the first `: `; the label before it is not counted (a 400-code-point label passes)")
+    def _():
+        md = _sub(BASE_MD, "- Lemma Beta, sign:", "- " + "L" * 400 + ":")
+        return _eq(_rd(md)[0], [])
+
+    @case("LG4", "[L] a Uses line with no `: ` is one gives of its whole visible text")
+    def _():
+        md = _sub(BASE_MD, "- Lemma Beta, sign: the quantity `q` is positive. {lean Toy.Beta.pos}", "- " + n_dot(351))
+        return _only(_rd(md)[0], "LREAD-GIVES-LIMIT", where="toy#u3")
+
+    @case("LG5", "[L] a colon inside backticks does not split the line: the label ends at the first `: ` outside them")
+    def _():
+        md = _sub(BASE_MD, "- Lemma Beta, sign: the quantity `q` is positive. {lean Toy.Beta.pos}", "- Label `a: b`: " + n_dot(350))
+        md2 = _sub(BASE_MD, "- Lemma Beta, sign: the quantity `q` is positive. {lean Toy.Beta.pos}", "- Label `a: b`: " + n_dot(351))
+        return _eq((_rd(md)[0], _codes(_rd(md2)[0])), ([], ["LREAD-GIVES-LIMIT"]))
+
+    # ---- AI limits
+    @case("LA1", "[L] a step comment of exactly 600 code points passes; 601 is exactly one LREAD-AI-LIMIT")
+    def _():
+        return _eq((_rd(_comment1("a" * 600))[0], _only(_rd(_comment1("a" * 601))[0], "LREAD-AI-LIMIT", where="toy#2")[0]), ([], True))
+
+    @case("LA2", "[L] a sub-step comment counts against 600 too: 601 under sub-step 2.1 is LREAD-AI-LIMIT at `toy#2.1`")
+    def _():
+        md = _sub(BASE_MD, "The left part is bounded by Lemma Alpha. {lean Toy.Alpha.sum_le}", "The left part is bounded by Lemma Alpha. {lean Toy.Alpha.sum_le}\n      " + "b" * 601)
+        ok = _sub(BASE_MD, "The left part is bounded by Lemma Alpha. {lean Toy.Alpha.sum_le}", "The left part is bounded by Lemma Alpha. {lean Toy.Alpha.sum_le}\n      " + "b" * 600)
+        return _eq((_rd(ok)[0], _only(_rd(md)[0], "LREAD-AI-LIMIT", where="toy#2.1")[0]), ([], True))
+
+    @case("LA3", "[L] each step has its own 600: two 600-code-point comments in one reading pass")
+    def _():
+        md = _sub(_comment1("a" * 600), "The right part is positive by Lemma Beta. {lean lines 16-18}", "The right part is positive by Lemma Beta. {lean lines 16-18}\n      " + "c" * 600)
+        return _eq(_rd(md)[0], [])
+
+    @case("LA4", "[L] About of exactly 1,500 code points passes; 1,501 is exactly one LREAD-AI-LIMIT at `toy#about`")
+    def _():
+        return _eq((_rd(_about("a" * 1500))[0], _only(_rd(_about("a" * 1501))[0], "LREAD-AI-LIMIT", where="toy#about")[0]), ([], True))
+
+    @case("LA5", "[L,N] a multi-line comment counts its lines stripped and joined by one space: 300 + 1 + 299 = 600 passes, 601 refuses")
+    def _():
+        two = lambda a, b: _sub(BASE_MD, "   The split point is chosen so both parts have equal weight.", "   " + "a" * a + "\n   " + "b" * b)
+        return _eq((_rd(two(300, 299))[0], _codes(_rd(two(300, 300))[0])), ([], ["LREAD-AI-LIMIT"]))
+
+    # ---- visible
+    @case("V1", "[V] `.lean` in a comment is exactly one LREAD-VISIBLE; so is it in maths, Uses, About and Not-opened text")
+    def _():
+        outs = [_only(_rd(m)[0], "LREAD-VISIBLE")[0] for m in [
+            _comment1("See Foo.lean here."), _step1("By Foo.lean."), _sub(BASE_MD, "is positive. {lean", "is in Foo.lean. {lean"),
+            _about("See Foo.lean."), _sub(BASE_MD, "- The proof of Lemma Alpha.", "- The Foo.lean proof.")]]
+        return outs == [True] * 5, repr(outs)
+
+    @case("V2", "[V] `.lean` is matched in any letter case")
+    def _():
+        return _only(_rd(_comment1("See Foo.LEAN here."))[0], "LREAD-VISIBLE")
+
+    @case("V3", "[V] `line 12` in visible text is exactly one LREAD-VISIBLE, in any letter case")
+    def _():
+        a = _only(_rd(_step1("As in line 12 of the file."))[0], "LREAD-VISIBLE")
+        b = _only(_rd(_comment1("As in Line 12 above."))[0], "LREAD-VISIBLE")
+        return a[0] and b[0], repr((a[1], b[1]))
+
+    @case("V4", "[V] `line` without digits, and `lines 12-14`, are not refused (the rule says `line <digits>`)")
+    def _():
+        return _eq((_rd(_comment1("The line below holds."))[0], _rd(_comment1("See lines 12-14."))[0]), ([], []))
+
+    @case("V5", "[V] `line <digits>` inside a longer word (`outline 3`) is not refused")
+    def _():
+        return _eq(_rd(_comment1("The outline 3 is short."))[0], [])
+
+    @case("V6", "[V] a code fence in a comment is exactly one LREAD-VISIBLE; a tilde fence too; in About too")
+    def _():
+        a = _only(_rd(_sub(BASE_MD, "   The split point", "   ```\n   The split point"))[0], "LREAD-VISIBLE")
+        b = _only(_rd(_sub(BASE_MD, "   The split point", "   ~~~\n   The split point"))[0], "LREAD-VISIBLE")
+        c = _only(_rd(_about("Text.\n```\ncode"))[0], "LREAD-VISIBLE", where="toy#about")
+        return a[0] and b[0] and c[0], repr((a[1], b[1], c[1]))
+
+    @case("V7", "[V] one refusal per item and kind: two `.lean` hits in one comment are one LREAD-VISIBLE line")
+    def _():
+        return _only(_rd(_comment1("See A.lean and B.lean."))[0], "LREAD-VISIBLE")
+
+    # ---- cite
+    @case("C1", "[L] `{cite toy}` in the reading `toy` (its own statement id) is exactly one LREAD-CITE; another id is fine")
+    def _():
+        own = _only(_rd(_sub(BASE_MD, "3. Combine the parts;", "3. Combine {cite toy} the parts;"))[0], "LREAD-CITE", where="toy#3")
+        return own[0] and _rd(_sub(BASE_MD, "3. Combine the parts;", "3. Combine {cite toy2} the parts;"))[0] == [], repr(own[1])
+
+    @case("C2", "[L] the own id is the file name without `.md`, dots kept: `{cite A.b.s2}` in `A.b.s2.md` is LREAD-CITE")
+    def _():
+        refs, _rep = _rd(_sub(BASE_MD, "3. Combine the parts;", "3. Combine {cite A.b.s2} the parts;"), stem="A.b.s2")
+        return _only(refs, "LREAD-CITE", where="A.b.s2#3")
+
+    @case("C3", "[L] a self-cite in a Uses line is LREAD-CITE at the Uses key")
+    def _():
+        return _only(_rd(_sub(BASE_MD, "positive. {lean Toy.Beta.pos}", "positive. {cite toy}"))[0], "LREAD-CITE", where="toy#u3")
+
+    # ---- sidecar
+    @case("SC1", "[X] malformed JSON is exactly one LREAD-SIDECAR")
+    def _():
+        return _only(_rd(BASE_MD, "{not json")[0], "LREAD-SIDECAR")
+
+    @case("SC2", "[X] a JSON value that is not an object, and bytes that are not UTF-8, are LREAD-SIDECAR")
+    def _():
+        a = _only(_rd(BASE_MD, "[1, 2]")[0], "LREAD-SIDECAR")
+        b = _only(_rd(BASE_MD, b"\xff\xfe{}")[0], "LREAD-SIDECAR")
+        return a[0] and b[0], repr((a[1], b[1]))
+
+    @case("SC3", "[X] a missing key among by, second_read_by, date, order, steps is exactly one LREAD-SIDECAR naming the key")
+    def _():
+        out = []
+        for k in ["by", "second_read_by", "date", "order", "steps"]:
+            d = _sc()
+            del d[k]
+            r = _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", msg=k)
+            out.append(r[0])
+        return out == [True] * 5, repr(out)
+
+    @case("SC4", "[X] a hash that is not 64 lowercase hex (uppercase, 63 long, non-hex, not a string) is LREAD-SIDECAR at its key")
+    def _():
+        h = _h("x")
+        out = []
+        for bad in [h.upper(), h[:63], "g" * 64, h + "0", 7, None]:
+            d = _sc()
+            d["steps"]["2.1"] = bad
+            out.append(_only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#2.1")[0])
+        return out == [True] * 6, repr(out)
+
+    @case("SC5", "[X] a bad `order` is LREAD-SIDECAR at `toy#order`")
+    def _():
+        d = _sc()
+        d["order"] = "abc"
+        return _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#order")
+
+    @case("SC6", "[X] a `steps` key that names nothing in the reading (`4`, `2.3`, `u4`, `n3`, `x`) is LREAD-SIDECAR at that key")
+    def _():
+        out = []
+        for k in ["4", "2.3", "2.1.1", "u4", "n3", "x"]:
+            d = _sc()
+            d["steps"][k] = _h("x")
+            out.append(_only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#" + k)[0])
+        return out == [True] * 6, repr(out)
+
+    @case("SC7", "[X,R] several sidecar faults are all listed: a missing `date`, a bad hash and a stray key are three lines")
+    def _():
+        d = _sc()
+        del d["date"]
+        d["steps"]["1"] = "zz"
+        d["steps"]["q"] = _h("x")
+        return _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", n=3)
+
+    @case("SC8", "[X] `steps` that is not an object, and `by` that is empty or not a string, are LREAD-SIDECAR")
+    def _():
+        a = _only(_rd(BASE_MD, _js(_sc(top={"steps": ["1"]})))[0], "LREAD-SIDECAR")
+        b = _only(_rd(BASE_MD, _js(_sc(by="")))[0], "LREAD-SIDECAR", msg="by")
+        c = _only(_rd(BASE_MD, _js(_sc(second=5)))[0], "LREAD-SIDECAR", msg="second_read_by")
+        return a[0] and b[0] and c[0], repr((a[1], b[1], c[1]))
+
+    @case("SC9", "[X] an extra top-level key in the sidecar is ignored, and `date` is not checked for form")
+    def _():
+        return _eq(_rd(BASE_MD, _js(_sc(top={"note": "x"}, date="whenever")))[0], [])
+
+    @case("SC10", "[X,R] a reading with refusals and a perfect sidecar prints refusals only (no report block)")
+    def _():
+        refs, rep = _rd(_sub(BASE_MD, "have equal weight.", "have equal weight. {ai}"), GOOD_SC)
+        return _eq((_codes(refs), rep), (["LREAD-MARKER"], []))
+
+    @case("SC11", "[X] a malformed sidecar beside a valid reading is a refusal and no report")
+    def _():
+        refs, rep = _rd(BASE_MD, "nope")
+        return _eq((_codes(refs), rep), (["LREAD-SIDECAR"], []))
+
+    @case("SC12", "[X] a missing hash is not a refusal even when a hash for another key is stale")
+    def _():
+        d = _sc(drop=("1",))
+        d["steps"]["3"] = _h("something else")
+        refs, rep = _rd(BASE_MD, _js(d))
+        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 1, 3"]))
+
+    # ---- R: all listed
+    @case("R1", "[R] all refusals are listed, not the first: seven faults in one reading give seven lines, every line `CODE where msg`")
+    def _():
+        md = _step1("One. Two. Three.")                                        # STEP-LIMIT
+        md = _sub(md, "have equal weight.", "have equal weight. {ai}")         # MARKER
+        md = _sub(md, "- Lemma Beta, sign: the quantity `q` is positive.", "- Lemma Beta, sign: " + n_dot(351))   # GIVES
+        md = _sub(md, "3. Combine the parts; the total is at most `2 n²`.", "3. See line 12.")   # VISIBLE
+        md = _about("a" * 1501, md)                                            # AI
+        md = _sub(md, "- The proof of Lemma Alpha.", "- The proof of {cite toy}.")    # MARKER leftover + CITE? the cite is a leftover marker too
+        md = _sub(md, "## Not opened\n", "## Not opened\n- The Foo.lean proof.\n")    # VISIBLE
+        refs, _rep = _rd(md)
+        shaped = all(re.fullmatch(r"LREAD-[A-Z-]+ \S+ .+", r) for r in refs)
+        got = sorted(set(_codes(refs)))
+        return _eq((shaped, got, len(refs) >= 7), (True, ["LREAD-AI-LIMIT", "LREAD-GIVES-LIMIT", "LREAD-MARKER", "LREAD-STEP-LIMIT", "LREAD-VISIBLE"], True))
+
+    # ---- N: the sentence rule
+    def sent_ok(text):
+        """True when the maths text is within 2 sentences (the tool counted at most 2)."""
+        return _rd(_step1(text))[0] == []
+
+    @case("N1", "[N] a decimal (`3.5`) does not end a sentence: `Take 3.5 as the bound. It holds. 2.5 more.` is three, `Take 3.5 as the bound. It holds.` is two")
+    def _():
+        return _eq((sent_ok("Take 3.5 as the bound. It holds."), sent_ok("Take 3.5 as the bound. It holds. Then 2.5 more.")), (True, False))
+
+    @case("N2", "[N] `e.g.`, `i.e.` and `cf.` do not end a sentence")
+    def _():
+        t = "Use a case, e.g. the first one, i.e. the small one, cf. Alpha. It holds."
+        return _eq((sent_ok(t), sent_ok(t + " More.")), (True, False))
+
+    @case("N2b", "[N] the exclusion is for the abbreviation only: `Use the e. Then g. Then h.` has three sentences")
+    def _():
+        return _eq(sent_ok("Use the e. Then g. Then h."), False)
+
+    @case("N3", "[N] a period inside backticks does not end a sentence")
+    def _():
+        return _eq((sent_ok("Apply `x. y` then `a. b. c. d` here. Then stop."), sent_ok("Apply `x. y` here. Then. Stop.")), (True, False))
+
+    @case("N4", "[N] a period inside a `$...$` span does not end a sentence")
+    def _():
+        return _eq((sent_ok("Let $a. b. c. d$ be given. Then stop."), sent_ok("Let $a. b$ be given. Then. Stop.")), (True, False))
+
+    @case("N5", "[N] `?` and `!` end a sentence")
+    def _():
+        return _eq((sent_ok("Is it so? Yes."), sent_ok("Is it so? Yes! It is."), sent_ok("Stop! Go! Run.")), (True, False, False))
+
+    @case("N6", "[N] a terminator inside a span does not end a sentence for `?` and `!` either")
+    def _():
+        return _eq(sent_ok("Is `a? b! c? d!` set? Yes."), True)
+
+    @case("N7", "[N] text after the last terminator counts as one more sentence: `One. Two. Three` is three, `One. Two` is two")
+    def _():
+        return _eq((sent_ok("One. Two. Three"), sent_ok("One. Two")), (False, True))
+
+    @case("N8", "[N] a terminator must be followed by whitespace or the end of the text: `A.B.C.D.` is one sentence")
+    def _():
+        return _eq(sent_ok("A.B.C.D."), True)
+
+    @case("N10", "[N] `...` followed by a space ends one sentence")
+    def _():
+        return _eq(sent_ok("Wait... Then go."), True)
+
+    # ---- output / CLI
+    @case("CLI1", "[R] a folder with refusals: one line each `CODE where msg` on stdout, `REFUSED: nothing written` on stderr, exit 1")
+    def _():
+        rc, out, err = _cli({"toy.md": _sub(BASE_MD, "have equal weight.", "have equal weight. {ai}")})
+        return _eq((rc, [o.split(" ", 1)[0] for o in out], err.strip()), (1, ["LREAD-MARKER"], "REFUSED: nothing written"))
+
+    @case("CLI2", "[R] a clean folder: exit 0, nothing on stderr, one report block per reading, sidecars paired by statement id (dots kept)")
+    def _():
+        rc, out, err = _cli({"toy.md": BASE_MD, "toy.second-read.json": GOOD_SC, "A.b.s2.md": BASE_MD, "other.md": BASE_MD})
+        heads = [o for o in out if o.startswith("READING ")]
+        return _eq((rc, err, heads), (0, "", ["READING A.b.s2: draft", "READING other: draft", "READING toy: read"]))
+
+    @case("CLI3", "[R] with a refusal in one reading and another reading fine, the run prints refusals only")
+    def _():
+        rc, out, err = _cli({"a.md": BASE_MD, "b.md": _step1("One. Two. Three."), "a.second-read.json": GOOD_SC})
+        return _eq((rc, [o.split(" ", 1)[0] for o in out], any(o.startswith("READING") for o in out)), (1, ["LREAD-STEP-LIMIT"], False))
+
+    @case("CLI4", "[R] the refusal `where` names the reading: `b#1` for step 1 of reading b")
+    def _():
+        rc, out, err = _cli({"b.md": _step1("One. Two. Three.")})
+        return _eq(out[0].split(" ", 2)[1], "b#1")
+
+    @case("CLI5", "[R] a sidecar with no reading beside it is LREAD-SIDECAR (exit 1)")
+    def _():
+        rc, out, err = _cli({"toy.md": BASE_MD, "ghost.second-read.json": GOOD_SC})
+        return _eq((rc, [o.split(" ", 2)[:2] for o in out]), (1, [["LREAD-SIDECAR", "ghost"]]))
+
+    @case("CLI6", "[R] a folder with no reading prints `CHECKED NOTHING` and exits 1")
+    def _():
+        rc, out, err = _cli({"notes.txt": "x"})
+        return _eq((rc, any(o.startswith("CHECKED NOTHING") for o in out)), (1, True))
+
+    @case("CLI7", "[R] usage errors: no argument, two arguments, an unknown option, a folder that does not exist: USAGE on stderr (or a message) and exit 2")
+    def _():
+        rcs = []
+        for args in [[], ["a", "b"], ["--bogus"]]:
+            rc, out, err = _cli({}, args)
+            rcs.append((rc, out, "usage:" in err or "check_layered_readings.py DIR" in err))
+        rc, out, err = _cli({}, ["/nonexistent/folder/for/this/test"])
+        return _eq((rcs, rc, out), ([(2, [], True)] * 3, 2, []))
+
+    @case("CLI8", "[R] a reading that cannot be decoded is an input error: exit 2, no refusal line")
+    def _():
+        rc, out, err = _cli({"toy.md": b"\xff\xfe## x"})
+        return _eq((rc, out), (2, []))
+
+    @case("RO1", "[R] read-only: the folder is byte-identical, with identical modification times and no new file, after a run (clean and refusing)")
+    def _():
+        def snap(d):
+            return sorted((n, open(os.path.join(d, n), "rb").read(), os.stat(os.path.join(d, n)).st_mtime_ns) for n in os.listdir(d))
+        res = []
+        for md in [BASE_MD, _step1("One. Two. Three.")]:
+            with tempfile.TemporaryDirectory() as d:
+                _put(d, "toy.md", md)
+                _put(d, "toy.second-read.json", GOOD_SC)
+                before = snap(d)
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    main(["check_layered_readings.py", d], selftest_first=False)
+                check_reading(os.path.join(d, "toy.md"), os.path.join(d, "toy.second-read.json"))
+                res.append(snap(d) == before)
+        return _eq(res, [True, True])
+
+    @case("API1", "[R] check_reading returns two lists of strings: (refusals, report); a clean draft has an empty refusal list and a non-empty report")
+    def _():
+        refs, rep = _rd(BASE_MD)
+        return _eq((type(refs), type(rep), refs, len(rep) > 0, all(isinstance(x, str) for x in rep)), (list, list, [], True, True))
+
+    @case("API2", "[R] statement_id overrides the file name for the report and the self-cite check")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "x.md", _sub(BASE_MD, "3. Combine the parts;", "3. Combine {cite real_id} the parts;"))
+            refs, rep = check_reading(os.path.join(d, "x.md"), None, statement_id="real_id")
+        return _eq((_codes(refs), rep), (["LREAD-CITE"], []))
+
+    return cases
+
+
+def selftest(verbose=True):
+    ok, n = True, 0
+    for cid, desc, fn in _selftest_cases():
+        n += 1
+        try:
+            good, detail = fn()
+        except Exception as e:  # a crash is a failed case, not a skipped one
+            good, detail = False, f"{type(e).__name__}: {e}"
+        ok = ok and bool(good)
+        if verbose:
+            print(f"CASE {cid} {'PASS' if good else 'FAIL'} {desc}")
+            if not good:
+                print(f"  detail: {detail}")
+    if verbose:
+        print("SELFTEST " + ("PASS" if ok else "FAIL") + f" ({n} cases)")
+    return 0 if ok else 4
+
+
+def selftest_quiet():
+    with contextlib.redirect_stdout(io.StringIO()):
+        return selftest(verbose=False)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
