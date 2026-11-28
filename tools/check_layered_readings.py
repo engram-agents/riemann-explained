@@ -36,7 +36,8 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
  W   Stale reads. A sidecar hash that matches no current item is not a refusal and does not change the status. When there is
      one, the report says `stale read: <n> hash(es) match nothing (steps: a, uses: b, not_opened: c, about: yes|no)`, <n>
      counting distinct hashes per list and `about` as 1 when it differs from the current About.
- D   The report also says which steps and Uses lines have no Lean place and how many of those are checked.
+ D   The report also says which steps and Uses lines have no Lean place and how many of those are checked:
+     `  no Lean place (N): k1, k2` (`  no Lean place (0): none`) and `  checked with no Lean place: C of N`.
  V   Visible text = the item's text with the markers parsed out (a marker and the blanks before it are cut). Refused:
      `.lean`, `line <digits>` (case-insensitive), a code fence, that is ``` anywhere in a line or a line whose first non-blank
      characters are ~~~ (LREAD-VISIBLE); a leftover `{lean`, `{cite` or `{ai`, an unknown or malformed marker, an unclosed brace, a stray `}`
@@ -547,8 +548,8 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
     report += [f"  reason: {r}" for r in reasons]
     if stale:
         report.append(stale)
-    report.append("  no Lean place: " + (", ".join(no_lean) if no_lean else "none"))
-    report.append(f"  checked with no Lean place: {sum(1 for k in no_lean if k in checked)}")
+    report.append(f"  no Lean place ({len(no_lean)}): " + (", ".join(no_lean) if no_lean else "none"))
+    report.append(f"  checked with no Lean place: {sum(1 for k in no_lean if k in checked)} of {len(no_lean)}")
     report.append(f"  checked: {len(checked)} of {len(all_items)}")
     return [], report
 
@@ -818,7 +819,7 @@ def _about(text, md=BASE_MD):
     return _sub(md, "The proof adds two bounds and nothing else. It opens no proof of the lemmas.", text)
 
 
-FULL_READ = ["READING toy: read", "  no Lean place: 3, u1", "  checked with no Lean place: 2", "  checked: 11 of 11"]
+FULL_READ = ["READING toy: read", "  no Lean place (2): 3, u1", "  checked with no Lean place: 2 of 2", "  checked: 11 of 11"]
 
 
 def _selftest_cases():
@@ -1003,14 +1004,14 @@ def _selftest_cases():
     def _():
         good = _rd(BASE_MD, GOOD_SC)[1]
         bad = _rd(BASE_MD, _js(_sc(drop=("3",))))[1]
-        return _eq((good[1:3], bad[0], _reasons(bad)), (["  no Lean place: 3, u1", "  checked with no Lean place: 2"], "READING toy: draft", [_nc(_v("3"))]))
+        return _eq((good[1:3], bad[0], _reasons(bad)), (["  no Lean place (2): 3, u1", "  checked with no Lean place: 2 of 2"], "READING toy: draft", [_nc(_v("3"))]))
 
-    @case("S18", "[D] with an absent sidecar the report still lists the steps with no Lean place, and 0 checked among them")
+    @case("S18", "[D] with an absent sidecar the report still lists the steps with no Lean place, and 0 of them checked")
     def _():
         rep = _rd(BASE_MD)[1]
-        return _eq(("  no Lean place: 3, u1" in rep, "  checked with no Lean place: 0" in rep), (True, True))
+        return _eq(("  no Lean place (2): 3, u1" in rep, "  checked with no Lean place: 0 of 2" in rep), (True, True))
 
-    @case("S19", "[D] a reading in which every item has a Lean place reports `no Lean place: none`")
+    @case("S19", "[D] a reading in which every item has a Lean place reports `no Lean place (0): none` and `checked with no Lean place: 0 of 0`")
     def _():
         md = _sub(BASE_MD, "- Standing assumptions: those of the statement, for the data `D`.", "- Standing assumptions: those of the statement. {lean Toy.D}")
         md = _sub(md, "3. Combine the parts; the total is at most `2 n²`.", "3. Combine the parts. {lean lines 21-22}")
@@ -1018,7 +1019,7 @@ def _selftest_cases():
         items = [("u1", "Standing assumptions: those of the statement. {lean Toy.D}") if k == "u1" else (k, t) for k, t in items]
         items = [("3", "Combine the parts. {lean lines 21-22}") if k == "3" else (k, t) for k, t in items]
         refs, rep = _rd(md, _js(_sc(items=items)))
-        return _eq((refs, rep), ([], ["READING toy: read", "  no Lean place: none", "  checked with no Lean place: 0", "  checked: 11 of 11"]))
+        return _eq((refs, rep), ([], ["READING toy: read", "  no Lean place (0): none", "  checked with no Lean place: 0 of 0", "  checked: 11 of 11"]))
 
     # ---- T: the hash domain
     @case("T1", "[T] trailing blanks on a step line, a comment line, a Uses line, an About line and a Not-opened line change nothing")
@@ -1171,7 +1172,7 @@ def _selftest_cases():
     def _():
         md = _mini_md("5. One.\n5. Two.\n5. Three.\n")
         return _eq(_rd(md, _mini_sc(["One.", "Two.", "Three."], [0, 0, 0])),
-                   ([], ["READING toy: read", "  no Lean place: 1, 2, 3", "  checked with no Lean place: 3", "  checked: 4 of 4"]))
+                   ([], ["READING toy: read", "  no Lean place (3): 1, 2, 3", "  checked with no Lean place: 3 of 3", "  checked: 4 of 4"]))
 
     # ---- markers
     @case("M1", "[V] a `{ai}` left in a comment is exactly one LREAD-MARKER (naming the item)")
@@ -1841,7 +1842,7 @@ def _selftest_cases():
               "- Lines only: words here. {lean lines 3-4}\n\n## Proof\n1. Only ai. {ai}\n2. Only cite. {cite other}\n3. Has name. {lean Toy.X}\n"
               "4. Has lines. {lean lines 3-4}\n\n## About this proof\nText.\n\n## Not opened\n")
         refs, rep = _rd(md)
-        return _eq((refs, "  no Lean place: 1, 2, u1, u2" in rep), ([], True))
+        return _eq((refs, "  no Lean place (4): 1, 2, u1, u2" in rep), ([], True))
 
     @case("AB1", "[T] the About hash keeps the leading blanks of its first line and joins its lines with LF (the mutants: strip both ends; join with a space)")
     def _():
