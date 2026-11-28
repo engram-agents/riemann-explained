@@ -14,7 +14,7 @@
      sheet-status, sheet-tool, crumbs, crumb, crumb-here, crumb-role   chrome this module creates
      note-label, note-source, note-body   the repository's note, only when the card has one (info.note), directly after the status line (and after info.lead)
      info.lead / info.tail   arrays of nodes the page built (statement.js): lead goes between the status line and the note, tail after the note; both
-                        are released with the note's nodes
+                        are released with the note's nodes. With info.leanLayer (an array) the order is lead, tail, then ONE div.lean-layer holding the note and those nodes.
      note-typeset-line, note-toggle   only when the page says the maths face is on (info.note.typeset): the line under the source line (told only of
                         the maths-type view) and the button that swaps the rendering for the exact text and back (aria-pressed true = exact text);
                         note-exact on the body while the exact text is shown. A card shown again always starts on the rendering.
@@ -172,7 +172,10 @@ export function createSheet(parts, strings, hooks, signal) {
       kids.push(noteBody);
       noteKids = kids;
     }
-    const placed = [...lead, ...noteKids, ...tail];
+    /* THE LEAN LAYER (page B): when the page passes `info.leanLayer` (an array of nodes, possibly empty) the repository's note and those nodes go together, in that order, into ONE
+       div.lean-layer placed after the tail; graph.css hides it unless the one control has shown the Lean side (lean.js). Without `info.leanLayer` the order is as it always was. */
+    const layerKids = info.leanLayer ? [...noteKids, ...info.leanLayer] : null;
+    const placed = layerKids ? [...lead, ...tail, ...(layerKids.length ? [el("div", { class: "lean-layer" }, layerKids)] : [])] : [...lead, ...noteKids, ...tail];
     if (placed.length) {
       rec.noteEls = placed;
       const first = article.firstChild;

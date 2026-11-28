@@ -1,5 +1,5 @@
-/* Page B, piece 1: the maths-first words (Ariadne's word proposal and the settled list). The page-first rule: the page ACCEPTS a key before the builder writes it. It ACCEPTS eleven words as one all-or-none group and one optional word, and draws nothing from them.
-   The fixture is the made-up maths sample (fixtures/maths): its index carries the statement words and the eleven; `base()` takes them out. */
+/* Page B, piece 1: the maths-first words (Ariadne's word proposal and the settled list). The page-first rule: the page ACCEPTS a key before the builder writes it. It ACCEPTS eleven words as one all-or-none group and one optional word (in piece 1 it drew nothing from them; piece 3 draws the control and the card, see test_page_browser.py).
+   The fixture is the made-up maths-first sample (fixtures/mathsfirst, the maths sample plus the words): its index carries the statement words and the eleven; `base()` takes them out; fixtures/maths carries none. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import path from "node:path";
 import { DataError, validateIndex, MATHS_STRINGS, MATHS_OPTIONAL, STATEMENT_STRINGS, USES_LIBRARY_STRINGS, READING_STRINGS, CUE_STRINGS, READING_NONE, mathsWordsOn } from "../data.js";
 
 const FIX = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures");
-const fixture = () => JSON.parse(readFileSync(path.join(FIX, "maths", "index.json"), "utf8"));
+const fixture = () => JSON.parse(readFileSync(path.join(FIX, "mathsfirst", "index.json"), "utf8"));
 const base = () => { const i = fixture(); for (const k of MATHS_STRINGS) delete i.strings[k]; return i; };      // the maths fixture holds the eleven words; the cases start without them
 const WORDS = {
   lean_sources_show: "Show the Lean sources", lean_sources_hide: "Hide the Lean sources", decl_number_tag: "{kind} {number}", reading_rests_on_heading: "What it rests on",
@@ -32,6 +32,8 @@ test("the group is these eleven words, the optional one is file_summary_label, a
   assert.equal(mathsWordsOn(fixture().strings), true);
   assert.deepEqual(MATHS_STRINGS.filter((k) => typeof fixture().strings[k] !== "string"), []);
   validateIndex(fixture());
+  const plain = JSON.parse(readFileSync(path.join(FIX, "maths", "index.json"), "utf8"));
+  assert.equal(mathsWordsOn(plain.strings), false, "fixtures/maths carries the data keys and none of the words");
 });
 
 test("the eleven words together validate, and the strings carry them as given", () => {

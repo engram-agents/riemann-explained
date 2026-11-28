@@ -1,6 +1,8 @@
 /* THE STATEMENT CARD's pieces (spec H, amendments 1 and 2). A pure builder: buildStatement(...) -> { lead, tail }, two arrays of nodes that app.js hands to
    the sheet (sheet.js showCard puts `lead` between the status line and the repository's note, `tail` after the note). In the card's order:
 
+     (PAGE B, with the maths-first words on and a `math` on the step: lead = div.decl-math (our statement through the note renderer); tail = [the reading block], the here-uses list, the prompt; and `layer` =
+      the pieces below that are the Lean side (name, heading, no-note lines, the Lean statement unhidden, the other-files uses), which the sheet puts after the note inside one div.lean-layer)
      lead  p.decl-name            the full Lean name in <code>
            div.decl-heading       only when the step has a heading: p.decl-heading-label, then the heading through renderNote (the maths face when on)
            p.note-label, p.decl-no-note    only when the step has NO note (the label, then decl_no_note); with a note the sheet draws label, source and note
@@ -17,6 +19,7 @@
    the prompt, and every listener carries the page's abort signal. The two buttons live inside the card body, never in the sheet's tools row (amendment 2). */
 import { hashFor, titleChildren } from "./dom.js";
 import { renderNote } from "./note.js";
+import { mathsWordsOn } from "./data.js";
 
 const fill = (template, n) => String(template).replace("{n}", () => String(n));
 
@@ -38,27 +41,34 @@ export function docstringTypeset(strings, typesetWords) {
 export function buildStatement({ strings, decl, hasNote, titleOf, el, doc, signal, typeset }) {
   const win = doc.defaultView;
   const text = (s) => doc.createTextNode(String(s));
-  const lead = [el("p", { class: "decl-name" }, [el("code", {}, [decl.name])])];
+  /* PAGE B: with the maths-first words on and a `math` on the step, the card leads with OUR statement and everything of the Lean side (the name, the repository's heading and note, the
+     Lean statement, the other-files uses and the library line) goes into the `layer` that the one control shows (lean.js); a statement with no `math` keeps today's card. */
+  const mathsFirst = mathsWordsOn(strings) && !!decl.math;
+  const nameP = el("p", { class: "decl-name" }, [el("code", {}, [decl.name])]);
+  const lead = [nameP];
+  const headingEls = [], noNoteEls = [];
   if (typeof decl.heading === "string") {
     const body = el("div", { class: "decl-heading-body" }, []);
     body.appendChild(renderNote(decl.heading, el, !!typeset));
-    lead.push(el("div", { class: "decl-heading" }, [el("p", { class: "decl-heading-label" }, [strings.decl_heading_label]), body]));
+    const h = el("div", { class: "decl-heading" }, [el("p", { class: "decl-heading-label" }, [strings.decl_heading_label]), body]);
+    lead.push(h);
+    headingEls.push(h);
   }
-  if (!hasNote) lead.push(el("p", { class: "note-label" }, [strings.spine_content_label]), el("p", { class: "decl-no-note" }, [strings.decl_no_note]));
+  if (!hasNote) { noNoteEls.push(el("p", { class: "note-label" }, [strings.spine_content_label]), el("p", { class: "decl-no-note" }, [strings.decl_no_note])); lead.push(...noNoteEls); }
 
   // 4. the Lean statement behind a button
   const leanBtn = el("button", { type: "button", class: "sheet-tool", "aria-expanded": "false" }, [strings.decl_show_lean]);
   const leanKids = [el("pre", { class: "decl-lean-code" }, [el("code", {}, [decl.text])])];
   if (decl.variables) leanKids.push(el("p", { class: "decl-lean-note" }, [strings.decl_lean_note]));
   const leanBody = el("div", { class: "decl-lean-body" }, leanKids);
-  leanBody.hidden = true;
+  leanBody.hidden = !mathsFirst;      // maths-first: the body is not behind a button of its own, the one control shows the layer it sits in
   leanBtn.addEventListener("click", () => {
     const show = leanBody.hidden;
     leanBody.hidden = !show;
     leanBtn.setAttribute("aria-expanded", show ? "true" : "false");
     leanBtn.replaceChildren(text(show ? strings.decl_hide_lean : strings.decl_show_lean));
   }, { signal });
-  const lean = el("div", { class: "decl-lean" }, [leanBtn, leanBody]);
+  const lean = el("div", { class: "decl-lean" }, mathsFirst ? [leanBody] : [leanBtn, leanBody]);
 
   // 5. uses: a heading line with the count, and a list only when there is something to list
   const usesHere = el("div", { class: "decl-uses decl-uses-here" }, [el("p", { class: "decl-uses-line" }, [fill(strings.decl_uses_here, decl.usesHere.length)])]);
@@ -123,5 +133,10 @@ export function buildStatement({ strings, decl, hasNote, titleOf, el, doc, signa
     parts.push(el("div", { class: "decl-reading" }, [btn, body]));
   }
 
+  if (mathsFirst) {
+    const math = el("div", { class: "decl-math" }, []);
+    math.appendChild(renderNote(decl.math.text, el, !!typeset));
+    return { lead: [math], tail: [...parts.slice(1), usesHere, prompt], layer: [...noNoteEls, lean, nameP, ...headingEls, usesElse] };      // the layer's order (Ariadne 40695 2a): the repository's comment (the sheet draws it first), the Lean statement, the name, the heading, the other-files uses
+  }
   return { lead, tail: [...parts, usesHere, usesElse, prompt] };
 }
