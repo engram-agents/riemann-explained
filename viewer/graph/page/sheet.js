@@ -254,6 +254,7 @@ export function createSheet(parts, strings, hooks, signal) {
   return {
     close, dispose, showCard, showPanel, setPartsOpen, appendTool,
     isOpen: () => cur !== null,
+    cardId: () => (cur && cur.id !== undefined ? cur.id : null),   // the id of the card shown; null for a panel or nothing
     shown: () => (cur ? cur.node : null),
   };
 }
