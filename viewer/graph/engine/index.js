@@ -18,7 +18,7 @@ export function createGraph(container, options) {
   ctl = createController(o, view);
   attachInput(view, ctl, o);
   return Object.freeze({
-    open: ctl.open, close: ctl.close, reveal: ctl.reveal, fit: ctl.fit, select: ctl.select, destroy: ctl.destroy,
+    open: ctl.open, close: ctl.close, reveal: ctl.reveal, fit: ctl.fit, keepVisible: ctl.keepVisible, select: ctl.select, destroy: ctl.destroy,
     on: ctl.on, off: ctl.off, ready: ctl.ready,
   });
 }

@@ -189,6 +189,28 @@ export function createController(rawOptions, view) {
     if (user && f !== 1) semantic(sx, sy, f > 1);
   }
   function panBy(dx, dy) { setCam({ k: cam.k, tx: cam.tx + dx, ty: cam.ty + dy }); }
+  /* keepVisible(id, pad): the one camera move a layout change may cause (the page's tray opens or snaps beside the stage). A visible node that is not fully
+     inside the stage is panned by the least amount that puts it inside with `pad` px of room; a node already fully inside is not touched (no setCamera at all);
+     a node larger than the stage gets its top left corner at the pad. Never a zoom. */
+  function keepVisible(id, pad = 12) {
+    if (typeof pad !== "number" || !Number.isFinite(pad) || pad < 0) throw new TypeError("keepVisible: pad must be a finite number, 0 or more");
+    const n = isId(id) ? nodes.get(id) : null;
+    if (destroyed || !n) return false;      // a node held in `nodes` is a visible one: release() drops every descendant of a closed node
+    const v = vp();
+    if (!(v.w > 0 && v.h > 0)) return false;
+    /* per axis: fully inside -> no move; larger than the stage -> its start at the pad; otherwise the least move that fits it, with the pad when the pad fits too (a node
+       that fits the stage but not with the pad is brought just inside, not cut by the pad's two pixels) */
+    const d = (lo, hi, lim) => {
+      if (lo >= 0 && hi <= lim) return 0;
+      if (hi - lo > lim) return pad - lo;
+      const m = hi - lo <= lim - 2 * pad ? pad : 0;
+      return lo < m ? m - lo : lim - m - hi;
+    };
+    const l = cam.tx + n.x * cam.k, t = cam.ty + n.y * cam.k;
+    const dx = d(l, l + n.w * cam.k, v.w), dy = d(t, t + n.h * cam.k, v.h);
+    if (dx !== 0 || dy !== 0) panBy(dx, dy);
+    return true;
+  }
 
   /* ---------- the public operations ---------- */
   async function reveal(path) {
@@ -246,7 +268,7 @@ export function createController(rawOptions, view) {
     ready,
     open: (id) => (started ? openNode(id, true) : ready.then(() => openNode(id, true))),
     close: guard((id) => { const n = isId(id) ? nodes.get(id) : null; return n ? closeNode(n, true) : false; }, false),
-    reveal, fit, select, destroy,
+    reveal, fit, select, destroy, keepVisible: guard(keepVisible, false),
     on: emitter.on, off: emitter.off,
     // below: used by the input layer and by the tests; not part of the handle
     zoomAt: guard(zoomAt, undefined), panBy: guard(panBy, undefined), tap, faceError: (n, reason) => emit("error", pub(n), reason),
