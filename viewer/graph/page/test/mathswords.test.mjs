@@ -1,4 +1,4 @@
-/* Page B, piece 1: the maths-first words (Ariadne 40705 and 40713; Kepler's page-first rule, ob_1693). The page ACCEPTS ten words as one all-or-none group and one optional word, and draws nothing from them.
+/* Page B, piece 1: the maths-first words (Ariadne's word proposal and the settled list). The page-first rule: the page ACCEPTS a key before the builder writes it. It ACCEPTS eleven words as one all-or-none group and one optional word, and draws nothing from them.
    The fixture is the made-up maths sample (fixtures/maths): its index carries the statement words and the eleven; `base()` takes them out. */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import { DataError, validateIndex, MATHS_STRINGS, MATHS_OPTIONAL, STATEMENT_STRI
 
 const FIX = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures");
 const fixture = () => JSON.parse(readFileSync(path.join(FIX, "maths", "index.json"), "utf8"));
-const base = () => { const i = fixture(); for (const k of MATHS_STRINGS) delete i.strings[k]; return i; };      // the maths fixture holds the ten words; the cases start without them
+const base = () => { const i = fixture(); for (const k of MATHS_STRINGS) delete i.strings[k]; return i; };      // the maths fixture holds the eleven words; the cases start without them
 const WORDS = {
   lean_sources_show: "Show the Lean sources", lean_sources_hide: "Hide the Lean sources", decl_number_tag: "{kind} {number}", reading_rests_on_heading: "What it rests on",
   reading_sources_heading: "Sources", file_notation_heading: "Notation",
