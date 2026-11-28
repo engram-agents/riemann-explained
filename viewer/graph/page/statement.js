@@ -18,7 +18,10 @@
    Everything the data gives (name, text, prompt, heading, titles) enters as a text node through el() and renderNote; nothing is parsed, nothing is filled into
    the prompt, and every listener carries the page's abort signal. The two buttons live inside the card body, never in the sheet's tools row (amendment 2). */
 import { hashFor, titleChildren } from "./dom.js";
-import { renderNote } from "./note.js";
+import { renderNote, typesetChildren } from "./note.js";
+
+/* One line as inline children, as renderNote draws it: code spans as code, or set as maths with `typeset` (page B: the rests_on list and the Sources, which sit beside text drawn that way). */
+const inlineNote = (text, el, typeset) => (typeset ? typesetChildren(text, el) : titleChildren(text, el));
 import { mathsWordsOn } from "./data.js";
 
 const fill = (template, n) => String(template).replace("{n}", () => String(n));
@@ -42,18 +45,18 @@ export function splitRestsSection(text, heading) {
 
 /* The structured rests_on list: one li per entry: the human name (`words`), a link to its card when the entry has a `step`, then ": " and what it gives (code spans set as code); an on-map entry's Lean name
    is a span in the Lean layer. Sources: ONE Lean-layer block: a result = its words, the Lean name and `path:line`; a quote = `path:from-to` (`path:from` for one line); unopened = its text. No word of ours. */
-function restsList(restsOn, el) {
+function restsList(restsOn, el, typeset) {
   return el("ul", { class: "decl-reading-rests" }, restsOn.map((e) => {
-    const kids = [typeof e.step === "string" ? el("a", { href: hashFor(e.step) }, [e.words]) : e.words, ": ", ...titleChildren(e.gives, el)];
+    const kids = [typeof e.step === "string" ? el("a", { href: hashFor(e.step) }, [e.words]) : e.words, ": ", ...inlineNote(e.gives, el, typeset)];      // the same inline path as the text around it: the maths face when it is on
     if (typeof e.name === "string") kids.push(el("span", { class: "lean-layer" }, [" ", el("code", {}, [e.name])]));
     return el("li", {}, kids);
   }));
 }
-function sourcesBlock(sources, heading, el) {
+function sourcesBlock(sources, heading, el, typeset) {
   const row = (e) => {
     if (e.kind === "result") return [e.words, " ", el("code", {}, [e.lean]), " ", el("code", {}, [e.path + ":" + e.line])];
     if (e.kind === "quote") return [el("code", {}, [e.path + ":" + (e.from === e.to ? e.from : e.from + "-" + e.to)])];
-    return titleChildren(e.text, el);
+    return inlineNote(e.text, el, typeset);
   };
   return el("div", { class: "lean-layer decl-reading-sources" }, [el("p", { class: "decl-reading-sources-heading" }, [heading]), el("ul", {}, sources.map((e) => el("li", {}, row(e))))]);
 }
@@ -162,14 +165,14 @@ export function buildStatement({ strings, decl, hasNote, titleOf, el, doc, signa
     if (split) {
       drawText(split.before);
       text.appendChild(el("h4", { class: "note-h" }, [strings.reading_rests_on_heading]));
-      text.appendChild(restsList(r.restsOn, el));
+      text.appendChild(restsList(r.restsOn, el, !!typeset));
       drawText(split.after);
     } else {
       drawText(r.text);
-      if (rich && r.restsOn.length > 0) text.appendChild(restsList(r.restsOn, el));      // the section was not found whole: the text is drawn as it is and the list follows
+      if (rich && r.restsOn.length > 0) text.appendChild(restsList(r.restsOn, el, !!typeset));      // the section was not found whole: the text is drawn as it is and the list follows
     }
     const bodyKids = [el("p", { class: "decl-reading-about" }, [strings.decl_reading_about]), text];
-    if (rich && r.sources.length > 0) bodyKids.push(sourcesBlock(r.sources, strings.reading_sources_heading, el));
+    if (rich && r.sources.length > 0) bodyKids.push(sourcesBlock(r.sources, strings.reading_sources_heading, el, !!typeset));
     bodyKids.push(el("p", { class: "decl-reading-byline" }, bylineParts(strings.readings_byline, r)));
     const body = el("div", { class: "decl-reading-body" }, bodyKids);
     body.hidden = true;
