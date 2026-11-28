@@ -3371,7 +3371,7 @@ FOLD_TRY_JS = """(() => { const r = (e) => { const b = e.getBoundingClientRect()
            ba: vis(ba) ? r(ba) : null, bb: vis(bb) ? r(bb) : null, baTop: vis(ba) ? top(ba) : null, baUnder: ba ? getComputedStyle(ba).textDecorationLine : null,
            barTitleH: vis(q('#graph-intro-bar .bar-title')) ? r(q('#graph-intro-bar .bar-title')).h : null, barTitleW: vis(q('#graph-intro-bar .bar-title')) ? r(q('#graph-intro-bar .bar-title')).r - r(q('#graph-intro-bar .bar-title')).l : null, bar: vis(q('#graph-intro-bar')) ? r(q('#graph-intro-bar')) : null,
            kidsRight: kids.length ? Math.max(...kids.map((k) => k.r)) : null, kidsLeft: kids.length ? Math.min(...kids.map((k) => k.l)) : null,
-           hintH: vis(q('.intro .links .hint')) ? r(q('.intro .links .hint')).h : null, introH: vis(q('.intro')) ? r(q('.intro')).h : null,
+           hintH: vis(q('.intro .links .hint')) ? r(q('.intro .links .hint')).h : null, hintT: vis(q('.intro .links .hint')) ? r(q('.intro .links .hint')).t : null, hintBefore: q('.intro .links .hint') ? getComputedStyle(q('.intro .links .hint'), '::before').content : null, introH: vis(q('.intro')) ? r(q('.intro')).h : null,
            vw: window.innerWidth, docW: document.documentElement.scrollWidth }; })()"""
 
 
@@ -3386,6 +3386,8 @@ def c_fold_try_link(b, S0, engine):
             assert r["a"] and r["btn"], (w, h, r)
             assert "underline" in r["aUnder"] and r["aTop"], (w, h, r)
             assert r["a"]["h"] >= r["btn"]["h"] - 0.5, ("the link is shorter than the button beside it", w, h, r["a"], r["btn"])
+            if w <= 600:   # a phone: the hint has a line of its own and no separator in front of it
+                assert r["hintT"] >= r["a"]["b"] - 0.5 and r["hintBefore"] in ("none", "normal"), ("the hint does not have its own line, or starts with the separator", w, h, r["hintT"], r["a"], r["hintBefore"])
             assert r["hintH"] <= 24, ("the hint is squeezed into more than one line instead of the line wrapping", w, h, r["hintH"])
             assert w != 360 or r["introH"] <= 0.25 * h, ("the header with the link is over a quarter of the window", w, h, r["introH"])
             assert r["kidsLeft"] >= 0 and r["kidsRight"] <= r["vw"] + 0.5 and r["docW"] <= r["vw"], ("the link line leaves the window", w, h, r)
@@ -3432,6 +3434,8 @@ def c_fold_mutants(b, S0, engine):
         "bar 120 px": ({"graph.css": lambda t: t.replace("height: 36px; padding: 0 12px; background", "height: 120px; padding: 0 12px; background")}, c_fold_short_window_starts_folded),
         "toolbar floats over the map": ({"graph.css": lambda t: t.replace("/* FOLD END */", "body:has(#graph-intro-bar:not([hidden])) .toolbar { position: absolute; top: 6px; left: 6px; z-index: 6; }\n/* FOLD END */")}, c_fold_short_window_starts_folded),
         "link line does not wrap": ({"graph.css": lambda t: t.replace(".intro .links:has(> a) { flex-wrap: wrap; }", "")}, c_fold_try_link),
+        "hint shares the line": ({"graph.css": lambda t: t.replace("  .intro .links:has(> a) .hint { flex-basis: 100%; }", "")}, c_fold_try_link),
+        "hint keeps its separator": ({"graph.css": lambda t: t.replace("  .intro .links:has(> a) .hint::before { content: none; }", "")}, c_fold_try_link),
         "wrap rule also without the link": ({"graph.css": lambda t: t.replace(".intro .links:has(> a) { flex-wrap: wrap; }", ".intro .links { flex-wrap: wrap; }")}, c_fold_try_link),
         "link is 20 px tall": ({"graph.css": lambda t: t.replace(".intro .links > a, .intro-bar > a { display: inline-flex; align-items: center; min-height: 44px;", ".intro .links > a, .intro-bar > a { display: inline-flex; align-items: center; min-height: 20px;")}, c_fold_try_link),
         "phone link is 20 px tall": ({"graph.css": lambda t: t.replace("body:has(#graph-intro-bar) .intro .links > a { min-height: 40px; }", "body:has(#graph-intro-bar) .intro .links > a { min-height: 20px; }")}, c_fold_try_link),
