@@ -1888,6 +1888,42 @@ def _selftest_cases():
                 got[arg] = (rc, os.path.exists(os.path.join(f.root, where, "en", "Toy.Alpha.classify.json")))
             return _eq(got, {"out2": (0, True), "a/b": (0, True), "./out3": (0, True), ".": (0, True)})
 
+    def run_mod(body, argv, cwd):
+        """(exit code, stdout) of `body` run in a subprocess in `cwd` with the tool loaded as `m` and `argv` as `sys.argv[1:]`; `HANG` when it does not return in 20 seconds."""
+        code = ("import importlib.util, sys; spec = importlib.util.spec_from_file_location('b', %r); m = importlib.util.module_from_spec(spec); sys.modules['b'] = m; "
+                "spec.loader.exec_module(m)\n" % __file__) + body
+        try:
+            r = subprocess.run([sys.executable, "-I", "-c", code] + list(argv), cwd=cwd, capture_output=True, text=True, timeout=20)
+        except subprocess.TimeoutExpired:
+            return "HANG", ""
+        return r.returncode, r.stdout
+
+    @case("REL3", "[B] the innermost layer on its own: `_write_all` called DIRECTLY with a RELATIVE target whose first component does not exist (`o1/o2`, working folder = the fixture root) and two files writes them under the working folder "
+                  "and returns, within 20 seconds. Catches: a loop that walks up a relative path with `dirname` (`dirname('o1')` is empty and never exists: a hang), a target used as given")
+    def _():
+        with _fx() as f:
+            rc, _out = run_mod("m._write_all('o1/o2', [('a.json', b'1'), ('b.json', b'22')])", [], f.root)
+            got = [open(os.path.join(f.root, "o1", "o2", n), "rb").read() if os.path.exists(os.path.join(f.root, "o1", "o2", n)) else None for n in ("a.json", "b.json")]
+            return _eq((rc, got, leftovers(f.root)), (0, [b"1", b"22"], []))
+
+    @case("REL4", "[B] the middle layer on its own: `build_readings` called DIRECTLY with a RELATIVE `out_dir` (working folder = the fixture root) writes `<out_dir>/<lang>/...` under the working folder and returns within 20 seconds, "
+                  "and hands `_write_all` an ABSOLUTE target (a spy in this process records it; the real call is in a subprocess). Catches: an `out_dir` used as given (a relative target handed on), a hang")
+    def _():
+        with _fx() as f:
+            body = "r = m.build_readings(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], 'relout')\nsys.exit(0 if r[0] == [] else 3)"
+            rc, _out = run_mod(body, [f.rd, f.idx, f.src, PIN, f.map], f.root)
+            wrote = os.path.exists(os.path.join(f.root, "relout", "en", "Toy.Alpha.classify.json"))
+            g, real, seen, here = globals(), globals()["_write_all"], [], os.getcwd()
+            g["_write_all"] = lambda target, files: seen.append(target)
+            os.chdir(f.root)
+            try:
+                f.build_rel = build_readings(f.rd, f.idx, f.src, PIN, f.map, "relout")
+            finally:
+                os.chdir(here)
+                g["_write_all"] = real
+            return _eq((rc, wrote, [os.path.isabs(t) for t in seen], seen == [os.path.join(f.root, "relout", "en")] or [os.path.realpath(t) for t in seen] == [os.path.realpath(os.path.join(f.root, "relout", "en"))]),
+                       (0, True, [True], True))
+
     @case("REL2", "[B] `--out .` from the folder that HOLDS the inputs is exit 2 `cannot write output: --out is around the input folder --readings`, nothing written; a relative `--out` is resolved once, before any check. "
                   "Catches: the working folder `.` passing as a sibling of the inputs (today's exit 0)")
     def _():
