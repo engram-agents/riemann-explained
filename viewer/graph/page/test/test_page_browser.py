@@ -5008,6 +5008,8 @@ def c_mf_reading(b, S0, engine, mutate=None):
         assert lis[0].startswith("Made-up lemma: the made-up bound for n"), lis
         assert lis[1] == "Standing assumptions: the standing assumptions of the made-up setting", lis
         assert pg.ev("[...document.querySelectorAll('%s .decl-reading-rests li:first-child a')].map(a => a.getAttribute('href'))" % body) == ["#fx-lem-b"]
+        assert pg.ev("document.querySelectorAll('%s .decl-reading-rests li:first-child span.m').length" % body) == 1, "a formula in a gives line is set in the maths face, as the text around it is"
+        assert pg.ev("document.querySelectorAll('%s .decl-reading-rests li:first-child code').length" % body) == 1, "only the Lean name (in the Lean layer) is code"
         assert pg.ev("document.querySelectorAll('%s .decl-reading-rests li:nth-child(2) a').length" % body) == 0
         assert "a made-up result the statement uses" not in pg.ev("document.querySelector('%s').textContent" % body), "the text's own bullets are gone"
         assert pg.ev("document.querySelector('%s .decl-reading-rests li:first-child .lean-layer code').textContent" % body) == "Fx.lemB"
@@ -5100,6 +5102,7 @@ def c_mf_mutants(b, S0, engine):
         ("sources outside the Lean layer", c_mf_reading, {"page/statement.js": lambda t: t.replace('class: "lean-layer decl-reading-sources"', 'class: "decl-reading-sources"')}),
         ("rests list without links", c_mf_reading, {"page/statement.js": lambda t: t.replace('typeof e.step === "string" ? el("a", { href: hashFor(e.step) }, [e.words]) : e.words', "e.words")}),
         ("a list entry's Lean name outside the layer", c_mf_reading, {"page/statement.js": lambda t: t.replace('el("span", { class: "lean-layer" }, [" ", el("code", {}, [e.name])])', 'el("span", {}, [" ", el("code", {}, [e.name])])')}),
+        ("rests_on gives drawn as plain code, not the maths face", c_mf_reading, {"page/statement.js": lambda t: t.replace("...inlineNote(e.gives, el, typeset)]", "...inlineNote(e.gives, el, false)]")}),
         ("unnamed box keeps its role line", c_mf_unnamed, {"page/face.js": lambda t: t.replace("if (d.unnamed === true) { /* no role line */ }\n    else if (tag !== null)", "if (false) { }\n    else if (tag !== null)").replace("const tag = d.unnamed === true ? null : numberTag(", "const tag = numberTag(")}),
         ("unnamed heading says the tag twice", c_mf_unnamed, {"page/app.js": lambda t: t.replace("const tag = m.unnamed === true ? null : numberTag(", "const tag = numberTag(")}),
         ("absent title accepted without a number", c_mf_unnamed, {"page/data.js": lambda t: t.replace("(has(c, \"number\") && mathsWordsOn(ctx.strings || {}))", "mathsWordsOn(ctx.strings || {})")}),
@@ -5121,7 +5124,7 @@ MF_CASES = [
     ("page B: the number tag on the face role line and in the card heading; none without the words", c_mf_number),
     ("page B: the reading: the rests_on list replaces the text's own section, the Sources are one Lean-layer block; none without the words", c_mf_reading),
     ("page B: an unnamed statement: its tag is its title, once; refused without a number", c_mf_unnamed),
-    ("page B mutants: each of eighteen breaks turns its case red", c_mf_mutants),
+    ("page B mutants: each of nineteen breaks turns its case red", c_mf_mutants),
 ]
 
 STMT_CASES = [
