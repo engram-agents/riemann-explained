@@ -264,6 +264,10 @@ body:has(#graph-layer:not([hidden])) #graph-notice { position: fixed; bottom: 0;
    It sits first in the link line (.intro .links) and first in the folded bar (.intro-bar); a shell without it is not touched by any rule here. */
 /* the link line never wraps: the hint takes what room is left and is cut with an ellipsis, so the height of the line does not depend on the text metrics of the platform (Linux and macOS measured 16 px apart at 360 x 640 when it wrapped) */
 .intro .links:has(> a) .hint { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* below 360 px wide the hint is not shown: beside the link it is one pixel too long at 320 on Linux (measured), an own line costs about 20 px of header, and the try page's first item says the same (Ariadne, 11-28); the About panel holds the full sentence once the assembler word lands */
+@media (max-width: 359px) {
+  .intro .links:has(> a) .hint { display: none; }
+}
 .intro .links > a, .intro-bar > a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; margin-right: 12px; color: var(--theorem); text-decoration: underline; font-family: var(--sans); white-space: nowrap; }
 @media (max-width: 600px), (max-height: 519px) {
   body:has(#graph-intro-bar) .intro .links > a { min-height: 40px; }
