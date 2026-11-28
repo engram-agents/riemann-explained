@@ -97,6 +97,15 @@ test("a node only a little larger than the stage (300 in 290), its left edge ins
   assert.ok(Math.abs(s.l - PAD) < 1e-6, "left " + s.l);
 });
 
+test("a node exactly as large as the stage less two pads, cut at the left: the pad is kept on both sides", async () => {
+  const { ctl, size } = await start({ w: 2000, h: 2000 });
+  size.w = 300 + 2 * PAD;                            // a node is 300 wide: it fits with the pad exactly
+  ctl.panBy(-10 - screen(ctl, "a").l, 0);
+  assert.equal(ctl.keepVisible("a"), true);
+  const s = screen(ctl, "a");
+  assert.ok(Math.abs(s.l - PAD) < 1e-6 && Math.abs(s.r - (size.w - PAD)) < 1e-6, "left " + s.l + " right " + s.r);
+});
+
 test("a node inside the stage but nearer than the pad to an edge is left alone (no camera call)", async () => {
   const { ctl, size, calls } = await start({ w: 2000, h: 2000 });
   size.w = 2000;
