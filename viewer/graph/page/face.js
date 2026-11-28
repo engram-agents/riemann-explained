@@ -37,7 +37,8 @@ export function cueText(strings, readingCount, childCount) {
 export function numberTag(strings, cardWords, kind, role, number) {
   if (!mathsWordsOn(strings) || typeof number !== "string" || number === "") return null;
   const word = cardWords && typeof kind === "string" && own(cardWords, kind) && own(strings, cardWords[kind]) ? strings[cardWords[kind]] : (typeof role === "string" ? role : "");
-  return strings.decl_number_tag.replace("{kind}", () => word).replace("{number}", () => number).trim();
+  const fills = { "{kind}": word, "{number}": number };      // ONE pass: a kind word or a role that itself holds `{number}` is never filled again
+  return strings.decl_number_tag.replace(/\{kind\}|\{number\}/g, (m) => fills[m]).trim();
 }
 
 /* makeRenderFace(strings, countWords, childCountWords, cardWords) -> renderFace(nodeSpec) -> Element, the engine's one-argument face function. */

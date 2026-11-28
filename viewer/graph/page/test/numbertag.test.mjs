@@ -39,6 +39,20 @@ test("the words are filled as TEXT: a pattern in a kind word or a number never a
   assert.equal(numberTag(odd, CARD_WORDS, "theorem", undefined, "2.1"), "T$&$1$`|2.1");
 });
 
+test("one pass: a kind word or role that holds {number} or {kind} is not filled again, and a repeated placeholder is filled each time", () => {
+  assert.equal(numberTag({ ...strings, decl_kind_theorem: "T{number}" }, CARD_WORDS, "theorem", undefined, "2.1"), "T{number} 2.1");
+  assert.equal(numberTag(strings, {}, "def", "R{kind}", "1.3"), "R{kind} 1.3");
+  assert.equal(numberTag({ ...strings, decl_number_tag: "{kind} {kind} {number}" }, CARD_WORDS, "lemma", undefined, "3.4"), "Lemma Lemma 3.4");
+});
+
+test("a kind that is a prototype key of the plain object is not a row: the role, else the number alone; a null cardWords is fine", () => {
+  for (const k of ["constructor", "__proto__", "toString", "hasOwnProperty"]) {
+    assert.equal(numberTag(strings, CARD_WORDS, k, undefined, "1.1"), "1.1", k);
+    assert.equal(numberTag(strings, CARD_WORDS, k, "role", "1.1"), "role 1.1", k);
+  }
+  assert.equal(numberTag(strings, null, "theorem", undefined, "1.1"), "1.1");
+});
+
 test("a template that puts the number first still works", () => {
   assert.equal(numberTag({ ...strings, decl_number_tag: "{number} {kind}" }, CARD_WORDS, "lemma", undefined, "3.4"), "3.4 Lemma");
 });
