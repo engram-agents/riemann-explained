@@ -730,13 +730,27 @@ def _real_dir(path):
         return False
 
 
+def _name_refusals(names):
+    """The `.md` side of the file-name rules, the one place they live (the check and `--items` both use it): `(mds, collisions, by_name)` for
+    the file names `names` (no folders). `mds` are the statement ids (names ending in `.md`, not a bare `.md`); `collisions` are the case-collision
+    lines; `by_name` maps a bare `.md` and a name whose extension is `.md` in another letter case to its one refusal line."""
+    mds = [n[:-3] for n in names if n.endswith(".md") and n != ".md"]
+    by_name = {}
+    for n in names:
+        if n == ".md":
+            by_name[n] = f"LREAD-SHAPE {n} no statement id in the file name"
+        elif not n.endswith(".md") and n.lower().endswith(".md"):
+            by_name[n] = f"LREAD-SHAPE {n} misnamed: a reading's file name ends in `.md` in lower case"
+    return mds, _case_collisions("LREAD-SHAPE", [sid + ".md" for sid in mds]), by_name
+
+
 def run_dir(folder):
     if not os.path.isdir(folder):
         print(f"not a folder: {folder}", file=sys.stderr)
         return 2
     tail = ".second-read.json"
     names = sorted(n for n in os.listdir(folder) if not _real_dir(os.path.join(folder, n)))   # a real folder is never a reading; a symlink to one is refused
-    mds = [n[:-3] for n in names if n.endswith(".md") and n != ".md"]
+    mds, md_collisions, md_lines = _name_refusals(names)
     sides = {n[:-len(tail)] for n in names if n.endswith(tail) and n != tail}
     refusals, reports = [], []
     try:
@@ -752,16 +766,14 @@ def run_dir(folder):
         refusals.append(f"LREAD-SIDECAR {sid} the sidecar has no reading beside it ({sid}.md)")
         if _unsafe_why(sid):
             refusals.append(f"LREAD-SIDECAR {sid}{tail} not a safe file name: {_unsafe_why(sid)}")
-    refusals += _case_collisions("LREAD-SHAPE", [sid + ".md" for sid in mds]) + _case_collisions("LREAD-SIDECAR", [sid + tail for sid in sorted(sides)])
+    refusals += md_collisions + _case_collisions("LREAD-SIDECAR", [sid + tail for sid in sorted(sides)])
     for n in names:
-        if n == ".md":
-            refusals.append(f"LREAD-SHAPE {n} no statement id in the file name")
+        if n in md_lines:
+            refusals.append(md_lines[n])
         elif n == tail:
             refusals.append(f"LREAD-SIDECAR {n} no statement id in the file name")
-        if n.endswith(".md") or n.endswith(tail):
+        elif n.endswith(tail) or n.endswith(".md"):
             continue
-        if n.lower().endswith(".md"):
-            refusals.append(f"LREAD-SHAPE {n} misnamed: a reading's file name ends in `.md` in lower case")
         elif n.lower().replace("_", "-").endswith(tail):
             refusals.append(f"LREAD-SIDECAR {n} misnamed: a sidecar's file name is `<statement id>{tail}`")
     if not mds and not refusals:
@@ -784,30 +796,22 @@ def run_items(path):
     try:
         if os.path.isdir(path):
             names = sorted(n for n in os.listdir(path) if not _real_dir(os.path.join(path, n)))
-            mds = [n[:-3] for n in names if n.endswith(".md") and n != ".md"]
+        else:
+            names = [os.path.basename(path)]
+        mds, collisions, by_name = _name_refusals(names)
+        tail = collisions + [by_name[n] for n in names if n in by_name]
+        if os.path.isdir(path):
             first = {}
             for sid in mds:
                 first.setdefault(sid.lower(), []).append(sid)
             targets = [(sid, os.path.join(path, sid + ".md"), len(first[sid.lower()]) > 1) for sid in mds]
-            tail = _case_collisions("LREAD-SHAPE", [sid + ".md" for sid in mds])
-            for n in names:
-                if n == ".md":
-                    tail.append(f"LREAD-SHAPE {n} no statement id in the file name")
-                elif not n.endswith(".md") and n.lower().endswith(".md"):
-                    tail.append(f"LREAD-SHAPE {n} misnamed: a reading's file name ends in `.md` in lower case")
             if not mds and not tail:
                 print(f"CHECKED NOTHING: no reading in {path}")
                 return 1
+        elif mds or tail:
+            targets = [(sid, path, False) for sid in mds]
         else:
-            base = os.path.basename(path)
-            if base == ".md":
-                targets, tail = [], ["LREAD-SHAPE .md no statement id in the file name"]
-            elif base.endswith(".md"):
-                targets, tail = [(base[:-3], path, False)], []
-            elif base.lower().endswith(".md"):
-                targets, tail = [], [f"LREAD-SHAPE {base} misnamed: a reading's file name ends in `.md` in lower case"]
-            else:
-                raise OSError(f"{path} is neither a folder nor a reading (a `.md` file)")
+            raise OSError(f"{path} is neither a folder nor a reading (a `.md` file)")
         for sid, md, collided in targets:
             rows = []
             refs, _rep = check_reading(md, None, statement_id=sid, items_out=rows)
