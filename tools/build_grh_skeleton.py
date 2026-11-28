@@ -9483,7 +9483,7 @@ def _selftest_cases():
         return _eq((old[0], old[1], sorted(old[2]), old[2]["text"], extra[0], extra[1][0].startswith("SKEL-STATEMENT-READING-HEADINGS alpha extra line"), old_in_maths[0], old_in_maths[1], old_in_maths[3]),
                    (0, [], ["by", "date", "second_read_by", "text"], quote, 1, True, 1, [mhd("missing decl_reading_sources")], False))
 
-    @case("MTR-WORDS", "the overlay file of `--strings-overlay-statements` in the maths surface holds EXACTLY the 40 keys of today and `decl_reading_sources` (41): the 41 build; the 40 are refused `SKEL-STATEMENT-WORDS decl_reading_sources missing`; the 41 WITHOUT the maths "
+    @case("MTR-WORDS", "(PR 150 wording; since part 2b the overlay holds one more builder-only key, `decl_reading_quote_opener`, and MTR2-WORDS pins the 42) the overlay file of `--strings-overlay-statements` in the maths surface holds EXACTLY the 40 keys of today and `decl_reading_sources` (41): the 41 build; the 40 are refused `SKEL-STATEMENT-WORDS decl_reading_sources missing`; the 41 WITHOUT the maths "
                        "options are refused `SKEL-STATEMENT-WORDS decl_reading_sources is not a statement word` (alone with `--readings`, beside the twelve reading words without it) and the 40 still build; the new key is never written to index.json `strings` (nor is any of the four heading words), and the value of the "
                        "word is read from the file: a build whose overlay says `Origins` takes `## Origins` as the Sources heading and refuses `## Sources` (an `extra line`)")
     def _():
@@ -9766,7 +9766,7 @@ def _selftest_cases():
         return _eq((got, both[:2], both[3], twice[:2]),
                    ([(1, w, False) for w in want], (1, [mtr_src("shape")]), False, (1, [mtr_src("shape"), mtr_src("shape").replace(" alpha ", " beta ")])))
 
-    @case("MTR-ABSENT", "the maths options WITHOUT `--readings` write no `reading` and no `reading_count` anywhere and print no `readings` or `maths reading` line (the 28 words suffice); the overlay of 41 words is refused there `SKEL-STATEMENT-WORDS decl_reading_sources is not a statement word`")
+    @case("MTR-ABSENT", "(PR 150 wording: the overlay counts there are 41, 42 since part 2b) the maths options WITHOUT `--readings` write no `reading` and no `reading_count` anywhere and print no `readings` or `maths reading` line (the 28 words suffice); the overlay of 41 words is refused there `SKEL-STATEMENT-WORDS decl_reading_sources is not a statement word`")
     def _():
         with _tmp() as d:
             g = _tree(d, RDC_BODY, MTR_SRCS, ileans=MTR_ILEANS)
