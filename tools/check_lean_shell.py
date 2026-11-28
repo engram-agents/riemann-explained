@@ -30,8 +30,10 @@ if sys.version_info[:2] < (3, 12):
     raise SystemExit("check_lean_shell.py: needs Python 3.12 or newer (tested with 3.12); this is %d.%d.%d at %s" % (sys.version_info[0], sys.version_info[1], sys.version_info[2], sys.executable))
 
 import argparse
+import contextlib
 import html.parser
 import importlib.util
+import io
 import json
 import os
 import re
@@ -53,6 +55,7 @@ def _load(name):
 
 bs = _load("build_site")
 cr = _load("build_grh_credits")
+asm = _load("assemble_grh_site")
 
 SHELL = os.path.join(_ROOT, "site", "shell-lean.html")
 STRINGS = os.path.join(_ROOT, "site", "strings-lean-shell.json")
@@ -128,6 +131,11 @@ def problems(shell_text, words, pin, forbidden):
     if bs.CODE_ON_SURFACE_REFUSES:   # read at the call, as the assembler does
         out += [f"LEAN-SHELL page code on the surface: {text[:60]} x{k}" for _card, text, k in bs.code_spans(bs.surface_scan(page)[1])]
     return out
+
+
+def _pages(shell_text, words):
+    """RED-commit stub: the pages of the two runs. Filled in by the next commit."""
+    return []
 
 
 def _forbidden():
@@ -208,6 +216,48 @@ def _selftest():
         case("L17b", "with the flag set, the real pair stays clean (S6)", run(), [])
     finally:
         bs.CODE_ON_SURFACE_REFUSES = keep
+    # ---- L18 to L29: the three What-to-try markers (the assembler handles them on bytes before it builds the page; the checker calls the assembler's own _try_shell)
+    first, fall = asm.TRY_FIRST_MARKER.decode(), asm.TRY_FALLBACK_MARKER.decode()
+    stripped = shell_text.replace(first, "").replace(fall, "")
+    with open(os.path.join(_HERE, "check_lean_shell.py"), encoding="utf-8") as f:
+        own_source = f.read()
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        real_exit = main([])
+    case("L18", "REAL: the repo's own shell (2 first + 1 fallback marker) and words pass the checker, exit 0, a clean line",
+         (real_exit, buf.getvalue().startswith("LEAN-SHELL clean:"), shell_text.count(first), shell_text.count(fall)), (0, True, 2, 1))
+    calls = []
+    keep_try = asm._try_shell
+    asm._try_shell = lambda b, link: (calls.append(link), keep_try(b, link))[1]
+    try:
+        got_nomark = run(sh=stripped)
+    finally:
+        asm._try_shell = keep_try
+    case("L19", "NO-MARKERS: a shell with no marker is clean as today, and run (b) (with the link) is skipped: _try_shell is never called with a link",
+         (got_nomark, [c for c in calls if c is not None]), ([], []))
+    case("L20", "MARKERS-OK: 2 first + 1 fallback is clean; so is 1 first + 1 fallback", (run(sh=shell_text), run(sh=shell_text.replace(first, "", 1))), ([], []))
+    case("L21", "MARKER-MANY-FIRST: 3 first markers is one finding, the text of the assembler's line without its ASM- prefix",
+         run(sh=shell_text.replace("</header>", first + "</header>", 1)), ["LEAN-SHELL try-link marker-many first"])
+    case("L22", "MARKER-MANY-FALLBACK: 2 fallback markers is one finding", run(sh=shell_text.replace("</header>", fall + "</header>", 1)), ["LEAN-SHELL try-link marker-many fallback"])
+    case("L23", "OTHER-COMMENT: one more html comment that is no marker is still refused, with markers and without",
+         (run(sh=shell_text.replace("</header>", "<!-- x -->\n</header>", 1)), run(sh=stripped.replace("</header>", "<!-- x -->\n</header>", 1))),
+         (["LEAN-SHELL page comment is not allowed in the shell"],) * 2)
+    case("L24", "TRY-LINK-MISSING: the strings file lacks try_link (the assembler reads it)", run(w={k: v for k, v in words.items() if k != "try_link"}),
+         ["LEAN-SHELL try_link missing (the assembler reads it)"])
+    ariadne = "/home/agents-shared/ariadne/rh-viewer/graph-view-strings-v2.md"
+    if os.access(ariadne, os.R_OK):
+        with open(ariadne, encoding="utf-8") as f:
+            found = re.findall(r"^- try_link(?: \(.*?\))?:\s+`([^`]*)`", f.read(), re.M)
+        case("L25", "TRY-LINK-VALUE: the try_link word is the value of the words file the wording was agreed in (extracted by code)", (len(found), words.get("try_link")), (1, found[0] if found else None))
+    else:
+        print("SKIP L25 TRY-LINK-VALUE: the agreed words file is not readable here")
+    case("L26", "MARKER-WITH-LINK: the page of run (b) holds exactly 3 try/ anchors, the page of run (a) none",
+         [p.count('<a href="try/">') for p in _pages(shell_text, words)], [0, 3])
+    case("L27", "NO-SECOND-IMPLEMENTATION: the checker holds no marker text of its own and calls the assembler's _try_shell",
+         (first in own_source, fall in own_source, "asm." + "_try_shell(" in own_source.replace("asm._try_shell = ", "")), (False, False, True))
+    case("L28", "a literal link to try/ in the shell is refused (run (a) has no try page, so try/ is no ref there)",
+         run(sh=shell_text.replace("</header>", '<a href="try/">x</a></header>', 1)), ["LEAN-SHELL ref 'try/' is not an asset or credits/"])
+    case("L29", "the strings file names try_link and it is not reported as a word with no reader", run(w=dict(words, try_link="What to try")), [])
     print(f"{sum(results)}/{len(results)} pass")
     return 0 if all(results) else 4
 
