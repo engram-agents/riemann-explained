@@ -2843,6 +2843,10 @@ def _run(opts):
         wrong += [("SKEL-MATHS-OPTIONS", "files", "needs the three")] if "maths-files" in opts and not all("maths-" + t in opts for t in MATHS_TABLES) else []
         if wrong:
             return refuse(wrong)
+    if "for-publication" in opts:   # a stamp that says `for publication` on a tree whose maths tables nobody checked is a hole: the maths options are required (--maths-files stays optional); after the guard above, which refuses a partial set (its lines are not repeated here)
+        lacking = [o for o in ("statements-for",) + tuple("maths-" + t for t in MATHS_TABLES) if o not in opts]
+        if lacking:
+            return refuse([("SKEL-MATHS-OPTIONS", o, "is missing: --for-publication needs it") for o in lacking])
     if ("statements-for" in opts) != ("strings-overlay-statements" in opts):   # checked before any file is read: a build without statements never reads or ships the statement words
         return refuse([("SKEL-STATEMENT-WORDS", "strings-overlay-statements", "is required with --statements-for" if "statements-for" in opts else "needs --statements-for")])
     try:
@@ -9505,18 +9509,39 @@ def _selftest_cases():
         return _eq((r[0], [x for x in r[1] if x.startswith("SKEL-")], r[2], r[3], sorted(k for k, v in files.items() if b"for_publication" in v), card["math"]["status"]), (0, [], "", True, [], "draft"))
 
     @case("PUB-USAGE", "C2, P2: `--for-publication` takes no value and may appear once: with a value (`--for-publication x`, `--for-publication=1`), twice, or alone (none of the required options) it is the usage error (exit 2, USAGE on stderr, nothing on stdout, OUT_DIR not written); "
-                       "once among the required options it builds (exit 0, OUT_DIR written, `for_publication` true in index.json); USAGE lists it as `[--for-publication]`")
+                       "once among the other required options but WITHOUT the maths options it is refused (changed: it used to build and stamp; a stamp on a tree whose maths tables nobody checked is a hole): exit 1, the four lines of PUB-OPTIONS, `REFUSED: nothing written` and nothing else on stderr, OUT_DIR absent; USAGE lists it as `[--for-publication]`")
     def _():
         with _tmp() as d:
             g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
             bad = {label: _stm_cli(d, g, extra, out="o-" + label) for label, extra in (("value", [PUB_FLAG, "x"]), ("equals", [PUB_FLAG + "=1"]), ("twice", [PUB_FLAG, PUB_FLAG]), ("twice-apart", [PUB_FLAG, "--open-scale-floor", "1", PUB_FLAG]))}
             ok = _stm_cli(d, g, [PUB_FLAG], out="o-ok")
-            ok_files = _pub_files(os.path.join(d, "o-ok"))
             alone = _cli([PUB_FLAG])
             bare = _cli([])
-        stamp = json.loads(ok_files["graph/index.json"].decode("utf-8")).get("for_publication") if ok_files else None
-        return _eq(({k: (r[0], r[1], PUB_FLAG in r[2] and r[2].startswith("usage:"), r[3]) for k, r in bad.items()}, (ok[0], ok[1], ok[2], ok[3], stamp), (alone[0], alone[1], PUB_FLAG in alone[2]), (bare[0], "[--for-publication]" in bare[2])),
-                   ({k: (2, [], True, False) for k in ("value", "equals", "twice", "twice-apart")}, (0, ok[1], "", True, True), (2, "", True), (2, True)))
+        need = ["SKEL-MATHS-OPTIONS %s is missing: --for-publication needs it" % x for x in ("statements-for", "maths-names", "maths-statements", "maths-notation")]
+        return _eq(({k: (r[0], r[1], PUB_FLAG in r[2] and r[2].startswith("usage:"), r[3]) for k, r in bad.items()}, (ok[0], ok[1], ok[2], ok[3]), (alone[0], alone[1], PUB_FLAG in alone[2]), (bare[0], "[--for-publication]" in bare[2])),
+                   ({k: (2, [], True, False) for k in ("value", "equals", "twice", "twice-apart")}, (1, need, PUB_REFUSED, False), (2, "", True), (2, True)))
+
+    @case("PUB-OPTIONS", "the maths options are REQUIRED with `--for-publication` (`--statements-for`, `--maths-names`, `--maths-statements`, `--maths-notation`; `--maths-files` stays optional): a missing one is `SKEL-MATHS-OPTIONS <option> is missing: --for-publication needs it`, one line each in that order, "
+                         "exit 1, `REFUSED: nothing written`, OUT_DIR absent; the existing guard's lines are not duplicated: three tables without `--statements-for` print only `maths needs --statements-for`, `--statements-for` with one table only the two `is missing` lines of the other tables; "
+                         "`--statements-for` alone with the flag names the three tables; all four required options without `--maths-files` build and stamp (exit 0, `for_publication` true); WITHOUT the flag and without any maths option the build is as before (exit 0, no stamp)")
+    def _():
+        T = {"rows": []}
+        need = lambda *o: ["SKEL-MATHS-OPTIONS %s is missing: --for-publication needs it" % x for x in o]
+        old_miss = lambda *o: ["SKEL-MATHS-OPTIONS maths-%s is missing" % x for x in o]
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            three = _mth_cli(d, g, names=T, statements=T, notation=T, extra=[PUB_FLAG], ids=None, out="o-three")
+            one = _mth_cli(d, g, names=T, extra=[PUB_FLAG], out="o-one")
+            only_for = _mth_cli(d, g, extra=[PUB_FLAG], out="o-for")
+            built = _mth_cli(d, g, names=T, statements=T, notation=T, extra=[PUB_FLAG], out="o-built")
+            built_files = _pub_files(os.path.join(d, "o-built")) or {}
+            plain = _stm_cli(d, g, [], out="o-plain")
+            plain_files = _pub_files(os.path.join(d, "o-plain")) or {}
+        stamp = json.loads(built_files["graph/index.json"].decode("utf-8")).get("for_publication", "absent") if "graph/index.json" in built_files else None
+        refused = lambda r: (r[0], r[1], r[2], r[3])
+        return _eq((refused(three), refused(one), refused(only_for), (built[0], built[1] and [x for x in built[1] if x.startswith("SKEL-")], built[2], built[3], stamp), (plain[0], plain[3], sorted(k for k, v in plain_files.items() if b"for_publication" in v))),
+                   ((1, ["SKEL-MATHS-OPTIONS maths needs --statements-for"], PUB_REFUSED, False), (1, old_miss("statements", "notation"), PUB_REFUSED, False), (1, need("maths-names", "maths-statements", "maths-notation"), PUB_REFUSED, False),
+                    (0, [], "", True, True), (0, True, [])))
 
     @case("PUB-REFUSE", "C3, C4, P3: WITH the flag a draft row in each of names, statements, notation and files, each beside a read row, is refused, one line each in that order (`SKEL-MATHS-DRAFT names alpha`, `statements alpha`, `notation lean-p-a x`, `files lean-p-a`: the read neighbours are not named), "
                         "nothing else on stdout, `REFUSED: nothing written` and nothing else on stderr, exit 1, OUT_DIR absent (and no sibling temporary folder of it left), and an existing empty OUT_DIR still exists, empty and with its modification time unchanged")
