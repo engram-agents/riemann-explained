@@ -14,5 +14,6 @@
  "root_only_note_single": "The map shows how the files build on one another. It says nothing about whether the proof is correct.",
  "about_credits_before": "Who made the proof, under which licence, and who made this map: ",
  "about_credits_link": "Licence and credits",
- "about_credits_after": "."
+ "about_credits_after": ".",
+ "try_link": "What to try"
 }
