@@ -9825,18 +9825,21 @@ def _selftest_cases():
                             "(none is `form`), one that starts with ASCII and ends with the fullwidth colon takes none (a space is `form`)")
     def _():
         mixed_a, mixed_b, q = "说明 says:", "Says：", "One. Two is longer."
+        e_acute = "Le texte dit caf\u00e9"   # a last character just above the boundary: U+00E9 (233) is not ASCII, so no space (U+007F and U+0080 cannot be tried: the reading text refuses a control character `control-character` before the opener is read)
         got = {"en": mtr2_run(MTR_OPENER, [_mtr2_q(MTR_OPENER)])[:2], "zh": mtr2_run(MTR2_ZH, [_mtr2_q(MTR2_ZH)])[:2],
                "zh-space": mtr2_run(MTR2_ZH, [_mtr2_q(MTR2_ZH, sep=" ")])[:2], "en-none": mtr2_run(MTR_OPENER, [_mtr2_q(MTR_OPENER, sep="")])[:2], "en-two": mtr2_run(MTR_OPENER, [_mtr2_q(MTR_OPENER, sep="  ")])[:2],
                "zh-fullwidth": mtr2_run(MTR2_ZH, [MTR2_ZH + "＂" + q + "＂"])[:2], "zh-curly": mtr2_run(MTR2_ZH, [MTR2_ZH + "“" + q + "”"])[:2],
-               "a-space": mtr2_run(mixed_a, [_mtr2_q(mixed_a)])[:2], "a-none": mtr2_run(mixed_a, [_mtr2_q(mixed_a, sep="")])[:2], "b-none": mtr2_run(mixed_b, [_mtr2_q(mixed_b)])[:2], "b-space": mtr2_run(mixed_b, [_mtr2_q(mixed_b, sep=" ")])[:2]}
+               "a-space": mtr2_run(mixed_a, [_mtr2_q(mixed_a)])[:2], "a-none": mtr2_run(mixed_a, [_mtr2_q(mixed_a, sep="")])[:2], "b-none": mtr2_run(mixed_b, [_mtr2_q(mixed_b)])[:2], "b-space": mtr2_run(mixed_b, [_mtr2_q(mixed_b, sep=" ")])[:2],
+               "e-acute": mtr2_run(e_acute, [e_acute + '"' + q + '"'])[:2], "e-acute-space": mtr2_run(e_acute, [e_acute + ' "' + q + '"'])[:2]}
         form = (1, [mqq(1, "form")])
-        return _eq(got, {"en": (0, []), "zh": (0, []), "zh-space": form, "en-none": form, "en-two": form, "zh-fullwidth": form, "zh-curly": form, "a-space": (0, []), "a-none": form, "b-none": (0, []), "b-space": form})
+        return _eq(got, {"en": (0, []), "zh": (0, []), "zh-space": form, "en-none": form, "en-two": form, "zh-fullwidth": form, "zh-curly": form, "a-space": (0, []), "a-none": form, "b-none": (0, []), "b-space": form,
+                         "e-acute": (0, []), "e-acute-space": form})
 
     @case("MTR2-OPENER-BAD", "the opener must be non-empty, one line (no line feed, carriage return, vertical tab, form feed, next line, line or paragraph separator), without a backtick, without a double quote, at most 80 code points (a character outside the BMP counts once) and must not contain `In the repository's words (`: "
                              "else `SKEL-STATEMENT-WORDS decl_reading_quote_opener <empty|line|backtick|quote|length|old-opener>` (a value that is no string: `type`), nothing written; neighbours that build: 80 code points, 79 and a non-BMP character, an apostrophe, `In the repository's words` without ` (`")
     def _():
         text, vis = _mtr_text()
-        bad = {"empty": ("", "empty"), "backtick": ("a`b", "backtick"), "quote": ('a"b', "quote"), "lf": ("a\nb", "line"), "lf-end": ("a\n", "line"), "cr": ("a\rb", "line"), "vt": ("a\x0bb", "line"), "ff": ("a\x0cb", "line"), "nel": ("a\x85b", "line"), "ls": ("a b", "line"), "ps": ("a b", "line"),
+        bad = {"empty": ("", "empty"), "backtick": ("a`b", "backtick"), "quote": ('a"b', "quote"), "lf": ("a\nb", "line"), "lf-end": ("a\n", "line"), "cr": ("a\rb", "line"), "cr-end": ("a\r", "line"), "crlf": ("a\r\nb", "line"), "fs": ("a\x1cb", "line"), "gs": ("a\x1db", "line"), "rs": ("a\x1eb", "line"), "vt": ("a\x0bb", "line"), "ff": ("a\x0cb", "line"), "nel": ("a\x85b", "line"), "ls": ("a b", "line"), "ps": ("a b", "line"),
                "81": ("x" * 81, "length"), "80-nb": ("x" * 80 + MTR2_NB, "length"), "old": ("Said In the repository's words (", "old-opener"), "old-only": ("In the repository's words (", "old-opener"), "int": (5, "type"), "null": (None, "type")}
         got = {k: (lambda r: (r[0], r[1], r[3]))(_mtr_one(text, words=dict(MTR_WORDS, **{MTR_OPENER_KEY: v}))) for k, (v, _w) in bad.items()}
         good = {k: _mtr_one(text, words=dict(MTR_WORDS, **{MTR_OPENER_KEY: v}))[:2] for k, v in {"80": "x" * 80, "79-nb": "x" * 79 + MTR2_NB, "apostrophe": "It's said:", "old-no-paren": "In the repository's words", "zh": MTR2_ZH}.items()}
@@ -9862,15 +9865,18 @@ def _selftest_cases():
                        "and a `quote` whose path is over 200 (200: `quote unknown 1`, no file; 201: `quote 1 shape`; 200 code points with a non-BMP character: `quote unknown 1`)")
     def _():
         own, P200, P201 = _mtr_own(), _mtr2_path(200), _mtr2_path(201)
-        res = lambda lean, p="src/Lib/Cap/Names.lean", line=11: _mtr_one(_mtr_text(sources=[own, _mtr_res("Cap words", lean, p, line)])[0], ileans=MTR2_ILEANS)[:2]
-        quo = lambda p: _mtr_one(_mtr_text(quotes=[_mtr2_q(MTR_OPENER)], sources=[own, "- Quotation 1: %s line 3" % p])[0], ileans=MTR2_ILEANS)[:2]
+        res = lambda lean, p="src/Lib/Cap/Names.lean", line=11: (lambda r: (r[0], r[1], r[3]))(_mtr_one(_mtr_text(sources=[own, _mtr_res("Cap words", lean, p, line)])[0], ileans=MTR2_ILEANS))   # (exit code, SKEL- lines, whether OUT_DIR exists)
+        quo = lambda p: (lambda r: (r[0], r[1], r[3]))(_mtr_one(_mtr_text(quotes=[_mtr2_q(MTR_OPENER)], sources=[own, "- Quotation 1: %s line 3" % p])[0], ileans=MTR2_ILEANS))
         nb200 = P200[:-6] + MTR2_NB + ".lean"
         got = {"lean-300": res("L" * 300), "lean-301": res("L" * 301, line=21), "lean-nb-300": res("N" * 299 + MTR2_NB, line=31), "lean-nb-301": res("N" * 300 + MTR2_NB, line=41),
                "short-300": res("x" * 298, line=51), "short-301": res("y" * 299, line=61), "path-200": res("capdecl", P200), "path-201": res("capdecl", P201), "path-nb-200": res("capdecl", nb200),
                "quote-200": quo(P200), "quote-201": quo(P201), "quote-nb-200": quo(nb200)}
         shape = (1, [mtr_src("result 2 shape")])
-        return _eq(got, {"lean-300": (0, []), "lean-301": shape, "lean-nb-300": (0, []), "lean-nb-301": shape, "short-300": (0, []), "short-301": shape, "path-200": (0, []), "path-201": shape, "path-nb-200": (1, [mtr_src("result 2 path")]),
-                         "quote-200": (1, [mtr_src("quote unknown 1")]), "quote-201": (1, [mtr_src("quote 1 shape")]), "quote-nb-200": (1, [mtr_src("quote unknown 1")])})
+        made = {k: v[2] for k, v in got.items() if v[0] == 1}   # whether OUT_DIR exists after each REFUSAL: none may
+        got = {k: v[:2] for k, v in got.items()}
+        return _eq((got, made), ({"lean-300": (0, []), "lean-301": shape, "lean-nb-300": (0, []), "lean-nb-301": shape, "short-300": (0, []), "short-301": shape, "path-200": (0, []), "path-201": shape, "path-nb-200": (1, [mtr_src("result 2 path")]),
+                         "quote-200": (1, [mtr_src("quote unknown 1")]), "quote-201": (1, [mtr_src("quote 1 shape")]), "quote-nb-200": (1, [mtr_src("quote unknown 1")])},
+                         {k: False for k in ("lean-301", "lean-nb-301", "short-301", "path-201", "path-nb-200", "quote-200", "quote-201", "quote-nb-200")}))
 
     @case("MTR2-ABSENT", "without the maths options, or with them and without `--readings`, nothing of the opener word exists: the maths options alone build with the 28 words (no `reading` and no opener word in any file) and refuse the 42 (14 lines, the opener key among them: `is not a statement word`); `--readings` alone builds the old shape "
                          "with the 40 words and the old opener (four keys), and the 42 are refused there (two lines)")
