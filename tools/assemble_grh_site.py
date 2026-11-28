@@ -1024,6 +1024,7 @@ A16_LURES = (   # (what, source): each must be FLAGGED by the scan, or the scan 
     ("from builtins import eval", "from builtins import eval\n"), ("import os as o (the alias alone)", "import os as o\n"),
     ("import ctypes", "import ctypes\n"), ("import pickle", "import pickle\n"), ("import runpy", "import runpy\n"), ("import marshal", "import marshal\n"), ("bare import importlib", "import importlib\n"),
     ("os.executable (the `executable` exemption is for the plain name sys only)", "import os\nx = os.executable\n"), ("bs.executable (the same, another base)", "x = bs.executable\n"),
+    ("sys.__dict__ (the sys exemption is for `executable` only, never for another sys attribute)", "import sys\nx = sys.__dict__\n"),
     ("exec_module outside _load", "def f(spec, mod):\n    spec.loader.exec_module(mod)\n"), ("from importlib import import_module", "from importlib import import_module\n"), ("importlib used outside _load", "import importlib.util\nimportlib.util.module_from_spec(1)\n"),
 )
 A16_CLEAN = (   # (what, source): each must be NOT flagged (the scan is an allowlist, not a ban on everything)
