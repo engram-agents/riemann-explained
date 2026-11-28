@@ -3391,7 +3391,7 @@ def c_fold_try_link(b, S0, engine):
                 assert r["hintH"] is None, ("below 360 wide the hint is still shown", w, h, r["hintH"])
                 assert r["introH"] <= 0.27 * h, ("below 360 wide the header is over 27 percent of the window (the smallest phones already pass the quarter without the hint: 25.8 percent at 320 x 568)", w, h, r["introH"])
             else:
-                assert r["hintT"] < r["a"]["b"] - 0.5, ("the hint is not on the link's row", w, h, r["hintT"], r["a"])
+                assert r["hintT"] is not None and r["hintT"] < r["a"]["b"] - 0.5, ("the hint is missing or not on the link's row", w, h, r["hintT"], r["a"])
                 assert r["hintR"] <= r["vw"] + 0.5 and r["hintOv"] == "hidden ellipsis", ("the hint is outside the window, or not cut with an ellipsis when it is too long", w, h, r["hintR"], r["hintOv"])
                 assert r["hintSW"] <= r["hintCW"], ("the hint is clipped: it is cut with an ellipsis (it needs %s px and has %s)" % (r["hintSW"], r["hintCW"]), w, h)
             assert r["hintH"] is None or r["hintH"] <= 24, ("the hint wraps into more than one line", w, h, r["hintH"])
@@ -3405,6 +3405,14 @@ def c_fold_try_link(b, S0, engine):
     try:
         r = pg.ev(FOLD_TRY_JS)
         assert r["introH"] <= 0.25 * 640 and r["hintH"] <= 24 and r["docW"] <= r["vw"] and r["hintSW"] <= r["hintCW"], ("with wider text: the header, the hint (whole) or the width is out of bounds", r["introH"], r["hintH"], r["docW"], r["hintSW"], r["hintCW"])
+        pg.csp_clean(); pg.close()
+    finally:
+        S.stop()
+    # a hint far longer than 'Tap a box' (a later string, another language): the link line still does not wrap, the hint is cut with an ellipsis, the header stays within the quarter
+    S, pg = fold_open(b, engine, 360, 640, anchors=True, mutate={"graph.css": lambda css: css + "\n.intro .links .hint::after { content: ' and then a good many more words, so that the hint cannot sit beside the link'; }\n"})
+    try:
+        r = pg.ev(FOLD_TRY_JS)
+        assert r["hintH"] is not None and r["hintH"] <= 24 and r["introH"] <= 0.25 * 640 and r["docW"] <= r["vw"] and r["hintOv"] == "hidden ellipsis" and r["hintSW"] > r["hintCW"], ("a long hint wraps, is not cut with an ellipsis, or pushes the header past a quarter", r["hintH"], r["introH"], r["docW"], r["hintOv"], r["hintSW"], r["hintCW"])
         pg.csp_clean(); pg.close()
     finally:
         S.stop()
@@ -3438,6 +3446,14 @@ def c_fold_try_link(b, S0, engine):
             S.stop(); S2.stop()
 
 
+def compose_mutations(first, then):
+    """The mutant's file edits, then the case's own (a case may build its page with edits of its own, e.g. FD13's longer hint and its stripped block): both apply, the mutant first."""
+    first, then = first or {}, then or {}
+    def both(f, g):
+        return lambda t: (g(f(t)) if f and g else (f or g)(t))
+    return {k: both(first.get(k), then.get(k)) for k in set(first) | set(then)}
+
+
 def c_fold_mutants(b, S0, engine):
     """FD8: the mutants of the fold (the four first named below, then the later ones named in the table), each turns a case red: the fold on pointerdown removed (FD3), the bar's height raised to 120 px (FD2), the toolbar floated over the map while folded (FD2), the phone media query widened to 1400 px (FD5)."""
     muts = {
@@ -3455,7 +3471,7 @@ def c_fold_mutants(b, S0, engine):
         "bar link is 10 px tall": ({"graph.css": lambda t: t.replace(".intro-bar > a { flex: none; min-height: 36px;", ".intro-bar > a { flex: none; min-height: 10px;")}, c_fold_try_link),
         "link is not underlined": ({"graph.css": lambda t: t.replace("color: var(--theorem); text-decoration: underline; font-family: var(--sans); white-space: nowrap;", "color: var(--theorem); text-decoration: none; font-family: var(--sans); white-space: nowrap;")}, c_fold_try_link),
         "hint shown below 360": ({"graph.css": lambda t: t.replace(".intro .links:has(> a) .hint { display: none; }", ".intro .links:has(> a) .hint { }")}, c_fold_try_link),
-        "hide rule at 300": ({"graph.css": lambda t: t.replace("@media (max-width: 359px) {", "@media (max-width: 300px) {")}, c_fold_try_link),
+        "hide rule at 300": ({"graph.css": lambda t: t.replace("@media (max-width: 359.98px) {", "@media (max-width: 300px) {")}, c_fold_try_link),
         "hide rule also without the link": ({"graph.css": lambda t: t.replace(".intro .links:has(> a) .hint { display: none; }", ".intro .links .hint { display: none; }")}, c_fold_try_link),
         "media query widened": ({"graph.css": lambda t: t.replace("(max-width: 600px)", "(max-width: 1400px)")}, c_fold_desktop_unchanged),
     }
@@ -3464,7 +3480,7 @@ def c_fold_mutants(b, S0, engine):
     for name, (mut, fn) in muts.items():
         orig = fold_served
         def served(engine_, bar=True, mutate=None, live=False, fix=None, anchors=False, _m=mut):
-            return orig(engine_, bar, _m, live, fix, anchors)
+            return orig(engine_, bar, compose_mutations(_m, mutate), live, fix, anchors)
         globals()["fold_served"] = served
         try:
             try:
