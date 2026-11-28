@@ -108,6 +108,8 @@ def problems(shell_text, words, pin, forbidden):
     out += [f"LEAN-SHELL {t} has no word in the strings file" for t in tokens if t not in words]                                      # S2
     out += [f"LEAN-SHELL {k} is a word no token or assembler key reads" for k in words if k not in tokens and k not in ASSEMBLER_KEYS]
     out += [f"LEAN-SHELL {k} missing (the assembler reads it)" for k in ASSEMBLER_KEYS if k not in words]
+    token = asm._try_link_token_problem(words.get(asm.TRY_LINK_KEY))                                                                # the assembler's own helper, called, not copied
+    out += ["LEAN-SHELL " + token.removeprefix("ASM-STRINGS ")] if token else []
     for k, v in words.items():                                                                                                      # S3
         if not (isinstance(v, str) and v):
             out.append(f"LEAN-SHELL {k} must be a non-empty string")
@@ -294,7 +296,7 @@ def _selftest():
     case("L31", "NO-HOST-PATH: the checker's own source text holds no host path (no home folder, no shared-seat folder)",
          [h for h in hostish if h in own_source], [])
     case("L32", "TRY-LINK-TOKEN: a `{{` in try_link is one finding, `LEAN-SHELL try_link token` (the text of the assembler's helper without its ASM-STRINGS prefix); the real word yields none",
-         (run(w=dict(words, try_link="{{S:title}}")), run(w=dict(words, try_link="What to try")), (getattr(asm, "_try_link_token_problem", None) or (lambda _v: "no helper"))("{{S:title}}").removeprefix("ASM-STRINGS ")),
+         (run(w=dict(words, try_link="{{S:title}}")), run(w=dict(words, try_link="What to try")), asm._try_link_token_problem("{{S:title}}").removeprefix("ASM-STRINGS ")),
          (["LEAN-SHELL try_link token"], [], "try_link token"))
     print(f"{sum(results)}/{len(results)} pass")
     return 0 if all(results) else 4

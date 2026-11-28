@@ -372,6 +372,12 @@ def _try_link_problems(page, steps):
     return [f"ASM-PAGE {TRY_REL}: {ref} {word}" for (ref, word), _where in sorted(seen.items(), key=lambda kv: kv[1])]
 
 
+def _try_link_token_problem(link):
+    """None, or the refusal line `ASM-STRINGS try_link token`: a `link` holding the two characters `{{`. The markers are filled before the page build expands `{{S:key}}`, so such a value would be filled
+    silently; the builder's rule is that no `{{` is brought by a value. The shell checker calls this same helper."""
+    return f"ASM-STRINGS {TRY_LINK_KEY} token" if isinstance(link, str) and "{{" in link else None
+
+
 def _try_shell(shell_bytes, link):
     """(bytes, [lines]): A3 (revised and amended). The shell with the two markers handled, and the faults of the markers. With `link` a str (the page is given), every occurrence of TRY_FIRST_MARKER is replaced by
     `<a href="try/">` + the escaped `link` + `</a>` + TRY_FIRST_SEP and every occurrence of TRY_FALLBACK_MARKER by TRY_FALLBACK_WRAP around `<a href="try/">` + the escaped `link` + `</a>`; a marker with no
@@ -411,6 +417,8 @@ def _stage_page(shell_bytes, assets, strings, index, names, credits=None, pin=No
             lines.append(f"ASM-STRINGS {TRY_LINK_KEY} not-a-string")
         elif not strings[TRY_LINK_KEY]:
             lines.append(f"ASM-STRINGS {TRY_LINK_KEY} empty")
+        elif _try_link_token_problem(strings[TRY_LINK_KEY]):
+            lines.append(_try_link_token_problem(strings[TRY_LINK_KEY]))
         link = strings[TRY_LINK_KEY] if isinstance(strings.get(TRY_LINK_KEY), str) else ""
     shell_bytes, marker_lines = _try_shell(shell_bytes, link)
     lines += marker_lines
