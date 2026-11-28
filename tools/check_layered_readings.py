@@ -5,11 +5,13 @@ A layered reading is an author's Markdown file `<statement id>.md` with four sec
 `## What this proof uses` (bullets `- label: gives {markers}`), `## Proof` (numbered steps, sub-steps indented, an indented
 comment paragraph under a step), `## About this proof` (prose), `## Not opened` (bullets). Markers on a step or a Uses
 line: `{lean Name}`, `{lean lines a-b}`, `{ai}`, `{cite STATEMENT_ID}`. Beside it may sit `<statement id>.second-read.json`:
-`by`, `second_read_by`, `date`, `order`, and `steps`, a map from item key to the sha256 of the text the second reader read.
+`by`, `second_read_by`, `date`, `order`, and what the second reader READ, not where: `steps`, `uses`, `not_opened`, each a
+list of sha256 hex (one per step or sub-step, Uses line, Not-opened line read), and `about`, one sha256 hex string.
 This tool needs no index and no Lean source. Resolving names and line ranges, and cutting Lean windows, is the host build's.
 
-ITEMS. Keys: top-level steps `1`, `2`, ...; sub-steps `2.1`, ...; Uses lines `u1`, `u2`, ...; `about`; Not-opened lines
-`n1`, `n2`, .... Keys come from POSITION: the number written in front of a step is not read, so renumbering changes nothing.
+ITEMS. The report names items by their CURRENT path keys: top-level steps `1`, `2`, ...; sub-steps `2.1`, ...; Uses lines
+`u1`, `u2`, ...; `about`; Not-opened lines `n1`, `n2`, .... The keys come from POSITION (the number written in front of a step
+is not read, so renumbering changes nothing) and are never in the sidecar: an item is matched to the sidecar by its hash.
 
 CONTRACT (cases are named by these tags; the self-test plants one small reading per case)
  T   Item text, the hashed text (UTF-8, LF, sha256 hex, no Unicode normalisation): a step: its first line with the indent
@@ -19,10 +21,21 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      ends dropped, trailing blanks stripped, joined with LF. The markers are part of the text.
  O   Order hash: the steps in document pre-order, one line each `<depth>:<hash>` (depth 0 for top level), joined with LF,
      sha256 hex. Uses and Not-opened order is not part of it.
- S   Status: `read` iff a sidecar is present, `by` differs from `second_read_by`, every item has a matching hash and `order`
-     matches; else `draft`. Reasons, one report line each: `no second read`, `by equals second_read_by`,
-     `not checked: <keys>`, `order changed`. An absent sidecar, a missing hash and a stale hash are NOT refusals.
- K   Keys in `not checked:` are listed in this order: steps in pre-order, Uses lines, `about`, Not-opened lines.
+ S   Status. A step or sub-step is `checked` iff its hash is in the sidecar's `steps` list; a Uses line iff its hash is in
+     `uses`; a Not-opened line iff in `not_opened`; `about` iff it equals the sidecar's `about`. Identical texts share one hash,
+     so one entry checks both; a repeated entry in a list is accepted. `read` iff a sidecar is present, `by` differs from
+     `second_read_by`, every item is checked and `order` matches; else `draft`. Reasons, one report line each, in this order:
+     `no second read` (an absent sidecar, and only that), `by equals second_read_by`, `not checked: <items>`, `order changed`.
+     An absent sidecar, an unchecked item and a stale hash are NOT refusals. The order hash covers the step hashes, so an edit
+     to a step brings `order changed` with it; an edit to a Uses line, a Not-opened line or About does not. A reorder, an
+     insertion, a move under another parent or a promotion of steps changes only the order hash and the paths: every
+     step still in the list stays checked, and the reading is `draft` with `order changed`.
+ K   `not checked:` names each unchecked item by its CURRENT path key and its first words, `<key> "<words>"`, items joined
+     by `, `, in this order: steps in pre-order, Uses lines, `about`, Not-opened lines. The words are the first 6 words or the
+     first 40 code points of the item's visible text, whichever is shorter, with no marker text.
+ W   Stale reads. A sidecar hash that matches no current item is not a refusal and does not change the status. When there is
+     one, the report says `stale read: <n> hash(es) match nothing (steps: a, uses: b, not_opened: c, about: yes|no)`, <n>
+     counting distinct hashes per list and `about` as 1 when it differs from the current About.
  D   The report also says which steps and Uses lines have no Lean place and how many of those are checked.
  V   Visible text = the item's text with the markers parsed out. Refused: `.lean`, `line <digits>` (case-insensitive), a code
      fence (LREAD-VISIBLE); a leftover `{lean`, `{cite` or `{ai`, an unknown marker, an unclosed brace (LREAD-MARKER).
@@ -34,8 +47,10 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      or sub-step and About at most 1,500 (LREAD-AI-LIMIT); at most 12 top steps, at most 2 levels below, at least 1 step,
      the four headings exactly (the old `## Uses` and `## Cited results` are refused, naming the new heading), every step
      numbered (LREAD-SHAPE); `{cite X}` with X the reading's own statement id (LREAD-CITE).
- X   LREAD-SIDECAR only for: malformed JSON, a missing key among `by`, `second_read_by`, `date`, `order`, `steps`, a hash
-     that is not 64 lowercase hex, a `steps` key that names nothing in the reading.
+ X   LREAD-SIDECAR only for: malformed JSON, a value that is not an object, a missing key among `by`, `second_read_by`,
+     `date`, `order`, `steps`, `uses`, `not_opened`, `about`, an empty or non-string `by`, `second_read_by` or `date`, an
+     `order` or `about` that is not 64 lowercase hex, `steps`, `uses` or `not_opened` that is not a list (an object keyed by
+     path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex.
  R   Output: refusals one line each `CODE where msg` on stdout, ALL listed, then `REFUSED: nothing written` on stderr, exit
      1; with no refusal one report block per reading on stdout, exit 0 (a `draft` is not a refusal here). A reading with
      refusals prints refusals only, sidecar or not. Nothing is ever written.
@@ -313,8 +328,12 @@ def _parse_proof(out, lines):
     return steps
 
 
-def _sidecar(out, path, keys):
-    """None when absent or unreadable as an object (faults are added to `out`); else the parsed dict."""
+LISTS = (("steps", "step or sub-step"), ("uses", "Uses line"), ("not_opened", "Not-opened line"))
+
+
+def _sidecar(out, path):
+    """None when absent or not a JSON object (faults are added to `out`); else the parsed dict. The sidecar records what was
+    read: `steps`, `uses`, `not_opened` are lists of sha256 hex and `about` is one sha256 hex string."""
     if path is None or not os.path.isfile(path):
         return None
     try:
@@ -326,7 +345,7 @@ def _sidecar(out, path, keys):
     if not isinstance(data, dict):
         out.add("LREAD-SIDECAR", "sidecar", "the sidecar must be a JSON object")
         return None
-    for k in ("by", "second_read_by", "date", "order", "steps"):
+    for k in ("by", "second_read_by", "date", "order", "steps", "uses", "not_opened", "about"):
         if k not in data:
             out.add("LREAD-SIDECAR", "sidecar", f"missing key `{k}`")
     for k in ("by", "second_read_by", "date"):
@@ -334,16 +353,26 @@ def _sidecar(out, path, keys):
             out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` must be a non-empty string")
     if "order" in data and not (isinstance(data["order"], str) and HEX64.fullmatch(data["order"])):
         out.add("LREAD-SIDECAR", "order", "`order` is not 64 lowercase hex digits")
-    if "steps" in data:
-        if not isinstance(data["steps"], dict):
-            out.add("LREAD-SIDECAR", "steps", "`steps` must be an object from item key to hash")
+    for k, what in LISTS:
+        if k not in data:
+            continue
+        v = data[k]
+        if isinstance(v, dict):
+            out.add("LREAD-SIDECAR", k, f"`{k}` is an object keyed by path, the old shape: it is now a list of sha256 hex, one for each {what} read")
+        elif not isinstance(v, list):
+            out.add("LREAD-SIDECAR", k, f"`{k}` must be a list of sha256 hex, one for each {what} read")
         else:
-            for k, v in data["steps"].items():
-                if k not in keys:
-                    out.add("LREAD-SIDECAR", k, f"the key `{k}` names nothing in the reading")
-                if not (isinstance(v, str) and HEX64.fullmatch(v)):
-                    out.add("LREAD-SIDECAR", k, f"the hash of `{k}` is not 64 lowercase hex digits")
+            for i, e in enumerate(v, 1):
+                if not (isinstance(e, str) and HEX64.fullmatch(e)):
+                    out.add("LREAD-SIDECAR", k, f"entry {i} of `{k}` is not 64 lowercase hex digits")
+    if "about" in data and not (isinstance(data["about"], str) and HEX64.fullmatch(data["about"])):
+        out.add("LREAD-SIDECAR", "about", "`about` must be one sha256 hex string (64 lowercase hex digits)")
     return data
+
+
+def _first_words(text):
+    """The first 6 words of `text` or its first 40 code points, whichever is shorter."""
+    return " ".join(text.split()[:6])[:40].rstrip()
 
 
 def check_reading(md_path, sidecar_path=None, statement_id=None):
@@ -357,6 +386,8 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
         text = f.read().decode("utf-8").replace("\r\n", "\n")
     out = _Out(sid)
     body = _split_sections(text.split("\n"), out)
+
+    vis_of = {}
 
     # Uses
     uses_items = []
@@ -374,6 +405,7 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
         gives = vis[colon + 1:].strip() if colon is not None else vis
         _limit(out, "LREAD-GIVES-LIMIT", key, "the `gives` text", gives, GIVES_SENT, GIVES_CP)
         _visible_checks(out, key, vis)
+        vis_of[key] = vis
         uses_items.append((key, t, any(mk[0] in ("lean", "lines") for mk in marks)))
 
     # Proof
@@ -392,6 +424,7 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
             if len(s["comment"]) > AI_STEP:
                 out.add("LREAD-AI-LIMIT", key, f"the comment has {len(s['comment'])} code points (limit {AI_STEP})")
             _visible_checks(out, key, s["comment"])
+        vis_of[key] = vis
         step_items.append((key, s["text"], any(mk[0] in ("lean", "lines") for mk in marks), s["depth"]))
 
     # About
@@ -404,35 +437,50 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
     if len(about_vis) > AI_ABOUT:
         out.add("LREAD-AI-LIMIT", "about", f"About has {len(about_vis)} code points (limit {AI_ABOUT})")
     _visible_checks(out, "about", about_vis)
+    vis_of["about"] = about_vis
 
     # Not opened
     nots = _bullets(out, body.get(3, []), "n", "Not-opened")
     for key, t in nots:
         _visible_checks(out, key, t.strip())
+        vis_of[key] = t.strip()
 
     all_items = ([(k, t, h) for k, t, h, _d in step_items] + uses_items + [("about", "\n".join(about_lines), None)]
                  + [(k, t, None) for k, t in nots])
-    side = _sidecar(out, sidecar_path, {k for k, _t, _h in all_items})
+    side = _sidecar(out, sidecar_path)
     if out.lines:
         return out.lines, []
 
     hashes = {k: _sha(t) for k, t, _h in all_items}
     order_now = _sha("\n".join(f"{d}:{hashes[k]}" for k, _t, _h, d in step_items))
-    checked, reasons = set(), []
+    checked, reasons, stale = set(), [], None
     if side is None:
         reasons.append("no second read")
     else:
-        checked = {k for k in hashes if side["steps"].get(k) == hashes[k]}
+        read = {"steps": set(side["steps"]), "uses": set(side["uses"]), "not_opened": set(side["not_opened"])}
+        kinds = {"steps": [k for k, _t, _h, _d in step_items], "uses": [k for k, _t, _h in uses_items], "not_opened": [k for k, _t in nots]}
+        for kind, ks in kinds.items():
+            checked |= {k for k in ks if hashes[k] in read[kind]}
+        if side["about"] == hashes["about"]:
+            checked.add("about")
         if side["by"] == side["second_read_by"]:
             reasons.append("by equals second_read_by")
         missing = [k for k, _t, _h in all_items if k not in checked]
         if missing:
-            reasons.append("not checked: " + ", ".join(missing))
+            reasons.append("not checked: " + ", ".join('%s "%s"' % (k, _first_words(vis_of[k])) for k in missing))
         if side["order"] != order_now:
             reasons.append("order changed")
+        unmatched = {kind: len(read[kind] - {hashes[k] for k in ks}) for kind, ks in kinds.items()}
+        about_off = side["about"] != hashes["about"]
+        total = sum(unmatched.values()) + (1 if about_off else 0)
+        if total:
+            stale = (f"  stale read: {total} hash(es) match nothing (steps: {unmatched['steps']}, uses: {unmatched['uses']}, "
+                     f"not_opened: {unmatched['not_opened']}, about: {'yes' if about_off else 'no'})")
     no_lean = [k for k, _t, h in all_items if h is False]
     report = [f"READING {sid}: {'draft' if reasons else 'read'}"]
     report += [f"  reason: {r}" for r in reasons]
+    if stale:
+        report.append(stale)
     report.append("  no Lean place: " + (", ".join(no_lean) if no_lean else "none"))
     report.append(f"  checked with no Lean place: {sum(1 for k in no_lean if k in checked)}")
     report.append(f"  checked: {len(checked)} of {len(all_items)}")
@@ -542,11 +590,20 @@ def _order_of(items):
     return _h("\n".join(lines))
 
 
+def _kind_of(k):
+    return "steps" if k[0].isdigit() else ("uses" if k[0] == "u" else ("about" if k == "about" else "not_opened"))
+
+
 def _sc(items=None, by="Ada", second="Bo", date="2026-11-28", order=None, drop=(), edit=None, top=None):
-    """A sidecar as a dict, built from hand-written item texts."""
+    """A sidecar as a dict, built from hand-written item texts: it records WHAT WAS READ (lists of hashes, one string for
+    About), not where. `drop` leaves the named items' hashes out of their list."""
     items = BASE_ITEMS if items is None else items
-    steps = {k: _h(t) for k, t in items if k not in drop}
-    d = {"by": by, "second_read_by": second, "date": date, "order": order if order is not None else _order_of(items), "steps": steps}
+    kept = [(k, t) for k, t in items if k not in drop]
+    d = {"by": by, "second_read_by": second, "date": date, "order": order if order is not None else _order_of(items),
+         "steps": [_h(t) for k, t in kept if _kind_of(k) == "steps"],
+         "uses": [_h(t) for k, t in kept if _kind_of(k) == "uses"],
+         "not_opened": [_h(t) for k, t in kept if _kind_of(k) == "not_opened"],
+         "about": next((_h(t) for k, t in kept if k == "about"), _h("(About not read)"))}
     if edit:
         edit(d)
     if top:
@@ -559,6 +616,48 @@ def _js(d):
 
 
 GOOD_SC = _js(_sc())
+
+# The visible first line of each base item (markers cut out): what the report quotes as the item's first words.
+BASE_VIS = {
+    "1": "By Lemma Alpha, the sum `S` is at most `n²`.", "2": "Split the range in two parts.",
+    "2.1": "The left part is bounded by Lemma Alpha.", "2.2": "The right part is positive by Lemma Beta.",
+    "3": "Combine the parts; the total is at most `2 n²`.",
+    "u1": "Standing assumptions: those of the statement, for the data `D`.",
+    "u2": "Lemma Alpha, bounded sums: the sum of the first `n` terms is at most `n²`.",
+    "u3": "Lemma Beta, sign: the quantity `q` is positive.",
+    "about": "The proof adds two bounds and nothing else. It opens no proof of the lemmas.",
+    "n1": "The proof of Lemma Alpha.", "n2": "The proof of Lemma Beta.",
+}
+
+
+def _fw(text):
+    """The first 6 words or 40 code points of `text`, whichever is shorter (the test's own copy of the rule)."""
+    return " ".join(text.split()[:6])[:40].rstrip()
+
+
+def _nc(*pairs):
+    """The expected `not checked` reason line for (current path key, visible text) pairs."""
+    return "  reason: not checked: " + ", ".join('%s "%s"' % (k, _fw(t)) for k, t in pairs)
+
+
+def _v(k):
+    return (k, BASE_VIS[k])
+
+
+def _stale(steps=0, uses=0, not_opened=0, about=False):
+    return "  stale read: %d hash(es) match nothing (steps: %d, uses: %d, not_opened: %d, about: %s)" % (
+        steps + uses + not_opened + (1 if about else 0), steps, uses, not_opened, "yes" if about else "no")
+
+
+def _mini_md(proof, about="Text."):
+    return "## What this proof uses\n\n## Proof\n" + proof + "\n## About this proof\n" + about + "\n\n## Not opened\n"
+
+
+def _mini_sc(step_texts, depths, steps=None, order_depths=None):
+    """A sidecar for a reading with no Uses and no Not-opened lines and the About text `Text.`; `steps` overrides the list."""
+    od = depths if order_depths is None else order_depths
+    return _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("\n".join("%d:%s" % (d, _h(t)) for t, d in zip(step_texts, od))),
+                "steps": [_h(t) for t in step_texts] if steps is None else steps, "uses": [], "not_opened": [], "about": _h("Text.")})
 
 
 def _sub(md, old, new):
@@ -691,18 +790,19 @@ def _selftest_cases():
     def _():
         md = _sub(BASE_MD, "positive by Lemma Beta.", "positive by Lemma Gamma.")
         refs, rep = _rd(md, GOOD_SC)
-        return _eq((refs, rep[0], _reasons(rep), "  checked: 10 of 11" in rep),
-                   ([], "READING toy: draft", ["  reason: not checked: 2.2", "  reason: order changed"], True))
+        return _eq((refs, rep[0], _reasons(rep), "  checked: 10 of 11" in rep, _stale(steps=1) in rep),
+                   ([], "READING toy: draft", [_nc(("2.2", "The right part is positive by Lemma Gamma.")), "  reason: order changed"], True, True))
 
-    @case("S5", "[S,X] a missing hash for an existing sub-step (2.1) is `draft` naming it, not a refusal")
+    @case("S5", "[S,X] a hash left out of the sidecar for an existing sub-step (2.1): `draft` naming it by path and first words, not a refusal; "
+                "the order hash is unchanged, so no `order changed`")
     def _():
         refs, rep = _rd(BASE_MD, _js(_sc(drop=("2.1",))))
-        return _eq((refs, rep[0], _rs(rep)), ([], "READING toy: draft", ["  reason: not checked: 2.1"]))
+        return _eq((refs, rep[0], _reasons(rep)), ([], "READING toy: draft", [_nc(_v("2.1"))]))
 
-    @case("S5b", "[S,X] a missing hash for a step with no Lean place (3) and for a Uses line with none (u1): both named")
+    @case("S5b", "[S,X] hashes left out for a step with no Lean place (3) and a Uses line with none (u1): both named, steps before Uses")
     def _():
         refs, rep = _rd(BASE_MD, _js(_sc(drop=("3", "u1"))))
-        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 3, u1"]))
+        return _eq((refs, _reasons(rep)), ([], [_nc(_v("3"), _v("u1"))]))
 
     @case("S6", "[K] `not checked` lists steps in pre-order, then Uses, then about, then Not-opened lines")
     def _():
@@ -711,54 +811,105 @@ def _selftest_cases():
                          ("proof of Lemma Beta.", "proof of Lemma Gamma."), ("By Lemma Alpha, the sum", "By Lemma Alpha the sum")]:
             md = _sub(md, old, new)
         refs, rep = _rd(md, GOOD_SC)
-        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 1, 3, u1, about, n2"]))
+        return _eq((refs, _reasons(rep), _stale(steps=2, uses=1, not_opened=1, about=True) in rep),
+                   ([], [_nc(("1", "By Lemma Alpha the sum `S` is at most `n²`."), ("3", "Join the parts; the total is at most `2 n²`."),
+                              ("u1", "Standing assumptions: those of the statement, for the data `E`."),
+                              ("about", "The proof adds three bounds and nothing else. It opens no proof of the lemmas."),
+                              ("n2", "The proof of Lemma Gamma.")), "  reason: order changed"], True))
 
-    @case("S7", "[S] a changed Uses line makes the reading `draft` naming `u2`")
+    @case("S7", "[S,O] a changed Uses line makes the reading `draft` naming `u2`; a Uses line is not in the order hash, so NO `order changed`")
     def _():
         refs, rep = _rd(_sub(BASE_MD, "first `n` terms", "first `m` terms"), GOOD_SC)
-        return _eq((refs, rep[0], _rs(rep)), ([], "READING toy: draft", ["  reason: not checked: u2"]))
+        return _eq((refs, rep[0], _reasons(rep), _stale(uses=1) in rep),
+                   ([], "READING toy: draft", [_nc(("u2", "Lemma Alpha, bounded sums: the sum of the first `m` terms is at most `n²`."))], True))
 
-    @case("S8", "[S] a changed About makes the reading `draft` naming `about`")
+    @case("S8", "[S,O] a changed About makes the reading `draft` naming `about`, with no `order changed`")
     def _():
         refs, rep = _rd(_sub(BASE_MD, "two bounds", "three bounds"), GOOD_SC)
-        return _eq((refs, rep[0], _rs(rep)), ([], "READING toy: draft", ["  reason: not checked: about"]))
+        return _eq((refs, rep[0], _reasons(rep), _stale(about=True) in rep),
+                   ([], "READING toy: draft",
+                    [_nc(("about", "The proof adds three bounds and nothing else. It opens no proof of the lemmas."))], True))
 
-    @case("S9", "[S] a changed Not-opened line makes the reading `draft` naming `n2` (not n1)")
+    @case("S9", "[S,O] a changed Not-opened line makes the reading `draft` naming `n2` (not n1), with no `order changed`")
     def _():
         refs, rep = _rd(_sub(BASE_MD, "proof of Lemma Beta.", "proof of Lemma Beta in full."), GOOD_SC)
-        return _eq((refs, rep[0], _rs(rep)), ([], "READING toy: draft", ["  reason: not checked: n2"]))
+        return _eq((refs, rep[0], _reasons(rep), _stale(not_opened=1) in rep),
+                   ([], "READING toy: draft", [_nc(("n2", "The proof of Lemma Beta in full."))], True))
 
     @case("S10", "[T,S] a changed comment under step 2 stales `2` only; its sub-steps stay checked")
     def _():
         refs, rep = _rd(_comment1("The split point is chosen so the parts differ."), GOOD_SC)
-        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 2"]))
+        return _eq((refs, _reasons(rep)), ([], [_nc(_v("2")), "  reason: order changed"]))
 
     @case("S11", "[T] a changed sub-step (2.1) stales `2.1` only; the parent's hash does not include its sub-steps")
     def _():
         refs, rep = _rd(_sub(BASE_MD, "The left part is bounded", "The left part is also bounded"), GOOD_SC)
-        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 2.1"]))
+        return _eq((refs, _reasons(rep)), ([], [_nc(("2.1", "The left part is also bounded by Lemma Alpha.")), "  reason: order changed"]))
 
     @case("S12", "[T] the markers are part of the hashed text: a changed line range stales `1`")
     def _():
         refs, rep = _rd(_sub(BASE_MD, "lines 10-12", "lines 10-13"), GOOD_SC)
-        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 1"]))
+        return _eq((refs, _reasons(rep)), ([], [_nc(_v("1")), "  reason: order changed"]))
 
-    @case("S13", "[S] two reasons at once, in the order: by equals second_read_by, then not checked")
+    @case("S13", "[S] reasons at once, in the order: by equals second_read_by, then not checked, then order changed")
     def _():
         refs, rep = _rd(_sub(BASE_MD, "Combine the parts", "Join the parts"), _js(_sc(by="Ada", second="Ada")))
-        return _eq(_rs(rep), ["  reason: by equals second_read_by", "  reason: not checked: 3"])
+        return _eq(_reasons(rep), ["  reason: by equals second_read_by", _nc(("3", "Join the parts; the total is at most `2 n²`.")),
+                                   "  reason: order changed"])
 
     @case("S14", "[O,S] a stale `order` alone, every hash matching: `draft`, the only reason is `order changed`")
     def _():
         refs, rep = _rd(BASE_MD, _js(_sc(order="0" * 64)))
         return _eq((refs, rep[0], _reasons(rep)), ([], "READING toy: draft", ["  reason: order changed"]))
 
-    @case("S15", "[O,S] a reorder of two top steps (1 and 3 swapped, numbers rewritten 1,2,3) is `draft` and says `order changed`")
+    @case("S15", "[O,S] (a) a reorder of two top steps (1 and 3 swapped, numbers rewritten 1,2,3) leaves EVERY item checked and the reading `draft` "
+                 "with exactly one reason line, `order changed`, no `not checked`, no stale line")
     def _():
         md = _sub(BASE_MD, "1. By Lemma Alpha, the sum `S` is at most `n²`. {lean lines 10-12}", "1. Combine the parts; the total is at most `2 n²`.")
         md = _sub(md, "3. Combine the parts; the total is at most `2 n²`.", "3. By Lemma Alpha, the sum `S` is at most `n²`. {lean lines 10-12}")
         refs, rep = _rd(md, GOOD_SC)
-        return _eq((refs, rep[0], _reasons(rep)), ([], "READING toy: draft", ["  reason: not checked: 1, 3", "  reason: order changed"]))
+        return _eq((refs, rep[0], _reasons(rep), "  checked: 11 of 11" in rep, [x for x in rep if x.startswith("  stale")]),
+                   ([], "READING toy: draft", ["  reason: order changed"], True, []))
+
+    @case("INS1", "[O,S] (b) one new step inserted in front: only that step is `not checked` (the others moved path but their hashes are in the "
+                  "list), plus `order changed`, and NO refusal")
+    def _():
+        md = _sub(BASE_MD, "\n1. By Lemma", "\n1. A new opening step.\n1. By Lemma")
+        refs, rep = _rd(md, GOOD_SC)
+        return _eq((refs, rep[0], _reasons(rep), "  checked: 11 of 12" in rep),
+                   ([], "READING toy: draft", [_nc(("1", "A new opening step.")), "  reason: order changed"], True))
+
+    @case("MOVE1", "[O,S] (d) a sub-step moved under another parent, and a sub-step promoted to the top level: every item checked, `order changed` only")
+    def _():
+        orig = ["Alpha.", "Beta.", "Gamma."]
+        sc = _mini_sc(orig, [0, 1, 0])
+        under = _rd(_mini_md("1. Alpha.\n2. Gamma.\n   1. Beta.\n"), sc)
+        promo = _rd(_mini_md("1. Alpha.\n2. Beta.\n3. Gamma.\n"), sc)
+        same = _rd(_mini_md("1. Alpha.\n   1. Beta.\n2. Gamma.\n"), sc)
+        return _eq([(r[0], r[1][0], _reasons(r[1]), "  checked: 4 of 4" in r[1]) for r in (under, promo, same)],
+                   [([], "READING toy: draft", ["  reason: order changed"], True)] * 2 + [([], "READING toy: read", [], True)])
+
+    @case("DUP1", "[S] (e) identical texts of two steps share one hash: one hash in the list checks both")
+    def _():
+        t = "Same words here."
+        refs, rep = _rd(_mini_md("1. %s\n2. %s\n" % (t, t)), _mini_sc([t, t], [0, 0], steps=[_h(t)]))
+        return _eq((refs, rep[0], "  checked: 3 of 3" in rep), ([], "READING toy: read", True))
+
+    @case("DUP2", "[X] (h) a duplicate hash inside one list is accepted: no refusal, the reading stays `read`")
+    def _():
+        refs, rep = _rd(BASE_MD, _js(_sc(edit=lambda d: d.update({"steps": d["steps"] * 2, "uses": d["uses"] + d["uses"]}))))
+        return _eq((refs, rep[0]), ([], "READING toy: read"))
+
+    @case("USW1", "[O] swapping two Uses lines leaves the reading `read`: Uses order is not part of the order hash")
+    def _():
+        l2 = "- Lemma Alpha, bounded sums: the sum of the first `n` terms is at most `n²`. {lean Toy.Alpha.sum_le}"
+        l3 = "- Lemma Beta, sign: the quantity `q` is positive. {lean Toy.Beta.pos}"
+        return _eq(_rd(BASE_MD.replace(l2 + "\n" + l3, l3 + "\n" + l2), GOOD_SC), ([], FULL_READ))
+
+    @case("USI1", "[O,S] (c) a new Uses line inserted in front: only it is `not checked`, and there is no `order changed`")
+    def _():
+        refs, rep = _rd(_sub(BASE_MD, "\n- Standing assumptions", "\n- Extra assumption: nothing more.\n- Standing assumptions"), GOOD_SC)
+        return _eq((refs, _reasons(rep)), ([], [_nc(("u1", "Extra assumption: nothing more."))]))
 
     @case("S16", "[T] renumbering only (numbers rewritten, texts and order the same) stays `read`")
     def _():
@@ -772,7 +923,7 @@ def _selftest_cases():
     def _():
         good = _rd(BASE_MD, GOOD_SC)[1]
         bad = _rd(BASE_MD, _js(_sc(drop=("3",))))[1]
-        return _eq((good[1:3], bad[0], _rs(bad)), (["  no Lean place: 3, u1", "  checked with no Lean place: 2"], "READING toy: draft", ["  reason: not checked: 3"]))
+        return _eq((good[1:3], bad[0], _reasons(bad)), (["  no Lean place: 3, u1", "  checked with no Lean place: 2"], "READING toy: draft", [_nc(_v("3"))]))
 
     @case("S18", "[D] with an absent sidecar the report still lists the steps with no Lean place, and 0 checked among them")
     def _():
@@ -804,7 +955,7 @@ def _selftest_cases():
     @case("T3", "[T] a comment's indent is part of the text as written: 3 spaces to 4 stales `2`")
     def _():
         refs, rep = _rd(_sub(BASE_MD, "   The split point", "    The split point"), GOOD_SC)
-        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 2"]))
+        return _eq((refs, _reasons(rep)), ([], [_nc(_v("2")), "  reason: order changed"]))
 
     @case("T4", "[T] no Unicode normalisation: a composed letter against its decomposed form stales the step")
     def _():
@@ -812,7 +963,8 @@ def _selftest_cases():
         md = _step1("By the café lemma.")
         ok = _rd(md, _js(_sc(items=items)))
         bad = _rd(_step1("By the café lemma."), _js(_sc(items=items)))
-        return _eq((ok[0], ok[1][0], bad[1][0], _rs(bad[1])), ([], "READING toy: read", "READING toy: draft", ["  reason: not checked: 1"]))
+        return _eq((ok[0], ok[1][0], bad[1][0], _reasons(bad[1])),
+                   ([], "READING toy: read", "READING toy: draft", [_nc(("1", "By the café lemma.")), "  reason: order changed"]))
 
     @case("T5", "[T] blank lines at both ends of the About section are dropped")
     def _():
@@ -846,8 +998,10 @@ def _selftest_cases():
 
     @case("T10", "[T] a sub-step's own text is hashed after removing its indent and number: sub-step 2.2 matches `The right part ...`")
     def _():
-        refs, rep = _rd(BASE_MD, _js(_sc(edit=lambda d: d["steps"].update({"2.2": _h("   2. The right part is positive by Lemma Beta. {lean lines 16-18}")}))))
-        return _eq(_rs(rep), ["  reason: not checked: 2.2"])
+        def edit(d):
+            d["steps"][3] = _h("   2. The right part is positive by Lemma Beta. {lean lines 16-18}")   # the 4th step read is 2.2
+        refs, rep = _rd(BASE_MD, _js(_sc(edit=edit)))
+        return _eq((_reasons(rep), _stale(steps=1) in rep), ([_nc(_v("2.2"))], True))
 
     @case("O1", "[O] the order hash is over steps only, `<depth>:<hash>` lines joined by LF: a sidecar built by hand from it matches")
     def _():
@@ -856,15 +1010,11 @@ def _selftest_cases():
 
     @case("O2", "[O] the depth is part of each order line: a sidecar whose order was taken with every depth 0 does not match a reading with a sub-step")
     def _():
-        md = "## What this proof uses\n\n## Proof\n1. Alpha.\n   1. Beta.\n2. Gamma.\n\n## About this proof\nText.\n\n## Not opened\n"
-        its = [("1", "Alpha."), ("1.1", "Beta."), ("2", "Gamma."), ("about", "Text.")]
-        steps = {k: _h(t) for k, t in its}
-
-        def sc(order_lines):
-            return _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("\n".join(order_lines)), "steps": steps})
-        right = ["0:" + _h("Alpha."), "1:" + _h("Beta."), "0:" + _h("Gamma.")]
-        flat = ["0:" + _h("Alpha."), "0:" + _h("Beta."), "0:" + _h("Gamma.")]
-        return _eq((_rd(md, sc(right))[1][0], _reasons(_rd(md, sc(flat))[1])), ("READING toy: read", ["  reason: order changed"]))
+        md = _mini_md("1. Alpha.\n   1. Beta.\n2. Gamma.\n")
+        texts = ["Alpha.", "Beta.", "Gamma."]
+        right = _rd(md, _mini_sc(texts, [0, 1, 0]))[1]
+        flat = _rd(md, _mini_sc(texts, [0, 1, 0], order_depths=[0, 0, 0]))[1]
+        return _eq((right[0], _reasons(flat)), ("READING toy: read", ["  reason: order changed"]))
 
     # ---- shape
     def swap(old, new):
@@ -939,10 +1089,9 @@ def _selftest_cases():
 
     @case("SH13", "[L] positions, not written numbers, make the keys: steps numbered 5, 5, 5 are three steps `1`, `2`, `3`")
     def _():
-        md = "## What this proof uses\n\n## Proof\n5. One.\n5. Two.\n5. Three.\n\n## About this proof\nText.\n\n## Not opened\n"
-        its = [("1", "One."), ("2", "Two."), ("3", "Three."), ("about", "Text.")]
-        sc = _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("\n".join("0:" + _h(t) for _k, t in its[:3])), "steps": {k: _h(t) for k, t in its}})
-        return _eq(_rd(md, sc), ([], ["READING toy: read", "  no Lean place: 1, 2, 3", "  checked with no Lean place: 3", "  checked: 4 of 4"]))
+        md = _mini_md("5. One.\n5. Two.\n5. Three.\n")
+        return _eq(_rd(md, _mini_sc(["One.", "Two.", "Three."], [0, 0, 0])),
+                   ([], ["READING toy: read", "  no Lean place: 1, 2, 3", "  checked with no Lean place: 3", "  checked: 4 of 4"]))
 
     # ---- markers
     @case("M1", "[V] a `{ai}` left in a comment is exactly one LREAD-MARKER (naming the item)")
@@ -1128,25 +1277,27 @@ def _selftest_cases():
         b = _only(_rd(BASE_MD, b"\xff\xfe{}")[0], "LREAD-SIDECAR")
         return a[0] and b[0], repr((a[1], b[1]))
 
-    @case("SC3", "[X] a missing key among by, second_read_by, date, order, steps is exactly one LREAD-SIDECAR naming the key")
+    @case("SC3", "[X] a missing key among by, second_read_by, date, order, steps, uses, not_opened, about is exactly one LREAD-SIDECAR naming the key")
     def _():
         out = []
-        for k in ["by", "second_read_by", "date", "order", "steps"]:
+        for k in ["by", "second_read_by", "date", "order", "steps", "uses", "not_opened", "about"]:
             d = _sc()
             del d[k]
-            r = _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", msg=k)
+            r = _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", msg="`%s`" % k)
             out.append(r[0])
-        return out == [True] * 5, repr(out)
+        return out == [True] * 8, repr(out)
 
-    @case("SC4", "[X] a hash that is not 64 lowercase hex (uppercase, 63 long, non-hex, not a string) is LREAD-SIDECAR at its key")
+    @case("SC4", "[X,g] an entry of `steps`, `uses` or `not_opened` that is not 64 lowercase hex (uppercase, 63 long, non-hex, 65 long, an int, null) "
+                 "is exactly one LREAD-SIDECAR at that list")
     def _():
         h = _h("x")
         out = []
-        for bad in [h.upper(), h[:63], "g" * 64, h + "0", 7, None]:
-            d = _sc()
-            d["steps"]["2.1"] = bad
-            out.append(_only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#2.1")[0])
-        return out == [True] * 6, repr(out)
+        for lst in ("steps", "uses", "not_opened"):
+            for bad in [h.upper(), h[:63], "g" * 64, h + "0", 7, None]:
+                d = _sc()
+                d[lst][0] = bad
+                out.append(_only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#" + lst)[0])
+        return out == [True] * 18, repr(out)
 
     @case("SC5", "[X] a bad `order` is LREAD-SIDECAR at `toy#order`")
     def _():
@@ -1154,29 +1305,45 @@ def _selftest_cases():
         d["order"] = "abc"
         return _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#order")
 
-    @case("SC6", "[X] a `steps` key that names nothing in the reading (`4`, `2.3`, `u4`, `n3`, `x`) is LREAD-SIDECAR at that key")
-    def _():
-        out = []
-        for k in ["4", "2.3", "2.1.1", "u4", "n3", "x"]:
-            d = _sc()
-            d["steps"][k] = _h("x")
-            out.append(_only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#" + k)[0])
-        return out == [True] * 6, repr(out)
-
-    @case("SC7", "[X,R] several sidecar faults are all listed: a missing `date`, a bad hash and a stray key are three lines")
+    @case("SC7", "[X,R] several sidecar faults are all listed: a missing `date`, a bad entry in `steps` and a non-string `about` are three lines")
     def _():
         d = _sc()
         del d["date"]
-        d["steps"]["1"] = "zz"
-        d["steps"]["q"] = _h("x")
+        d["steps"][0] = "zz"
+        d["about"] = 5
         return _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", n=3)
 
-    @case("SC8", "[X] `steps` that is not an object, and `by` that is empty or not a string, are LREAD-SIDECAR")
+    @case("SC8", "[X] `by`, `second_read_by` and `date` that are empty or not strings are LREAD-SIDECAR naming the key")
     def _():
-        a = _only(_rd(BASE_MD, _js(_sc(top={"steps": ["1"]})))[0], "LREAD-SIDECAR")
-        b = _only(_rd(BASE_MD, _js(_sc(by="")))[0], "LREAD-SIDECAR", msg="by")
-        c = _only(_rd(BASE_MD, _js(_sc(second=5)))[0], "LREAD-SIDECAR", msg="second_read_by")
-        return a[0] and b[0] and c[0], repr((a[1], b[1], c[1]))
+        b = _only(_rd(BASE_MD, _js(_sc(by="")))[0], "LREAD-SIDECAR", msg="`by`")
+        c = _only(_rd(BASE_MD, _js(_sc(second=5)))[0], "LREAD-SIDECAR", msg="`second_read_by`")
+        d = _only(_rd(BASE_MD, _js(_sc(date=5)))[0], "LREAD-SIDECAR", msg="`date`")
+        return b[0] and c[0] and d[0], repr((b[1], c[1], d[1]))
+
+    @case("OLD1", "[X,f] an old-style path-keyed sidecar (`steps` a JSON object) is LREAD-SIDECAR, the message naming the new shape (a list of sha256 hex)")
+    def _():
+        d = _sc()
+        d["steps"] = {"1": _h("x"), "2.1": _h("y")}
+        one = _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#steps", msg="list of sha256")
+        old = {"by": "A", "second_read_by": "B", "date": "d", "order": _h("o"), "steps": {"1": _h("x"), "u1": _h("y"), "about": _h("z")}}
+        whole = _rd(BASE_MD, _js(old))[0]
+        return one[0] and set(_codes(whole)) == {"LREAD-SIDECAR"} and any("list of sha256" in r for r in whole), repr((one[1], whole))
+
+    @case("TYP1", "[X,g] wrong types are each exactly one LREAD-SIDECAR: a list of non-strings, a string or an object where a list is expected, "
+                  "`about` not a string, a list where a string is expected")
+    def _():
+        h = _h("x")
+        variants = [("steps", "abc", "steps"), ("steps", [7], "steps"), ("steps", [None], "steps"), ("steps", ["zz"], "steps"),
+                    ("steps", [[h]], "steps"), ("uses", {}, "uses"), ("uses", h, "uses"), ("not_opened", None, "not_opened"),
+                    ("not_opened", {"n1": h}, "not_opened"), ("about", 5, "about"), ("about", [h], "about"), ("about", "zz", "about"),
+                    ("about", None, "about")]
+        out = []
+        for k, v, w in variants:
+            d = _sc()
+            d[k] = v
+            r = _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#" + w)
+            out.append(None if r[0] else (k, v, r[1]))
+        return out == [None] * len(variants), repr([o for o in out if o])
 
     @case("SC9", "[X] an extra top-level key in the sidecar is ignored, and `date` is not checked for form")
     def _():
@@ -1192,12 +1359,63 @@ def _selftest_cases():
         refs, rep = _rd(BASE_MD, "nope")
         return _eq((_codes(refs), rep), (["LREAD-SIDECAR"], []))
 
-    @case("SC12", "[X] a missing hash is not a refusal even when a hash for another key is stale")
+    @case("SC12", "[X,S] hashes left out or wrong in the sidecar are not refusals: items 1 and 3 are `not checked`, named by path and first words")
     def _():
         d = _sc(drop=("1",))
-        d["steps"]["3"] = _h("something else")
+        d["steps"][3] = _h("something else")           # the list is now [2, 2.1, 2.2, <wrong>]
         refs, rep = _rd(BASE_MD, _js(d))
-        return _eq((refs, _rs(rep)), ([], ["  reason: not checked: 1, 3"]))
+        return _eq((refs, _reasons(rep), _stale(steps=1) in rep), ([], [_nc(_v("1"), _v("3"))], True))
+
+    # ---- stale reads (a hash that matches nothing), and the first words of an unchecked item
+    @case("ST1", "[S,D] a sidecar hash that matches nothing, with every current item checked and the order matching, stays `read`; the report says so")
+    def _():
+        extra = lambda d: d["steps"].append(_h("a step nobody wrote"))
+        refs, rep = _rd(BASE_MD, _js(_sc(edit=extra)))
+        return _eq((refs, rep), ([], [FULL_READ[0], _stale(steps=1)] + FULL_READ[1:]))
+
+    @case("ST2", "[S,D] stale hashes in `uses` (two distinct, one repeated) and `not_opened` are counted per list, distinct hashes; still `read`")
+    def _():
+        def extra(d):
+            d["uses"] += [_h("u-a"), _h("u-b"), _h("u-a")]
+            d["not_opened"].append(_h("n-a"))
+        refs, rep = _rd(BASE_MD, _js(_sc(edit=extra)))
+        return _eq((refs, rep[0], _stale(uses=2, not_opened=1) in rep), ([], "READING toy: read", True))
+
+    @case("ST3", "[S,D] a stale hash after an edit: the edited item is `not checked` (draft) and the stale line counts the old hash with an extra one")
+    def _():
+        md = _sub(BASE_MD, "positive by Lemma Beta.", "positive by Lemma Gamma.")
+        refs, rep = _rd(md, _js(_sc(edit=lambda d: d["steps"].append(_h("a step nobody wrote")))))
+        return _eq((refs, rep[0], _reasons(rep), _stale(steps=2) in rep),
+                   ([], "READING toy: draft", [_nc(("2.2", "The right part is positive by Lemma Gamma.")), "  reason: order changed"], True))
+
+    @case("ST4", "[S,D] with no sidecar there is no stale line")
+    def _():
+        return _eq([x for x in _rd(BASE_MD)[1] if x.startswith("  stale")], [])
+
+    @case("ST5", "[S,D] a changed About counts as an unmatched `about` hash: `about: yes`, no `order changed`")
+    def _():
+        refs, rep = _rd(_about("Different text."), GOOD_SC)
+        return _eq((_stale(about=True) in rep, _reasons(rep)), (True, [_nc(("about", "Different text."))]))
+
+    @case("NC1", "[D] the words quoted for an unchecked item are its first 6 words, with the marker text left out")
+    def _():
+        t = "One two three four five six seven. {lean lines 1-2} {ai}"
+        refs, rep = _rd(_mini_md("1. %s\n" % t), _mini_sc([t], [0], steps=[]))
+        return _eq((refs, _reasons(rep)), ([], ['  reason: not checked: 1 "One two three four five six"']))
+
+    @case("NC2", "[D] when 6 words are longer than 40 code points the quote is cut at 40 code points")
+    def _():
+        t = "Internationalization characterization incompatibilities misunderstandings."
+        refs, rep = _rd(_mini_md("1. %s\n" % t), _mini_sc([t], [0], steps=[]))
+        return _eq((refs, _reasons(rep)), ([], ['  reason: not checked: 1 "Internationalization characterization in"']))
+
+    @case("NC3", "[D] two unchecked items with the same first words but different paths are told apart by the path (1, 2 and 2.1)")
+    def _():
+        ts = ["Same first six words stay equal here.", "Same first six words stay equal there.", "Same first six words stay equal anew."]
+        md = _mini_md("1. %s\n2. %s\n   1. %s\n" % tuple(ts))
+        refs, rep = _rd(md, _mini_sc(ts, [0, 0, 1], steps=[]))
+        q = '"Same first six words stay equal"'
+        return _eq((refs, _reasons(rep)), ([], ["  reason: not checked: 1 %s, 2 %s, 2.1 %s" % (q, q, q)]))
 
     # ---- R: all listed
     @case("R1", "[R] all refusals are listed, not the first: seven faults in one reading give seven lines, every line `CODE where msg`")

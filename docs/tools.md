@@ -543,8 +543,10 @@ least one control, a module you know is inside; if a control is not, the run sto
 **`tools/check_layered_readings.py DIR`** is the repo check of the layered readings (it needs no index and no Lean source,
 and it writes nothing). DIR holds `<statement id>.md`, an author's reading in four sections (`## What this proof uses`,
 `## Proof`, `## About this proof`, `## Not opened`), and optionally `<statement id>.second-read.json`, the second reader's
-sidecar: `by`, `second_read_by`, `date`, `order`, and `steps`, a map from item key (`1`, `2.1`, `u1`, `about`, `n1`) to the
-sha256 of the text that reader read. The tool checks the shape, the markers (`{lean Name}`, `{lean lines a-b}`, `{ai}`,
+sidecar: `by`, `second_read_by`, `date`, `order`, and what that reader read, not where: `steps`, `uses` and `not_opened`, lists of
+sha256 of the texts read, and `about`, one sha256. An item is `checked` when its hash is in the list; the report names an
+unchecked item by its current path (`1`, `2.1`, `u1`, `about`, `n1`) and its first words, and says when a sidecar hash matches
+nothing (a stale read, which does not change the status). The tool checks the shape, the markers (`{lean Name}`, `{lean lines a-b}`, `{ai}`,
 `{cite ID}`), the limits (steps 280 code points and 2 sentences, a Uses `gives` 350 and 2, a comment 600, About 1,500),
 the visible-text rule, and the sidecar, and it derives each reading's status: `read` when a second reader other than the
 author has a matching hash for every item and the order hash matches, else `draft` with the reasons. A `draft` is not a
