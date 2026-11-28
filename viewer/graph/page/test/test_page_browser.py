@@ -284,14 +284,18 @@ def c_about_key(b, S):
     pg.close()
 
 
-CLOSE_DRIVERS = {
-    "close-button": lambda pg: pg.page.click("#graph-sheet-close"),
-    "tap-outside": lambda pg: pg.ev("""(() => { const s = document.getElementById('graph'); const r = s.getBoundingClientRect();
+def tap_blank_map(pg):
+    """A tap on a spot of the map that holds no box (the tray keeps its card: a blank tap is no close route any more)."""
+    return pg.ev("""(() => { const s = document.getElementById('graph'); const r = s.getBoundingClientRect();
         for (let y = r.top + 6; y < r.bottom; y += 14) for (let x = r.left + 6; x < r.right; x += 14) {
           const e = document.elementFromPoint(x, y);
           if (e && e.closest('.ge-stage') && !e.closest('[data-node]')) { const o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0 };
             e.dispatchEvent(new PointerEvent('pointerdown', o)); e.dispatchEvent(new PointerEvent('pointerup', o)); e.dispatchEvent(new MouseEvent('click', o)); return true; } }
-        return false; })()"""),
+        return false; })()""")
+
+
+CLOSE_DRIVERS = {
+    "close-button": lambda pg: pg.page.click("#graph-sheet-close"),
     "escape": lambda pg: pg.page.keyboard.press("Escape"),
     "open-card": lambda pg: tap(pg, "inputs"),
     # alternate the target: setting the same fragment twice fires no hashchange
@@ -752,7 +756,8 @@ def c_nav_r6(b, S, engine):
 
 def c_nav_b1_b3(b, S, engine, how):
     """B1/B3 (and the About half of B2): tap A (slow), then a route that closes or replaces the sheet that is not Escape, the close button or the key:
-    tap-outside (a tap on blank map), toolbar About, toolbar Show all. When A resolves, its sheet does not open over what the reader did."""
+    toolbar About, toolbar Show all. When A resolves, its sheet does not open over what the reader did. (A tap on blank map is no route under the tray: it leaves
+    what is being opened alone, so A still opens: how == "tap-outside".)"""
     gate = threading.Event()
     try:
         pg = nav_page(b, S)
@@ -760,8 +765,14 @@ def c_nav_b1_b3(b, S, engine, how):
         tap(pg, "a2")
         held_arrived(pg, path)
         if how == "tap-outside":
-            assert CLOSE_DRIVERS["tap-outside"](pg), "no blank map to tap"
-            wait_sheet(pg, False)
+            assert tap_blank_map(pg), "no blank map to tap"
+            pg.page.wait_for_timeout(200)
+            gate.set()
+            pg.wait("document.getElementById('graph-sheet-body').querySelector('article')?.id === 'a2'", 6000)      # a1 was open before: the sheet is already open
+            assert shown_id(pg) == "a2", ("the blank tap cancelled the card being opened (a1 was open before)", shown_id(pg))
+            pg.csp_clean()
+            pg.close()
+            return
         elif how == "toolbar-about":
             click_by_id(pg, "graph-about-open")
             wait_sheet(pg, True)
@@ -3131,8 +3142,16 @@ def c_r5_opening_guard(b, S0, engine):
     S, pg = fold_open(b, engine, 390, 844, fix="graphview")
     try:
         n = [x for x in pg.ev(FOLD_TAP_JS) if x["id"] == "sk-part-2"][0]
+        # the tray no longer lies where the tapped box was, so the ghost click is sent to the button itself, in the same task that opens the sheet (an observer, so a slow runner cannot
+        # outlive the 400 ms): with the guard the point under the button is not the button (the sheet takes no pointer), without it the click presses 'Open its parts'
+        pg.ev("""(() => { const sh = document.getElementById('graph-sheet'); window.__ghost = null;
+          new MutationObserver((m, o) => { if (sh.hidden) return; o.disconnect(); const btn = sh.querySelector('#graph-sheet-tools .sheet-tool'); const r = btn.getBoundingClientRect();
+            const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const hit = !!(e && btn.contains(e)); if (hit) e.click();
+            window.__ghost = { settling: sh.classList.contains('sheet-settling'), hit }; }).observe(sh, { attributes: true, attributeFilter: ['hidden'] }); })()""")
         fold_tap(pg, n["x"], n["y"])
-        pg.wait("document.getElementById('graph-sheet').hidden === false", 6000)
+        pg.wait("document.getElementById('graph-sheet').hidden === false && window.__ghost !== null", 6000)
+        g = pg.ev("window.__ghost")
+        assert g["settling"] and not g["hit"], ("the opening guard is not on, or the button takes the click in the first 400 ms", g)
         pg.page.wait_for_timeout(800)
         assert pg.ev("document.getElementById('graph-sheet').hidden") is False, "the sheet shut again: the click that ended the tap pressed its button"
         assert pg.ev("document.getElementById('graph-sheet').classList.contains('sheet-settling')") is False, "the guard did not end"
@@ -3286,7 +3305,9 @@ def c_fold_triggers(b, S0, engine):
                 pg.page.wait_for_timeout(120)
                 r = pg.ev(FOLD_RECTS_JS)
                 assert fold_is_bar(pg), (name, w, h, r)
-                assert r["bar"]["h"] <= 48 and r["stage"]["h"] >= 0.85 * h, (name, w, h, r["bar"], r["stage"])
+                # a card or the Key panel open (the tap on a box, the Key button) takes the tray's share of the window on a phone: 45 percent; the map keeps the rest less what lies above it (bar, toolbar)
+                lo = 0.85 * h if name not in ("tap a box", "Key") else 0.55 * h - r["stage"]["top"] - 2
+                assert r["bar"]["h"] <= 48 and r["stage"]["h"] >= lo, (name, w, h, r["bar"], r["stage"])
                 pg.close()
             finally:
                 S.stop()
@@ -3343,6 +3364,8 @@ def c_fold_live_map_unchanged(b, S0, engine):
             r, r2 = pg.ev(FOLD_RECTS_JS), pg2.ev(FOLD_RECTS_JS)
             assert r == r2, (w, h, r, r2)
             pg.page.mouse.move(w / 2, h * 0.7); pg.page.mouse.down(); pg.page.mouse.move(w / 2 + 30, h * 0.7 + 20, steps=3); pg.page.mouse.up(); pg.page.wait_for_timeout(120)
+            if sheet_open(pg):      # the double engine takes the release over a box for a tap: the card's tray shortens the map; close it, the fold is what is under test
+                pg.page.keyboard.press("Escape"); wait_sheet(pg, False)
             assert pg.ev(FOLD_RECTS_JS) == r, "a pan changed the live page's layout"
             pg.csp_clean(); pg.close(); pg2.close()
         finally:
@@ -5151,6 +5174,169 @@ STMT_CASES = [
 ]
 
 
+# ---- the tray (graph.css TRAY block, app.js keepVisible): the sheet takes its room out of the map; a bottom tray at 600 px and under, a right tray above ----
+TRAY_JS = """(() => { const r = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+  const sh = document.getElementById('graph-sheet'), bd = getComputedStyle(document.body);
+  return { sheet: sh.hidden ? null : r(sh), stage: r(document.getElementById('graph')), pr: parseFloat(bd.paddingRight), pb: parseFloat(bd.paddingBottom),
+           vw: window.innerWidth, vh: window.innerHeight, docW: document.documentElement.scrollWidth }; })()"""
+
+
+def tray_open(b, S, w, h, card="goal-chain"):
+    pg = Pg(b, S.base + "graph/index.html", w, h, mobile=(w < 700)).settled()
+    tap(pg, card)
+    wait_sheet(pg, True)
+    pg.page.wait_for_timeout(500)
+    return pg
+
+
+def c_tray_geometry(b, S, engine, mutate=None):
+    """TRAY1: with a card open the sheet is a tray that takes its room OUT of the map. At 601 px and over: a right tray, the full height, 40 percent of the width clamped to 22..36 rem (352..576 px),
+    the map to its left and never under it, no sideways scroll. At 600 px and under: a bottom tray, 45 percent of the window's height, the map above it. After Close the map has the whole window again."""
+    for w, h in ((1280, 900), (900, 700), (601, 700), (1600, 900), (1000, 700)):
+        pg = tray_open(b, S, w, h)
+        try:
+            g = pg.ev(TRAY_JS)
+            sh = g["sheet"]
+            want = min(max(0.4 * w, 352), 576)
+            assert abs(sh["w"] - want) <= 1.5 and abs(sh["r"] - w) <= 1 and abs(sh["t"]) <= 1 and abs(sh["h"] - h) <= 1, ("a right tray, full height, 40% of the width in 22..36 rem", w, h, sh, want)
+            assert g["stage"]["r"] <= sh["l"] + 1 and abs(g["pr"] - sh["w"]) <= 1.5 and g["docW"] <= w, ("the map is under the tray, or the page scrolls sideways", w, h, g)
+            pg.page.keyboard.press("Escape"); wait_sheet(pg, False); pg.page.wait_for_timeout(200)
+            g2 = pg.ev(TRAY_JS)
+            assert g2["pr"] == 0 and abs(g2["stage"]["r"] - w) <= 1, ("after Close the map has the whole width again", w, h, g2)
+            pg.csp_clean()
+        finally:
+            pg.close()
+    for w, h in ((600, 800), (390, 844), (360, 640), (320, 568)):
+        pg = tray_open(b, S, w, h)
+        try:
+            g = pg.ev(TRAY_JS)
+            sh = g["sheet"]
+            assert abs(sh["h"] - 0.45 * h) <= 1.5 and abs(sh["b"] - h) <= 1 and abs(sh["l"]) <= 1 and abs(sh["r"] - w) <= 1, ("a bottom tray, 45% of the height, the whole width", w, h, sh)
+            assert g["stage"]["b"] <= sh["t"] + 1 and abs(g["pb"] - sh["h"]) <= 1.5 and g["pr"] == 0 and g["docW"] <= w, ("the map is under the tray, or the page scrolls sideways", w, h, g)
+            pg.page.keyboard.press("Escape"); wait_sheet(pg, False); pg.page.wait_for_timeout(200)
+            g2 = pg.ev(TRAY_JS)
+            assert g2["pb"] == 0 and g2["stage"]["b"] >= g["stage"]["b"], ("after Close the map has the whole height again", w, h, g2)
+            pg.csp_clean()
+        finally:
+            pg.close()
+
+
+def c_tray_behaviour(b, S, engine, mutate=None):
+    """TRAY2: the tray stays while the map is worked. A tap on empty map keeps the card (and the tray's size); a tap on another box switches the card; Escape and the Close button close it."""
+    pg = tray_open(b, S, 1280, 900)
+    try:
+        first = shown_id(pg)
+        assert first is not None
+        before = pg.ev(TRAY_JS)
+        assert tap_blank_map(pg), "no blank map to tap"
+        pg.page.wait_for_timeout(400)
+        assert sheet_open(pg) and shown_id(pg) == first, "a tap on empty map closed or changed the card"
+        assert pg.ev(TRAY_JS)["sheet"] == before["sheet"], "a tap on empty map changed the tray"
+        tap(pg, "inputs")
+        pg.wait("document.getElementById('graph-sheet-body').querySelector('article') && document.getElementById('graph-sheet-body').querySelector('article').id !== %s" % json.dumps(first), 5000)
+        assert sheet_open(pg), "a tap on another box closed the tray instead of switching the card"
+        pg.page.keyboard.press("Escape"); wait_sheet(pg, False)
+        tap(pg, "goal-chain"); wait_sheet(pg, True)
+        pg.page.click("#graph-sheet-close"); wait_sheet(pg, False)
+        assert pg.ev(TRAY_JS)["pr"] == 0
+        pg.csp_clean()
+    finally:
+        pg.close()
+
+
+def c_tray_keep_visible(b, S, engine, mutate=None):
+    """TRAY3: the page asks the engine to keep the open card's box in view (handle.keepVisible). Real engine: a box the tray would cover is panned inside the shrunk map with its size unchanged (a pan, never a
+    zoom), and a box that is already inside does not move. Double: the call is logged for the tapped id, once per open, and again when the window is resized."""
+    if engine == "double":
+        pg = tray_open(b, S, 390, 844)
+        try:
+            calls = lambda: [e for e in pg.ev("document.getElementById('graph').__log") if e[0] == "keepVisible"]
+            assert calls() and calls()[-1][1] == shown_node_id(pg), ("keepVisible not called for the opened card", calls())
+            n = len(calls())
+            pg.page.set_viewport_size({"width": 360, "height": 640}); pg.page.wait_for_timeout(300)
+            assert len(calls()) > n and calls()[-1][1] == shown_node_id(pg), ("a resize did not ask again", n, calls())
+            pg.page.keyboard.press("Escape"); wait_sheet(pg, False); n2 = len(calls())
+            pg.page.set_viewport_size({"width": 390, "height": 844}); pg.page.wait_for_timeout(300)
+            assert len(calls()) == n2, "a resize with no card open asked the engine"
+            pg.csp_clean()
+        finally:
+            pg.close()
+        return
+    S2, pg = fold_open(b, engine, 390, 844, live=True, fix="graphview", mutate=mutate)
+    try:
+        nodes = [x for x in pg.ev(FOLD_TAP_JS) if x["inside"] and x["visible"]]
+        rect = lambda i: pg.ev("(() => { const b = document.querySelector('[data-node=\"%s\"]').getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height, b: b.bottom }; })()" % i)
+        low = max(nodes, key=lambda x: x["y"])
+        r0 = rect(low["id"])
+        assert r0["b"] > 0.55 * 844, ("the box is not under the tray before the card opens: the leg would prove nothing", r0)
+        fold_tap(pg, low["x"], low["y"])
+        wait_sheet(pg, True); pg.page.wait_for_timeout(1200)
+        g, r1 = pg.ev(TRAY_JS), rect(low["id"])
+        assert r1["b"] <= g["stage"]["b"] + 1 and r1["t"] >= g["stage"]["t"] - 1, ("the tapped box is not inside the shrunk map", low["id"], r0, r1, g["stage"])
+        assert abs(r1["w"] - r0["w"]) <= 0.5 and abs(r1["h"] - r0["h"]) <= 0.5, ("the pan changed the box's size (a zoom)", r0, r1)
+    finally:
+        pg.close(); S2.stop()
+    S2, pg = fold_open(b, engine, 390, 844, live=True, fix="graphview", mutate=mutate)
+    try:
+        # drag the map up so a box lies wholly above the tray (the tray's top is 55 percent of the height), then tap that box
+        pg.page.mouse.move(195, 790); pg.page.mouse.down(); pg.page.mouse.move(195, 700, steps=8); pg.page.mouse.up(); pg.page.wait_for_timeout(600)
+        nodes = [x for x in pg.ev(FOLD_TAP_JS) if x["inside"] and x["visible"]]
+        assert nodes, "the drag left no box fully in the map"
+        high = min(nodes, key=lambda x: x["y"])
+        hb = pg.ev("document.querySelector('[data-node=\"%s\"]').getBoundingClientRect().bottom" % high["id"])
+        assert hb <= 0.55 * 844 - 24, ("no box clear of the tray after the drag: the leg would prove nothing", high["id"], hb)
+        r0 = pg.ev("(() => { const b = document.querySelector('[data-node=\"%s\"]').getBoundingClientRect(); return { l: b.left, t: b.top }; })()" % high["id"])
+        fold_tap(pg, high["x"], high["y"])
+        wait_sheet(pg, True); pg.page.wait_for_timeout(1200)
+        r1 = pg.ev("(() => { const b = document.querySelector('[data-node=\"%s\"]').getBoundingClientRect(); return { l: b.left, t: b.top }; })()" % high["id"])
+        assert abs(r1["l"] - r0["l"]) <= 0.5 and abs(r1["t"] - r0["t"]) <= 0.5, ("a box already inside moved", r0, r1)
+        pg.csp_clean()
+    finally:
+        pg.close(); S2.stop()
+
+
+def c_tray_mutants(b, S0, engine):
+    """TRAY mutants: the bottom room not left, the right room not left, the breakpoint at 768, the tray's height 60 percent, the width cap 48 rem, a tap on empty map closing, no keepVisible after the
+    select, no keepVisible on resize (the double only: it logs the call): each turns its case red. The target text of each occurs exactly once (or the mutant is refused, not a silent no-op)."""
+    def once(a, z):
+        def f(t):
+            assert t.count(a) == 1, ("the mutant's target is not exactly once", a, t.count(a))
+            return t.replace(a, z)
+        return f
+    css = "graph.css"
+    rows = (
+        ("no room left at the bottom", c_tray_geometry, {css: once("body:has(#graph-sheet:not([hidden])) { padding-bottom: var(--tray-h); }", "")}, ("double", "real")),
+        ("no room left at the right", c_tray_geometry, {css: once("padding-bottom: 0; padding-right: var(--tray-w); }", "padding-bottom: 0; }")}, ("double", "real")),
+        ("the breakpoint at 768", c_tray_geometry, {css: once("@media (min-width: 601px) {", "@media (min-width: 768px) {")}, ("double", "real")),
+        ("the bottom tray 60 percent", c_tray_geometry, {css: once("--tray-h: 45dvh;", "--tray-h: 60dvh;")}, ("double", "real")),
+        ("the width cap 48 rem", c_tray_geometry, {css: once("--tray-w: clamp(22rem, 40vw, 36rem);", "--tray-w: clamp(22rem, 40vw, 48rem);")}, ("double", "real")),
+        ("a tap on empty map closes", c_tray_behaviour, {"page/app.js": once('routes["tap-outside"] = () => false;', 'routes["tap-outside"] = () => sheet.close();')}, ("double", "real")),
+        ("no keepVisible after the select", c_tray_keep_visible, {"page/app.js": once("handle.select(id); handle.keepVisible(id); }", "handle.select(id); }")}, ("double", "real")),
+        ("a blank tap takes a navigation ticket", lambda b_, S_, e_, mutate=None: c_nav_b1_b3(b_, S_, e_, "tap-outside"), {"page/app.js": once('routes["tap-outside"] = () => false;', 'routes["tap-outside"] = () => { nav++; return false; };')}, ("double", "real"), carry_notes),
+        ("no keepVisible on resize", c_tray_keep_visible, {"page/app.js": once("if (id !== null && !dead) try { handle.keepVisible(id);", "if (false) try { handle.keepVisible(id);")}, ("double",)),
+    )
+    for name, fn, mut, engines, *edit in rows:
+        if engine not in engines:
+            continue
+        root = tempfile.mkdtemp(prefix="pg-tray-mut-")
+        assemble.assemble(root, engine, mutate=mut, **({"index_edit": edit[0]} if edit else {}))
+        S = Served(root)
+        try:
+            try:
+                fn(b, S, engine, mutate=mut)
+            except AssertionError as e:
+                assert "target is not exactly once" not in str(e), ("the mutant did not apply", name, e)
+                continue
+            raise AssertionError("MUTANT SURVIVED: " + name)
+        finally:
+            S.stop()
+
+
+def shown_node_id(pg):
+    """The data-node id of the box whose card is shown (the article's id is the card's, which can differ: read the sheet's own marker)."""
+    return pg.ev("(() => { const s = document.getElementById('graph').__log.filter((e) => e[0] === 'select'); return s.length ? s[s.length - 1][1] : null; })()")
+
+
 def main():
     only = None
     engines = ["double", "real"]
@@ -5195,6 +5381,10 @@ def main():
                 run("fallback on a 404 step file", c_fallback_404)
                 run("List link reaches list/", c_list_link)
                 run("phone layout at 390: intro <= 200, targets >= 44, no h-scroll, sheet <= 85%", c_phone_layout)
+                run("TRAY1: the tray takes its room out of the map: a right tray above 600 px (40 percent, 22..36 rem), a bottom tray at 600 and under (45 percent); Close gives the room back", c_tray_geometry, eng)
+                run("TRAY2: a tap on empty map keeps the card, a tap on another box switches it, Escape and Close close it", c_tray_behaviour, eng)
+                run("TRAY mutants: no room at the bottom or the right, breakpoint 768, 60 percent, a 48 rem cap, a blank tap closing, no keepVisible (after select; on resize): each turns its case red", c_tray_mutants, eng)
+                run("TRAY3: keepVisible: the engine pans a covered box inside the smaller map without zooming and leaves an inside box alone; the double logs the call, again on resize", c_tray_keep_visible, eng)
                 run("claim clamp: the six long claims clamp, the others do not", c_clamp)
                 run("face text sizes: the title >= 15 px, every other face text >= 14 px (generated over every text node)", c_face_text_sizes, eng)
                 run("one fixed closed size: a 50-character title (wide glyphs, then plain), role word and a two-digit parts count all fit, nothing clipped", c_face_fits_both, eng)
@@ -5256,7 +5446,7 @@ def main():
                 run("nav R4: deep link #A (slow) then #B (fast): the page ends on B", c_nav_r4, eng)
                 run("nav R5: card C open, tap A (slow), an in-sheet close request: the sheet stays closed", c_nav_r5, eng)
                 run("nav R6 control: a single slow tap opens; a single 500 is the parts notice; a 4xx the refused-link notice", c_nav_r6, eng)
-                run("nav B1: tap A (slow) then a tap on blank map: when A resolves no sheet opens", c_nav_b1_b3, eng, "tap-outside")
+                run("nav B1: tap A (slow) then a tap on blank map: the blank tap changes nothing, A still opens", c_nav_b1_b3, eng, "tap-outside")
                 run("nav B2: tap A (slow) then toolbar About: when A resolves About is still the one shown", c_nav_b1_b3, eng, "toolbar-about")
                 run("nav B3: tap A (slow) then toolbar Show all: when A resolves no sheet opens", c_nav_b1_b3, eng, "toolbar-show-all")
                 run("nav B4: open-parts on C (its children's load slow) then tap D: when C's load resolves D's sheet is untouched and the camera is not moved to C", c_nav_b4, eng)

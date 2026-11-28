@@ -22,7 +22,7 @@ import { createFold } from "./viewfold.js";
 /* Every way the sheet can close. Each one is a function in `routes` below that begins with the sheet's one close
    function; a case drives each of these with a cancelling listener installed. */
 export const CLOSE_ROUTES = Object.freeze([
-  "close-button", "tap-outside", "escape", "open-card", "deep-link", "toolbar-show-all", "toolbar-key", "toolbar-about", "open-parts",
+  "close-button", "escape", "open-card", "deep-link", "toolbar-show-all", "toolbar-key", "toolbar-about", "open-parts",
 ]);
 /* The routes of the Graph view (graphview.js); they exist on every map but do something only on one that carries the view. Each begins with the sheet's close
    function like the routes above, so the same cancelling-listener case drives them on a map that has the view. */
@@ -215,7 +215,7 @@ export async function start(doc, deps) {
             sourceParts: templateParts(decl ? strings.decl_note_source : strings.note_source,{ source: step.note.source, commit: step.note.commit.slice(0, 8) }) } : null }),
         crumbs: (cardWord !== undefined ? anc : anc.concat(m)).map((x) => ({ id: x.id, title: x.title, role: x.role })),
       });
-      if (ok) { hush(); handle.select(id); }
+      if (ok) { hush(); handle.select(id); handle.keepVisible(id); }   // the tray took its room out of the map: a box it would hide is panned into view (engine PR 168)
       return ok;
     }
     /* Not async, on purpose: on a map that carries no notes it returns the boolean at once, as it always did, and an exception from the sheet reaches
@@ -281,7 +281,6 @@ export async function start(doc, deps) {
     }
 
     routes["close-button"] = () => sheet.close();
-    routes["tap-outside"] = () => sheet.close();
     routes["escape"] = () => sheet.close();
     routes["open-card"] = (t, id) => openCard(t, id);
     routes["deep-link"] = go;
@@ -370,6 +369,9 @@ export async function start(doc, deps) {
       const run = routes[name];
       routes[name] = (...a) => run(++nav, ...a);
     }
+    /* A tap on empty map does NOT close the tray (a tray stays while the map is worked: Ariadne's one-view note). It is a route that does nothing, so a tap handler has one name to call,
+       and it is defined AFTER the loop above on purpose: it takes no ticket, so a card still opening is not cancelled by it (nav B1). */
+    routes["tap-outside"] = () => false;
     /* The in-sheet close request closes through the sheet's own listener, not through a route: it takes a ticket here, so a card still loading
        cannot open over a close the reader asked for. */
     q["graph-sheet"].addEventListener("sheetcloserequest", () => { nav++; }, { signal });
@@ -381,6 +383,8 @@ export async function start(doc, deps) {
     /* THE ONE CONTROL (page B): only when the strings hold the maths-first words; a map without them has no button and no hidden layer to show. */
     if (statementsOn(strings) && mathsWordsOn(strings)) leanCtl = createLeanControl({ doc, strings, anchor: q["graph-about-open"], signal });
     doc.addEventListener("keydown", (e) => { if (e.key === "Escape") routes["escape"](); }, { signal });
+    /* A window made another size (a turned phone, a resized browser) changes how much room the tray leaves: the open card's box is kept in view (a pan only, and none when it is already inside). */
+    doc.defaultView.addEventListener("resize", () => { const id = sheet.cardId(); if (id !== null && !dead) try { handle.keepVisible(id); } catch (e) { fallback(e && e.message); } }, { signal });
     doc.defaultView.addEventListener("hashchange", () => { const id = hashId(doc); if (id !== null) routes["deep-link"](id); }, { signal });
 
     /* The fold (viewfold.js; null on a shell without the bar, the live map). The engine has no resize handling: a press on Show all or on the view switch that folded the
