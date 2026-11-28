@@ -106,6 +106,18 @@ test("a node exactly as large as the stage less two pads, cut at the left: the p
   assert.ok(Math.abs(s.l - PAD) < 1e-6 && Math.abs(s.r - (size.w - PAD)) < 1e-6, "left " + s.l + " right " + s.r);
 });
 
+test("each axis on its own: a node larger than the stage across but inside down moves across only", async () => {
+  const { ctl, size } = await start({ w: 2000, h: 2000 });
+  size.w = 280; size.h = 2000;                       // 300 wide is larger than 280; the height is far inside
+  ctl.panBy(40 - screen(ctl, "a").l, 200 - screen(ctl, "a").t);
+  const before = ctl.camera();
+  assert.equal(ctl.keepVisible("a"), true);
+  const c = ctl.camera(), s = screen(ctl, "a");
+  assert.equal(c.ty, before.ty, "the vertical axis is untouched");
+  assert.equal(c.k, before.k);
+  assert.ok(Math.abs(s.l - PAD) < 1e-6, "left " + s.l);
+});
+
 test("a node inside the stage but nearer than the pad to an edge is left alone (no camera call)", async () => {
   const { ctl, size, calls } = await start({ w: 2000, h: 2000 });
   size.w = 2000;
