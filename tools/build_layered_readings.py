@@ -71,7 +71,8 @@ CONTRACT (cases are named by these tags; the self-test plants made-up index, sou
  O   Output: `OUT/<lang>/<id>.json` for each reading; a JSON object, keys sorted, separators `,` and `:`, non-ASCII written as is,
      UTF-8, one LF at the end; byte-identical on a second run. Keys: statement, lang, pin, status, reasons, by, second_read_by, date,
      uses [{key, name, gives, step, cites, places}], steps [{key, maths, places, cites, ai, comment, children}], about, not_opened.
-     All or nothing: with any refusal nothing is written, OUT is untouched and not created; the tool deletes nothing in OUT. A fault of the output
+     All or nothing: with any refusal nothing is written, OUT is untouched and not created; the tool deletes nothing in OUT but a stale `<id>.json.tmp` at a name it is about to write (a link is removed, never what it points
+     to). A temporary file is created exclusively and never through a link; a `<out>/<lang>` that is itself a symlink is refused. A fault of the output
      side (`--out` a file or a dangling symlink, a folder that cannot be written, a failed write) is never a refusal: exit 2, `cannot write output:
      <reason>`. Every temporary file is written first and then replaced: a failure while writing them removes them and the folders this run made, so
      OUT is as it was; a failure while replacing names the files already replaced.
@@ -88,7 +89,9 @@ The module is importable: `build_readings(readings_dir, ilean_dir, src_dir, pin,
 returns `(refusals, report)`, two lists of lines, and writes only when there is no refusal; it raises `InputError` for an input that
 cannot be read.
 
-LIMIT. The windows and hashes are of the source at the pin the build was given, which the tool cannot verify. A source is read as the file has it:
+LIMIT. The windows and hashes are of the source at the pin the build was given, which the tool cannot verify. The containment test of `--out`
+compares real paths as text, so it is exact-case: it is complete on a case-sensitive file system (the build host's), and on a case-insensitive
+one (macOS) an `--out` that differs from an input folder only in letter case is not seen as inside it. A source is read as the file has it:
 a CRLF source keeps its `\r` in a place's `text`, in its `comment` and in the hashed Lean text. The visible-name token class includes `'`, so a
 possessive such as `Toy.Alpha.sum_le's` is not flagged. The build stands on the check's private helpers: `_read_file`, `_Out`, `_split_sections`,
 `_bullets`, `_parse_proof`, `_strip_markers`, `_mask`, `_sidecar`, `HEX64`, and its `run_dir`; a change to the check's parsing must re-run this
@@ -567,6 +570,8 @@ def _write_all(target, files):
     the folders this call made, so OUT is as it was; a failure while replacing removes the temporary files left and names the files already replaced.
     Raises OutputError."""
     target = os.path.abspath(target)
+    if os.path.islink(target):
+        raise OutputError(f"{target} is a symlink: not written through")
     made, d = [], target
     while d not in ("", os.sep) and not os.path.lexists(d):
         made.append(d)
@@ -600,10 +605,19 @@ def _write_all(target, files):
         raise OutputError(f"{target}: {e.strerror or e}")
     for name, data in files:
         tmp = os.path.join(target, name) + ".tmp"
-        temps.append(tmp)
         try:
-            with open(tmp, "wb") as f:
-                f.write(data)
+            try:
+                os.unlink(tmp)         # a stale temporary file of a crashed run, or a planted link: the link goes, never what it points to
+            except FileNotFoundError:
+                pass
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0), 0o644)
+            temps.append(tmp)          # ours from here on: only a file this call created is ever removed
+            try:
+                view = memoryview(data)
+                while view:
+                    view = view[os.write(fd, view):]
+            finally:
+                os.close(fd)
         except OSError as e:
             undo()
             raise OutputError(f"{os.path.join(target, name)}: {e.strerror or e}")
@@ -1760,15 +1774,15 @@ def _selftest_cases():
     @case("IO4", "[H9] a write failure in the middle of the temporary-file phase (the second temporary file fails) leaves OUT as it was: with OUT absent nothing is created at all (no folder, no temporary file), with an existing `out/en/old.json` "
                  "OUT is identical (files by bytes and mtime, folders by name), no `.tmp` is left, and the run is exit 2 `cannot write output`. Catches: writing and replacing one file at a time, a leftover temporary file, a folder left behind")
     def _():
-        g, real = globals(), builtins.open
+        real = os.open
         n = [0]
 
-        def fake(path, mode="r", *a, **k):
-            if str(path).endswith(".tmp") and "w" in mode:
+        def fake(path, flags, *a, **k):
+            if str(path).endswith(".tmp"):
                 n[0] += 1
                 if n[0] == 2:
                     raise OSError(28, "No space left on device")
-            return real(path, mode, *a, **k)
+            return real(path, flags, *a, **k)
         out = []
         for existing in (False, True):
             n[0] = 0
@@ -1776,11 +1790,11 @@ def _selftest_cases():
                 if existing:
                     _put(os.path.join(f.out, "en", "old.json"), '{"old":1}\n')
                 before = _snap_out(f.out) if existing else None
-                g["open"] = fake
+                os.open = fake
                 try:
                     rc, so, se = _cli(f)
                 finally:
-                    g.pop("open", None)
+                    os.open = real
                 out.append((rc, so, se.startswith("cannot write output: "), (_snap_out(f.out) == before) if existing else os.path.exists(f.out), leftovers(f.root), n[0]))
         return _eq(out, [(2, [], True, False, [], 2), (2, [], True, True, [], 2)])
 
@@ -1995,6 +2009,105 @@ def _selftest_cases():
                     rc, so, se = _cli(f)
                     out.append((label, rc, se, os.path.exists(os.path.join(f.out, "en", "Toy.Alpha.classify.json"))))
         return _eq(out, [("equal", 0, "", True), ("parent", 0, "", True), ("inside", 0, "", True)])
+
+    # ---- the temporary files are created, never followed
+    def tmp_env(w):
+        """(target, outside file holding ORIGINAL) in the temp folder `w`: `target` is `w/out/en`."""
+        target = os.path.join(w, "out", "en")
+        os.makedirs(target)
+        outside = os.path.join(w, "outside.txt")
+        _put(outside, "ORIGINAL")
+        return target, outside
+
+    def attempt(target, files):
+        try:
+            _write_all(target, files)
+            return "ok"
+        except OutputError as e:
+            return "OutputError"
+
+    @case("TMP1", "[B] a symlink planted at `<out>/en/X.json.tmp` that points to a file outside `--out` is NOT written through: the outside file is byte-identical afterwards, `X.json` is a REGULAR file holding the new bytes, no `.tmp` is left. "
+                  "Catches: `open(tmp, 'wb')` following the link (the outside file ends up holding the JSON and the link itself is moved to `X.json`), the stale tmp not removed first")
+    def _():
+        with tempfile.TemporaryDirectory() as w:
+            target, outside = tmp_env(w)
+            os.symlink(outside, os.path.join(target, "X.json.tmp"))
+            r = attempt(target, [("X.json", b"NEW\n")])
+            x = os.path.join(target, "X.json")
+            return _eq((r, open(outside, "rb").read(), os.path.islink(x), open(x, "rb").read(), sorted(os.listdir(target))), ("ok", b"ORIGINAL", False, b"NEW\n", ["X.json"]))
+
+    @case("TMP2", "[B] a symlink planted at the FINAL name `X.json` (to an outside file) is replaced, not followed: the outside file is unchanged and `X.json` is a regular file with the new bytes afterwards (`os.replace` replaces the link itself). "
+                  "Catches: a write through the final name, a rename that fails on a link")
+    def _():
+        with tempfile.TemporaryDirectory() as w:
+            target, outside = tmp_env(w)
+            x = os.path.join(target, "X.json")
+            os.symlink(outside, x)
+            r = attempt(target, [("X.json", b"NEW\n")])
+            return _eq((r, open(outside, "rb").read(), os.path.islink(x), open(x, "rb").read()), ("ok", b"ORIGINAL", False, b"NEW\n"))
+
+    @case("TMP3", "[B] a DIRECTORY planted at a temporary name is a clean refusal: `_write_all` raises OutputError, the directory and what is in it are intact, and no earlier file of the run is left (`A.json` absent, its temporary file removed); "
+                  "through the CLI it is exit 2 `cannot write output` and the first reading's JSON is not in OUT. Catches: an uncaught IsADirectoryError, a directory removed, a partial result")
+    def _():
+        with tempfile.TemporaryDirectory() as w:
+            target, outside = tmp_env(w)
+            d = os.path.join(target, "X.json.tmp")
+            os.makedirs(d)
+            _put(os.path.join(d, "keep"), "KEEP")
+            r = attempt(target, [("A.json", b"1"), ("X.json", b"2")])
+            a = (r, open(os.path.join(d, "keep")).read(), sorted(os.listdir(target)))
+        with _fx(readings=two(), sidecars={}) as f:
+            os.makedirs(os.path.join(f.out, "en", "Toy.Alpha.sum_le.json.tmp"))
+            rc, so, se = _cli(f)
+            b = (rc, so, se.startswith("cannot write output: "), sorted(os.listdir(os.path.join(f.out, "en"))))
+        return _eq((a, b), ((("OutputError", "KEEP", ["X.json.tmp"])), (2, [], True, ["Toy.Alpha.sum_le.json.tmp"])))
+
+    @case("TMP4", "[B] `<out>/<lang>` that is itself a symlink to a folder outside `--out` is refused (it is written through today): exit 2 `cannot write output: ... is a symlink`, the outside folder stays empty. "
+                  "Catches: a build that writes through the link")
+    def _():
+        with tempfile.TemporaryDirectory() as w:
+            with _fx(base=w) as f:
+                outside = os.path.join(w, "outside_dir")
+                os.makedirs(outside)
+                os.makedirs(f.out)
+                os.symlink(outside, os.path.join(f.out, "en"))
+                rc, so, se = _cli(f)
+                return _eq((rc, so, se.startswith("cannot write output: ") and "is a symlink" in se, os.listdir(outside)), (2, [], True, []))
+
+    @case("TMP5", "[B] a leftover REAL file at a temporary name (a crashed run) is replaced, not refused: `X.json` holds the new bytes and no `.tmp` is left. Catches: the stale temporary file not removed (O_EXCL then fails on it)")
+    def _():
+        with tempfile.TemporaryDirectory() as w:
+            target, _outside = tmp_env(w)
+            _put(os.path.join(target, "X.json.tmp"), "STALE")
+            r = attempt(target, [("X.json", b"NEW\n")])
+            return _eq((r, open(os.path.join(target, "X.json"), "rb").read(), sorted(os.listdir(target))), ("ok", b"NEW\n", ["X.json"]))
+
+    def no_unlink(fn):
+        real = os.unlink
+        os.unlink = lambda p, *a, **k: None
+        try:
+            return fn()
+        finally:
+            os.unlink = real
+
+    @case("TMP6", "[B] the file is CREATED exclusively: with the removal of a stale temporary file disabled (`os.unlink` does nothing in this cell), a real file at the temporary name is refused (OutputError) and keeps its bytes. "
+                  "Catches: O_EXCL removed (the open would overwrite it)")
+    def _():
+        with tempfile.TemporaryDirectory() as w:
+            target, _outside = tmp_env(w)
+            t = os.path.join(target, "X.json.tmp")
+            _put(t, "OTHER-DATA-LONGER-THAN-NEW")
+            r = no_unlink(lambda: attempt(target, [("X.json", b"NEW\n")]))
+            return _eq((r, open(t, "rb").read()), ("OutputError", b"OTHER-DATA-LONGER-THAN-NEW"))
+
+    @case("TMP7", "[B] with the removal of a stale temporary file disabled, a symlink at the temporary name is still refused and the outside file it points to is unchanged. The protections O_EXCL and O_NOFOLLOW overlap "
+                  "(each refuses a link by itself): this cell pins the refusal, not each flag alone. Catches: a write through the link when the removal does not happen")
+    def _():
+        with tempfile.TemporaryDirectory() as w:
+            target, outside = tmp_env(w)
+            os.symlink(outside, os.path.join(target, "X.json.tmp"))
+            r = no_unlink(lambda: attempt(target, [("X.json", b"NEW\n")]))
+            return _eq((r, open(outside, "rb").read()), ("OutputError", b"ORIGINAL"))
 
     @case("IO6", "[H9] a failure of the FIRST replace leaves OUT as it was: the message says `nothing replaced yet`, no temporary file is left, and the folders this run made (`out`, `out/en`) are removed; with `out` already there only `out/en` goes. "
                  "Catches: folders left behind when nothing was replaced")

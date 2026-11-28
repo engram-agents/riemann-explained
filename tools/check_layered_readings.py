@@ -60,7 +60,9 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      unit deeper than the last (the first nesting fixes the unit; anything else is `inconsistent indentation`), no byte order
      mark (LREAD-SHAPE); `{cite X}` with X the reading's own statement id (LREAD-CITE).
  X   LREAD-SIDECAR only for: malformed JSON, a value that is not an object, a missing key among `by`, `second_read_by`,
-     `date`, `order`, `steps`, `uses`, `not_opened`, `about`, an empty or non-string `by`, `second_read_by` or `date`, an
+     `date`, `order`, `steps`, `uses`, `not_opened`, `about`, an empty or non-string `by`, `second_read_by` or `date`, a `by` or `second_read_by` over 80 characters or holding a control
+     character (a code point below 0x20, or 0x7f), a `date` that is not a real day written `YYYY-MM-DD` (ASCII digits, four-digit year, no
+     other format; `2024-02-29` is one, `2026-02-30` and `2026-2-3` are not) (each names the key), an
      `order` or `about` that is not 64 lowercase hex, `steps`, `uses` or `not_opened` that is not a list (an object keyed by
      path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex, a key
      repeated in any object, JSON nested too deep to read.
@@ -103,6 +105,7 @@ if sys.version_info[:2] < (3, 12):
     raise SystemExit("check_layered_readings.py: needs Python 3.12 or newer (tested with 3.12); this is %d.%d.%d at %s" % (sys.version_info[0], sys.version_info[1], sys.version_info[2], sys.executable))
 
 import contextlib
+import datetime
 import errno
 import hashlib
 import inspect
@@ -456,6 +459,20 @@ def _read_file(path):
         os.close(fd)
 
 
+MAX_NAME = 80
+
+
+def _real_day(text):
+    """True when `text` is a real calendar day written `YYYY-MM-DD` (ASCII digits, four-digit year, nothing else)."""
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", text):
+        return False
+    try:
+        datetime.date(int(text[:4]), int(text[5:7]), int(text[8:]))
+    except ValueError:
+        return False
+    return True
+
+
 def _sidecar(out, path):
     """None when absent or not a JSON object (faults are added to `out`); else the parsed dict. The sidecar records what was
     read: `steps`, `uses`, `not_opened` are lists of sha256 hex and `about` is one sha256 hex string."""
@@ -495,6 +512,14 @@ def _sidecar(out, path):
     for k in ("by", "second_read_by", "date"):
         if k in data and not (isinstance(data[k], str) and data[k].strip()):
             out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` must be a non-empty string")
+        elif k in data and k == "date":
+            if not _real_day(data[k]):
+                out.add("LREAD-SIDECAR", "sidecar", "key `date` is not a real YYYY-MM-DD day")
+        elif k in data:
+            if len(data[k]) > MAX_NAME:
+                out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` has {len(data[k])} characters (limit {MAX_NAME})")
+            if any(ord(c) < 0x20 or ord(c) == 0x7F for c in data[k]):
+                out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` holds a control character")
     if "order" in data and not (isinstance(data["order"], str) and HEX64.fullmatch(data["order"])):
         out.add("LREAD-SIDECAR", "order", "`order` is not 64 lowercase hex digits")
     for k, what in LISTS:
@@ -874,7 +899,7 @@ def _mini_md(proof, about="Text."):
 def _mini_sc(step_texts, depths, steps=None, order_depths=None):
     """A sidecar for a reading with no Uses and no Not-opened lines and the About text `Text.`; `steps` overrides the list."""
     od = depths if order_depths is None else order_depths
-    return _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("\n".join("%d:%s" % (d, _h(t)) for t, d in zip(step_texts, od))),
+    return _js({"by": "A", "second_read_by": "B", "date": "2026-11-28", "order": _h("\n".join("%d:%s" % (d, _h(t)) for t, d in zip(step_texts, od))),
                 "steps": [_h(t) for t in step_texts] if steps is None else steps, "uses": [], "not_opened": [], "about": _h("Text.")})
 
 
@@ -1541,7 +1566,7 @@ def _selftest_cases():
         d = _sc()
         d["steps"] = {"1": _h("x"), "2.1": _h("y")}
         one = _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#steps", msg="the old shape")
-        old = {"by": "A", "second_read_by": "B", "date": "d", "order": _h("o"), "steps": {"1": _h("x"), "u1": _h("y"), "about": _h("z")}}
+        old = {"by": "A", "second_read_by": "B", "date": "2026-11-28", "order": _h("o"), "steps": {"1": _h("x"), "u1": _h("y"), "about": _h("z")}}
         whole = _rd(BASE_MD, _js(old))[0]
         return one[0] and set(_codes(whole)) == {"LREAD-SIDECAR"} and any("list of sha256" in r for r in whole), repr((one[1], whole))
 
@@ -1563,7 +1588,7 @@ def _selftest_cases():
 
     @case("SC9", "[X] an extra top-level key in the sidecar is ignored, and `date` is not checked for form")
     def _():
-        return _eq(_rd(BASE_MD, _js(_sc(top={"note": "x"}, date="whenever")))[0], [])
+        return _eq(_rd(BASE_MD, _js(_sc(top={"note": "x"}, date="2026-11-27")))[0], [])
 
     @case("SC10", "[X,R] a reading with refusals and a perfect sidecar prints refusals only (no report block)")
     def _():
@@ -1956,7 +1981,7 @@ def _selftest_cases():
 
     def pool_sc(steps, uses, nots):
         h = _h("Same words here.")
-        return _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("0:" + h), "steps": [h] * steps, "uses": [h] * uses,
+        return _js({"by": "A", "second_read_by": "B", "date": "2026-11-28", "order": _h("0:" + h), "steps": [h] * steps, "uses": [h] * uses,
                     "not_opened": [h] * nots, "about": _h("Text.")})
 
     @case("POOL1", "[S] a hash read for one kind does not check an item of another kind with the same text (the mutant: one pooled set of all hashes)")
@@ -1984,7 +2009,7 @@ def _selftest_cases():
         md = _mini_md("1. A.\n", about="  Indented first line.\nSecond line.")
 
         def sc(about):
-            return _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("0:" + _h("A.")), "steps": [_h("A.")], "uses": [],
+            return _js({"by": "A", "second_read_by": "B", "date": "2026-11-28", "order": _h("0:" + _h("A.")), "steps": [_h("A.")], "uses": [],
                         "not_opened": [], "about": _h(about)})
         return _eq([_rd(md, sc(a))[1][0] for a in ("  Indented first line.\nSecond line.", "Indented first line.\nSecond line.",
                                                     "  Indented first line. Second line.")],
@@ -2177,6 +2202,34 @@ def _selftest_cases():
         return _eq((_rd(BASE_MD, stem=ok)[0], _rd(BASE_MD, stem=bad)[0], side),
                    ([], ["LREAD-SHAPE %s.md not a safe file name: longer than 200 characters" % bad],
                     (["LREAD-SIDECAR %s.second-read.json not a safe file name: longer than 200 characters" % bad], [])))
+
+    # ---- X again: the limits of `by`, `second_read_by` and `date` (the page's)
+    def side(**kw):
+        return _rd(BASE_MD, _js(_sc(**kw)))[0]
+
+    @case("SCL1", "[X] `by` and `second_read_by` are at most 80 characters: 80 pass, 81 are `LREAD-SIDECAR toy#sidecar key `<key>` has 81 characters (limit 80)`, each key on its own. "
+                  "Catches: no limit, a limit of 79 or 81, a limit on `by` only")
+    def _():
+        a, b = "a" * 80, "b" * 80
+        return _eq((side(by=a, second=b), side(by="a" * 81, second=b), side(by=a, second="b" * 81)),
+                   ([], ["LREAD-SIDECAR toy#sidecar key `by` has 81 characters (limit 80)"], ["LREAD-SIDECAR toy#sidecar key `second_read_by` has 81 characters (limit 80)"]))
+
+    @case("SCL2", "[X] a control character (any code point below 0x20, and 0x7f) in `by` or `second_read_by` is `LREAD-SIDECAR toy#sidecar key `<key>` holds a control character`: a tab, a newline, 0x1f and 0x7f; "
+                  "a space and a non-ASCII letter are fine. Catches: a check for the tab only, 0x7f let through, a space refused")
+    def _():
+        bad = ["a\tb", "a\nb", "a\x1fb", "a\x7fb"]
+        got = [side(by=x) for x in bad] + [side(second=bad[0])]
+        want = [["LREAD-SIDECAR toy#sidecar key `by` holds a control character"]] * 4 + [["LREAD-SIDECAR toy#sidecar key `second_read_by` holds a control character"]]
+        return _eq((got, side(by="Ada Lovelace", second="Bo \u00e9")), (want, []))
+
+    @case("SCL3", "[X] `date` is a real `YYYY-MM-DD` day, four-digit year, no other format: `2024-02-29` (a leap day) and `2026-11-28` pass; `2026-02-30`, `2023-02-29`, `2026-2-3`, `2026-02-3`, `20261128`, `2026-11-28T00:00`, "
+                  "` 2026-11-28`, `0000-01-01` and a date written with non-ASCII digits are each `LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day`. "
+                  "Catches: `fromisoformat` accepting `20261128`, a month length of 31, no leap rule, `\\d` matching other digits")
+    def _():
+        ok = [side(date=d) for d in ("2024-02-29", "2026-11-28")]
+        bad = ["2026-02-30", "2023-02-29", "2026-2-3", "2026-02-3", "20261128", "2026-11-28T00:00", " 2026-11-28", "0000-01-01", "\u0662\u0660\u0662\u0666-11-28"]
+        line = ["LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day"]
+        return _eq((ok, [side(date=d) for d in bad]), ([[], []], [line] * len(bad)))
 
     # bounded, contained input
     MIB = 1048576

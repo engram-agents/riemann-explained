@@ -550,7 +550,8 @@ sha256 of the texts read, and `about`, one sha256. An item is `checked` when its
 unchecked item by its current path (`1`, `2.1`, `u1`, `about`, `n1`) and its first words, and says when a sidecar hash matches
 nothing (a stale read, which does not change the status). It also lists the steps and Uses lines with no Lean place (`no Lean place (N): 3, u1`) and how many of those are checked (`checked with no Lean place: C of N`). The hash of a step covers its comment with the step's own leading whitespace removed, so only a change of the comment's
 indent relative to its step changes it, and a step moved with its comment (promoted, demoted) keeps it. `by` and `second_read_by`
-are compared after strip and casefold. A sentence ends at `.`, `?` or `!` followed by whitespace, and at the full-width stops
+are compared after strip and casefold; each is at most 80 characters and holds no control character (below 0x20, or 0x7f), and `date` is a real
+day written `YYYY-MM-DD` (four-digit year, ASCII digits, no other format), else `LREAD-SIDECAR` naming the key. A sentence ends at `.`, `?` or `!` followed by whitespace, and at the full-width stops
 `。`, `！` and `？` with no whitespace needed; the full-width comma and semicolon do not end one; the limits (2 sentences, 280
 code points) are the same for any language. `$$ ... $$` is one maths span. Things to know when writing: a dollar amount must be
 written inside a backtick span (an unmatched pair of `$` reads as a maths span), and initials such as `A. B. Smith` count as
@@ -592,7 +593,10 @@ scope are in no hash. With `--for-publication` a `draft` reading is refused `SKE
 `OUT/<lang>/<statement id>.json`, the language being the readings folder's name (the folder above it when it is called `layered`): sorted keys, fixed separators, UTF-8, the same bytes on every
 run; with any refusal nothing is written and OUT is not touched; `--out` is required, has no default and may not lie inside or around the readings, index or source folder, nor hold the map index file in
 `<out>/<lang>` (a map index file elsewhere in `--out`'s folder is fine). A fault of the output side is exit 2 (`cannot write output: ...`), never a refusal; every temporary file is written before any is
-renamed. A CRLF source keeps its `\r` in the windows and hashes; a possessive `Toy.Alpha.sum_le's` is not flagged by the visible-name rule; the build
+renamed, created exclusively and never through a link (a stale `<id>.json.tmp`, or a link planted at that name, is removed first, never what the
+link points to; a directory at that name is a refusal), and an `<out>/<lang>` that is a symlink is refused. The containment test of `--out` is
+exact-case: it is complete on a case-sensitive file system, and on a case-insensitive one (macOS) a path that differs only in letter case is not
+seen as inside. A CRLF source keeps its `\r` in the windows and hashes; a possessive `Toy.Alpha.sum_le's` is not flagged by the visible-name rule; the build
 uses the check's private helpers, so a change to the check's parsing must re-run the host's self-test. `--map-index` is JSON `{"statements": [{"id": ..., "lean": <Lean name>, "file": <path under --src>}, ...]}`. The tool changes nothing it
 reads; an index file, a source file and the map index are read only if they are regular files, not symlinks, under their folder and at most
 8 MiB, else the input is unreadable (exit 2). The module is importable: `build_readings(readings_dir, ilean_dir, src_dir, pin, map_index,
