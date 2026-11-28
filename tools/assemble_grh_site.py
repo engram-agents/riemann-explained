@@ -2844,7 +2844,9 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
         return True, ""
 
     @case("A44", "what is a link on the try page: an `<a>` with an `href` attribute, whatever the case of the tag and attribute names; a bare `href` (no value) is an EMPTY href, a link, refused as `ASM-PAGE "
-                 "try/index.html:  link` (the ref empty); no `href` is not a link (A30); the test is on the whole value after control whitespace is dropped and the value stripped")
+                 "try/index.html:  link` (the ref empty); no `href` is not a link (A30); the test is on the whole value after control whitespace is dropped and the value stripped; EVERY href of one `<a>` counts, whatever its position: "
+                 "`<a href=\"../\" href=\"https://evil.example/\">`, the absolute one first, and the absolute one in the middle of three are each refused with the lines of a lone absolute href (no earlier layer "
+                 "refuses a repeated `href`, so the link rule's loop is reached); two legal hrefs (`../` and `../credits/`, the credits page in the tree) build")
     def _():
         _need_pr_c()
         for what, tag, want in (("a bare href", "<a href>x</a>", [f"ASM-PAGE {TRY_TEST_REL}:  link"]), ("an empty href", '<a href="">x</a>', [f"ASM-PAGE {TRY_TEST_REL}:  link"]),
@@ -2855,6 +2857,24 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
                 w = _try_world(d, body="<p>" + tag + "</p>")
                 if want is None:   # control whitespace is dropped first: `../#lean-main`, a link of the allowed form
                     ok, why, _tree = _try_built(w, False)
+                    if not ok:
+                        return ok, f"{what}: " + why
+                    continue
+                good, why = _exact_lines(w, want, what)
+                if not good:
+                    return good, why
+        # every href of ONE `<a>` counts, whatever its position (the loop of `_try_link_problems` reads them all): (what, the element's attributes, a credits page in the tree, the exact lines or None = builds)
+        ABS = "https://evil.example/"
+        abs_lines = [f"ASM-PAGE href=http found in {TRY_TEST_REL}", f"ASM-PAGE {TRY_TEST_REL}: {ABS} absolute", f"ASM-PAGE {TRY_TEST_REL}: {ABS} link"]   # the lines of a lone absolute href (A32-absolute-https)
+        for what, attrs, credits, want in (("the neighbour, one legal href", 'href="../"', False, None),
+                                           ("a legal first href, an absolute second", f'href="../" href="{ABS}"', False, abs_lines),
+                                           ("an absolute first href, a legal second", f'href="{ABS}" href="../"', False, abs_lines),
+                                           ("an absolute href in the middle of three", f'href="../" href="{ABS}" href="../"', False, abs_lines),
+                                           ("two legal hrefs", 'href="../" href="../credits/"', True, None)):
+            with _tmp() as d:
+                w = _try_world(d, body="<p><a " + attrs + ">x</a></p>", credits=credits)
+                if want is None:
+                    ok, why, _tree = _try_built(w, credits)
                     if not ok:
                         return ok, f"{what}: " + why
                     continue
