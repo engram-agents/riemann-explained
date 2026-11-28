@@ -2082,6 +2082,18 @@ def _selftest_cases():
             r = attempt(target, [("X.json", b"NEW\n")])
             return _eq((r, open(os.path.join(target, "X.json"), "rb").read(), sorted(os.listdir(target))), ("ok", b"NEW\n", ["X.json"]))
 
+    @case("TMP8", "[B] a HARD LINK planted at a temporary name is unlinked, not written through: the victim file (the other name of the same data) still holds `ORIGINAL`, `X.json` is a regular file (not a link) with the new bytes, no `.tmp` is left. "
+                  "The unlink removes a name, never the content of the other name; this cell is green on the code of the time and is a pin, not a repair. Catches: a write through the temporary name (the victim would hold the JSON), an in-place overwrite of an existing temporary file")
+    def _():
+        with tempfile.TemporaryDirectory() as w:
+            target, _outside = tmp_env(w)
+            victim = os.path.join(w, "victim.txt")
+            _put(victim, "ORIGINAL")
+            os.link(victim, os.path.join(target, "X.json.tmp"))
+            r = attempt(target, [("X.json", b'{"a":1}\n')])
+            x = os.path.join(target, "X.json")
+            return _eq((r, open(victim).read(), os.path.isfile(x), os.path.islink(x), open(x, "rb").read(), sorted(os.listdir(target))), ("ok", "ORIGINAL", True, False, b'{"a":1}\n', ["X.json"]))
+
     def no_unlink(fn):
         real = os.unlink
         os.unlink = lambda p, *a, **k: None

@@ -61,8 +61,10 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      mark (LREAD-SHAPE); `{cite X}` with X the reading's own statement id (LREAD-CITE).
  X   LREAD-SIDECAR only for: malformed JSON, a value that is not an object, a missing key among `by`, `second_read_by`,
      `date`, `order`, `steps`, `uses`, `not_opened`, `about`, an empty or non-string `by`, `second_read_by` or `date`, a `by` or `second_read_by` over 80 characters or holding a control
-     character (a code point below 0x20, or 0x7f), a `date` that is not a real day written `YYYY-MM-DD` (ASCII digits, four-digit year, no
-     other format; `2024-02-29` is one, `2026-02-30` and `2026-2-3` are not) (each names the key), an
+     or format character (Unicode category Cc, U+0000-001F and U+007F-009F, or Cf, such as U+00AD, U+200B-200F, U+202A-202E, U+2060-2064,
+     U+FEFF; the message says `holds a control character`), a `date` that is not a real day written `YYYY-MM-DD` (ASCII digits, a year of at
+     least 1000, no other format; `2024-02-29` is one, `2026-02-30`, `2026-2-3` and `0999-12-31` are not) (each names the key; these are the
+     page's own limits), an
      `order` or `about` that is not 64 lowercase hex, `steps`, `uses` or `not_opened` that is not a list (an object keyed by
      path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex, a key
      repeated in any object, JSON nested too deep to read.
@@ -127,6 +129,7 @@ import sys
 import tempfile
 import threading
 import time
+import unicodedata
 
 USAGE = __doc__.split("usage:")[1].strip()
 
@@ -472,8 +475,10 @@ MAX_NAME = 80
 
 
 def _real_day(text):
-    """True when `text` is a real calendar day written `YYYY-MM-DD` (ASCII digits, four-digit year, nothing else)."""
+    """True when `text` is a real calendar day written `YYYY-MM-DD` (ASCII digits, a year of at least 1000, nothing else): the page's `Date.UTC` maps the years 0 to 99 to 19xx."""
     if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", text):
+        return False
+    if int(text[:4]) < 1000:
         return False
     try:
         datetime.date(int(text[:4]), int(text[5:7]), int(text[8:]))
@@ -527,7 +532,7 @@ def _sidecar(out, path):
         elif k in data:
             if len(data[k]) > MAX_NAME:
                 out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` has {len(data[k])} characters (limit {MAX_NAME})")
-            if any(ord(c) < 0x20 or ord(c) == 0x7F for c in data[k]):
+            if any(unicodedata.category(c) in ("Cc", "Cf") for c in data[k]):
                 out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` holds a control character")
     if "order" in data and not (isinstance(data["order"], str) and HEX64.fullmatch(data["order"])):
         out.add("LREAD-SIDECAR", "order", "`order` is not 64 lowercase hex digits")
@@ -2294,6 +2299,26 @@ def _selftest_cases():
         got = [side(by=x) for x in bad] + [side(second=bad[0])]
         want = [["LREAD-SIDECAR toy#sidecar key `by` holds a control character"]] * 4 + [["LREAD-SIDECAR toy#sidecar key `second_read_by` holds a control character"]]
         return _eq((got, side(by="Ada Lovelace", second="Bo \u00e9")), (want, []))
+
+    @case("SCL2b", "[X] the page's rule for a name: NO character of Unicode general category Cc (U+0000-001F, U+007F-009F) or Cf (format characters), by `unicodedata.category`. Each of U+0080, U+009F, U+00AD, U+200B, U+200D (the zero-width joiner), "
+                   "U+200E, U+202E, U+2060 and U+FEFF in `by` and in `second_read_by` is `LREAD-SIDECAR toy#sidecar key `<key>` holds a control character`; a space, U+00E9, a CJK character, an emoji (astral, So), U+00A0 (Zs), "
+                   "U+0301 (a combining mark, Mn), U+FE0F (a variation selector, Mn: the emoji-sequence case) and U+E000 (private use, Co) are NOT refused. Catches: a test for Cc only (the format characters pass), for Cf only (U+0080 passes), "
+                   "the range 0x80-0x9f dropped or the old rule (below 0x20 or 0x7f) kept, and a rule that is over-strict (every category C*, Zs, Mn)")
+    def _():
+        bad = ["\u0080", "\u009f", "\u00ad", "\u200b", "\u200d", "\u200e", "\u202e", "\u2060", "\ufeff"]
+        good = ["\u0020", "\u00e9", "\u6f22", "\U0001f600", "\u00a0", "\u0301", "\ufe0f", "\ue000"]
+        line = lambda k: ["LREAD-SIDECAR toy#sidecar key `%s` holds a control character" % k]
+        got_by = [side(by="a" + c + "b") for c in bad]
+        got_second = [side(second="a" + c + "b") for c in bad]
+        ok = [(side(by="a" + c + "b"), side(second="a" + c + "b")) for c in good]
+        return _eq((got_by, got_second, ok), ([line("by")] * len(bad), [line("second_read_by")] * len(bad), [([], [])] * len(good)))
+
+    @case("SCL3b", "[X] the page's `date` takes a year of at least 1000 (its `Date.UTC` maps the years 0 to 99 to 19xx, so 0001 to 0099 cannot be told from them): `0001-01-01`, `0099-12-31`, `0999-12-31` and the real leap day `0400-02-29` "
+                   "are each `LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day`; `1000-01-01` and `2024-02-29` pass. Catches: no floor (the real days below 1000 pass), a floor of 100 (`0999-12-31` passes), a floor of 1001 (`1000-01-01` refused)")
+    def _():
+        bad = ["0001-01-01", "0099-12-31", "0999-12-31", "0400-02-29"]
+        line = ["LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day"]
+        return _eq(([side(date=d) for d in bad], [side(date=d) for d in ("1000-01-01", "2024-02-29")]), ([line] * len(bad), [[], []]))
 
     @case("SCL3", "[X] `date` is a real `YYYY-MM-DD` day, four-digit year, no other format: `2024-02-29` (a leap day) and `2026-11-28` pass; `2026-02-30`, `2023-02-29`, `2026-2-3`, `2026-02-3`, `20261128`, `2026-11-28T00:00`, "
                   "` 2026-11-28`, `2026-11-28 ` (a trailing space), `2026-11-28` + a newline, `2026-11-28` + a tab, `0000-01-01` and a date written with non-ASCII digits are each `LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day`. "
