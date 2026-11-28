@@ -768,8 +768,8 @@ def c_nav_b1_b3(b, S, engine, how):
             assert tap_blank_map(pg), "no blank map to tap"
             pg.page.wait_for_timeout(200)
             gate.set()
-            wait_sheet(pg, True)
-            assert shown_id(pg) is not None, "the blank tap cancelled the card being opened"
+            pg.wait("document.getElementById('graph-sheet-body').querySelector('article')?.id === 'a2'", 6000)      # a1 was open before: the sheet is already open
+            assert shown_id(pg) == "a2", ("the blank tap cancelled the card being opened (a1 was open before)", shown_id(pg))
             pg.csp_clean()
             pg.close()
             return
@@ -3142,13 +3142,15 @@ def c_r5_opening_guard(b, S0, engine):
     S, pg = fold_open(b, engine, 390, 844, fix="graphview")
     try:
         n = [x for x in pg.ev(FOLD_TAP_JS) if x["id"] == "sk-part-2"][0]
+        # the tray no longer lies where the tapped box was, so the ghost click is sent to the button itself, in the same task that opens the sheet (an observer, so a slow runner cannot
+        # outlive the 400 ms): with the guard the point under the button is not the button (the sheet takes no pointer), without it the click presses 'Open its parts'
+        pg.ev("""(() => { const sh = document.getElementById('graph-sheet'); window.__ghost = null;
+          new MutationObserver((m, o) => { if (sh.hidden) return; o.disconnect(); const btn = sh.querySelector('#graph-sheet-tools .sheet-tool'); const r = btn.getBoundingClientRect();
+            const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const hit = !!(e && btn.contains(e)); if (hit) e.click();
+            window.__ghost = { settling: sh.classList.contains('sheet-settling'), hit }; }).observe(sh, { attributes: true, attributeFilter: ['hidden'] }); })()""")
         fold_tap(pg, n["x"], n["y"])
-        pg.wait("document.getElementById('graph-sheet').hidden === false", 6000)
-        # the tray no longer lies where the tapped box was, so the ghost click is sent to the button itself, in the same task as the check that the guard is on:
-        # with the guard the point under the button is not the button (the sheet takes no pointer), without it the click presses 'Open its parts'
-        g = pg.ev("""(() => { const sh = document.getElementById('graph-sheet'), btn = sh.querySelector('#graph-sheet-tools .sheet-tool'); const r = btn.getBoundingClientRect();
-          const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const hit = !!(e && btn.contains(e)); if (hit) e.click();
-          return { settling: sh.classList.contains('sheet-settling'), hit }; })()""")
+        pg.wait("document.getElementById('graph-sheet').hidden === false && window.__ghost !== null", 6000)
+        g = pg.ev("window.__ghost")
         assert g["settling"] and not g["hit"], ("the opening guard is not on, or the button takes the click in the first 400 ms", g)
         pg.page.wait_for_timeout(800)
         assert pg.ev("document.getElementById('graph-sheet').hidden") is False, "the sheet shut again: the click that ended the tap pressed its button"
@@ -5241,6 +5243,7 @@ def c_tray_keep_visible(b, S, engine, mutate=None):
         rect = lambda i: pg.ev("(() => { const b = document.querySelector('[data-node=\"%s\"]').getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height, b: b.bottom }; })()" % i)
         low = max(nodes, key=lambda x: x["y"])
         r0 = rect(low["id"])
+        assert r0["b"] > 0.55 * 844, ("the box is not under the tray before the card opens: the leg would prove nothing", r0)
         fold_tap(pg, low["x"], low["y"])
         wait_sheet(pg, True); pg.page.wait_for_timeout(1200)
         g, r1 = pg.ev(TRAY_JS), rect(low["id"])
@@ -5284,13 +5287,14 @@ def c_tray_mutants(b, S0, engine):
         ("the width cap 48 rem", c_tray_geometry, {css: once("--tray-w: clamp(22rem, 40vw, 36rem);", "--tray-w: clamp(22rem, 40vw, 48rem);")}, ("double", "real")),
         ("a tap on empty map closes", c_tray_behaviour, {"page/app.js": once('routes["tap-outside"] = () => false;', 'routes["tap-outside"] = () => sheet.close();')}, ("double", "real")),
         ("no keepVisible after the select", c_tray_keep_visible, {"page/app.js": once("handle.select(id); handle.keepVisible(id); }", "handle.select(id); }")}, ("double", "real")),
+        ("a blank tap takes a navigation ticket", lambda b_, S_, e_, mutate=None: c_nav_b1_b3(b_, S_, e_, "tap-outside"), {"page/app.js": once('routes["tap-outside"] = () => false;', 'routes["tap-outside"] = () => { nav++; return false; };')}, ("double", "real"), carry_notes),
         ("no keepVisible on resize", c_tray_keep_visible, {"page/app.js": once("if (id !== null && !dead) try { handle.keepVisible(id);", "if (false) try { handle.keepVisible(id);")}, ("double",)),
     )
-    for name, fn, mut, engines in rows:
+    for name, fn, mut, engines, *edit in rows:
         if engine not in engines:
             continue
         root = tempfile.mkdtemp(prefix="pg-tray-mut-")
-        assemble.assemble(root, engine, mutate=mut)
+        assemble.assemble(root, engine, mutate=mut, **({"index_edit": edit[0]} if edit else {}))
         S = Served(root)
         try:
             try:

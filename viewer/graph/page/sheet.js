@@ -1,4 +1,4 @@
-/* The sheet: a bottom sheet under 768 px, a side panel above (that is CSS). It shows ONE thing at a time: a card (either
+/* The sheet: a tray, bottom at 600 px and under, right above (that is CSS). It shows ONE thing at a time: a card (either
    the page's own <article> from the markup, moved in with appendChild and moved back to a placeholder comment on close, R2;
    or a div.card the page made from the data, which has no place in the page, so on close it is removed, not moved back),
    the About content (builder markup, moved the same way) or the key (generated). The List markup is never copied or reparsed.

@@ -281,8 +281,6 @@ export async function start(doc, deps) {
     }
 
     routes["close-button"] = () => sheet.close();
-    /* A tap on empty map does NOT close the tray (a tray stays while the map is worked: Ariadne's one-view note); it is a route that does nothing, so a tap handler has one name to call. */
-    routes["tap-outside"] = () => false;
     routes["escape"] = () => sheet.close();
     routes["open-card"] = (t, id) => openCard(t, id);
     routes["deep-link"] = go;
@@ -371,6 +369,9 @@ export async function start(doc, deps) {
       const run = routes[name];
       routes[name] = (...a) => run(++nav, ...a);
     }
+    /* A tap on empty map does NOT close the tray (a tray stays while the map is worked: Ariadne's one-view note). It is a route that does nothing, so a tap handler has one name to call,
+       and it is defined AFTER the loop above on purpose: it takes no ticket, so a card still opening is not cancelled by it (nav B1). */
+    routes["tap-outside"] = () => false;
     /* The in-sheet close request closes through the sheet's own listener, not through a route: it takes a ticket here, so a card still loading
        cannot open over a close the reader asked for. */
     q["graph-sheet"].addEventListener("sheetcloserequest", () => { nav++; }, { signal });

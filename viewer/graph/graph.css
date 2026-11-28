@@ -226,7 +226,8 @@ body:has(#graph-layer:not([hidden])) #graph-notice { position: fixed; bottom: 0;
 /* TRAY BEGIN (Ariadne's one-view note, Kepler's order): the sheet is a TRAY. At 600 px and under it is a bottom tray (45 percent of the window); above 600 px a right tray
    (40 percent of the width, 22 to 36 rem). It takes its room OUT of the page (the body leaves it free), so the map is never drawn under it; the engine's keepVisible pans the
    open card's box into the smaller map (app.js). The comment script's full-height editing state still covers the window. */
-:root { --tray-w: clamp(22rem, 40vw, 36rem); --tray-h: 45vh; --tray-h: 45dvh; }
+:root { --tray-w: clamp(22rem, 40vw, 36rem); --tray-h: 45vh; }
+@supports (height: 1dvh) { :root { --tray-h: 45dvh; } }
 .graph-sheet { height: var(--tray-h); max-height: none; }
 .graph-sheet.comments-editing { height: auto; }
 body:has(#graph-sheet:not([hidden])) { padding-bottom: var(--tray-h); }
