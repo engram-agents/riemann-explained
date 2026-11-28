@@ -91,7 +91,7 @@ export const cueWordsOn = (strings) => CUE_STRINGS.some((k) => has(strings, k));
 /* THE MATHS-FIRST SURFACE's words (page B, Ariadne 40705 and 40713): the one control that shows the Lean side, the number tag, the heading of a reading's list of what it rests on, the heading of a reading's Sources, the heading of a file's Notation list,
    and the five sentences of the Key. All ELEVEN or none, and only with the statement words on (`bad-maths-strings` names the first missing or empty one; with the statement group off they are
    extra-strings like any key the page does not read). `decl_number_tag` holds `{kind}` and `{number}`, each filled as TEXT. `file_summary_label` is ONE optional word outside the group
-   (the label over a file's summary; absent, the summary has no label); present, it is non-empty. In this step the page ACCEPTS the words and draws nothing from them. */
+   (the label over a file's summary; absent, the summary has no label); present, it is non-empty. Piece 1 only ACCEPTED them; the control, the maths-first statement card and the Key sentences (lean.js, statement.js, app.js) draw the words from piece 3a. */
 export const MATHS_STRINGS = Object.freeze(["lean_sources_show", "lean_sources_hide", "decl_number_tag", "reading_rests_on_heading", "reading_sources_heading", "file_notation_heading",
   "key_names_ours_text", "key_statement_ours_text", "key_file_summary_ours_text", "key_file_title_ours_text", "key_lean_sources_text"]);
 export const MATHS_OPTIONAL = "file_summary_label";
@@ -551,7 +551,7 @@ function readingOf(raw, id) {
   return out;
 }
 
-/* THE MATHS-FIRST KEYS (part 1; Sol's contract section 34 B1 to B3, Kepler 40464: the page ACCEPTS and VALIDATES them and draws nothing new; the surface is a later PR). All three are optional.
+/* THE MATHS-FIRST KEYS (part 1; Sol's contract section 34 B1 to B3, Kepler 40464: the page ACCEPTS and VALIDATES them and draws nothing new in part 1; since page B piece 3a `math` on a statement is drawn when the maths-first words are on, the rest still waits for later pieces). All three are optional.
    `math` on a statement step: exactly {status, text}: status `draft` or `read`, text a statement of ours, 1 to 600 characters (code points), no control character and no lone surrogate (the builder's
    rules, here as the net). `human` on a statement step: exactly {rule, status}: rule one of the four naming rules, status `draft` or `read`. `notation` on a step that is not a statement (the file's):
    a list of at most 200 rows, each exactly {lean, status, symbol, text}: lean a list of at most 50 non-empty names of at most 300 characters (it may be empty), status as above, symbol 1 to 200 and text

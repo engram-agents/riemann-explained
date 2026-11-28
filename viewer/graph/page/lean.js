@@ -25,8 +25,8 @@ export function createLeanControl({ doc, strings, anchor, signal }) {
     root.classList.toggle(LEAN_SHOWN_CLASS, shown);
     button.replaceChildren(doc.createTextNode(shown ? strings.lean_sources_hide : strings.lean_sources_show));
   };
+  anchor.parentNode.insertBefore(button, anchor.nextSibling);      // inserted first: if this throws, nothing has been set on the root yet
   draw();
-  anchor.parentNode.insertBefore(button, anchor.nextSibling);
   button.addEventListener("click", () => { shown = !shown; draw(); writeStored(win, shown); }, { signal });
   return {
     button,
