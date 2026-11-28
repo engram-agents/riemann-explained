@@ -9775,8 +9775,8 @@ def _selftest_cases():
 
     @case("MTR-REPO-READINGS", "the committed English readings (`readings/en/readings.json` under the repository root found from this file; no environment variable, no real source): `_repo_readings_problems` is empty for the real folder (a list of exactly 2 entries "
                               "with the six string keys, each `text_path` a bare file name of a file beside the file, the file shape, the text, the names and the date all passing the builder's own `_reading_entries`, each text ending with one `## Sources` heading, "
-                              "`by` differing from `second_read_by`, the two statements distinct) and names the problem for each of 10 planted defects in scratch copies (an extra key, a missing text file, a carriage return, 20001 bytes, `by` equal to `second_read_by`, "
-                              "a `..` path, the date 2026-02-30, one entry only, a repeated statement, no Sources heading; a text of exactly 20000 bytes is clean); and `MTR-REAL`'s default paths are the two committed texts, the variable's own two paths when it is set")
+                              "`by` differing from `second_read_by`, the two statements distinct) and names the problem for each of 12 planted defects in scratch copies (an extra key, a missing text file, a carriage return, 20001 bytes, `by` equal to `second_read_by`, "
+                              "a `..` path, `..` or a backslash inside a file name, the date 2026-02-30, one entry only, a repeated statement, no Sources heading; a text of exactly 20000 bytes is clean); and `MTR-REAL`'s default paths are the two committed texts, the variable's own two paths when it is set")
     def _():
         root = _repo_root()
         en = os.path.join(root, *REPO_READINGS_REL)
@@ -9829,6 +9829,12 @@ def _selftest_cases():
             obj[0]["text_path"] = "../" + obj[0]["text_path"]
             return obj
 
+        def rename_to(new):
+            def mut(p):
+                os.rename(os.path.join(p, t0), os.path.join(p, new))
+                edit_json(lambda obj: [dict(obj[0], text_path=new)] + obj[1:])(p)
+            return mut
+
         def bad_date(obj):
             obj[0]["date"] = "2026-02-30"
             return obj
@@ -9849,6 +9855,8 @@ def _selftest_cases():
             ("20000-bytes-clean", edit_text(pad_to(20000)), []),
             ("by-equals-second", edit_json(same_by), ["readings entry 1 by equals second_read_by"]),
             ("dotdot", edit_json(dotdot), [T + "FILE entry 1 text_path dotdot", "readings entry 1 text_path is not a bare file name"]),
+            ("dots-in-name", rename_to("x..md"), ["readings entry 1 text_path is not a bare file name"]),
+            ("backslash-in-name", rename_to("x\\y.md"), ["readings entry 1 text_path is not a bare file name"]),
             ("date", edit_json(bad_date), [T + "DATE " + n0]),
             ("one-entry", edit_json(one_entry), ["readings count 1, want 2"]),
             ("same-statement", edit_json(same_statement), ["readings statements are not distinct"]),
