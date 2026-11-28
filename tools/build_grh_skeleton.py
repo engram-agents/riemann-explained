@@ -3776,9 +3776,34 @@ MTR_LNB = _rdg_ln(MTR_B, "theorem bdef")   # the line of bdef in B
 MTR_DOC_ALPHA, MTR_DOC_BETA = _rdg_ln(MTR_A, "/-- **Alpha"), _rdg_ln(MTR_A, "/-- Beta one")   # the (one) line of each doc-string
 MTR_NAMES = [_mth_n("alpha", "Alpha result"), _mth_n("beta", "Beta lemma"), _mth_n("bdef", "Bee def"), _mth_n("countError", "Count error"), _mth_n("primeRemainder", "Prime remainder")]
 MTR_FILE_OF = {"alpha": "lean-p-a", "beta": "lean-p-a", "primeRemainder": "lean-p-a", "countError": "lean-p-a", "bdef": "lean-p-b", "ne_of_lt": "lean-p-b"}
-MTR_WORDS = dict(RDG_WORDS, decl_reading_sources="Sources")   # the 41 words of the overlay file of the maths surface
+MTR_OPENER_KEY = "decl_reading_quote_opener"   # the sixth builder-only word, the opener of a quote paragraph (contract section 34, C3; the cases MTR2-): the English default is the opener of PR 150
+MTR_WORDS = dict(RDG_WORDS, decl_reading_sources="Sources", **{MTR_OPENER_KEY: "The repository's comment says:"})   # the 42 words of the overlay file of the maths surface (the 41 of PR 150 and the opener, English)
 MTR_H = {k: RDG_WORDS[k] for k in RDG_HEADING_KEYS}
 MTR_OPENER = "The repository's comment says:"
+MTR2_ZH = "仓库注释原文："   # a made-up Chinese opener: its last character is the fullwidth colon U+FF1A, so no space follows it
+MTR2_NB = "\U0001d538"   # one code point outside the BMP: two UTF-16 units
+
+
+def _mtr2_q(opener, quoted="One. Two is longer.", sep=None):
+    """A quote paragraph for `opener` under the separator rule: ONE ASCII space when the last character of the opener is ASCII, nothing when it is not (`sep` overrides, to write a wrong shape)."""
+    return '%s%s"%s"' % (opener, (" " if ord(opener[-1]) < 128 else "") if sep is None else sep, quoted)
+
+
+def _mtr2_path(n):
+    """A made-up repository path of exactly `n` code points: `src/`, segments of at most 30 `p`, `.lean`."""
+    left, segs = n - 9, []
+    while left > 30:
+        segs.append("p" * 30)
+        left -= 31
+    segs.append("p" * left)
+    out = "src/" + "/".join(segs) + ".lean"
+    assert len(out) == n and left > 0
+    return out
+
+
+MTR2_LEANS = {"L" * 300: 11, "L" * 301: 21, "N" * 299 + MTR2_NB: 31, "N" * 300 + MTR2_NB: 41, "Q." + "x" * 298: 51, "R." + "y" * 299: 61}   # made-up declarations of `Lib/Cap/Names` with the line of each: full names of 300, 301, 300 and 301 code points (the second pair holds one non-BMP character), then two of 300 and 301 whose SHORT name is what a bullet writes
+MTR2_ILEANS = dict(MTR_ILEANS, **{"Lib/Cap/Names": _stm_ilean("Lib/Cap/Names", {n: _mtr_at(ln) for n, ln in MTR2_LEANS.items()}),
+                                  _mtr2_path(200)[4:-5]: _stm_ilean(_mtr2_path(200)[4:-5], {"capdecl": _mtr_at(11)}), _mtr2_path(201)[4:-5]: _stm_ilean(_mtr2_path(201)[4:-5], {"capdecl": _mtr_at(11)})})
 
 
 def _mtr_res(words, lean, path, line):
@@ -3814,11 +3839,11 @@ def _mtr_e(statement="alpha", **kw):
     return _rdg_entry(statement, file=MTR_FILE_OF.get(statement, "lean-p-a"), **kw)
 
 
-def _mtr_go(pairs, names=MTR_NAMES, words=MTR_WORDS, extra=(), maths=True, tables=None, files=None, readings=True):
+def _mtr_go(pairs, names=MTR_NAMES, words=MTR_WORDS, extra=(), maths=True, tables=None, files=None, readings=True, ileans=MTR_ILEANS):
     """(exit code, the SKEL- lines, {statement: written reading} or None, whether OUT_DIR exists, all stdout lines) of the command line for the fixture of two parts and four files with `--readings` over `pairs`
     ([(entry, text or bytes)], each text planted as its own file) and, with `maths`, the three tables (`tables` whole, else the names `names` and two empty tables). `words` is the overlay file (41 keys)."""
     with _tmp() as d:
-        g = _tree(d, RDC_BODY, MTR_SRCS, ileans=MTR_ILEANS)
+        g = _tree(d, RDC_BODY, MTR_SRCS, ileans=ileans)
         base = os.path.join(d, "rd")
         os.makedirs(base)
         entries = []
@@ -9115,7 +9140,7 @@ def _selftest_cases():
         old_word = _mtr_one(text, words=dict(MTR_WORDS, decl_reading_sources="Origins"))
         refusal = "SKEL-STATEMENT-WORDS decl_reading_sources is not a statement word"
         return _eq((ok[0], ok[1], [k for k in ("decl_reading_sources",) + RDG_HEADING_KEYS if k in strings], forty[:2], forty[3], [(c[0], refusal in _rdg_skel(c[1]), len(_rdg_skel(c[1]))) for c in no_maths], again[:2], old_word[:2]),
-                   (0, [], [], (1, ["SKEL-STATEMENT-WORDS decl_reading_sources missing"]), False, [(1, True, 1), (1, True, 13), (0, False, 0)], (0, []), (1, [mhd("extra line %d" % (text.split("\n").index("## Sources") + 1))])))
+                   (0, [], [], (1, ["SKEL-STATEMENT-WORDS decl_reading_quote_opener missing", "SKEL-STATEMENT-WORDS decl_reading_sources missing"]), False, [(1, True, 2), (1, True, 14), (0, False, 0)], (0, []), (1, [mhd("extra line %d" % (text.split("\n").index("## Sources") + 1))])))
 
     @case("MTR-HEADINGS", "the heading lines of the AUTHORED text in the maths surface: `## ` + uses, target, argument, optionally adds, then the REQUIRED `## ` + the Sources word, last. All five, and the four without adds, are written; the Sources heading missing is "
                           "`SKEL-STATEMENT-READING-HEADINGS <statement> missing decl_reading_sources`; any heading line after it (an unknown heading, one of the four words, a second Sources heading, a heading inside the Sources section) is `extra line <n>`, n the "
@@ -9392,6 +9417,115 @@ def _selftest_cases():
         many = _mtr_go([], readings=False, words=MTR_WORDS)
         return _eq((a[0], [k for k, v in files.items() if b'"reading' in v], [x for x in a[1] if x.startswith("readings ") or x.startswith("maths reading")], plain[:2], many[0], "SKEL-STATEMENT-WORDS decl_reading_sources is not a statement word" in many[1]),
                    (0, [], [], (0, []), 1, True))
+
+    # ---- the opener of a quote paragraph as a builder-only overlay word, and two caps (contract section 34, C3; the cases MTR2-): made-up readings only; the real ones are MTR-REAL
+    mw = lambda k, what: "SKEL-STATEMENT-WORDS %s %s" % (k, what)
+    mtr2_run = lambda opener, paras, sources=None, **kw: _mtr_one(_mtr_text(quotes=paras, sources=[_mtr_own(), "- Quotation %d: %s line %d" % (1, MTR_PA, MTR_DOC_ALPHA)] if sources is None else sources)[0], words=dict(MTR_WORDS, **{MTR_OPENER_KEY: opener}), **kw)
+
+    @case("MTR2-WORDS", "the overlay file of `--strings-overlay-statements` in the maths surface holds EXACTLY 42 keys: the 41 of PR 150 and `decl_reading_quote_opener` (builder-only, English value `The repository's comment says:`): the 42 build; the 41 are refused `SKEL-STATEMENT-WORDS decl_reading_quote_opener missing` "
+                        "(nothing written); the 42 and one more page key are refused `... view_cards is not a statement word`; the 42 WITHOUT the maths options (with `--readings`) are refused for the two builder-only keys, sorted, and the 40 build; the key is NEVER written: not in index.json `strings`, and no file of the build holds its name")
+    def _():
+        text, vis = _mtr_text()
+        files = {}
+        ok = _mtr_go([(_mtr_e(), text)], files=files)
+        strings = json.loads(files["graph/index.json"].decode("utf-8"))["strings"] if ok[0] == 0 else {}
+        held = sorted(k for k, v in files.items() if MTR_OPENER_KEY.encode("utf-8") in v)
+        w41 = {k: v for k, v in MTR_WORDS.items() if k != MTR_OPENER_KEY}
+        r41 = _mtr_one(text, words=w41)
+        r43 = _mtr_one(text, words=dict(MTR_WORDS, view_cards="x"))
+        nom = _mtr_go([(_mtr_e(), text)], maths=False, words=MTR_WORDS)
+        return _eq((ok[:2], MTR_OPENER_KEY in strings, held, r41[:2], r41[3], r43[:2], nom[:2]),
+                   ((0, []), False, [], (1, [mw(MTR_OPENER_KEY, "missing")]), False, (1, [mw("view_cards", "is not a statement word")]), (1, [mw(MTR_OPENER_KEY, "is not a statement word"), mw("decl_reading_sources", "is not a statement word")])))
+
+    @case("MTR2-OPENER-EN", "the English default through the overlay: a reading that passed MTR-QUOTE passes unchanged: two quotes paired with two sources, written `paragraph` 6 and 7, the keys of the written reading and of its sources as in PR 150, `text` equal to the visible text; "
+                            "a paragraph that holds the Chinese opener under the English overlay is not an opener paragraph (`quote count`)")
+    def _():
+        QA, QB = _mtr2_q(MTR_OPENER), _mtr2_q(MTR_OPENER, "Beta one. Beta two.")
+        qs = lambda n, d: "- Quotation %d: %s line %d" % (n, MTR_PA, d)
+        text, vis = _mtr_text(quotes=[QA, QB], sources=[_mtr_own(), qs(1, MTR_DOC_ALPHA), qs(2, MTR_DOC_BETA)])
+        r = _mtr_one(text)
+        rd = r[2] or {}
+        zh = mtr2_run(MTR_OPENER, [_mtr2_q(MTR2_ZH)])
+        return _eq((r[:2], sorted(rd), rd.get("text") == vis, [(sorted(x), x.get("paragraph")) for x in rd.get("sources", []) if x["kind"] == "quote"], zh[:2]),
+                   ((0, []), ["by", "date", "rests_on", "second_read_by", "sources", "text"], True, [(["from", "kind", "paragraph", "path", "to"], 6), (["from", "kind", "paragraph", "path", "to"], 7)], (1, [mtr_src("quote count")])))
+
+    @case("MTR2-OPENER-ZH", "a made-up reading with the opener `仓库注释原文：` (fullwidth colon) in the overlay and an English quotation, NO space before the double quote: it pairs with its `Quotation` source, the quotation is compared with the doc-comment (a cut sentence is `text`, text after the closing quote is `form`), "
+                            "the written `paragraph` is the chunk index (6) and the written `text` holds the paragraph byte for byte; the English opener paragraph under this overlay is no opener paragraph (`quote count`)")
+    def _():
+        QA = _mtr2_q(MTR2_ZH)
+        text, vis = _mtr_text(quotes=[QA], sources=[_mtr_own(), "- Quotation 1: %s line %d" % (MTR_PA, MTR_DOC_ALPHA)])
+        r = mtr2_run(MTR2_ZH, [QA])
+        rd = r[2] or {}
+        chunks = _mtr_chunks(vis)
+        got = {"cut": mtr2_run(MTR2_ZH, [_mtr2_q(MTR2_ZH, "One. Two is longer")])[:2], "after": mtr2_run(MTR2_ZH, [QA + " And more."])[:2], "english": mtr2_run(MTR2_ZH, [_mtr2_q(MTR_OPENER)])[:2]}
+        return _eq((r[:2], rd.get("text") == vis, [x.get("paragraph") for x in rd.get("sources", []) if x["kind"] == "quote"], chunks[6], got),
+                   ((0, []), True, [6], MTR2_ZH + '"One. Two is longer."', {"cut": (1, [mqq(1, "text")]), "after": (1, [mqq(1, "form")]), "english": (1, [mtr_src("quote count")])}))
+
+    @case("MTR2-SEPARATOR", "the separator rule: a quote paragraph is the opener, then ONE ASCII space if the LAST character of the opener is ASCII (code point below 128) or NOTHING if it is not, then `\"`, the quotation, `\"`: both `The repository's comment says: \"...\"` and `仓库注释原文：\"...\"` pass; "
+                            "a space after the Chinese opener, no space after the English one, two spaces after it, and a Chinese opener followed by a fullwidth quote (U+FF02) or a curly one are `paragraph 1 form`; the LAST character decides, not the first: an opener that starts with CJK and ends with `:` takes the space "
+                            "(none is `form`), one that starts with ASCII and ends with the fullwidth colon takes none (a space is `form`)")
+    def _():
+        mixed_a, mixed_b, q = "说明 says:", "Says：", "One. Two is longer."
+        got = {"en": mtr2_run(MTR_OPENER, [_mtr2_q(MTR_OPENER)])[:2], "zh": mtr2_run(MTR2_ZH, [_mtr2_q(MTR2_ZH)])[:2],
+               "zh-space": mtr2_run(MTR2_ZH, [_mtr2_q(MTR2_ZH, sep=" ")])[:2], "en-none": mtr2_run(MTR_OPENER, [_mtr2_q(MTR_OPENER, sep="")])[:2], "en-two": mtr2_run(MTR_OPENER, [_mtr2_q(MTR_OPENER, sep="  ")])[:2],
+               "zh-fullwidth": mtr2_run(MTR2_ZH, [MTR2_ZH + "＂" + q + "＂"])[:2], "zh-curly": mtr2_run(MTR2_ZH, [MTR2_ZH + "“" + q + "”"])[:2],
+               "a-space": mtr2_run(mixed_a, [_mtr2_q(mixed_a)])[:2], "a-none": mtr2_run(mixed_a, [_mtr2_q(mixed_a, sep="")])[:2], "b-none": mtr2_run(mixed_b, [_mtr2_q(mixed_b)])[:2], "b-space": mtr2_run(mixed_b, [_mtr2_q(mixed_b, sep=" ")])[:2]}
+        form = (1, [mqq(1, "form")])
+        return _eq(got, {"en": (0, []), "zh": (0, []), "zh-space": form, "en-none": form, "en-two": form, "zh-fullwidth": form, "zh-curly": form, "a-space": (0, []), "a-none": form, "b-none": (0, []), "b-space": form})
+
+    @case("MTR2-OPENER-BAD", "the opener must be non-empty, one line (no line feed, carriage return, vertical tab, form feed, next line, line or paragraph separator), without a backtick, without a double quote, at most 80 code points (a character outside the BMP counts once) and must not contain `In the repository's words (`: "
+                             "else `SKEL-STATEMENT-WORDS decl_reading_quote_opener <empty|line|backtick|quote|length|old-opener>` (a value that is no string: `type`), nothing written; neighbours that build: 80 code points, 79 and a non-BMP character, an apostrophe, `In the repository's words` without ` (`")
+    def _():
+        text, vis = _mtr_text()
+        bad = {"empty": ("", "empty"), "backtick": ("a`b", "backtick"), "quote": ('a"b', "quote"), "lf": ("a\nb", "line"), "lf-end": ("a\n", "line"), "cr": ("a\rb", "line"), "vt": ("a\x0bb", "line"), "ff": ("a\x0cb", "line"), "nel": ("a\x85b", "line"), "ls": ("a b", "line"), "ps": ("a b", "line"),
+               "81": ("x" * 81, "length"), "80-nb": ("x" * 80 + MTR2_NB, "length"), "old": ("Said In the repository's words (", "old-opener"), "old-only": ("In the repository's words (", "old-opener"), "int": (5, "type"), "null": (None, "type")}
+        got = {k: (lambda r: (r[0], r[1], r[3]))(_mtr_one(text, words=dict(MTR_WORDS, **{MTR_OPENER_KEY: v}))) for k, (v, _w) in bad.items()}
+        good = {k: _mtr_one(text, words=dict(MTR_WORDS, **{MTR_OPENER_KEY: v}))[:2] for k, v in {"80": "x" * 80, "79-nb": "x" * 79 + MTR2_NB, "apostrophe": "It's said:", "old-no-paren": "In the repository's words", "zh": MTR2_ZH}.items()}
+        return _eq((got, good), ({k: (1, [mw(MTR_OPENER_KEY, w)], False) for k, (_v, w) in bad.items()}, {k: (0, []) for k in ("80", "79-nb", "apostrophe", "old-no-paren", "zh")}))
+
+    @case("MTR2-CHUNKS", "the chunk index is unchanged under the Chinese opener: the written `paragraph` of the quote is the 0-based index of the chunk that starts with the opener, as in MTR-CHUNKS (6 after a no-break-space line, 7 after a line of spaces, several blank lines, or a leading blank line), "
+                         "recomputed here by reading the lines; and the Chinese-opener reading is written")
+    def _():
+        QA = _mtr2_q(MTR2_ZH)
+        pre = "## " + MTR_H["decl_reading_uses"] + "\n\n- Standing assumptions: none.\n\n- Library facts: more.\n\n## " + MTR_H["decl_reading_target"] + "\nglued paragraph line\n\npA\n"
+        post = "\npB\n\n## " + MTR_H["decl_reading_argument"] + "\n\n"
+        out = {}
+        for label, sep, lead in (("nbsp", " ", ""), ("emsp", " ", ""), ("space", " ", ""), ("spaces", "   ", ""), ("several-blank", " \n  \n\n", ""), ("leading", " ", "\n \n")):
+            body = lead + pre + sep + post + QA
+            text = body + "\n\n## Sources\n\n" + _mtr_own() + "\n- Quotation 1: %s line %d\n" % (MTR_PA, MTR_DOC_ALPHA)
+            r = _mtr_one(text, words=dict(MTR_WORDS, **{MTR_OPENER_KEY: MTR2_ZH}))
+            want = [i for i, c in enumerate(_mtr_chunks(body)) if c.startswith(MTR2_ZH)]
+            out[label] = (r[:2], [x["paragraph"] for x in r[2]["sources"] if x["kind"] == "quote"] if r[2] else None, want)
+        return _eq(out, {"nbsp": ((0, []), [6], [6]), "emsp": ((0, []), [6], [6]), "space": ((0, []), [7], [7]), "spaces": ((0, []), [7], [7]), "several-blank": ((0, []), [7], [7]), "leading": ((0, []), [7], [7])})
+
+    @case("MTR2-CAPS", "the page's own limits as builder refusals (`SKEL-MATHS-READING-SOURCES <statement> result <k> shape`, k counting the result bullets from 1; for a quotation `quote <n> shape`, n the position of the quotation as in `quote unknown <n>`): a `result` whose RESOLVED full Lean name is over 300 code points "
+                       "(300 passes, 301 is `shape`; a SHORT name written in the bullet that resolves to 301 is `shape`, to 300 passes; a character outside the BMP counts once: 299 and it passes, 300 and it is `shape`), a `result` whose path is over 200 code points (200 passes, 201 is `shape`, 201 UTF-16 units of 200 code points is no `shape`) "
+                       "and a `quote` whose path is over 200 (200: `quote unknown 1`, no file; 201: `quote 1 shape`; 200 code points with a non-BMP character: `quote unknown 1`)")
+    def _():
+        own, P200, P201 = _mtr_own(), _mtr2_path(200), _mtr2_path(201)
+        res = lambda lean, p="src/Lib/Cap/Names.lean", line=11: _mtr_one(_mtr_text(sources=[own, _mtr_res("Cap words", lean, p, line)])[0], ileans=MTR2_ILEANS)[:2]
+        quo = lambda p: _mtr_one(_mtr_text(quotes=[_mtr2_q(MTR_OPENER)], sources=[own, "- Quotation 1: %s line 3" % p])[0], ileans=MTR2_ILEANS)[:2]
+        nb200 = P200[:-6] + MTR2_NB + ".lean"
+        got = {"lean-300": res("L" * 300), "lean-301": res("L" * 301, line=21), "lean-nb-300": res("N" * 299 + MTR2_NB, line=31), "lean-nb-301": res("N" * 300 + MTR2_NB, line=41),
+               "short-300": res("x" * 298, line=51), "short-301": res("y" * 299, line=61), "path-200": res("capdecl", P200), "path-201": res("capdecl", P201), "path-nb-200": res("capdecl", nb200),
+               "quote-200": quo(P200), "quote-201": quo(P201), "quote-nb-200": quo(nb200)}
+        shape = (1, [mtr_src("result 2 shape")])
+        return _eq(got, {"lean-300": (0, []), "lean-301": shape, "lean-nb-300": (0, []), "lean-nb-301": shape, "short-300": (0, []), "short-301": shape, "path-200": (0, []), "path-201": shape, "path-nb-200": (1, [mtr_src("result 2 path")]),
+                         "quote-200": (1, [mtr_src("quote unknown 1")]), "quote-201": (1, [mtr_src("quote 1 shape")]), "quote-nb-200": (1, [mtr_src("quote unknown 1")])})
+
+    @case("MTR2-ABSENT", "without the maths options, or with them and without `--readings`, nothing of the opener word exists: the maths options alone build with the 28 words (no `reading` and no opener word in any file) and refuse the 42 (14 lines, the opener key among them: `is not a statement word`); `--readings` alone builds the old shape "
+                         "with the 40 words and the old opener (four keys), and the 42 are refused there (two lines)")
+    def _():
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTR_SRCS, ileans=MTR_ILEANS)
+            a = _mth_cli(d, g, names={"rows": MTR_NAMES}, statements={"rows": []}, notation={"rows": []})
+            files = _tree_files(os.path.join(d, "out"))
+        many = _mtr_go([], readings=False, words=MTR_WORDS)
+        quote = _rdg_q("line %d" % RDG_L2, "Let `p` be prime. It is odd.")
+        old = _rdg_one(quote + "\n")
+        old42 = _rdg_one(quote + "\n", words=MTR_WORDS)
+        return _eq((a[0], [k for k, v in files.items() if b'"reading' in v or MTR_OPENER_KEY.encode("utf-8") in v], (many[0], mw(MTR_OPENER_KEY, "is not a statement word") in many[1], len(many[1])), (old[0], old[1], sorted(old[2]), old[2]["text"]), (old42[0], old42[1])),
+                   (0, [], (1, True, 14), (0, [], ["by", "date", "second_read_by", "text"], quote), (1, [mw(MTR_OPENER_KEY, "is not a statement word"), mw("decl_reading_sources", "is not a statement word")])))
 
     # ---- the two real readings of Kepler and Halley with Ariadne's read tables (paths given by the environment; never copied into the repository)
 
