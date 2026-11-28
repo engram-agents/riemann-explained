@@ -19,8 +19,8 @@ the real index, where read as code points 803 of 23,833 range ends lie past thei
 one (`Toy.Alpha` is `Toy/Alpha.lean`), else its own path under --ilean-dir. --src: the readable edition at the pin. --pin: any
 non-empty text, written to every Lean place (the tool cannot check it). --map-index FILE: the CONTRACT of this input is JSON
 `{"statements": [{"id": <statement id>, "lean": <Lean name>, "file": <path under --src, ending .lean>}, ...]}` (a thin reader adapts the
-real `graph/index.json` to it); a repeated id is an unreadable input. --out: required, no default, never inside --ilean-dir, --src or
---readings; the files go to `OUT/<lang>/<statement id>.json`.
+real `graph/index.json` to it); a repeated id is an unreadable input. --out: required, no default, never inside or around --readings,
+--ilean-dir or --src, and the map index file never inside `OUT/<lang>`; the files go to `OUT/<lang>/<statement id>.json`.
 
 CONTRACT (cases are named by these tags; the self-test plants made-up index, source and readings)
  U   Usage. Each option once, with a value that is not itself an option; `--for-publication` once, with none. Anything else (a
@@ -157,7 +157,7 @@ def _sha(text):
 
 def _inside(child, parent):
     c, p = os.path.realpath(child), os.path.realpath(parent)
-    return c == p or c.startswith(p + os.sep)
+    return c == p or c.startswith(p if p.endswith(os.sep) else p + os.sep)      # the root is `/`, not `//`
 
 
 def _read_capped(root, path, what):
@@ -621,17 +621,17 @@ def _write_all(target, files):
 
 def build_readings(readings_dir, ilean_dir, src_dir, pin, map_index, out_dir, for_publication=False, lang=None):
     """(refusals, report): two lists of lines. Writes `out_dir/<lang>/<statement id>.json` only when there is no refusal.
-    Raises InputError for an input that cannot be read, or an `out_dir` inside or around an input folder."""
+    Raises InputError for an input that cannot be read, OutputError for an `out_dir` inside or around an input folder, around the map index file, or that cannot be written."""
     lang = _lang_of(readings_dir, lang)
     out_dir = os.path.abspath(out_dir)
     target = os.path.join(out_dir, lang)
-    folders = (("--readings", readings_dir), ("--ilean-dir", ilean_dir), ("--src", src_dir))
-    for name, folder in folders:
-        if _inside(out_dir, folder) or _inside(target, folder):
+    for name, folder in (("--readings", readings_dir), ("--ilean-dir", ilean_dir), ("--src", src_dir)):
+        if _inside(out_dir, folder):
             raise OutputError(f"--out is inside the input folder {name}")
-    for name, folder in folders + (("--map-index", os.path.dirname(os.path.abspath(map_index))),):
         if _inside(folder, out_dir):
             raise OutputError(f"--out is around the input folder {name}")
+    if _inside(map_index, target):      # the output cannot touch the map index's folder, only a file of it that lies in <out>/<lang>
+        raise OutputError("--out is around the input file --map-index")
     buf, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
         rc = chk.run_dir(readings_dir)
@@ -1675,22 +1675,25 @@ def _selftest_cases():
                     out[("map", extra)] = "InputError"
         return _eq(out, {("src", 0): [], ("src", 1): "InputError", ("idx", 0): [], ("idx", 1): "InputError", ("map", 0): [], ("map", 1): "InputError"})
 
-    @case("E1", "[B,O] `--out` is never inside the build store, the source or the readings: `out` equal to or under --ilean-dir, --src or --readings is an unreadable input (InputError, exit 2), nothing written; "
-                "a sibling folder whose name starts the same is fine. Catches: a prefix test on the path text, no test")
+    @case("E1", "[B,O] `--out` is never inside or around the readings, the index or the source: `--out` under --ilean-dir, --src or --readings is exit 2 `cannot write output: --out is inside the input folder <option>`; "
+                "`--out` that is the PARENT of the readings folder (`readings`, with the readings in `readings/en`) is `cannot write output: --out is around the input folder --readings` (around, not inside); nothing is written; "
+                "a sibling folder whose name starts the same is fine. Catches: a prefix test on the path text, no test, the wording of the wrong test")
     def _():
         out = []
-        for where in ("idx", "src", "rd"):
+        for where, opt in (("idx", "--ilean-dir"), ("src", "--src"), ("rd", "--readings")):
             with _fx() as f:
                 f.out = os.path.join(getattr(f, where), "sub")
-                try:
-                    f.build()
-                    out.append("no error")
-                except InputError:
-                    out.append(("InputError", _cli(f)[0], os.path.exists(f.out)))
+                rc, so, se = _cli(f)
+                out.append((rc, se.strip(), os.path.exists(f.out)))
+                out[-1] = (rc, se.strip() == "cannot write output: --out is inside the input folder " + opt, os.path.exists(f.out))
+        with _fx() as f:
+            f.out = os.path.dirname(f.rd)
+            rc, so, se = _cli(f)
+            out.append((rc, se.strip(), os.path.exists(os.path.join(f.rd, "Toy.Alpha.classify.json"))))
         with _fx() as f:
             f.out = f.idx + "-out"
             out.append(f.build()[0])
-        return _eq(out, [("InputError", 2, False)] * 3 + [[]])
+        return _eq(out, [(2, True, False)] * 3 + [(2, "cannot write output: --out is around the input folder --readings", False)] + [[]])
 
     @case("E2", "[O] the language is the readings folder's name (`readings/zh` writes `out/zh/`); `lang=` overrides it; a language that is not a plain name (`..`, `a/b`, empty) is an unreadable input. "
                 "Catches: a fixed `en`, a path out of OUT")
@@ -1899,7 +1902,8 @@ def _selftest_cases():
         return r.returncode, r.stdout
 
     @case("REL3", "[B] the innermost layer on its own: `_write_all` called DIRECTLY with a RELATIVE target whose first component does not exist (`o1/o2`, working folder = the fixture root) and two files writes them under the working folder "
-                  "and returns, within 20 seconds. Catches: a loop that walks up a relative path with `dirname` (`dirname('o1')` is empty and never exists: a hang), a target used as given")
+                  "and returns, within 20 seconds. It pins the hang of the original loop (all three protections removed: the absolute path, the guard of the loop and `main`'s resolution) and the reachable behaviour of `_write_all` with a relative target; "
+                  "the protections are redundant and each alone is not pinned here")
     def _():
         with _fx() as f:
             rc, _out = run_mod("m._write_all('o1/o2', [('a.json', b'1'), ('b.json', b'22')])", [], f.root)
@@ -1931,7 +1935,7 @@ def _selftest_cases():
             rc, err = run_cli(f, ".", f.root)
             return _eq((rc, err.startswith("cannot write output: --out is around the input folder --readings"), os.path.exists(os.path.join(f.root, "en"))), (2, True, False))
 
-    @case("CONT1", "[B] `--out` may not lie AROUND an input folder (readings, index, source, or the folder of the map index): `--out` equal to the folder holding the inputs, and a parent of it, are each exit 2 "
+    @case("CONT1", "[B] `--out` may not lie AROUND an input folder (readings, index, source): `--out` equal to the folder holding the inputs, and a parent of it, are each exit 2 "
                    "`cannot write output: --out is around the input folder --readings` with nothing written, while a SIBLING whose name merely starts with the same text (`idx2` beside `idx`) is fine (exit 0). "
                    "Catches: a string-prefix test, only `<out>/<lang>` tested, an input folder allowed inside `--out`")
     def _():
@@ -1943,6 +1947,54 @@ def _selftest_cases():
                     rc, so, se = _cli(f)
                     out.append((label, rc, se.startswith("cannot write output: --out is around the input folder --readings"), os.path.exists(os.path.join(o, "en")) if label != "sibling" else None))
                 return _eq(out, [("equal", 2, True, False), ("parent", 2, True, False), ("sibling", 0, False, None)])
+
+    @case("IN1", "[B] `_inside(child, parent)` with the parent `/`: True for every absolute path (and for `/` itself), and still False for a sibling that starts with the same text (`/tmpx` against `/tmp`) and for a parent against its child. "
+                 "Catches: `parent + os.sep` taken as `//` for the root, a string prefix test")
+    def _():
+        return _eq([_inside("/tmp/a/b", "/"), _inside("/", "/"), _inside("/tmpx", "/tmp"), _inside("/tmp", "/tmp/x"), _inside("/tmp/x", "/tmp"), _inside("/tmp", "/tmp")],
+                   [True, True, False, False, True, True])
+
+    @case("ROOT1", "[B] `--out /` is refused as AROUND the inputs, before anything is written: `build_readings` raises OutputError `--out is around the input folder --readings` and `_write_all` is not reached "
+                   "(a spy replaces it, so the cell writes nowhere even when the test is wrong). Catches: the root passing as a folder around nothing")
+    def _():
+        g, real, calls = globals(), globals()["_write_all"], []
+        g["_write_all"] = lambda target, files: calls.append(target)
+        try:
+            with _fx() as f:
+                try:
+                    f.out = "/"
+                    f.build()
+                    msg = "no error"
+                except OutputError as e:
+                    msg = str(e)
+        finally:
+            g["_write_all"] = real
+        return _eq((msg, calls), ("--out is around the input folder --readings", []))
+
+    @case("MAP1", "[B] the hazard of the map index is the FILE inside `<out>/<lang>`: a map index file at `<out>/en/map.json` is exit 2 `cannot write output: --out is around the input file --map-index`, nothing written. "
+                  "Catches: the map index file not tested")
+    def _():
+        with tempfile.TemporaryDirectory() as w:
+            with _fx(base=w) as f:
+                f.out = os.path.join(w, "o")
+                f.map = os.path.join(f.out, "en", "map.json")
+                _put(f.map, json.dumps(MAP_OBJ))
+                rc, so, se = _cli(f)
+                return _eq((rc, se.strip(), os.path.exists(os.path.join(f.out, "en", "Toy.Alpha.classify.json"))), (2, "cannot write output: --out is around the input file --map-index", False))
+
+    @case("MAP2", "[B] the map index's FOLDER is not an input folder: `--out` equal to it (the file at `<folder>/map.json`, output to `<folder>/en/`), a parent of it (the file at `<out>/sub/map.json`) and inside it (`<folder>/o`) "
+                  "are each accepted (exit 0, the file written); the output cannot touch the file. Catches: the folder of the map index refused as `around` (the first version)")
+    def _():
+        out = []
+        with tempfile.TemporaryDirectory() as w:
+            with _fx(base=w) as f:
+                for label, mapfile, o in (("equal", "m1/map.json", "m1"), ("parent", "m2/sub/map.json", "m2"), ("inside", "m3/map.json", "m3/o")):
+                    f.map = os.path.join(w, mapfile)
+                    _put(f.map, json.dumps(MAP_OBJ))
+                    f.out = os.path.join(w, o)
+                    rc, so, se = _cli(f)
+                    out.append((label, rc, se, os.path.exists(os.path.join(f.out, "en", "Toy.Alpha.classify.json"))))
+        return _eq(out, [("equal", 0, "", True), ("parent", 0, "", True), ("inside", 0, "", True)])
 
     @case("IO6", "[H9] a failure of the FIRST replace leaves OUT as it was: the message says `nothing replaced yet`, no temporary file is left, and the folders this run made (`out`, `out/en`) are removed; with `out` already there only `out/en` goes. "
                  "Catches: folders left behind when nothing was replaced")

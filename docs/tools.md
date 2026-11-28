@@ -590,8 +590,8 @@ statement part up to the cut of `lean_statement_cut.py`, not the proof), so that
 `lean lines changed: <keys>`, and a sidecar with no `lean` list is `draft` with `no lean hashes` (when a Lean place is there to compare). Known gap: `variable` and `include` lines in
 scope are in no hash. With `--for-publication` a `draft` reading is refused `SKEL-MATHS-DRAFT reading <id>`. The output is
 `OUT/<lang>/<statement id>.json`, the language being the readings folder's name (the folder above it when it is called `layered`): sorted keys, fixed separators, UTF-8, the same bytes on every
-run; with any refusal nothing is written and OUT is not touched; `--out` is required, has no default and may not lie inside or around an input
-folder. A fault of the output side is exit 2 (`cannot write output: ...`), never a refusal; every temporary file is written before any is
+run; with any refusal nothing is written and OUT is not touched; `--out` is required, has no default and may not lie inside or around the readings, index or source folder, nor hold the map index file in
+`<out>/<lang>` (a map index file elsewhere in `--out`'s folder is fine). A fault of the output side is exit 2 (`cannot write output: ...`), never a refusal; every temporary file is written before any is
 renamed. A CRLF source keeps its `\r` in the windows and hashes; a possessive `Toy.Alpha.sum_le's` is not flagged by the visible-name rule; the build
 uses the check's private helpers, so a change to the check's parsing must re-run the host's self-test. `--map-index` is JSON `{"statements": [{"id": ..., "lean": <Lean name>, "file": <path under --src>}, ...]}`. The tool changes nothing it
 reads; an index file, a source file and the map index are read only if they are regular files, not symlinks, under their folder and at most
