@@ -1,5 +1,5 @@
 // A TEST DOUBLE of the engine, written to viewer/graph/engine/INTERFACE.md (the engine's own document), not to the spec:
-// createGraph(container, options) -> a frozen handle {open, close, reveal, fit, select, destroy, on, off, ready};
+// createGraph(container, options) -> a frozen handle {open, close, reveal, fit, keepVisible, select, destroy, on, off, ready};
 // events tap(node|null, detail), open, close, visible, loading, error(node, reason, detail), refused(node, reason, detail);
 // renderFace takes ONE argument; roots attach in a microtask; `ready` resolves true once they are drawn.
 // It draws a plain flow of boxes (no camera, no links) so the page layer can be driven without the real engine.
@@ -107,6 +107,7 @@ export function createGraph(container, options) {
   const handle = Object.freeze({
     open, close, reveal,
     fit: () => { log.push(["fit"]); },
+    keepVisible: (id) => { log.push(["keepVisible", id]); return held.has(id); },   // the double has no camera: it records the call
     select,
     destroy: () => { dead = true; for (const k of Object.keys(listeners)) listeners[k].length = 0; if (stage.parentNode) stage.parentNode.removeChild(stage); held.clear(); },
     on: (name, fn) => { if (!(name in listeners)) throw new TypeError("unknown event"); listeners[name].push(fn); return () => handle.off(name, fn); },

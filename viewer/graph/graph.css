@@ -130,7 +130,7 @@ body:has(#graph-layer:not([hidden])) #graph-notice { position: fixed; bottom: 0;
 .face-foot + .face-reading { margin-top: 0; }
 .face-foot { margin-top: auto; font-family: var(--sans); font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 3px; }
 
-/* ---- the sheet: a bottom sheet under 768 px (up to 85% of the height, the graph visible above), a side panel from 768 ---- */
+/* ---- the sheet, a tray (see TRAY below): a bottom tray at 600 px and under, a right tray above ---- */
 .graph-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 85vh; max-height: 85dvh; z-index: 20; display: flex; flex-direction: column;
   background: var(--card); border-top: 2px solid var(--fg); font-size: 15px; }
 /* the comment script adds this class while its editor is open; the sheet then takes the full height and no bar covers Post */
@@ -223,11 +223,21 @@ body:has(#graph-layer:not([hidden])) #graph-notice { position: fixed; bottom: 0;
 .decl-uses a { display: block; padding: 10px 0; text-decoration: none; color: var(--theorem); }
 .decl-uses code { font-family: var(--mono); font-size: 13px; }
 
-@media (min-width: 768px) {
-  .graph-sheet { left: auto; top: 0; width: 26rem; max-width: 50vw; max-height: none; border-top: 0; border-left: 2px solid var(--fg); }
+/* TRAY BEGIN (Ariadne's one-view note, Kepler's order): the sheet is a TRAY. At 600 px and under it is a bottom tray (45 percent of the window); above 600 px a right tray
+   (40 percent of the width, 22 to 36 rem). It takes its room OUT of the page (the body leaves it free), so the map is never drawn under it; the engine's keepVisible pans the
+   open card's box into the smaller map (app.js). The comment script's full-height editing state still covers the window. */
+:root { --tray-w: clamp(22rem, 40vw, 36rem); --tray-h: 45vh; }
+@supports (height: 1dvh) { :root { --tray-h: 45dvh; } }
+.graph-sheet { height: var(--tray-h); max-height: none; }
+.graph-sheet.comments-editing { height: auto; }
+body:has(#graph-sheet:not([hidden])) { padding-bottom: var(--tray-h); }
+@media (min-width: 601px) {
+  .graph-sheet { left: auto; top: 0; width: var(--tray-w); height: auto; border-top: 0; border-left: 2px solid var(--fg); }
+  body:has(#graph-sheet:not([hidden])) { padding-bottom: 0; padding-right: var(--tray-w); }
   /* a notice shown while a card is open (a failed link leaves the card open) must not cover the panel's Close button */
-  body:has(#graph-sheet:not([hidden])) #graph-notice { right: min(26rem, 50vw); }
+  body:has(#graph-sheet:not([hidden])) #graph-notice { right: var(--tray-w); }
 }
+/* TRAY END */
 
 /* ---- the key: rows generated from the closed lists ---- */
 .key-content h2 { font-family: var(--sans); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 8px 0 6px; }
