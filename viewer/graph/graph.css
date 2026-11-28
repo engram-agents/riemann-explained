@@ -262,7 +262,7 @@ body:has(#graph-layer:not([hidden])) #graph-notice { position: fixed; bottom: 0;
 
 /* TRYLINK BEGIN: the "What to try" link (Sol's assembler, PR 158) is a real jump, so it stays a link: underlined, the link colour, as tall as the buttons beside it.
    It sits first in the link line (.intro .links) and first in the folded bar (.intro-bar); a shell without it is not touched by any rule here. */
-.intro .links { flex-wrap: wrap; }
+.intro .links:has(> a) { flex-wrap: wrap; }
 .intro .links > a, .intro-bar > a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; margin-right: 12px; color: var(--theorem); text-decoration: underline; font-family: var(--sans); white-space: nowrap; }
 @media (max-width: 600px), (max-height: 519px) {
   body:has(#graph-intro-bar) .intro .links > a { min-height: 40px; }

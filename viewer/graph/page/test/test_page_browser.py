@@ -3369,7 +3369,7 @@ FOLD_TRY_JS = """(() => { const r = (e) => { const b = e.getBoundingClientRect()
   const kids = [...document.querySelectorAll('.intro .links > *')].filter(vis).map(r);
   return { a: vis(a) ? r(a) : null, btn: vis(btn) ? r(btn) : null, aUnder: a ? getComputedStyle(a).textDecorationLine : null, aTop: vis(a) ? top(a) : null,
            ba: vis(ba) ? r(ba) : null, bb: vis(bb) ? r(bb) : null, baTop: vis(ba) ? top(ba) : null, baUnder: ba ? getComputedStyle(ba).textDecorationLine : null,
-           barTitleH: vis(q('#graph-intro-bar .bar-title')) ? r(q('#graph-intro-bar .bar-title')).h : null, bar: vis(q('#graph-intro-bar')) ? r(q('#graph-intro-bar')) : null,
+           barTitleH: vis(q('#graph-intro-bar .bar-title')) ? r(q('#graph-intro-bar .bar-title')).h : null, barTitleW: vis(q('#graph-intro-bar .bar-title')) ? r(q('#graph-intro-bar .bar-title')).r - r(q('#graph-intro-bar .bar-title')).l : null, bar: vis(q('#graph-intro-bar')) ? r(q('#graph-intro-bar')) : null,
            kidsRight: kids.length ? Math.max(...kids.map((k) => k.r)) : null, kidsLeft: kids.length ? Math.min(...kids.map((k) => k.l)) : null,
            hintH: vis(q('.intro .links .hint')) ? r(q('.intro .links .hint')).h : null, introH: vis(q('.intro')) ? r(q('.intro')).h : null,
            vw: window.innerWidth, docW: document.documentElement.scrollWidth }; })()"""
@@ -3402,9 +3402,24 @@ def c_fold_try_link(b, S0, engine):
             assert r["ba"]["h"] >= r["bb"]["h"] - 0.5 and r["bar"]["h"] <= 48, (w, h, r["ba"], r["bb"], r["bar"])
             assert r["barTitleH"] <= 1.4 * 14 + 1, ("the bar title is not one line", w, h, r["barTitleH"])
             assert r["bar"]["r"] <= r["vw"] + 0.5 and r["docW"] <= r["vw"], ("the bar leaves the window", w, h, r)
+            assert r["barTitleW"] >= 60, ("the bar title is squeezed away by the link", w, h, r["barTitleW"])
             pg.csp_clean(); pg.close()
         finally:
             S.stop()
+    # a shell WITHOUT the link: the block changes nothing, even with a hint long enough to wrap (the wrap rule must not match a link line that has no link)
+    longer = lambda css: css + "\n.intro .links .hint::after { content: ' and then a good many more words, so that the hint cannot sit beside the button'; }\n"
+    def stripped(css):
+        a, z = css.index("/* TRYLINK BEGIN"), css.index("/* TRYLINK END */")
+        return longer(css[:a] + css[z + len("/* TRYLINK END */"):])
+    for w, h in ((360, 640), (600, 800), (1280, 900)):
+        S, pg = fold_open(b, engine, w, h, mutate={"graph.css": longer})
+        S2, pg2 = fold_open(b, engine, w, h, mutate={"graph.css": stripped})
+        try:
+            r, r2 = pg.ev(FOLD_RECTS_JS), pg2.ev(FOLD_RECTS_JS)
+            assert (w != 360 or r["links"]["h"] > 50) and r == r2, ("the block changes a header that has no link", w, h, r["links"], r2["links"])
+            pg.csp_clean(); pg.close(); pg2.close()
+        finally:
+            S.stop(); S2.stop()
 
 
 def c_fold_mutants(b, S0, engine):
@@ -3416,7 +3431,8 @@ def c_fold_mutants(b, S0, engine):
         "no refit after a press": ({"page/app.js": lambda t: t.replace('t.closest("#graph-show-all, .view-switch")', 't.closest("#nothing")')}, c_fold_after),
         "bar 120 px": ({"graph.css": lambda t: t.replace("height: 36px; padding: 0 12px; background", "height: 120px; padding: 0 12px; background")}, c_fold_short_window_starts_folded),
         "toolbar floats over the map": ({"graph.css": lambda t: t.replace("/* FOLD END */", "body:has(#graph-intro-bar:not([hidden])) .toolbar { position: absolute; top: 6px; left: 6px; z-index: 6; }\n/* FOLD END */")}, c_fold_short_window_starts_folded),
-        "link line does not wrap": ({"graph.css": lambda t: t.replace(".intro .links { flex-wrap: wrap; }", "")}, c_fold_try_link),
+        "link line does not wrap": ({"graph.css": lambda t: t.replace(".intro .links:has(> a) { flex-wrap: wrap; }", "")}, c_fold_try_link),
+        "wrap rule also without the link": ({"graph.css": lambda t: t.replace(".intro .links:has(> a) { flex-wrap: wrap; }", ".intro .links { flex-wrap: wrap; }")}, c_fold_try_link),
         "link is 20 px tall": ({"graph.css": lambda t: t.replace(".intro .links > a, .intro-bar > a { display: inline-flex; align-items: center; min-height: 44px;", ".intro .links > a, .intro-bar > a { display: inline-flex; align-items: center; min-height: 20px;")}, c_fold_try_link),
         "phone link is 20 px tall": ({"graph.css": lambda t: t.replace("body:has(#graph-intro-bar) .intro .links > a { min-height: 40px; }", "body:has(#graph-intro-bar) .intro .links > a { min-height: 20px; }")}, c_fold_try_link),
         "bar link is 10 px tall": ({"graph.css": lambda t: t.replace(".intro-bar > a { flex: none; min-height: 36px;", ".intro-bar > a { flex: none; min-height: 10px;")}, c_fold_try_link),
@@ -3618,7 +3634,7 @@ FOLD_CASES = [
     ("FD11: on a phone the About panel also holds the header's sentence and scope line, first; none on a desktop window or the live map", c_fold_about_copies),
     ("FD12: at phone size an open sheet folds the header: a direct link at load, a hash later; closing leaves it folded; desktop unchanged", c_fold_sheet_folds),
     ("FD13: the What to try link: underlined, as tall as the button beside it, wraps in the link line, fits the folded bar", c_fold_try_link),
-    ("FD8: six mutants of the fold each turn a case red", c_fold_mutants),
+    ("FD8: the mutants of the fold each turn a case red", c_fold_mutants),
 ]
 
 
