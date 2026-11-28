@@ -541,6 +541,29 @@ file compiled before the start module (INSIDE, with one shortest import path) or
 least one control, a module you know is inside; if a control is not, the run stops and says BROKEN.
 `python3 tools/in_closure.py OUT_DIR/edges.tsv Some.Start.Module sites.txt --control Some.Known.Module`
 
+**`tools/check_layered_readings.py DIR`** is the repo check of the layered readings (it needs no index and no Lean source,
+and it writes nothing). DIR holds `<statement id>.md`, an author's reading in four sections (`## What this proof uses`,
+`## Proof`, `## About this proof`, `## Not opened`), and optionally `<statement id>.second-read.json`, the second reader's
+sidecar: `by`, `second_read_by`, `date`, `order`, and what that reader read, not where: `steps`, `uses` and `not_opened`, lists of
+sha256 of the texts read, and `about`, one sha256. An item is `checked` when its hash is in the list; the report names an
+unchecked item by its current path (`1`, `2.1`, `u1`, `about`, `n1`) and its first words, and says when a sidecar hash matches
+nothing (a stale read, which does not change the status). It also lists the steps and Uses lines with no Lean place (`no Lean place (N): 3, u1`) and how many of those are checked (`checked with no Lean place: C of N`). The hash of a step covers its comment with the step's own leading whitespace removed, so only a change of the comment's
+indent relative to its step changes it, and a step moved with its comment (promoted, demoted) keeps it. `by` and `second_read_by`
+are compared after strip and casefold. A sentence ends at `.`, `?` or `!` followed by whitespace, and at the full-width stops
+`。`, `！` and `？` with no whitespace needed; the full-width comma and semicolon do not end one; the limits (2 sentences, 280
+code points) are the same for any language. `$$ ... $$` is one maths span. Things to know when writing: a dollar amount must be
+written inside a backtick span (an unmatched pair of `$` reads as a maths span), and initials such as `A. B. Smith` count as
+sentence ends. A reading or sidecar is read only if it is a regular file of at most 1 MiB; a symlink, a FIFO or a file over 1 MiB
+is refused (`is a symlink: not read`, `is not a regular file`, `is over 1 MiB`) and never opened or followed, and a real folder
+named like a reading is skipped silently. The tool checks the shape, the markers (`{lean Name}`, `{lean lines a-b}`, `{ai}`,
+`{cite ID}`), the limits (steps 280 code points and 2 sentences, a Uses `gives` 350 and 2, a comment 600, About 1,500),
+the visible-text rule, and the sidecar, and it derives each reading's status: `read` when a second reader other than the
+author has a matching hash for every item and the order hash matches, else `draft` with the reasons. A `draft` is not a
+refusal here. Refusals are one line each, `LREAD-<KIND> where msg`, all listed, then `REFUSED: nothing written` on stderr.
+The hash domain, the sentence rule and the keys are in the tool's docstring (`CONTRACT`). The module is importable:
+`check_reading(md_path, sidecar_path=None, statement_id=None)` returns `(refusals, report)`. A run writes nothing in the folder it reads; its self-test uses, and removes, folders in the system's temporary directory. `misnamed` refusals are of exactly two kinds: a reading whose extension is `.md` in another letter case, and a sidecar whose name differs from `<id>.second-read.json` only by letter case or by `_` for `-`. A file named exactly `.md` or `.second-read.json` is refused for having no statement id. Other near-misses (`.bak`, a trailing `~`, `.markdown`, a trailing dot) are not read and not reported.
+`python3 tools/check_layered_readings.py DIR` and `python3 tools/check_layered_readings.py --selftest`
+
 **`tools/import_closure.py`** is the size-and-folder summary of one closure. `in_closure.py` answers the
 per-site questions. Both read the import lines through the same header reader in `scan_graph.py`, so they
 agree on what a header is.
@@ -564,4 +587,5 @@ row. Exit codes, tool by tool (4 always means the self-test failed and nothing w
 - `check_lean_shell.py`: the Lean map's shell (`site/shell-lean.html`) and its words (`site/strings-lean-shell.json`), the `--shell` and `--strings` of the assembler, agree: every token is one the assembler allows and has a word, every word has a token or is a key the assembler reads itself (`about_text`, `root_only_note_single`, and the About credits words), no forbidden word, every ref an asset or `credits/` (the names the assembler resolves on a --page run), every 7-to-40-hex run in the words a prefix of the pin, and the page `_graph_page` makes of them passes build_site's static, element, head and code-on-surface checks. Reads only; 0 clean, 1 findings (`LEAN-SHELL ...`), 2 usage; The shell holds three What-to-try markers (html comments); the checker runs the ref and page checks twice, once with the markers removed (no try page) and once with them replaced by the link (the word `try_link`, which the assembler reads itself; `try/` is then a ref), by calling the assembler's own `_try_shell`, whose marker faults are findings (`LEAN-SHELL try-link marker-many first`); it also reports `LEAN-SHELL try_link token` for a `{{` in `try_link`, by calling the assembler's helper `_try_link_token_problem`; any other comment is still refused. `--selftest` 0 all pass, 4 one fails (L1 to L32, 45 cases); case L25 reads the agreed words file from the environment variable `LEAN_SHELL_WORDS_FILE` and is skipped, with a printed reason, when it is unset or the file is unreadable (then 44 cases run).
 - `graph_js_check.py`: 0 every file clean and at least one checked; 1 a refusal, or `CHECKED NOTHING`; 2 usage error or DIR not a directory; 4 the self-test failed, nothing reported.
 - `in_closure.py`: 0 only if every site is INSIDE or OUTSIDE; 1 for an AMBIGUOUS or NOT A MODULE site, or no site; 2 usage or input error, or a control equal to the start; 3 a broken control.
+- `check_layered_readings.py`: 0 no refusal (a `draft` reading is not a refusal); 1 a refusal, or `CHECKED NOTHING` (no reading in DIR); 2 usage error, DIR not a folder, or a reading that is not UTF-8; 4 the self-test failed, nothing reported. `--selftest`: 0 all pass, 4 any fails.
 - `import_closure.py`: 0 printed; 1 unresolved imports under the root's own folders (closure would be under-counted); 2 usage error or no file for the start module.
