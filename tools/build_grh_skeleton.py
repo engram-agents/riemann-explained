@@ -10387,7 +10387,7 @@ def _selftest_cases():
             return False, "the child self-test timed out"
         finally:
             shutil.rmtree(t, ignore_errors=True)
-        return (not left and r.returncode == 0), "exit %d, %d left in its TMPDIR: %s" % (r.returncode, len(left), ", ".join(left[:20]))
+        return (not left and r.returncode in (0, 4)), "exit %d, %d left in its TMPDIR: %s" % (r.returncode, len(left), ", ".join(left[:20]))   # exit 4 is "a case failed": that is the other cases' business, so a mutant run reddens the cases it breaks and not this one; a leak, a crash or a usage exit still fails here
 
     return cases
 
