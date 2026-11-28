@@ -3996,6 +3996,54 @@ def _mtf_cli(d, g, files=None, names=True, statements=True, notation=True, extra
     return _mth_cli(d, g, names=T if names is True else names, statements=T if statements is True else statements, notation=T if notation is True else notation, extra=more + list(extra), ids=ids, out=out)
 
 
+REPO_READINGS_REL = ("readings", "en")   # the folder of the committed English readings, under the repository root
+REPO_READING_TEXTS = ("PrimeNumberTheorem.eventually_abs_primeRemainder_le.md", "Criterion.LFunction_ne_zero_of_primeRemainder_le.md")   # the two committed texts, in the order MTR-REAL takes them
+
+
+def _repo_root():
+    return os.path.dirname(_HERE)
+
+
+def _repo_readings_problems(root):
+    """[problem] (empty is clean) of the committed readings folder `root`/readings/en: the file is a JSON list of exactly 2 entries; the file shape, each text, the names and the date pass the builder's own `_reading_entries` (its refusal lines, as `CODE where message`);
+    each `text_path` is a bare file name (no `/`, no `\\`, no `..`); `by` differs from `second_read_by`; the statements are distinct; each text ends with one `## Sources` heading (the last heading line, and the only one of that name)."""
+    base = os.path.join(root, *REPO_READINGS_REL)
+    try:
+        with open(os.path.join(base, "readings.json"), "rb") as fh:
+            raw = fh.read()
+    except OSError:
+        return ["readings file is not readable"]
+    errors, entries = _reading_entries(raw, base)
+    problems = [" ".join(x for x in err if x) for err in errors]
+    obj = json.loads(raw.decode("utf-8")) if not any(c == "SKEL-STATEMENT-READING-FILE" and w in ("not-json", "not-a-list") for c, w, _m in errors) else []
+    if len(obj) != 2:
+        problems.append(f"readings count {len(obj)}, want 2")
+    seen = []
+    for i, e in enumerate(obj, 1):
+        if not isinstance(e, dict):
+            continue
+        tp = e.get("text_path")
+        if isinstance(tp, str) and (tp == "" or "/" in tp or "\\" in tp or ".." in tp):
+            problems.append(f"readings entry {i} text_path is not a bare file name")
+        if isinstance(e.get("by"), str) and e.get("by") == e.get("second_read_by"):
+            problems.append(f"readings entry {i} by equals second_read_by")
+        seen.append(e.get("statement"))
+    if len(set(s for s in seen if isinstance(s, str))) != len([s for s in seen if isinstance(s, str)]):
+        problems.append("readings statements are not distinct")
+    for i, e in enumerate(entries, 1):
+        heads = [ln.rstrip(" \t") for ln in e["text"].split("\n") if _HEADING_LINE.match(ln)]
+        if not heads or heads[-1] != "## Sources" or heads.count("## Sources") != 1:
+            problems.append(f"readings entry {i} does not end with a ## Sources heading")
+    return problems
+
+
+def _mtr_real_paths(value):
+    """The two reading texts of MTR-REAL: the paths of `value` (the variable MTR_READING_FILES, separated by `:`, empty parts dropped) when it is set and not empty, else the two committed texts under the repository root."""
+    if not value:
+        return [os.path.join(_repo_root(), *REPO_READINGS_REL, x) for x in REPO_READING_TEXTS]
+    return [p for p in value.split(":") if p]
+
+
 def _selftest_cases():
     cases = []
 
@@ -9782,6 +9830,110 @@ def _selftest_cases():
         return _eq((a[0], [k for k, v in files.items() if b'"reading' in v], [x for x in a[1] if x.startswith("readings ") or x.startswith("maths reading")], plain[:2], many[0], "SKEL-STATEMENT-WORDS decl_reading_sources is not a statement word" in many[1]),
                    (0, [], [], (0, []), 1, True))
 
+    @case("MTR-REPO-READINGS", "the committed English readings (`readings/en/readings.json` under the repository root found from this file; no environment variable, no real source): `_repo_readings_problems` is empty for the real folder (a list of exactly 2 entries "
+                              "with the six string keys, each `text_path` a bare file name of a file beside the file, the file shape, the text, the names and the date all passing the builder's own `_reading_entries`, each text ending with one `## Sources` heading, "
+                              "`by` differing from `second_read_by`, the two statements distinct) and names the problem for each of 16 planted defects in scratch copies (an extra key, a missing text file, a carriage return, 20001 bytes, `by` equal to `second_read_by`, "
+                              "a `..` path, `..` or a backslash inside a file name, the date 2026-02-30, one entry only, a repeated statement, no Sources heading in entry 1 and in entry 2, `by` equal to `second_read_by` in entry 2, a Sources heading that is not the last heading, two Sources headings; a text of exactly 20000 bytes is clean); and `MTR-REAL`'s default paths are the two committed texts, the variable's own two paths when it is set")
+    def _():
+        root = _repo_root()
+        en = os.path.join(root, *REPO_READINGS_REL)
+        with open(os.path.join(en, "readings.json"), "rb") as fh:
+            real = json.loads(fh.read().decode("utf-8"))
+        n0 = _safe(real[0]["statement"])
+        t0 = real[0]["text_path"]
+        t1 = real[1]["text_path"]
+
+        def scratch(mut):
+            with _tmp() as d:
+                shutil.copytree(en, os.path.join(d, *REPO_READINGS_REL))
+                mut(os.path.join(d, *REPO_READINGS_REL))
+                return _repo_readings_problems(d)
+
+        def edit_json(fn):
+            def mut(p):
+                with open(os.path.join(p, "readings.json"), "rb") as fh:
+                    obj = json.loads(fh.read().decode("utf-8"))
+                obj = fn(obj)
+                with open(os.path.join(p, "readings.json"), "w", encoding="utf-8") as fh:
+                    json.dump(obj, fh)
+            return mut
+
+        def edit_text(fn, tp=t0):
+            def mut(p):
+                with open(os.path.join(p, tp), "rb") as fh:
+                    raw = fh.read()
+                with open(os.path.join(p, tp), "wb") as fh:
+                    fh.write(fn(raw))
+            return mut
+
+        def pad_to(size):
+            def fn(raw):
+                base = raw.decode("utf-8")
+                base = base[:-1] if base.endswith("\n") else base
+                k = size - len(base.encode("utf-8")) - 1
+                first = base.index("\n") + 1
+                return (base[:first] + "x" * k + "\n" + base[first:] + "\n").encode("utf-8")
+            return fn
+
+        def with_key(obj):
+            obj[0]["extra"] = "x"
+            return obj
+
+        def same_by(obj):
+            obj[0]["second_read_by"] = obj[0]["by"]
+            return obj
+
+        def same_by_2(obj):
+            obj[1]["second_read_by"] = obj[1]["by"]
+            return obj
+
+        def dotdot(obj):
+            obj[0]["text_path"] = "../" + obj[0]["text_path"]
+            return obj
+
+        def rename_to(new):
+            def mut(p):
+                os.rename(os.path.join(p, t0), os.path.join(p, new))
+                edit_json(lambda obj: [dict(obj[0], text_path=new)] + obj[1:])(p)
+            return mut
+
+        def bad_date(obj):
+            obj[0]["date"] = "2026-02-30"
+            return obj
+
+        def one_entry(obj):
+            return obj[:1]
+
+        def same_statement(obj):
+            obj[1]["statement"] = obj[0]["statement"]
+            return obj
+
+        T = "SKEL-STATEMENT-READING-"
+        rows = [
+            ("extra-key", edit_json(with_key), [T + "FILE entry 1 keys"]),
+            ("missing-text", lambda p: os.remove(os.path.join(p, t0)), [T + "FILE entry 1 text_path missing"]),
+            ("carriage-return", edit_text(lambda raw: raw.replace(b"\n", b"\r\n", 1)), [T + "TEXT " + n0 + " carriage-return"]),
+            ("20001-bytes", edit_text(pad_to(20001)), [T + "TEXT " + n0 + " size 20001 bytes, at most 20000"]),
+            ("20000-bytes-clean", edit_text(pad_to(20000)), []),
+            ("by-equals-second", edit_json(same_by), ["readings entry 1 by equals second_read_by"]),
+            ("dotdot", edit_json(dotdot), [T + "FILE entry 1 text_path dotdot", "readings entry 1 text_path is not a bare file name"]),
+            ("dots-in-name", rename_to("x..md"), ["readings entry 1 text_path is not a bare file name"]),
+            ("backslash-in-name", rename_to("x\\y.md"), ["readings entry 1 text_path is not a bare file name"]),
+            ("date", edit_json(bad_date), [T + "DATE " + n0]),
+            ("one-entry", edit_json(one_entry), ["readings count 1, want 2"]),
+            ("same-statement", edit_json(same_statement), ["readings statements are not distinct"]),
+            ("no-sources", edit_text(lambda raw: raw.replace(b"## Sources", b"## Notes")), ["readings entry 1 does not end with a ## Sources heading"]),
+            ("sources-missing-2", edit_text(lambda raw: raw.replace(b"## Sources", b"## Notes"), t1), ["readings entry 2 does not end with a ## Sources heading"]),
+            ("same-reader-2", edit_json(same_by_2), ["readings entry 2 by equals second_read_by"]),
+            ("sources-not-last", edit_text(lambda raw: raw.rstrip(b"\n") + b"\n\n## After\n"), ["readings entry 1 does not end with a ## Sources heading"]),
+            ("sources-twice", edit_text(lambda raw: raw.rstrip(b"\n") + b"\n\n## Sources\n"), ["readings entry 1 does not end with a ## Sources heading"]),
+        ]
+        got = {name: scratch(mut) for name, mut, _want in rows}
+        want = {name: w for name, _mut, w in rows}
+        paths = _mtr_real_paths("")
+        mine = [os.path.join(en, x) for x in REPO_READING_TEXTS]
+        return _eq((_repo_readings_problems(root), got, paths, [os.path.isfile(p) for p in paths], _mtr_real_paths("/a/one.md:/b/two.md"), _mtr_real_paths(None)),
+                   ([], want, mine, [True, True], ["/a/one.md", "/b/two.md"], mine))
     # ---- the opener of a quote paragraph as a builder-only overlay word, and two caps (contract section 34, C3; the cases MTR2-): made-up readings only; the real ones are MTR-REAL
     mw = lambda k, what: "SKEL-STATEMENT-WORDS %s %s" % (k, what)
     mtr2_run = lambda opener, paras, sources=None, **kw: _mtr_one(_mtr_text(quotes=paras, sources=[_mtr_own(), "- Quotation %d: %s line %d" % (1, MTR_PA, MTR_DOC_ALPHA)] if sources is None else sources)[0], words=dict(MTR_WORDS, **{MTR_OPENER_KEY: opener}), **kw)
@@ -9901,13 +10053,13 @@ def _selftest_cases():
 
     # ---- the two real readings of Kepler and Halley with Ariadne's read tables (paths given by the environment; never copied into the repository)
 
-    @case("MTR-REAL", "the two real readings (MTR_READING_FILES: their two paths separated by `:`) with the real tables (MTH_SAMPLE_DIR) and the real source (`--selftest --grh DIR --ilean-dir DIR`), otherwise SKIPPED with a printed reason: both are written with no refusal; 10 and 8 `result` sources, 1 and 0 `quote` "
+    @case("MTR-REAL", "the two real readings (MTR_READING_FILES: their two paths separated by `:`; the two committed texts of `readings/en` when it is unset or empty) with the real tables (MTH_SAMPLE_DIR) and the real source (`--selftest --grh DIR --ilean-dir DIR`), otherwise SKIPPED with a printed reason: both are written with no refusal; 10 and 8 `result` sources, 1 and 0 `quote` "
                       "sources; every result's line and resolved name equal an independent read of the compiled index, every `quote` paragraph equals the chunk index recomputed independently, and the written `text` equals the authored text up to the Sources heading minus its trailing "
                       "newlines; `rests_on` of the first has 6 entries (4 name a statement with its step, 2 are words only) and of the second 5 (1 on the map); the advisory lines (a name found with a different first letter) are those, and only those, of the first reading; the current pair has none (the earlier pair had two, which the made-up MTR cases still pin)")
     def _():
         if _GRH_FOR_SK13 is None or _ILEAN_FOR_SK13 is None:
             raise _SkipCase("SKIPPED: no --grh and --ilean-dir given to the self-test")
-        paths = [p for p in os.environ.get("MTR_READING_FILES", "").split(":") if p]
+        paths = _mtr_real_paths(os.environ.get("MTR_READING_FILES", ""))
         tdir = os.environ.get("MTH_SAMPLE_DIR", "")
         if len(paths) != 2 or not tdir:
             raise _SkipCase("SKIPPED: MTR_READING_FILES (two paths separated by ':') and MTH_SAMPLE_DIR are not both set")
