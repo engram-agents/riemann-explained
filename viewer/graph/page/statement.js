@@ -29,7 +29,7 @@ const fill = (template, n) => String(template).replace("{n}", () => String(n));
    a future builder change can never make the page drop prose. The page names no heading word: the caller passes strings.reading_rests_on_heading. */
 const ANY_HEADING = /^#{1,6}\s/;
 export function splitRestsSection(text, heading) {
-  const lines = String(text).split("\n");
+  const lines = String(text).split(/\r?\n/);      // the renderer takes CRLF too: so does the splitter (the builder refuses a carriage return, this is a net)
   const at = lines.findIndex((l) => l.replace(/ +$/, "") === "## " + heading);
   if (at < 0) return null;
   let end = at + 1;

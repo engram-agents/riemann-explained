@@ -31,6 +31,10 @@ test("a line that is not a bullet (and not blank) inside the section: null, so n
   assert.equal(splitRestsSection(T("## What it rests on", "-no space: b"), H), null);
 });
 
+test("CRLF line endings are read as line endings (the renderer reads them so)", () => {
+  assert.deepEqual(splitRestsSection("x\r\n## What it rests on\r\n- a: b\r\n## Next\r\ny", H), { before: "x", after: "## Next\ny" });
+});
+
 test("an absent heading is null; so is an empty text", () => {
   assert.equal(splitRestsSection("just prose", H), null);
   assert.equal(splitRestsSection("", H), null);
