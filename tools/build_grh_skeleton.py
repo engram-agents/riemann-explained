@@ -3,7 +3,7 @@
 
 usage: build_grh_skeleton.py --grh DIR --pin COMMIT --strings strings.json --out OUT_DIR --ilean-dir DIR [--outline outline.json] [--strings-overlay overlay.json] [--strings-overlay-graph overlay.json] [--notes-lean-dir DIR]
                               [--statements-for ID[,ID...] --strings-overlay-statements overlay.json [--statement-page-url URL --statement-page-title TEXT]
-                              [--maths-names FILE --maths-statements FILE --maths-notation FILE]]
+                              [--maths-names FILE --maths-statements FILE --maths-notation FILE [--maths-files FILE]]]
        build_grh_skeleton.py --selftest [--only ID,ID] [--grh DIR] [--ilean-dir DIR] [--notes-lean-dir DIR]
 
 DIR is the folder that holds CONTENTS.md and src/. The tool reads the `## New` section of CONTENTS.md and the .lean files under src/New and writes
@@ -19,7 +19,7 @@ The Graph overlay is read by the same reader as the Cards overlay and its keys m
 word `edge`) are not checked by the build: case OVL1 holds them on the checked-in file of each overlay. Every .ilean the tool loads must have `version` exactly 5 (ILEAN_VERSIONS), else
 `SKEL-ILEAN-VERSION <path under --ilean-dir> <value as JSON text, or missing>`. --notes-lean-dir (no default; absent, the output is today's) reads the contributed notes
 (readings) of a folder of `*.md` files and writes them as `readings` into the file steps they attach to and as the list `readings` of index.json: the grammar, the checks and every
-`SKEL-READING-<kind>` refusal are in docs/tools.md. --statements-for (no default; absent, the output is today's) opens the named FILE steps to their statements, with --strings-overlay-statements (required with it, refused without it) and the prompt options: the rules, the fields and the refusals `SKEL-STATEMENT-*` are in docs/tools.md. --maths-names, --maths-statements and --maths-notation (all three or none, with --statements-for; absent, the output is today's) read the three tables of ours (contract section 34) and write the number and the human title of every statement, `math`, `human` and the file steps' `notation`: the row shape, the checks and the refusals `SKEL-MATHS-*` are in docs/tools.md. Exit 0 built; 1 refused, OUT_DIR not
+`SKEL-READING-<kind>` refusal are in docs/tools.md. --statements-for (no default; absent, the output is today's) opens the named FILE steps to their statements, with --strings-overlay-statements (required with it, refused without it) and the prompt options: the rules, the fields and the refusals `SKEL-STATEMENT-*` are in docs/tools.md. --maths-names, --maths-statements and --maths-notation (all three or none, with --statements-for; absent, the output is today's) read the three tables of ours (contract section 34) and write the number and the human title of every statement, `math`, `human` and the file steps' `notation`: the row shape, the checks and the refusals `SKEL-MATHS-*` are in docs/tools.md. --maths-files (optional, needs the three; absent, the output is as without it) adds a fourth table, the summary and the optional title of a file step. Exit 0 built; 1 refused, OUT_DIR not
 written (the build goes into a sibling folder that is renamed into place); 2 usage error or an input that cannot be read. A normal run does NOT run the
 self-test; --selftest does (0 pass, 4 fail, 2 an unknown id after --only). SK13 and U5 read the real source and run only when --grh and --ilean-dir are given to
 the self-test; otherwise they are skipped.
@@ -48,6 +48,11 @@ THE RULES (all mechanical; nothing is typed by hand; kind and face lines are the
    All of one kind are reported together.
  8 STRINGS. The strings file is read and checked as build_site does and overlaid; `_graph_files` checks the exact key set (27 keys: the kind words, the card words and the count words come from the overlay).
 """
+
+import sys
+if sys.version_info[:2] < (3, 12):
+    raise SystemExit("build_grh_skeleton.py: needs Python 3.12 or newer (tested with 3.12); this is %d.%d.%d at %s" % (sys.version_info[0], sys.version_info[1], sys.version_info[2], sys.executable))
+
 import contextlib
 import datetime
 import errno
@@ -1719,7 +1724,9 @@ def _statement_symbols(kinds):
 MATHS_TABLES = ("names", "statements", "notation")   # the three tables, in the order they are checked and reported
 MATHS_SHAPES = {"names": {"key": ("statement",), "text": ("name", "rule"), "other": ()},   # A2, declared ONCE: the keys that name a row, the value keys that are text, the value keys of another form (`lean`: a list, checked with A5)
                 "statements": {"key": ("statement",), "text": ("text",), "other": ()},
-                "notation": {"key": ("file", "symbol"), "text": ("text",), "other": ("lean",)}}
+                "notation": {"key": ("file", "symbol"), "text": ("text",), "other": ("lean",)},
+                "files": {"key": ("file",), "text": (), "other": ("summary",), "optional": ("title",)}}   # the fourth table, only with --maths-files (A7): `summary` and `title` are checked with their limits by `_maths_check` (a wrong type is `SKEL-MATHS-FILES <file> shape`), `title` may be absent
+MATHS_SUMMARY_MAX, MATHS_TITLE_MAX = 600, 200   # the most CODE POINTS of a files row's `summary` and `title` (A7: the builder's proposal, the page's own limits are Clio's to confirm)
 MATHS_FILE_LIMIT = 1048576   # the most bytes of one table file the tool reads (1 MiB)
 MATHS_RULES = ("repository-bold", "classical", "lean-name", "ours")   # A3, Ariadne's four rules in order
 MATHS_NAME_MAX = 60   # the most CODE POINTS of a name (Kepler 40378)
@@ -1757,7 +1764,7 @@ def _maths_row_problems(table, row):
         return ["shape"]
     spec = MATHS_SHAPES[table]
     required = spec["key"] + spec["text"] + spec["other"] + ("by", "date", "status")
-    why = ["key " + k for k in required if k not in row] + ["key " + k for k in sorted(set(row) - set(required) - {"read_by", "read_date"})]
+    why = ["key " + k for k in required if k not in row] + ["key " + k for k in sorted(set(row) - set(required) - set(spec.get("optional", ())) - {"read_by", "read_date"})]
     if any(k in row and not isinstance(row[k], str) for k in spec["key"] + spec["text"]):
         why.append("shape")
     if "by" in row and (not isinstance(row["by"], str) or _reading_name_bad(row["by"])):
@@ -1803,7 +1810,7 @@ def _maths_rows(table, obj, known):
             if key in seen:
                 why.append("duplicate")
             seen.add(key)
-            if table != "notation" and row["statement"] not in known:
+            if table in ("names", "statements") and row["statement"] not in known:
                 why.append("unknown")
         where = table + " " + _maths_row_where(table, row, k)
         errors += [("SKEL-MATHS-ROWS", where, w) for w in why]
@@ -1891,6 +1898,23 @@ def _maths_name_whys(row, doc, file_id, known, taken):
     return why
 
 
+def _maths_files_whys(row, ids, known):
+    """[why] for a row of the files table (A7), in the order `file` (not one of `--statements-for` `ids`), `shape` (a `summary` of 1 to MATHS_SUMMARY_MAX or a `title` of 1 to MATHS_TITLE_MAX code points, no newline, text), `chars` (the CHARACTERS rule of A4),
+    `P <token>` (underscore allowed), `lean-file`, `line-number`, `link`, then `backtick` (the title only), each once even when the summary and the title both hold it."""
+    why = [] if row["file"] in ids else ["file"]
+    shape, chars, visible = False, False, []
+    for text, limit in [(row["summary"], MATHS_SUMMARY_MAX)] + ([(row["title"], MATHS_TITLE_MAX)] if "title" in row else []):
+        if not isinstance(text, str):
+            shape = True
+            continue
+        shape = shape or text == "" or "\n" in text or "\r" in text or len(text) > limit
+        chars = chars or _maths_chars_bad(text)
+        visible += _maths_visible(text, known, True)
+    rank = {"lean-file": 1, "line-number": 2, "link": 3}
+    title = row.get("title")
+    return why + ["shape"] * shape + ["chars"] * chars + sorted(dict.fromkeys(visible), key=lambda w: rank.get(w, 0)) + (["backtick"] if isinstance(title, str) and "`" in title else [])
+
+
 def _maths_numbers(stm_rows, rows, ids, limit=None):
     """(errors, {statement step id: `<file>.<n>`}) (contract section 34, B2; `limit`, default MATHS_NUMBER_MAX, is the most a counter may reach: a file place or a statement place beyond it is `SKEL-MATHS-NUMBERS <file id> file-place` or
     `statement-place`, one line each per file, and the numbers are then {}): `<file>` is the 1-based place of the statement's FILE step among the FILE children of its group, in the group's children order (`order`, the key `_graph_files` sorts the
@@ -1918,7 +1942,8 @@ def _maths_check(maths, ilean_dir, stm, rows, ids):
     _ie, where, _uses, _pos = _ilean_index(ilean_dir, set())   # the compiled index: every declaration of every .ilean (its errors were refused by `build_rows` before)
     known = _maths_known(where)
     errors, good = [], {}
-    for t in MATHS_TABLES:   # stage 1: the file and the rows of each table
+    tables = MATHS_TABLES + (("files",) if "files" in maths else ())   # the fourth table (A7) only when --maths-files was given
+    for t in tables:   # stage 1: the file and the rows of each table
         e, good[t] = _maths_rows(t, maths.get(t), where)
         errors += e
     by_name = {x["name"]: sid for sid, x in stm["step_extra"].items()}   # the statements of this build: full name -> step id
@@ -1946,6 +1971,8 @@ def _maths_check(maths, ilean_dir, stm, rows, ids):
             why.append("chars")
         why += list(dict.fromkeys(_maths_visible(row["text"], known, True) + _maths_visible(row["symbol"], known, True)))
         errors += [("SKEL-MATHS-NOTATION", _maths_row_where("notation", row, k), w) for w in why]
+    for _k, row in good.get("files", []):   # the files table (A7), after the other three: one line for each problem found in the summary or the title, in the order file, shape, chars, P, lean-file, line-number, link, backtick
+        errors += [("SKEL-MATHS-FILES", _safe(row["file"]), w) for w in _maths_files_whys(row, ids, known)]
     if errors:
         return errors, None
     names = {row["statement"]: row for _k, row in good["names"]}
@@ -1971,7 +1998,11 @@ def _maths_check(maths, ilean_dir, stm, rows, ids):
     in_build = set(by_name)
     used = {"names": sum(1 for _k, x in good["names"] if x["statement"] in in_build), "statements": sum(1 for _k, x in good["statements"] if x["statement"] in in_build),
             "notation": sum(1 for _k, x in good["notation"] if x["file"] in ids)}
-    return [], {"rows": sorted(new_rows, key=lambda r: order[r["id"]]), "step_extra": step_extra, "notation": notation, "report": {t: (len(good[t]), used[t], len(good[t]) - used[t]) for t in MATHS_TABLES}}
+    files = {}   # the files table (A7): {file step id: {"summary": {status, text}, "title": text when the row has one}}
+    if "files" in good:
+        used["files"] = sum(1 for _k, x in good["files"] if x["file"] in ids)
+        files = {x["file"]: dict({"summary": {"status": x["status"], "text": x["summary"]}}, **({"title": x["title"]} if "title" in x else {})) for _k, x in good["files"]}
+    return [], {"rows": sorted(new_rows, key=lambda r: order[r["id"]]), "step_extra": step_extra, "notation": notation, "files": files, "report": {t: (len(good[t]), used[t], len(good[t]) - used[t]) for t in tables}}
 
 
 def _maths_lines(rep):
@@ -1984,6 +2015,7 @@ def _maths_lines(rep):
 READING_CUE_KEYS = ("face_reading_cue", "count_reading_one", "count_reading_many", "key_reading_cue_text")   # the 4 words of the reading cue (contract section 33, Ariadne's strings file, section 'Reading cues'): page keys, written to index.json `strings`
 READING_WORD_KEYS = ("decl_reading_show", "decl_reading_hide", "decl_reading_about", "decl_reading_uses", "decl_reading_target", "decl_reading_argument", "decl_reading_adds", "readings_byline") + READING_CUE_KEYS   # the 8 words that come with `--readings` (Ariadne's strings file, `readings_byline` and the readings block of a statement card) and the 4 of the cue; with the option the file of --strings-overlay-statements holds the 28 words and these (40), without it the 28
 READING_BUILDER_KEYS = ("decl_reading_uses", "decl_reading_target", "decl_reading_argument", "decl_reading_adds")   # the four heading words of a reading: required in the overlay file with --readings, never written to index.json `strings` (the page reads four of the eight and refuses an index that holds these; the builder reads them, from the overlay file, to check the `##` heading lines of every reading: `_reading_heading_why`)
+READING_SOURCES_KEY = "decl_reading_sources"   # the fifth builder-only heading word, present in the overlay file only in the maths surface (`--readings` with the three maths options): 41 keys then; the value is read from the file, never a constant (contract section 34, C1)
 READING_ENTRY_KEYS = ("statement", "file", "text_path", "by", "second_read_by", "date")   # the six string keys of an entry of the readings file, and no other
 READING_TEXT_MAX = 20000   # the most BYTES (UTF-8) of a reading's `text`, counted on the text as written (after the one trailing newline is dropped)
 READING_NAME_MAX = 80   # the most CHARACTERS of `by` and of `second_read_by`
@@ -1994,6 +2026,10 @@ QUOTE_OPEN = "In the repository's words ("   # a paragraph that STARTS with thes
 _QUOTE_FORM = re.compile(   # every number has at most 9 digits: a longer one is a form refusal, never an int() of thousands of digits
     r"In the repository's words \((?:(?P<path>[^\s,()]+), )?(?:lines (?P<a>[1-9][0-9]{0,8})-(?P<b>[1-9][0-9]{0,8})|line (?P<c>[1-9][0-9]{0,8}))\): \"(?P<q>.*)\"\s*", re.S)
 _QUOTE_PATH = re.compile(r"src/[A-Za-z0-9_./-]+\.lean")
+QUOTE_OPEN_MATHS = "The repository's comment says:"   # the opener of a quote paragraph in the maths surface (contract section 34, C3): a CHUNK that starts with it is an opener paragraph and pairs with the `Quotation` source of its number
+_QUOTE_FORM_MATHS = re.compile(r"The repository's comment says: \"(?P<q>.*)\"\s*", re.S)   # the whole paragraph: the opener, a space, a double quote, the quotation, a double quote and nothing else
+_SOURCES_RESULT = re.compile(r"- (?P<words>[^`\n]+?): `(?P<lean>[^`\s]+)` \((?P<path>[^\s()]+) line (?P<n>[1-9][0-9]{0,8})\)")   # C2: `- <words>: `<Lean name>` (<path> line <n>)`
+_SOURCES_QUOTE = re.compile(r"- Quotation (?P<k>[0-9]{1,9}): (?P<path>[^\s()]+) (?:lines (?P<a>[1-9][0-9]{0,8})-(?P<b>[1-9][0-9]{0,8})|line (?P<c>[1-9][0-9]{0,8}))")   # C2: `- Quotation <k>: <path> lines <a>-<b>` or `... line <a>`
 SENTENCE_END_MARKS = "*_)]\""   # the closing marks a sentence end may carry between its `.`, `?` or `!` and the space: a bold title `**Title.**` ends with `.**`, `(really!)`, `"go."`
 
 
@@ -2115,36 +2151,40 @@ JS_WHITESPACE = "\t\n\x0b\x0c\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205
 _HEADING_LINE = re.compile("#{1,6}[" + JS_WHITESPACE + "]")   # a HEADING LINE, as the page decides it (viewer/graph/page/note.js: `^(#{1,6})\s+`): one to six `#` and then a character of JS white space
 
 
-def _reading_heading_why(text, words):
+def _reading_heading_why(text, words, sources=False):
     """None, or the reason (`SKEL-STATEMENT-READING-HEADINGS <statement> <reason>`) that the heading lines of the reading `text` are not the four of the overlay `words` (READING_BUILDER_KEYS: `decl_reading_uses`, `_target`,
     `_argument` required, then `_adds`, optional, in this order, each once, as `## ` + the word). A HEADING LINE is a line (split on `\\n`) that matches _HEADING_LINE, the page's predicate, ANYWHERE in the text, a quote paragraph
     included; it is one of the four only if it is `#`, `#`, one ASCII space and the word, after its trailing spaces and tabs are cut, exactly. Of several defects the first of these is the reason: the first offending LINE, whichever it is
     (`extra line <n>`, n counting the lines of the text from 1; a heading line whose white space is not one ASCII space is extra; or `level <key>`: the words are right, the `#` run is not two); `duplicate <key>` (the first key in order);
-    `missing <key>` (the first required key in order); `order`."""
-    found = []   # the index in READING_BUILDER_KEYS of each heading line that is right, in the order of the text
+    `missing <key>` (the first required key in order); `order`. With `sources` (the maths surface, contract section 34, C1) the word `decl_reading_sources` is a fifth heading, REQUIRED and LAST: `missing decl_reading_sources` after the
+    other required keys, and ANY heading line after the Sources heading is an offending line, `extra line <n>` (nothing may follow the Sources heading, a second Sources heading included)."""
+    keys = READING_BUILDER_KEYS + ((READING_SOURCES_KEY,) if sources else ())
+    found = []   # the index in `keys` of each heading line that is right, in the order of the text
     for n, line in enumerate(text.split("\n"), 1):
         if not _HEADING_LINE.match(line):
             continue
+        if sources and 4 in found:
+            return f"extra line {n}"
         level = len(line) - len(line.lstrip("#"))
         body = line.rstrip(" \t")[level + 1:] if line[level] == " " else None
-        hit = [i for i, k in enumerate(READING_BUILDER_KEYS) if body == words[k]]
+        hit = [i for i, k in enumerate(keys) if body == words[k]]
         if not hit:
             return f"extra line {n}"
         if level != 2:
-            return f"level {READING_BUILDER_KEYS[hit[0]]}"
+            return f"level {keys[hit[0]]}"
         found.append(hit[0])
-    for i, k in enumerate(READING_BUILDER_KEYS):
+    for i, k in enumerate(keys):
         if found.count(i) > 1:
             return f"duplicate {k}"
-    for i, k in enumerate(READING_BUILDER_KEYS[:3]):
+    for i in (0, 1, 2) + ((4,) if sources else ()):
         if i not in found:
-            return f"missing {k}"
+            return f"missing {keys[i]}"
     return None if found == sorted(found) else "order"
 
 
-def _reading_heading_errors(entries, words):
+def _reading_heading_errors(entries, words, sources=False):
     """[(SKEL-STATEMENT-READING-HEADINGS, statement through `_safe`, reason)] for the entries of `_reading_entries`, in their order, at most one per entry (`_reading_heading_why`)."""
-    return [("SKEL-STATEMENT-READING-HEADINGS", _safe(e["statement"]), why) for e in entries for why in [_reading_heading_why(e["text"], words)] if why]
+    return [("SKEL-STATEMENT-READING-HEADINGS", _safe(e["statement"]), why) for e in entries for why in [_reading_heading_why(e["text"], words, sources)] if why]
 
 
 def _sentence_bounds(body):
@@ -2264,6 +2304,275 @@ def _readings_attach(grh, entries, stm, ids):
     return errors, done, counts
 
 
+def _sources_cut(text, word):
+    """(written, section) of the AUTHORED text `text` in the maths surface (contract section 34, C1 and C3): `written` is everything before the line `## ` + `word` (the Sources heading, its trailing spaces and tabs cut) with ALL trailing
+    newlines taken off and otherwise unchanged; `section` is the list of the lines after the heading line. The heading check has already passed, so the line exists once."""
+    lines = text.split("\n")
+    i = next(k for k, ln in enumerate(lines) if ln.rstrip(" \t") == "## " + word)
+    return "\n".join(lines[:i]).rstrip("\n"), lines[i + 1:]
+
+
+def _sources_parse(section):
+    """[source] for the lines of a Sources section (C2), or None when a line is not one of the three forms (`shape`): blank lines (spaces and tabs only) are skipped, every other line is a bullet of exactly one form, its trailing spaces and tabs
+    cut: {"kind": "result", "words", "lean" (as written), "path", "line"}, {"kind": "quote", "k", "path", "from", "to"} or {"kind": "unopened", "text"}."""
+    items = []
+    for raw in section:
+        ln = raw.rstrip(" \t")
+        if ln == "":
+            continue
+        if ln.startswith("- Not opened: "):
+            if ln[len("- Not opened: "):].strip() == "":
+                return None
+            items.append({"kind": "unopened", "text": ln[len("- Not opened: "):]})
+        elif ln.startswith("- Quotation "):
+            m = _SOURCES_QUOTE.fullmatch(ln)
+            if m is None or (m["b"] is not None and int(m["a"]) > int(m["b"])):
+                return None
+            items.append({"kind": "quote", "k": int(m["k"]), "path": m["path"], "from": int(m["a"] or m["c"]), "to": int(m["b"] or m["c"])})
+        else:
+            m = _SOURCES_RESULT.fullmatch(ln)
+            if m is None:
+                return None
+            items.append({"kind": "result", "words": m["words"], "lean": m["lean"], "path": m["path"], "line": int(m["n"])})
+    return items
+
+
+def _sources_module(ilean_dir, path, cache):
+    """{declared name: range entry} of the module of the repository file `path` (`src/<Module path>.lean`, no empty, `.` or `..` segment) read from its compiled index, or None when the path is not of that form or the module has no index (C2, `path`)."""
+    if path not in cache:
+        cache[path] = None
+        if _QUOTE_PATH.fullmatch(path) and not any(seg in ("", ".", "..") for seg in path.split("/")):
+            try:
+                obj = _load_json_in(ilean_dir, os.path.join(ilean_dir, *path[4:-5].split("/")) + ".ilean", ILEAN_READ_LIMIT)
+            except SourceError:
+                obj = None
+            if isinstance(obj, dict) and isinstance(obj.get("decls"), dict):
+                cache[path] = obj["decls"]
+    return cache[path]
+
+
+def _sources_results(statement, items, ilean_dir, cache, human, step_of):
+    """[(SKEL-MATHS-READING-SOURCES, statement, `result <k> <why>`)] for the `result` items of one reading (k counts the results from 1), each item with at most one why, in this order: `path` (no module with an index), `unknown` (no
+    declaration of the module has that name, in full or as its short name), `ambiguous` (two share the short name; a name that is a full name of the module is taken as it stands), `mismatch` (the words are the human name of a statement of
+    the build and the declaration is not that statement: `human` {name: [full names]}), `line <right>` (the cited line is not the NAME line of the index, whose lines count from 0, plus 1: the message names the right one). A result that passes gets
+    `full` (the resolved full name) and, when the declaration is a statement of the build (`step_of` {full name: step id}), `step`."""
+    errors, k = [], 0
+    for it in items:
+        if it["kind"] != "result":
+            continue
+        k += 1
+        decls, why = _sources_module(ilean_dir, it["path"], cache), None
+        if decls is None:
+            why = "path"
+        else:
+            lean = it["lean"]
+            found = [lean] if lean in decls else ([n for n in decls if n.rsplit(".", 1)[-1] == lean] if "." not in lean else [])
+            if not found:
+                why = "unknown"
+            elif len(found) > 1:
+                why = "ambiguous"
+            else:
+                it["full"] = found[0]
+                pos = decls[found[0]]
+                if it["words"] in human and found[0] not in human[it["words"]]:
+                    why = "mismatch"
+                elif not (isinstance(pos, list) and len(pos) > 4 and isinstance(pos[4], int) and not isinstance(pos[4], bool)):
+                    why = "path"
+                elif pos[4] + 1 != it["line"]:
+                    why = "line %d" % (pos[4] + 1)
+                elif found[0] in step_of:
+                    it["step"] = step_of[found[0]]
+        if why:
+            errors.append(("SKEL-MATHS-READING-SOURCES", statement, f"result {k} {why}"))
+    return errors
+
+
+def _sources_cover(grh, it, cache):
+    """The ONE doc-comment of the repository file `it["path"]` that covers the lines of the quotation `it` completely, or None (no readable `src/...lean` file, none covering, or more than one)."""
+    path = it["path"]
+    if not _QUOTE_PATH.fullmatch(path) or any(seg in ("", ".", "..") for seg in path.split("/")):
+        return None
+    src = _quote_source(grh, path, cache)
+    cover = [d for d in src or [] if d[0] <= it["from"] and it["to"] <= d[1]]
+    return cover[0] if len(cover) == 1 else None
+
+
+def _sources_quote_errors(statement, items, chunks, grh, cache):
+    """[(SKEL-MATHS-READING-SOURCES, statement, why)] for the pairing of the opener paragraphs (CHUNKS of the written text that start with QUOTE_OPEN_MATHS) with the `Quotation` sources (C3): `quote count` (the numbers are not equal),
+    `quote order` (the numbers `Quotation <k>` are not 1, 2, 3 ... in order), `quote unknown <n>` (the n-th quotation names no readable file, or its lines are covered by no doc-comment or by two)."""
+    quotes = [it for it in items if it["kind"] == "quote"]
+    out = []
+    if sum(1 for c in chunks if c.startswith(QUOTE_OPEN_MATHS)) != len(quotes):
+        out.append("quote count")
+    if [q["k"] for q in quotes] != list(range(1, len(quotes) + 1)):
+        out.append("quote order")
+    out += [f"quote unknown {n}" for n, q in enumerate(quotes, 1) if _sources_cover(grh, q, cache) is None]
+    return [("SKEL-MATHS-READING-SOURCES", statement, w) for w in out]
+
+
+def _sources_quote_bytes(grh, items, chunks, cache):
+    """[`paragraph <n> <form|text>`] for the opener paragraphs of `chunks` (the n-th opener paragraph is compared with the n-th quotation; the counts are equal, checked before): not exactly the opener, a space, `"`, the quotation, `"` (`form`), or
+    a quotation that is not a run of whole sentences of the doc-comment covering the cited lines (`text`, the rule of PR 137). A chunk that holds the opener elsewhere than at its start is `paragraph <k> form`, k counting ALL chunks from 1."""
+    quotes = [it for it in items if it["kind"] == "quote"]
+    out, n = [], 0
+    for k, para in enumerate(chunks, 1):
+        if not para.startswith(QUOTE_OPEN_MATHS):
+            if QUOTE_OPEN_MATHS in para:
+                out.append(f"paragraph {k} form")
+            continue
+        n += 1
+        m = _QUOTE_FORM_MATHS.fullmatch(para)
+        if m is None:
+            out.append(f"paragraph {n} form")
+        elif not _is_whole_sentences(m["q"], _doc_sentences(_sources_cover(grh, quotes[n - 1], cache))):
+            out.append(f"paragraph {n} text")
+    return out
+
+
+def _rests_bullets(text, uses_word):
+    """([(head, gives)], bad) from the BULLETS (lines that start `- `) of the section of the uses heading of the written `text` (C5): the section runs to the next heading line; a bullet is `- <head>: <gives>`, the head ending at the FIRST `: `; a bullet with no `: `,
+    an empty head, an empty rest or a head with white space before or after it makes `bad` True. Every other line of the section (a paragraph, a quotation) is ignored."""
+    lines = text.split("\n")
+    i = next(k for k, ln in enumerate(lines) if ln.rstrip(" \t") == "## " + uses_word)
+    out, bad = [], False
+    for ln in lines[i + 1:]:
+        if _HEADING_LINE.match(ln):
+            break
+        if ln.startswith("- "):
+            j = ln[2:].find(": ")
+            if j <= 0 or ln[2 + j + 2:].strip() == "" or ln[2:2 + j] != ln[2:2 + j].strip():   # an empty head or rest, or a head with white space round it (it would silently stop being an on-map head)
+                bad = True
+            else:
+                out.append((ln[2:2 + j], ln[2 + j + 2:]))
+    return out, bad
+
+
+def _names_in(text, names):
+    """(found, masked): the names of `names` that occur in `text` (case-sensitive, the whole phrase: no word character before or after), LONGEST first and each match replaced by NULs in `masked` so a name inside a longer one is not found twice."""
+    found, masked = set(), text
+    for n in sorted(names, key=lambda x: (-len(x), x)):
+        def mark(m, n=n):
+            found.add(n)
+            return "\x00" * len(m.group(0))
+        masked = re.sub(r"(?<![\w])" + re.escape(n) + r"(?![\w])", mark, masked)
+    return found, masked
+
+
+def _names_folded(masked, names):
+    """The names of `names` whose phrase occurs in `masked` (the text with the exact matches taken out) when the case of its FIRST letter is folded and the rest is exact, in sorted order (C5 (c), advisory)."""
+    hit = []
+    for n in sorted(names, key=lambda x: (-len(x), x)):
+        v = n[0].lower() if n[0].isupper() else n[0].upper() if n[0].islower() else n[0]
+        if v == n[0]:
+            continue
+        pat = r"(?<![\w])" + re.escape(v + n[1:]) + r"(?![\w])"
+        if re.search(pat, masked):
+            hit.append(n)
+            masked = re.sub(pat, lambda m: "\x00" * len(m.group(0)), masked)
+    return sorted(hit)
+
+
+def _rests_entries(name, bullets, items, human, step_of):
+    """([rests_on entry], [refusal]) for the bullets `[(head, gives)]` of one reading (C5): a head equal to the human name of a statement of the build (`human` {name: [full names]}) gives `{gives, name, step, words}`, any other head `{gives, words}`; a head that
+    names two statements is resolved by a `result` source with those words, else it is `<head> ambiguous`."""
+    rests, errors = [], []
+    for head, gives in bullets:
+        cand = human.get(head, [])
+        if len(cand) > 1:
+            cand = [it["full"] for it in items if it["kind"] == "result" and it["words"] == head and it["full"] in cand][:1] or cand
+        if len(cand) > 1:
+            errors.append(("SKEL-MATHS-READING-RESTS", name, f"{head} ambiguous"))
+        elif cand:
+            rests.append({"gives": gives, "name": cand[0], "step": step_of[cand[0]], "words": head})
+        else:
+            rests.append({"gives": gives, "words": head})
+    return rests, errors
+
+
+def _readings_maths(grh, ilean_dir, entries, words, stm, ids):
+    """(errors, {step id: reading}, {file id: n}, {file id: [advisory line]}) for the validated `entries` in the MATHS SURFACE (`--readings` with the three maths options, contract section 34, B4 and C): the stages of C7 in this order, and ONLY the first
+    stage that has a refusal is returned, with all its lines, every reading: the heading lines (`_reading_heading_errors` with the Sources heading), the target (`SKEL-STATEMENT-READING-TARGET`), the Sources shapes, the results (the line check), the quote
+    pairing, the visible text (`SKEL-MATHS-READING-VISIBLE`), `rests_on` and its checks (`SKEL-MATHS-READING-RESTS`), the bytes of the quotes (`SKEL-STATEMENT-READING-QUOTE`). `stm` is the statement level after the maths tables (the rows carry the human title,
+    the step extras `human`). A reading is written as {by, date, rests_on, second_read_by, sources, text}."""
+    errors = _reading_heading_errors(entries, words, True)   # PR 140's place: before the target, the heading check needs only the texts
+    if errors:
+        return errors, {}, {}, {}
+    wrote = {(r["parent"], stm["step_extra"][r["id"]]["name"]): r["id"] for r in stm["rows"]}
+    errors, seen = [], set()
+    for e in entries:
+        key = (e["file"], e["statement"])
+        if key not in wrote or key in seen:
+            errors.append(("SKEL-STATEMENT-READING-TARGET", _safe(e["statement"]), ""))
+        seen.add(key)
+    if errors:
+        return errors, {}, {}, {}
+    title = {r["id"]: r["title"] for r in stm["rows"]}
+    step_of = {x["name"]: sid for sid, x in stm["step_extra"].items()}
+    human = {}
+    for sid, x in stm["step_extra"].items():
+        if "human" in x:
+            human.setdefault(title[sid], []).append(x["name"])
+    reads = []
+    for e in entries:
+        written, section = _sources_cut(e["text"], words[READING_SOURCES_KEY])
+        reads.append({"e": e, "name": _safe(e["statement"]), "sid": wrote[(e["file"], e["statement"])], "text": written, "items": _sources_parse(section), "chunks": re.split(r"\n(?:[ \t]*\n)+", written)})
+    errors = [("SKEL-MATHS-READING-SOURCES", r["name"], "shape") for r in reads if r["items"] is None]
+    if errors:
+        return errors, {}, {}, {}
+    cache, errors = {}, []
+    for r in reads:
+        errors += _sources_results(r["name"], r["items"], ilean_dir, cache, human, step_of)
+    if errors:
+        return errors, {}, {}, {}
+    qcache = {}
+    for r in reads:
+        errors += _sources_quote_errors(r["name"], r["items"], r["chunks"], grh, qcache)
+    if errors:
+        return errors, {}, {}, {}
+    _ie, where, _uses, _pos = _ilean_index(ilean_dir, set())
+    known = _maths_known(where)
+    for r in reads:
+        errors += [("SKEL-MATHS-READING-VISIBLE", r["name"], w) for w in _maths_visible(r["text"], known, True)]
+    if errors:
+        return errors, {}, {}, {}
+    advice = {fid: [] for fid in ids}
+    for r in reads:
+        items = r["items"]
+        sourced = {it["words"] for it in items if it["kind"] == "result"}
+        steps = {it["step"] for it in items if it.get("step")}
+        own = title[r["sid"]] if "human" in stm["step_extra"][r["sid"]] else None
+        found, masked = _names_in(r["text"], human)
+        missing = sorted(n for n in found if n != own and n not in sourced)
+        bullets, bad = _rests_bullets(r["text"], words["decl_reading_uses"])
+        rests, ambiguous = _rests_entries(r["name"], bullets, items, human, step_of)
+        errors += ambiguous
+        if bad:
+            errors.append(("SKEL-MATHS-READING-RESTS", r["name"], "bullet"))
+        errors += [("SKEL-MATHS-READING-RESTS", r["name"], f"{n} no-source") for n in missing]
+        errors += [("SKEL-MATHS-READING-RESTS", r["name"], f"{x['words']} not-in-sources") for x in rests if "step" in x and x["step"] not in steps]
+        r["rests"] = rests
+        advice[r["e"]["file"]] += [f"maths reading {r['name']}: possible mention of {_safe(n)} without a source line" for n in _names_folded(masked, [n for n in human if n != own and n not in found and n not in sourced])]
+    if errors:
+        return errors, {}, {}, {}
+    for r in reads:
+        errors += [("SKEL-STATEMENT-READING-QUOTE", r["name"], w) for w in _sources_quote_bytes(grh, r["items"], r["chunks"], qcache)]
+    if errors:
+        return errors, {}, {}, {}
+    done, counts = {}, {fid: 0 for fid in ids}
+    for r in reads:
+        e, para, sources = r["e"], [i for i, c in enumerate(r["chunks"]) if c.startswith(QUOTE_OPEN_MATHS)], []
+        for it in r["items"]:
+            if it["kind"] == "result":
+                sources.append(dict({"kind": "result", "lean": it["full"], "line": it["line"], "path": it["path"], "words": it["words"]}, **({"step": it["step"]} if "step" in it else {})))
+            elif it["kind"] == "quote":
+                sources.append({"kind": "quote", "from": it["from"], "paragraph": para[it["k"] - 1], "path": it["path"], "to": it["to"]})
+            else:
+                sources.append({"kind": "unopened", "text": it["text"]})
+        done[r["sid"]] = {"by": e["by"], "date": e["date"], "rests_on": r["rests"], "second_read_by": e["second_read_by"], "sources": sources, "text": r["text"]}
+        counts[e["file"]] += 1
+    return [], done, counts, advice
+
+
 def _reading_counts(all_rows, attached):
     """{step id: n} for every step with at least one statement that GOT a reading (`attached`: {statement step id: reading}, the readings that passed every check) on or under it: the statement itself (1) and,
     walking the parent chain of the rows (statement, file, group, part), every step above it, each by the number of its statements with a reading. A step with none beneath is not a key (the card writes nothing for it)."""
@@ -2277,12 +2586,14 @@ def _reading_counts(all_rows, attached):
     return counts
 
 
-def build(grh, pin, strings, live_ids=(), ilean_dir=None, source_prefix=SOURCE_PREFIX, open_scale_floor=None, notes_lean_dir=None, statements_for=None, page_url=None, page_title=None, readings=None, maths=None):
+def build(grh, pin, strings, live_ids=(), ilean_dir=None, source_prefix=SOURCE_PREFIX, open_scale_floor=None, notes_lean_dir=None, statements_for=None, page_url=None, page_title=None, readings=None, maths=None, reading_words=None, reading_errors=()):
     """(errors, {relative name: bytes}, rows, report): the files only when there are no errors. `live_ids` are the ids of the repository's outline; `ilean_dir` (required) is
     the folder of the .ilean files of the build; `notes_lean_dir` (optional) is the folder of the contributed notes (readings); `statements_for` (optional, a list of FILE step ids) opens those files
     to their statements (one step per declaration, contract section 31), with the options `page_url` and `page_title` of the prompt; `readings` (optional, the entries `_reading_entries` returns, needs
     `statements_for`) puts a `reading` on the statement steps they name; `maths` (optional, needs `statements_for`: {"names", "statements", "notation"}, each the parsed JSON of a table file, contract section 34) writes the number, the
-    human title, `math`, `human` and the file steps' `notation` (`_maths_check`); absent, every file is today's."""
+    human title, `math`, `human` and the file steps' `notation` (`_maths_check`), and with a fourth table `"files"` (A7) the file steps' `summary` and title; absent, every file is today's. `readings` with `maths` AND `reading_words` (the overlay words, the heading words of the five among them; the command line gives
+    them whenever it has both options) is the MATHS SURFACE of the readings (`_readings_maths`: sources, `rests_on`, the visible-text check; `reading_errors` are the file, text, name and date refusals of the readings file, held back by the
+    command line so that the three tables come first); without `reading_words` the readings are checked as without the maths options."""
     if ilean_dir is None:
         raise TypeError("ilean_dir is required")
     if open_scale_floor is not None:
@@ -2304,7 +2615,7 @@ def build(grh, pin, strings, live_ids=(), ilean_dir=None, source_prefix=SOURCE_P
     if errors:
         return errors, {}, rows, rep
     maths_out = None
-    if maths is not None:   # the three tables of ours (contract section 34): checked after the statements and before the readings the build attaches (the reading file, text, name, date and heading refusals are made earlier, in `_run`, before the tables are read); the statement rows then carry `number` and `title`
+    if maths is not None:   # the three tables of ours (contract section 34): checked after the statements and before the readings the build attaches; with the maths options AND `--readings` (the maths surface) the reading file, text, name, date and heading refusals are held back by `_run` and made AFTER the tables (`reading_errors`, `_readings_maths`), without the maths options they are made in `_run` before the tables are read; the statement rows then carry `number` and `title`
         if stm is None:
             return [("SKEL-MATHS-OPTIONS", "maths", "needs --statements-for")], {}, rows, rep
         errors, maths_out = _maths_check(maths, ilean_dir, stm, rows, statements_for)
@@ -2316,13 +2627,21 @@ def build(grh, pin, strings, live_ids=(), ilean_dir=None, source_prefix=SOURCE_P
     if readings is not None:   # the readings: each names a statement the build wrote; its quotes are checked against the repository's doc-strings
         if stm is None:
             return [("SKEL-STATEMENT-READING-OPTIONS", "readings", "needs --statements-for")], {}, rows, rep
-        errors, attached, counts = _readings_attach(grh, readings, stm, statements_for)
+        if maths_out is not None and reading_words is not None:
+            if reading_errors:
+                return list(reading_errors), {}, rows, rep
+            errors, attached, counts, advice = _readings_maths(grh, ilean_dir, readings, reading_words, stm, statements_for)
+        else:
+            errors, attached, counts = _readings_attach(grh, readings, stm, statements_for)
+            advice = {}
         if errors:
             return errors, {}, rows, rep
         for sid, reading in attached.items():
             stm["step_extra"][sid]["reading"] = reading
         for fid, n in counts.items():
             rep["statements"][fid]["readings"] = n
+        for fid, lines in advice.items():
+            rep["statements"][fid]["advice"] = lines
         reading_counts = _reading_counts(rows + stm["rows"], attached)
     syms, orders, hidden = _statement_symbols(stm["kinds"]) if stm and stm["rows"] else (SYMBOLS, MAP_ORDERS, bs.GRAPH_STATUS_HIDDEN)
     missing = bs._graph_strings_errors({k: strings[k] for k in bs._graph_strings_keys(syms) if k in strings}, syms)   # only the missing ones: it holds a subset
@@ -2362,6 +2681,12 @@ def build(grh, pin, strings, live_ids=(), ilean_dir=None, source_prefix=SOURCE_P
         step_extra.update(stm["step_extra"])
         for fid, rows_of in (maths_out["notation"] if maths_out else {}).items():   # the notation rows of each file step (B3), in the table's order
             step_extra.setdefault(fid, {})["notation"] = rows_of
+    if maths_out and maths_out["files"]:   # the files table (A7): `summary` on the file step; the card and the closed entry in the group step take the row's `title` when it has one (ids stay: they come from the outline)
+        by_file = maths_out["files"]
+        step_extra = {k: dict(v) for k, v in step_extra.items()}
+        for fid, x in by_file.items():
+            step_extra.setdefault(fid, {})["summary"] = x["summary"]
+        all_rows = [dict(r, title=by_file[r["id"]]["title"]) if "title" in by_file.get(r["id"], {}) else r for r in all_rows]
     if reading_counts:   # the one writer of a card (`closed` of _graph_files) writes `reading_count` from the row: the step's own card, its entry in its parent's `children` and the top-level cards all come from it
         all_rows = [dict(r, reading_count=reading_counts[r["id"]]) if r["id"] in reading_counts else r for r in all_rows]
     errors, objs = bs._graph_files(all_rows, pin, strings, symbols=syms, orders=orders, layout="column", link_info=link_info, notes=notes, child_kinds=True, status_hidden=hidden, child_kind_off=stm["with_children"] if stm else (),
@@ -2381,7 +2706,7 @@ def build(grh, pin, strings, live_ids=(), ilean_dir=None, source_prefix=SOURCE_P
     return [], bs._graph_bytes(objs), all_rows, rep
 
 
-USAGE = ("usage: build_grh_skeleton.py --grh DIR --pin COMMIT --strings strings.json --out OUT_DIR --ilean-dir DIR [--outline outline.json] [--strings-overlay overlay.json] [--strings-overlay-graph overlay.json] [--source-prefix PREFIX] [--open-scale-floor N] [--notes-lean-dir DIR] [--statements-for ID[,ID...] --strings-overlay-statements FILE [--statement-page-url URL --statement-page-title TEXT] [--readings FILE] [--maths-names FILE --maths-statements FILE --maths-notation FILE]]\n"
+USAGE = ("usage: build_grh_skeleton.py --grh DIR --pin COMMIT --strings strings.json --out OUT_DIR --ilean-dir DIR [--outline outline.json] [--strings-overlay overlay.json] [--strings-overlay-graph overlay.json] [--source-prefix PREFIX] [--open-scale-floor N] [--notes-lean-dir DIR] [--statements-for ID[,ID...] --strings-overlay-statements FILE [--statement-page-url URL --statement-page-title TEXT] [--readings FILE] [--maths-names FILE --maths-statements FILE --maths-notation FILE [--maths-files FILE]]]\n"
          "       build_grh_skeleton.py --selftest [--only ID,ID] [--grh DIR] [--ilean-dir DIR] [--notes-lean-dir DIR]")
 
 
@@ -2389,7 +2714,7 @@ def _parse(a):
     """{grh, pin, strings, out[, outline][, strings-overlay][, strings-overlay-graph]} or None: each option once, with a value; --pin not empty; nothing else."""
     opts, i = {}, 0
     while i < len(a):
-        if a[i] in ("--grh", "--pin", "--strings", "--out", "--outline", "--strings-overlay", "--strings-overlay-graph", "--ilean-dir", "--source-prefix", "--open-scale-floor", "--notes-lean-dir", "--statements-for", "--statement-page-url", "--statement-page-title", "--strings-overlay-statements", "--readings", "--maths-names", "--maths-statements", "--maths-notation") and a[i][2:] not in opts and i + 1 < len(a):
+        if a[i] in ("--grh", "--pin", "--strings", "--out", "--outline", "--strings-overlay", "--strings-overlay-graph", "--ilean-dir", "--source-prefix", "--open-scale-floor", "--notes-lean-dir", "--statements-for", "--statement-page-url", "--statement-page-title", "--strings-overlay-statements", "--readings", "--maths-names", "--maths-statements", "--maths-notation", "--maths-files") and a[i][2:] not in opts and i + 1 < len(a):
             opts[a[i][2:]] = a[i + 1]
             i += 2
         else:
@@ -2435,6 +2760,7 @@ def _statement_lines(rep):
         out += [f"statements {fid} reported {r[0]} line {r[1]}" + (f" name {_safe(r[2])}" if len(r) > 2 else "") for r in s["reported"]]
         if "readings" in s:   # only with --readings: the readings written on the statements of this file (0 when none)
             out.append(f"readings {fid}: {s['readings']} readings written")
+            out += s.get("advice", [])   # the maths surface only: `maths reading <statement>: possible mention of <name> without a source line`, never a refusal
     return out
 
 
@@ -2464,8 +2790,10 @@ def _run(opts):
         return 1
     if "readings" in opts and "statements-for" not in opts:   # a reading is of a statement: nothing is read
         return refuse([("SKEL-STATEMENT-READING-OPTIONS", "readings", "needs --statements-for")])
-    if any("maths-" + t in opts for t in MATHS_TABLES):   # the three tables come all together or none, and with --statements-for: checked before any file is read
-        wrong = [("SKEL-MATHS-OPTIONS", "maths-" + t, "is missing") for t in MATHS_TABLES if "maths-" + t not in opts] + ([("SKEL-MATHS-OPTIONS", "maths", "needs --statements-for")] if "statements-for" not in opts else [])
+    if any("maths-" + t in opts for t in MATHS_TABLES) or "maths-files" in opts:   # the three tables come all together or none, and with --statements-for: checked before any file is read; --maths-files (A7) is optional and needs the three
+        three = any("maths-" + t in opts for t in MATHS_TABLES)
+        wrong = ([("SKEL-MATHS-OPTIONS", "maths-" + t, "is missing") for t in MATHS_TABLES if "maths-" + t not in opts] + ([("SKEL-MATHS-OPTIONS", "maths", "needs --statements-for")] if "statements-for" not in opts else []) if three else [])
+        wrong += [("SKEL-MATHS-OPTIONS", "files", "needs the three")] if "maths-files" in opts and not all("maths-" + t in opts for t in MATHS_TABLES) else []
         if wrong:
             return refuse(wrong)
     if ("statements-for" in opts) != ("strings-overlay-statements" in opts):   # checked before any file is read: a build without statements never reads or ships the statement words
@@ -2488,11 +2816,11 @@ def _run(opts):
     if clash:
         return refuse([("SKEL-OVERLAY-CLASH", k, "") for k in clash])
     page_keys = set(bs._graph_strings_keys(SYMBOLS)) | set(bs.GRAPH_OPTIONAL_KEYS)   # what _graph_files copies into index.json `strings`: anything else of an overlay would be dropped without a word
-    unknown = sorted((os.path.basename(opts.get(opt, OVERLAY) if opt == "strings-overlay" else opts.get(opt, "")), k) for opt, obj in (("strings-overlay", overlay), ("strings-overlay-graph", graph), ("strings-overlay-statements", words)) for k in obj if k not in page_keys and not (opt == "strings-overlay-statements" and k in READING_BUILDER_KEYS))
+    unknown = sorted((os.path.basename(opts.get(opt, OVERLAY) if opt == "strings-overlay" else opts.get(opt, "")), k) for opt, obj in (("strings-overlay", overlay), ("strings-overlay-graph", graph), ("strings-overlay-statements", words)) for k in obj if k not in page_keys and not (opt == "strings-overlay-statements" and k in READING_BUILDER_KEYS + (READING_SOURCES_KEY,)))
     if unknown:
         return refuse([("SKEL-OVERLAY-KEY", f"{name} {k}", "is not a key the page reads") for name, k in unknown])
     if "strings-overlay-statements" in opts:   # exactly the statement words: a missing key and a page key that is not one of them are refused by name
-        expected = set(STATEMENT_WORD_KEYS) | (set(READING_WORD_KEYS) if "readings" in opts else set())   # all-or-none: the 12 words of the reading (8) and of its cue (4) come with --readings and only then
+        expected = set(STATEMENT_WORD_KEYS) | (set(READING_WORD_KEYS) if "readings" in opts else set()) | ({READING_SOURCES_KEY} if "readings" in opts and "maths-names" in opts else set())   # all-or-none: the 12 words of the reading (8) and of its cue (4) come with --readings and only then, and the 41st (the Sources heading) with the maths options too
         wrong = [("SKEL-STATEMENT-WORDS", k, "missing") for k in sorted(expected - set(words))] + [("SKEL-STATEMENT-WORDS", k, "is not a statement word") for k in sorted(set(words) - expected)]
         if wrong:
             return refuse(wrong)
@@ -2503,10 +2831,10 @@ def _run(opts):
     problems = bs._strings_problems(strings)
     if problems:
         return refuse(problems)
-    for k in READING_BUILDER_KEYS:   # checked above with the others, and not written: the page does not read them
+    for k in READING_BUILDER_KEYS + (READING_SOURCES_KEY,):   # checked above with the others, and not written: the page does not read them
         if k in words:
             strings.pop(k, None)
-    entries = None
+    entries, reading_errors, maths_surface = None, (), "readings" in opts and "maths-names" in opts   # the maths surface: the readings file's own refusals and the heading check wait until the three tables have passed (C7), inside `build`
     if "readings" in opts:   # the readings file: its shape, its texts, names and dates are checked here; its targets and quotes are checked by the build, which has the statements and the source
         try:
             raw_readings = _read_bounded(opts["readings"], READING_FILE_LIMIT)
@@ -2515,15 +2843,17 @@ def _run(opts):
                 return refuse([("SKEL-STATEMENT-READING-FILE", "too-large", "")])
             raise Unreadable(f"--readings: cannot read {opts['readings']}: {e.reason}")
         errors, entries = _reading_entries(raw_readings, os.path.dirname(os.path.abspath(opts["readings"])))
-        if errors:
+        if errors and maths_surface:
+            reading_errors = errors
+        elif errors:
             return refuse(errors)
-        errors = _reading_heading_errors(entries, words)   # after the text, name and date checks (above), before the quotes, the targets and the rest of the build (`build`): the first class that fails is the one printed
+        errors = [] if maths_surface else _reading_heading_errors(entries, words)   # after the text, name and date checks (above), before the quotes, the targets and the rest of the build (`build`): the first class that fails is the one printed
         if errors:
             return refuse(errors)
     maths = None
     if "maths-names" in opts:   # the three table files (all three are named: checked above): a file that cannot be read is exit 2, one that is not JSON, or is too large, reaches the build as no object and is refused `SKEL-MATHS-ROWS <table> - shape` with the other tables' problems
         maths = {}
-        for t in MATHS_TABLES:
+        for t in MATHS_TABLES + (("files",) if "maths-files" in opts else ()):   # the files table (A7) is read the same way, last
             try:
                 raw_table = _read_bounded(opts["maths-" + t], MATHS_FILE_LIMIT)
             except SourceError as e:
@@ -2537,7 +2867,7 @@ def _run(opts):
                 maths[t] = None
     errors, files, rows, rep = build(opts["grh"], opts["pin"], strings, [g["id"] for g in outline["groups"]], opts["ilean-dir"], opts.get("source-prefix", SOURCE_PREFIX),
                                        _scale_from_text(opts["open-scale-floor"]) if "open-scale-floor" in opts else None, opts.get("notes-lean-dir"),
-                                       opts["statements-for"].split(",") if "statements-for" in opts else None, opts.get("statement-page-url"), opts.get("statement-page-title"), entries, maths)
+                                       opts["statements-for"].split(",") if "statements-for" in opts else None, opts.get("statement-page-url"), opts.get("statement-page-title"), entries, maths, words if maths_surface else None, reading_errors)
     if errors:
         return refuse([(c, opts["open-scale-floor"], r) if c == "GRAPH-SCALE-FLOOR" else (c, k, r) for c, k, r in errors])   # the floor is named as it was typed (`1e400`, not `inf`)
     try:
@@ -3433,6 +3763,16 @@ def _mth_cards(files):
     return out
 
 
+def _mth_report_lines(tables, built, ids):
+    """The three `maths <table>: ...` lines the build must print, derived from the parsed table files `tables` ({table: {"rows": [...]}}), the full names of the statements of the build `built` and the file ids `ids`: n = the rows, m = the rows of a statement of the build (notation: of a file of `ids`), k = n - m."""
+    out = []
+    for t in MATHS_TABLES:
+        rows = tables[t]["rows"]
+        used = sum(1 for r in rows if (r["file"] in ids if t == "notation" else r["statement"] in built))
+        out.append("maths %s: %d rows, %d used, %d not in this build" % (t, len(rows), used, len(rows) - used))
+    return out
+
+
 def _mth_cli(d, g, names=None, statements=None, notation=None, extra=(), ids=",".join(RDC_FILES), out="out"):
     """`_stm_cli` of the fixture folder `g` with --statements-for `ids` (none when `ids` is None) and one `--maths-*` option for each table given (a table is a Python object written as JSON, or bytes written as they are)."""
     more = []
@@ -3443,6 +3783,160 @@ def _mth_cli(d, g, names=None, statements=None, notation=None, extra=(), ids=","
                 f.write(table if isinstance(table, bytes) else json.dumps(table).encode("utf-8"))
             more += ["--maths-" + opt, p]
     return _stm_cli(d, g, (["--statements-for", ids] if ids is not None else []) + more + list(extra), out=out)
+
+
+# ---- the readings in the maths surface (contract section 34, C1 to C7 and B4): fixtures and helpers of the MTR cases; every file, name, reading and sentence here is made up.
+MTR_A = _stm_src("/-- **Alpha result.** One. Two is longer. -/\ntheorem alpha : True := trivial\n\n/-- Beta one. Beta two. -/\nlemma beta : True := trivial\n\ndef primeRemainder : Nat := 0\n\ntheorem countError : True := trivial\n")
+MTR_B = _stm_src("/-- Bee one. -/\ntheorem bdef : True := trivial\n\nlemma ne_of_lt : True := trivial\n")
+MTR_SRCS = dict(MTH_SRCS, **{"New/P/A": MTR_A, "New/P/B": MTR_B})
+
+
+def _mtr_decls(src, names):
+    """{name: range entry} of the declarations `names` of the source `src`, each placed on its own line (the entry's 5th number, the NAME line, counts from 0: what the compiled index holds)."""
+    lines, out = src.split("\n"), {}
+    for n in names:
+        i = next(k for k, ln in enumerate(lines) if re.match(r"(theorem|lemma|def) %s\b" % re.escape(n), ln))
+        col = lines[i].index(n)
+        start = i - 1 if i > 0 and lines[i - 1].startswith("/--") else i   # a declaration with a doc-string starts, in the index, at the doc-string's line: the name line is another number
+        out[n] = [start, 0, i, len(lines[i]), i, col, i, col + len(n)]
+    return out
+
+
+def _mtr_at(line, width=9):
+    """A range entry that places a declaration on the 1-BASED source line `line` (the index counts from 0)."""
+    return [line - 1, 0, line - 1, width, line - 1, 8, line - 1, width]
+
+
+MTR_LIB = _stm_ilean("Lib/Other/Srcs", {"Foo.one": _mtr_at(11), "Foo.dup": _mtr_at(21), "Bar.dup": _mtr_at(31), "Foo.integral_q": _mtr_at(41), "zed": _mtr_at(51), "Foo.zed": _mtr_at(61)})   # a library module of the repository's own (`src/Lib/...`): known to the index, no source file in the fixture
+MTR_ILEANS = dict(MTH_ILEANS, **{"New/P/A": _stm_ilean("New/P/A", _mtr_decls(MTR_A, ("alpha", "beta", "primeRemainder", "countError"))), "New/P/B": _stm_ilean("New/P/B", _mtr_decls(MTR_B, ("bdef", "ne_of_lt"))),
+                                 "Lib/Other/Srcs": MTR_LIB})
+MTR_LN = {n: _rdg_ln(MTR_A, ("theorem " if n in ("alpha", "countError") else "lemma " if n == "beta" else "def ") + n) for n in ("alpha", "beta", "primeRemainder", "countError")}   # the 1-based line of each declaration of A
+MTR_LNB = _rdg_ln(MTR_B, "theorem bdef")   # the line of bdef in B
+MTR_DOC_ALPHA, MTR_DOC_BETA = _rdg_ln(MTR_A, "/-- **Alpha"), _rdg_ln(MTR_A, "/-- Beta one")   # the (one) line of each doc-string
+MTR_NAMES = [_mth_n("alpha", "Alpha result"), _mth_n("beta", "Beta lemma"), _mth_n("bdef", "Bee def"), _mth_n("countError", "Count error"), _mth_n("primeRemainder", "Prime remainder")]
+MTR_FILE_OF = {"alpha": "lean-p-a", "beta": "lean-p-a", "primeRemainder": "lean-p-a", "countError": "lean-p-a", "bdef": "lean-p-b", "ne_of_lt": "lean-p-b"}
+MTR_WORDS = dict(RDG_WORDS, decl_reading_sources="Sources")   # the 41 words of the overlay file of the maths surface
+MTR_H = {k: RDG_WORDS[k] for k in RDG_HEADING_KEYS}
+MTR_OPENER = "The repository's comment says:"
+
+
+def _mtr_res(words, lean, path, line):
+    """A `result` bullet of the Sources section."""
+    return "- %s: `%s` (%s line %d)" % (words, lean, path, line)
+
+
+def _mtr_own(line=None):
+    """The result bullet of the reading's own statement, alpha, at its right line."""
+    return _mtr_res("Alpha result", "alpha", "src/New/P/A.lean", MTR_LN["alpha"] if line is None else line)
+
+
+def _mtr_quote(quoted):
+    """A quote paragraph in the new form."""
+    return '%s "%s"' % (MTR_OPENER, quoted)
+
+
+def _mtr_text(uses="- Standing assumptions: none.", target="It is a number.", argument="It is trivial.", quotes=(), adds=None, sources=None, between=""):
+    """(the authored text, the visible text it should give) of a reading in the maths surface: the headings in order, a made-up paragraph each, the quote paragraphs after the argument, then the Sources section
+    (`sources`: its lines; None: the own result of alpha; False: no Sources section at all). The visible text is what comes before the Sources heading, trailing newlines taken off."""
+    parts = ["## " + MTR_H["decl_reading_uses"], uses, "## " + MTR_H["decl_reading_target"], target, "## " + MTR_H["decl_reading_argument"], argument] + list(quotes)
+    if adds is not None:
+        parts += ["## " + MTR_H["decl_reading_adds"], adds]
+    body = "\n\n".join(parts) + between
+    if sources is False:
+        return body + "\n", body.rstrip("\n")
+    lines = [_mtr_own()] if sources is None else list(sources)
+    return body + "\n\n## Sources\n\n" + "\n".join(lines) + "\n", body.rstrip("\n")
+
+
+def _mtr_e(statement="alpha", **kw):
+    """An entry of the readings file for a statement of the fixture."""
+    return _rdg_entry(statement, file=MTR_FILE_OF.get(statement, "lean-p-a"), **kw)
+
+
+def _mtr_go(pairs, names=MTR_NAMES, words=MTR_WORDS, extra=(), maths=True, tables=None, files=None, readings=True):
+    """(exit code, the SKEL- lines, {statement: written reading} or None, whether OUT_DIR exists, all stdout lines) of the command line for the fixture of two parts and four files with `--readings` over `pairs`
+    ([(entry, text or bytes)], each text planted as its own file) and, with `maths`, the three tables (`tables` whole, else the names `names` and two empty tables). `words` is the overlay file (41 keys)."""
+    with _tmp() as d:
+        g = _tree(d, RDC_BODY, MTR_SRCS, ileans=MTR_ILEANS)
+        base = os.path.join(d, "rd")
+        os.makedirs(base)
+        entries = []
+        for i, (e, t) in enumerate(pairs):
+            with open(os.path.join(base, "t%d.md" % i), "wb") as f:
+                f.write(t if isinstance(t, bytes) else t.encode("utf-8"))
+            entries.append(dict(e, text_path="t%d.md" % i))
+        rp = os.path.join(base, "readings.json")
+        with open(rp, "w", encoding="utf-8") as f:
+            json.dump(entries, f)
+        more = ["--statements-for", ",".join(RDC_FILES)] + (["--readings", rp] if readings else [])
+        if maths:
+            tabs = tables if tables is not None else {"names": {"rows": list(names)}, "statements": {"rows": []}, "notation": {"rows": []}}
+            for t in MATHS_TABLES:
+                p = os.path.join(d, "maths-%s.json" % t)
+                with open(p, "wb") as f:
+                    f.write(tabs[t] if isinstance(tabs[t], bytes) else json.dumps(tabs[t]).encode("utf-8"))
+                more += ["--maths-" + t, p]
+        r = _stm_cli(d, g, more + list(extra), words=words)
+        got = {e["statement"]: _rdg_step(d, MTH_IDS[e["statement"]]).get("reading") for e in entries} if r[0] == 0 and readings else None
+        if files is not None and r[0] == 0:
+            files.update(_tree_files(os.path.join(d, "out")))
+    return r[0], _rdg_skel(r[1]), got, r[3], r[1]
+
+
+def _mtr_one(text, entry=None, **kw):
+    """`_mtr_go` for ONE reading of alpha: (exit code, the SKEL- lines, its written reading or None, whether OUT_DIR exists)."""
+    r = _mtr_go([(entry or _mtr_e(), text)], **kw)
+    return r[0], r[1], (r[2] or {}).get("alpha"), r[3]
+
+
+def _mtr_chunks(text):
+    """The chunks of `text` as the page's rule gives them, found by reading the LINES, not by the tool's regular expression: a BLANK line (only spaces and tabs) that ends with a newline, and every blank line
+    right after it, are ONE separator when they follow a line that ends with a newline; everything else belongs to the chunk."""
+    lines = text.split("\n")   # the last element is the text after the last newline: it ends with none
+    n, out, cur, i = len(lines), [], [], 0
+    while i < n:
+        j = i + 1
+        while j < n - 1 and lines[j].strip(" \t") == "":
+            j += 1
+        if i < n - 1 and j > i + 1:
+            out.append("\n".join(cur + [lines[i]]))
+            cur, i = [], j
+        else:
+            cur.append(lines[i])
+            i += 1
+    out.append("\n".join(cur))
+    return out
+# ---- the files table (contract section 34, A7; the MTF cases): helpers; every file, summary and title here is made up.
+
+def _mtf_f(file, summary="A made-up summary of the file.", title=None, status="draft"):
+    """A row of the files table (`title` only when given)."""
+    row = dict({"file": file, "summary": summary}, **_mth_stamp(status))
+    if title is not None:
+        row["title"] = title
+    return row
+
+
+def _mtf_run(files, names=(), statements=(), notation=(), ids=RDC_FILES, **kw):
+    """(errors, files, rows, report) of a build of the MTH fixture with the three tables and the files table `files` (a list of rows, or a whole table object)."""
+    tables = dict(_mth_tables(names, statements, notation), files=files if isinstance(files, dict) else {"rows": list(files)})
+    return _mth_run(ids=ids, tables=tables, **kw)
+
+
+def _mtf_why(files, **kw):
+    """The refusal lines of a build with the files table `files`, or None when it built."""
+    return _mth_why(_mtf_run(files, **kw)[0])
+
+
+def _mtf_cli(d, g, files=None, names=True, statements=True, notation=True, extra=(), ids=",".join(RDC_FILES), out="out"):
+    """`_mth_cli` with `--maths-files` (a Python object written as JSON, or bytes as they are) and the three tables empty (a table given as None is left out of the command line)."""
+    more = []
+    if files is not None:
+        p = os.path.join(d, "maths-files.json")
+        with open(p, "wb") as fh:
+            fh.write(files if isinstance(files, bytes) else json.dumps(files).encode("utf-8"))
+        more += ["--maths-files", p]
+    T = {"rows": []}
+    return _mth_cli(d, g, names=T if names is True else names, statements=T if statements is True else statements, notation=T if notation is True else notation, extra=more + list(extra), ids=ids, out=out)
 
 
 def _selftest_cases():
@@ -8579,12 +9073,274 @@ def _selftest_cases():
                         "SKEL-MATHS-NAMES bdef chars", "SKEL-MATHS-STATEMENTS cdef shape", "SKEL-MATHS-NOTATION lean-nope z file"], False,
                     1, ["SKEL-MATHS-ROWS names - shape", "SKEL-MATHS-STATEMENTS cdef shape"], False))
 
+    # ---- the files table (MTF cases; contract section 34, A7): a fourth table, optional, keyed by the FILE step
+
+    @case("MTF-OPTIONS", "`--maths-files` is OPTIONAL and needs the three: alone it is refused `SKEL-MATHS-OPTIONS files needs the three` (with or without `--statements-for`; exit 1; OUT_DIR not written); with only some of the three, the missing ones "
+                         "are named first and the files line last; with the three and `--statements-for` it builds (exit 0); the three without `--statements-for` are `maths needs --statements-for`; an option given twice, with no value, or naming a missing file is exit 2")
+    def _():
+        T = {"rows": []}
+        out = {}
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            for label, kw in (("alone", dict(files=T, names=None, statements=None, notation=None)), ("alone-no-for", dict(files=T, names=None, statements=None, notation=None, ids=None)),
+                              ("names+files", dict(files=T, statements=None, notation=None)), ("all", dict(files=T)), ("all-no-for", dict(files=T, ids=None))):
+                r = _mtf_cli(d, g, out="o-" + label, **kw)
+                out[label] = (r[0], [x for x in r[1] if x.startswith("SKEL-")], r[3])
+            twice = _mtf_cli(d, g, files=T, extra=["--maths-files", os.path.join(d, "maths-files.json")], out="o-twice")
+            novalue = _mtf_cli(d, g, extra=["--maths-files"], out="o-novalue")
+            missing = _mtf_cli(d, g, extra=["--maths-files", os.path.join(d, "nope.json")], out="o-missing")
+        files_line = "SKEL-MATHS-OPTIONS files needs the three"
+        return _eq((out, twice[0], twice[3], novalue[0], novalue[3], missing[0], missing[3]),
+                   ({"alone": (1, [files_line], False), "alone-no-for": (1, [files_line], False),
+                     "names+files": (1, ["SKEL-MATHS-OPTIONS maths-statements is missing", "SKEL-MATHS-OPTIONS maths-notation is missing", files_line], False),
+                     "all": (0, [], True), "all-no-for": (1, ["SKEL-MATHS-OPTIONS maths needs --statements-for"], False)}, 2, False, 2, False, 2, False))
+
+    @case("MTF-ABSENT", "WITHOUT `--maths-files` nothing of the files table is written and nothing is printed: no step file holds `summary`, no `maths files` line (the report, the command line), the card and entry titles of the files are the outline's; "
+                        "with the option and an EMPTY table (`{\"rows\": []}`) the written tree is byte-for-byte that of the build without it and only the report differs (`maths files: 0 rows, 0 used, 0 not in this build`), through the function and through the command line")
+    def _():
+        e0, f0, r0, p0 = _mth_run()
+        e1, f1, r1, p1 = _mtf_run([])
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            a = _mtf_cli(d, g, out="o-a")
+            b = _mtf_cli(d, g, files={"rows": []}, out="o-b")
+            ta, tb = _tree_files(os.path.join(d, "o-a")), _tree_files(os.path.join(d, "o-b"))
+        line = lambda lines: [x for x in lines if x.startswith("maths files")]
+        return _eq((e0, e1, [k for k, v in f0.items() if b'"summary"' in v], f0 == f1, line(report_lines(p0)), line(report_lines(p1)), [_j(f0, "graph/step/lean-p-%s.json" % x)["card"]["title"] for x in "abc"],
+                    (a[0], b[0]), line(a[1]), line(b[1]), ta == tb, len(ta) > 0, [x for x in a[1] if not x.startswith("maths files")] == [x for x in b[1] if not x.startswith("maths files")]),
+                   ([], [], [], True, [], ["maths files: 0 rows, 0 used, 0 not in this build"], ["a", "b", "c"], (0, 0), [], ["maths files: 0 rows, 0 used, 0 not in this build"], True, True, True))
+
+    # ---- the rows (A2) of the files table
+
+    @case("MTF-ROWS-KEYS", "a files row's keys (A2): a MISSING key (`file`, `summary`, `by`, `date`, `status`) and an UNKNOWN key (`statement`, a key of another table) are each `SKEL-MATHS-ROWS files <file> key <name>` (a row with no `file` is `row#<k>`); "
+                           "`title` is optional (a row with and without it passes); a row that is not an object, or whose `file` is not text, is `row#<k> shape`; a `summary` or a `title` that is not text is `SKEL-MATHS-FILES <file> shape`; "
+                           "an empty `by`, an impossible `date`: `by`, `date`")
+    def _():
+        ok = _mtf_f("lean-p-a", title="A title")
+        drop = lambda r, k: {a: b for a, b in r.items() if a != k}
+        run = lambda row: _mtf_why([row])
+        R = lambda who, why: ["SKEL-MATHS-ROWS files %s %s" % (who, why)]
+        F = lambda why: ["SKEL-MATHS-FILES lean-p-a " + why]
+        return _eq({"ok": (run(ok), run(drop(ok, "title"))), "no-summary": run(drop(ok, "summary")), "no-file": run(drop(ok, "file")), "extra": run(dict(ok, extra=1)), "statement-key": run(dict(ok, statement="alpha")),
+                    "not-object": run("lean-p-a"), "file-int": run(dict(ok, file=3)), "summary-int": run(dict(ok, summary=5)), "summary-null": run(dict(ok, summary=None)), "title-int": run(dict(ok, title=5)),
+                    "no-by": run(drop(ok, "by")), "no-date": run(drop(ok, "date")), "no-status": run(drop(ok, "status")), "by-empty": run(dict(ok, by="")), "bad-date": run(dict(ok, date="2026-02-30"))},
+                   {"ok": (None, None), "no-summary": R("lean-p-a", "key summary"), "no-file": R("row#1", "key file"), "extra": R("lean-p-a", "key extra"), "statement-key": R("lean-p-a", "key statement"),
+                    "not-object": R("row#1", "shape"), "file-int": R("row#1", "shape"), "summary-int": F("shape"), "summary-null": F("shape"), "title-int": F("shape"),
+                    "no-by": R("lean-p-a", "key by"), "no-date": R("lean-p-a", "key date"), "no-status": R("lean-p-a", "key status"), "by-empty": R("lean-p-a", "by"), "bad-date": R("lean-p-a", "date")})
+
+    @case("MTF-ROWS-STATUS", "`status` is `draft` or `read` (anything else is `SKEL-MATHS-ROWS files <file> status`); `read_by` and `read_date` are present EXACTLY when it is `read`, and `read_by` differs from `by`: a read row without either, a draft row with either, "
+                             "the same reader are `read-fields`; an impossible `read_date` is `date`; the neighbours (a draft row, a whole read row) pass")
+    def _():
+        run = lambda row: _mtf_why([row])
+        L = lambda why: ["SKEL-MATHS-ROWS files lean-p-a " + why]
+        d, r = _mtf_f("lean-p-a"), _mtf_f("lean-p-a", status="read")
+        drop = lambda row, k: {a: b for a, b in row.items() if a != k}
+        return _eq({"draft": run(d), "read": run(r), "read-no-by": run(drop(r, "read_by")), "read-no-date": run(drop(r, "read_date")), "draft-read-by": run(dict(d, read_by="Agent Two")), "draft-read-date": run(dict(d, read_date="2026-11-28")),
+                    "same-reader": run(dict(r, read_by=r["by"])), "bad-status": run(dict(d, status="final")), "status-int": run(dict(d, status=1)), "bad-read-date": run(dict(r, read_date="2026-13-01"))},
+                   {"draft": None, "read": None, "read-no-by": L("read-fields"), "read-no-date": L("read-fields"), "draft-read-by": L("read-fields"), "draft-read-date": L("read-fields"),
+                    "same-reader": L("read-fields"), "bad-status": L("status"), "status-int": L("status"), "bad-read-date": L("date")})
+
+    @case("MTF-ROWS-DUP-FILE", "ONE row per file step: a second row for one file is `SKEL-MATHS-ROWS files <file> duplicate` (two rows for two files pass); a row whose `file` is not one of `--statements-for` (a file of the fixture left out of the list, an id that is no step, "
+                               "a GROUP step) is `SKEL-MATHS-FILES <file> file`, and the same file listed passes")
+    def _():
+        short = ("lean-p-a", "lean-p-b", "lean-q-d")
+        return _eq((_mtf_why([_mtf_f("lean-p-a"), _mtf_f("lean-p-a", "Another.")]), _mtf_why([_mtf_f("lean-p-a"), _mtf_f("lean-p-b")]),
+                    _mtf_why([_mtf_f("lean-p-c")], ids=short), _mtf_why([_mtf_f("lean-p-c")]), _mtf_why([_mtf_f("lean-nope")]), _mtf_why([_mtf_f("lean-p-g-one")]),
+                    _mtf_why([_mtf_f("lean-p-a"), _mtf_f("lean-p-c")], ids=short)),
+                   (["SKEL-MATHS-ROWS files lean-p-a duplicate"], None, ["SKEL-MATHS-FILES lean-p-c file"], None, ["SKEL-MATHS-FILES lean-nope file"], ["SKEL-MATHS-FILES lean-p-g-one file"], ["SKEL-MATHS-FILES lean-p-c file"]))
+
+    @case("MTF-ROWS-FILE", "through the command line, a files table file that is not JSON, is not an object, has a key besides `rows`, or whose `rows` is not a list is `SKEL-MATHS-ROWS files - shape` (exit 1, nothing written); the neighbour, `{\"rows\": []}`, builds")
+    def _():
+        out = {}
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            for label, bad in (("not-json", b"{"), ("array", b"[]"), ("extra-key", b'{"rows": [], "x": 1}'), ("rows-object", b'{"rows": {}}'), ("no-rows", b"{}"), ("empty", b"")):
+                r = _mtf_cli(d, g, files=bad, out="o-" + label)
+                out[label] = (r[0], [x for x in r[1] if x.startswith("SKEL-")], r[3])
+            fine = _mtf_cli(d, g, files={"rows": []}, out="o-fine")
+        return _eq((out, fine[0]), ({label: (1, ["SKEL-MATHS-ROWS files - shape"], False) for label in ("not-json", "array", "extra-key", "rows-object", "no-rows", "empty")}, 0))
+
+    # ---- the summary (A7): 1 to 600 code points, the CHARACTERS rule, no `[[`, no `.lean`, no `line N`, no declaration name (P, underscore allowed)
+
+    @case("MTF-SUM-SHAPE", "a summary has 1 to 600 CODE POINTS and no newline: `SKEL-MATHS-FILES <file> shape` for the empty text, 601 characters (and 601 outside the BMP, which a UTF-16 count would reach at 301), `a\\nb` and `a\\rb` (both also `chars`) "
+                           "and a non-text value; 600 characters, 600 outside the BMP, 600 `é` and a text with code spans pass")
+    def _():
+        run = lambda s: _mtf_why([_mtf_f("lean-p-a", s)])
+        S, astral = ["SKEL-MATHS-FILES lean-p-a shape"], "\U0001d4d0"
+        C = ["SKEL-MATHS-FILES lean-p-a chars"]
+        return _eq({"600": run("x" * 600), "601": run("x" * 601), "600-astral": run(astral * 600), "601-astral": run(astral * 601), "600-e": run("é" * 600), "empty": run(""), "newline": run("a\nb"), "cr": run("a\rb"),
+                    "code": run("`n ≤ x` and `1/2`"), "list": run(["x"]), "dict": run({"a": 1})},
+                   {"600": None, "601": S, "600-astral": None, "601-astral": S, "600-e": None, "empty": S, "newline": S + C, "cr": S + C, "code": None, "list": S, "dict": S})
+
+    @case("MTF-SUM-CHARS", "the CHARACTERS rule on a summary: a control character (Unicode category Cc: BEL, tab, NUL) or a lone surrogate (not encodable as UTF-8) is `SKEL-MATHS-FILES <file> chars`, never an uncaught exception; "
+                           "a no-break space, a zero-width space and a bidi mark pass (typesetting may need them)")
+    def _():
+        run = lambda s: _mtf_why([_mtf_f("lean-p-a", s)])
+        C = ["SKEL-MATHS-FILES lean-p-a chars"]
+        return _eq({t: run(t) for t in ("a\x07b", "a\tb", "a\x00b", "a\ud800b", "a b", "a​b", "a‮b", "ab")},
+                   {"a\x07b": C, "a\tb": C, "a\x00b": C, "a\ud800b": C, "a b": None, "a​b": None, "a‮b": None, "ab": None})
+
+    @case("MTF-SUM-VISIBLE", "a summary holds no declaration name the index knows (predicate P, underscore ALLOWED: `R_q` and `my_name` pass; `Foo.fullName`, `primeRemainder`, `CMType`, `Nat.le` are `SKEL-MATHS-FILES <file> P <token>`), no `.lean` (`lean-file`), "
+                             "no `line` or `lines` followed by a number (`line-number`: `line 12`, `lines 3-4`; `baseline 3` and `line one` pass) and no `[[` (`link`); a plain word that is a short name (`le`, `Prime`) is not flagged; several problems are printed in the order P, lean-file, line-number, link")
+    def _():
+        run = lambda s: _mtf_why([_mtf_f("lean-p-a", s)])
+        W = lambda why: ["SKEL-MATHS-FILES lean-p-a " + why]
+        return _eq({"fullName": run("It uses `Foo.fullName` here."), "short": run("It uses primeRemainder here."), "cap": run("A CMType appears."), "nat": run("`Nat.le` holds."), "R_q": run("The error R_q is small."), "my_name": run("A `my_name` holds."),
+                    "le": run("An le and a Prime appear."), "lean": run("See the file A.lean."), "line": run("It is at line 12."), "lines": run("It is at lines 3-4."), "baseline": run("The baseline 3 holds."), "line-one": run("The line one is short."),
+                    "link": run("See [[the note]]."), "bracket": run("See [the note]."),
+                    "all": run("Foo.fullName in A.lean at line 12 and [[x]]")},
+                   {"fullName": W("P Foo.fullName"), "short": W("P primeRemainder"), "cap": W("P CMType"), "nat": W("P Nat.le"), "R_q": None, "my_name": None, "le": None, "lean": W("lean-file"), "line": W("line-number"), "lines": W("line-number"),
+                    "baseline": None, "line-one": None, "link": W("link"), "bracket": None, "all": W("P Foo.fullName") + W("lean-file") + W("line-number") + W("link")})
+
+    # ---- the title (A7): optional, 1 to 200 code points, no backtick, the same checks as the summary
+
+    @case("MTF-TITLE-LIMITS", "a `title` has 1 to 200 CODE POINTS and no newline: 201 characters (and 201 outside the BMP), the empty text, `a\\nb` (also `chars`) and a non-text value are `SKEL-MATHS-FILES <file> shape`; 200 characters, 200 outside the BMP and 200 `é` pass; "
+                             "a row with no `title` passes (the title is optional)")
+    def _():
+        run = lambda t: _mtf_why([dict(_mtf_f("lean-p-a"), title=t)])   # `title` set as given, null included
+        S, astral = ["SKEL-MATHS-FILES lean-p-a shape"], "\U0001d4d0"
+        return _eq({"200": run("x" * 200), "201": run("x" * 201), "200-astral": run(astral * 200), "201-astral": run(astral * 201), "200-e": run("é" * 200), "empty": run(""), "newline": run("a\nb"), "int": run(5), "none": run(None),
+                    "absent": _mtf_why([_mtf_f("lean-p-a")])},
+                   {"200": None, "201": S, "200-astral": None, "201-astral": S, "200-e": None, "empty": S, "newline": S + ["SKEL-MATHS-FILES lean-p-a chars"], "int": S, "none": S, "absent": None})
+
+    @case("MTF-TITLE-CHECKS", "the other checks of a `title`: a backtick is `SKEL-MATHS-FILES <file> backtick` (a summary may hold code spans: that passes); the CHARACTERS rule (`chars`), P with underscore allowed (`The prime number theorem for the remainders R_q` passes, and so does `About my_name`, a declared short name with an underscore: `R_q` has 3 characters and is never flagged, so it cannot tell the rule apart;"
+                              "`Foo.fullName` is `P Foo.fullName`), `.lean`, `line 12` and `[[` as for the summary; one line for a problem found in both the summary and the title, in the order shape, chars, P, lean-file, line-number, link, backtick")
+    def _():
+        run = lambda t, s="Made up.": _mtf_why([_mtf_f("lean-p-a", s, title=t)])
+        W = lambda why: ["SKEL-MATHS-FILES lean-p-a " + why]
+        return _eq({"backtick": run("The `R` number"), "summary-code": run("A title", "The `R` number is small."), "chars": run("a\x07b"), "surrogate": run("a\ud800b"), "nbsp": run("a b"), "real": run("The prime number theorem for the remainders R_q"), "underscore": run("About my_name"),
+                    "P": run("About Foo.fullName"), "lean": run("About A.lean"), "line": run("At line 12"), "link": run("About [[x]]", ), "both-link": run("About [[x]]", "Also [[y]]."), "both-P": run("About primeRemainder", "Also primeRemainder."),
+                    "mixed": run("`x` [[y]] A.lean", "Foo.fullName and line 3")},
+                   {"backtick": W("backtick"), "summary-code": None, "chars": W("chars"), "surrogate": W("chars"), "nbsp": None, "real": None, "underscore": None, "P": W("P Foo.fullName"), "lean": W("lean-file"), "line": W("line-number"), "link": W("link"),
+                    "both-link": W("link"), "both-P": W("P primeRemainder"), "mixed": W("P Foo.fullName") + W("lean-file") + W("line-number") + W("link") + W("backtick")})
+
+    # ---- what is written (A7 WRITTEN): `summary` on the FILE step; the card title and the group's entry title when a row has a `title`
+
+    def _mtf_entry(f, group, fid):
+        """The closed entry of the file step `fid` in the `children` of its group step `group`."""
+        return next(c for c in _j(f, "graph/step/%s.json" % group)["children"] if c["id"] == fid)
+
+    @case("MTF-WRITTEN-SUMMARY", "on the FILE step of a file with a row, `summary` = {\"status\": <the row's status>, \"text\": <the row's summary>} (a draft row says `draft`, a read row `read`; two keys); a file with NO row has no `summary`; no statement step, no part or "
+                                 "group step and no entry holds a `summary`")
+    def _():
+        e, f, r, p = _mtf_run([_mtf_f("lean-p-a", "Summary one.", status="read"), _mtf_f("lean-p-b", "Summary `two`.", title="Second")])
+        has = sorted(k for k, v in f.items() if b'"summary"' in v)
+        return _eq((e, _j(f, "graph/step/lean-p-a.json").get("summary"), _j(f, "graph/step/lean-p-b.json").get("summary"), list(_j(f, "graph/step/lean-p-a.json").get("summary", {})),
+                    [k for k in ("lean-p-c", "lean-q-d") if "summary" in _j(f, "graph/step/%s.json" % k)], has),
+                   ([], {"status": "read", "text": "Summary one."}, {"status": "draft", "text": "Summary `two`."}, ["status", "text"], [], ["graph/step/lean-p-a.json", "graph/step/lean-p-b.json"]))
+
+    @case("MTF-WRITTEN-TITLE", "when a row has a `title`, the file step's `card.title` AND the `title` of its closed entry in the GROUP step's `children` are that text (a plain string); a row with no `title` (summary only) and a file with no row keep the outline's title "
+                               "(`b`, `d`) on the card and on the entry; across groups (the file of the second group too); no `title` of a statement or of a group changes")
+    def _():
+        e0, f0, r0, p0 = _mth_run()
+        e, f, r, p = _mtf_run([_mtf_f("lean-p-a", "One.", title="Title of the first file"), _mtf_f("lean-p-b", "Two."), _mtf_f("lean-p-c", "Three.", title="The remainders R_q")])
+        card = lambda fid, files=f: _j(files, "graph/step/%s.json" % fid)["card"]["title"]
+        entry = lambda fid, grp, files=f: _mtf_entry(files, grp, fid)["title"]
+        cards_of = lambda files: {k: [x["title"] for x in [json.loads(v.decode("utf-8"))["card"]] + json.loads(v.decode("utf-8"))["children"]] for k, v in files.items() if k.startswith("graph/step/") and "lean-p-a.json" not in k
+                                  and "lean-p-c.json" not in k and "lean-p-g-one.json" not in k and "lean-p-g-two.json" not in k}
+        return _eq((e, card("lean-p-a"), entry("lean-p-a", "lean-p-g-one"), card("lean-p-b"), entry("lean-p-b", "lean-p-g-one"), card("lean-p-c"), entry("lean-p-c", "lean-p-g-two"), card("lean-q-d"), entry("lean-q-d", "lean-q-g-three"),
+                    cards_of(f) == cards_of(f0), [type(card("lean-p-a")).__name__, type(entry("lean-p-a", "lean-p-g-one")).__name__]),
+                   ([], "Title of the first file", "Title of the first file", "b", "b", "The remainders R_q", "The remainders R_q", "d", "d", True, ["str", "str"]))
+
+    @case("MTF-WRITTEN-SAME-TITLE", "the title override is keyed by the file STEP ID, never by the title text: two files of one group with the SAME outline title (`a`), a title row for ONE of them only: that file's card AND its entry in the group step's `children` get the "
+                                    "new title, the other file's card and entry keep the shared outline title (tested for each of the two files in turn, so a first-match or a last-match by text is seen), the ids and the order of the children are unchanged; "
+                                    "the neighbour, the same fixture with summary-only rows (no title row), retitles nothing")
+    def _():
+        body = RDC_BODY.replace("(1): b", "(1): a")   # the files `lean-p-a` and `lean-p-b` now share the outline title `a`
+
+        def run(rows):
+            with _tmp() as d:
+                g = _tree(d, body, MTH_SRCS, ileans=MTH_ILEANS)
+                return build(g, PIN, dict(_strings(), **STM_WORDS), (), _ildir(g), statements_for=list(RDC_FILES), maths=dict(_mth_tables(), files={"rows": rows}))
+        titles = lambda f: [(_j(f, "graph/step/lean-p-a.json")["card"]["title"], _j(f, "graph/step/lean-p-b.json")["card"]["title"]), [(c["id"], c["title"]) for c in _j(f, "graph/step/lean-p-g-one.json")["children"]]]
+        e0, f0, r0, p0 = run([_mtf_f("lean-p-a", "One."), _mtf_f("lean-p-b", "Two.")])
+        eb, fb, rb, pb = run([_mtf_f("lean-p-a", "One."), _mtf_f("lean-p-b", "Two.", title="New title of b")])
+        ea, fa, ra, pa = run([_mtf_f("lean-p-a", "One.", title="New title of a"), _mtf_f("lean-p-b", "Two.")])
+        ids = lambda f: [(c["id"], c["kind"], c["path"]) for c in _j(f, "graph/step/lean-p-g-one.json")["children"]]
+        return _eq((e0, eb, ea, titles(f0), titles(fb), titles(fa), ids(f0) == ids(fb) == ids(fa), sorted(f0) == sorted(fb) == sorted(fa)),
+                   ([], [], [], [("a", "a"), [("lean-p-a", "a"), ("lean-p-b", "a")]], [("a", "New title of b"), [("lean-p-a", "a"), ("lean-p-b", "New title of b")]],
+                    [("New title of a", "a"), [("lean-p-a", "New title of a"), ("lean-p-b", "a")]], True, True))
+
+    @case("MTF-WRITTEN-IDS","ids do NOT move (ids come from the outline, never from the new title): the rows' (id, parent, order, premises, kind), the set of written files, every card's id and path and every entry's id and path are those of a build without the "
+                             "files table, with titles that differ from every outline title")
+    def _():
+        e0, f0, r0, p0 = _mth_run()
+        e1, f1, r1, p1 = _mtf_run([_mtf_f("lean-p-a", "One.", title="A new title for the first file"), _mtf_f("lean-p-c", "Three.", title="Another title"), _mtf_f("lean-q-d", "Four.", title="A third title")])
+        key = lambda rows: [(x["id"], x["parent"], x["order"], x["premises"], x["kind"]) for x in rows]
+        shape = lambda files: {k: ([(o["card"]["id"], o["card"]["path"], o["card"]["kind"])] + [(c["id"], c["path"], c["kind"]) for c in o["children"]]) for k, o in ((k, json.loads(v.decode("utf-8"))) for k, v in files.items() if k.startswith("graph/step/"))}
+        titles = [_j(f1, "graph/step/lean-p-a.json")["card"]["title"], _mtf_entry(f1, "lean-p-g-one", "lean-p-a")["title"], _j(f1, "graph/step/lean-q-d.json")["card"]["title"]]   # the titles DID change (else nothing moved by default)
+        return _eq((e0, e1, key(r0) == key(r1), sorted(f0) == sorted(f1), shape(f0) == shape(f1), len(shape(f1)) > 10, titles),
+                   ([], [], True, True, True, True, ["A new title for the first file", "A new title for the first file", "A third title"]))
+
+    @case("MTF-WRITTEN-NOTHING-ELSE", "nothing else changes: between a build without the files table and one with rows (with titles, with statements and with a reading on a statement), every file that is not a step file is byte-identical, and every step file equals its twin once "
+                                      "the file steps' `summary` and the `title` of the titled files' cards and entries are taken away")
+    def _():
+        def norm(raw, titled):
+            o = json.loads(raw.decode("utf-8"))
+            for x in [o["card"]] + o["children"]:
+                if x["id"] in titled:
+                    x["title"] = ""
+            o.pop("summary", None)
+            return o
+        titled = {"lean-p-a", "lean-p-c"}
+        rows = [_mtf_f("lean-p-a", "One.", title="Title one"), _mtf_f("lean-p-b", "Two.", status="read"), _mtf_f("lean-p-c", "Three.", title="Title three")]
+        out = []
+        for readings in (None, [_rdc_entry("alpha")]):
+            e0, f0, r0, p0 = _mth_run(names=[_mth_n("alpha", "Alpha name")], statements=[_mth_s("alpha")], notation=[_mth_t("lean-p-a")], readings=readings)
+            e1, f1, r1, p1 = _mtf_run(rows, names=[_mth_n("alpha", "Alpha name")], statements=[_mth_s("alpha")], notation=[_mth_t("lean-p-a")], readings=readings)
+            steps = sorted(k for k in f0 if k.startswith("graph/step/"))
+            out.append((e0, e1, sorted(f0) == sorted(f1), [k for k in f0 if not k.startswith("graph/step/") and f0[k] != f1[k]], [k for k in steps if norm(f0[k], titled) != norm(f1[k], titled)], [k for k in steps if f0[k] != f1[k]]))
+        return _eq(out, [([], [], True, [], [], ["graph/step/lean-p-a.json", "graph/step/lean-p-b.json", "graph/step/lean-p-c.json", "graph/step/lean-p-g-one.json", "graph/step/lean-p-g-two.json"])] * 2)
+
+    @case("MTF-WRITTEN-SORTED", "the keys of a file step that holds a `summary` are sorted on disk, at every level, as everywhere (the `summary` is {status, text}, in that order)")
+    def _():
+        e, f, r, p = _mtf_run([_mtf_f("lean-p-a", "One.", title="Title one"), _mtf_f("lean-p-b", "Two.", status="read")])
+
+        def unsorted(o, at=""):
+            if isinstance(o, list):
+                return [x for i, v in enumerate(o) for x in unsorted(v, at + "[%d]" % i)]
+            if isinstance(o, dict):
+                keys = list(o)
+                return ([at] if keys != sorted(keys) else []) + [x for k, v in o.items() for x in unsorted(v, at + "." + k)]
+            return []
+        bad = {k: unsorted(json.loads(v.decode("utf-8"), object_pairs_hook=lambda pairs: dict(pairs))) for k, v in f.items() if k.startswith("graph/step/") and b'"summary"' in v}
+        return _eq((e, bad), ([], {"graph/step/lean-p-a.json": [], "graph/step/lean-p-b.json": []}))
+
+    # ---- the report and the order of refusals
+
+    @case("MTF-REPORT", "with the option the build prints, AFTER the three `maths` lines, `maths files: <n> rows, <m> used, <k> not in this build` (n the rows, m those whose file is one of `--statements-for`, here all of them: a row for another file is refused `file`, so k is 0), "
+                        "through the command line; with an empty table `maths files: 0 rows, 0 used, 0 not in this build`")
+    def _():
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            r = _mtf_cli(d, g, files={"rows": [_mtf_f("lean-p-a"), _mtf_f("lean-p-b", title="B title"), _mtf_f("lean-q-d")]}, out="o-r")
+            e = _mtf_cli(d, g, files={"rows": []}, out="o-e")
+        lines = r[1]
+        first = min((i for i, x in enumerate(lines) if x.startswith("maths ")), default=len(lines))
+        return _eq((r[0], lines[first:], e[0], [x for x in e[1] if x.startswith("maths files")]),
+                   (0, ["maths names: 0 rows, 0 used, 0 not in this build", "maths statements: 0 rows, 0 used, 0 not in this build", "maths notation: 0 rows, 0 used, 0 not in this build", "maths files: 3 rows, 3 used, 0 not in this build"],
+                    0, ["maths files: 0 rows, 0 used, 0 not in this build"]))
+
+    @case("MTF-ORDER", "the order of refusals, through the command line, ALL printed, exit 1, nothing written: each table's file and ROWS problems (names, statements, notation, files), then the content problems table by table in the order names, statements, notation, files, "
+                       "each in row order; a files problem is printed AFTER the names, statements and notation problems and its ROWS problem after theirs; a files table that is not JSON is `ROWS files - shape` and the other tables' content problems still follow")
+    def _():
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            a = _mtf_cli(d, g, names={"rows": [_mth_n("alpha", "Alpha"), _mth_n("alpha", "Alpha again"), _mth_n("bdef", "Bad_name")]}, statements={"rows": [_mth_s("cdef", "")]}, notation={"rows": [_mth_t("lean-nope", "z")]},
+                         files={"rows": [_mtf_f("lean-p-a", "", title="x" * 201), _mtf_f("lean-p-a", "Again."), _mtf_f("lean-nope", "S."), _mtf_f("lean-p-b", "See [[x]].")]}, out="o-a")
+            b = _mtf_cli(d, g, names={"rows": [_mth_n("bdef", "Bad_name")]}, files=b"{", out="o-b")
+        sk = lambda r: [x for x in r[1] if x.startswith("SKEL-")]
+        return _eq((a[0], sk(a), a[3], b[0], sk(b), b[3]),
+                   (1, ["SKEL-MATHS-ROWS names alpha duplicate", "SKEL-MATHS-ROWS files lean-p-a duplicate", "SKEL-MATHS-NAMES bdef chars", "SKEL-MATHS-STATEMENTS cdef shape", "SKEL-MATHS-NOTATION lean-nope z file",
+                        "SKEL-MATHS-FILES lean-p-a shape", "SKEL-MATHS-FILES lean-nope file", "SKEL-MATHS-FILES lean-p-b link"], False,
+                    1, ["SKEL-MATHS-ROWS files - shape", "SKEL-MATHS-NAMES bdef chars"], False))
+
     # ---- the real source with Ariadne's draft tables (read only where they are readable; never copied into the repository)
 
     MTH_REAL_DIR = os.environ.get("MTH_SAMPLE_DIR")   # the folder of the draft tables (names.json, statements.json, notation.json); unset: MTH-REAL is skipped
 
     @case("MTH-REAL", "the real source and the draft tables (give `--selftest --grh DIR --ilean-dir DIR`; the folder of the three draft tables is the environment variable MTH_SAMPLE_DIR, otherwise SKIPPED with the reason): the build through the command line refuses nothing and "
-                      "prints `maths names: 37 rows, 37 used, 0 not in this build` (and the statements 37/37/0, the notation 18/18/0); the numbers read off the BUILT tree (the group step's `children`, then each file step's) are 1.1 to 1.24 for "
+                      "prints, per table, the row count of the sample file itself, `<n> rows, <m> used, <k> not in this build` (derived from the JSON by `_mth_report_lines`, so a sample that grows does not fail it; the three files hold 37, 37 and 18 or more rows); the numbers read off the BUILT tree (the group step's `children`, then each file step's) are 1.1 to 1.24 for "
                       "`lean-reduction-zeros-prime-error` (file 1), 2.1 for `-criterion` and 3.1 to 3.12 for `-prime-number-theorem`, equal to the numbers on every card and entry; every statement has `number` and a title that holds no backtick; "
                       "every notation row is on its own file step in the table's order; the step ids and the file set equal a build without the options, which holds no `number`, `math`, `human` or `notation`")
     def _():
@@ -8636,8 +9392,476 @@ def _selftest_cases():
         return _eq((r1[2].strip(), maths_lines, files, {fid: len(v) for fid, v in per_file.items()}, per_file[ids[1]][0], per_file[ids[1]][-1], per_file[ids[0]], per_file[ids[2]][0], per_file[ids[2]][-1],
                     all(v[0] == v[1] == indep[i] for i, v in cards.items()), len(cards), [i for i, v in cards.items() if "`" in v[2] or "`" in v[3] or not v[2] or v[2] != v[3]], per_file == source_order, notation_ok,
                     sorted(f0) == sorted(f1), absent),
-                   ("", ["maths names: 37 rows, 37 used, 0 not in this build", "maths statements: 37 rows, 37 used, 0 not in this build", "maths notation: 18 rows, 18 used, 0 not in this build"],
+                   ("", _mth_report_lines(tables, {o["name"] for o in (_j(f1, k) for k in f1 if k.startswith("graph/step/")) if "name" in o}, ids),
                     [ids[1], ids[0], ids[2]], {ids[0]: 1, ids[1]: 24, ids[2]: 12}, "1.1", "1.24", ["2.1"], "3.1", "3.12", True, 37, [], True, True, True, []))
+
+    @case("MTH-REAL-DERIVE", "the derivation MTH-REAL uses for its expected `maths <table>` lines follows the files: for two fixture builds whose tables hold other numbers of rows (a row for a statement outside the build, a notation row in two files, an empty table) `_mth_report_lines` equals the lines the "
+                             "command line prints, so the real case does not depend on how many rows the live sample holds")
+    def _():
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            out = []
+            for k, (n, s_, t) in enumerate((([_mth_n("alpha", "Alpha"), _mth_n("Nat.le", "Less")], [_mth_s("alpha"), _mth_s("beta"), _mth_s("bdef")], [_mth_t("lean-p-a"), _mth_t("lean-p-c", "y"), _mth_t("lean-p-a", "z")]),
+                                            ([], [_mth_s("alpha")], []))):
+                tables = _mth_tables(n, s_, t)
+                r = _mth_cli(d, g, names=tables["names"], statements=tables["statements"], notation=tables["notation"], out="o%d" % k)
+                files = _tree_files(os.path.join(d, "o%d" % k))
+                built = {json.loads(v.decode("utf-8"))["name"] for f, v in files.items() if f.startswith("graph/step/") and "name" in json.loads(v.decode("utf-8"))}
+                out.append((r[0], [x for x in r[1] if x.startswith("maths ")] == _mth_report_lines(tables, built, RDC_FILES), [x for x in r[1] if x.startswith("maths ")]))
+        return _eq(out, [(0, True, ["maths names: 2 rows, 1 used, 1 not in this build", "maths statements: 3 rows, 3 used, 0 not in this build", "maths notation: 3 rows, 3 used, 0 not in this build"]),
+                         (0, True, ["maths names: 0 rows, 0 used, 0 not in this build", "maths statements: 1 rows, 1 used, 0 not in this build", "maths notation: 0 rows, 0 used, 0 not in this build"])])
+
+    # ---------------------------------------------------------------- the readings in the maths surface (MTR cases; contract section 34, C1 to C7 and B4): with `--readings` AND the three maths options
+
+    mr = lambda kind, what, st="alpha": "SKEL-MATHS-READING-%s %s %s" % (kind, st, what)
+    mhd = lambda why, st="alpha": "SKEL-STATEMENT-READING-HEADINGS %s %s" % (st, why)
+    mqq = lambda n, w, st="alpha": "SKEL-STATEMENT-READING-QUOTE %s paragraph %d %s" % (st, n, w)
+    mtr_src = lambda *x: mr("SOURCES", " ".join(str(y) for y in x))
+    mtr_vis = lambda w: mr("VISIBLE", w)
+    mtr_rests = lambda *x: mr("RESTS", " ".join(str(y) for y in x))
+    mtr_h = lambda k: "## " + MTR_H[k]
+
+    @case("MTR-OPTIONS", "with `--readings` and NO maths option the reading is as in PR 137 to 140 (the old shape, the old opener `In the repository's words (`, four keys `by`, `date`, `second_read_by`, `text`, the text unchanged; a `## Sources` heading is just an extra heading line); "
+                         "with both, a reading of the old shape (no Sources heading) is refused `missing decl_reading_sources`")
+    def _():
+        quote = _rdg_q("line %d" % RDG_L2, "Let `p` be prime. It is odd.")
+        old = _rdg_one(quote + "\n")
+        extra = _rdg_one(_rdg_with_heads(quote + "\n") + "\n\n## Sources\n\n- x\n", heads=False)
+        old_in_maths = _mtr_one(_rdg_with_heads(quote + "\n"))
+        return _eq((old[0], old[1], sorted(old[2]), old[2]["text"], extra[0], extra[1][0].startswith("SKEL-STATEMENT-READING-HEADINGS alpha extra line"), old_in_maths[0], old_in_maths[1], old_in_maths[3]),
+                   (0, [], ["by", "date", "second_read_by", "text"], quote, 1, True, 1, [mhd("missing decl_reading_sources")], False))
+
+    @case("MTR-WORDS", "the overlay file of `--strings-overlay-statements` in the maths surface holds EXACTLY the 40 keys of today and `decl_reading_sources` (41): the 41 build; the 40 are refused `SKEL-STATEMENT-WORDS decl_reading_sources missing`; the 41 WITHOUT the maths "
+                       "options are refused `SKEL-STATEMENT-WORDS decl_reading_sources is not a statement word` (alone with `--readings`, beside the twelve reading words without it) and the 40 still build; the new key is never written to index.json `strings` (nor is any of the four heading words), and the value of the "
+                       "word is read from the file: a build whose overlay says `Origins` takes `## Origins` as the Sources heading and refuses `## Sources` (an `extra line`)")
+    def _():
+        text, vis = _mtr_text()
+        files = {}
+        ok = _mtr_go([(_mtr_e(), text)], files=files)
+        strings = json.loads(files["graph/index.json"].decode("utf-8"))["strings"] if ok[0] == 0 else {}
+        forty = _mtr_go([(_mtr_e(), text)], words=RDG_WORDS)
+        with _tmp() as d:
+            r1, g = _rdg_run(d, [], words=MTR_WORDS, out="o1")
+            no_maths = [r1, _rdg_run(d, [], words=MTR_WORDS, readings=False, out="o2", g=g)[0], _rdg_run(d, [], words=RDG_WORDS, out="o3", g=g)[0]]
+        again = _mtr_one(text.replace("## Sources", "## Origins"), words=dict(MTR_WORDS, decl_reading_sources="Origins"))
+        old_word = _mtr_one(text, words=dict(MTR_WORDS, decl_reading_sources="Origins"))
+        refusal = "SKEL-STATEMENT-WORDS decl_reading_sources is not a statement word"
+        return _eq((ok[0], ok[1], [k for k in ("decl_reading_sources",) + RDG_HEADING_KEYS if k in strings], forty[:2], forty[3], [(c[0], refusal in _rdg_skel(c[1]), len(_rdg_skel(c[1]))) for c in no_maths], again[:2], old_word[:2]),
+                   (0, [], [], (1, ["SKEL-STATEMENT-WORDS decl_reading_sources missing"]), False, [(1, True, 1), (1, True, 13), (0, False, 0)], (0, []), (1, [mhd("extra line %d" % (text.split("\n").index("## Sources") + 1))])))
+
+    @case("MTR-HEADINGS", "the heading lines of the AUTHORED text in the maths surface: `## ` + uses, target, argument, optionally adds, then the REQUIRED `## ` + the Sources word, last. All five, and the four without adds, are written; the Sources heading missing is "
+                          "`SKEL-STATEMENT-READING-HEADINGS <statement> missing decl_reading_sources`; any heading line after it (an unknown heading, one of the four words, a second Sources heading, a heading inside the Sources section) is `extra line <n>`, n the "
+                          "1-based line of the authored text; the refusals of PR 140 still apply with the fifth heading (`order`, `missing decl_reading_uses`, `duplicate`, `level`, `extra line`); trailing spaces after the Sources heading are cut as for the others")
+    def _():
+        plain = _mtr_text()[0]
+        n = len(plain.split("\n"))
+        n_src = plain.split("\n").index("## Sources") + 1
+        swapped = plain.replace(mtr_h("decl_reading_uses"), "@@").replace(mtr_h("decl_reading_target"), mtr_h("decl_reading_uses")).replace("@@", mtr_h("decl_reading_target"))
+        no_uses = plain.replace(mtr_h("decl_reading_uses") + "\n\n- Standing assumptions: none.\n\n", "")
+        run = lambda t: _mtr_one(t)[:2]
+        got = {"five": run(_mtr_text(adds="It adds a bit.")[0]), "four": run(plain), "none": run(_mtr_text(sources=False)[0]),
+               "after-unknown": run(plain + "\n## Other words\n"), "after-argument": run(plain + "\n" + mtr_h("decl_reading_argument") + "\n"), "after-adds": run(plain + "\n" + mtr_h("decl_reading_adds") + "\n"), "twice": run(plain + "\n## Sources\n"),
+               "level": run(plain.replace("## Sources", "### Sources")), "inside": run(plain.replace("## Sources\n", "## Sources\n\n## Inside\n")), "spaces": run(plain.replace("## Sources", "## Sources  ")),
+               "order": run(swapped), "no-uses": run(no_uses), "dup": run(plain.replace("## Sources", mtr_h("decl_reading_uses") + "\n\n## Sources")), "extra-before": run(plain.replace("## Sources", "## Other\n\n## Sources"))}
+        return _eq(got, {"five": (0, []), "four": (0, []), "none": (1, [mhd("missing decl_reading_sources")]), "after-unknown": (1, [mhd("extra line %d" % (n + 1))]), "after-argument": (1, [mhd("extra line %d" % (n + 1))]),
+                         "after-adds": (1, [mhd("extra line %d" % (n + 1))]), "twice": (1, [mhd("extra line %d" % (n + 1))]), "level": (1, [mhd("level decl_reading_sources")]), "inside": (1, [mhd("extra line %d" % (n_src + 2))]),
+                         "spaces": (0, []), "order": (1, [mhd("order")]), "no-uses": (1, [mhd("missing decl_reading_uses")]), "dup": (1, [mhd("duplicate decl_reading_uses")]), "extra-before": (1, [mhd("extra line %d" % n_src)])})
+
+    @case("MTR-SPLIT", "the AUTHORED text is cut at the line `## Sources`: everything before it, with ALL trailing newlines taken off and otherwise unchanged (inner blank lines, trailing spaces of a line, a final line of spaces), is the written `text`, which ends with no newline; "
+                       "nothing of the Sources section is in it; the size limit (20000 bytes) counts the AUTHORED file (a file of 20001 bytes is refused `-TEXT size`, though its visible part is small) and a control character in the Sources section is refused `-TEXT control-character`")
+    def _():
+        text, vis = _mtr_text(between="\n\n\n\n")
+        spaced = _mtr_text(target="Line one.   \n\n\n\nLine two.", between="\n  ")
+        r1, r2 = _mtr_one(text), _mtr_one(spaced[0])
+        big = _mtr_text(sources=["- Not opened: " + "a" * 19600])[0]
+        over = _mtr_text(sources=["- Not opened: " + "a" * 20000])[0]
+        ctl = _mtr_text(sources=["- Not opened: a\x01b"])[0]
+        return _eq((r1[0], r1[2]["text"] == vis, r1[2]["text"].endswith("\n"), "Sources" in r1[2]["text"], r2[0], r2[2]["text"] == spaced[1], len(big.encode()) < 20000, _mtr_one(big)[:2], _mtr_one(over)[1], _mtr_one(ctl)[1]),
+                   (0, True, False, False, 0, True, True, (0, []), ["SKEL-STATEMENT-READING-TEXT alpha size %d bytes, at most 20000" % len(over.rstrip("\n").encode())], ["SKEL-STATEMENT-READING-TEXT alpha control-character"]))
+
+    MTR_PA, MTR_PB, MTR_PL = "src/New/P/A.lean", "src/New/P/B.lean", "src/Lib/Other/Srcs.lean"
+
+    @case("MTR-SRC-FORMS", "the Sources section (C2): the three bullet forms, one line each, in the order written: `- <words>: `<Lean name>` (<path> line <n>)` (a result: `{kind, lean (the RESOLVED full name), line, path, step (only when the declaration is a statement of the build), words}`), "
+                           "`- Quotation <k>: <path> line <a>` and `lines <a>-<b>` (`{kind, from, paragraph, path, to}`) and `- Not opened: <words>` (`{kind, text}`); blank lines between bullets are fine; an empty Sources section is an empty list; a short name is written in full "
+                           "(`one` is `Foo.one`); a result whose words are no table name but whose declaration IS a statement of the build carries its `step` too; the written `reading` has exactly the keys by, date, rests_on, second_read_by, sources, text")
+    def _():
+        q1, q2 = _mtr_quote("One. Two is longer."), _mtr_quote("Beta one. Beta two.")
+        src = [_mtr_own(), _mtr_res("Beta lemma", "beta", MTR_PA, MTR_LN["beta"]), _mtr_res("Foo one", "one", MTR_PL, 11), _mtr_res("The count", "countError", MTR_PA, MTR_LN["countError"]), "",
+               "- Quotation 1: %s line %d" % (MTR_PA, MTR_DOC_ALPHA), "- Quotation 2: %s lines %d-%d" % (MTR_PA, MTR_DOC_BETA, MTR_DOC_BETA), "- Not opened: Something of the library, in words."]
+        text, vis = _mtr_text(quotes=[q1, q2], sources=src)
+        r = _mtr_one(text)
+        empty = _mtr_one(_mtr_text(sources=[])[0])
+        want = [{"kind": "result", "lean": "alpha", "line": MTR_LN["alpha"], "path": MTR_PA, "step": "lean-p-a-alpha", "words": "Alpha result"},
+                {"kind": "result", "lean": "beta", "line": MTR_LN["beta"], "path": MTR_PA, "step": "lean-p-a-beta", "words": "Beta lemma"},
+                {"kind": "result", "lean": "Foo.one", "line": 11, "path": MTR_PL, "words": "Foo one"},
+                {"kind": "result", "lean": "countError", "line": MTR_LN["countError"], "path": MTR_PA, "step": "lean-p-a-counterror", "words": "The count"},
+                {"from": MTR_DOC_ALPHA, "kind": "quote", "paragraph": 6, "path": MTR_PA, "to": MTR_DOC_ALPHA}, {"from": MTR_DOC_BETA, "kind": "quote", "paragraph": 7, "path": MTR_PA, "to": MTR_DOC_BETA},
+                {"kind": "unopened", "text": "Something of the library, in words."}]
+        return _eq((r[:2], r[2] and sorted(r[2]), r[2] and r[2]["sources"], r[2] and r[2]["text"] == vis, r[2] and r[2]["rests_on"], empty[:2], empty[2] and empty[2]["sources"]),
+                   ((0, []), ["by", "date", "rests_on", "second_read_by", "sources", "text"], want, True, [{"gives": "none.", "words": "Standing assumptions"}], (0, []), []))
+
+    @case("MTR-SRC-SHAPE", "a line of the Sources section that is not one of the three forms is `SKEL-MATHS-READING-SOURCES <statement> shape` (one line per reading, nothing written): a non-bullet line, `*` for the bullet, an indented bullet, a result with no backticks, with `lines`, with line 0 or a "
+                           "leading zero, with text after the bracket; a quotation whose number is not digits, whose range is backwards, with no line part; `Not opened` with no words or no space; a line of only a no-break space (not blank); each beside the good bullets that pass (trailing spaces after a bullet, blank lines of spaces)")
+    def _():
+        L = MTR_LN["alpha"]
+        bad = ["A plain line.", "* Alpha result: `alpha` (%s line %d)" % (MTR_PA, L), "  " + _mtr_own(), "- Alpha result: alpha (%s line %d)" % (MTR_PA, L), "- Alpha result: `alpha` (%s lines %d)" % (MTR_PA, L),
+               "- Alpha result: `alpha` (%s line 0)" % MTR_PA, "- Alpha result: `alpha` (%s line 0%d)" % (MTR_PA, L), _mtr_own() + " more", "- Alpha result `alpha` (%s line %d)" % (MTR_PA, L),
+               "- Quotation one: %s line %d" % (MTR_PA, MTR_DOC_ALPHA), "- Quotation 1: %s lines %d-%d" % (MTR_PA, MTR_DOC_ALPHA + 1, MTR_DOC_ALPHA), "- Quotation 1: %s" % MTR_PA, "- Not opened:", "- Not opened:x", "-", "\u00a0"]
+        got = [_mtr_one(_mtr_text(sources=[_mtr_own(), b])[0])[:2] for b in bad]
+        good = [_mtr_one(_mtr_text(sources=[_mtr_own() + "  ", "- Not opened: x", "", "   ", "- Not opened: y   "])[0])[:2]]
+        return _eq(got + good, [(1, [mtr_src("shape")])] * len(bad) + [(0, [])])
+
+    @case("MTR-LINE", "THE LINE CHECK of every `result` (C2): the path is `src/<Module path>.lean` and the module's compiled index must exist (`result <k> path`: no such module, a library path outside the repository, `..`, an empty segment, a file that is not `.lean`); the Lean name is a declaration "
+                      "of THAT module, in full or by its short name (`unknown`; `ambiguous` when two declarations of the module share the short name; the full name of one of them passes; a name that is the full name of one declaration AND the short name of another is the FULL one: `zed` is the root `zed`, never `Foo.zed`); the cited line is the index's NAME line plus 1 (`result <k> line <right line>`: a line one too high, "
+                      "one too low and the line of the doc-string are refused and name the right one; the index's first number is the doc-string's line, so the check reads the fifth); k counts the `result` bullets; a result for the reading's OWN statement is allowed; "
+                      "one result bullet that is refused does not hide the next one's refusal")
+    def _():
+        L, run = MTR_LN["alpha"], lambda *src: _mtr_one(_mtr_text(sources=list(src))[0])[:2]
+        res = lambda lean, line, path=MTR_PA, words="W": _mtr_res(words, lean, path, line)
+        got = {"right": run(_mtr_own()), "plus": run(res("alpha", L + 1)), "minus": run(res("alpha", L - 1)), "doc": run(res("alpha", MTR_DOC_ALPHA)), "lib": run(res("one", 11, MTR_PL), res("Foo.one", 11, MTR_PL)), "lib-line": run(res("one", 12, MTR_PL)),
+               "unknown": run(res("nope", L)), "unknown-full": run(res("Foo.nope", 11, MTR_PL)), "other-module": run(res("alpha", L, MTR_PB)), "short-elsewhere": run(res("one", 11)),
+               "ambiguous": run(res("dup", 21, MTR_PL)), "full-one": run(res("Foo.dup", 21, MTR_PL)), "full-two": run(res("Bar.dup", 31, MTR_PL)), "full-wrong": run(res("Foo.dup", 31, MTR_PL)),
+               "missing": run(res("alpha", L, "src/New/P/Z.lean")), "library": run(res("alpha", L, ".lake/packages/mathlib/Mathlib/Order/Basic.lean")), "dotdot": run(res("alpha", L, "src/New/../P/A.lean")), "empty-segment": run(res("alpha", L, "src/New//P/A.lean")),
+               "not-lean": run(res("alpha", L, "src/New/P/A.txt")), "no-src": run(res("alpha", L, "New/P/A.lean")),
+               "second": run(_mtr_own(), res("alpha", L, MTR_PB)), "full-and-short": run(res("zed", 51, MTR_PL)), "full-wins": run(res("zed", 61, MTR_PL)), "dotted": run(res("Foo.zed", 61, MTR_PL)), "both": run(res("alpha", L + 2), res("beta", MTR_LN["beta"] + 1, words="X"), res("nope", 1, words="Y"))}
+        lb = MTR_LN["beta"]
+        return _eq(got, {"right": (0, []), "plus": (1, [mtr_src("result 1 line %d" % L)]), "minus": (1, [mtr_src("result 1 line %d" % L)]), "doc": (1, [mtr_src("result 1 line %d" % L)]), "lib": (0, []), "lib-line": (1, [mtr_src("result 1 line 11")]),
+                         "unknown": (1, [mtr_src("result 1 unknown")]), "unknown-full": (1, [mtr_src("result 1 unknown")]), "other-module": (1, [mtr_src("result 1 unknown")]), "short-elsewhere": (1, [mtr_src("result 1 unknown")]),
+                         "ambiguous": (1, [mtr_src("result 1 ambiguous")]), "full-one": (0, []), "full-two": (0, []), "full-wrong": (1, [mtr_src("result 1 line 21")]),
+                         "missing": (1, [mtr_src("result 1 path")]), "library": (1, [mtr_src("result 1 path")]), "dotdot": (1, [mtr_src("result 1 path")]), "empty-segment": (1, [mtr_src("result 1 path")]),
+                         "not-lean": (1, [mtr_src("result 1 path")]), "no-src": (1, [mtr_src("result 1 path")]), "second": (1, [mtr_src("result 2 unknown")]),
+                         "full-and-short": (0, []), "full-wins": (1, [mtr_src("result 1 line 51")]), "dotted": (0, []),
+                         "both": (1, [mtr_src("result 1 line %d" % L), mtr_src("result 2 line %d" % lb), mtr_src("result 3 unknown")])})
+
+    @case("MTR-MISMATCH", "a result whose `words` equal the human name of a statement of the build (a names row) must name THAT statement: another declaration is `SKEL-MATHS-READING-SOURCES <statement> result <k> mismatch` (a short name that resolves to the right one passes, and then carries the statement's `step`); "
+                         "words that are no table name are free; the name of a statement with NO names row is no human name, so its words are free; a result for a declaration of the build under other words still carries its `step`")
+    def _():
+        run = lambda *src, **kw: _mtr_one(_mtr_text(sources=list(src))[0], **kw)
+        la, lb = MTR_LN["alpha"], MTR_LN["beta"]
+        wrong = run(_mtr_res("Beta lemma", "alpha", MTR_PA, la))
+        right = run(_mtr_res("Beta lemma", "beta", MTR_PA, lb))
+        free = run(_mtr_res("Beta, the lemma", "alpha", MTR_PA, la))
+        library = run(_mtr_res("Beta lemma", "Foo.one", MTR_PL, 11))
+        no_row = run(_mtr_res("Alpha result", "beta", MTR_PA, lb), names=[_mth_n("beta", "Beta lemma")])
+        return _eq((wrong[:2], right[:2], right[2]["sources"][0].get("step"), free[:2], free[2]["sources"][0].get("step"), library[:2], no_row[:2]),
+                   ((1, [mtr_src("result 1 mismatch")]), (0, []), "lean-p-a-beta", (0, []), "lean-p-a-alpha", (1, [mtr_src("result 1 mismatch")]), (0, [])))
+
+    @case("MTR-QUOTE", "THE OPENER AND THE QUOTE CHECK (C3): the visible text holds the opener `The repository's comment says: \"` QUOTED `\"` and nothing else in its paragraph; the k-th opener paragraph pairs with the k-th `Quotation` source (both written, `paragraph` 6 and 7 here); counts "
+                       "unequal either way are `quote count`; Quotation numbers that are not 1, 2, 3 in order are `quote order`; a quotation whose file is missing, or whose lines are covered by no doc-comment or by two, is `quote unknown <k>`; pairing is BY NUMBER: "
+                       "with the two sources swapped each quote is compared with the other's doc-string (`SKEL-STATEMENT-READING-QUOTE <statement> paragraph <n> text`, twice); whole sentences of the ONE doc-comment as in PR 137 (a sentence, the run of two, white space collapsed pass; "
+                       "a cut sentence is `text`); a paragraph with text after the closing quote, without quote marks, without the space after the colon or with the opener elsewhere than at its start is `paragraph <n> form` (n counts the opener paragraphs, or all paragraphs for the opener elsewhere)")
+    def _():
+        QA, QB = _mtr_quote("One. Two is longer."), _mtr_quote("Beta one. Beta two.")
+        own = _mtr_own()
+        qs = lambda n, d=MTR_DOC_ALPHA, p=MTR_PA: "- Quotation %d: %s line %d" % (n, p, d)
+        run = lambda quotes, sources: _mtr_one(_mtr_text(quotes=quotes, sources=sources)[0])
+        two = run([QA, QB], [own, qs(1), qs(2, MTR_DOC_BETA)])
+        got = {"one": run([QA], [own, qs(1)])[:2], "count-more-sources": run([QA], [own]) [:2], "count-more-openers": run([], [own, qs(1)])[:2], "count-two-one": run([QA, QB], [own, qs(1)])[:2], "count-one-two": run([QA], [own, qs(1), qs(2)])[:2],
+               "order": run([QA, QB], [own, qs(2, MTR_DOC_BETA), qs(1)])[:2], "order-gap": run([QA, QB], [own, qs(1), qs(3, MTR_DOC_BETA)])[:2],
+               "missing": run([QA], [own, qs(1, p="src/New/P/Z.lean")])[:2], "uncovered": run([QA], [own, qs(1, 1)])[:2],
+               "two-docs": run([QA], [own, "- Quotation 1: %s lines %d-%d" % (MTR_PA, MTR_DOC_ALPHA, MTR_DOC_BETA)])[:2],
+               "swapped": run([QA, QB], [own, qs(1, MTR_DOC_BETA), qs(2)])[:2],
+               "sentence": run([_mtr_quote("One.")], [own, qs(1)])[:2], "second-sentence": run([_mtr_quote("Two is longer.")], [own, qs(1)])[:2], "collapsed": run([_mtr_quote("One.  Two is\nlonger.")], [own, qs(1)])[:2],
+               "cut": run([_mtr_quote("One. Two is longer")], [own, qs(1)])[:2], "start": run([_mtr_quote("wo is longer.")], [own, qs(1)])[:2],
+               "after": run([QA + " And more."], [own, qs(1)])[:2], "no-marks": run([MTR_OPENER + " One."], [own, qs(1)])[:2], "no-space": run([MTR_OPENER + '"One."'], [own, qs(1)])[:2], "open-only": run([MTR_OPENER + ' "One.'], [own, qs(1)])[:2],
+               "elsewhere": run(["Words then " + QA], [own])[:2], "elsewhere-and-count": run(["Words then " + QA], [own, qs(1)])[:2]}
+        return _eq((two[:2], [x for x in two[2]["sources"] if x["kind"] == "quote"], got),
+                   ((0, []), [{"from": MTR_DOC_ALPHA, "kind": "quote", "paragraph": 6, "path": MTR_PA, "to": MTR_DOC_ALPHA}, {"from": MTR_DOC_BETA, "kind": "quote", "paragraph": 7, "path": MTR_PA, "to": MTR_DOC_BETA}],
+                    {"one": (0, []), "count-more-sources": (1, [mtr_src("quote count")]), "count-more-openers": (1, [mtr_src("quote count")]), "count-two-one": (1, [mtr_src("quote count")]), "count-one-two": (1, [mtr_src("quote count")]),
+                     "order": (1, [mtr_src("quote order")]), "order-gap": (1, [mtr_src("quote order")]),
+                     "missing": (1, [mtr_src("quote unknown 1")]), "uncovered": (1, [mtr_src("quote unknown 1")]), "two-docs": (1, [mtr_src("quote unknown 1")]),
+                     "swapped": (1, [mqq(1, "text"), mqq(2, "text")]), "sentence": (0, []), "second-sentence": (0, []), "collapsed": (0, []), "cut": (1, [mqq(1, "text")]), "start": (1, [mqq(1, "text")]),
+                     "after": (1, [mqq(1, "form")]), "no-marks": (1, [mqq(1, "form")]), "no-space": (1, [mqq(1, "form")]), "open-only": (1, [mqq(1, "form")]),
+                     "elsewhere": (1, [mqq(7, "form")]), "elsewhere-and-count": (1, [mtr_src("quote count")])}))
+
+    @case("MTR-CHUNKS", "`paragraph` of a written quote is the 0-BASED index of its opener's CHUNK in the chunks of the written `text`, which are exactly `re.split(r\"\\n(?:[ \\t]*\\n)+\", text)`, no trim: a blank line is spaces and tabs ONLY (a no-break-space-only line, an em space line are NOT blank, "
+                        "so the paragraphs around them are one chunk; a tab never reaches the check, the text rule refuses it), several blank lines are one separator, a heading glued to its paragraph is one chunk with it, every item of a list with blank lines is its own chunk; each index is recomputed here by reading the lines (not by the "
+                        "tool's expression), and is equal to a hand count; a quote after a no-break-space line has index 6, after a line of spaces 7, and 7 again after a no-break-space line when the text starts with two blank lines (the first chunk is empty: no trim); the index is taken on the text WITHOUT its trailing newlines")
+    def _():
+        QA = _mtr_quote("One. Two is longer.")
+        pre = "## " + MTR_H["decl_reading_uses"] + "\n\n- Standing assumptions: none.\n\n- Library facts: more.\n\n## " + MTR_H["decl_reading_target"] + "\nglued paragraph line\n\npA\n"
+        post = "\npB\n\n## " + MTR_H["decl_reading_argument"] + "\n\n"
+        out = {}
+        for label, sep, lead in (("nbsp", "\u00a0", ""), ("emsp", "\u2003", ""), ("space", " ", ""), ("spaces", "   ", ""), ("several-blank", " \n  \n\n", ""), ("leading", "\u00a0", "\n \n")):
+            body = lead + pre + sep + post + QA
+            text = body + "\n\n## Sources\n\n" + _mtr_own() + "\n- Quotation 1: %s line %d\n" % (MTR_PA, MTR_DOC_ALPHA)
+            r = _mtr_one(text)
+            chunks = _mtr_chunks(body)
+            want = [i for i, c in enumerate(chunks) if c.startswith(MTR_OPENER)]
+            out[label] = (r[:2], [x["paragraph"] for x in r[2]["sources"] if x["kind"] == "quote"] if r[2] else None, want, [i for i, c in enumerate(re.split(r"\n(?:[ \t]*\n)+", body)) if c.startswith(MTR_OPENER)])
+        return _eq(out, {"nbsp": ((0, []), [6], [6], [6]), "emsp": ((0, []), [6], [6], [6]), "space": ((0, []), [7], [7], [7]), "spaces": ((0, []), [7], [7], [7]), "several-blank": ((0, []), [7], [7], [7]), "leading": ((0, []), [7], [7], [7])})
+
+    @case("MTR-RESTS", "`rests_on` (C5) is DERIVED from the bullets (lines starting `- `) of the section of the uses heading of the written text and only them, in order: `- <head>: <gives>` split at the FIRST `: `; a head equal to the human name of a statement of the build gives "
+                       "`{gives, name (the full Lean name), step, words}`, any other head `{gives, words}` (no name, no step); a prose line and a quotation paragraph in that section, and a bullet in another section, are ignored; a bullet with no `: ` is "
+                       "`SKEL-MATHS-READING-RESTS <statement> bullet` (an empty head, an empty rest, and a head with white space before or after it too: it would silently stop being an on-map head); an INDENTED bullet is not a bullet and is ignored; no bullet gives an empty list")
+    def _():
+        QB = _mtr_quote("Beta one. Beta two.")
+        uses = "- Beta lemma: gives the bound.\n- Standing assumptions: nothing odd: really.\nA prose line is ignored.\n- Bee def: gives the definition.\n\n" + QB
+        src = [_mtr_res("Beta lemma", "beta", MTR_PA, MTR_LN["beta"]), _mtr_res("Bee def", "bdef", MTR_PB, MTR_LNB), "- Quotation 1: %s line %d" % (MTR_PA, MTR_DOC_BETA)]
+        r = _mtr_one(_mtr_text(uses=uses, target="- Foo: ignored in this section.", sources=src)[0])
+        none = _mtr_one(_mtr_text(uses="No bullet here.")[0])
+        bad = [_mtr_one(_mtr_text(uses=u)[0])[:2] for u in ("- no colon here", "- head:no space", "- : empty head", "- head: ", "- ok: fine\n- broken", "- Standing assumptions : x", "-  Standing assumptions: x")]
+        indent = _mtr_one(_mtr_text(uses="  - Standing assumptions: x\n- Library facts: y")[0])
+        return _eq((r[:2], r[2] and r[2]["rests_on"], none[2]["rests_on"], bad, indent[:2], [x["words"] for x in indent[2]["rests_on"]]),
+                   ((0, []), [{"gives": "gives the bound.", "name": "beta", "step": "lean-p-a-beta", "words": "Beta lemma"}, {"gives": "nothing odd: really.", "words": "Standing assumptions"},
+                              {"gives": "gives the definition.", "name": "bdef", "step": "lean-p-b-bdef", "words": "Bee def"}], [], [(1, [mtr_rests("bullet")])] * 7, (0, []), ["Library facts"]))
+
+    @case("MTR-RESTS-NOSOURCE", "check (a) of C5: every statement human name that occurs in the visible text (case-sensitive, the whole phrase: not inside a longer word, not after a word character, so a Unicode letter next to a name is no mention while `-` or `'s` after it is; LONGEST name first, each match consumed so that `Basic bound` inside `Basic bound extended` is not "
+                                "counted again; the reading's OWN statement excluded; only a statement with a names row can be found) must have a `result` source with those words: `SKEL-MATHS-READING-RESTS <statement> <name> no-source`")
+    def _():
+        names = [_mth_n("alpha", "Basic bound"), _mth_n("beta", "Basic bound extended"), _mth_n("countError", "Count error")]
+        own = _mtr_e("countError")
+        sb = _mtr_res("Basic bound extended", "beta", MTR_PA, MTR_LN["beta"])
+        sa = _mtr_res("Basic bound", "alpha", MTR_PA, MTR_LN["alpha"])
+        run = lambda target, src, entry=own, nm=names: _mtr_one(_mtr_text(target=target, sources=src)[0], entry, names=nm)[:2]
+        got = {"longest": run("It follows from Basic bound extended.", [sb]), "both-missing": run("From Basic bound extended and from Basic bound.", [sb]), "both": run("From Basic bound extended and from Basic bound.", [sb, sa]),
+               "none": run("It follows from Basic bound extended.", []), "lower": run("It follows from basic bound extended.", []), "after-word": run("Basic bounds and xBasic bound and Basic bound_q.", []),
+               "punctuation": run("From (Basic bound), then.", []), "own": run("The Count error is small.", []), "other-reads-it": _mtr_one(_mtr_text(target="The Count error is small.")[0], names=names)[:2],
+               "no-row": run("From Beta lemma.", [], nm=[_mth_n("alpha", "Basic bound")]), "second-name": run("From Basic bound and Basic bound extended.", [sa]),
+               "letter-after": run("Basic bound\u00e9 and \u00e9Basic bound and Basic bound\u00df.", []), "hyphen": run("The Basic bound-wise form.", []), "possessive": run("The Basic bound's proof.", [])}
+        mc = lambda what: mr("RESTS", what, "countError")
+        return _eq(got, {"longest": (0, []), "both-missing": (1, [mc("Basic bound no-source")]), "both": (0, []), "none": (1, [mc("Basic bound extended no-source")]), "lower": (0, []), "after-word": (0, []),
+                         "punctuation": (1, [mc("Basic bound no-source")]), "own": (0, []), "other-reads-it": (1, [mtr_rests("Count error no-source")]), "no-row": (0, []), "second-name": (1, [mc("Basic bound extended no-source")]),
+                         "letter-after": (0, []), "hyphen": (1, [mc("Basic bound no-source")]), "possessive": (1, [mc("Basic bound no-source")])})
+
+    @case("MTR-RESTS-INSOURCES", "check (b) of C5: every `rests_on` entry that has a `step` must have a `result` source with that step: `SKEL-MATHS-READING-RESTS <statement> <name> not-in-sources` (the head of the reading's OWN statement in its uses section, which check (a) excludes, with no own "
+                                 "Sources line; the line is printed after the `no-source` lines); the same head with the source passes; a head that is not a statement name needs none")
+    def _():
+        own_head = "- Alpha result: the statement itself.\n- Standing assumptions: none."
+        got = [_mtr_one(_mtr_text(uses=own_head, sources=[])[0])[:2], _mtr_one(_mtr_text(uses=own_head)[0])[:2],
+               _mtr_one(_mtr_text(uses="- Beta lemma: a bound.\n" + own_head, sources=[])[0])[:2]]
+        return _eq(got, [(1, [mtr_rests("Alpha result not-in-sources")]), (0, []), (1, [mtr_rests("Beta lemma no-source"), mtr_rests("Beta lemma not-in-sources"), mtr_rests("Alpha result not-in-sources")])])
+
+    @case("MTR-ADVISORY", "check (c) of C5, ADVISORY: a statement name that occurs only when the case of its FIRST letter is folded (the rest exact) and has no Sources line is PRINTED, after the `readings <file>` line, as `maths reading <statement>: possible mention of <name> without a "
+                          "source line`, and refuses nothing (exit 0, the reading written); not printed when the name has a Sources line, when it is also found in exact case, or when it matches only with another letter changed; a name inside a longer exact name is "
+                          "not found again")
+    def _():
+        adv = lambda n: "maths reading alpha: possible mention of %s without a source line" % n
+        run = lambda target, src=None, nm=MTR_NAMES: _mtr_go([(_mtr_e(), _mtr_text(target=target, sources=src)[0])], names=nm)
+        advs = lambda r: [x for x in r[4] if x.startswith("maths reading")]
+        a = run("The count error is small.")
+        k = a[4].index("readings lean-p-a: 1 readings written")
+        src = _mtr_res("Count error", "countError", MTR_PA, MTR_LN["countError"])
+        with_src = run("The count error is small.", [_mtr_own(), src])
+        exact = run("The Count error and the count error.", [_mtr_own(), src])
+        two = run("Then the prime remainder and the count error follow.")
+        other = run("The count Error and the COUNT error.")
+        inside = run("A Count error bound and the count error bound.", [_mtr_own(), src])
+        lower = run("Then The delta lemma follows.", nm=[_mth_n("alpha", "Alpha result"), _mth_n("beta", "the delta lemma")])
+        return _eq((a[0], a[1], a[4][k + 1], advs(a), advs(with_src), with_src[0], advs(exact), exact[0], advs(two), two[0], advs(other), other[0], advs(inside), advs(lower), lower[0]),
+                   (0, [], adv("Count error"), [adv("Count error")], [], 0, [], 0, [adv("Count error"), adv("Prime remainder")], 0, [], 0, [], [adv("the delta lemma")], 0))
+
+    @case("MTR-VISIBLE", "THE VISIBLE-TEXT REFUSAL (C6) on the written text (the Sources section is outside it: it holds `.lean` and `line <n>` and passes): `SKEL-MATHS-READING-VISIBLE <statement> <what>`, `<what>` one of `P <token>` (a declaration name the index knows, underscore ALLOWED: `primeRemainder`, "
+                         "`Foo.integral_q`, also in code spans), `lean-file`, `line-number` (`line` or `lines`, white space, a digit, any case) and `link` (`[[`); the neighbours pass (`the prime remainder`, `R_q`, `integral_q`, `the line of`, `outline 3`, `[x]`); several in "
+                         "one text are several lines in the order P, lean-file, line-number, link; the OLD opener `In the repository's words (` is refused through its path and its lines")
+    def _():
+        run = lambda t: _mtr_one(_mtr_text(target=t)[0])[:2]
+        got = {"short": run("Use primeRemainder here."), "full": run("Use Foo.integral_q here."), "code": run("The `primeRemainder` bound."), "lean": run("See New/P/A.lean for it."), "line": run("At line 3 of it."), "lines": run("At lines 3-4."),
+               "upper": run("At LINE 7."), "link": run("See [[x]]."), "all": run("primeRemainder New/P/A.lean line 3 [[x]]"),
+               "ok-words": run("The prime remainder, the line of it, outline 3 and a line."), "ok-under": run("The sum over R_q and integral_q is small."), "ok-bracket": run("See [x] and (y)."),
+               "old-path": run('In the repository\'s words (src/New/P/A.lean, lines 3-4): "x"'), "old-line": run('In the repository\'s words (line 5): "x"'), "old-own": run('In the repository\'s words (lines 3-4): "x"')}
+        return _eq(got, {"short": (1, [mtr_vis("P primeRemainder")]), "full": (1, [mtr_vis("P Foo.integral_q")]), "code": (1, [mtr_vis("P primeRemainder")]), "lean": (1, [mtr_vis("lean-file")]), "line": (1, [mtr_vis("line-number")]),
+                         "lines": (1, [mtr_vis("line-number")]), "upper": (1, [mtr_vis("line-number")]), "link": (1, [mtr_vis("link")]),
+                         "all": (1, [mtr_vis("P primeRemainder"), mtr_vis("lean-file"), mtr_vis("line-number"), mtr_vis("link")]), "ok-words": (0, []), "ok-under": (0, []), "ok-bracket": (0, []),
+                         "old-path": (1, [mtr_vis("lean-file"), mtr_vis("line-number")]), "old-line": (1, [mtr_vis("line-number")]), "old-own": (1, [mtr_vis("line-number")])})
+
+    @case("MTR-WRITTEN", "what is written (B4, item 7): `reading` has exactly the keys by, date, rests_on, second_read_by, sources, text, in sorted order, and so has every object inside it (the rests_on entries, the sources entries); the order of `sources` and of `rests_on` is the order of the "
+                         "authored text; `text` is the authored text up to the Sources heading without its trailing newlines; `by`, `second_read_by` and `date` are as given; a statement with no reading has none; no other file differs by a `reading` key (the card and the entry "
+                         "carry the `reading_count` of today); the report line is the one of PR 137 and nothing new")
+    def _():
+        QA = _mtr_quote("One. Two is longer.")
+        uses = "- Beta lemma: first.\n- Standing assumptions: second.\n- Bee def: third."
+        src = [_mtr_res("Bee def", "bdef", MTR_PB, MTR_LNB), "- Not opened: first of the library.", _mtr_res("Beta lemma", "beta", MTR_PA, MTR_LN["beta"]), "- Quotation 1: %s line %d" % (MTR_PA, MTR_DOC_ALPHA), _mtr_own(), "- Not opened: second of the library."]
+        text, vis = _mtr_text(uses=uses, quotes=[QA], sources=src)
+        files = {}
+        r = _mtr_go([(_mtr_e(), text)], files=files)
+        rd = r[2]["alpha"]
+        raw = files["graph/step/lean-p-a-alpha.json"]
+        unsorted = []
+        json.loads(raw.decode("utf-8"), object_pairs_hook=lambda pairs: (unsorted.append([k for k, _v in pairs]) if [k for k, _v in pairs] != sorted(k for k, _v in pairs) else None) or dict(pairs))
+        other = json.loads(files["graph/step/lean-p-a-beta.json"].decode("utf-8"))
+        card = json.loads(files["graph/step/lean-p-a.json"].decode("utf-8"))
+        readings_lines = [x for x in r[4] if x.startswith("readings ")]
+        return _eq((r[0], list(rd), [x["words"] if "words" in x else x["text"] if "text" in x else "quote" for x in rd["sources"]], [x["words"] for x in rd["rests_on"]], rd["text"] == vis, (rd["by"], rd["second_read_by"], rd["date"]), unsorted,
+                    "reading" in other, readings_lines, [c.get("reading_count") for c in card["children"] if c["id"] == "lean-p-a-alpha"]),
+                   (0, ["by", "date", "rests_on", "second_read_by", "sources", "text"], ["Bee def", "first of the library.", "Beta lemma", "quote", "Alpha result", "second of the library."], ["Beta lemma", "Standing assumptions", "Bee def"], True,
+                    ("Agent One", "Agent Two", "2026-11-27"), [], False, ["readings lean-p-a: 1 readings written", "readings lean-p-b: 0 readings written", "readings lean-p-c: 0 readings written", "readings lean-q-d: 0 readings written"], [1]))
+
+    @case("MTR-ORDER", "the order of refusals (C7), through the command line, only the FIRST stage that has a refusal is printed (all its lines, every reading), exit 1, nothing written: the three tables (names, statements, notation), then for the readings the file, text, name and date checks, the headings (PR 140's place), the target "
+                       "(a statement the build wrote), the Sources shapes, the results (the line check), the quote pairing (count, order, unknown), the visible text, the links and rests_on, the quote bytes: here ONE reading holds a defect of each stage from the one under test "
+                       "to the last, and only the one under test is printed; two readings with the same defect are two lines in the order of the file, and a defect of the second reading in a LATER stage is not printed")
+    def _():
+        def text(h, s, r, q, v, e):
+            target = "It is a number." + (" See [[x]]." if v else "") + (" From Beta lemma." if e else "")
+            src = [_mtr_own(MTR_LN["alpha"] + 1 if r else None), "- Quotation %d: %s line %d" % (2 if q else 1, MTR_PA, MTR_DOC_ALPHA)] + (["A plain line."] if s else [])
+            t = _mtr_text(target=target, quotes=[_mtr_quote("One. Two is longer")], sources=src)[0]
+            if h:
+                a, b = mtr_h("decl_reading_uses"), mtr_h("decl_reading_target")
+                t = t.replace(a, "@@").replace(b, a).replace("@@", b)
+            return t
+        names_bad = MTR_NAMES + [_mth_n("alpha", "Again")]
+        stages = ["tables", "name", "headings", "target", "shape", "line", "quote", "visible", "rests", "bytes"]
+        want = [["SKEL-MATHS-ROWS names alpha duplicate"], ["SKEL-STATEMENT-READING-NAME nope by"], [mhd("order", "nope")], ["SKEL-STATEMENT-READING-TARGET nope"], [mtr_src("shape")], [mtr_src("result 1 line %d" % MTR_LN["alpha"])],
+                [mtr_src("quote order")], [mtr_vis("link")], [mtr_rests("Beta lemma no-source")], [mqq(1, "text")]]
+        got = []
+        for i in range(len(stages)):
+            entry = _mtr_e("nope" if i <= 3 else "alpha", **({"by": ""} if i <= 1 else {}))
+            r = _mtr_go([(entry, text(i <= 2, i <= 4, i <= 5, i <= 6, i <= 7, i <= 8))], names=names_bad if i == 0 else MTR_NAMES)
+            got.append((r[0], r[1], r[3]))
+        shape, line = text(False, True, False, False, False, False), text(False, False, True, False, False, False)
+        both = _mtr_go([(_mtr_e("alpha", text_path="a.md"), shape), (_mtr_e("beta"), line)])
+        twice = _mtr_go([(_mtr_e("alpha"), shape), (_mtr_e("beta"), shape)])
+        return _eq((got, both[:2], both[3], twice[:2]),
+                   ([(1, w, False) for w in want], (1, [mtr_src("shape")]), False, (1, [mtr_src("shape"), mtr_src("shape").replace(" alpha ", " beta ")])))
+
+    @case("MTR-ABSENT", "the maths options WITHOUT `--readings` write no `reading` and no `reading_count` anywhere and print no `readings` or `maths reading` line (the 28 words suffice); the overlay of 41 words is refused there `SKEL-STATEMENT-WORDS decl_reading_sources is not a statement word`")
+    def _():
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTR_SRCS, ileans=MTR_ILEANS)
+            a = _mth_cli(d, g, names={"rows": MTR_NAMES}, statements={"rows": []}, notation={"rows": []})
+            files = _tree_files(os.path.join(d, "out"))
+        plain = _mtr_go([], readings=False, words=STM_WORDS)
+        many = _mtr_go([], readings=False, words=MTR_WORDS)
+        return _eq((a[0], [k for k, v in files.items() if b'"reading' in v], [x for x in a[1] if x.startswith("readings ") or x.startswith("maths reading")], plain[:2], many[0], "SKEL-STATEMENT-WORDS decl_reading_sources is not a statement word" in many[1]),
+                   (0, [], [], (0, []), 1, True))
+
+    # ---- the two real readings of Kepler and Halley with Ariadne's read tables (paths given by the environment; never copied into the repository)
+
+    @case("MTR-REAL", "the two real readings (MTR_READING_FILES: their two paths separated by `:`) with the real tables (MTH_SAMPLE_DIR) and the real source (`--selftest --grh DIR --ilean-dir DIR`), otherwise SKIPPED with a printed reason: both are written with no refusal; 10 and 8 `result` sources, 1 and 0 `quote` "
+                      "sources; every result's line and resolved name equal an independent read of the compiled index, every `quote` paragraph equals the chunk index recomputed independently, and the written `text` equals the authored text up to the Sources heading minus its trailing "
+                      "newlines; `rests_on` of the first has 6 entries (4 name a statement with its step, 2 are words only) and of the second 5 (1 on the map); the only advisory lines are `The mean logarithmic derivative` and `Count error`, for the first")
+    def _():
+        if _GRH_FOR_SK13 is None or _ILEAN_FOR_SK13 is None:
+            raise _SkipCase("SKIPPED: no --grh and --ilean-dir given to the self-test")
+        paths = [p for p in os.environ.get("MTR_READING_FILES", "").split(":") if p]
+        tdir = os.environ.get("MTH_SAMPLE_DIR", "")
+        if len(paths) != 2 or not tdir:
+            raise _SkipCase("SKIPPED: MTR_READING_FILES (two paths separated by ':') and MTH_SAMPLE_DIR are not both set")
+        try:
+            raws = []
+            for p in paths:
+                with open(p, "rb") as fh:
+                    raws.append(fh.read())
+            tables = {}
+            for t in MATHS_TABLES:
+                with open(os.path.join(tdir, t + ".json"), encoding="utf-8") as fh:
+                    tables[t] = json.load(fh)
+        except (OSError, ValueError):
+            raise _SkipCase("SKIPPED: the reading files or the tables are not readable here")
+        file_ids = {"PrimeNumberTheorem": "lean-reduction-zeros-prime-number-theorem", "Criterion": "lean-reduction-zeros-criterion", "PrimeError": "lean-reduction-zeros-prime-error"}
+        ids = ["lean-reduction-zeros-criterion", "lean-reduction-zeros-prime-error", "lean-reduction-zeros-prime-number-theorem"]
+        own_re = re.compile(r"- This statement: `([^`]+)` \((src/[^ ]+\.lean) line [0-9]+\)")
+        entries, authored = [], []
+        for raw in raws:
+            text = raw.decode("utf-8")
+            m = own_re.search(text)
+            entries.append({"statement": m.group(1), "file": file_ids[os.path.basename(m.group(2))[:-5]], "text_path": "", "by": "Agent One", "second_read_by": "Agent Two", "date": "2026-11-27"})
+            authored.append(text)
+        names = {r["statement"]: r["name"] for r in tables["names"]["rows"]}
+        by_human = {v: k for k, v in names.items()}
+        real_pin = "72fead102f663d5c7a407964a13dc0cf9d977207"
+        with _tmp() as d:
+            base = os.path.join(d, "rd")
+            os.makedirs(base)
+            for i, e in enumerate(entries):
+                e["text_path"] = "r%d.md" % i
+                with open(os.path.join(base, e["text_path"]), "wb") as fh:
+                    fh.write(raws[i])
+            rp = os.path.join(base, "readings.json")
+            with open(rp, "w", encoding="utf-8") as fh:
+                json.dump(entries, fh)
+            wp = os.path.join(d, "words.json")
+            with open(wp, "w", encoding="utf-8") as fh:
+                json.dump(MTR_WORDS, fh)
+            args = ["--grh", _GRH_FOR_SK13, "--pin", real_pin, "--strings", os.path.join(_HERE, os.pardir, "site", "strings.json"), "--ilean-dir", _ILEAN_FOR_SK13, "--strings-overlay-statements", wp, "--statements-for", ",".join(ids),
+                    "--readings", rp, "--out", os.path.join(d, "o")] + sum([["--maths-" + t, os.path.join(tdir, t + ".json")] for t in MATHS_TABLES], [])
+            r = _cli(args)
+            files = _tree_files(os.path.join(d, "o")) if r[0] == 0 else {}
+        if r[0]:
+            return False, (r[0], r[1][:20], r[2][:2000])
+        steps = {}
+        for k, v in files.items():
+            if k.startswith("graph/step/"):
+                o = json.loads(v.decode("utf-8"))
+                if "name" in o:
+                    steps[o["name"]] = o
+        report = [x for x in r[1].splitlines()]
+        out, all_heads = [], []
+        for e, text in zip(entries, authored):
+            o = steps[e["statement"]]
+            rd = o["reading"]
+            lines = text.split("\n")
+            head = lines.index("## " + MTR_WORDS["decl_reading_sources"])
+            visible = "\n".join(lines[:head]).rstrip("\n")
+            bullets = [x for x in lines[head + 1:] if x.startswith("- ")]
+            res = [b for b in bullets if re.fullmatch(r"- .+: `[^`]+` \(src/\S+\.lean line [0-9]+\)", b)]
+            ok_lines = True
+            for src in [x for x in rd["sources"] if x["kind"] == "result"]:
+                with open(os.path.join(_ILEAN_FOR_SK13, *src["path"][4:-5].split("/")) + ".ilean", encoding="utf-8") as fh:
+                    decls = json.load(fh)["decls"]
+                ok_lines = ok_lines and src["lean"] in decls and decls[src["lean"]][4] + 1 == src["line"]
+            chunks = _mtr_chunks(visible)
+            para = [i for i, c in enumerate(chunks) if c.startswith(MTR_OPENER)]
+            uses = visible[visible.index("## " + MTR_H["decl_reading_uses"]):].split("\n## ")[0]
+            heads = [b[2:].split(": ", 1)[0] for b in uses.split("\n") if b.startswith("- ")]
+            want_rests = [{"words": h, **({"name": by_human[h], "step": steps[by_human[h]]["id"]} if h in by_human else {})} for h in heads]
+            all_heads.append(heads)
+            out.append((len(rd["sources"]), len(res), len([x for x in rd["sources"] if x["kind"] == "result"]), len([x for x in rd["sources"] if x["kind"] == "quote"]), ok_lines,
+                        [x["paragraph"] for x in rd["sources"] if x["kind"] == "quote"] == para, rd["text"] == visible, [{k: v for k, v in x.items() if k != "gives"} for x in rd["rests_on"]] == want_rests,
+                        (len(rd["rests_on"]), len([x for x in rd["rests_on"] if "step" in x])), len([b for b in bullets if b.startswith("- Quotation ")]), len([h for h in heads if h in by_human])))
+        adv = [x for x in report if x.startswith("maths reading")]
+        return _eq((out, sorted(a.split("possible mention of ")[1].split(" without")[0] for a in adv), [a.split(":")[0] for a in adv] == ["maths reading " + entries[0]["statement"]] * 2),
+                   ([(o[0], o[1], o[1], o[9], True, True, True, True, (len(h), o[10]), o[9], o[10]) for o, h in zip(out, all_heads)], ["Count error", "The mean logarithmic derivative"], True))
+    @case("MTF-REAL", "the real source with the draft files table (give `--selftest --grh DIR --ilean-dir DIR`; the folder of the draft tables is MTH_SAMPLE_DIR; SKIPPED, with the reason printed, when it is not set or holds no readable `files.json`, `names.json`, "
+                      "`statements.json` and `notation.json`, never a failure): the build with `--maths-files` refuses nothing and prints `maths files: <n> rows, <n> used, 0 not in this build` (n the rows of the file); every row's file step holds `summary` = "
+                      "{status, text} of the row; a row with a `title` replaces the card title AND the entry in the group step's `children`, a row without one leaves both as the build without `--maths-files` has them; the step ids, the file set and "
+                      "every other byte of the tree equal that build (the step files equal once the `summary` and the titled titles are taken away)")
+    def _():
+        if _GRH_FOR_SK13 is None or _ILEAN_FOR_SK13 is None:
+            raise _SkipCase("SKIPPED: no --grh and --ilean-dir given to the self-test")
+        if not MTH_REAL_DIR:
+            raise _SkipCase("SKIPPED: MTH_SAMPLE_DIR is not set (the folder of the draft files.json and the three tables)")
+        try:
+            for t in ("names", "statements", "notation", "files"):
+                with open(os.path.join(MTH_REAL_DIR, t + ".json"), encoding="utf-8") as fh:
+                    table = json.load(fh)
+                if t == "files":
+                    rows = table["rows"]
+        except (OSError, ValueError, KeyError, TypeError):
+            raise _SkipCase("SKIPPED: MTH_SAMPLE_DIR holds no readable files.json (and names.json, statements.json, notation.json)")
+        real_pin = "72fead102f663d5c7a407964a13dc0cf9d977207"
+        ids = ["lean-reduction-zeros-criterion", "lean-reduction-zeros-prime-error", "lean-reduction-zeros-prime-number-theorem"]
+        group = "lean-reduction-from-a-one-sided-bound-to-the-zeros"
+        with _tmp() as d:
+            wp = os.path.join(d, "strings-lean-statements.json")
+            with open(wp, "w", encoding="utf-8") as fh:
+                json.dump(STM_WORDS, fh)
+            base = ["--grh", _GRH_FOR_SK13, "--pin", real_pin, "--strings", os.path.join(_HERE, os.pardir, "site", "strings.json"), "--ilean-dir", _ILEAN_FOR_SK13, "--strings-overlay-statements", wp, "--statements-for", ",".join(ids)]
+            three = sum([["--maths-" + t, os.path.join(MTH_REAL_DIR, t + ".json")] for t in ("names", "statements", "notation")], [])
+            r0 = _cli(base + three + ["--out", os.path.join(d, "o0")])
+            r1 = _cli(base + three + ["--maths-files", os.path.join(MTH_REAL_DIR, "files.json"), "--out", os.path.join(d, "o1")])
+            f0 = _tree_files(os.path.join(d, "o0")) if r0[0] == 0 else {}
+            f1 = _tree_files(os.path.join(d, "o1")) if r1[0] == 0 else {}
+        if r0[0] or r1[0]:
+            return False, (r0[0], r0[2], r1[0], r1[1][:20], r1[2])
+        titled = {x["file"] for x in rows if "title" in x}
+
+        def norm(raw):
+            o = json.loads(raw.decode("utf-8"))
+            for x in [o["card"]] + o["children"]:
+                if x["id"] in titled:
+                    x["title"] = ""
+            o.pop("summary", None)
+            return o
+        steps = sorted(k for k in f0 if k.startswith("graph/step/"))
+        got = {x["file"]: _j(f1, "graph/step/%s.json" % x["file"]) for x in rows}
+        entry = lambda fid: next(c for c in _j(f1, "graph/step/%s.json" % group)["children"] if c["id"] == fid)
+        old = lambda fid: next(c for c in _j(f0, "graph/step/%s.json" % group)["children"] if c["id"] == fid)
+        return _eq(([x for x in r1[1].splitlines() if x.startswith("maths files")], {fid: o.get("summary") for fid, o in got.items()},
+                    {fid: (o["card"]["title"], entry(fid)["title"]) for fid, o in got.items() if fid in titled}, {fid: (o["card"]["title"], entry(fid)["title"]) for fid, o in got.items() if fid not in titled} == {fid: (_j(f0, "graph/step/%s.json" % fid)["card"]["title"], old(fid)["title"]) for fid in got if fid not in titled},
+                    sorted(f0) == sorted(f1), [k for k in f0 if not k.startswith("graph/step/") and f0[k] != f1[k]], [k for k in steps if norm(f0[k]) != norm(f1[k])], [k for k, v in f0.items() if b'"summary"' in v]),
+                   (["maths files: %d rows, %d used, 0 not in this build" % (len(rows), len(rows))], {x["file"]: {"status": x["status"], "text": x["summary"]} for x in rows},
+                    {x["file"]: (x["title"], x["title"]) for x in rows if "title" in x}, True, True, [], [], []))
 
     @case("TMP1", "the tool leaves nothing in its temporary folder: `--selftest --only <every case id but TMP1>` run as a child process of this file under its OWN fresh TMPDIR "
                   "(a folder made here, named `rh-tmp1-...`) and a timeout, so a leak from ANY case shows; that TMPDIR must be empty afterwards (leftover names listed, at most 20). "
