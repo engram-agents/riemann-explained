@@ -11,10 +11,10 @@ CONTRACT (cases are named by these tags; the self-test plants small made-up Lean
      string literals blanked (`strip_noise`), `name_off` the offset of the declared name.
      S1  kind `structure`, `class` or `inductive`: no proof part, `(None, "nostruct")`: the whole declaration is statement.
          Otherwise the cut is the FIRST of, at bracket depth 0 after the name (brackets are `( [ { ⟨` and their closers): the token
-         `:=` (cut kind `assign`); the word `where` (`where`; a whole word, by the edge rule of S2 and also not followed by `.`: `foo_where`, `Foo.where`, `where_x`, `where.x` and `where'` are names); a `|` that is the first non-blank character of its line AND has `=>`
+         `:=` (cut kind `assign`); the word `where` (`where`; a whole word, by the edge rule of S2 and also not followed by `.`: `foo_where`, `Foo.where`, `where_x`, `where.x`, `where'`, `where!` and `where?` are names); a `|` that is the first non-blank character of its line AND has `=>`
          later on the same line (`match`). A line-start `|` with no `=>` on its line is an absolute value opening a continuation line
          and is skipped. No such token: `(None, "none")`, the whole declaration is statement.
-     S2  A depth-0 word `let` or `have` (a whole word: not part of a longer name, not after `_` `.` or `'`) OWNS the next depth-0
+     S2  A depth-0 word `let` or `have` (a whole word: not part of a longer name, not after `_` `.` or `'`, not before `_` `'` `!` or `?`) OWNS the next depth-0
          `:=`: that `:=` is not the cut (`let y : T := v` inside a statement).
      S3  The kind of a declaration is the last declaration keyword on the name's own line before the name (`instance instFoo : ...`,
          `noncomputable def`, `@[simp] theorem`); `noncomputable` alone counts as `def`; none found: `other`, which is cut like
@@ -118,14 +118,14 @@ def find_split(code, name_off, kind, limit=None):
             depth -= 1
         elif depth == 0:
             for word in ("let", "have"):
-                if code.startswith(word, i) and _word_edge(code, i, len(word), "_.'", "_'"):
+                if code.startswith(word, i) and _word_edge(code, i, len(word), "_.'", "_'!?"):
                     pending += 1
             if code.startswith(":=", i):
                 if pending > 0:
                     pending -= 1
                 else:
                     return i, "assign"
-            if code.startswith("where", i) and _word_edge(code, i, 5, "_.'", "_.'"):
+            if code.startswith("where", i) and _word_edge(code, i, 5, "_.'", "_.'!?"):
                 return i, "where"
             if c == "|" and code[code.rfind("\n", 0, i) + 1:i].strip() == "":
                 eol = code.find("\n", i)
@@ -370,6 +370,13 @@ def _selftest_cases():
     def _():
         out = [_cut(f"theorem t : {w} = 1 := by simp", "theorem t", "t", "by simp") for w in ("where.x", "where_y", "where'")]
         return _eq([(d["cut_kind"], d["part"]) for d in out], [("assign", f"theorem t : {w} = 1 ") for w in ("where.x", "where_y", "where'")])
+
+    @case("B7", "[S1,S2] `!` and `?` can end a Lean identifier, so a `where`, `let` or `have` followed by one is a name, not the keyword (all three share the edge rule): `where!` and `where?` do not cut, `let!` and `have?` own no `:=`; "
+                "a real `where` followed by a space still cuts. Catches: `!` or `?` counted as a boundary after the word (a cut at `where!`, a `:=` swallowed by `let!`)")
+    def _():
+        w = [_cut(f"theorem t : {x} = 1 := by simp", "theorem t", "t", "by simp") for x in ("where!", "where?", "let!", "have?")]
+        real = _cut("def f : C where\n  a := 1", "def f", "f", "a := 1")
+        return _eq(([(d["cut_kind"], d["part"]) for d in w], real["cut_kind"]), ([("assign", f"theorem t : {x} = 1 ") for x in ("where!", "where?", "let!", "have?")], "where"))
 
     @case("D1", "[D] a nested block comment inside the doc comment stays inside it: `doc` runs to the `-/` that closes the outer comment, and the statement "
                 "begins after it. Catches: a doc comment cut at the first `-/`")

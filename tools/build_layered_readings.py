@@ -44,7 +44,7 @@ CONTRACT (cases are named by these tags; the self-test plants made-up index, sou
      line's map step is DERIVED from its first `{lean Name}` marker: the id of the map statement whose Lean name is Name (null when
      none, and for a line with no `{lean Name}`); a `{cite X}` on that line must equal it, else `LREAD-USES-STEP`. When the Lean name belongs to
      several map statements, the author chooses: exactly one `{cite X}` on the line with X one of them makes X the step; otherwise the
-     refusal says `write {cite <one of these>} on the line`.
+     refusal says `write exactly one {cite <one of these>} on the line`.
      A reading whose id is not a statement of the map index is `LREAD-STATEMENT <id> ...; did you mean <a>, <b>` with up to 3 map ids, sorted,
      by the first of these rules that gives any: (1) the id with a trailing `.s<digits>` or `.d<digits>` removed, if that is a map id; (2) the
      map ids that end with `.` and the id; (3) the map ids with the same last component. None found: no suffix. A candidate is never taken.
@@ -110,6 +110,7 @@ import json
 import os
 import re
 import stat
+import subprocess
 import tempfile
 
 USAGE = __doc__.split("usage:")[1].split("INPUTS.")[0].strip()
@@ -492,7 +493,7 @@ def _build_one(ctx, sid, md_path, side_path, check_lines):
                     step = chosen[0]
                 else:
                     refused = True
-                    out.add("LREAD-USES-STEP", key, f"{{lean {first[1]}}} belongs to several statements of the map index: {', '.join(ids)}; write {{cite <one of these>}} on the line")
+                    out.add("LREAD-USES-STEP", key, f"{{lean {first[1]}}} belongs to several statements of the map index: {', '.join(ids)}; write exactly one {{cite <one of these>}} on the line")
             elif ids:
                 step = ids[0]
             if not refused:
@@ -565,23 +566,33 @@ def _write_all(target, files):
     """Write `files` [(name, bytes)] into `target`: EVERY temporary file first, then the replaces. A failure while writing the temporary files removes them and
     the folders this call made, so OUT is as it was; a failure while replacing removes the temporary files left and names the files already replaced.
     Raises OutputError."""
+    target = os.path.abspath(target)
     made, d = [], target
-    while not os.path.lexists(d):
+    while d not in ("", os.sep) and not os.path.lexists(d):
         made.append(d)
-        d = os.path.dirname(d)
+        up = os.path.dirname(d)
+        if up == d:
+            break
+        d = up
     temps = []
 
-    def undo():
-        for t in temps:
+    def undo_temps(skip=0):
+        for t in temps[skip:]:
             try:
                 os.remove(t)
             except OSError:
                 pass
+
+    def undo_dirs():
         for m in made:
             try:
                 os.rmdir(m)
             except OSError:
                 pass
+
+    def undo():
+        undo_temps()
+        undo_dirs()
     try:
         os.makedirs(target, exist_ok=True)
     except OSError as e:
@@ -601,11 +612,9 @@ def _write_all(target, files):
         try:
             os.replace(tmp, os.path.join(target, name))
         except OSError as e:
-            for t in temps[len(done):]:
-                try:
-                    os.remove(t)
-                except OSError:
-                    pass
+            undo_temps(len(done))
+            if not done:        # nothing was replaced: OUT is as it was
+                undo_dirs()
             raise OutputError(f"{os.path.join(target, name)}: {e.strerror or e}" + ("; already replaced: " + ", ".join(done) if done else "; nothing replaced yet"))
         done.append(name)
 
@@ -614,10 +623,15 @@ def build_readings(readings_dir, ilean_dir, src_dir, pin, map_index, out_dir, fo
     """(refusals, report): two lists of lines. Writes `out_dir/<lang>/<statement id>.json` only when there is no refusal.
     Raises InputError for an input that cannot be read, or an `out_dir` inside or around an input folder."""
     lang = _lang_of(readings_dir, lang)
+    out_dir = os.path.abspath(out_dir)
     target = os.path.join(out_dir, lang)
-    for name, folder in (("--readings", readings_dir), ("--ilean-dir", ilean_dir), ("--src", src_dir)):
-        if _inside(out_dir, folder) or _inside(target, folder) or _inside(folder, target):
-            raise InputError(f"the output folder {out_dir} is inside or around the {name} folder {folder}: it must be elsewhere")
+    folders = (("--readings", readings_dir), ("--ilean-dir", ilean_dir), ("--src", src_dir))
+    for name, folder in folders:
+        if _inside(out_dir, folder) or _inside(target, folder):
+            raise OutputError(f"--out is inside the input folder {name}")
+    for name, folder in folders + (("--map-index", os.path.dirname(os.path.abspath(map_index))),):
+        if _inside(folder, out_dir):
+            raise OutputError(f"--out is around the input folder {name}")
     buf, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
         rc = chk.run_dir(readings_dir)
@@ -678,6 +692,7 @@ def main(a, selftest_first=True):
         print(USAGE, file=sys.stderr)
         return 2
     opts, flag = parsed
+    opts["--out"] = os.path.abspath(opts["--out"])      # once, before anything looks at it
     if selftest_first and selftest_quiet() != 0:
         print("REFUSED: selftest failed; no result reported", file=sys.stderr)
         return 4
@@ -888,9 +903,9 @@ class _Fx:
 
 
 @contextlib.contextmanager
-def _fx(readings=None, sidecars=None, alpha=ALPHA, map_obj=MAP_OBJ, lang="en", index_over=None, files_over=None, sub=None):
+def _fx(readings=None, sidecars=None, alpha=ALPHA, map_obj=MAP_OBJ, lang="en", index_over=None, files_over=None, sub=None, base=None):
     """A planted build host in a temp folder: index (idx), source (src), the map index (map.json), the readings folder (readings/<lang>), out (not created)."""
-    with tempfile.TemporaryDirectory() as root:
+    with tempfile.TemporaryDirectory(dir=base) as root:
         f = _Fx()
         f.root = root
         f.idx, f.src, f.map = os.path.join(root, "idx"), os.path.join(root, "src"), os.path.join(root, "map.json")
@@ -957,8 +972,21 @@ def _only(refs, code, n=1, where=None, msg=None):
     return ok, f"expected {n} x {code} (where {where!r}, msg {msg!r}), got {refs!r}"
 
 
+def _snap_out(root):
+    """{relative path: (bytes, mtime_ns) for a file, None for a folder} of everything under `root`: the FILES by bytes and mtime, the folders by NAME only (the tool
+    creates and removes temporary files in a folder it writes, which changes that folder's mtime). For OUT; the inputs, which the tool never writes, use `_snap`."""
+    out = {}
+    for r, ds, fs in os.walk(root):
+        for n in fs:
+            p = os.path.join(r, n)
+            out[os.path.relpath(p, root)] = (open(p, "rb").read(), os.stat(p).st_mtime_ns)
+        for n in ds:
+            out[os.path.relpath(os.path.join(r, n), root)] = None
+    return out
+
+
 def _snap(root):
-    """{relative path: (bytes, mtime_ns)} of every file under root, and the folder list."""
+    """{relative path: (bytes, mtime_ns)} of every file and folder under root, folder mtimes included: only for folders the tool never writes (its inputs)."""
     out = {}
     for r, ds, fs in os.walk(root):
         for n in fs + ds:
@@ -1561,9 +1589,9 @@ def _selftest_cases():
             a = f.build()[0]
             absent = os.path.exists(f.out)
             _put(os.path.join(f.out, "en", "old.json"), '{"old":1}\n')
-            before = _snap(f.out)
+            before = _snap_out(f.out)
             f.build()
-            after = _snap(f.out)
+            after = _snap_out(f.out)
         return _eq((_codes(a), absent, before == after), (["LREAD-LEAN-NAME"], False, True))
 
     @case("O3", "[B] read-only on every input: the readings, the index, the source and the map index are byte- and mtime-identical after a clean run and after a refusing one. Catches: any write beside the inputs")
@@ -1727,7 +1755,7 @@ def _selftest_cases():
             return _eq((rc, so, se.startswith("cannot write output: "), os.listdir(f.out)), (2, [], True, []))
 
     @case("IO4", "[H9] a write failure in the middle of the temporary-file phase (the second temporary file fails) leaves OUT as it was: with OUT absent nothing is created at all (no folder, no temporary file), with an existing `out/en/old.json` "
-                 "OUT is byte- and mtime-identical, no `.tmp` is left, and the run is exit 2 `cannot write output`. Catches: writing and replacing one file at a time, a leftover temporary file, a folder left behind")
+                 "OUT is identical (files by bytes and mtime, folders by name), no `.tmp` is left, and the run is exit 2 `cannot write output`. Catches: writing and replacing one file at a time, a leftover temporary file, a folder left behind")
     def _():
         g, real = globals(), builtins.open
         n = [0]
@@ -1744,13 +1772,13 @@ def _selftest_cases():
             with _fx(readings=two(), sidecars={}) as f:
                 if existing:
                     _put(os.path.join(f.out, "en", "old.json"), '{"old":1}\n')
-                before = _snap(f.out) if existing else None
+                before = _snap_out(f.out) if existing else None
                 g["open"] = fake
                 try:
                     rc, so, se = _cli(f)
                 finally:
                     g.pop("open", None)
-                out.append((rc, so, se.startswith("cannot write output: "), (_snap(f.out) == before) if existing else os.path.exists(f.out), leftovers(f.root), n[0]))
+                out.append((rc, so, se.startswith("cannot write output: "), (_snap_out(f.out) == before) if existing else os.path.exists(f.out), leftovers(f.root), n[0]))
         return _eq(out, [(2, [], True, False, [], 2), (2, [], True, True, [], 2)])
 
     @case("IO5", "[H9] a failure during the replace phase (the second `os.replace` fails) is exit 2 `cannot write output` and the message NAMES the file already replaced (`Toy.Alpha.classify.json`); the first file is in OUT, "
@@ -1832,10 +1860,81 @@ def _selftest_cases():
         c, _uc = go(" {cite Toy.Alpha.sum_le}")
         d, _ud = go("")
         e, _ue = go(" {cite Toy.Beta.pos} {cite Toy.Beta.pos2}")
-        hint = "write {cite <one of these>} on the line"
+        hint = "write exactly one {cite <one of these>} on the line"
         refused = lambda r: (_codes(r), "Toy.Beta.pos, Toy.Beta.pos2" in r[0], hint in r[0])
         return _eq((a, ua["step"], b, ub["step"], refused(c), refused(d), refused(e)),
                    ([], "Toy.Beta.pos2", [], "Toy.Beta.pos", (["LREAD-USES-STEP"], True, True), (["LREAD-USES-STEP"], True, True), (["LREAD-USES-STEP"], True, True)))
+
+    # ---- the CLI with a RELATIVE --out (a hang is a red: every run has 20 seconds)
+    def run_cli(f, out_arg, cwd):
+        """(exit code, stderr) of the CLI in a subprocess over the fixture with `--out out_arg`, run in `cwd`; `HANG` when it does not return in 20 seconds. The self-test is not asked for (the cell runs inside it)."""
+        code = ("import importlib.util, sys; spec = importlib.util.spec_from_file_location('b', %r); m = importlib.util.module_from_spec(spec); sys.modules['b'] = m; "
+                "spec.loader.exec_module(m); sys.exit(m.main(['b'] + sys.argv[1:], selftest_first=False))" % __file__)
+        args = ["--readings", f.rd, "--ilean-dir", f.idx, "--src", f.src, "--pin", PIN, "--map-index", f.map, "--out", out_arg]
+        try:
+            r = subprocess.run([sys.executable, "-I", "-c", code] + args, cwd=cwd, capture_output=True, text=True, timeout=20)
+        except subprocess.TimeoutExpired:
+            return "HANG", ""
+        return r.returncode, r.stderr
+
+    @case("REL1", "[B] a RELATIVE `--out` whose first component does not exist builds under the working folder and does not hang: `out2`, `a/b` and `./out3` (working folder = the fixture root) are each exit 0 with the file under it; "
+                  "`.` from an empty working folder (inputs elsewhere) writes `./en/...`. Catches: a loop that walks up a relative path with `dirname` until it finds an existing folder (`dirname('out2')` is empty, which never exists: a hang)")
+    def _():
+        with _fx() as f:
+            os.mkdir(os.path.join(f.root, "work"))
+            got = {}
+            for arg, cwd, where in (("out2", f.root, "out2"), ("a/b", f.root, "a/b"), ("./out3", f.root, "out3"), (".", os.path.join(f.root, "work"), "work")):
+                rc, err = run_cli(f, arg, cwd)
+                got[arg] = (rc, os.path.exists(os.path.join(f.root, where, "en", "Toy.Alpha.classify.json")))
+            return _eq(got, {"out2": (0, True), "a/b": (0, True), "./out3": (0, True), ".": (0, True)})
+
+    @case("REL2", "[B] `--out .` from the folder that HOLDS the inputs is exit 2 `cannot write output: --out is around the input folder --readings`, nothing written; a relative `--out` is resolved once, before any check. "
+                  "Catches: the working folder `.` passing as a sibling of the inputs (today's exit 0)")
+    def _():
+        with _fx() as f:
+            rc, err = run_cli(f, ".", f.root)
+            return _eq((rc, err.startswith("cannot write output: --out is around the input folder --readings"), os.path.exists(os.path.join(f.root, "en"))), (2, True, False))
+
+    @case("CONT1", "[B] `--out` may not lie AROUND an input folder (readings, index, source, or the folder of the map index): `--out` equal to the folder holding the inputs, and a parent of it, are each exit 2 "
+                   "`cannot write output: --out is around the input folder --readings` with nothing written, while a SIBLING whose name merely starts with the same text (`idx2` beside `idx`) is fine (exit 0). "
+                   "Catches: a string-prefix test, only `<out>/<lang>` tested, an input folder allowed inside `--out`")
+    def _():
+        with tempfile.TemporaryDirectory() as w:
+            with _fx(base=w) as f:
+                out = []
+                for label, o in (("equal", f.root), ("parent", w), ("sibling", f.idx + "2")):
+                    f.out = o
+                    rc, so, se = _cli(f)
+                    out.append((label, rc, se.startswith("cannot write output: --out is around the input folder --readings"), os.path.exists(os.path.join(o, "en")) if label != "sibling" else None))
+                return _eq(out, [("equal", 2, True, False), ("parent", 2, True, False), ("sibling", 0, False, None)])
+
+    @case("IO6", "[H9] a failure of the FIRST replace leaves OUT as it was: the message says `nothing replaced yet`, no temporary file is left, and the folders this run made (`out`, `out/en`) are removed; with `out` already there only `out/en` goes. "
+                 "Catches: folders left behind when nothing was replaced")
+    def _():
+        real, n = os.replace, [0]
+
+        def fake(a, b):
+            n[0] += 1
+            if n[0] == 1:
+                raise OSError(13, "Permission denied")
+            return real(a, b)
+        out = []
+        for existing in (False, True):
+            n[0] = 0
+            with _fx(readings=two(), sidecars={}) as f:
+                if existing:
+                    os.makedirs(f.out)
+                os.replace = fake
+                try:
+                    try:
+                        f.build()
+                        msg = "no error"
+                    except InputError as e:
+                        msg = str(e)
+                finally:
+                    os.replace = real
+                out.append(("nothing replaced yet" in msg, os.path.exists(f.out), sorted(os.listdir(f.out)) if os.path.exists(f.out) else None, leftovers(f.root)))
+        return _eq(out, [(True, False, None, []), (True, True, [], [])])
 
     # ---- the messages of an unreadable source, index file and map index
     @case("O4b", "[B] the texts are pinned, so that removing one check cannot hide behind another: a symlinked source file is `source file Toy/Alpha.lean is a symlink: not read` (a mutant without the lstat check is still refused "
