@@ -64,6 +64,11 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      `order` or `about` that is not 64 lowercase hex, `steps`, `uses` or `not_opened` that is not a list (an object keyed by
      path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex, a key
      repeated in any object, JSON nested too deep to read.
+ I   The id of a reading (its file stem; a Lean qualified name such as `New.Foo.bar'`) must be a safe file name on Linux, macOS and Windows,
+     and is refused, never escaped: only ASCII letters, digits, `_`, `.` and `'`, not empty, not starting or ending with `.`
+     (`LREAD-SHAPE <id>.md not a safe file name: letters, digits, underscore, dot and apostrophe only | starts or ends with a dot`);
+     the same for a sidecar's stem (`LREAD-SIDECAR <id>.second-read.json ...`); two reading files that are equal up to letter case
+     are both refused, each naming the other (`... not a safe file name: equal up to letter case to <other>`); one line per bad name.
  B   Input is bounded and contained: a reading or sidecar is read only if `lstat` says it is a regular file (not a symlink, a FIFO, a
      socket or a device) of at most 1 MiB (1,048,576 bytes; one byte more is refused), and a non-regular file is never opened.
      Refusals, one line each: `<name> is a symlink: not read`, `<name> is not a regular file`, `<name> is over 1 MiB`, under
@@ -507,6 +512,27 @@ def _sidecar(out, path):
     return data
 
 
+SAFE_ID = re.compile(r"[A-Za-z0-9_.']+")
+SIDE_TAIL = ".second-read.json"
+
+
+def _unsafe_why(stem):
+    """None when `stem` is a safe file name on Linux, macOS and Windows (ASCII letters, digits, `_`, `.`, `'`; not empty; no dot at either end), else why not."""
+    if not SAFE_ID.fullmatch(stem):
+        return "letters, digits, underscore, dot and apostrophe only"
+    if stem.startswith(".") or stem.endswith("."):
+        return "starts or ends with a dot"
+    return None
+
+
+def _case_collisions(code, names):
+    """One line for each of the names that is equal up to letter case to another of `names`, naming the first other one in sorted order."""
+    groups = {}
+    for n in sorted(names):
+        groups.setdefault(n.casefold(), []).append(n)
+    return [f"{code} {n} not a safe file name: equal up to letter case to {next(x for x in g if x != n)}" for g in groups.values() if len(g) > 1 for n in g]
+
+
 def _first_words(text):
     """The first 6 words of `text` or its first 40 code points, whichever is shorter."""
     return " ".join(text.split()[:6])[:40].rstrip()
@@ -519,6 +545,18 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
     if sid is None:
         base = os.path.basename(md_path)
         sid = base[:-3] if base.endswith(".md") else base
+    unsafe = []
+    why = _unsafe_why(sid)
+    if why:
+        unsafe.append(f"LREAD-SHAPE {sid}.md not a safe file name: {why}")
+    if sidecar_path is not None:
+        base = os.path.basename(sidecar_path)
+        stem = base[:-len(SIDE_TAIL)] if base.endswith(SIDE_TAIL) else base
+        why = _unsafe_why(stem)
+        if why:
+            unsafe.append(f"LREAD-SIDECAR {stem}{SIDE_TAIL} not a safe file name: {why}")
+    if unsafe:
+        return unsafe, []
     raw, problem = _read_file(md_path)
     if problem == "missing":
         raise FileNotFoundError(md_path)
@@ -662,6 +700,9 @@ def run_dir(folder):
         return 2
     for sid in sorted(sides - set(mds)):
         refusals.append(f"LREAD-SIDECAR {sid} the sidecar has no reading beside it ({sid}.md)")
+        if _unsafe_why(sid):
+            refusals.append(f"LREAD-SIDECAR {sid}{tail} not a safe file name: {_unsafe_why(sid)}")
+    refusals += _case_collisions("LREAD-SHAPE", [sid + ".md" for sid in mds]) + _case_collisions("LREAD-SIDECAR", [sid + tail for sid in sorted(sides)])
     for n in names:
         if n == ".md":
             refusals.append(f"LREAD-SHAPE {n} no statement id in the file name")
@@ -2034,6 +2075,70 @@ def _selftest_cases():
         refs, rep = _rd(_sub(BASE_MD, step3, "3. Combine. {lean Toy.Beta.shared in Toy/Gamma.lean}"))
         bad = [_only(swap(step3, "3. Combine. " + m), "LREAD-MARKER", where="toy#3")[0] for m in ("{lean Name in}", "{lean Name in A B}", "{lean lines in X}")]
         return _eq((refs, "  no Lean place (1): u1" in rep, bad), ([], True, [True] * 3))
+
+    # ---- I: the id of a reading is a safe file name
+    WHY_CHARS = "letters, digits, underscore, dot and apostrophe only"
+    WHY_DOT = "starts or ends with a dot"
+
+    @case("SAFE1", "[I] a Lean qualified name is a safe id: `New.Foo.bar'` (a prime and dots), `A_b.c9` and `a'b` give no refusal. Catches: a rule that refuses `'` or `.` or `_`")
+    def _():
+        return _eq([_rd(BASE_MD, stem=x)[0] for x in ("New.Foo.bar'", "A_b.c9", "a'b")], [[], [], []])
+
+    @case("SAFE2", "[I] an id that is not a safe file name is REFUSED, not escaped, one line `LREAD-SHAPE <id>.md not a safe file name: <why>`: a space, a non-ASCII letter (`\u00e9`), a slash and an empty id "
+                   "(letters, digits, underscore, dot and apostrophe only), a trailing dot and a leading dot (starts or ends with a dot); a name that is bad twice gets the first why only. "
+                   "Catches: any one of the characters let through, a dot rule on the inside of a name only, two lines for one name")
+    def _():
+        out = []
+        for stem in ("a b", "\u00e9", "a.", ".a", "a b."):
+            refs, rep = _rd(BASE_MD, stem=stem)
+            out.append((refs, rep))
+        for sid in ("a/b", ""):
+            with tempfile.TemporaryDirectory() as d:
+                _put(d, "ok.md", BASE_MD)
+                out.append(check_reading(os.path.join(d, "ok.md"), None, statement_id=sid))
+        line = lambda i, why: ["LREAD-SHAPE %s.md not a safe file name: %s" % (i, why)]
+        return _eq(out, [(line("a b", WHY_CHARS), []), (line("\u00e9", WHY_CHARS), []), (line("a.", WHY_DOT), []), (line(".a", WHY_DOT), []),
+                         (line("a b.", WHY_CHARS), []), (line("a/b", WHY_CHARS), []), (line("", WHY_CHARS), [])])
+
+    @case("SAFE3", "[I] the same for a sidecar's stem under LREAD-SIDECAR, naming the sidecar file: a good reading with the sidecar `a b.second-read.json` is one `LREAD-SIDECAR a b.second-read.json not a safe file name: ...`; "
+                   "a bad reading beside a bad sidecar gives both lines, reading first. Catches: the sidecar stem not looked at")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "ok.md", BASE_MD)
+            _put(d, "a b.second-read.json", GOOD_SC)
+            _put(d, "x y.md", BASE_MD)
+            a = check_reading(os.path.join(d, "ok.md"), os.path.join(d, "a b.second-read.json"))
+            b = check_reading(os.path.join(d, "x y.md"), os.path.join(d, "a b.second-read.json"))
+        side = "LREAD-SIDECAR a b.second-read.json not a safe file name: " + WHY_CHARS
+        return _eq((a, b), (([side], []), (["LREAD-SHAPE x y.md not a safe file name: " + WHY_CHARS, side], [])))
+
+    @case("SAFE4", "[I] case collisions, by the pure rule `_case_collisions(code, names)`: names equal up to letter case are refused BOTH, each line naming the other (`equal up to letter case to <other>`), in sorted order; "
+                   "names that differ by more than case are not. Catches: only one of the two refused, no other named, a collision on a prefix")
+    def _():
+        a = _case_collisions("LREAD-SHAPE", ["foo.md", "Foo.md", "bar.md", "foo2.md"])
+        b = _case_collisions("LREAD-SIDECAR", ["Ab.second-read.json", "aB.second-read.json"])
+        return _eq((a, b), (["LREAD-SHAPE Foo.md not a safe file name: equal up to letter case to foo.md", "LREAD-SHAPE foo.md not a safe file name: equal up to letter case to Foo.md"],
+                           ["LREAD-SIDECAR Ab.second-read.json not a safe file name: equal up to letter case to aB.second-read.json",
+                            "LREAD-SIDECAR aB.second-read.json not a safe file name: equal up to letter case to Ab.second-read.json"]))
+
+    @case("SAFE5", "[I] in a folder the case collision is refused in `run_dir`: `Foo.md` and `foo.md` are exactly the two lines of SAFE4 (exit 1, no report); on a case-insensitive file system the two files cannot both exist "
+                   "and the cell passes without running. The unsafe stem is refused in a folder too (`a b.md`: one line, no report block), and an orphan sidecar with an unsafe stem gets its two lines. "
+                   "Catches: the rule only in `check_reading`, a folder that lets a collision through")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "q", "")
+            insensitive = os.path.exists(os.path.join(d, "Q"))
+        why = "not a safe file name: "
+        rc, out, _err = _cli({"a b.md": BASE_MD})
+        rc2, out2, _e2 = _cli({"a b.second-read.json": GOOD_SC})
+        got = [(rc, out), (rc2, out2)]
+        want = [(1, ["LREAD-SHAPE a b.md " + why + WHY_CHARS]),
+                (1, ["LREAD-SIDECAR a b the sidecar has no reading beside it (a b.md)", "LREAD-SIDECAR a b.second-read.json " + why + WHY_CHARS])]
+        if not insensitive:
+            rc3, out3, _e3 = _cli({"Foo.md": BASE_MD, "foo.md": BASE_MD})
+            got.append((rc3, out3))
+            want.append((1, ["LREAD-SHAPE Foo.md " + why + "equal up to letter case to foo.md", "LREAD-SHAPE foo.md " + why + "equal up to letter case to Foo.md"]))
+        return _eq(got, want)
 
     # bounded, contained input
     MIB = 1048576
