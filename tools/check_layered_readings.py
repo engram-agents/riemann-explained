@@ -15,8 +15,10 @@ is not read, so renumbering changes nothing) and are never in the sidecar: an it
 
 CONTRACT (cases are named by these tags; the self-test plants one small reading per case)
  T   Item text, the hashed text (UTF-8, LF, sha256 hex, no Unicode normalisation): a step: its first line with the indent
-     and the number token (`N.` and the blanks after it) removed, then its continuation lines (the indented comment) as
-     written, trailing blanks stripped from every line, joined with LF; its sub-steps are NOT part of it. A Uses or
+     and the number token (`N.` and the blanks after it) removed, then its continuation lines (the indented comment) with the
+     step's OWN leading whitespace removed from each and the rest as written, trailing blanks stripped from every line, joined
+     with LF; so only a change of the comment's indent relative to its step changes the hash, and a step moved with its comment
+     keeps it; its sub-steps are NOT part of it. A Uses or
      Not-opened line: the line with `-` and the blanks after it removed. `about`: the section's lines, blank lines at both
      ends dropped, trailing blanks stripped, joined with LF. The markers are part of the text.
  O   Order hash: the steps in document pre-order, one line each `<depth>:<hash>` (depth 0 for top level), joined with LF,
@@ -24,7 +26,7 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
  S   Status. A step or sub-step is `checked` iff its hash is in the sidecar's `steps` list; a Uses line iff its hash is in
      `uses`; a Not-opened line iff in `not_opened`; `about` iff it equals the sidecar's `about`. Identical texts share one hash,
      so one entry checks both; a repeated entry in a list is accepted. `read` iff a sidecar is present, `by` differs from
-     `second_read_by`, every item is checked and `order` matches; else `draft`. Reasons, one report line each, in this order:
+     `second_read_by` (compared after strip and casefold), every item is checked and `order` matches; else `draft`. Reasons, one report line each, in this order:
      `no second read` (an absent sidecar, and only that), `by equals second_read_by`, `not checked: <items>`, `order changed`.
      An absent sidecar, an unchecked item and a stale hash are NOT refusals. The order hash covers the step hashes, so an edit
      to a step brings `order changed` with it; an edit to a Uses line, a Not-opened line or About does not. A reorder, an
@@ -41,10 +43,12 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
  V   Visible text = the item's text with the markers parsed out (a marker and the blanks before it are cut). Refused:
      `.lean`, `line <digits>` (case-insensitive), a code fence, that is ``` anywhere in a line or a line whose first non-blank
      characters are ~~~ (LREAD-VISIBLE); a leftover `{lean`, `{cite` or `{ai`, an unknown or malformed marker, an unclosed brace, a stray `}`
-     (LREAD-MARKER).
+     (LREAD-MARKER); `{lean lines ...}` that is not exactly `lines a-b` in digits is malformed, never the name `lines`.
  N   Counting: code points are Python `len` of the visible text; a text over both limits gets both refusal lines. A SENTENCE ends at `.`, `?` or `!`, outside backticks and outside a `$...$` span, followed
      by any closing characters (`"` `'` `)` `]` `}` and the curly quotes U+201D U+2019) and then whitespace or the end of the
-     text; text after the last end counts as one more sentence. A period does not end one when it belongs, by the 8 characters
+     text; text after the last end counts as one more sentence. A full-width stop (U+3002, U+FF01, U+FF1F) ends one with no
+     whitespace needed after it or after the closers that follow it (the closers also include U+300D, U+300F, U+FF09); the
+     full-width comma and semicolon do not. `$$ ... $$` is one span. The limits are the same for any language. A period does not end one when it belongs, by the 8 characters
      before it, to: `e.g.` `i.e.` `cf.` (any letter case), `et al.` `vs.` (case-sensitive, whatever follows), or `Prop.` `Thm.`
      `Lemma.` `Fig.` `Eq.` `Cor.` `Def.` `Sec.` `Rem.` `Ex.` `Ch.` `p.` `pp.` `No.` (case-sensitive, only when whitespace and a
      digit follow), each after the start of the text or a non-letter.
@@ -60,6 +64,11 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      `order` or `about` that is not 64 lowercase hex, `steps`, `uses` or `not_opened` that is not a list (an object keyed by
      path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex, a key
      repeated in any object, JSON nested too deep to read.
+ B   Input is bounded and contained: a reading or sidecar is read only if `lstat` says it is a regular file (not a symlink, a FIFO, a
+     socket or a device) of at most 1 MiB (1,048,576 bytes; one byte more is refused), and a non-regular file is never opened.
+     Refusals, one line each: `<name> is a symlink: not read`, `<name> is not a regular file`, `<name> is over 1 MiB`, under
+     LREAD-SHAPE for a reading and LREAD-SIDECAR for a sidecar. A real folder named like either is skipped silently; a symlink
+     to a folder is refused as a symlink.
  R   Output: refusals one line each `CODE where msg` on stdout, ALL listed, then `REFUSED: nothing written` on stderr, exit
      1; with no refusal one report block per reading on stdout, exit 0 (a `draft` is not a refusal here). A reading with
      refusals prints refusals only, sidecar or not. Nothing is ever written. In a folder a directory is never a reading or a
@@ -87,14 +96,17 @@ if sys.version_info[:2] < (3, 12):
     raise SystemExit("check_layered_readings.py: needs Python 3.12 or newer (tested with 3.12); this is %d.%d.%d at %s" % (sys.version_info[0], sys.version_info[1], sys.version_info[2], sys.executable))
 
 import contextlib
+import errno
 import hashlib
 import inspect
 import io
 import json
 import os
 import re
+import stat
 import sys
 import tempfile
+import threading
 import time
 
 USAGE = __doc__.split("usage:")[1].strip()
@@ -114,7 +126,8 @@ LEFTOVER = re.compile(r"\{(?:lean|cite|ai)")
 LINE_N = re.compile(r"\bline\s+\d+", re.I)
 # A period does not end a sentence when it belongs to one of these. Each is looked for in the LOOKBACK characters before the
 # period only, after a boundary (the start of the text or a non-letter).
-CLOSERS = "\"')]}\u201d\u2019"
+CLOSERS = "\"')]}\u201d\u2019\u300d\u300f\uff09"
+FULL_STOPS = "\u3002\uff01\uff1f"     # end a sentence with no whitespace needed; the abbreviation rules are for the ASCII period only
 LOOKBACK = 8
 ABBR_ANY_I = re.compile(r"(?:^|[^A-Za-z])(?:e\.g|i\.e|cf)$", re.I)      # case-insensitive, whatever follows
 ABBR_ANY = re.compile(r"(?:^|[^A-Za-z])(?:et al|vs)$")                      # case-sensitive, whatever follows
@@ -153,6 +166,14 @@ def _mask(text):
                 i = found
             else:
                 i = j
+        elif c == "$" and text.startswith("$$", i):          # a displayed equation is one span
+            k = text.find("$$", i + 2)
+            if k > 0:
+                for x in range(i, k + 2):
+                    inside[x] = True
+                i = k + 2
+            else:
+                i += 2
         elif c == "$":
             k = text.find("$", i + 1)
             if k > 0:
@@ -167,23 +188,28 @@ def _mask(text):
 
 
 def _sentences(text):
-    """The number of sentences. A terminator (`.`, `?`, `!`) outside spans ends one when it is followed by closing characters
-    (CLOSERS) and then whitespace or the end of the text; a period that belongs to an abbreviation does not."""
+    """The number of sentences. An ASCII terminator (`.`, `?`, `!`) outside spans ends one when it is followed by closing
+    characters (CLOSERS) and then whitespace or the end of the text, and a period that belongs to an abbreviation does not;
+    a full-width stop (FULL_STOPS) ends one with no whitespace needed after it or after the closers that follow it."""
     n, inside, count, last_end = len(text), _mask(text), 0, 0
     for i, ch in enumerate(text):
-        if inside[i] or ch not in ".?!":
+        if inside[i]:
+            continue
+        ascii_stop = ch in ".?!"
+        if not ascii_stop and ch not in FULL_STOPS:
             continue
         j = i + 1
         while j < n and text[j] in CLOSERS:
             j += 1
-        if j < n and not text[j].isspace():
-            continue
-        if ch == ".":
-            tail = text[max(0, i - LOOKBACK):i]
-            if ABBR_ANY_I.search(tail) or ABBR_ANY.search(tail):
+        if ascii_stop:
+            if j < n and not text[j].isspace():
                 continue
-            if ABBR_NUM.search(tail) and DIGIT_NEXT.match(text, i + 1):
-                continue
+            if ch == ".":
+                tail = text[max(0, i - LOOKBACK):i]
+                if ABBR_ANY_I.search(tail) or ABBR_ANY.search(tail):
+                    continue
+                if ABBR_NUM.search(tail) and DIGIT_NEXT.match(text, i + 1):
+                    continue
         count += 1
         last_end = j
     if text[last_end:].strip():
@@ -206,6 +232,8 @@ def _strip_markers(text):
                 m = re.fullmatch(r"lean lines (\d+)-(\d+)", body)
                 if m:
                     markers.append(("lines", int(m.group(1)), int(m.group(2))))
+                elif body == "lean lines" or body.startswith("lean lines "):
+                    problems.append("malformed marker {" + body + "}: a line range is written {lean lines a-b}")
                 elif re.fullmatch(r"lean (\S+)", body):
                     markers.append(("lean", body[5:]))
                 elif body == "ai":
@@ -357,7 +385,7 @@ def _parse_proof(out, lines):
                 out.add("LREAD-SHAPE", key, f"a step is {depth} levels below the top (limit {MAX_DEPTH})")
             if depth == 0 and counters[0] == MAX_TOP + 1:
                 out.add("LREAD-SHAPE", None, f"more than {MAX_TOP} top-level steps")
-            last = {"key": key, "depth": depth, "indent": indent, "first": first, "cont": []}
+            last = {"key": key, "depth": depth, "indent": indent, "ws": ws, "first": first, "cont": []}
             steps.append(last)
         elif last is None:
             out.add("LREAD-SHAPE", None, f"a line in Proof before the first step, which is not numbered: {ln.strip()[:40]}")
@@ -371,7 +399,8 @@ def _parse_proof(out, lines):
         cont = list(s["cont"])
         while cont and not cont[-1].strip():
             cont.pop()
-        s["text"] = "\n".join([s["first"]] + cont)
+        own = s["ws"]       # the hashed comment lines lose the step's own leading whitespace, so moving a step with its comment keeps its hash
+        s["text"] = "\n".join([s["first"]] + [c[len(own):] if c.startswith(own) else c for c in cont])
         s["comment"] = " ".join(c.strip() for c in cont if c.strip())
     return steps
 
@@ -379,10 +408,55 @@ def _parse_proof(out, lines):
 LISTS = (("steps", "step or sub-step"), ("uses", "Uses line"), ("not_opened", "Not-opened line"))
 
 
+READ_LIMIT = 1048576      # the most bytes of a reading or a sidecar the tool reads (1 MiB)
+
+
+def _read_file(path):
+    """(bytes, None) of a regular file, or (None, problem). The file is looked at with lstat first (a symlink, a FIFO, a device or a
+    folder is never opened), opened without following a link and without blocking, checked again with fstat, and read for at most
+    READ_LIMIT + 1 bytes. problem is `missing`, `unreadable`, `is a symlink: not read`, `is not a regular file` or `is over 1 MiB`."""
+    try:
+        mode = os.lstat(path).st_mode
+    except FileNotFoundError:
+        return None, "missing"
+    except OSError:
+        return None, "unreadable"
+    if stat.S_ISLNK(mode):
+        return None, "is a symlink: not read"
+    if not stat.S_ISREG(mode):
+        return None, "is not a regular file"
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0))
+    except OSError as e:
+        return None, ("is a symlink: not read" if e.errno == errno.ELOOP else "unreadable")
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return None, "is not a regular file"
+        chunks, need = [], READ_LIMIT + 1
+        while need > 0:
+            part = os.read(fd, min(need, 65536))
+            if not part:
+                break
+            chunks.append(part)
+            need -= len(part)
+        data = b"".join(chunks)
+        return (None, "is over 1 MiB") if len(data) > READ_LIMIT else (data, None)
+    except OSError:
+        return None, "unreadable"
+    finally:
+        os.close(fd)
+
+
 def _sidecar(out, path):
     """None when absent or not a JSON object (faults are added to `out`); else the parsed dict. The sidecar records what was
     read: `steps`, `uses`, `not_opened` are lists of sha256 hex and `about` is one sha256 hex string."""
-    if path is None or not os.path.isfile(path):
+    if path is None:
+        return None
+    raw, problem = _read_file(path)
+    if problem == "missing":
+        return None
+    if problem:
+        out.lines.append(f"LREAD-SIDECAR {os.path.basename(path)} " + ("could not be read" if problem == "unreadable" else problem))
         return None
     dups = []
 
@@ -394,8 +468,7 @@ def _sidecar(out, path):
             seen.add(k)
         return dict(pairs)
     try:
-        with open(path, "rb") as f:
-            data = json.loads(f.read().decode("utf-8"), object_pairs_hook=hook)
+        data = json.loads(raw.decode("utf-8"), object_pairs_hook=hook)
     except RecursionError:
         out.add("LREAD-SIDECAR", "sidecar", "malformed JSON: nested too deep")
         return None
@@ -444,8 +517,14 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
     if sid is None:
         base = os.path.basename(md_path)
         sid = base[:-3] if base.endswith(".md") else base
-    with open(md_path, "rb") as f:
-        text = f.read().decode("utf-8").replace("\r\n", "\n")
+    raw, problem = _read_file(md_path)
+    if problem == "missing":
+        raise FileNotFoundError(md_path)
+    if problem == "unreadable":
+        raise OSError(f"cannot read {md_path}")
+    if problem:
+        return [f"LREAD-SHAPE {os.path.basename(md_path)} {problem}"], []
+    text = raw.decode("utf-8").replace("\r\n", "\n")
     out = _Out(sid)
     if text.startswith("\ufeff"):
         out.add("LREAD-SHAPE", None, "the file starts with a byte order mark (BOM): save it as UTF-8 without one")
@@ -530,7 +609,7 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
             checked |= {k for k in ks if hashes[k] in read[kind]}
         if side["about"] == hashes["about"]:
             checked.add("about")
-        if side["by"] == side["second_read_by"]:
+        if side["by"].strip().casefold() == side["second_read_by"].strip().casefold():
             reasons.append("by equals second_read_by")
         missing = [k for k, _t, _h in all_items if k not in checked]
         if missing:
@@ -554,12 +633,19 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
     return [], report
 
 
+def _real_dir(path):
+    try:
+        return stat.S_ISDIR(os.lstat(path).st_mode)
+    except OSError:
+        return False
+
+
 def run_dir(folder):
     if not os.path.isdir(folder):
         print(f"not a folder: {folder}", file=sys.stderr)
         return 2
     tail = ".second-read.json"
-    names = sorted(n for n in os.listdir(folder) if os.path.isfile(os.path.join(folder, n)))   # a directory is never a reading
+    names = sorted(n for n in os.listdir(folder) if not _real_dir(os.path.join(folder, n)))   # a real folder is never a reading; a symlink to one is refused
     mds = [n[:-3] for n in names if n.endswith(".md") and n != ".md"]
     sides = {n[:-len(tail)] for n in names if n.endswith(tail) and n != tail}
     refusals, reports = [], []
@@ -860,11 +946,6 @@ def _selftest_cases():
     def _():
         refs, rep = _rd(BASE_MD, _js(_sc(by="Ada", second="Ada")))
         return _eq((refs, rep[0], _rs(rep)), ([], "READING toy: draft", ["  reason: by equals second_read_by"]))
-
-    @case("S3b", "[S] the names are compared exactly: `ada` and `Ada` differ, so the reading is `read`")
-    def _():
-        refs, rep = _rd(BASE_MD, _js(_sc(by="Ada", second="ada")))
-        return _eq((refs, rep[0]), ([], "READING toy: read"))
 
     @case("S4", "[S,X,O] one stale hash (step 2.2 reworded) is `draft`, naming the key, not a refusal; the order hash is over the "
                 "current step hashes, so `order changed` comes with it (the literal contract)")
@@ -1897,6 +1978,190 @@ def _selftest_cases():
         ok = _rd(_step1("x" * 140 + " {ai} " + "y" * 139))[0]
         over = _codes(_rd(_step1("x" * 140 + " {ai} " + "y" * 140))[0])
         return _eq((ok, over), ([], ["LREAD-STEP-LIMIT"]))
+
+    # ---- fold 5: the hash domain of a comment, bounded and contained input, suggestions
+    @case("T3b", "[T] only a change of the comment's indent RELATIVE to its own step changes the hash: under sub-step 1.1 a comment 3 columns in "
+                 "is checked, 4 columns in stales `1.1`")
+    def _():
+        sc = _mini_sc(["A.", "B.\n   Note."], [0, 1])
+        same = _rd(_mini_md("1. A.\n   1. B.\n      Note.\n"), sc)
+        moved = _rd(_mini_md("1. A.\n   1. B.\n       Note.\n"), sc)
+        return _eq((same[1][0], _reasons(moved[1])), ("READING toy: read", [_nc(("1.1", "B.")), "  reason: order changed"]))
+
+    @case("MOVE2", "[O,T] a step keeps its hash when it moves with its comment: a sub-step with a comment promoted (the comment goes from 6 columns to 3), "
+                   "a top step with a 2-line comment demoted and a sub-step with a 2-line comment promoted: every item checked, `order changed` only")
+    def _():
+        two = "B.\n   First comment line.\n   Second comment line."
+        one = "B.\n   Note here."
+        promo_one = _rd(_mini_md("1. A.\n2. B.\n   Note here.\n"), _mini_sc(["A.", one], [0, 1]))
+        promo_two = _rd(_mini_md("1. A.\n2. B.\n   First comment line.\n   Second comment line.\n3. C.\n"), _mini_sc(["A.", two, "C."], [0, 1, 0]))
+        demote_two = _rd(_mini_md("1. A.\n   1. B.\n      First comment line.\n      Second comment line.\n"), _mini_sc(["A.", two], [0, 0]))
+        keep = _rd(_mini_md("1. A.\n   1. B.\n      Note here.\n"), _mini_sc(["A.", one], [0, 1]))
+        return _eq([(r[0], r[1][0], _reasons(r[1])) for r in (promo_one, promo_two, demote_two, keep)],
+                   [([], "READING toy: draft", ["  reason: order changed"])] * 3 + [([], "READING toy: read", [])])
+
+    @case("S3b", "[S] `by` and `second_read_by` are compared after strip and casefold: `Ada` and `ada` are the same person, so the reading is `draft`")
+    def _():
+        refs, rep = _rd(BASE_MD, _js(_sc(by="Ada", second="ada")))
+        return _eq((refs, rep[0], _reasons(rep)), ([], "READING toy: draft", ["  reason: by equals second_read_by"]))
+
+    @case("CF1", "[S] the comparison strips blanks and casefolds (not lower-cases): `Ada` and ` ada `, and `Straße` and `STRASSE`, are the same person; `Ada` and `Adb` are not")
+    def _():
+        got = [_reasons(_rd(BASE_MD, _js(_sc(by=a, second=b)))[1]) for a, b in [("Ada", " ada "), ("Straße", "STRASSE"), ("Ada", "Adb")]]
+        return _eq(got, [["  reason: by equals second_read_by"]] * 2 + [[]])
+
+    @case("D1", "[N] `$$ ... $$` is ONE span for the sentence rule: a period inside it does not end a sentence")
+    def _():
+        return _eq((_sentences("Let $$x = 1. y = 2$$ be given. Done."), _sentences("Take $$a. b$$ and $$c. d$$ here. Done.")), (2, 2))
+
+    @case("D2", "[V] `$$ ... $$` is one span for the marker parse: braces inside it are not markers")
+    def _():
+        return _eq(_rd(_step1("Let $$ {a, b} $$ hold."))[0], [])
+
+    @case("M10", "[V] any `lean lines ...` body that is not exactly `lines a-b` in digits is exactly one LREAD-MARKER (never the Lean name `lines`); `{lean lines.x}` is a name")
+    def _():
+        bad = ["{lean lines}", "{lean lines 3-}", "{lean lines a-4}", "{lean lines 3 - 4}", "{lean lines 3-4 5}"]
+        out = [_only(swap("3. Combine the parts; the total is at most `2 n²`.", "3. Combine. " + m), "LREAD-MARKER", where="toy#3")[0] for m in bad]
+        good = _rd(_sub(BASE_MD, "3. Combine the parts; the total is at most `2 n²`.", "3. Combine. {lean lines.x}"))[0]
+        return _eq((out, good), ([True] * len(bad), []))
+
+    # bounded, contained input
+    MIB = 1048576
+
+    def cli_fs(setup):
+        """(hung, rc, stdout lines, stderr) of the CLI over a folder `setup(inside, outside)` fills; the run has 5 seconds."""
+        with tempfile.TemporaryDirectory() as root:
+            inside, outside = os.path.join(root, "in"), os.path.join(root, "out")
+            os.mkdir(inside)
+            os.mkdir(outside)
+            fifos = setup(inside, outside) or []
+            res = {}
+
+            def run():
+                buf, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
+                    res["rc"] = main(["check_layered_readings.py", inside], selftest_first=False)
+                res["out"] = [x for x in buf.getvalue().split("\n") if x]
+                res["err"] = err.getvalue().strip()
+            th = threading.Thread(target=run, daemon=True)
+            th.start()
+            th.join(5)
+            hung = th.is_alive()
+            if hung:
+                for f in fifos:       # open the write end so a blocked open returns
+                    try:
+                        os.close(os.open(f, os.O_WRONLY | os.O_NONBLOCK))
+                    except OSError:
+                        pass
+                th.join(2)
+            return hung, res.get("rc"), res.get("out"), res.get("err")
+
+    REF = "REFUSED: nothing written"
+
+    @case("SYM1", "[R] a symlink named like a reading, pointing at a reading OUTSIDE the folder, is one `LREAD-SHAPE x.md is a symlink: not read` (exit 1), never read")
+    def _():
+        def setup(i, o):
+            _put(o, "real.md", BASE_MD)
+            os.symlink(os.path.join(o, "real.md"), os.path.join(i, "x.md"))
+        return _eq(cli_fs(setup), (False, 1, ["LREAD-SHAPE x.md is a symlink: not read"], REF))
+
+    @case("SYM2", "[R] a symlink to a file INSIDE the folder is refused too, and the real file it points at is read as usual")
+    def _():
+        def setup(i, o):
+            _put(i, "y.md", BASE_MD)
+            os.symlink(os.path.join(i, "y.md"), os.path.join(i, "x.md"))
+        return _eq(cli_fs(setup), (False, 1, ["LREAD-SHAPE x.md is a symlink: not read"], REF))
+
+    @case("SYM3", "[R] a dangling symlink named like a reading is refused as a symlink, not skipped")
+    def _():
+        def setup(i, o):
+            os.symlink(os.path.join(o, "nothing.md"), os.path.join(i, "x.md"))
+        return _eq(cli_fs(setup), (False, 1, ["LREAD-SHAPE x.md is a symlink: not read"], REF))
+
+    @case("SYM4", "[R] a symlink named like a sidecar (to a file, and dangling) is one `LREAD-SIDECAR x.second-read.json is a symlink: not read`")
+    def _():
+        def to_file(i, o):
+            _put(i, "x.md", BASE_MD)
+            _put(o, "s.json", GOOD_SC)
+            os.symlink(os.path.join(o, "s.json"), os.path.join(i, "x.second-read.json"))
+
+        def dangling(i, o):
+            _put(i, "x.md", BASE_MD)
+            os.symlink(os.path.join(o, "nothing.json"), os.path.join(i, "x.second-read.json"))
+        want = (False, 1, ["LREAD-SIDECAR x.second-read.json is a symlink: not read"], REF)
+        return _eq((cli_fs(to_file), cli_fs(dangling)), (want, want))
+
+    @case("SYM5", "[R] a symlink to a folder is refused as a symlink, while a real folder named like a reading stays skipped silently")
+    def _():
+        def setup(i, o):
+            os.mkdir(os.path.join(i, "x.md"))
+            os.symlink(o, os.path.join(i, "y.md"))
+        return _eq(cli_fs(setup), (False, 1, ["LREAD-SHAPE y.md is a symlink: not read"], REF))
+
+    @case("SYM6", "[R] the module function returns the refusal for a symlink reading and does not raise")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "real.md", BASE_MD)
+            os.symlink(os.path.join(d, "real.md"), os.path.join(d, "x.md"))
+            return _eq(check_reading(os.path.join(d, "x.md")), (["LREAD-SHAPE x.md is a symlink: not read"], []))
+
+    @case("FIFO1", "[R] a FIFO named like a reading, and one named like a sidecar, are `... is not a regular file` and are never opened (no hang in 5 seconds)")
+    def _():
+        def reading(i, o):
+            os.mkfifo(os.path.join(i, "x.md"))
+            return [os.path.join(i, "x.md")]
+
+        def sidecar(i, o):
+            _put(i, "x.md", BASE_MD)
+            os.mkfifo(os.path.join(i, "x.second-read.json"))
+            return [os.path.join(i, "x.second-read.json")]
+        return _eq((cli_fs(reading), cli_fs(sidecar)),
+                   ((False, 1, ["LREAD-SHAPE x.md is not a regular file"], REF), (False, 1, ["LREAD-SIDECAR x.second-read.json is not a regular file"], REF)))
+
+    @case("BIG1", "[R] a reading of exactly 1 MiB (1,048,576 bytes) is read; one byte more is `LREAD-SHAPE toy.md is over 1 MiB`")
+    def _():
+        base = BASE_MD.encode("utf-8")
+        ok = _rd(base + b"\n" * (MIB - len(base)))
+        over = _rd(base + b"\n" * (MIB - len(base) + 1))
+        return _eq((ok[0], ok[1][0], over), ([], "READING toy: draft", (["LREAD-SHAPE toy.md is over 1 MiB"], [])))
+
+    @case("BIG2", "[R] a sidecar of exactly 1 MiB is read; one byte more is `LREAD-SIDECAR toy.second-read.json is over 1 MiB`")
+    def _():
+        base = GOOD_SC.encode("utf-8")
+        ok = _rd(BASE_MD, base + b" " * (MIB - len(base)))
+        over = _rd(BASE_MD, base + b" " * (MIB - len(base) + 1))
+        return _eq((ok[0], ok[1][0], over), ([], "READING toy: read", (["LREAD-SIDECAR toy.second-read.json is over 1 MiB"], [])))
+
+    # full-width terminators (made-up Chinese text)
+    @case("CJ1", "[N,L] a three-sentence Chinese step with no space anywhere is exactly one LREAD-STEP-LIMIT (sentences); two sentences pass")
+    def _():
+        three = _rd(_step1("第一句话。第二句话。第三句话。"))[0]
+        two = _rd(_step1("第一句话。第二句话。"))[0]
+        return _eq((_codes(three), "sentences" in three[0] if three else None, two), (["LREAD-STEP-LIMIT"], True, []))
+
+    @case("CJ2", "[N] a Chinese sentence closed by a corner bracket (U+300D, U+300F) or a full-width parenthesis (U+FF09) ends at the closer: "
+                 "`他说「好。」` is one sentence, and `他说「好。」下一句。` is two")
+    def _():
+        got = [_sentences(t) for t in ["他说「好。」", "他说『好。』", "他说（好。）",
+                                        "他说「好。」下一句。", "他说（好。）下一句。"]]
+        return _eq(got, [1, 1, 1, 2, 2])
+
+    @case("CJ3", "[N] the full-width comma U+FF0C and semicolon U+FF1B do NOT end a sentence: a run of clauses joined by them is one sentence")
+    def _():
+        run = "甲，乙；丙，丁；戊，己；庚，辛"
+        return _eq((_sentences(run), _sentences(run + "。"), _rd(_step1(run))[0]), (1, 1, []))
+
+    @case("CJ4", "[N] a Chinese terminator inside a backtick span or a `$...$` span does not count")
+    def _():
+        return _eq((_sentences("见`甲。乙。丙。`然后停。"), _sentences("见$甲。乙。$然后停。")), (1, 1))
+
+    @case("CJ5", "[N] mixed text: `A holds. 它成立。` and `它成立。A holds.` are two sentences; the ASCII whitespace rule still holds (`A.B。C` is two)")
+    def _():
+        return _eq((_sentences("A holds. 它成立。"), _sentences("它成立。A holds."), _sentences("A.B。C")), (2, 2, 2))
+
+    @case("CJ6", "[N] the full-width exclamation U+FF01 and question mark U+FF1F end a sentence with no space after them")
+    def _():
+        return _eq((_sentences("太好了！真的吗？是的。"), _sentences("太好了！真的吗？")), (3, 2))
 
     return cases
 

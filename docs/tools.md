@@ -546,7 +546,15 @@ and it writes nothing). DIR holds `<statement id>.md`, an author's reading in fo
 sidecar: `by`, `second_read_by`, `date`, `order`, and what that reader read, not where: `steps`, `uses` and `not_opened`, lists of
 sha256 of the texts read, and `about`, one sha256. An item is `checked` when its hash is in the list; the report names an
 unchecked item by its current path (`1`, `2.1`, `u1`, `about`, `n1`) and its first words, and says when a sidecar hash matches
-nothing (a stale read, which does not change the status). It also lists the steps and Uses lines with no Lean place (`no Lean place (N): 3, u1`) and how many of those are checked (`checked with no Lean place: C of N`). The tool checks the shape, the markers (`{lean Name}`, `{lean lines a-b}`, `{ai}`,
+nothing (a stale read, which does not change the status). It also lists the steps and Uses lines with no Lean place (`no Lean place (N): 3, u1`) and how many of those are checked (`checked with no Lean place: C of N`). The hash of a step covers its comment with the step's own leading whitespace removed, so only a change of the comment's
+indent relative to its step changes it, and a step moved with its comment (promoted, demoted) keeps it. `by` and `second_read_by`
+are compared after strip and casefold. A sentence ends at `.`, `?` or `!` followed by whitespace, and at the full-width stops
+`。`, `！` and `？` with no whitespace needed; the full-width comma and semicolon do not end one; the limits (2 sentences, 280
+code points) are the same for any language. `$$ ... $$` is one maths span. Things to know when writing: a dollar amount must be
+written inside a backtick span (an unmatched pair of `$` reads as a maths span), and initials such as `A. B. Smith` count as
+sentence ends. A reading or sidecar is read only if it is a regular file of at most 1 MiB; a symlink, a FIFO or a file over 1 MiB
+is refused (`is a symlink: not read`, `is not a regular file`, `is over 1 MiB`) and never opened or followed, and a real folder
+named like a reading is skipped silently. The tool checks the shape, the markers (`{lean Name}`, `{lean lines a-b}`, `{ai}`,
 `{cite ID}`), the limits (steps 280 code points and 2 sentences, a Uses `gives` 350 and 2, a comment 600, About 1,500),
 the visible-text rule, and the sidecar, and it derives each reading's status: `read` when a second reader other than the
 author has a matching hash for every item and the order hash matches, else `draft` with the reasons. A `draft` is not a
