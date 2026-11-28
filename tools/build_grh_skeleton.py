@@ -3948,11 +3948,43 @@ def _repo_root():
 
 
 def _repo_readings_problems(root):
-    return ["not implemented"]
+    """[problem] (empty is clean) of the committed readings folder `root`/readings/en: the file is a JSON list of exactly 2 entries; the file shape, each text, the names and the date pass the builder's own `_reading_entries` (its refusal lines, as `CODE where message`);
+    each `text_path` is a bare file name (no `/`, no `\\`, no `..`); `by` differs from `second_read_by`; the statements are distinct; each text ends with one `## Sources` heading (the last heading line, and the only one of that name)."""
+    base = os.path.join(root, *REPO_READINGS_REL)
+    try:
+        with open(os.path.join(base, "readings.json"), "rb") as fh:
+            raw = fh.read()
+    except OSError:
+        return ["readings file is not readable"]
+    errors, entries = _reading_entries(raw, base)
+    problems = [" ".join(x for x in err if x) for err in errors]
+    obj = json.loads(raw.decode("utf-8")) if not any(c == "SKEL-STATEMENT-READING-FILE" and w in ("not-json", "not-a-list") for c, w, _m in errors) else []
+    if len(obj) != 2:
+        problems.append(f"readings count {len(obj)}, want 2")
+    seen = []
+    for i, e in enumerate(obj, 1):
+        if not isinstance(e, dict):
+            continue
+        tp = e.get("text_path")
+        if isinstance(tp, str) and (tp == "" or "/" in tp or "\\" in tp or ".." in tp):
+            problems.append(f"readings entry {i} text_path is not a bare file name")
+        if isinstance(e.get("by"), str) and e.get("by") == e.get("second_read_by"):
+            problems.append(f"readings entry {i} by equals second_read_by")
+        seen.append(e.get("statement"))
+    if len(set(s for s in seen if isinstance(s, str))) != len([s for s in seen if isinstance(s, str)]):
+        problems.append("readings statements are not distinct")
+    for i, e in enumerate(entries, 1):
+        heads = [ln.rstrip(" \t") for ln in e["text"].split("\n") if _HEADING_LINE.match(ln)]
+        if not heads or heads[-1] != "## Sources" or heads.count("## Sources") != 1:
+            problems.append(f"readings entry {i} does not end with a ## Sources heading")
+    return problems
 
 
 def _mtr_real_paths(value):
-    return []
+    """The two reading texts of MTR-REAL: the paths of `value` (the variable MTR_READING_FILES, separated by `:`, empty parts dropped) when it is set and not empty, else the two committed texts under the repository root."""
+    if not value:
+        return [os.path.join(_repo_root(), *REPO_READINGS_REL, x) for x in REPO_READING_TEXTS]
+    return [p for p in value.split(":") if p]
 
 
 def _selftest_cases():
@@ -9831,13 +9863,13 @@ def _selftest_cases():
 
     # ---- the two real readings of Kepler and Halley with Ariadne's read tables (paths given by the environment; never copied into the repository)
 
-    @case("MTR-REAL", "the two real readings (MTR_READING_FILES: their two paths separated by `:`) with the real tables (MTH_SAMPLE_DIR) and the real source (`--selftest --grh DIR --ilean-dir DIR`), otherwise SKIPPED with a printed reason: both are written with no refusal; 10 and 8 `result` sources, 1 and 0 `quote` "
+    @case("MTR-REAL", "the two real readings (MTR_READING_FILES: their two paths separated by `:`; the two committed texts of `readings/en` when it is unset or empty) with the real tables (MTH_SAMPLE_DIR) and the real source (`--selftest --grh DIR --ilean-dir DIR`), otherwise SKIPPED with a printed reason: both are written with no refusal; 10 and 8 `result` sources, 1 and 0 `quote` "
                       "sources; every result's line and resolved name equal an independent read of the compiled index, every `quote` paragraph equals the chunk index recomputed independently, and the written `text` equals the authored text up to the Sources heading minus its trailing "
                       "newlines; `rests_on` of the first has 6 entries (4 name a statement with its step, 2 are words only) and of the second 5 (1 on the map); the only advisory lines are `The mean logarithmic derivative` and `Count error`, for the first")
     def _():
         if _GRH_FOR_SK13 is None or _ILEAN_FOR_SK13 is None:
             raise _SkipCase("SKIPPED: no --grh and --ilean-dir given to the self-test")
-        paths = [p for p in os.environ.get("MTR_READING_FILES", "").split(":") if p]
+        paths = _mtr_real_paths(os.environ.get("MTR_READING_FILES", ""))
         tdir = os.environ.get("MTH_SAMPLE_DIR", "")
         if len(paths) != 2 or not tdir:
             raise _SkipCase("SKIPPED: MTR_READING_FILES (two paths separated by ':') and MTH_SAMPLE_DIR are not both set")
