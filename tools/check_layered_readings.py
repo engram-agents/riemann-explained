@@ -86,6 +86,7 @@ if sys.version_info[:2] < (3, 12):
 
 import contextlib
 import hashlib
+import inspect
 import io
 import json
 import os
@@ -1836,7 +1837,17 @@ def _selftest_cases():
                 res.append((rc, [x for x in buf.getvalue().split("\n") if x.startswith("READING")], "REFUSED: selftest failed" in err.getvalue()))
         return _eq((res, calls), ([(4, [], True), (0, ["READING toy: draft"], False), (0, ["READING toy: draft"], False)], [4, 0]))
 
-    @case("H1", "[N] the blanks before a marker are cut with it: 140 + 139 letters around `{ai}` are 280 code points (passes), 140 + 140 are 281 (refused)")
+    @case("SF2", "[R] the NORMAL run asks for the self-test: `main` has `selftest_first` defaulting to True, and the module's `__main__` entry calls "
+                 "`main(...)` without overriding it (the mutant: the default is False, so a real run skips the self-test)")
+    def _():
+        default = inspect.signature(main).parameters["selftest_first"].default
+        with open(__file__, encoding="utf-8") as f:
+            src = f.read()
+        entries = list(re.finditer(r"if\s+__name__\s*==\s*[\"']__main__[\"']\s*:", src))
+        tail = src[entries[-1].end():] if entries else ""
+        return _eq((default is True, "main(" in tail, "selftest_first" in tail), (True, True, False))
+
+    @case("H1","[N] the blanks before a marker are cut with it: 140 + 139 letters around `{ai}` are 280 code points (passes), 140 + 140 are 281 (refused)")
     def _():
         ok = _rd(_step1("x" * 140 + " {ai} " + "y" * 139))[0]
         over = _codes(_rd(_step1("x" * 140 + " {ai} " + "y" * 140))[0])
