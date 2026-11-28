@@ -3394,7 +3394,7 @@ def c_fold_try_link(b, S0, engine):
             pg.csp_clean(); pg.close()
         finally:
             S.stop()
-    # another platform's text metrics: the same page with every letter set 8 percent wider (Linux measured 16 px taller than macOS at 360 x 640 when the line wrapped)
+    # another platform's text metrics: the same page with every letter spaced .08em wider (Linux measured 16 px taller than macOS at 360 x 640 when the line wrapped)
     S, pg = fold_open(b, engine, 360, 640, anchors=True, mutate={"graph.css": lambda css: css + "\n.intro, .intro * { letter-spacing: 0.08em; }\n"})
     try:
         r = pg.ev(FOLD_TRY_JS)
