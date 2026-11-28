@@ -37,23 +37,34 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      one, the report says `stale read: <n> hash(es) match nothing (steps: a, uses: b, not_opened: c, about: yes|no)`, <n>
      counting distinct hashes per list and `about` as 1 when it differs from the current About.
  D   The report also says which steps and Uses lines have no Lean place and how many of those are checked.
- V   Visible text = the item's text with the markers parsed out. Refused: `.lean`, `line <digits>` (case-insensitive), a code
-     fence (LREAD-VISIBLE); a leftover `{lean`, `{cite` or `{ai`, an unknown marker, an unclosed brace (LREAD-MARKER).
- N   Counting: code points are Python `len` of the visible text; a SENTENCE ends at `.`, `?` or `!` followed by whitespace or
-     the end of the text, outside backticks and outside a `$...$` span, not at `e.g.`, `i.e.`, `cf.`; text after the last
-     end counts as one more sentence.
+ V   Visible text = the item's text with the markers parsed out (a marker and the blanks before it are cut). Refused:
+     `.lean`, `line <digits>` (case-insensitive), a code fence, that is a line whose first non-blank characters are ``` or
+     ~~~ (LREAD-VISIBLE); a leftover `{lean`, `{cite` or `{ai`, an unknown or malformed marker, an unclosed brace, a stray `}`
+     (LREAD-MARKER).
+ N   Counting: code points are Python `len` of the visible text; a text over its code-point limit is refused for that alone
+     (its sentences are not counted). A SENTENCE ends at `.`, `?` or `!`, outside backticks and outside a `$...$` span, followed
+     by any closing characters (`"` `'` `)` `]` `}` and the curly quotes U+201D U+2019) and then whitespace or the end of the
+     text; text after the last end counts as one more sentence. A period does not end one when it belongs, by the 8 characters
+     before it, to: `e.g.` `i.e.` `cf.` (any letter case), `et al.` `vs.` (case-sensitive, whatever follows), or `Prop.` `Thm.`
+     `Lemma.` `Fig.` `Eq.` `Cor.` `Def.` `Sec.` `Rem.` `Ex.` `Ch.` `p.` `pp.` `No.` (case-sensitive, only when whitespace and a
+     digit follow), each after the start of the text or a non-letter.
  L   Limits (refused, never cut): step or sub-step maths at most 2 sentences and 280 code points (LREAD-STEP-LIMIT); a Uses
      `gives` (the text after the first `: `) at most 2 sentences and 350 (LREAD-GIVES-LIMIT); a comment at most 600 per step
      or sub-step and About at most 1,500 (LREAD-AI-LIMIT); at most 12 top steps, at most 2 levels below, at least 1 step,
      the four headings exactly (the old `## Uses` and `## Cited results` are refused, naming the new heading), every step
-     numbered (LREAD-SHAPE); `{cite X}` with X the reading's own statement id (LREAD-CITE).
+     numbered with ASCII digits, a step's maths not empty once the markers are cut, a step's indent either an open level or one
+     unit deeper than the last (the first nesting fixes the unit; anything else is `inconsistent indentation`), no byte order
+     mark (LREAD-SHAPE); `{cite X}` with X the reading's own statement id (LREAD-CITE).
  X   LREAD-SIDECAR only for: malformed JSON, a value that is not an object, a missing key among `by`, `second_read_by`,
      `date`, `order`, `steps`, `uses`, `not_opened`, `about`, an empty or non-string `by`, `second_read_by` or `date`, an
      `order` or `about` that is not 64 lowercase hex, `steps`, `uses` or `not_opened` that is not a list (an object keyed by
-     path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex.
+     path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex, a key
+     repeated in any object, JSON nested too deep to read.
  R   Output: refusals one line each `CODE where msg` on stdout, ALL listed, then `REFUSED: nothing written` on stderr, exit
      1; with no refusal one report block per reading on stdout, exit 0 (a `draft` is not a refusal here). A reading with
-     refusals prints refusals only, sidecar or not. Nothing is ever written.
+     refusals prints refusals only, sidecar or not. Nothing is ever written. In a folder a directory is never a reading or a
+     sidecar; a file that differs from `<id>.md` only by the case of the extension, or from `<id>.second-read.json` only by
+     case or by `_` for `-`, is one refusal line saying `misnamed`, not skipped.
 
 The module is importable: `check_reading(md_path, sidecar_path=None, statement_id=None)` returns `(refusals, report)`, two lists
 of lines; `sidecar_path` None means no sidecar. `statement_id` defaults to the file name without `.md`.
@@ -81,6 +92,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 
 USAGE = __doc__.split("usage:")[1].strip()
 
@@ -92,12 +104,19 @@ HEADS = [HEAD_USES, "## Proof", "## About this proof", "## Not opened"]
 OLD_HEADS = ("## Uses", "## Cited results")
 MAX_TOP, MAX_DEPTH = 12, 2
 STEP_SENT, STEP_CP, GIVES_SENT, GIVES_CP, AI_STEP, AI_ABOUT = 2, 280, 2, 350, 600, 1500
-STEP_RE = re.compile(r"^([ \t]*)(\d+)\.(?:[ \t]+(.*))?$")
+STEP_RE = re.compile(r"^([ \t]*)([0-9]+)\.(?:[ \t]+(.*))?$")
 BULLET_RE = re.compile(r"^-(?:[ \t]+(.*))?$")
 HEX64 = re.compile(r"[0-9a-f]{64}")
 LEFTOVER = re.compile(r"\{(?:lean|cite|ai)")
 LINE_N = re.compile(r"\bline\s+\d+", re.I)
-ABBREV = re.compile(r"(?:^|[^A-Za-z])(?:e\.g|i\.e|cf)$", re.I)
+# A period does not end a sentence when it belongs to one of these. Each is looked for in the LOOKBACK characters before the
+# period only, after a boundary (the start of the text or a non-letter).
+CLOSERS = "\"')]}\u201d\u2019"
+LOOKBACK = 8
+ABBR_ANY_I = re.compile(r"(?:^|[^A-Za-z])(?:e\.g|i\.e|cf)$", re.I)      # case-insensitive, whatever follows
+ABBR_ANY = re.compile(r"(?:^|[^A-Za-z])(?:et al|vs)$")                      # case-sensitive, whatever follows
+ABBR_NUM = re.compile(r"(?:^|[^A-Za-z])(?:Prop|Thm|Lemma|Fig|Eq|Cor|Def|Sec|Rem|Ex|Ch|pp|p|No)$")   # case-sensitive, only before a digit
+DIGIT_NEXT = re.compile(r"\s+[0-9]")
 
 
 def _sha(text):
@@ -145,16 +164,25 @@ def _mask(text):
 
 
 def _sentences(text):
-    inside, count, last_end = _mask(text), 0, 0
+    """The number of sentences. A terminator (`.`, `?`, `!`) outside spans ends one when it is followed by closing characters
+    (CLOSERS) and then whitespace or the end of the text; a period that belongs to an abbreviation does not."""
+    n, inside, count, last_end = len(text), _mask(text), 0, 0
     for i, ch in enumerate(text):
         if inside[i] or ch not in ".?!":
             continue
-        if i + 1 < len(text) and not text[i + 1].isspace():
+        j = i + 1
+        while j < n and text[j] in CLOSERS:
+            j += 1
+        if j < n and not text[j].isspace():
             continue
-        if ch == "." and ABBREV.search(text[:i]):
-            continue
+        if ch == ".":
+            tail = text[max(0, i - LOOKBACK):i]
+            if ABBR_ANY_I.search(tail) or ABBR_ANY.search(tail):
+                continue
+            if ABBR_NUM.search(tail) and DIGIT_NEXT.match(text, i + 1):
+                continue
         count += 1
-        last_end = i + 1
+        last_end = j
     if text[last_end:].strip():
         count += 1
     return count
@@ -188,6 +216,9 @@ def _strip_markers(text):
                 s -= 1
             pieces.append(text[last:s])
             last, i = end, end
+        elif text[i] == "}" and not mask[i]:
+            problems.append("stray brace `}`")
+            i += 1
         else:
             i += 1
     pieces.append(text[last:])
@@ -203,23 +234,26 @@ class _Out:
         self.lines.append(f"{code} {where} {' '.join(msg.split())}")
 
 
-def _visible_checks(out, key, text):
+def _visible_checks(out, key, text, lines=None):
+    """`lines` are the raw lines the fence rule looks at (a fence is a line whose first non-blank characters are ``` or ~~~);
+    by default the text itself is the one line."""
     if re.search(r"\.lean", text, re.I):
         out.add("LREAD-VISIBLE", key, "visible text names a Lean file (`.lean`)")
     if LINE_N.search(text):
         out.add("LREAD-VISIBLE", key, "visible text names a line number (`line N`)")
-    if "```" in text or "~~~" in text:
+    if any(ln.lstrip().startswith(("```", "~~~")) for ln in (lines if lines is not None else [text])):
         out.add("LREAD-VISIBLE", key, "visible text holds a code fence")
     if LEFTOVER.search(text):
         out.add("LREAD-MARKER", key, "a `{lean`, `{cite` or `{ai` is left in the visible text")
 
 
 def _limit(out, code, key, what, text, max_sent, max_cp):
+    if len(text) > max_cp:     # refused by length alone: the sentences of a huge text are not counted
+        out.add(code, key, f"{what} has {len(text)} code points (limit {max_cp})")
+        return
     n = _sentences(text)
     if n > max_sent:
         out.add(code, key, f"{what} has {n} sentences (limit {max_sent})")
-    if len(text) > max_cp:
-        out.add(code, key, f"{what} has {len(text)} code points (limit {max_cp})")
 
 
 def _split_sections(lines, out):
@@ -275,32 +309,45 @@ def _bullets(out, lines, prefix, what):
 
 
 def _parse_proof(out, lines):
-    steps, stack, counters, last = [], [], [], None
+    steps, stack, counters, last, unit = [], [], [], None, None
     for ln in lines:
         if not ln.strip():
             if last is not None:
                 last["cont"].append("")
             continue
         m = STEP_RE.match(ln)
-        indent = len(re.match(r"[ \t]*", ln).group(0))
+        ws = re.match(r"[ \t]*", ln).group(0)
+        indent = len(ws)
         if m:
-            while stack and stack[-1] > indent:
-                stack.pop()
-            if stack and stack[-1] == indent:
-                stack.pop()
-                depth = len(stack)
-            elif stack:
-                depth = len(stack)
-            else:
-                depth = 0
-                if indent:
+            bad = False
+            if not stack:
+                depth, stack = 0, [ws]
+                if ws:
                     out.add("LREAD-SHAPE", None, "the first step is indented")
+            elif ws in stack:                       # a step at an open level
+                depth = stack.index(ws)
+                del stack[depth + 1:]
+            elif (unit is None and len(ws) > len(stack[-1]) and ws.startswith(stack[-1])) or (unit is not None and ws == stack[-1] + unit):
+                if unit is None:                    # the first nesting fixes the one unit of indentation
+                    unit = ws[len(stack[-1]):]
+                depth = len(stack)
+                stack.append(ws)
+            else:
+                bad = True
+                while stack and len(stack[-1]) > indent:
+                    stack.pop()
+                if stack and len(stack[-1]) == indent:
+                    stack.pop()
+                depth = len(stack)
+                stack.append(ws)
             counters = counters[:depth + 1]
             if len(counters) == depth + 1:
                 counters[depth] += 1
             else:
                 counters.append(1)
             key = ".".join(str(c) for c in counters)
+            if bad:
+                out.add("LREAD-SHAPE", key, "inconsistent indentation: a step is indented at an open level or one unit deeper than the last")
             first = (m.group(3) or "").rstrip(" \t")
             if not first.strip():
                 out.add("LREAD-SHAPE", key, "a step has no text")
@@ -310,7 +357,6 @@ def _parse_proof(out, lines):
                 out.add("LREAD-SHAPE", None, f"more than {MAX_TOP} top-level steps")
             last = {"key": key, "depth": depth, "indent": indent, "first": first, "cont": []}
             steps.append(last)
-            stack.append(indent)
         elif last is None:
             out.add("LREAD-SHAPE", None, f"a line in Proof before the first step, which is not numbered: {ln.strip()[:40]}")
         elif indent <= last["indent"]:
@@ -336,12 +382,26 @@ def _sidecar(out, path):
     read: `steps`, `uses`, `not_opened` are lists of sha256 hex and `about` is one sha256 hex string."""
     if path is None or not os.path.isfile(path):
         return None
+    dups = []
+
+    def hook(pairs):
+        seen = set()
+        for k, _v in pairs:
+            if k in seen and k not in dups:
+                dups.append(k)
+            seen.add(k)
+        return dict(pairs)
     try:
         with open(path, "rb") as f:
-            data = json.loads(f.read().decode("utf-8"))
+            data = json.loads(f.read().decode("utf-8"), object_pairs_hook=hook)
+    except RecursionError:
+        out.add("LREAD-SIDECAR", "sidecar", "malformed JSON: nested too deep")
+        return None
     except (UnicodeDecodeError, ValueError) as e:
         out.add("LREAD-SIDECAR", "sidecar", f"malformed JSON: {e}")
         return None
+    for k in dups:
+        out.add("LREAD-SIDECAR", "sidecar", f"duplicate key `{k}`")
     if not isinstance(data, dict):
         out.add("LREAD-SIDECAR", "sidecar", "the sidecar must be a JSON object")
         return None
@@ -385,6 +445,9 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
     with open(md_path, "rb") as f:
         text = f.read().decode("utf-8").replace("\r\n", "\n")
     out = _Out(sid)
+    if text.startswith("\ufeff"):
+        out.add("LREAD-SHAPE", None, "the file starts with a byte order mark (BOM): save it as UTF-8 without one")
+        text = text[1:]
     body = _split_sections(text.split("\n"), out)
 
     vis_of = {}
@@ -418,12 +481,14 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
             out.add("LREAD-MARKER", key, p)
         if any(mk[0] == "cite" and mk[1] == sid for mk in marks):
             out.add("LREAD-CITE", key, "a reading may not cite its own statement")
+        if not vis and s["first"].strip():
+            out.add("LREAD-SHAPE", key, "empty step: no maths text once the markers are cut out")
         _limit(out, "LREAD-STEP-LIMIT", key, "the maths", vis, STEP_SENT, STEP_CP)
         _visible_checks(out, key, vis)
         if s["comment"]:
             if len(s["comment"]) > AI_STEP:
                 out.add("LREAD-AI-LIMIT", key, f"the comment has {len(s['comment'])} code points (limit {AI_STEP})")
-            _visible_checks(out, key, s["comment"])
+            _visible_checks(out, key, s["comment"], s["cont"])
         vis_of[key] = vis
         step_items.append((key, s["text"], any(mk[0] in ("lean", "lines") for mk in marks), s["depth"]))
 
@@ -436,7 +501,7 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
     about_vis = " ".join(x.strip() for x in about_lines if x.strip())
     if len(about_vis) > AI_ABOUT:
         out.add("LREAD-AI-LIMIT", "about", f"About has {len(about_vis)} code points (limit {AI_ABOUT})")
-    _visible_checks(out, "about", about_vis)
+    _visible_checks(out, "about", about_vis, about_lines)
     vis_of["about"] = about_vis
 
     # Not opened
@@ -491,10 +556,10 @@ def run_dir(folder):
     if not os.path.isdir(folder):
         print(f"not a folder: {folder}", file=sys.stderr)
         return 2
-    names = sorted(os.listdir(folder))
-    mds = [n[:-3] for n in names if n.endswith(".md") and os.path.isfile(os.path.join(folder, n))]
     tail = ".second-read.json"
-    sides = {n[:-len(tail)] for n in names if n.endswith(tail) and os.path.isfile(os.path.join(folder, n))}
+    names = sorted(n for n in os.listdir(folder) if os.path.isfile(os.path.join(folder, n)))   # a directory is never a reading
+    mds = [n[:-3] for n in names if n.endswith(".md")]
+    sides = {n[:-len(tail)] for n in names if n.endswith(tail)}
     refusals, reports = [], []
     try:
         for sid in mds:
@@ -507,6 +572,13 @@ def run_dir(folder):
         return 2
     for sid in sorted(sides - set(mds)):
         refusals.append(f"LREAD-SIDECAR {sid} the sidecar has no reading beside it ({sid}.md)")
+    for n in names:
+        if n.endswith(".md") or n.endswith(tail):
+            continue
+        if n.lower().endswith(".md"):
+            refusals.append(f"LREAD-SHAPE {n} misnamed: a reading's file name ends in `.md` in lower case")
+        elif n.lower().replace("_", "-").endswith(tail):
+            refusals.append(f"LREAD-SIDECAR {n} misnamed: a sidecar's file name is `<statement id>{tail}`")
     if not mds and not refusals:
         print(f"CHECKED NOTHING: no reading in {folder}")
         return 1
@@ -685,7 +757,10 @@ def _cli(files, args=None):
     """(rc, stdout lines, stderr) of the CLI over a planted folder; files is {name: text}."""
     with tempfile.TemporaryDirectory() as d:
         for n, t in files.items():
-            _put(d, n, t)
+            if t is None:
+                os.mkdir(os.path.join(d, n))
+            else:
+                _put(d, n, t)
         argv = ["check_layered_readings.py"] + (args if args is not None else [d])
         buf, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
@@ -1240,7 +1315,7 @@ def _selftest_cases():
     def _():
         return _eq(_rd(_comment1("The outline 3 is short."))[0], [])
 
-    @case("V6", "[V] a code fence in a comment is exactly one LREAD-VISIBLE; a tilde fence too; in About too")
+    @case("V6", "[V] a fence is a line whose first non-blank characters are ``` or ~~~: in a comment it is exactly one LREAD-VISIBLE; a tilde fence too; in About too")
     def _():
         a = _only(_rd(_sub(BASE_MD, "   The split point", "   ```\n   The split point"))[0], "LREAD-VISIBLE")
         b = _only(_rd(_sub(BASE_MD, "   The split point", "   ~~~\n   The split point"))[0], "LREAD-VISIBLE")
@@ -1320,11 +1395,11 @@ def _selftest_cases():
         d = _only(_rd(BASE_MD, _js(_sc(date=5)))[0], "LREAD-SIDECAR", msg="`date`")
         return b[0] and c[0] and d[0], repr((b[1], c[1], d[1]))
 
-    @case("OLD1", "[X,f] an old-style path-keyed sidecar (`steps` a JSON object) is LREAD-SIDECAR, the message naming the new shape (a list of sha256 hex)")
+    @case("OLD1", "[X,f] an old-style path-keyed sidecar (`steps` a JSON object) is LREAD-SIDECAR, the message saying `the old shape` and naming the new one (a list of sha256 hex)")
     def _():
         d = _sc()
         d["steps"] = {"1": _h("x"), "2.1": _h("y")}
-        one = _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#steps", msg="list of sha256")
+        one = _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#steps", msg="the old shape")
         old = {"by": "A", "second_read_by": "B", "date": "d", "order": _h("o"), "steps": {"1": _h("x"), "u1": _h("y"), "about": _h("z")}}
         whole = _rd(BASE_MD, _js(old))[0]
         return one[0] and set(_codes(whole)) == {"LREAD-SIDECAR"} and any("list of sha256" in r for r in whole), repr((one[1], whole))
@@ -1551,6 +1626,221 @@ def _selftest_cases():
             _put(d, "x.md", _sub(BASE_MD, "3. Combine the parts;", "3. Combine {cite real_id} the parts;"))
             refs, rep = check_reading(os.path.join(d, "x.md"), None, statement_id="real_id")
         return _eq((_codes(refs), rep), (["LREAD-CITE"], []))
+
+    # ---- fold 1 of the independent review
+    @case("SC13", "[X] a sidecar nested 100000 deep does not crash the tool: exactly one LREAD-SIDECAR saying it is nested too deep")
+    def _():
+        return _only(_rd(BASE_MD, "[" * 100000)[0], "LREAD-SIDECAR", msg="nested too deep")
+
+    @case("SC14", "[X] a duplicate key in the sidecar, at the top level or nested, is exactly one LREAD-SIDECAR naming the key")
+    def _():
+        top = GOOD_SC.replace('{"by": "Ada",', '{"by": "Ada", "by": "Ada",', 1)
+        assert top != GOOD_SC
+        nested = _js(_sc(top={"note": "x"}))[:-1] + ', "deep": [{"k": 1, "k": 2}]}'
+        a = _only(_rd(BASE_MD, top)[0], "LREAD-SIDECAR", msg="`by`")
+        b = _only(_rd(BASE_MD, nested)[0], "LREAD-SIDECAR", msg="`k`")
+        return a[0] and b[0], repr((a[1], b[1]))
+
+    # indentation: a step's indent must be an open level or the next level of the one unit the file uses
+    @case("IN1", "[L] `1. A` / 2-space `1. B` / 3-space `2. C` is exactly one LREAD-SHAPE `inconsistent indentation` (a silent nesting of C under B is the mutant)")
+    def _():
+        return _only(_rd(_mini_md("1. A.\n  1. B.\n   2. C.\n"))[0], "LREAD-SHAPE", msg="inconsistent indentation")
+
+    @case("IN2", "[L] a tab-indented sub-step followed by a 3-space step is exactly one LREAD-SHAPE `inconsistent indentation`")
+    def _():
+        return _only(_rd(_mini_md("1. A.\n\t1. B.\n   2. C.\n"))[0], "LREAD-SHAPE", msg="inconsistent indentation")
+
+    @case("IN3", "[L] a 3-space sub-step followed by a tab-indented step is exactly one LREAD-SHAPE `inconsistent indentation`")
+    def _():
+        return _only(_rd(_mini_md("1. A.\n   1. B.\n\t2. C.\n"))[0], "LREAD-SHAPE", msg="inconsistent indentation")
+
+    @case("IN4", "[L] a dedent to a column that is no open level is `inconsistent indentation` too")
+    def _():
+        return _only(_rd(_mini_md("1. A.\n   1. B.\n      1. C.\n    2. D.\n"))[0], "LREAD-SHAPE", msg="inconsistent indentation")
+
+    @case("IN5", "[L] consistent indentation still passes: 3 spaces, one tab, 2 spaces, each three levels deep with dedents to open levels")
+    def _():
+        three = "1. A.\n   1. B.\n      1. C.\n   2. D.\n2. E.\n"
+        tabs = "1. A.\n\t1. B.\n\t\t1. C.\n\t2. D.\n2. E.\n"
+        two = "1. A.\n  1. B.\n    1. C.\n  2. D.\n2. E.\n"
+        return _eq([_rd(_mini_md(p))[0] for p in (three, tabs, two)], [[], [], []])
+
+    # sentences: closing characters, the abbreviations, the look-back, and the speed
+    @case("N11", "[N] a terminator followed by a closing character (a quote, a bracket, a curly quote) and then whitespace or the end ends a sentence")
+    def _():
+        got = [_sentences("One.%s Two.%s Three.%s" % (c, c, c)) for c in ['"', "'", ")", "]", "}", "”", "’"]]
+        return _eq(got, [3] * 7)
+
+    @case("N12", "[N] `go.\" She said` and `(a.) Then` end a sentence")
+    def _():
+        return _eq((_sentences('Say "go." She said so.'), _sentences("Done (a.) Then more."), _sentences("Say “go.” She said so.")), (2, 2, 2))
+
+    @case("N13", "[N] a terminator and a closing character with no whitespace after is no end: `One.)Two.` is one sentence")
+    def _():
+        return _eq(_sentences("One.)Two.)Three"), 1)
+
+    DIGIT_ABBR = ["Prop", "Thm", "Lemma", "Fig", "Eq", "Cor", "Def", "Sec", "Rem", "Ex", "Ch", "p", "pp", "No"]
+
+    @case("N14", "[N] the digit family (Prop, Thm, Lemma, Fig, Eq, Cor, Def, Sec, Rem, Ex, Ch, p, pp, No) followed by whitespace and a digit does not end a sentence")
+    def _():
+        return _eq([_sentences("By %s. 3 we get it." % a) for a in DIGIT_ABBR], [1] * len(DIGIT_ABBR))
+
+    @case("N14b", "[N] the same words followed by a letter DO end a sentence (the digit is what keeps them from ending it)")
+    def _():
+        return _eq([_sentences("Use the %s. Then go." % a) for a in DIGIT_ABBR], [2] * len(DIGIT_ABBR))
+
+    @case("N14c", "[N] the digit family is case-sensitive as written: `prop. 3`, `PROP. 3`, `no. 3`, `thm. 3` DO end a sentence")
+    def _():
+        return _eq([_sentences("By %s. 3 we get it." % a) for a in ["prop", "PROP", "no", "thm", "ep", "Pp"]], [2] * 6)
+
+    @case("N14d", "[N] the digit rule cannot swallow a true end: `By Prop. 3 the bound holds. It follows.` and `This is Prop. 3. It follows.` are two sentences")
+    def _():
+        return _eq((_sentences("By Prop. 3 the bound holds. It follows."), _sentences("This is Prop. 3. It follows."),
+                    _sentences("Prop. 3 holds. More.")), (2, 2, 2))
+
+    @case("N15", "[N] the anywhere family (`et al.`, `vs.`) does not end a sentence, whatever follows")
+    def _():
+        return _eq((_sentences("See Smith et al. Then go."), _sentences("Cats vs. dogs matter."), _sentences("Smith et al. 2020 hold. Ok.")), (1, 1, 2))
+
+    @case("N16", "[N] `e.g.`, `i.e.` and `cf.` keep their case-insensitive handling: `E.G.` and `CF.` do not end a sentence")
+    def _():
+        return _eq((_sentences("Use a case, E.G. the first. Done."), _sentences("See CF. Alpha. Done.")), (2, 2))
+
+    @case("N17", "[N] the look-back: an abbreviation counts only after a boundary, so `Spet al.` and `SubLemma. 3` (a letter before `et al` / `Lemma`) end a sentence")
+    def _():
+        return _eq((_sentences("Spet al. Next one."), _sentences("By SubLemma. 3 more. Done."), _sentences("A (Lemma. 3 holds. Done.")), (2, 3, 2))
+
+    @case("N18", "[N] a single-backtick span does not close on a double run, and a double run is closed only by a double run")
+    def _():
+        return _eq((_sentences("Use ``x` y. z`` now. Done."), _sentences("Use `x`` y. z` now. Done.")), (2, 2))
+
+    @case("P1", "[N] speed: a 60000-code-point step line (`a. ` 20000 times) is refused by length alone, in under 2 seconds, as exactly one LREAD-STEP-LIMIT")
+    def _():
+        t0 = time.monotonic()
+        refs = _rd(_step1("a. " * 20000))[0]
+        took = time.monotonic() - t0
+        return _eq((refs[0].split(" ", 1)[0] if refs else None, len(refs), took < 2.0), ("LREAD-STEP-LIMIT", 1, True))
+
+    # run_dir naming
+    @case("MIS1", "[R] a sidecar whose name differs by `_` for `-` (`x.second_read.json`) is one LREAD-SIDECAR line `misnamed`, exit 1, not skipped")
+    def _():
+        rc, out, err = _cli({"x.md": BASE_MD, "x.second_read.json": GOOD_SC})
+        return _eq((rc, [o.split(" ", 1)[0] for o in out], "misnamed" in out[0] if out else None), (1, ["LREAD-SIDECAR"], True))
+
+    @case("MIS2", "[R] a sidecar whose name differs by case (`x.second-read.JSON`) is one LREAD-SIDECAR line `misnamed`, exit 1")
+    def _():
+        rc, out, err = _cli({"x.md": BASE_MD, "x.second-read.JSON": GOOD_SC})
+        return _eq((rc, [o.split(" ", 1)[0] for o in out], "misnamed" in out[0] if out else None), (1, ["LREAD-SIDECAR"], True))
+
+    @case("MIS3", "[R] a reading with an upper-case extension (`x.MD`) is one LREAD-SHAPE line `misnamed`, exit 1 (not CHECKED NOTHING)")
+    def _():
+        rc, out, err = _cli({"x.MD": BASE_MD})
+        return _eq((rc, [o.split(" ", 1)[0] for o in out], "misnamed" in out[0] if out else None, err.strip()),
+                   (1, ["LREAD-SHAPE"], True, "REFUSED: nothing written"))
+
+    @case("DIR1", "[R] a directory named like a reading is not a reading: alone it is CHECKED NOTHING (exit 1), and it is skipped silently beside a real one")
+    def _():
+        alone = _cli({"x.md": None})
+        beside = _cli({"x.md": None, "y.md": BASE_MD, "z.second-read.json": None})
+        return _eq((alone[0], [o.split(":")[0] for o in alone[1]], beside[0], beside[1][:1], beside[2]),
+                   (1, ["CHECKED NOTHING"], 0, ["READING y: draft"], ""))
+
+    # nits
+    @case("BOM1", "[L] a leading UTF-8 BOM in a reading is exactly one LREAD-SHAPE line naming the BOM")
+    def _():
+        return _only(_rd(b"\xef\xbb\xbf" + BASE_MD.encode("utf-8"))[0], "LREAD-SHAPE", msg="BOM")
+
+    @case("EMP1", "[L] a step whose maths is empty once the markers are cut (`3. {ai}`) is exactly one LREAD-SHAPE `empty step`")
+    def _():
+        return _only(swap("3. Combine the parts; the total is at most `2 n²`.", "3. {ai}"), "LREAD-SHAPE", where="toy#3", msg="empty step")
+
+    @case("ASC1", "[L] a step number is ASCII digits only: `٣.` (Arabic-indic three) is not a step, so it is one LREAD-SHAPE (not a numbered line)")
+    def _():
+        return _only(swap("3. Combine the parts; the total is at most `2 n²`.", "٣. Combine the parts."), "LREAD-SHAPE")
+
+    @case("BR1", "[V] a stray `}` is exactly one LREAD-MARKER `stray brace`: after `{lean {X}}` and as a plain `}` in the maths")
+    def _():
+        a = _only(swap("3. Combine the parts; the total is at most `2 n²`.", "3. Combine. {lean {X}}"), "LREAD-MARKER", msg="stray brace")
+        b = _only(swap("3. Combine the parts; the total is at most `2 n²`.", "3. Combine} the parts."), "LREAD-MARKER", msg="stray brace")
+        return a[0] and b[0], repr((a[1], b[1]))
+
+    @case("V6b", "[V] a fence is a line whose first non-blank characters are ``` or ~~~: ``` or ~~~ in the middle of a line is not one")
+    def _():
+        return _eq((_rd(_comment1("Use ``` inside the text and ~~~ too."))[0], _rd(_about("Text with ``` inside."))[0],
+                    _rd(_step1("Use ``` here."))[0]), ([], [], []))
+
+    # the reviewer's missing cells
+    POOL_MD = ("## What this proof uses\n- Same words here.\n\n## Proof\n1. Same words here.\n\n## About this proof\nText.\n\n"
+               "## Not opened\n- Same words here.\n")
+
+    def pool_sc(steps, uses, nots):
+        h = _h("Same words here.")
+        return _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("0:" + h), "steps": [h] * steps, "uses": [h] * uses,
+                    "not_opened": [h] * nots, "about": _h("Text.")})
+
+    @case("POOL1", "[S] a hash read for one kind does not check an item of another kind with the same text (the mutant: one pooled set of all hashes)")
+    def _():
+        q = '"Same words here."'
+        only_uses = _reasons(_rd(POOL_MD, pool_sc(0, 1, 0))[1])
+        only_nots = _reasons(_rd(POOL_MD, pool_sc(0, 0, 1))[1])
+        only_steps = _reasons(_rd(POOL_MD, pool_sc(1, 0, 0))[1])
+        full = _rd(POOL_MD, pool_sc(1, 1, 1))[1][0]
+        return _eq((only_uses, only_nots, only_steps, full),
+                   (["  reason: not checked: 1 %s, n1 %s" % (q, q)], ["  reason: not checked: 1 %s, u1 %s" % (q, q)],
+                    ["  reason: not checked: u1 %s, n1 %s" % (q, q)], "READING toy: read"))
+
+    @case("LP1", "[D] a Lean place is `{lean Name}` or `{lean lines a-b}` only: `{ai}` and `{cite X}` are not (the mutant: any marker is a place), "
+                 "and a Uses line with only one of the two lean forms IS one")
+    def _():
+        md = ("## What this proof uses\n- Ai only: words here. {ai}\n- Cite only: words here. {cite other}\n- Name only: words here. {lean Toy.Y}\n"
+              "- Lines only: words here. {lean lines 3-4}\n\n## Proof\n1. Only ai. {ai}\n2. Only cite. {cite other}\n3. Has name. {lean Toy.X}\n"
+              "4. Has lines. {lean lines 3-4}\n\n## About this proof\nText.\n\n## Not opened\n")
+        refs, rep = _rd(md)
+        return _eq((refs, "  no Lean place: 1, 2, u1, u2" in rep), ([], True))
+
+    @case("AB1", "[T] the About hash keeps the leading blanks of its first line and joins its lines with LF (the mutants: strip both ends; join with a space)")
+    def _():
+        md = _mini_md("1. A.\n", about="  Indented first line.\nSecond line.")
+
+        def sc(about):
+            return _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("0:" + _h("A.")), "steps": [_h("A.")], "uses": [],
+                        "not_opened": [], "about": _h(about)})
+        return _eq([_rd(md, sc(a))[1][0] for a in ("  Indented first line.\nSecond line.", "Indented first line.\nSecond line.",
+                                                    "  Indented first line. Second line.")],
+                   ["READING toy: read", "READING toy: draft", "READING toy: draft"])
+
+    @case("COL1", "[L] a colon not followed by a space does not split a Uses line: in `Lemma A:B: text` the gives is `text` (the mutant: split at any colon)")
+    def _():
+        line = "- Lemma Beta, sign: the quantity `q` is positive. {lean Toy.Beta.pos}"
+        ok = _rd(_sub(BASE_MD, line, "- Lemma A:B: " + n_dot(350) + " {lean Toy.G}"))[0]
+        over = _codes(_rd(_sub(BASE_MD, line, "- Lemma A:B: " + n_dot(351) + " {lean Toy.G}"))[0])
+        return _eq((ok, over), ([], ["LREAD-GIVES-LIMIT"]))
+
+    @case("SF1", "[R] a normal run runs the self-test first: a failing one exits 4 with nothing on stdout and `REFUSED: selftest failed`; "
+                 "with the self-test passing the run goes on; with selftest_first False it is not asked (the mutant: never asked)")
+    def _():
+        g, real, calls, res = globals(), globals()["selftest_quiet"], [], []
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "toy.md", BASE_MD)
+            for stub_rc, first in [(4, True), (0, True), (4, False)]:
+                def stub(rc=stub_rc):
+                    calls.append(rc)
+                    return rc
+                g["selftest_quiet"] = stub
+                buf, err = io.StringIO(), io.StringIO()
+                try:
+                    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
+                        rc = main(["check_layered_readings.py", d], selftest_first=first)
+                finally:
+                    g["selftest_quiet"] = real
+                res.append((rc, [x for x in buf.getvalue().split("\n") if x.startswith("READING")], "REFUSED: selftest failed" in err.getvalue()))
+        return _eq((res, calls), ([(4, [], True), (0, ["READING toy: draft"], False), (0, ["READING toy: draft"], False)], [4, 0]))
+
+    @case("H1", "[N] the blanks before a marker are cut with it: 140 + 139 letters around `{ai}` are 280 code points (passes), 140 + 140 are 281 (refused)")
+    def _():
+        ok = _rd(_step1("x" * 140 + " {ai} " + "y" * 139))[0]
+        over = _codes(_rd(_step1("x" * 140 + " {ai} " + "y" * 140))[0])
+        return _eq((ok, over), ([], ["LREAD-STEP-LIMIT"]))
 
     return cases
 
