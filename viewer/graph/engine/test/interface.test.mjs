@@ -25,7 +25,7 @@ test("every option and every event the code has is documented, and nothing else"
   assert.deepEqual(sorted(mod.EVENTS), sorted(["tap", "open", "close", "visible", "loading", "error", "refused"]));
 });
 test("the handle's documented methods are the contract's", () => {
-  assert.deepEqual(sorted(listed("Handle")), sorted(["open", "close", "reveal", "fit", "select", "destroy", "on", "off", "ready"]));
+  assert.deepEqual(sorted(listed("Handle")), sorted(["open", "close", "reveal", "fit", "keepVisible", "select", "destroy", "on", "off", "ready"]));
 });
 test("a name that INTERFACE.md does not list is not exported (the check can fail)", () => {
   const withExtra = sorted([...Object.keys(mod), "helper"]);

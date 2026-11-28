@@ -86,6 +86,7 @@ The object `createGraph` returns. Frozen.
 - `close`
 - `reveal`
 - `fit`
+- `keepVisible`
 - `select`
 - `destroy`
 - `on`
@@ -98,6 +99,7 @@ The object `createGraph` returns. Frozen.
 | `close(id)` | true if a node was closed, else false. Releases every descendant's element and state; the node's own children are kept in the cache. Closing a node that is still loading cancels the load: its answer is discarded whenever it arrives, and never drawn. A node closed this way is not reopened by zoom until it is zoomed well out first. |
 | `reveal(path)` | Promise of a boolean: true when the node was framed on screen, false when it was not (a bad path, an unknown step, an ancestor that did not open, the graph destroyed). Opens each ancestor in order, loading as needed, then frames the node. An unknown step is an `error` event (`path-not-found`), a bad path a `refused` event (`invalid-path`); an ancestor that does not open says why through its own event. |
 | `fit()` | frames the whole drawing. |
+| `keepVisible(id, pad)` | the one camera move a layout change may cause (a panel opening beside the stage, the stage resized). `pad` is a finite number of 0 or more, default 12 (CSS px); anything else is a `TypeError`. A visible node that is not fully inside the stage is panned by the least amount that puts it inside with `pad` px of room; a node already fully inside is not touched (the camera is not even set); a node larger than the stage gets its top left corner at `pad`. Never a zoom: `k` is unchanged. Returns true when the node is visible and the stage has an area (whether or not it moved), false for an unknown id, a node that is not visible (see **Visible**), a stage with no area, or a destroyed graph. |
 | `select(id)` | marks one visible node (class `ge-selected`) and its links; `select(null)` clears. Returns false for an id that is not visible. |
 | `destroy()` | removes every listener the engine added and every element it made, drops all state. Safe to call twice; after it every method does nothing. |
 | `on(event, fn)` | adds a listener, returns a function that removes it. An unknown event name throws. |
