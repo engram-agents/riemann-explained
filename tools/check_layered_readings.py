@@ -2440,6 +2440,7 @@ def _selftest_cases():
         return _eq((_sentences("太好了！真的吗？是的。"), _sentences("太好了！真的吗？")), (3, 2))
 
     # ---- IT: `--items PATH` prints the hashes the tool derives, so a second reader signs over the tool's own view.
+    # (There is no IT13: the number was left free when the cells were first listed and nothing was renumbered; a gap is intended.)
     # The expected hashes below are computed here from item text written out by hand, never by the tool.
     NASTY_MD = ("## What this proof uses\n- Lemma A,\tspaced:   the sum is small.   {lean Toy.A}   \n\n## Proof\n"
                 "1. First\tstep with tab here now. {ai}   \n   Comment line.   \n2. Second step.\n\n## About this proof\n"
@@ -2715,6 +2716,30 @@ def _selftest_cases():
         why = "not a safe file name: equal up to letter case to "
         return _eq(icli({"Foo.md": BASE_MD, "foo.md": BASE_MD}),
                    (1, "LREAD-SHAPE Foo.md " + why + "foo.md\nLREAD-SHAPE foo.md " + why + "Foo.md\n", IT_REF + "\n"))
+
+    MISNAMED = "LREAD-SHAPE x.MD misnamed: a reading's file name ends in `.md` in lower case"
+    NOID = "LREAD-SHAPE .md no statement id in the file name"
+
+    @case("IT18", "[ITEMS,R] a folder with ONE clean reading and a lone `x.MD` (no other refused reading) is exit 1: the clean block, the misnamed line, `REFUSED: nothing written` on stderr. "
+                  "Catches: a folder-level refusal that prints but leaves the exit 0 (a refusal turned into a silent success)")
+    def _():
+        return _eq(icli({"ok.md": BASE_MD, "x.MD": "x"}), (1, blk("ok", BASE_ITEMS, BASE_VIS) + MISNAMED + "\n", IT_REF + "\n"))
+
+    @case("IT19", "[ITEMS,R] where folder-level refusals sit: AFTER the blocks of all readings, whatever the readings' names (a clean `a.md` before and a clean `z.md` after the names `.md` and `m.MD`), "
+                  "the two lines in sorted name order. Catches: the folder-level lines printed before the blocks, or between them")
+    def _():
+        got = icli({"a.md": BASE_MD, "z.md": BASE_MD, "m.MD": "x", ".md": "x"})
+        want = blk("a", BASE_ITEMS, BASE_VIS) + blk("z", BASE_ITEMS, BASE_VIS) + NOID + "\n" + MISNAMED.replace("x.MD", "m.MD") + "\n"
+        return _eq(got, (1, want, IT_REF + "\n"))
+
+    @case("IT20", "[ITEMS,R] a file path that is a bare `.md` is exit 1 with the single line `LREAD-SHAPE .md no statement id in the file name`, `REFUSED: nothing written` on stderr, no block. "
+                  "Catches: the refusal dropped (exit 0, nothing printed), or the file read as a reading with an empty id")
+    def _():
+        return _eq(icli({".md": BASE_MD}, relpath=".md"), (1, NOID + "\n", IT_REF + "\n"))
+
+    @case("IT21", "[ITEMS,R] a file path `x.MD` is exit 1 with the single misnamed line and `REFUSED: nothing written` on stderr, no block. Catches: the refusal dropped, or the file read as a reading")
+    def _():
+        return _eq(icli({"x.MD": BASE_MD}, relpath="x.MD"), (1, MISNAMED + "\n", IT_REF + "\n"))
 
     @case("IT16", "[ITEMS,R] a folder with no reading (only sidecars, a folder named like a reading, or nothing) is `CHECKED NOTHING: no reading in <folder>` on stdout, exit 1, nothing on stderr; "
                   "a sidecar is not judged")
