@@ -3398,8 +3398,7 @@ def c_fold_try_link(b, S0, engine):
     S, pg = fold_open(b, engine, 360, 640, anchors=True, mutate={"graph.css": lambda css: css + "\n.intro, .intro * { letter-spacing: 0.08em; }\n"})
     try:
         r = pg.ev(FOLD_TRY_JS)
-        print("FD13 wider text: header %.1f px of %.1f (a quarter)" % (r["introH"], 0.25 * 640))  # reported, not asserted: measured on both platforms first
-        assert r["hintH"] <= 24 and r["docW"] <= r["vw"], ("with wider text: the hint or the width is out of bounds", r["hintH"], r["docW"])
+        assert r["introH"] <= 0.25 * 640 and r["hintH"] <= 24 and r["docW"] <= r["vw"], ("with wider text: the header, the hint or the width is out of bounds", r["introH"], r["hintH"], r["docW"])
         pg.csp_clean(); pg.close()
     finally:
         S.stop()
