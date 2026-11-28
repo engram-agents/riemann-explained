@@ -259,3 +259,10 @@ body:has(#graph-layer:not([hidden])) #graph-notice { position: fixed; bottom: 0;
 /* R4 BEGIN (Lei, 11-26): 'reserve links for real jumping around points'. The controls that act in place are buttons and are DRAWN as buttons: a border, no underline. */
 .linkbtn { border: 1px solid var(--rule); background: var(--bg); color: var(--fg); text-decoration: none; /* R4 */ padding: 0 12px; }
 /* R4 END */
+
+/* PAGE B: the Lean side of a statement card is one .lean-layer, hidden until the one control (lean.js) sets .lean-shown on the root. It stays in the document. */
+:root:not(.lean-shown) .lean-layer { display: none; }
+.graph-sheet-body .decl-math { margin: 12px 0 0; font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; }
+.decl-math p { margin: 0 0 8px; }
+.decl-math code { font-family: inherit; font-size: inherit; }
+.graph-sheet-body .lean-layer { margin: 14px 0 0; padding: 4px 0 0 10px; border-left: 3px solid var(--rule); }

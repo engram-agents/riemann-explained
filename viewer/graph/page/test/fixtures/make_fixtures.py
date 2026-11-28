@@ -632,7 +632,6 @@ MATHS_WORDS = {"lean_sources_show": "Show the Lean sources", "lean_sources_hide"
 def maths_build():
     """(index, steps): statements_build plus `number` on every statement card and on its closed entry in the file step, `math` and `human` on the statements that have a row, and `notation` on the file step."""
     index, steps = statements_build()
-    index["strings"].update(MATHS_WORDS)
     for sid, (num, math, human) in MATHS_ROWS.items():
         steps[sid]["card"]["number"] = num
         for c in steps["fx-stmt-file"]["children"]:
@@ -644,6 +643,14 @@ def maths_build():
             steps[sid]["human"] = dict(human)
     steps["fx-stmt-file"]["notation"] = [dict(r, lean=list(r["lean"])) for r in MATHS_NOTATION]
     steps["fx-stmt-file"]["summary"] = dict(MATHS_FILE_SUMMARY)       # part 1b (contract section 34 A7): our summary on a file step; titles unchanged
+    return index, steps
+
+
+def mathsfirst_build():
+    """(index, steps): maths_build plus the eleven maths-first words (page B): the tree the surface is drawn from. `maths` itself holds the data keys and NONE of the words, so the pair
+    case (maths against statements, byte-equal) still says what it says: keys alone draw nothing."""
+    index, steps = maths_build()
+    index["strings"].update(MATHS_WORDS)
     return index, steps
 
 
@@ -759,6 +766,13 @@ def main():
     for i, st in msteps.items():
         write_json(os.path.join(HERE, "maths", "step", i + ".json"), st)
     open(os.path.join(HERE, "maths", "cards.html"), "w", encoding="utf-8").write(
+        "\n".join(['<section id="graph-about"><h2>About this page</h2>', "<p>A map of the Lean repository.</p>", "</section>"]) + "\n")
+
+    findex, fsteps = mathsfirst_build()
+    write_json(os.path.join(HERE, "mathsfirst", "index.json"), findex)
+    for i, st in fsteps.items():
+        write_json(os.path.join(HERE, "mathsfirst", "step", i + ".json"), st)
+    open(os.path.join(HERE, "mathsfirst", "cards.html"), "w", encoding="utf-8").write(
         "\n".join(['<section id="graph-about"><h2>About this page</h2>', "<p>A map of the Lean repository.</p>", "</section>"]) + "\n")
 
     cindex, csteps = cues_build()

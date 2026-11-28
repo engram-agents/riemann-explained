@@ -4841,12 +4841,11 @@ def c_maths_looks_as_today(b, S0, engine, mutate=None):
 
 
 def c_maths_mutants(b, S0, engine):
-    """Maths part 1 mutants: the number drawn in the face, the file summary drawn on its card, the math text drawn on a statement card, a maths-first Key sentence drawn (page B piece 1): each turns the equality case red (the unmutated case is green first)."""
+    """Maths part 1 mutants: the number drawn in the face, the file summary drawn on its card, the math text drawn on a statement card: each turns the equality case red (the unmutated case is green first)."""
     muts = (("number drawn in the face", {"page/data.js": lambda t: t.replace("if (has(c, \"reading_count\")) d.readingCount = c.reading_count;", "if (has(c, \"reading_count\")) d.readingCount = c.reading_count;\n  if (has(c, \"number\")) d.number = c.number;"),
                                           "page/face.js": lambda t: t.replace("kids.push(el(\"div\", { class: \"face-title\" }, titleChildren(d.title)));", "kids.push(el(\"div\", { class: \"face-title\" }, titleChildren(d.title)));\n    if (d.number) kids.push(el(\"div\", { class: \"face-num\" }, [d.number]));")}),
             ("the file's summary drawn on its card", {"page/app.js": lambda t: t.replace("...(pieces ? { lead: pieces.lead, tail: pieces.tail } : {}),", "...(pieces ? { lead: pieces.lead, tail: pieces.tail } : (step && step.summary ? { lead: [el(\"p\", { class: \"decl-name\" }, [step.summary.text])] } : {})),")}),
-            ("math text drawn on the card", {"page/statement.js": lambda t: t.replace("const lead = [el(\"p\", { class: \"decl-name\" }, [el(\"code\", {}, [decl.name])])];", "const lead = [el(\"p\", { class: \"decl-name\" }, [el(\"code\", {}, [decl.name])])];\n  if (decl.math) lead.push(el(\"p\", { class: \"decl-math\" }, [decl.math.text]));")}),
-            ("a maths-first Key sentence drawn", {"page/app.js": lambda t: t.replace("el(\"p\", { class: \"key-statements\" }, [s.key_statements_text]));", "el(\"p\", { class: \"key-statements\" }, [s.key_statements_text]), ...(s.key_names_ours_text ? [el(\"p\", {}, [s.key_names_ours_text])] : []));")}))
+            ("math text drawn on the card", {"page/statement.js": lambda t: t.replace("const lead = [el(\"p\", { class: \"decl-name\" }, [el(\"code\", {}, [decl.name])])];", "const lead = [el(\"p\", { class: \"decl-name\" }, [el(\"code\", {}, [decl.name])])];\n  if (decl.math) lead.push(el(\"p\", { class: \"decl-math\" }, [decl.math.text]));")}))
     for name, mut in muts:
         try:
             c_maths_looks_as_today(b, S0, engine, mutate=mut)
@@ -4854,6 +4853,135 @@ def c_maths_mutants(b, S0, engine):
             continue
         raise AssertionError("MUTANT SURVIVED: " + name)
 
+
+
+# ------------------------------------------------------------------------------------------------ page B: the one control and the maths-first card (fixture mathsfirst)
+def mf_open(b, engine, fix="mathsfirst", init=None, mutate=None, width=390, height=844):
+    root = tempfile.mkdtemp(prefix="pg-mf-")
+    assemble.assemble(root, engine, fix=fix, mutate=mutate)
+    S = Served(root)
+    pg = Pg(b, S.base + "graph/index.html", width, height, mobile=True, init=init).settled()
+    return S, pg
+
+
+def c_mf_control(b, S0, engine, mutate=None):
+    """Page B, the one control: with the maths-first words the header row holds ONE button after About (its two labels swap, no aria-pressed); the Lean side of a statement card is hidden by default (it stays in the page:
+    its text is in the document), shown by the button everywhere at once, and hidden again by a second press; the choice is remembered, and a viewer whose storage throws gets hidden and a working page; a map WITHOUT the words has no button."""
+    S, pg = mf_open(b, engine, mutate=mutate)
+    try:
+        btn = ".lean-toggle"
+        assert pg.ev("document.querySelectorAll('%s').length" % btn) == 1
+        assert pg.ev("document.querySelector('%s').previousElementSibling.id" % btn) == "graph-about-open", "right after the About link"
+        assert pg.ev("document.querySelector('%s').textContent" % btn) == "Show the Lean sources"
+        assert pg.ev("document.querySelector('%s').hasAttribute('aria-pressed')" % btn) is False
+        assert pg.ev("document.documentElement.classList.contains('lean-shown')") is False
+        open_card_by_hash(pg, "fx-thm-a", "foo_bar")
+        layer = "#graph-sheet-body .lean-layer"
+        assert pg.ev("document.querySelectorAll('%s').length" % layer) == 1
+        assert pg.ev("getComputedStyle(document.querySelector('%s')).display" % layer) == "none", "hidden by default"
+        assert "Fx.foo_bar" in pg.ev("document.querySelector('%s').textContent" % layer), "the Lean side is in the document, only not shown"
+        assert pg.ev("document.querySelector('#graph-sheet-body .decl-name').closest('.lean-layer') !== null")
+        pg.page.click(btn)
+        assert pg.ev("document.querySelector('%s').textContent" % btn) == "Hide the Lean sources"
+        assert pg.ev("getComputedStyle(document.querySelector('%s')).display" % layer) != "none"
+        assert pg.ev("document.querySelector('#graph-sheet-body .decl-name').offsetParent !== null")
+        pg.page.click(btn)
+        assert pg.ev("document.querySelector('%s').textContent" % btn) == "Show the Lean sources"
+        assert pg.ev("getComputedStyle(document.querySelector('%s')).display" % layer) == "none"
+        pg.page.click(btn)          # shown, remembered
+        pg.page.reload()
+        pg.settled()
+        assert pg.ev("document.querySelector('%s').textContent" % btn) == "Hide the Lean sources", "remembered for this viewer"
+        assert pg.ev("document.documentElement.classList.contains('lean-shown')") is True
+        pg.page.evaluate("localStorage.setItem('riemann-lean-sources', 'yes')")      # anything but the exact stored value is hidden
+        pg.page.reload()
+        pg.settled()
+        assert pg.ev("document.querySelector('%s').textContent" % btn) == "Show the Lean sources"
+        no_console_errors_but_favicon(pg)
+    finally:
+        pg.close()
+        S.stop()
+    # storage that throws: hidden, and the button still works for this visit
+    init = "Object.defineProperty(window, 'localStorage', { get() { throw new Error('no storage'); } });"
+    S, pg = mf_open(b, engine, init=init, mutate=mutate)
+    try:
+        assert pg.ev("document.querySelector('.lean-toggle').textContent") == "Show the Lean sources"
+        pg.page.click(".lean-toggle")
+        assert pg.ev("document.querySelector('.lean-toggle').textContent") == "Hide the Lean sources"
+        pg.page.click("#graph-key")
+        pg.wait("document.querySelector('#graph-sheet-body .key-content') !== null", 6000)
+        keys = pg.ev("[...document.querySelectorAll('#graph-sheet-body .key-content .key-statements')].map(e => e.textContent)")
+        assert keys[-5:] == ["Made-up key sentence: the names and numbers are ours.", "Made-up key sentence: the statements are ours.", "Made-up key sentence: the file summaries are ours.",
+                             "Made-up key sentence: some file titles are ours.", "Made-up key sentence: nothing is deleted."], keys
+        no_console_errors_but_favicon(pg)
+    finally:
+        pg.close()
+        S.stop()
+    # a map without the words: no button, nothing hidden
+    S, pg = mf_open(b, engine, fix="maths", mutate=mutate)
+    try:
+        assert pg.ev("document.querySelectorAll('.lean-toggle').length") == 0
+        open_card_by_hash(pg, "fx-thm-a", "foo_bar")
+        assert pg.ev("document.querySelectorAll('#graph-sheet-body .lean-layer').length") == 0
+        assert pg.ev("document.querySelectorAll('#graph-sheet-body .decl-math').length") == 0
+        pg.page.click("#graph-key")
+        pg.wait("document.querySelector('#graph-sheet-body .key-content') !== null", 6000)
+        assert "Made-up key sentence" not in pg.ev("document.querySelector('#graph-sheet-body .key-content').textContent")
+    finally:
+        pg.close()
+        S.stop()
+
+
+def c_mf_card(b, S0, engine, mutate=None):
+    """Page B, the statement card: with the words on and a `math` on the step the card leads with OUR statement (under the title and the status line), then (a reading, in the next piece's fixture) the here-uses list and the prompt; the name, heading,
+    doc-string, the Lean statement (no button of its own) and the other-files uses are ONE Lean layer after them; a statement with no `math` keeps today's card (name first, the Lean button, no layer)."""
+    S, pg = mf_open(b, engine, mutate=mutate)
+    try:
+        open_card_by_hash(pg, "fx-thm-a", "foo_bar")
+        kids = pg.ev(CARD_CHILDREN_JS)
+        assert kids == ["claim", "sheet-status", "decl-math", "decl-uses decl-uses-here", "decl-prompt", "lean-layer"], kids
+        assert pg.ev("document.querySelector('#graph-sheet-body .decl-math').textContent").startswith("For every natural number"), "our statement, as given"
+        inner = pg.ev("[...document.querySelector('#graph-sheet-body .lean-layer').children].map(e => e.className)")
+        assert inner == ["note-label", "note-source", "note-typeset-line", "note-toggle", "note-body", "decl-lean", "decl-name", "decl-heading", "decl-uses decl-uses-elsewhere"], inner
+        assert pg.ev("document.querySelectorAll('#graph-sheet-body .decl-lean button').length") == 0, "the one control replaces the card's own Lean button"
+        assert pg.ev("document.querySelector('#graph-sheet-body .decl-lean-body').hidden") is False
+        # a statement with no math: today's card
+        open_card_by_hash(pg, "fx-def-c", "Fx.qux")
+        kids = pg.ev(CARD_CHILDREN_JS)
+        assert "lean-layer" not in kids and "decl-math" not in kids and kids[2] == "decl-name", kids
+        assert pg.ev("document.querySelectorAll('#graph-sheet-body .decl-lean button').length") == 1
+        no_console_errors_but_favicon(pg)
+    finally:
+        pg.close()
+        S.stop()
+
+
+def c_mf_mutants(b, S0, engine):
+    """Page B mutants: the Lean layer shown without the control (css rule gone); the stored value trusted whatever it is; the label not swapped; the layer placed before our statement; the control drawn on a map without the
+    words: each turns its case red (the unmutated cases are green first)."""
+    css = "graph.css"
+    cases = (
+        ("layer not hidden", c_mf_control, {css: lambda t: t.replace(":root:not(.lean-shown) .lean-layer { display: none; }", "")}),
+        ("any stored value trusted", c_mf_control, {"page/lean.js": lambda t: t.replace('getItem(LEAN_STORE_KEY) === "1"', 'getItem(LEAN_STORE_KEY) !== null')}),
+        ("label not swapped", c_mf_control, {"page/lean.js": lambda t: t.replace("shown ? strings.lean_sources_hide : strings.lean_sources_show", "strings.lean_sources_show")}),
+        ("control drawn without the words", c_mf_control, {"page/app.js": lambda t: t.replace("if (statementsOn(strings) && mathsWordsOn(strings)) leanCtl", "if (statementsOn(strings)) leanCtl")}),
+        ("key sentences drawn without the words", c_mf_control, {"page/app.js": lambda t: t.replace("if (statementsOn(s) && mathsWordsOn(s)) for", "if (statementsOn(s)) for")}),
+        ("layer before our statement", c_mf_card, {"page/sheet.js": lambda t: t.replace("[...lead, ...tail, ...(layerKids.length", "[...tail, ...lead, ...(layerKids.length")}),
+        ("lean statement behind its own button too", c_mf_card, {"page/statement.js": lambda t: t.replace("mathsFirst ? [leanBody] : [leanBtn, leanBody]", "[leanBtn, leanBody]")}),
+    )
+    for name, case, mut in cases:
+        try:
+            case(b, S0, engine, mutate=mut)
+        except AssertionError:
+            continue
+        raise AssertionError("MUTANT SURVIVED: " + name)
+
+
+MF_CASES = [
+    ("page B: the one control (two labels, hidden by default, remembered, storage that throws, no button without the words)", c_mf_control),
+    ("page B: the statement card leads with our statement; the Lean side is one layer; a statement with no math keeps today's card", c_mf_card),
+    ("page B mutants: each of seven breaks turns its case red", c_mf_mutants),
+]
 
 STMT_CASES = [
     ("stmt (a): the file's sheet says 'Open its statements', its button opens three boxes in source order with code titles; the foot reads '3 statements'", c_stmt_path_down),
@@ -4867,7 +4995,7 @@ STMT_CASES = [
     ("sources: a reading that also carries sources and rests_on loads and looks exactly as the same tree without them (faces, the card closed and open)", c_sources_look_as_today),
     ("sources mutants: a source drawn in the reading block, a rests_on entry drawn in it: each turns the equality case red", c_sources_mutants),
     ("maths part 1: a tree with number, math, human, notation and a file summary loads and looks exactly as the same tree without them (faces, cards, Key)", c_maths_looks_as_today),
-    ("maths part 1 mutants: the number drawn in the face, the file summary drawn on its card, the math text drawn on the card, a maths-first Key sentence drawn: each turns the equality case red", c_maths_mutants),
+    ("maths part 1 mutants: the number drawn in the face, the file summary drawn on its card, the math text drawn on the card: each turns the equality case red", c_maths_mutants),
     ("cue: the tag on a box with a reading and the count line above it, at 390 x 844 and 360 x 640, nothing clipped, the title not pushed out, none without a reading", c_cue_faces),
     ("cue: the reading button of an open card is the filled main style, the Key ends with the cue sentence, a map without the cue words has none", c_cue_card_and_key),
     ("cue mutants: no tag, the tag before the foot, out of the flow, the tag word above too: each turns the cue case red", c_cue_mutants),
@@ -5009,6 +5137,8 @@ def main():
                     run("made B6: a page with an article shows it, byte for byte as today; a made card only for an id it has none for" + vw, c_made_markup_wins, eng, mw, mh, mm)
                 for sname, sfn in STMT_CASES:
                     run(sname, sfn, eng)
+                for mname, mfn in MF_CASES:
+                    run(mname, mfn, eng)
                 run(GV_CASES[0][0], GV_CASES[0][1], eng)
                 for fname, ffn in FOLD_CASES:
                     run(fname, ffn, eng)
