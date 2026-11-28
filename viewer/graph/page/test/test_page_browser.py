@@ -3196,7 +3196,7 @@ FOLD_SENTENCE = ("How the made-up files of the made-up edition in a made-up repo
                  "Made by made-up agents, not by the people of the proof.")
 FOLD_SCOPE = "Shows the 306 made-up files of the argument. Not on it: the made-up final theorems, library files, made-up libraries."
 FOLD_HEADER = ('<header class="intro">\n<h1>' + FOLD_TITLE + '</h1>\n<p class="sentence">' + FOLD_SENTENCE + '</p>\n<p class="front-line">' + FOLD_SCOPE + '</p>\n'
-               '<p class="links"><button type="button" id="graph-about-open" class="linkbtn">About this map</button><span class="hint">Tap a box to open it.</span></p>\n</header>\n'
+               '<p class="links"><button type="button" id="graph-about-open" class="linkbtn">About this map</button><span class="hint">Tap a box</span></p>\n</header>\n'
                '<div id="graph-intro-bar" class="intro-bar" hidden><span class="bar-title">' + FOLD_TITLE + '</span>'
                '<button type="button" id="graph-intro-show" class="linkbtn">About this map</button></div>\n')
 FOLD_PHONES = [(360, 640), (390, 844)]
@@ -3394,15 +3394,15 @@ FOLD_TRY_JS = """(() => { const r = (e) => { const b = e.getBoundingClientRect()
            ba: vis(ba) ? r(ba) : null, bb: vis(bb) ? r(bb) : null, baTop: vis(ba) ? top(ba) : null, baUnder: ba ? getComputedStyle(ba).textDecorationLine : null,
            barTitleH: vis(q('#graph-intro-bar .bar-title')) ? r(q('#graph-intro-bar .bar-title')).h : null, barTitleW: vis(q('#graph-intro-bar .bar-title')) ? r(q('#graph-intro-bar .bar-title')).r - r(q('#graph-intro-bar .bar-title')).l : null, bar: vis(q('#graph-intro-bar')) ? r(q('#graph-intro-bar')) : null,
            kidsRight: kids.length ? Math.max(...kids.map((k) => k.r)) : null, kidsLeft: kids.length ? Math.min(...kids.map((k) => k.l)) : null,
-           hintH: vis(q('.intro .links .hint')) ? r(q('.intro .links .hint')).h : null, hintT: vis(q('.intro .links .hint')) ? r(q('.intro .links .hint')).t : null, hintR: vis(q('.intro .links .hint')) ? r(q('.intro .links .hint')).r : null, hintOv: q('.intro .links .hint') ? getComputedStyle(q('.intro .links .hint')).overflowX + ' ' + getComputedStyle(q('.intro .links .hint')).textOverflow : null, introH: vis(q('.intro')) ? r(q('.intro')).h : null,
+           hintH: vis(q('.intro .links .hint')) ? r(q('.intro .links .hint')).h : null, hintT: vis(q('.intro .links .hint')) ? r(q('.intro .links .hint')).t : null, hintR: vis(q('.intro .links .hint')) ? r(q('.intro .links .hint')).r : null, hintSW: vis(q('.intro .links .hint')) ? q('.intro .links .hint').scrollWidth : null, hintCW: vis(q('.intro .links .hint')) ? q('.intro .links .hint').clientWidth : null, hintOv: q('.intro .links .hint') ? getComputedStyle(q('.intro .links .hint')).overflowX + ' ' + getComputedStyle(q('.intro .links .hint')).textOverflow : null, introH: vis(q('.intro')) ? r(q('.intro')).h : null,
            vw: window.innerWidth, docW: document.documentElement.scrollWidth }; })()"""
 
 
 def c_fold_try_link(b, S0, engine):
     """FD13: the "What to try" link (Sol's assembler adds it first in the link line and first in the bar): it is a link (underlined), as tall as the button beside it, the
-    topmost thing at its centre, the link line never wraps (the hint is on the link's row, one line, cut with an ellipsis: nothing past the right edge at 320 px, no sideways scroll; at 360 x 640 the header with the link stays within the quarter of the window also when the text is set wider, the way another platform's text metrics do),
+    topmost thing at its centre, the link line never wraps (the hint is on the link's row from 360 wide, one line, whole, cut with an ellipsis only if it were too long, and not shown below 360 wide: nothing past the right edge at 320 px, no sideways scroll; at 360 x 640 the header with the link stays within the quarter of the window also when the text is set wider, the way another platform's text metrics do),
     and in the folded bar the title is still one line, the bar at most 48 px and the link's height the Show button's at least."""
-    for w, h in ((360, 640), (320, 568), (1280, 900)):
+    for w, h in ((360, 640), (390, 844), (359, 640), (320, 568), (1280, 900)):
         S, pg = fold_open(b, engine, w, h, anchors=True)
         try:
             r = pg.ev(FOLD_TRY_JS)
@@ -3410,8 +3410,14 @@ def c_fold_try_link(b, S0, engine):
             assert "underline" in r["aUnder"] and r["aTop"], (w, h, r)
             assert r["a"]["h"] >= r["btn"]["h"] - 0.5, ("the link is shorter than the button beside it", w, h, r["a"], r["btn"])
             # the link line never wraps (the platforms measured 16 px apart when it did): the hint is on the link's row, one line, cut with an ellipsis, inside the window
-            assert r["hintT"] < r["a"]["b"] - 0.5 and r["hintR"] <= r["vw"] + 0.5 and r["hintOv"] == "hidden ellipsis", ("the hint is not on the link's row, or not cut with an ellipsis", w, h, r["hintT"], r["a"], r["hintR"], r["hintOv"])
-            assert r["hintH"] <= 24, ("the hint wraps into more than one line", w, h, r["hintH"])
+            if w < 360:      # Linux measured 'Tap a box' one pixel too long beside the link at 320, and an own line costs about 20 px of header: below 360 wide the hint is not shown (Ariadne, 11-28)
+                assert r["hintH"] is None, ("below 360 wide the hint is still shown", w, h, r["hintH"])
+                assert r["introH"] <= (0.25 if w >= 359 else 0.27) * h, ("below 360 wide the header is over its bound (a quarter from 359 wide; 27 percent at 320 x 568, which already passes the quarter without the hint: 25.8 percent; an own-line hint would be about 29)", w, h, r["introH"])
+            else:
+                assert r["hintT"] is not None and r["hintT"] < r["a"]["b"] - 0.5, ("the hint is missing or not on the link's row", w, h, r["hintT"], r["a"])
+                assert r["hintR"] <= r["vw"] + 0.5 and r["hintOv"] == "hidden ellipsis", ("the hint is outside the window, or not cut with an ellipsis when it is too long", w, h, r["hintR"], r["hintOv"])
+                assert r["hintSW"] <= r["hintCW"], ("the hint is clipped: it is cut with an ellipsis (it needs %s px and has %s)" % (r["hintSW"], r["hintCW"]), w, h)
+            assert r["hintH"] is None or r["hintH"] <= 24, ("the hint wraps into more than one line", w, h, r["hintH"])
             assert w != 360 or r["introH"] <= 0.25 * h, ("the header with the link is over a quarter of the window", w, h, r["introH"])
             assert r["kidsLeft"] >= 0 and r["kidsRight"] <= r["vw"] + 0.5 and r["docW"] <= r["vw"], ("the link line leaves the window", w, h, r)
             pg.csp_clean(); pg.close()
@@ -3421,7 +3427,15 @@ def c_fold_try_link(b, S0, engine):
     S, pg = fold_open(b, engine, 360, 640, anchors=True, mutate={"graph.css": lambda css: css + "\n.intro, .intro * { letter-spacing: 0.08em; }\n"})
     try:
         r = pg.ev(FOLD_TRY_JS)
-        assert r["introH"] <= 0.25 * 640 and r["hintH"] <= 24 and r["docW"] <= r["vw"], ("with wider text: the header, the hint or the width is out of bounds", r["introH"], r["hintH"], r["docW"])
+        assert r["introH"] <= 0.25 * 640 and r["hintH"] <= 24 and r["docW"] <= r["vw"] and r["hintSW"] <= r["hintCW"], ("with wider text: the header, the hint (whole) or the width is out of bounds", r["introH"], r["hintH"], r["docW"], r["hintSW"], r["hintCW"])
+        pg.csp_clean(); pg.close()
+    finally:
+        S.stop()
+    # a hint far longer than 'Tap a box' (a later string, another language): the link line still does not wrap, the hint is cut with an ellipsis, the header stays within the quarter
+    S, pg = fold_open(b, engine, 360, 640, anchors=True, mutate={"graph.css": lambda css: css + "\n.intro .links .hint::after { content: ' and then a good many more words, so that the hint cannot sit beside the link'; }\n"})
+    try:
+        r = pg.ev(FOLD_TRY_JS)
+        assert r["hintH"] is not None and r["hintH"] <= 24 and r["introH"] <= 0.25 * 640 and r["docW"] <= r["vw"] and r["hintOv"] == "hidden ellipsis" and r["hintSW"] > r["hintCW"], ("a long hint wraps, is not cut with an ellipsis, or pushes the header past a quarter", r["hintH"], r["introH"], r["docW"], r["hintOv"], r["hintSW"], r["hintCW"])
         pg.csp_clean(); pg.close()
     finally:
         S.stop()
@@ -3444,7 +3458,7 @@ def c_fold_try_link(b, S0, engine):
     def stripped(css):
         a, z = css.index("/* TRYLINK BEGIN"), css.index("/* TRYLINK END */")
         return longer(css[:a] + css[z + len("/* TRYLINK END */"):])
-    for w, h in ((360, 640), (600, 800), (1280, 900)):
+    for w, h in ((360, 640), (320, 568), (600, 800), (1280, 900)):
         S, pg = fold_open(b, engine, w, h, mutate={"graph.css": longer})
         S2, pg2 = fold_open(b, engine, w, h, mutate={"graph.css": stripped})
         try:
@@ -3453,6 +3467,14 @@ def c_fold_try_link(b, S0, engine):
             pg.csp_clean(); pg.close(); pg2.close()
         finally:
             S.stop(); S2.stop()
+
+
+def compose_mutations(first, then):
+    """The mutant's file edits, then the case's own (a case may build its page with edits of its own, e.g. FD13's longer hint and its stripped block): both apply, the mutant first."""
+    first, then = first or {}, then or {}
+    def both(f, g):
+        return lambda t: (g(f(t)) if f and g else (f or g)(t))
+    return {k: both(first.get(k), then.get(k)) for k in set(first) | set(then)}
 
 
 def c_fold_mutants(b, S0, engine):
@@ -3471,6 +3493,9 @@ def c_fold_mutants(b, S0, engine):
         "phone link is 20 px tall": ({"graph.css": lambda t: t.replace("body:has(#graph-intro-bar) .intro .links > a { min-height: 40px; }", "body:has(#graph-intro-bar) .intro .links > a { min-height: 20px; }")}, c_fold_try_link),
         "bar link is 10 px tall": ({"graph.css": lambda t: t.replace(".intro-bar > a { flex: none; min-height: 36px;", ".intro-bar > a { flex: none; min-height: 10px;")}, c_fold_try_link),
         "link is not underlined": ({"graph.css": lambda t: t.replace("color: var(--theorem); text-decoration: underline; font-family: var(--sans); white-space: nowrap;", "color: var(--theorem); text-decoration: none; font-family: var(--sans); white-space: nowrap;")}, c_fold_try_link),
+        "hint shown below 360": ({"graph.css": lambda t: t.replace(".intro .links:has(> a) .hint { display: none; }", ".intro .links:has(> a) .hint { }")}, c_fold_try_link),
+        "hide rule at 300": ({"graph.css": lambda t: t.replace("@media (max-width: 359.98px) {", "@media (max-width: 300px) {")}, c_fold_try_link),
+        "hide rule also without the link": ({"graph.css": lambda t: t.replace(".intro .links:has(> a) .hint { display: none; }", ".intro .links .hint { display: none; }")}, c_fold_try_link),
         "media query widened": ({"graph.css": lambda t: t.replace("(max-width: 600px)", "(max-width: 1400px)")}, c_fold_desktop_unchanged),
     }
     if engine == "double":
@@ -3478,7 +3503,7 @@ def c_fold_mutants(b, S0, engine):
     for name, (mut, fn) in muts.items():
         orig = fold_served
         def served(engine_, bar=True, mutate=None, live=False, fix=None, anchors=False, _m=mut):
-            return orig(engine_, bar, _m, live, fix, anchors)
+            return orig(engine_, bar, compose_mutations(_m, mutate), live, fix, anchors)
         globals()["fold_served"] = served
         try:
             try:
@@ -3667,7 +3692,7 @@ FOLD_CASES = [
     ("FD10: after the fold the map uses the larger stage: a tap opens the right box, Show all and Graph frame everything inside it", c_fold_after),
     ("FD11: on a phone the About panel also holds the header's sentence and scope line, first; none on a desktop window or the live map", c_fold_about_copies),
     ("FD12: at phone size an open sheet folds the header: a direct link at load, a hash later; closing leaves it folded; desktop unchanged", c_fold_sheet_folds),
-    ("FD13: the What to try link: underlined, as tall as the button beside it, the hint on its row cut with an ellipsis, fits the folded bar", c_fold_try_link),
+    ("FD13: the What to try link: underlined, as tall as the button beside it, the hint whole on its row from 360 wide and not shown below, fits the folded bar", c_fold_try_link),
     ("FD8: the mutants of the fold each turn a case red", c_fold_mutants),
 ]
 
