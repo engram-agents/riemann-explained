@@ -10,7 +10,8 @@
    lines of this module call it with the real ones; a test calls it with a stand-in engine. Nothing else is injected. */
 import { createGraph, checkOptions } from "../engine/index.js";
 import { el, isId, titleChildren } from "./dom.js";
-import { createData, DataError, checkedOptions, isTransportCode, KIND_CLASS, STATE_CLASS, SHEET_PROOF_CLASS, EDGE_BASIS_HEADING, TYPESET_STRINGS, statementsOn, cueWordsOn } from "./data.js";
+import { createData, DataError, checkedOptions, isTransportCode, KIND_CLASS, STATE_CLASS, SHEET_PROOF_CLASS, EDGE_BASIS_HEADING, TYPESET_STRINGS, statementsOn, cueWordsOn, mathsWordsOn } from "./data.js";
+import { createLeanControl } from "./lean.js";
 import { makeRenderFace } from "./face.js";
 import { templateParts } from "./note.js";
 import { createSheet, partsWords } from "./sheet.js";
@@ -73,12 +74,15 @@ function buildKey(index) {
   if (statementsOn(s)) parts.push(el("h2", {}, [s.key_statements_heading]), el("p", { class: "key-statements" }, [s.key_statements_text]));
   /* The reading cue's sentence, when the cue words are on: one more paragraph at the end of the statements section. */
   if (cueWordsOn(s)) parts.push(el("p", { class: "key-statements" }, [s.key_reading_cue_text]));
+  /* Page B: with the maths-first words on, the statements section ends with five more sentences (Ariadne 40705): the names and numbers, the statement, the file summary and the file title are ours, and what
+     the one control shows. A statement card with no `math` has none of the first; the sentences are the map's, not the card's. */
+  if (statementsOn(s) && mathsWordsOn(s)) for (const k of ["key_names_ours_text", "key_statement_ours_text", "key_file_summary_ours_text", "key_file_title_ours_text", "key_lean_sources_text"]) parts.push(el("p", { class: "key-statements" }, [s[k]]));
   return el("div", { class: "key-content" }, parts);
 }
 
 export async function start(doc, deps) {
   const failure = { reason: null };
-  let handle = null, sheet = null, layer = null, fallbackEl = null, cardsEl = null, view = null, fold = null;
+  let handle = null, sheet = null, layer = null, fallbackEl = null, cardsEl = null, view = null, fold = null, leanCtl = null;
 
   /* THE ONE TEARDOWN. `signal` goes to EVERY addEventListener in page code (the sheet's too), `offs` holds the unsubscribe
      function of EVERY engine subscription, and `dead` is the mark each async continuation checks after an await. The
@@ -99,6 +103,7 @@ export async function start(doc, deps) {
     try { if (handle) handle.destroy(); } catch (e) { /* the same */ }
     try { if (view) view.destroy(); } catch (e) { /* the same */ }
     try { if (fold) fold.dispose(); } catch (e) { /* the same */ }
+    try { if (leanCtl) leanCtl.dispose(); } catch (e) { /* the same */ }
     try { if (sheet) sheet.dispose(); } catch (e) { /* the same */ }
     if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
     if (fallbackEl) fallbackEl.hidden = false;
@@ -202,7 +207,7 @@ export async function start(doc, deps) {
       const ok = sheet.showCard(art, {
         id, status, canParts: m.childCount > 0, partsOpen: openIds.has(id), sheetClass: SHEET_PROOF_CLASS[m.proof],
         partsWords: partsWords(strings, index.symbols.openWords, m.kind),
-        ...(pieces ? { lead: pieces.lead, tail: pieces.tail } : {}),
+        ...(pieces ? { lead: pieces.lead, tail: pieces.tail, ...(pieces.layer ? { leanLayer: pieces.layer } : {}) } : {}),
         currentListed: cardWord === undefined,
         ...(step === undefined ? {} : {
           note: step.note ? { label: decl ? strings.spine_content_label : strings.note_label, text: step.note.text, typeset: decl ? docstringTypeset(strings, typesetWords) : typesetWords,
@@ -368,6 +373,8 @@ export async function start(doc, deps) {
     q["graph-show-all"].addEventListener("click", () => routes["toolbar-show-all"](), { signal });
     q["graph-key"].addEventListener("click", () => routes["toolbar-key"](), { signal });
     q["graph-about-open"].addEventListener("click", () => routes["toolbar-about"](), { signal });
+    /* THE ONE CONTROL (page B): only when the strings hold the maths-first words; a map without them has no button and no hidden layer to show. */
+    if (statementsOn(strings) && mathsWordsOn(strings)) leanCtl = createLeanControl({ doc, strings, anchor: q["graph-about-open"], signal });
     doc.addEventListener("keydown", (e) => { if (e.key === "Escape") routes["escape"](); }, { signal });
     doc.defaultView.addEventListener("hashchange", () => { const id = hashId(doc); if (id !== null) routes["deep-link"](id); }, { signal });
 
