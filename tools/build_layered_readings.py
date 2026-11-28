@@ -2186,6 +2186,28 @@ def _selftest_cases():
                          "src dir link": "source file Toy/Alpha.lean is outside src: not read", "idx link": "index file Toy/Beta.ilean is a symlink: not read",
                          "map link": "map index is a symlink: not read"})
 
+    @case("NS1", "[N,H] a declaration written with a SHORT name inside a namespace: the index lists `Toy.NS.mul` (the full name) and the source reads `lemma mul` inside `namespace Toy.NS`. `{lean Toy.NS.mul}` resolves: the window starts at the declaration "
+                 "(its doc comment, line 3, to line 5), the name-position check accepts the short name at the name position, and the hash is of the statement part cut at the `:=` (a sidecar with that hash is `read`); "
+                 "the same name written short, `{lean mul}`, is refused as a name the index does not know (one spelling, the full name) with the hint `; did you mean Toy.NS.mul` because that name ends with `.mul`, "
+                 "and `{lean mu}` has no hint. Catches: a name-position check that wants the full name in the source, a window that starts at the namespace line, a short name resolved by suffix")
+    def _():
+        ns = "namespace Toy.NS\n\n/-- A product bound. -/\nlemma mul (a b : Nat) : a * b = b * a := by\n  simp\n\nend Toy.NS\n"
+        over = {"Toy/NS.ilean": _ilean("Toy.NS", {"Toy.NS.mul": _rng(ns, "/-- A product", "simp", "mul")})}
+        items = [(k, ("Combine the parts. {lean Toy.NS.mul}" if k == "3" else t)) for k, t in BASE_ITEMS]
+        md = _s3(BASE_MD, "Combine the parts. {lean Toy.NS.mul}")
+        stmt = "/-- A product bound. -/\nlemma mul (a b : Nat) : a * b = b * a "
+        with _fx(readings={"Toy.Alpha.classify": md}, sidecars={"Toy.Alpha.classify": _sc(items, LEAN_HASHES + [_h(stmt)])}, index_over=over, files_over={"Toy/NS.lean": ns}) as f:
+            refs, rep = f.build()
+            p = _step(_jd(f), "3")["places"][0] if not refs else {}
+            full = (refs, rep[0], (p.get("first_line"), p.get("last_line"), p.get("text", "").split("\n")[0], p.get("comment")))
+        bad = []
+        for short in ("mul", "mu"):
+            with _fx(readings={"Toy.Alpha.classify": _s3(BASE_MD, "Combine. {lean %s}" % short)}, sidecars={}, index_over=over, files_over={"Toy/NS.lean": ns}) as g:
+                bad.append((g.build()[0], os.path.exists(g.out)))
+        line = "LREAD-LEAN-NAME Toy.Alpha.classify#3 {lean %s} is not a declaration of the index"
+        return _eq((full, bad), ((([], "READING Toy.Alpha.classify: read", (3, 5, "/-- A product bound. -/", "/-- A product bound. -/"))),
+                                 [([line % "mul" + "; did you mean Toy.NS.mul"], False), ([line % "mu"], False)]))
+
     @case("E3", "[INPUTS] the map index is the contract of its input: a repeated statement id, a statement without `id`, `lean` or `file`, and a document that is not `{\"statements\": [...]}` are an unreadable input "
                 "(InputError). Catches: a map index read without checking its shape")
     def _():
