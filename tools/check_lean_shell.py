@@ -293,6 +293,9 @@ def _selftest():
     hostish = ("/ho" + "me/", "agents" + "-shared")
     case("L31", "NO-HOST-PATH: the checker's own source text holds no host path (no home folder, no shared-seat folder)",
          [h for h in hostish if h in own_source], [])
+    case("L32", "TRY-LINK-TOKEN: a `{{` in try_link is one finding, `LEAN-SHELL try_link token` (the text of the assembler's helper without its ASM-STRINGS prefix); the real word yields none",
+         (run(w=dict(words, try_link="{{S:title}}")), run(w=dict(words, try_link="What to try")), (getattr(asm, "_try_link_token_problem", None) or (lambda _v: "no helper"))("{{S:title}}").removeprefix("ASM-STRINGS ")),
+         (["LEAN-SHELL try_link token"], [], "try_link token"))
     print(f"{sum(results)}/{len(results)} pass")
     return 0 if all(results) else 4
 

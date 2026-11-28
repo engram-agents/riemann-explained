@@ -2855,6 +2855,34 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
                     return good, why
         return True, ""
 
+    @case("A45", "a `{{` inside `try_link` is refused when the try page is given (`ASM-STRINGS try_link token`, one line, exit 1, nothing written, at the stage of a missing `try_link`; the markers are filled before the "
+                 "page build expands `{{S:key}}`, so the value would be filled silently): `{{S:title}}`, `{{` alone, `a{{b` and a trailing `{{` are refused; a single `{`, `}}` and the real words build; WITHOUT the "
+                 "page the value is ignored (the run equals, in every file and line, the run with the real words)")
+    def _():
+        _need_pr_c()
+        for what, val in (("a token", "{{S:title}}"), ("the two braces alone", "{{"), ("two braces inside", "a{{b"), ("a trailing pair", "What to try{{")):
+            with _tmp() as d:
+                w = _try_world(d, body="", strings_over={"try_link": val})
+                good, why = _refused(w, _argv(w), ["ASM-STRINGS try_link token"], f"try_link {what}, with the page")
+                if not good:
+                    return good, why
+        for what, val in (("one brace", "{"), ("closing braces", "}}"), ("the real words", TRY_LINK_WORDS)):
+            with _tmp() as d:
+                w = _try_world(d, body="", strings_over={"try_link": val})
+                ok, why, _tree = _try_built(w, False)
+                if not ok:
+                    return ok, f"try_link {what}, with the page: " + why
+        outs = []
+        for val in ("{{S:title}}", TRY_LINK_WORDS):
+            with _tmp() as d:
+                w = _try_world(d, strings_over={"try_link": val})
+                rc, lines, err = _cli(_argv(w))
+                outs.append((rc, [ln.replace(w["out"], "OUT") for ln in lines], err, _read_tree(w["out"])))
+        ok, why = _eq(outs[0], outs[1])
+        if not ok:
+            return ok, "a token in try_link, no page, against the real words: " + why
+        return _eq(outs[0][0], 0)
+
     for mid in MUTATIONS:
         case(mid, f"mutation control for {MUTATIONS[mid][0]}: {MUTATIONS[mid][1]}; red set {', '.join(MUTATIONS[mid][2])}; every other A-case stays green (live: the A-cases run on a mutated copy of tools/)")(
             (lambda m: lambda: _mutation_case(m))(mid))
