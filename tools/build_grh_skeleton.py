@@ -9890,7 +9890,7 @@ def _selftest_cases():
 
     @case("MTR-REAL", "the two real readings (MTR_READING_FILES: their two paths separated by `:`) with the real tables (MTH_SAMPLE_DIR) and the real source (`--selftest --grh DIR --ilean-dir DIR`), otherwise SKIPPED with a printed reason: both are written with no refusal; 10 and 8 `result` sources, 1 and 0 `quote` "
                       "sources; every result's line and resolved name equal an independent read of the compiled index, every `quote` paragraph equals the chunk index recomputed independently, and the written `text` equals the authored text up to the Sources heading minus its trailing "
-                      "newlines; `rests_on` of the first has 6 entries (4 name a statement with its step, 2 are words only) and of the second 5 (1 on the map); the only advisory lines are `The mean logarithmic derivative` and `Count error`, for the first")
+                      "newlines; `rests_on` of the first has 6 entries (4 name a statement with its step, 2 are words only) and of the second 5 (1 on the map); the advisory lines (a name found with a different first letter) are those, and only those, of the first reading; the current pair has none (the earlier pair had two, which the made-up MTR cases still pin)")
     def _():
         if _GRH_FOR_SK13 is None or _ILEAN_FOR_SK13 is None:
             raise _SkipCase("SKIPPED: no --grh and --ilean-dir given to the self-test")
@@ -9971,8 +9971,8 @@ def _selftest_cases():
                         [x["paragraph"] for x in rd["sources"] if x["kind"] == "quote"] == para, rd["text"] == visible, [{k: v for k, v in x.items() if k != "gives"} for x in rd["rests_on"]] == want_rests,
                         (len(rd["rests_on"]), len([x for x in rd["rests_on"] if "step" in x])), len([b for b in bullets if b.startswith("- Quotation ")]), len([h for h in heads if h in by_human])))
         adv = [x for x in report if x.startswith("maths reading")]
-        return _eq((out, sorted(a.split("possible mention of ")[1].split(" without")[0] for a in adv), [a.split(":")[0] for a in adv] == ["maths reading " + entries[0]["statement"]] * 2),
-                   ([(o[0], o[1], o[1], o[9], True, True, True, True, (len(h), o[10]), o[9], o[10]) for o, h in zip(out, all_heads)], ["Count error", "The mean logarithmic derivative"], True))
+        return _eq((out, sorted(a.split("possible mention of ")[1].split(" without")[0] for a in adv), all(a.split(":")[0] == "maths reading " + entries[0]["statement"] for a in adv)),
+                   ([(o[0], o[1], o[1], o[9], True, True, True, True, (len(h), o[10]), o[9], o[10]) for o, h in zip(out, all_heads)], [], True))
     @case("MTF-REAL", "the real source with the draft files table (give `--selftest --grh DIR --ilean-dir DIR`; the folder of the draft tables is MTH_SAMPLE_DIR; SKIPPED, with the reason printed, when it is not set or holds no readable `files.json`, `names.json`, "
                       "`statements.json` and `notation.json`, never a failure): the build with `--maths-files` refuses nothing and prints `maths files: <n> rows, <n> used, 0 not in this build` (n the rows of the file); every row's file step holds `summary` = "
                       "{status, text} of the row; a row with a `title` replaces the card title AND the entry in the group step's `children`, a row without one leaves both as the build without `--maths-files` has them; the step ids, the file set and "
