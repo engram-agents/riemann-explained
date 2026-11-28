@@ -2031,10 +2031,10 @@ _QUOTE_LINE_BREAKS = "\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029"   # the characte
 
 def _opener_why(opener):
     """None, or why the value of the word `decl_reading_quote_opener` is refused (`SKEL-STATEMENT-WORDS decl_reading_quote_opener <why>`), the FIRST of: `type` (not a string), `empty`, `line` (it holds a line break), `backtick`, `quote` (a double quote), `length` (over QUOTE_OPENER_MAX
-    code points), `old-opener` (it holds the opener of PR 137, QUOTE_OPEN)."""
+    code points), `old-opener` (it holds the opener of PR 137, QUOTE_OPEN), `space` (white space of any kind, an ASCII space, U+3000, U+00A0, at either end: the separator rule would drop or double the space)."""
     if not isinstance(opener, str):
         return "type"
-    for why, bad in (("empty", opener == ""), ("line", any(c in _QUOTE_LINE_BREAKS for c in opener)), ("backtick", "`" in opener), ("quote", '"' in opener), ("length", len(opener) > QUOTE_OPENER_MAX), ("old-opener", QUOTE_OPEN in opener)):
+    for why, bad in (("empty", opener == ""), ("line", any(c in _QUOTE_LINE_BREAKS for c in opener)), ("backtick", "`" in opener), ("quote", '"' in opener), ("length", len(opener) > QUOTE_OPENER_MAX), ("old-opener", QUOTE_OPEN in opener), ("space", opener != opener.strip())):
         if bad:
             return why
     return None
@@ -9836,7 +9836,7 @@ def _selftest_cases():
                          "e-acute": (0, []), "e-acute-space": form})
 
     @case("MTR2-OPENER-BAD", "the opener must be non-empty, one line (no line feed, carriage return, vertical tab, form feed, next line, line or paragraph separator), without a backtick, without a double quote, at most 80 code points (a character outside the BMP counts once) and must not contain `In the repository's words (`: "
-                             "else `SKEL-STATEMENT-WORDS decl_reading_quote_opener <empty|line|backtick|quote|length|old-opener>` (a value that is no string: `type`), nothing written; neighbours that build: 80 code points, 79 and a non-BMP character, an apostrophe, `In the repository's words` without ` (`; "
+                             "else `SKEL-STATEMENT-WORDS decl_reading_quote_opener <empty|line|backtick|quote|length|old-opener|space>` (a value that is no string: `type`), nothing written; neighbours that build: 80 code points, 79 and a non-BMP character, an apostrophe, `In the repository's words` without ` (`; "
                              "an opener with white space at either end (an ASCII space, U+3000, U+00A0) is `space`, a line break still `line`")
     def _():
         text, vis = _mtr_text()
