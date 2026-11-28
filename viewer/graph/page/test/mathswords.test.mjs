@@ -1,4 +1,4 @@
-/* Page B, piece 1: the maths-first words (Ariadne 40705 and 40713; Kepler's page-first rule, ob_1693). The page ACCEPTS eleven words as one all-or-none group and one optional word (in piece 1 it drew nothing from them; piece 3 draws the control and the card, see test_page_browser.py) from them.
+/* Page B, piece 1: the maths-first words (Ariadne's word proposal and the settled list). The page-first rule: the page ACCEPTS a key before the builder writes it. It ACCEPTS eleven words as one all-or-none group and one optional word (in piece 1 it drew nothing from them; piece 3 draws the control and the card, see test_page_browser.py).
    The fixture is the made-up maths-first sample (fixtures/mathsfirst, the maths sample plus the words): its index carries the statement words and the eleven; `base()` takes them out; fixtures/maths carries none. */
 import test from "node:test";
 import assert from "node:assert/strict";
