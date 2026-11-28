@@ -226,7 +226,7 @@ export async function start(doc, deps) {
       if (!m || anc.some((a) => !a)) { say(strings.link_refused); return false; }
       let art = articles.get(id);       // the markup's own card wins; only an id it has none for gets a made one
       if (!art) {
-        const tag = numberTag(strings, index.symbols.cardWords, m.kind, m.role, m.number);      // maths-first: `Theorem 2.1 · name`
+        const tag = m.unnamed === true ? null : numberTag(strings, index.symbols.cardWords, m.kind, m.role, m.number);      // maths-first: `Theorem 2.1 · name`; an unnamed statement's title is the tag already
         art = madeCard(m.title, el, tag === null ? "" : tag + " · ");
         articles.set(id, art);
       }

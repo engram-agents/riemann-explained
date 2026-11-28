@@ -96,6 +96,16 @@ export const MATHS_STRINGS = Object.freeze(["lean_sources_show", "lean_sources_h
   "key_names_ours_text", "key_statement_ours_text", "key_file_summary_ours_text", "key_file_title_ours_text", "key_lean_sources_text"]);
 export const MATHS_OPTIONAL = "file_summary_label";
 export const mathsWordsOn = (strings) => MATHS_STRINGS.some((k) => has(strings, k));
+
+/* THE NUMBER TAG (page B, Ariadne 40695 and 40713): `Theorem 2.1`, the template decl_number_tag with {kind} and {number} filled as TEXT. The kind word is the one the card's kind row already names
+   (cardWords: kind -> a strings key, the same word the sheet's status line uses, so it is the page's translated word); a kind with no such row falls back to the card's `role` as written, else to
+   nothing (the tag is then the number alone). null unless the maths-first words are on and the card carries a number. */
+export function numberTag(strings, cardWords, kind, role, number) {
+  if (!mathsWordsOn(strings) || typeof number !== "string" || number === "") return null;
+  const word = cardWords && typeof kind === "string" && has(cardWords, kind) && has(strings, cardWords[kind]) ? strings[cardWords[kind]] : (typeof role === "string" ? role : "");
+  const fills = { "{kind}": word, "{number}": number };      // ONE pass: a kind word or a role that itself holds `{number}` is never filled again
+  return strings.decl_number_tag.replace(/\{kind\}|\{number\}/g, (m) => fills[m]).trim();
+}
 export const statementsOn = (strings) => STATEMENT_STRINGS.some((k) => has(strings, k));
 /* One more word of the Graph view that a map MAY hold (Lei, 11-26: the way back from a card to the box it was opened from): present, the sheet shows the control; absent, it does not. Present it is not empty. */
 export const GRAPH_VIEW_OPTIONAL = Object.freeze(["spine_back_to_graph"]);
@@ -371,9 +381,12 @@ function spineRowsOf(v) {
 
 const NUMBER_SHAPE = /^[1-9][0-9]{0,5}\.[1-9][0-9]{0,5}$/;
 function closedOf(c, ctx, isChild, where) {
-  exactKeys(c, ["id", "title", "kind", "state", "proof", "child_count", "path"].concat(isChild ? ["parent_rests_on"] : []), ["role", "child_kind", "reading_count", "number"], where);
+  exactKeys(c, ["id", "kind", "state", "proof", "child_count", "path"].concat(isChild ? ["parent_rests_on"] : []), ["title", "role", "child_kind", "reading_count", "number"], where);
   idOf(c.id, where + ".id");
-  if (!isStr(c.title) || c.title === "") throw new DataError("bad-title", where + " has no title");
+  /* THE TITLE (page B, issue 161; Ariadne's note section 9, Kepler 40841): a non-empty string, or ABSENT on a numbered statement of a map that holds the maths-first words: an unnamed statement takes its number
+     tag as its title (the builder writes no title for it). An EMPTY title is refused as it always was, so "absent" is the one way to say "unnamed". */
+  const unnamed = !has(c, "title");
+  if (unnamed ? !(has(c, "number") && mathsWordsOn(ctx.strings || {})) : (!isStr(c.title) || c.title === "")) throw new DataError("bad-title", where + " has no title");
   if (!isStr(c.kind) || !ctx.symbols.names.kinds.includes(c.kind)) throw new DataError("unknown-kind", where + " has a kind that symbols does not list");
   if (!isStr(c.state) || !ctx.symbols.names.states.includes(c.state)) throw new DataError("unknown-state", where + " has a state that symbols does not list");
   if (!isStr(c.proof) || !ctx.symbols.names.proofs.includes(c.proof)) throw new DataError("unknown-proof", where + " has a proof that symbols does not list");
@@ -401,6 +414,7 @@ function closedOf(c, ctx, isChild, where) {
     if (!isStr(c.number) || !NUMBER_SHAPE.test(c.number)) throw new DataError("bad-number", where + " has a number that is not <file>.<n>, two counters of 1 or more");
     out.number = c.number;
   }
+  if (unnamed) { out.title = numberTag(ctx.strings, ctx.symbols.cardWords, c.kind, c.role, out.number); out.unnamed = true; }      // the tag is the title; `unnamed` tells the face and the heading not to say it twice
   return out;
 }
 
@@ -696,10 +710,12 @@ export function createData(fetchLike) {
   const metaOf = new Map();     // id -> what the breadcrumb needs about a step already seen
 
   const numbers = new Map();    // id -> the number the page was first told of this card ("" when none): a parent's entry and the step's own card must agree
+  const unnamedOf = new Map();  // id -> whether the page was first told of this card as unnamed (no title)
   const counts = new Map();     // id -> the reading_count the page was first told of this card (a parent's entry or its own step), 0 when none
   function note(c, cueOn) {
     const m = { id: c.id, title: c.title, kind: c.kind, state: c.state, proof: c.proof, childCount: c.child_count, path: c.path.slice() };
     if (has(c, "role")) m.role = c.role;
+    if (c.unnamed === true) m.unnamed = true;
     if (has(c, "number")) m.number = c.number;
     /* One card, one count: the parent's entry for a step and the step's own card must say the same (a builder slip would show a cue on the box and none on the card, or the reverse). */
     const n = c.reading_count || 0;
@@ -708,6 +724,9 @@ export function createData(fetchLike) {
     const nb = has(c, "number") ? c.number : "";
     if (numbers.has(c.id) && numbers.get(c.id) !== nb) throw new DataError("bad-number", "step " + c.id + " is told as numbered '" + numbers.get(c.id) + "' and as '" + nb + "'");
     numbers.set(c.id, nb);
+    const un = c.unnamed === true;      // a parent's entry and the step's own card must agree on whether the statement is named
+    if (unnamedOf.has(c.id) && unnamedOf.get(c.id) !== un) throw new DataError("bad-title", "step " + c.id + " is told as named and as unnamed");
+    unnamedOf.set(c.id, un);
     metaOf.set(c.id, m);
   }
 
@@ -771,6 +790,7 @@ function dataOf(c) {
   const d = { title: c.title, kind: c.kind, state: c.state };
   if (has(c, "role")) d.role = c.role;
   if (has(c, "reading_count")) d.readingCount = c.reading_count;
+  if (c.unnamed === true) d.unnamed = true;
   if (has(c, "number")) d.number = c.number;      // handed to the face; drawn only when the maths-first words are on (face.js numberTag)
   if (has(c, "child_kind")) d.childKind = c.child_kind;
   return d;

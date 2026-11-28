@@ -4856,9 +4856,9 @@ def c_maths_mutants(b, S0, engine):
 
 
 # ------------------------------------------------------------------------------------------------ page B: the one control and the maths-first card (fixture mathsfirst)
-def mf_open(b, engine, fix="mathsfirst", init=None, mutate=None, width=390, height=844):
+def mf_open(b, engine, fix="mathsfirst", init=None, mutate=None, width=390, height=844, step_edit=None):
     root = tempfile.mkdtemp(prefix="pg-mf-")
-    assemble.assemble(root, engine, fix=fix, mutate=mutate)
+    assemble.assemble(root, engine, fix=fix, mutate=mutate, step_edit=step_edit)
     S = Served(root)
     pg = Pg(b, S.base + "graph/index.html", width, height, mobile=True, init=init).settled()
     return S, pg
@@ -5042,6 +5042,47 @@ def c_mf_reading(b, S0, engine, mutate=None):
         S.stop()
 
 
+
+def unname(steps, number=True):
+    """Make fx-lem-b unnamed: no `title` on its own card and on the file's entry for it (the builder's way, issue 161); with number=False also drop its number (a tree the page must refuse)."""
+    for card in (steps["fx-lem-b"]["card"], *[c for c in steps["fx-stmt-file"]["children"] if c["id"] == "fx-lem-b"]):
+        del card["title"]
+        if not number:
+            del card["number"]
+
+
+def c_mf_unnamed(b, S0, engine, mutate=None):
+    """Page B, an unnamed statement (issue 161): a numbered statement with no `title` has its number tag as its title: its box says `Lemma 1.2` ONCE (no role line above it), its card's heading is `Lemma 1.2` (no
+    ` · `), a named statement keeps tag and name; and the same tree without the number is refused (the fallback), because 'no title' is only legal with a number."""
+    S, pg = mf_open(b, engine, mutate=mutate, step_edit=unname)
+    try:
+        at_hash(pg, "fx-stmt-file")
+        pg.wait("document.querySelector('#graph-sheet-body .claim') !== null && document.querySelector('[data-node=\"fx-group\"]') !== null", 8000)
+        pg.page.wait_for_timeout(500)
+        pg.page.click("#graph-sheet-tools .sheet-tool")
+        pg.wait("['fx-thm-a', 'fx-lem-b', 'fx-def-c'].every(i => document.querySelector('[data-node=\"' + i + '\"]'))", 8000)
+        pg.page.wait_for_timeout(500)
+        face = "[data-node=\"fx-lem-b\"] > .ge-face"
+        assert pg.ev("document.querySelector('%s .face-title').textContent" % face) == "Lemma 1.2"
+        assert pg.ev("document.querySelectorAll('%s .face-role').length" % face) == 0, "the tag is not said twice"
+        assert pg.ev("document.querySelector('[data-node=\"fx-thm-a\"] > .ge-face .face-role').textContent") == "Theorem 1.1", "a named statement keeps tag and name"
+        open_card_by_hash(pg, "fx-lem-b", "Lemma 1.2")
+        assert pg.ev("document.querySelector('#graph-sheet-body .claim').textContent") == "Lemma 1.2"
+        open_card_by_hash(pg, "fx-thm-a", "Theorem 1.1 · foo_bar")
+        no_console_errors_but_favicon(pg)
+    finally:
+        pg.close()
+        S.stop()
+    S, pg = mf_open(b, engine, mutate=mutate, step_edit=lambda st: unname(st, number=False))
+    try:
+        at_hash(pg, "fx-stmt-file")      # the file's step is read when its card opens: its entry for fx-lem-b has no title and no number
+        pg.wait("!document.getElementById('graph-fallback').hidden", 6000)
+        assert pg.ev("document.querySelectorAll('[data-node]').length") == 0, "no map: the fallback"
+    finally:
+        pg.close()
+        S.stop()
+
+
 def c_mf_mutants(b, S0, engine):
     """Page B mutants: the Lean layer shown without the control (css rule gone); the stored value trusted whatever it is; the label not swapped; the layer placed before our statement; the control drawn on a map without the
     words: each turns its case red (the unmutated cases are green first)."""
@@ -5052,13 +5093,16 @@ def c_mf_mutants(b, S0, engine):
         ("label not swapped", c_mf_control, {"page/lean.js": lambda t: t.replace("shown ? strings.lean_sources_hide : strings.lean_sources_show", "strings.lean_sources_show")}),
         ("control drawn without the words", c_mf_control, {"page/app.js": lambda t: t.replace("if (statementsOn(strings) && mathsWordsOn(strings)) leanCtl", "if (statementsOn(strings)) leanCtl")}),
         ("key sentences drawn without the words", c_mf_control, {"page/app.js": lambda t: t.replace("if (statementsOn(s) && mathsWordsOn(s)) for", "if (statementsOn(s)) for")}),
-        ("tag drawn without the words", c_mf_number, {"page/face.js": lambda t: t.replace("if (!mathsWordsOn(strings) || typeof number", "if (typeof number")}),
-        ("tag takes no kind word", c_mf_number, {"page/face.js": lambda t: t.replace("own(cardWords, kind) && own(strings, cardWords[kind]) ? strings[cardWords[kind]] :", "false ? 0 :")}),
+        ("tag drawn without the words", c_mf_number, {"page/data.js": lambda t: t.replace("if (!mathsWordsOn(strings) || typeof number", "if (typeof number")}),
+        ("tag takes no kind word", c_mf_number, {"page/data.js": lambda t: t.replace("has(cardWords, kind) && has(strings, cardWords[kind]) ? strings[cardWords[kind]] :", "false ? 0 :")}),
         ("heading without the tag", c_mf_number, {"page/app.js": lambda t: t.replace('art = madeCard(m.title, el, tag === null ? "" : tag + " · ");', "art = madeCard(m.title);")}),
         ("rests list added but the section not replaced", c_mf_reading, {"page/statement.js": lambda t: t.replace("const split = rich && r.restsOn.length > 0 ? splitRestsSection(r.text, strings.reading_rests_on_heading) : null;", "const split = null;")}),
         ("sources outside the Lean layer", c_mf_reading, {"page/statement.js": lambda t: t.replace('class: "lean-layer decl-reading-sources"', 'class: "decl-reading-sources"')}),
         ("rests list without links", c_mf_reading, {"page/statement.js": lambda t: t.replace('typeof e.step === "string" ? el("a", { href: hashFor(e.step) }, [e.words]) : e.words', "e.words")}),
         ("a list entry's Lean name outside the layer", c_mf_reading, {"page/statement.js": lambda t: t.replace('el("span", { class: "lean-layer" }, [" ", el("code", {}, [e.name])])', 'el("span", {}, [" ", el("code", {}, [e.name])])')}),
+        ("unnamed box keeps its role line", c_mf_unnamed, {"page/face.js": lambda t: t.replace("if (d.unnamed === true) { /* no role line */ }\n    else if (tag !== null)", "if (false) { }\n    else if (tag !== null)").replace("const tag = d.unnamed === true ? null : numberTag(", "const tag = numberTag(")}),
+        ("unnamed heading says the tag twice", c_mf_unnamed, {"page/app.js": lambda t: t.replace("const tag = m.unnamed === true ? null : numberTag(", "const tag = numberTag(")}),
+        ("absent title accepted without a number", c_mf_unnamed, {"page/data.js": lambda t: t.replace("(has(c, \"number\") && mathsWordsOn(ctx.strings || {}))", "mathsWordsOn(ctx.strings || {})")}),
         ("reading drawn rich without the words", c_mf_reading, {"page/statement.js": lambda t: t.replace("const rich = mathsWordsOn(strings) && ", "const rich = ")}),
         ("layer before our statement", c_mf_card, {"page/sheet.js": lambda t: t.replace("[...lead, ...tail, ...(layerKids.length", "[...tail, ...lead, ...(layerKids.length")}),
         ("lean statement behind its own button too", c_mf_card, {"page/statement.js": lambda t: t.replace("mathsFirst ? [leanBody] : [leanBtn, leanBody]", "[leanBtn, leanBody]")}),
@@ -5076,7 +5120,8 @@ MF_CASES = [
     ("page B: the statement card leads with our statement; the Lean side is one layer; a statement with no math keeps today's card", c_mf_card),
     ("page B: the number tag on the face role line and in the card heading; none without the words", c_mf_number),
     ("page B: the reading: the rests_on list replaces the text's own section, the Sources are one Lean-layer block; none without the words", c_mf_reading),
-    ("page B mutants: each of fifteen breaks turns its case red", c_mf_mutants),
+    ("page B: an unnamed statement: its tag is its title, once; refused without a number", c_mf_unnamed),
+    ("page B mutants: each of eighteen breaks turns its case red", c_mf_mutants),
 ]
 
 STMT_CASES = [
