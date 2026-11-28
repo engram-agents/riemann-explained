@@ -2223,11 +2223,12 @@ def _selftest_cases():
         return _eq((got, side(by="Ada Lovelace", second="Bo \u00e9")), (want, []))
 
     @case("SCL3", "[X] `date` is a real `YYYY-MM-DD` day, four-digit year, no other format: `2024-02-29` (a leap day) and `2026-11-28` pass; `2026-02-30`, `2023-02-29`, `2026-2-3`, `2026-02-3`, `20261128`, `2026-11-28T00:00`, "
-                  "` 2026-11-28`, `0000-01-01` and a date written with non-ASCII digits are each `LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day`. "
-                  "Catches: `fromisoformat` accepting `20261128`, a month length of 31, no leap rule, `\\d` matching other digits")
+                  "` 2026-11-28`, `2026-11-28 ` (a trailing space), `2026-11-28` + a newline, `2026-11-28` + a tab, `0000-01-01` and a date written with non-ASCII digits are each `LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day`. "
+                  "Catches: `fromisoformat` accepting `20261128`, a month length of 31, no leap rule, `\\d` matching other digits, `re.match` in place of `re.fullmatch` "
+                  "(only the three trailing-whitespace cases catch it: `int()` of the day already refuses the `T` suffix)")
     def _():
         ok = [side(date=d) for d in ("2024-02-29", "2026-11-28")]
-        bad = ["2026-02-30", "2023-02-29", "2026-2-3", "2026-02-3", "20261128", "2026-11-28T00:00", " 2026-11-28", "0000-01-01", "\u0662\u0660\u0662\u0666-11-28"]
+        bad = ["2026-02-30", "2023-02-29", "2026-2-3", "2026-02-3", "20261128", "2026-11-28T00:00", " 2026-11-28", "2026-11-28 ", "2026-11-28\n", "2026-11-28\t", "0000-01-01", "\u0662\u0660\u0662\u0666-11-28"]
         line = ["LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day"]
         return _eq((ok, [side(date=d) for d in bad]), ([[], []], [line] * len(bad)))
 
