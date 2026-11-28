@@ -2492,9 +2492,22 @@ def _selftest_cases():
 
     @case("IT1", "[ITEMS,I4] a clean toy reading in a folder prints exactly `READING toy`, one `<key> TAB <sha256> TAB <first words>` line per item "
                  "(steps in pre-order, Uses, about, Not-opened), then `order TAB <hash>`; exit 0, nothing on stderr. "
-                 "Catches: a hash taken from the raw line (number token and `- ` in it), about or the order line left out, Uses before steps, markers left in the first words")
+                 "Catches: a hash taken from the raw line (number token and `- ` in it), about or the order line left out, Uses before steps (markers in the first words: IT1c)")
     def _():
         return _eq(icli({"toy.md": BASE_MD}), (0, BASE_BLOCK, ""))
+
+    @case("IT1c", "[ITEMS,I4] the first words are cut from the VISIBLE text: a step whose first line starts with a marker, a step with a marker inside its first words and a Uses line with a marker "
+                  "inside its first words print them with the markers cut (a step's first words never reach its comment). Only steps and Uses lines can differ: a marker in a Not-opened line or in About is "
+                  "refused (LREAD-MARKER), so for those the item text and the visible text give the same words. Catches: first words taken from the item text with its markers or its comment")
+    def _():
+        md = ("## What this proof uses\n- Lemma X: {cite other} gives a bound. {lean Toy.U}\n\n## Proof\n1. {lean Toy.A} Short step. {ai}\n   Comment words follow here.\n"
+              "2. Plain {ai} step.\n\n## About this proof\nText here.\n\n## Not opened\n- Not opened.\n")
+        items = [("1", "{lean Toy.A} Short step. {ai}\n   Comment words follow here."), ("2", "Plain {ai} step."),
+                 ("u1", "Lemma X: {cite other} gives a bound. {lean Toy.U}"), ("about", "Text here."), ("n1", "Not opened.")]
+        vis = {"1": "Short step.", "2": "Plain step.", "u1": "Lemma X: gives a bound.", "about": "Text here.", "n1": "Not opened."}
+        got = icli({"toy.md": md})
+        return _eq((got, [r.split("\t")[2] for r in got[1].split("\n")[1:6]]),
+                   ((0, blk("toy", items, vis), ""), ["Short step.", "Plain step.", "Lemma X: gives a bound.", "Text here.", "Not opened."]))
 
     @case("IT1b", "[ITEMS,I1] a `.md` file path gives the same block, the id being the file name without `.md`; the same for an id with dots and an apostrophe")
     def _():
@@ -2512,7 +2525,7 @@ def _selftest_cases():
             refs, rep = check_reading(os.path.join(d, "toy.md"), None, items_out=rows)
             keys = [r[0] for r in rows]
             by = lambda p: [r[1] for r in rows if p(r[0])]
-            sc = _js({"by": "A", "second_read_by": "B", "date": "d", "order": by(lambda k: k == "order")[0] if rows else "",
+            sc = _js({"by": "A", "second_read_by": "B", "date": "2026-11-28", "order": by(lambda k: k == "order")[0] if rows else "",
                       "steps": by(lambda k: k[0].isdigit()), "uses": by(lambda k: k[0] == "u"), "not_opened": by(lambda k: k[0] == "n"),
                       "about": (by(lambda k: k == "about") or [""])[0]})
             _put(d, "toy.second-read.json", sc)
@@ -2691,6 +2704,17 @@ def _selftest_cases():
         refusal_lines = [ln for ln in got if ln.startswith("LREAD-")]
         return _eq((rc, err, sorted(refusal_lines), blk("ok", BASE_ITEMS, BASE_VIS).rstrip("\n") in out, "LREAD-SIDECAR" in out),
                    (1, IT_REF + "\n", sorted(want), True, False))
+
+    @case("IT15b", "[ITEMS,I9] a case collision refuses BOTH readings even when each is otherwise clean: `Foo.md` and `foo.md` print no `READING` line and no hash, only the two collision lines "
+                   "(each naming the other), exit 1, `REFUSED: nothing written`; on a case-insensitive file system the cell passes without running. Catches: a collided reading still printing its block")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "q", "")
+            if os.path.exists(os.path.join(d, "Q")):
+                return True, ""
+        why = "not a safe file name: equal up to letter case to "
+        return _eq(icli({"Foo.md": BASE_MD, "foo.md": BASE_MD}),
+                   (1, "LREAD-SHAPE Foo.md " + why + "foo.md\nLREAD-SHAPE foo.md " + why + "Foo.md\n", IT_REF + "\n"))
 
     @case("IT16", "[ITEMS,R] a folder with no reading (only sidecars, a folder named like a reading, or nothing) is `CHECKED NOTHING: no reading in <folder>` on stdout, exit 1, nothing on stderr; "
                   "a sidecar is not judged")
