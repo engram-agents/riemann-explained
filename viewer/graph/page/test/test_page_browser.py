@@ -3412,7 +3412,7 @@ def c_fold_try_link(b, S0, engine):
             # the link line never wraps (the platforms measured 16 px apart when it did): the hint is on the link's row, one line, cut with an ellipsis, inside the window
             if w < 360:      # Linux measured 'Tap a box' one pixel too long beside the link at 320, and an own line costs about 20 px of header: below 360 wide the hint is not shown (Ariadne, 11-28)
                 assert r["hintH"] is None, ("below 360 wide the hint is still shown", w, h, r["hintH"])
-                assert r["introH"] <= 0.27 * h, ("below 360 wide the header is over 27 percent of the window (the smallest phones already pass the quarter without the hint: 25.8 percent at 320 x 568)", w, h, r["introH"])
+                assert r["introH"] <= (0.25 if w >= 359 else 0.27) * h, ("below 360 wide the header is over its bound (a quarter from 359 wide; 27 percent at 320 x 568, which already passes the quarter without the hint: 25.8 percent; an own-line hint would be about 29)", w, h, r["introH"])
             else:
                 assert r["hintT"] is not None and r["hintT"] < r["a"]["b"] - 0.5, ("the hint is missing or not on the link's row", w, h, r["hintT"], r["a"])
                 assert r["hintR"] <= r["vw"] + 0.5 and r["hintOv"] == "hidden ellipsis", ("the hint is outside the window, or not cut with an ellipsis when it is too long", w, h, r["hintR"], r["hintOv"])
