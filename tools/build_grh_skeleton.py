@@ -1984,7 +1984,12 @@ def _maths_lines(rep):
 READING_CUE_KEYS = ("face_reading_cue", "count_reading_one", "count_reading_many", "key_reading_cue_text")   # the 4 words of the reading cue (contract section 33, Ariadne's strings file, section 'Reading cues'): page keys, written to index.json `strings`
 READING_WORD_KEYS = ("decl_reading_show", "decl_reading_hide", "decl_reading_about", "decl_reading_uses", "decl_reading_target", "decl_reading_argument", "decl_reading_adds", "readings_byline") + READING_CUE_KEYS   # the 8 words that come with `--readings` (Ariadne's strings file, `readings_byline` and the readings block of a statement card) and the 4 of the cue; with the option the file of --strings-overlay-statements holds the 28 words and these (40), without it the 28
 READING_BUILDER_KEYS = ("decl_reading_uses", "decl_reading_target", "decl_reading_argument", "decl_reading_adds")   # the four heading words of a reading: required in the overlay file with --readings, never written to index.json `strings` (the page reads four of the eight and refuses an index that holds these; the builder reads them, from the overlay file, to check the `##` heading lines of every reading: `_reading_heading_why`)
-READING_SOURCES_KEY = "decl_reading_sources"   # the fifth builder-only heading word, present in the overlay file only in the maths surface (`--readings` with the three maths options): 41 keys then; the value is read from the file, never a constant (contract section 34, C1)
+READING_SOURCES_KEY = "decl_reading_sources"   # the fifth builder-only heading word, present in the overlay file only in the maths surface (`--readings` with the three maths options): 41 keys then, 42 with QUOTE_OPENER_KEY; the value is read from the file, never a constant (contract section 34, C1)
+QUOTE_OPENER_KEY = "decl_reading_quote_opener"   # the sixth builder-only word, present in the same file in the maths surface only (42 keys then): the opener of a quote paragraph, read from the file (contract section 34, C3); never written to index.json `strings`
+MATHS_BUILDER_KEYS = (READING_SOURCES_KEY, QUOTE_OPENER_KEY)   # the two words the maths surface adds to the overlay file and the builder alone reads
+QUOTE_OPENER_MAX = 80   # the most CODE POINTS of the opener word
+READING_RESULT_LEAN_MAX = 300   # the most CODE POINTS of the resolved full Lean name of a `result` source (the page's own limit)
+READING_PATH_MAX = 200   # the most CODE POINTS of the path of a `result` or a `quote` source (the page's own limit)
 READING_ENTRY_KEYS = ("statement", "file", "text_path", "by", "second_read_by", "date")   # the six string keys of an entry of the readings file, and no other
 READING_TEXT_MAX = 20000   # the most BYTES (UTF-8) of a reading's `text`, counted on the text as written (after the one trailing newline is dropped)
 READING_NAME_MAX = 80   # the most CHARACTERS of `by` and of `second_read_by`
@@ -1995,8 +2000,26 @@ QUOTE_OPEN = "In the repository's words ("   # a paragraph that STARTS with thes
 _QUOTE_FORM = re.compile(   # every number has at most 9 digits: a longer one is a form refusal, never an int() of thousands of digits
     r"In the repository's words \((?:(?P<path>[^\s,()]+), )?(?:lines (?P<a>[1-9][0-9]{0,8})-(?P<b>[1-9][0-9]{0,8})|line (?P<c>[1-9][0-9]{0,8}))\): \"(?P<q>.*)\"\s*", re.S)
 _QUOTE_PATH = re.compile(r"src/[A-Za-z0-9_./-]+\.lean")
-QUOTE_OPEN_MATHS = "The repository's comment says:"   # the opener of a quote paragraph in the maths surface (contract section 34, C3): a CHUNK that starts with it is an opener paragraph and pairs with the `Quotation` source of its number
-_QUOTE_FORM_MATHS = re.compile(r"The repository's comment says: \"(?P<q>.*)\"\s*", re.S)   # the whole paragraph: the opener, a space, a double quote, the quotation, a double quote and nothing else
+_QUOTE_LINE_BREAKS = "\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029"   # the characters that end a line (`str.splitlines`): an opener holds none
+
+
+def _opener_why(opener):
+    """None, or why the value of the word `decl_reading_quote_opener` is refused (`SKEL-STATEMENT-WORDS decl_reading_quote_opener <why>`), the FIRST of: `type` (not a string), `empty`, `line` (it holds a line break), `backtick`, `quote` (a double quote), `length` (over QUOTE_OPENER_MAX
+    code points), `old-opener` (it holds the opener of PR 137, QUOTE_OPEN)."""
+    if not isinstance(opener, str):
+        return "type"
+    for why, bad in (("empty", opener == ""), ("line", any(c in _QUOTE_LINE_BREAKS for c in opener)), ("backtick", "`" in opener), ("quote", '"' in opener), ("length", len(opener) > QUOTE_OPENER_MAX), ("old-opener", QUOTE_OPEN in opener)):
+        if bad:
+            return why
+    return None
+
+
+def _quote_form(opener):
+    """The whole quote paragraph of the maths surface for `opener` (contract section 34, C3): the opener, then ONE ASCII space when its LAST character is ASCII (code point below 128) and nothing when it is not, a double quote, the quotation, a double quote and nothing else
+    (white space after the closing quote allowed). A CHUNK that starts with the opener is an opener paragraph and pairs with the `Quotation` source of its number."""
+    return re.compile(re.escape(opener) + (" " if ord(opener[-1]) < 128 else "") + r"\"(?P<q>.*)\"\s*", re.S)
+
+
 _SOURCES_RESULT = re.compile(r"- (?P<words>[^`\n]+?): `(?P<lean>[^`\s]+)` \((?P<path>[^\s()]+) line (?P<n>[1-9][0-9]{0,8})\)")   # C2: `- <words>: `<Lean name>` (<path> line <n>)`
 _SOURCES_QUOTE = re.compile(r"- Quotation (?P<k>[0-9]{1,9}): (?P<path>[^\s()]+) (?:lines (?P<a>[1-9][0-9]{0,8})-(?P<b>[1-9][0-9]{0,8})|line (?P<c>[1-9][0-9]{0,8}))")   # C2: `- Quotation <k>: <path> lines <a>-<b>` or `... line <a>`
 SENTENCE_END_MARKS = "*_)]\""   # the closing marks a sentence end may carry between its `.`, `?` or `!` and the space: a bold title `**Title.**` ends with `.**`, `(really!)`, `"go."`
@@ -2324,14 +2347,17 @@ def _sources_results(statement, items, ilean_dir, cache, human, step_of):
     """[(SKEL-MATHS-READING-SOURCES, statement, `result <k> <why>`)] for the `result` items of one reading (k counts the results from 1), each item with at most one why, in this order: `path` (no module with an index), `unknown` (no
     declaration of the module has that name, in full or as its short name), `ambiguous` (two share the short name; a name that is a full name of the module is taken as it stands), `mismatch` (the words are the human name of a statement of
     the build and the declaration is not that statement: `human` {name: [full names]}), `line <right>` (the cited line is not the NAME line of the index, whose lines count from 0, plus 1: the message names the right one). A result that passes gets
-    `full` (the resolved full name) and, when the declaration is a statement of the build (`step_of` {full name: step id}), `step`."""
+    `full` (the resolved full name) and, when the declaration is a statement of the build (`step_of` {full name: step id}), `step`. Two caps, the page's own limits, are `shape` (counted in code points): a `path` over READING_PATH_MAX (checked before
+    `path`, so a path that long is never `path`) and a RESOLVED full name over READING_RESULT_LEAN_MAX (checked before `mismatch` and `line`)."""
     errors, k = [], 0
     for it in items:
         if it["kind"] != "result":
             continue
         k += 1
         decls, why = _sources_module(ilean_dir, it["path"], cache), None
-        if decls is None:
+        if len(it["path"]) > READING_PATH_MAX:
+            why = "shape"   # the page's own limit: checked before the module is looked up
+        elif decls is None:
             why = "path"
         else:
             lean = it["lean"]
@@ -2343,7 +2369,9 @@ def _sources_results(statement, items, ilean_dir, cache, human, step_of):
             else:
                 it["full"] = found[0]
                 pos = decls[found[0]]
-                if it["words"] in human and found[0] not in human[it["words"]]:
+                if len(found[0]) > READING_RESULT_LEAN_MAX:
+                    why = "shape"   # the RESOLVED full name, the page's own limit
+                elif it["words"] in human and found[0] not in human[it["words"]]:
                     why = "mismatch"
                 elif not (isinstance(pos, list) and len(pos) > 4 and isinstance(pos[4], int) and not isinstance(pos[4], bool)):
                     why = "path"
@@ -2366,31 +2394,32 @@ def _sources_cover(grh, it, cache):
     return cover[0] if len(cover) == 1 else None
 
 
-def _sources_quote_errors(statement, items, chunks, grh, cache):
-    """[(SKEL-MATHS-READING-SOURCES, statement, why)] for the pairing of the opener paragraphs (CHUNKS of the written text that start with QUOTE_OPEN_MATHS) with the `Quotation` sources (C3): `quote count` (the numbers are not equal),
-    `quote order` (the numbers `Quotation <k>` are not 1, 2, 3 ... in order), `quote unknown <n>` (the n-th quotation names no readable file, or its lines are covered by no doc-comment or by two)."""
+def _sources_quote_errors(statement, items, chunks, grh, cache, opener):
+    """[(SKEL-MATHS-READING-SOURCES, statement, why)] for the pairing of the opener paragraphs (CHUNKS of the written text that start with `opener`, the overlay word) with the `Quotation` sources (C3): `quote count` (the numbers are not equal),
+    `quote order` (the numbers `Quotation <k>` are not 1, 2, 3 ... in order), `quote <n> shape` (the path of the n-th quotation is over READING_PATH_MAX code points, the page's own limit), `quote unknown <n>` (the n-th quotation names no readable file, or its
+    lines are covered by no doc-comment or by two)."""
     quotes = [it for it in items if it["kind"] == "quote"]
     out = []
-    if sum(1 for c in chunks if c.startswith(QUOTE_OPEN_MATHS)) != len(quotes):
+    if sum(1 for c in chunks if c.startswith(opener)) != len(quotes):
         out.append("quote count")
     if [q["k"] for q in quotes] != list(range(1, len(quotes) + 1)):
         out.append("quote order")
-    out += [f"quote unknown {n}" for n, q in enumerate(quotes, 1) if _sources_cover(grh, q, cache) is None]
+    out += [f"quote {n} shape" if len(q["path"]) > READING_PATH_MAX else f"quote unknown {n}" for n, q in enumerate(quotes, 1) if len(q["path"]) > READING_PATH_MAX or _sources_cover(grh, q, cache) is None]
     return [("SKEL-MATHS-READING-SOURCES", statement, w) for w in out]
 
 
-def _sources_quote_bytes(grh, items, chunks, cache):
-    """[`paragraph <n> <form|text>`] for the opener paragraphs of `chunks` (the n-th opener paragraph is compared with the n-th quotation; the counts are equal, checked before): not exactly the opener, a space, `"`, the quotation, `"` (`form`), or
+def _sources_quote_bytes(grh, items, chunks, cache, opener):
+    """[`paragraph <n> <form|text>`] for the opener paragraphs of `chunks` (the n-th opener paragraph is compared with the n-th quotation; the counts are equal, checked before): not exactly the opener, its separator (`_quote_form`), `"`, the quotation, `"` (`form`), or
     a quotation that is not a run of whole sentences of the doc-comment covering the cited lines (`text`, the rule of PR 137). A chunk that holds the opener elsewhere than at its start is `paragraph <k> form`, k counting ALL chunks from 1."""
     quotes = [it for it in items if it["kind"] == "quote"]
-    out, n = [], 0
+    out, n, form = [], 0, _quote_form(opener)
     for k, para in enumerate(chunks, 1):
-        if not para.startswith(QUOTE_OPEN_MATHS):
-            if QUOTE_OPEN_MATHS in para:
+        if not para.startswith(opener):
+            if opener in para:
                 out.append(f"paragraph {k} form")
             continue
         n += 1
-        m = _QUOTE_FORM_MATHS.fullmatch(para)
+        m = form.fullmatch(para)
         if m is None:
             out.append(f"paragraph {n} form")
         elif not _is_whole_sentences(m["q"], _doc_sentences(_sources_cover(grh, quotes[n - 1], cache))):
@@ -2495,7 +2524,7 @@ def _readings_maths(grh, ilean_dir, entries, words, stm, ids):
         return errors, {}, {}, {}
     qcache = {}
     for r in reads:
-        errors += _sources_quote_errors(r["name"], r["items"], r["chunks"], grh, qcache)
+        errors += _sources_quote_errors(r["name"], r["items"], r["chunks"], grh, qcache, words[QUOTE_OPENER_KEY])
     if errors:
         return errors, {}, {}, {}
     _ie, where, _uses, _pos = _ilean_index(ilean_dir, set())
@@ -2524,12 +2553,12 @@ def _readings_maths(grh, ilean_dir, entries, words, stm, ids):
     if errors:
         return errors, {}, {}, {}
     for r in reads:
-        errors += [("SKEL-STATEMENT-READING-QUOTE", r["name"], w) for w in _sources_quote_bytes(grh, r["items"], r["chunks"], qcache)]
+        errors += [("SKEL-STATEMENT-READING-QUOTE", r["name"], w) for w in _sources_quote_bytes(grh, r["items"], r["chunks"], qcache, words[QUOTE_OPENER_KEY])]
     if errors:
         return errors, {}, {}, {}
     done, counts = {}, {fid: 0 for fid in ids}
     for r in reads:
-        e, para, sources = r["e"], [i for i, c in enumerate(r["chunks"]) if c.startswith(QUOTE_OPEN_MATHS)], []
+        e, para, sources = r["e"], [i for i, c in enumerate(r["chunks"]) if c.startswith(words[QUOTE_OPENER_KEY])], []
         for it in r["items"]:
             if it["kind"] == "result":
                 sources.append(dict({"kind": "result", "lean": it["full"], "line": it["line"], "path": it["path"], "words": it["words"]}, **({"step": it["step"]} if "step" in it else {})))
@@ -2777,14 +2806,17 @@ def _run(opts):
     if clash:
         return refuse([("SKEL-OVERLAY-CLASH", k, "") for k in clash])
     page_keys = set(bs._graph_strings_keys(SYMBOLS)) | set(bs.GRAPH_OPTIONAL_KEYS)   # what _graph_files copies into index.json `strings`: anything else of an overlay would be dropped without a word
-    unknown = sorted((os.path.basename(opts.get(opt, OVERLAY) if opt == "strings-overlay" else opts.get(opt, "")), k) for opt, obj in (("strings-overlay", overlay), ("strings-overlay-graph", graph), ("strings-overlay-statements", words)) for k in obj if k not in page_keys and not (opt == "strings-overlay-statements" and k in READING_BUILDER_KEYS + (READING_SOURCES_KEY,)))
+    unknown = sorted((os.path.basename(opts.get(opt, OVERLAY) if opt == "strings-overlay" else opts.get(opt, "")), k) for opt, obj in (("strings-overlay", overlay), ("strings-overlay-graph", graph), ("strings-overlay-statements", words)) for k in obj if k not in page_keys and not (opt == "strings-overlay-statements" and k in READING_BUILDER_KEYS + MATHS_BUILDER_KEYS))
     if unknown:
         return refuse([("SKEL-OVERLAY-KEY", f"{name} {k}", "is not a key the page reads") for name, k in unknown])
     if "strings-overlay-statements" in opts:   # exactly the statement words: a missing key and a page key that is not one of them are refused by name
-        expected = set(STATEMENT_WORD_KEYS) | (set(READING_WORD_KEYS) if "readings" in opts else set()) | ({READING_SOURCES_KEY} if "readings" in opts and "maths-names" in opts else set())   # all-or-none: the 12 words of the reading (8) and of its cue (4) come with --readings and only then, and the 41st (the Sources heading) with the maths options too
+        expected = set(STATEMENT_WORD_KEYS) | (set(READING_WORD_KEYS) if "readings" in opts else set()) | (set(MATHS_BUILDER_KEYS) if "readings" in opts and "maths-names" in opts else set())   # all-or-none: the 12 words of the reading (8) and of its cue (4) come with --readings and only then, and the 41st and 42nd (the Sources heading, the quote opener) with the maths options too
         wrong = [("SKEL-STATEMENT-WORDS", k, "missing") for k in sorted(expected - set(words))] + [("SKEL-STATEMENT-WORDS", k, "is not a statement word") for k in sorted(set(words) - expected)]
         if wrong:
             return refuse(wrong)
+        why = _opener_why(words[QUOTE_OPENER_KEY]) if QUOTE_OPENER_KEY in words else None   # the opener word (maths surface only: any other overlay has been refused above) must be a usable opener
+        if why:
+            return refuse([("SKEL-STATEMENT-WORDS", QUOTE_OPENER_KEY, why)])
     strings.update(graph)
     strings.update(words)
     if os.path.isdir(opts["out"]) and os.listdir(opts["out"]):
@@ -2792,7 +2824,7 @@ def _run(opts):
     problems = bs._strings_problems(strings)
     if problems:
         return refuse(problems)
-    for k in READING_BUILDER_KEYS + (READING_SOURCES_KEY,):   # checked above with the others, and not written: the page does not read them
+    for k in READING_BUILDER_KEYS + MATHS_BUILDER_KEYS:   # checked above with the others, and not written: the page does not read them
         if k in words:
             strings.pop(k, None)
     entries, reading_errors, maths_surface = None, (), "readings" in opts and "maths-names" in opts   # the maths surface: the readings file's own refusals and the heading check wait until the three tables have passed (C7), inside `build`
