@@ -556,14 +556,44 @@ code points) are the same for any language. `$$ ... $$` is one maths span. Thing
 written inside a backtick span (an unmatched pair of `$` reads as a maths span), and initials such as `A. B. Smith` count as
 sentence ends. A reading or sidecar is read only if it is a regular file of at most 1 MiB; a symlink, a FIFO or a file over 1 MiB
 is refused (`is a symlink: not read`, `is not a regular file`, `is over 1 MiB`) and never opened or followed, and a real folder
-named like a reading is skipped silently. The tool checks the shape, the markers (`{lean Name}`, `{lean lines a-b}`, `{ai}`,
-`{cite ID}`), the limits (steps 280 code points and 2 sentences, a Uses `gives` 350 and 2, a comment 600, About 1,500),
+named like a reading is skipped silently. The tool checks the shape, the markers (`{lean Name}`, `{lean Name in File}`,
+`{lean lines a-b}`, `{ai}`, `{cite ID}`), the limits (steps 280 code points and 2 sentences, a Uses `gives` 350 and 2, a comment 600, About 1,500),
 the visible-text rule, and the sidecar, and it derives each reading's status: `read` when a second reader other than the
 author has a matching hash for every item and the order hash matches, else `draft` with the reasons. A `draft` is not a
 refusal here. Refusals are one line each, `LREAD-<KIND> where msg`, all listed, then `REFUSED: nothing written` on stderr.
 The hash domain, the sentence rule and the keys are in the tool's docstring (`CONTRACT`). The module is importable:
 `check_reading(md_path, sidecar_path=None, statement_id=None)` returns `(refusals, report)`. A run writes nothing in the folder it reads; its self-test uses, and removes, folders in the system's temporary directory. `misnamed` refusals are of exactly two kinds: a reading whose extension is `.md` in another letter case, and a sidecar whose name differs from `<id>.second-read.json` only by letter case or by `_` for `-`. A file named exactly `.md` or `.second-read.json` is refused for having no statement id. Other near-misses (`.bak`, a trailing `~`, `.markdown`, a trailing dot) are not read and not reported.
 `python3 tools/check_layered_readings.py DIR` and `python3 tools/check_layered_readings.py --selftest`
+
+**`tools/build_layered_readings.py --readings DIR --ilean-dir DIR --src DIR --pin COMMIT --map-index FILE --out DIR [--for-publication]`**
+is the host build of the layered readings. It runs on the build host, because it needs the compiled index and the source at the pin, and its
+output holds repository text, so that output is never committed. It runs `check_layered_readings` on the folder first (every refusal of the
+check is printed first, unchanged, and nothing else is looked at), then resolves each Lean pointer: `{lean Name}` must be a declaration of the
+index (`LREAD-LEAN-NAME`); a name the index lists in more than one place is `LREAD-LEAN-AMBIGUOUS`, and the author writes
+`{lean Name in New/Path/File.lean}` (accepted only for an ambiguous name that is listed in that file); `{lean lines a-b}` is checked against the
+statement's own file (`LREAD-LEAN-LINES`); `{cite X}` must be a statement of the map index (`LREAD-CITE`); a Uses line's map step is derived
+from its `{lean Name}` and a `{cite X}` beside it must equal it (`LREAD-USES-STEP`); and the visible text must name no Lean identifier the
+index knows (`LREAD-VISIBLE-NAME`: a token equal to a full qualified name, or a last component of 6 or more characters with an underscore).
+The index range of a name is checked against the source before anything is cut. The index counts columns in UTF-16 code units, as the
+language server does. A Lean place carries the file, the first and last line, the pin, a window of at most 40 lines with the count of the rest,
+and the repository's doc comment byte for byte. The status is the check's, then the sidecar's optional `lean` list is applied: a list of
+sha256 of the Lean text the second reader compared with (for `{lean lines a-b}` exactly those lines; for `{lean Name}` the doc comment and the
+statement part up to the cut of `lean_statement_cut.py`, not the proof), so that a reading whose Lean text changed is `draft` with the reason
+`lean lines changed: <keys>`, and a sidecar with no `lean` list is `draft` with `no lean hashes`. Known gap: `variable` and `include` lines in
+scope are in no hash. With `--for-publication` a `draft` reading is refused `SKEL-MATHS-DRAFT reading <id>`. The output is
+`OUT/<lang>/<statement id>.json`, the language being the readings folder's name: sorted keys, fixed separators, UTF-8, the same bytes on every
+run; with any refusal nothing is written and OUT is not touched; `--out` is required, has no default and may not lie inside or around an input
+folder. `--map-index` is JSON `{"statements": [{"id": ..., "lean": <Lean name>, "file": <path under --src>}, ...]}`. The tool changes nothing it
+reads; an index file, a source file and the map index are read only if they are regular files, not symlinks, under their folder and at most
+8 MiB, else the input is unreadable (exit 2). The module is importable: `build_readings(readings_dir, ilean_dir, src_dir, pin, map_index,
+out_dir, for_publication=False, lang=None)` returns `(refusals, report)`. Contract in the tool's docstring.
+`python3 tools/build_layered_readings.py --selftest`
+
+**`tools/lean_statement_cut.py`** is a small library, not a command: the one rule of record that cuts a Lean declaration into its statement
+and its proof. `structure`, `class` and `inductive` have no proof part; for any other kind the cut is the first of a `:=` at bracket depth 0
+that no `let` or `have` owns, the word `where`, or a `|` that begins its line and has `=>` on the line. It reads text only and never
+executes anything. `cut_declaration(text, start, end, name_off)` returns the kind, the cut kind, the part (doc comment and statement) and the
+text a reader is said to have compared with. The host build of layered readings hashes that text. `python3 tools/lean_statement_cut.py --selftest`
 
 **`tools/import_closure.py`** is the size-and-folder summary of one closure. `in_closure.py` answers the
 per-site questions. Both read the import lines through the same header reader in `scan_graph.py`, so they
@@ -589,4 +619,6 @@ row. Exit codes, tool by tool (4 always means the self-test failed and nothing w
 - `graph_js_check.py`: 0 every file clean and at least one checked; 1 a refusal, or `CHECKED NOTHING`; 2 usage error or DIR not a directory; 4 the self-test failed, nothing reported.
 - `in_closure.py`: 0 only if every site is INSIDE or OUTSIDE; 1 for an AMBIGUOUS or NOT A MODULE site, or no site; 2 usage or input error, or a control equal to the start; 3 a broken control.
 - `check_layered_readings.py`: 0 no refusal (a `draft` reading is not a refusal); 1 a refusal, or `CHECKED NOTHING` (no reading in DIR); 2 usage error, DIR not a folder, or a reading that is not UTF-8; 4 the self-test failed, nothing reported. `--selftest`: 0 all pass, 4 any fails.
+- `build_layered_readings.py`: 0 built (a `draft` reading builds unless `--for-publication`); 1 refused, nothing written (a refusal of the check, `LREAD-*` of the host, `SKEL-MATHS-DRAFT`, or `CHECKED NOTHING`); 2 usage error, or an input that cannot be read (a symlink, a file over 8 MiB, a map index of the wrong shape, an output folder inside an input folder); 4 the self-test failed, nothing reported. `--selftest`: 0 all pass, 4 any fails.
+- `lean_statement_cut.py --selftest`: 0 all pass, 4 any fails; any other command line is a usage error, exit 2.
 - `import_closure.py`: 0 printed; 1 unresolved imports under the root's own folders (closure would be under-counted); 2 usage error or no file for the start module.

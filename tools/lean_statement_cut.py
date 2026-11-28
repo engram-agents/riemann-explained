@@ -44,30 +44,134 @@ import re
 USAGE = __doc__.split("usage:")[1].strip()
 
 
-# ---------------------------------------------------------------- the library (a stub until the cells are red)
+# ---------------------------------------------------------------- the library
 
-KW = re.compile(r"\b(theorem|lemma|def|abbrev|instance|structure|inductive|class|axiom|opaque|example|noncomputable|irreducible_def|macro|syntax|notation|initialize)\b")
+KEYWORDS = ("theorem", "lemma", "def", "abbrev", "instance", "structure", "inductive", "class", "axiom", "opaque", "example", "noncomputable",
+            "irreducible_def", "macro", "syntax", "notation", "initialize")
+KW = re.compile(r"\b(" + "|".join(KEYWORDS) + r")\b")
 NO_PROOF_KINDS = ("structure", "class", "inductive")
+OPENERS, CLOSERS = "([{\u27e8", ")]}\u27e9"
 
 
 def strip_noise(text):
-    raise NotImplementedError("strip_noise")
+    """`text` with comments (line and nested block) and string literals blanked to spaces, newlines kept: same length, same offsets."""
+    out = []
+    i, n, depth = 0, len(text), 0
+    while i < n:
+        two = text[i:i + 2]
+        if depth == 0 and two == "--":
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            out.append(" " * (j - i))
+            i = j
+        elif two == "/-":
+            depth += 1
+            out.append("  ")
+            i += 2
+        elif depth > 0 and two == "-/":
+            depth -= 1
+            out.append("  ")
+            i += 2
+        elif depth > 0:
+            out.append("\n" if text[i] == "\n" else " ")
+            i += 1
+        elif text[i] == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            out.append("".join("\n" if c == "\n" else " " for c in text[i:j + 1]))
+            i = j + 1
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
 
 
 def decl_kind(text, name_off):
-    raise NotImplementedError("decl_kind")
+    """The last declaration keyword on the name's own line before the name (`noncomputable` alone is `def`), else `other`."""
+    found = KW.findall(text[text.rfind("\n", 0, name_off) + 1:name_off])
+    kind = found[-1] if found else "other"
+    return "def" if kind == "noncomputable" else kind
+
+
+def _word_edge(code, i, width, extra_before, extra_after):
+    """True when code[i:i+width] is a whole word: the character before is not a letter, digit or one of `extra_before`, the one after not a letter, digit or one of `extra_after`."""
+    n = len(code)
+    before_ok = i == 0 or not (code[i - 1].isalnum() or code[i - 1] in extra_before)
+    after_ok = i + width >= n or not (code[i + width].isalnum() or code[i + width] in extra_after)
+    return before_ok and after_ok
 
 
 def find_split(code, name_off, kind, limit=None):
-    raise NotImplementedError("find_split")
+    """(offset, cut kind) of the cut of record in `code` (comments and strings blanked), scanning from `name_off`, or (None, `nostruct` | `none`).
+    `limit` ends the scan (the end of the declaration); a cut is never found at or after it."""
+    if kind in NO_PROOF_KINDS:
+        return None, "nostruct"
+    depth, pending = 0, 0           # `pending`: the depth-0 `let` / `have` words whose `:=` has not come yet
+    n = len(code) if limit is None else min(limit, len(code))
+    i = name_off
+    while i < n:
+        c = code[i]
+        if c in OPENERS:
+            depth += 1
+        elif c in CLOSERS:
+            depth -= 1
+        elif depth == 0:
+            for word in ("let", "have"):
+                if code.startswith(word, i) and _word_edge(code, i, len(word), "_.'", "_'"):
+                    pending += 1
+            if code.startswith(":=", i):
+                if pending > 0:
+                    pending -= 1
+                else:
+                    return i, "assign"
+            if code.startswith("where", i) and _word_edge(code, i, 5, "", ""):
+                return i, "where"
+            if c == "|" and code[code.rfind("\n", 0, i) + 1:i].strip() == "":
+                eol = code.find("\n", i)
+                if "=>" in code[i:len(code) if eol < 0 else eol]:
+                    return i, "match"
+        i += 1
+    return None, "none"
 
 
 def doc_comment_end(text, start):
-    raise NotImplementedError("doc_comment_end")
+    """The offset just after the `-/` that closes the doc comment `/-- ... -/` beginning at `start` (nested comments counted), or None."""
+    if not text.startswith("/--", start):
+        return None
+    depth, i, n = 0, start, len(text)
+    while i < n:
+        two = text[i:i + 2]
+        if two == "/-":
+            depth += 1
+            i += 2
+        elif two == "-/":
+            depth -= 1
+            i += 2
+            if depth == 0:
+                return i
+        else:
+            i += 1
+    return None
 
 
 def cut_declaration(text, start, end, name_off, code=None):
-    raise NotImplementedError("cut_declaration")
+    """The statement part of the declaration `text[start:end]` (see D in the module text). `code` is `strip_noise(text)` when the caller has it already."""
+    if not (start <= name_off < end <= len(text)):
+        raise ValueError("the name offset %d is outside the declaration range %d-%d" % (name_off, start, end))
+    kind = decl_kind(text, name_off)
+    off, cut_kind = find_split(strip_noise(text) if code is None else code, name_off, kind, limit=end)
+    if off is not None and off >= end:
+        off, cut_kind = None, "none"
+    doc_end = doc_comment_end(text, start)
+    if doc_end is not None and doc_end > end:
+        doc_end = None
+    if doc_end is not None and off is not None and off < doc_end:
+        raise ValueError("the cut %d is inside the doc comment" % off)
+    part = text[start:end if off is None else off]
+    doc = "" if doc_end is None else text[start:doc_end]
+    hash_text = part if not doc else doc + "\n" + part[len(doc):].lstrip()
+    return {"kind": kind, "cut_kind": cut_kind, "cut_off": off, "part": part, "doc": doc, "hash_text": hash_text}
 
 
 # ---------------------------------------------------------------- self-test
@@ -229,7 +333,7 @@ def _selftest_cases():
                  "and its part does not run into the next declaration. Catches: a scan past the range end")
     def _():
         t = "axiom a : P\n\ntheorem b : Q := by simp"
-        return _eq(_view(cut_declaration(t, 0, len("axiom a : P"), t.index("a"))), ("axiom", "none", "axiom a : P"))
+        return _eq(_view(cut_declaration(t, 0, len("axiom a : P"), t.index("a :"))), ("axiom", "none", "axiom a : P"))
 
     @case("B1", "[S1] a `:=` at depth > 0 does not cut: a default argument `(x : Nat := 3)`, an anonymous-constructor `⟨a := 1⟩`, a `[inst := _]`, a `{y := 2}`. "
                 "Catches: bracket depth not tracked, or only `(`")

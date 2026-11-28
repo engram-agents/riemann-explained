@@ -4,7 +4,7 @@
 A layered reading is an author's Markdown file `<statement id>.md` with four sections in this order:
 `## What this proof uses` (bullets `- label: gives {markers}`), `## Proof` (numbered steps, sub-steps indented, an indented
 comment paragraph under a step), `## About this proof` (prose), `## Not opened` (bullets). Markers on a step or a Uses
-line: `{lean Name}`, `{lean lines a-b}`, `{ai}`, `{cite STATEMENT_ID}`. Beside it may sit `<statement id>.second-read.json`:
+line: `{lean Name}`, `{lean Name in File}` (the file is read by the host build only: for a name the index lists in more than one file), `{lean lines a-b}`, `{ai}`, `{cite STATEMENT_ID}`. Beside it may sit `<statement id>.second-read.json`:
 `by`, `second_read_by`, `date`, `order`, and what the second reader READ, not where: `steps`, `uses`, `not_opened`, each a
 list of sha256 hex (one per step or sub-step, Uses line, Not-opened line read), and `about`, one sha256 hex string.
 This tool needs no index and no Lean source. Resolving names and line ranges, and cutting Lean windows, is the host build's.
@@ -234,6 +234,8 @@ def _strip_markers(text):
                     markers.append(("lines", int(m.group(1)), int(m.group(2))))
                 elif body == "lean lines" or body.startswith("lean lines "):
                     problems.append("malformed marker {" + body + "}: a line range is written {lean lines a-b}")
+                elif re.fullmatch(r"lean (\S+) in (\S+)", body):
+                    markers.append(("lean",) + tuple(body[5:].split(" in ")))
                 elif re.fullmatch(r"lean (\S+)", body):
                     markers.append(("lean", body[5:]))
                 elif body == "ai":
@@ -2024,6 +2026,14 @@ def _selftest_cases():
         out = [_only(swap("3. Combine the parts; the total is at most `2 n²`.", "3. Combine. " + m), "LREAD-MARKER", where="toy#3")[0] for m in bad]
         good = _rd(_sub(BASE_MD, "3. Combine the parts; the total is at most `2 n²`.", "3. Combine. {lean lines.x}"))[0]
         return _eq((out, good), ([True] * len(bad), []))
+
+    @case("M11", "[V,D] `{lean Name in File}` (the host build's spelling for a name the index lists in two files) is a marker and a Lean place: no refusal, step 3 leaves the `no Lean place` list; "
+                 "`{lean Name in}`, `{lean Name in A B}` and `{lean lines in X}` are each exactly one LREAD-MARKER (the mutant: the form is refused as unknown, or `in` is part of the name)")
+    def _():
+        step3 = "3. Combine the parts; the total is at most `2 n²`."
+        refs, rep = _rd(_sub(BASE_MD, step3, "3. Combine. {lean Toy.Beta.shared in Toy/Gamma.lean}"))
+        bad = [_only(swap(step3, "3. Combine. " + m), "LREAD-MARKER", where="toy#3")[0] for m in ("{lean Name in}", "{lean Name in A B}", "{lean lines in X}")]
+        return _eq((refs, "  no Lean place (1): u1" in rep, bad), ([], True, [True] * 3))
 
     # bounded, contained input
     MIB = 1048576
