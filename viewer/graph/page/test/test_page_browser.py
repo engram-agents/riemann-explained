@@ -3111,8 +3111,8 @@ def c_r1_r4_mutants(b, S0, engine):
     orig = fold_served
     for name, mut, fn in (("no main class", {"page/sheet.js": lambda t: t.replace("sheet-tool sheet-tool-main", "sheet-tool")}, c_r1_parts_button_first),
                           ("underlined again", {"graph.css": lambda t: t.replace("/* R4 BEGIN", "/* R4 BEGIN").replace("text-decoration: none; /* R4 */", "text-decoration: underline;")}, c_r4_buttons_look_like_buttons)):
-        def served(engine_, bar=True, mutate=None, live=False, fix=None, _m=mut):
-            return orig(engine_, bar, _m, live, fix)
+        def served(engine_, bar=True, mutate=None, live=False, fix=None, anchors=False, _m=mut):
+            return orig(engine_, bar, _m, live, fix, anchors)
         globals()["fold_served"] = served
         try:
             try:
@@ -3148,8 +3148,8 @@ def c_r5_mutants(b, S0, engine):
     orig = fold_served
     for name, mut in (("no CSS rule", {"graph.css": lambda t: t.replace(".graph-sheet.sheet-settling { pointer-events: none; }", "")}),
                       ("never put on", {"page/sheet.js": lambda t: t.replace('root.classList.add("sheet-settling");', "")})):
-        def served(engine_, bar=True, mutate=None, live=False, fix=None, _m=mut):
-            return orig(engine_, bar, _m, live, fix)
+        def served(engine_, bar=True, mutate=None, live=False, fix=None, anchors=False, _m=mut):
+            return orig(engine_, bar, _m, live, fix, anchors)
         globals()["fold_served"] = served
         try:
             try:
@@ -3183,15 +3183,20 @@ FOLD_HEADER = ('<header class="intro">\n<h1>' + FOLD_TITLE + '</h1>\n<p class="s
 FOLD_PHONES = [(360, 640), (390, 844)]
 
 
-def fold_shell(shell, bar=True):
+FOLD_TRY_A = '<a href="try/">What to try</a>'
+
+
+def fold_shell(shell, bar=True, anchors=False):
     a, b = shell.index("<header"), shell.index("</header>") + len("</header>\n")
     head = FOLD_HEADER if bar else FOLD_HEADER[:FOLD_HEADER.index('<div id="graph-intro-bar"')]
+    if anchors:   # where the assembler puts them (PR 158): first in the link line and first in the bar, each just before an About button
+        head = head.replace('<p class="links"><button', '<p class="links">' + FOLD_TRY_A + ' <button').replace('</span><button type="button" id="graph-intro-show"', '</span>' + FOLD_TRY_A + '<button type="button" id="graph-intro-show"')
     return shell[:a] + head + shell[b:]
 
 
-def fold_served(engine, bar=True, mutate=None, live=False, fix=None):
+def fold_served(engine, bar=True, mutate=None, live=False, fix=None, anchors=False):
     root = tempfile.mkdtemp(prefix="pg-fold-")
-    assemble.assemble(root, engine, shell_edit=None if live else (lambda t: fold_shell(t, bar)), mutate=mutate, fix=fix)
+    assemble.assemble(root, engine, shell_edit=None if live else (lambda t: fold_shell(t, bar, anchors)), mutate=mutate, fix=fix)
     return Served(root)
 
 
@@ -3201,8 +3206,8 @@ FOLD_RECTS_JS = """(() => { const r = (q) => { const e = document.querySelector(
            toolbar: r('.toolbar'), stage: r('#graph'), barTitle: r('#graph-intro-bar .bar-title'), vh: window.innerHeight }; })()"""
 
 
-def fold_open(b, engine, w, h, bar=True, mutate=None, live=False, fix=None):
-    S = fold_served(engine, bar, mutate, live, fix)
+def fold_open(b, engine, w, h, bar=True, mutate=None, live=False, fix=None, anchors=False):
+    S = fold_served(engine, bar, mutate, live, fix, anchors) if anchors else fold_served(engine, bar, mutate, live, fix)
     pg = Pg(b, S.base + "graph/index.html", w, h, mobile=(w < 700)).settled()
     return S, pg
 
@@ -3357,8 +3362,53 @@ def c_fold_resize_to_desktop(b, S0, engine):
         S.stop()
 
 
+FOLD_TRY_JS = """(() => { const r = (e) => { const b = e.getBoundingClientRect(); return { h: Math.round(b.height * 10) / 10, l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+  const q = (s) => document.querySelector(s), vis = (e) => e && e.getClientRects().length > 0;
+  const top = (e) => { const b = e.getBoundingClientRect(), x = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return x === e || e.contains(x); };
+  const a = q('.intro .links > a'), btn = q('#graph-about-open'), ba = q('#graph-intro-bar > a'), bb = q('#graph-intro-show');
+  const kids = [...document.querySelectorAll('.intro .links > *')].filter(vis).map(r);
+  return { a: vis(a) ? r(a) : null, btn: vis(btn) ? r(btn) : null, aUnder: a ? getComputedStyle(a).textDecorationLine : null, aTop: vis(a) ? top(a) : null,
+           ba: vis(ba) ? r(ba) : null, bb: vis(bb) ? r(bb) : null, baTop: vis(ba) ? top(ba) : null, baUnder: ba ? getComputedStyle(ba).textDecorationLine : null,
+           barTitleH: vis(q('#graph-intro-bar .bar-title')) ? r(q('#graph-intro-bar .bar-title')).h : null, bar: vis(q('#graph-intro-bar')) ? r(q('#graph-intro-bar')) : null,
+           kidsRight: kids.length ? Math.max(...kids.map((k) => k.r)) : null, kidsLeft: kids.length ? Math.min(...kids.map((k) => k.l)) : null,
+           hintH: vis(q('.intro .links .hint')) ? r(q('.intro .links .hint')).h : null, introH: vis(q('.intro')) ? r(q('.intro')).h : null,
+           vw: window.innerWidth, docW: document.documentElement.scrollWidth }; })()"""
+
+
+def c_fold_try_link(b, S0, engine):
+    """FD13: the "What to try" link (Sol's assembler adds it first in the link line and first in the bar): it is a link (underlined), as tall as the button beside it, the
+    topmost thing at its centre, in the link line it wraps with the rest instead of leaving the window (320 px wide: nothing past the right edge, no sideways scroll),
+    and in the folded bar the title is still one line, the bar at most 48 px and the link's height the Show button's at least."""
+    for w, h in ((360, 640), (320, 568), (1280, 900)):
+        S, pg = fold_open(b, engine, w, h, anchors=True)
+        try:
+            r = pg.ev(FOLD_TRY_JS)
+            assert r["a"] and r["btn"], (w, h, r)
+            assert "underline" in r["aUnder"] and r["aTop"], (w, h, r)
+            assert r["a"]["h"] >= r["btn"]["h"] - 0.5, ("the link is shorter than the button beside it", w, h, r["a"], r["btn"])
+            assert r["hintH"] <= 24, ("the hint is squeezed into more than one line instead of the line wrapping", w, h, r["hintH"])
+            assert w != 360 or r["introH"] <= 0.25 * h, ("the header with the link is over a quarter of the window", w, h, r["introH"])
+            assert r["kidsLeft"] >= 0 and r["kidsRight"] <= r["vw"] + 0.5 and r["docW"] <= r["vw"], ("the link line leaves the window", w, h, r)
+            pg.csp_clean(); pg.close()
+        finally:
+            S.stop()
+    for w, h in ((390, 500), (320, 480)):
+        S, pg = fold_open(b, engine, w, h, anchors=True, fix="graphview")
+        try:
+            assert fold_is_bar(pg)
+            r = pg.ev(FOLD_TRY_JS)
+            assert r["ba"] and r["bb"], (w, h, r)
+            assert "underline" in r["baUnder"] and r["baTop"], (w, h, r)
+            assert r["ba"]["h"] >= r["bb"]["h"] - 0.5 and r["bar"]["h"] <= 48, (w, h, r["ba"], r["bb"], r["bar"])
+            assert r["barTitleH"] <= 1.4 * 14 + 1, ("the bar title is not one line", w, h, r["barTitleH"])
+            assert r["bar"]["r"] <= r["vw"] + 0.5 and r["docW"] <= r["vw"], ("the bar leaves the window", w, h, r)
+            pg.csp_clean(); pg.close()
+        finally:
+            S.stop()
+
+
 def c_fold_mutants(b, S0, engine):
-    """FD8: four mutants, each turns a case red: the fold on pointerdown removed (FD3), the bar's height raised to 120 px (FD2), the toolbar floated over the map while folded (FD2), the phone media query widened to 1400 px (FD5)."""
+    """FD8: the mutants of the fold (the four first named below, then the later ones named in the table), each turns a case red: the fold on pointerdown removed (FD3), the bar's height raised to 120 px (FD2), the toolbar floated over the map while folded (FD2), the phone media query widened to 1400 px (FD5)."""
     muts = {
         "a sheet does not fold": ({"page/viewfold.js": lambda x: x.replace('{ if (!sheet.hidden) fold(null); }', '{ }').replace("    if (!sheet.hidden) fold(null);\n  }\n", "  }\n")}, c_fold_sheet_folds),
         "no fold on a pan": ({"page/viewfold.js": lambda t: t.replace("> PAN_PX", "> 100000")}, c_fold_triggers),
@@ -3366,14 +3416,19 @@ def c_fold_mutants(b, S0, engine):
         "no refit after a press": ({"page/app.js": lambda t: t.replace('t.closest("#graph-show-all, .view-switch")', 't.closest("#nothing")')}, c_fold_after),
         "bar 120 px": ({"graph.css": lambda t: t.replace("height: 36px; padding: 0 12px; background", "height: 120px; padding: 0 12px; background")}, c_fold_short_window_starts_folded),
         "toolbar floats over the map": ({"graph.css": lambda t: t.replace("/* FOLD END */", "body:has(#graph-intro-bar:not([hidden])) .toolbar { position: absolute; top: 6px; left: 6px; z-index: 6; }\n/* FOLD END */")}, c_fold_short_window_starts_folded),
+        "link line does not wrap": ({"graph.css": lambda t: t.replace(".intro .links { flex-wrap: wrap; }", "")}, c_fold_try_link),
+        "link is 20 px tall": ({"graph.css": lambda t: t.replace(".intro .links > a, .intro-bar > a { display: inline-flex; align-items: center; min-height: 44px;", ".intro .links > a, .intro-bar > a { display: inline-flex; align-items: center; min-height: 20px;")}, c_fold_try_link),
+        "phone link is 20 px tall": ({"graph.css": lambda t: t.replace("body:has(#graph-intro-bar) .intro .links > a { min-height: 40px; }", "body:has(#graph-intro-bar) .intro .links > a { min-height: 20px; }")}, c_fold_try_link),
+        "bar link is 10 px tall": ({"graph.css": lambda t: t.replace(".intro-bar > a { flex: none; min-height: 36px;", ".intro-bar > a { flex: none; min-height: 10px;")}, c_fold_try_link),
+        "link is not underlined": ({"graph.css": lambda t: t.replace("color: var(--theorem); text-decoration: underline; font-family: var(--sans); white-space: nowrap;", "color: var(--theorem); text-decoration: none; font-family: var(--sans); white-space: nowrap;")}, c_fold_try_link),
         "media query widened": ({"graph.css": lambda t: t.replace("(max-width: 600px)", "(max-width: 1400px)")}, c_fold_desktop_unchanged),
     }
     if engine == "double":
         del muts["no refit after a press"]      # the double has no camera: a refit cannot be seen (the real engine run holds it)
     for name, (mut, fn) in muts.items():
         orig = fold_served
-        def served(engine_, bar=True, mutate=None, live=False, fix=None, _m=mut):
-            return orig(engine_, bar, _m, live, fix)
+        def served(engine_, bar=True, mutate=None, live=False, fix=None, anchors=False, _m=mut):
+            return orig(engine_, bar, _m, live, fix, anchors)
         globals()["fold_served"] = served
         try:
             try:
@@ -3562,6 +3617,7 @@ FOLD_CASES = [
     ("FD10: after the fold the map uses the larger stage: a tap opens the right box, Show all and Graph frame everything inside it", c_fold_after),
     ("FD11: on a phone the About panel also holds the header's sentence and scope line, first; none on a desktop window or the live map", c_fold_about_copies),
     ("FD12: at phone size an open sheet folds the header: a direct link at load, a hash later; closing leaves it folded; desktop unchanged", c_fold_sheet_folds),
+    ("FD13: the What to try link: underlined, as tall as the button beside it, wraps in the link line, fits the folded bar", c_fold_try_link),
     ("FD8: six mutants of the fold each turn a case red", c_fold_mutants),
 ]
 
