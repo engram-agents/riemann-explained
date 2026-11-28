@@ -1,0 +1,1027 @@
+#!/usr/bin/env python3
+"""The host build of layered readings: the authored readings in, the reading data of the page out. Read-only on every input.
+
+It runs ON THE BUILD HOST (it needs the compiled index of the build and the checkout at the pin). It runs the repo check
+(`check_layered_readings`) on every reading, resolves every Lean pointer against the index, cuts the Lean windows from the pinned
+source, derives each reading's status, and writes one JSON file per reading. Its output holds repository text, so it exists only in
+the deployed tree, never in the public repository. A separate command, importable: the database builder calls `build_readings`.
+
+usage: build_layered_readings.py --readings DIR --ilean-dir DIR --src DIR --pin COMMIT --map-index FILE --out DIR [--for-publication]
+       build_layered_readings.py --selftest
+
+INPUTS. --readings: one folder per language, `<statement id>.md` and optional `<statement id>.second-read.json` (the check's shapes);
+the language is the folder's own name (`readings/en` gives `en`; `lang=` of the function overrides it). --ilean-dir: the compiled
+index, every `*.ilean` under it, JSON `{"decls": {name: [line0, col0, line1, col1, nameline, namecol]}}`, 0-based, the range INCLUDES
+the doc comment; the source file of an index file is `<module path>.lean` under --src, the module being its `module` key when it has
+one (`Toy.Alpha` is `Toy/Alpha.lean`), else its own path under --ilean-dir. --src: the readable edition at the pin. --pin: any
+non-empty text, written to every Lean place (the tool cannot check it). --map-index FILE: the CONTRACT of this input is JSON
+`{"statements": [{"id": <statement id>, "lean": <Lean name>, "file": <path under --src, ending .lean>}, ...]}` (a thin reader adapts the
+real `graph/index.json` to it); a repeated id is an unreadable input. --out: required, no default, never inside --ilean-dir, --src or
+--readings; the files go to `OUT/<lang>/<statement id>.json`.
+
+CONTRACT (cases are named by these tags; the self-test plants made-up index, source and readings)
+ U   Usage. Each option once, with a value that is not itself an option; `--for-publication` once, with none. Anything else (a
+     missing, repeated or unknown option, a value missing, an extra word, `--help`) prints the usage and exits 2; nothing is written.
+     A normal run runs the self-test first (`main` has `selftest_first` defaulting to True): a failing one exits 4, nothing reported.
+ C   The repo check first. `check_layered_readings.run_dir` runs on the folder; every refusal of it (a reading's, a folder's:
+     misnamed, orphan sidecar) is printed first, unchanged, and nothing else is checked or written. A reading the check accepts goes on.
+ N   `{lean Name}`: the name must be a declaration of the index, else `LREAD-LEAN-NAME <id>#<key> ...`. A name the index lists in
+     more than one place (a place is a source file and a range) is `LREAD-LEAN-AMBIGUOUS`, the message listing every file, never
+     choosing one; listings of one file and one range are one place. `{lean Name in File}` (File as in the map index, e.g.
+     `Toy/Alpha.lean`) is accepted only for an ambiguous name and only when the name is listed in File; a file the name is not in, a
+     file for a name that is not ambiguous (`names a file for a name that is not ambiguous`), and a name the index does not know are
+     `LREAD-LEAN-NAME`. The range is checked against the source: its lines exist, its columns fit its lines, and the declared name
+     stands at the name position; else `LREAD-LEAN-NAME` (the index does not fit the source).
+ L   `{lean lines a-b}`: lines of the STATEMENT'S OWN file (the map index: reading id to file), 1-based, a at most b, both inside
+     the file (a file ending in LF has no line after it), else `LREAD-LEAN-LINES`. Exactly lines a to b are cut.
+ K   `{cite X}`: X must be a statement id of the map index, else `LREAD-CITE` (the reading's own id is the check's refusal). A Uses
+     line's map step is DERIVED from its first `{lean Name}` marker: the id of the map statement whose Lean name is Name (null when
+     none, and for a line with no `{lean Name}`); a `{cite X}` on that line must equal it, else `LREAD-USES-STEP`.
+     A reading whose id is not a statement of the map index is `LREAD-STATEMENT`.
+ V   Visible text (the maths of a step, its comment, a Uses line, About, a Not-opened line, the markers cut out) names no Lean
+     identifier the index knows, `LREAD-VISIBLE-NAME`: rule A, a token equal to a full qualified name of the index (a name with a
+     dot); rule B, a token whose last component (after the last dot) is the last component of an index name, when that component
+     has 6 or more characters and an underscore. A token is a run of letters, digits, `_`, `'` and `.`, with the dots at its ends cut.
+     The text inside a `{lean ...}` marker is not visible text.
+ W   The Lean window of a Lean place: the raw lines of the declaration's range (or lines a-b), joined by LF, the first 40 lines and
+     the count of the rest (`remainder`), and for a name the repository's doc comment byte for byte (`comment`, null when there is
+     none and for a line range). A place carries `kind`, `name` (for a name), `file`, `first_line`, `last_line` (1-based, the range's),
+     `pin`, `text`, `remainder`, `comment`. Display only: it decides nothing about what was read.
+ H   Sidecar v2. The sidecar may carry `lean`: a list of sha256 hex, the hashes of what the reader compared with. The Lean text of
+     a place: for `{lean lines a-b}` exactly lines a to b of the statement's own file; for `{lean Name}` the doc comment, one LF
+     and the STATEMENT part of the declaration by the cut of record (`lean_statement_cut`, hash_text), not the proof. An item with
+     several places hashes their texts in marker order joined by LF. The hash is sha256 of the UTF-8 text, hex. An item with a Lean
+     place is lean-checked iff its hash is in `lean`. The status is the check's, then: no `lean` (also an old v1 sidecar) adds the
+     reason `no lean hashes`; items with a place not lean-checked add `lean lines changed: <keys>` (keys as the check writes them,
+     in its item order); either makes the reading `draft`. A `lean` that is not a list of 64 lowercase hex is `LREAD-SIDECAR
+     <id>#lean`. KNOWN GAP: `variable` and `include` lines in scope are hypotheses of a statement and are in no hash, so a change of
+     one leaves an item checked. Writing a sidecar is never done by this tool.
+ P   `--for-publication`: a reading that is `draft` is refused `SKEL-MATHS-DRAFT reading <id>` and nothing is written. Without it a
+     draft builds, its status in the JSON.
+ O   Output: `OUT/<lang>/<id>.json` for each reading; a JSON object, keys sorted, separators `,` and `:`, non-ASCII written as is,
+     UTF-8, one LF at the end; byte-identical on a second run. Keys: statement, lang, pin, status, reasons, by, second_read_by, date,
+     uses [{key, name, gives, step, cites, places}], steps [{key, maths, places, cites, ai, comment, children}], about, not_opened.
+     All or nothing: with any refusal nothing is written, OUT is untouched and not created; the tool deletes nothing in OUT.
+ B   Every input is read read-only. A reading or sidecar as the check does (a regular file, no symlink, 1 MiB). An index file, a
+     source file and the map index: a regular file, not a symlink, its real path under its folder, at most 8 MiB (8,388,608 bytes; one
+     byte more is refused); a fault is an unreadable input, exit 2, not a refusal.
+ R   Output of a run: refusals one line each `CODE where msg` on stdout, all listed, then `REFUSED: nothing written` on stderr, exit 1
+     (the check's own `CHECKED NOTHING: ...` line when the folder holds no reading); with none, one report block per reading on
+     stdout (the check's, with the final status and reasons) and `WROTE n reading(s)`, exit 0.
+Exit codes: 0 built; 1 refused; 2 usage error or an input that cannot be read; 4 the self-test failed (a normal run does it quietly
+first). `--selftest` prints one `CASE <id> PASS|FAIL` line per case and `SELFTEST PASS|FAIL`; exit 0 or 4.
+
+The module is importable: `build_readings(readings_dir, ilean_dir, src_dir, pin, map_index, out_dir, for_publication=False, lang=None)`
+returns `(refusals, report)`, two lists of lines, and writes only when there is no refusal; it raises `InputError` for an input that
+cannot be read.
+
+LIMIT. The windows and hashes are of the source at the pin the build was given, which the tool cannot verify. A matching hash says the
+text is the text the second reader saw, never that the reading is right.
+"""
+
+import sys
+if sys.version_info[:2] < (3, 12):
+    raise SystemExit("build_layered_readings.py: needs Python 3.12 or newer (tested with 3.12); this is %d.%d.%d at %s" % (sys.version_info[0], sys.version_info[1], sys.version_info[2], sys.executable))
+
+import contextlib
+import hashlib
+import importlib.util
+import inspect
+import io
+import json
+import os
+import re
+import stat
+import tempfile
+
+USAGE = __doc__.split("usage:")[1].split("INPUTS.")[0].strip()
+_HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _load(name):
+    key = "_lbuild_" + name
+    if key not in sys.modules:
+        spec = importlib.util.spec_from_file_location(key, os.path.join(_HERE, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[key] = mod
+        keep, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+        try:
+            spec.loader.exec_module(mod)
+        except BaseException:
+            sys.modules.pop(key, None)
+            raise
+        finally:
+            sys.dont_write_bytecode = keep
+    return sys.modules[key]
+
+
+chk = _load("check_layered_readings")
+cut = _load("lean_statement_cut")
+
+SOURCE_CAP = 8 * 1024 * 1024      # the most bytes of an index file, a source file or the map index the tool reads (8 MiB)
+WINDOW_LINES = 40
+
+
+# ---------------------------------------------------------------- the tool (a stub until the cells are red)
+
+class InputError(Exception):
+    """An input that cannot be read (exit 2): the message names it."""
+
+
+def build_readings(readings_dir, ilean_dir, src_dir, pin, map_index, out_dir, for_publication=False, lang=None):
+    raise NotImplementedError("build_readings")
+
+
+def main(a, selftest_first=True):
+    if a[1:] == ["--selftest"]:
+        return selftest()
+    raise NotImplementedError("main")
+
+
+# ---------------------------------------------------------------- self-test
+# Every expected value is a literal written by hand, and every hash is computed HERE from text written out by hand, never by the
+# tool, so a wrong hash domain in the tool cannot agree with itself. Fixtures are made up: invented names, invented Lean text.
+
+PIN = "0123456789abcdef0123456789abcdef01234567"
+
+ALPHA = """import Toy.Base
+
+namespace Toy.Alpha
+
+variable (n : Nat)
+
+/-- The sum of the first `n` terms is at most `n²`.
+  Second line of the comment, kept as written. -/
+theorem sum_le (h : 0 < n) :
+    sumTo n ≤ n * n := by
+  induction n with
+  | zero => simp
+  | succ k ih => omega
+
+/-- A toy configuration. -/
+def cfg : Config where
+  width := 3
+  height := 4
+
+instance instOneToy : One Toy := ⟨toy_one⟩
+
+def classify : Nat → Nat
+  | 0 => 1
+  | _ => 2
+
+end Toy.Alpha
+"""
+BETA = """namespace Toy.Beta
+
+/-- Positivity of the toy quantity. -/
+theorem pos (q : Nat) : 0 < q + 1 := Nat.succ_pos q
+
+theorem property_of_isToy (q : Nat) : q = q := rfl
+
+theorem n_pos (q : Nat) : q = q := rfl
+
+theorem shared (q : Nat) : q = q := rfl
+
+end Toy.Beta
+"""
+GAMMA = """namespace Toy.Beta
+
+theorem shared (q : Nat) : q = q := Eq.refl q
+
+end Toy.Beta
+"""
+DUP = "theorem twice : P := by simp\n"
+BASE_SRC = "def weight : Nat := 1\n\ndef half_sum : Nat := 2\n"
+LONG_LINES = ["/-- A long toy proof. -/", "theorem long_one : P := by"] + [f"  tac_{k}" for k in range(1, 44)]      # 45 lines
+LONG = "\n".join(LONG_LINES) + "\n"
+
+
+def _pos(text, off):
+    return text.count("\n", 0, off), off - (text.rfind("\n", 0, off) + 1)
+
+
+def _rng(text, first, last, name):
+    """The index range entry [l0, c0, l1, c1, nameline, namecol] of the declaration from `first` to just after `last`."""
+    s = text.index(first)
+    e = text.index(last, s) + len(last)
+    n = text.index(name, s)
+    return list(_pos(text, s)) + list(_pos(text, e)) + list(_pos(text, n))
+
+
+def _ilean(module, decls):
+    return json.dumps({"version": 5, "module": module, "decls": decls, "references": {}})
+
+
+def _index_files(alpha):
+    return {
+        "Toy/Alpha.ilean": _ilean("Toy.Alpha", {
+            "Toy.Alpha.sum_le": _rng(alpha, "/-- The sum", "omega", "sum_le"),
+            "Toy.Alpha.cfg": _rng(alpha, "/-- A toy", "height := 4", "cfg"),
+            "Toy.Alpha.instOneToy": _rng(alpha, "instance instOneToy", "⟨toy_one⟩", "instOneToy"),
+            "Toy.Alpha.classify": _rng(alpha, "def classify", "| _ => 2", "classify")}),
+        "Toy/Beta.ilean": _ilean("Toy.Beta", {
+            "Toy.Beta.pos": _rng(BETA, "/-- Positivity", "succ_pos q", "pos"),
+            "Toy.Beta.property_of_isToy": _rng(BETA, "theorem property_of_isToy", "rfl", "property_of_isToy"),
+            "Toy.Beta.n_pos": _rng(BETA, "theorem n_pos", "rfl", "n_pos"),
+            "Toy.Beta.shared": _rng(BETA, "theorem shared", "rfl", "shared")}),
+        "Toy/Gamma.ilean": _ilean("Toy.Gamma", {"Toy.Beta.shared": _rng(GAMMA, "theorem shared", "Eq.refl q", "shared")}),
+        "Toy/Dup.ilean": _ilean("Toy.Dup", {"Toy.Dup.twice": _rng(DUP, "theorem twice", "by simp", "twice")}),
+        "Toy/Dup2.ilean": _ilean("Toy.Dup", {"Toy.Dup.twice": _rng(DUP, "theorem twice", "by simp", "twice")}),
+        "Toy/Base.ilean": _ilean("Toy.Base", {"weight": _rng(BASE_SRC, "def weight", ":= 1", "weight"),
+                                              "half_sum": _rng(BASE_SRC, "def half_sum", ":= 2", "half_sum")}),
+        "Toy/Long.ilean": _ilean("Toy.Long", {"Toy.Long.long_one": _rng(LONG, "/-- A long", "tac_43", "long_one")}),
+    }
+
+
+MAP_OBJ = {"statements": [
+    {"id": "toy-top", "lean": "Toy.Alpha.classify", "file": "Toy/Alpha.lean"},
+    {"id": "toy-alpha", "lean": "Toy.Alpha.sum_le", "file": "Toy/Alpha.lean"},
+    {"id": "toy-beta", "lean": "Toy.Beta.pos", "file": "Toy/Beta.lean"},
+    {"id": "toy-long", "lean": "Toy.Long.long_one", "file": "Toy/Long.lean"}]}
+
+
+def _h(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _put(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(data if isinstance(data, bytes) else data.encode("utf-8"))
+
+
+BASE_MD = """## What this proof uses
+- Standing assumptions: those of the statement, for the data `D`.
+- Lemma Alpha, bounded sums: the sum is at most `n²`. {lean Toy.Alpha.sum_le}
+
+## Proof
+1. By Lemma Alpha, the sum `S` is at most `n²`. {lean lines 9-10}
+2. Split the range in two parts. {lean Toy.Alpha.cfg} {ai}
+   The split point is chosen so both parts have equal weight.
+   1. The left part is bounded. {lean lines 12-13}
+3. Combine the parts.
+
+## About this proof
+The proof adds two bounds and nothing else.
+
+## Not opened
+- The proof of Lemma Alpha.
+"""
+# (key, text that is hashed), steps in pre-order first, then Uses, about, Not-opened (the check's own order).
+BASE_ITEMS = [
+    ("1", "By Lemma Alpha, the sum `S` is at most `n²`. {lean lines 9-10}"),
+    ("2", "Split the range in two parts. {lean Toy.Alpha.cfg} {ai}\n   The split point is chosen so both parts have equal weight."),
+    ("2.1", "The left part is bounded. {lean lines 12-13}"),
+    ("3", "Combine the parts."),
+    ("u1", "Standing assumptions: those of the statement, for the data `D`."),
+    ("u2", "Lemma Alpha, bounded sums: the sum is at most `n²`. {lean Toy.Alpha.sum_le}"),
+    ("about", "The proof adds two bounds and nothing else."),
+    ("n1", "The proof of Lemma Alpha."),
+]
+DOC_SUM = "/-- The sum of the first `n` terms is at most `n²`.\n  Second line of the comment, kept as written. -/"
+T_L910 = "theorem sum_le (h : 0 < n) :\n    sumTo n ≤ n * n := by"
+T_SUM = DOC_SUM + "\n" + "theorem sum_le (h : 0 < n) :\n    sumTo n ≤ n * n "
+T_CFG = "/-- A toy configuration. -/\n" + "def cfg : Config "
+T_L1213 = "  | zero => simp\n  | succ k ih => omega"
+LEAN_HASHES = [_h(T_L910), _h(T_CFG), _h(T_L1213), _h(T_SUM)]
+
+
+def _order_of(items):
+    return _h("\n".join("%d:%s" % (k.count("."), _h(t)) for k, t in items if k[0].isdigit()))
+
+
+def _kind_of(k):
+    return "steps" if k[0].isdigit() else ("uses" if k[0] == "u" else ("about" if k == "about" else "not_opened"))
+
+
+def _sc(items=None, lean=LEAN_HASHES, by="Ada", second="Bo", drop_lean=False):
+    """A sidecar text built from hand-written item texts: what was read (hashes), and `lean` (hashes of the Lean texts)."""
+    items = BASE_ITEMS if items is None else items
+    d = {"by": by, "second_read_by": second, "date": "2026-11-28", "order": _order_of(items),
+         "steps": [_h(t) for k, t in items if _kind_of(k) == "steps"], "uses": [_h(t) for k, t in items if _kind_of(k) == "uses"],
+         "not_opened": [_h(t) for k, t in items if _kind_of(k) == "not_opened"], "about": next(_h(t) for k, t in items if k == "about")}
+    if not drop_lean:
+        d["lean"] = lean
+    return json.dumps(d)
+
+
+GOOD_SC = _sc()
+
+
+def _sub(md, old, new):
+    assert old in md, f"fixture bug: {old!r} not in the reading"
+    return md.replace(old, new, 1)
+
+
+class _Fx:
+    pass
+
+
+@contextlib.contextmanager
+def _fx(readings=None, sidecars=None, alpha=ALPHA, map_obj=MAP_OBJ, lang="en", index_over=None, files_over=None):
+    """A planted build host in a temp folder: index (idx), source (src), the map index (map.json), the readings folder (readings/<lang>), out (not created)."""
+    with tempfile.TemporaryDirectory() as root:
+        f = _Fx()
+        f.root = root
+        f.idx, f.src, f.map = os.path.join(root, "idx"), os.path.join(root, "src"), os.path.join(root, "map.json")
+        f.rd, f.out = os.path.join(root, "readings", lang), os.path.join(root, "out")
+        index = _index_files(ALPHA)      # the layout of the source never changes between cells, only its text, so the ranges are those of the base text
+        index.update(index_over or {})
+        for n, t in index.items():
+            if t is not None:
+                _put(os.path.join(f.idx, n), t)
+        sources = {"Toy/Alpha.lean": alpha, "Toy/Beta.lean": BETA, "Toy/Gamma.lean": GAMMA, "Toy/Dup.lean": DUP, "Toy/Base.lean": BASE_SRC, "Toy/Long.lean": LONG}
+        sources.update(files_over or {})
+        for n, t in sources.items():
+            if t is not None:
+                _put(os.path.join(f.src, n), t)
+        _put(f.map, json.dumps(map_obj))
+        os.makedirs(f.rd)
+        for sid, md in (readings if readings is not None else {"toy-top": BASE_MD}).items():
+            _put(os.path.join(f.rd, sid + ".md"), md)
+        for sid, sc in (sidecars if sidecars is not None else {"toy-top": GOOD_SC}).items():
+            _put(os.path.join(f.rd, sid + ".second-read.json"), sc)
+        f.build = lambda **kw: build_readings(f.rd, f.idx, f.src, PIN, f.map, f.out, **kw)
+        f.args = lambda *extra: ["--readings", f.rd, "--ilean-dir", f.idx, "--src", f.src, "--pin", PIN, "--map-index", f.map, "--out", f.out] + list(extra)
+        yield f
+
+
+def _cli(f, args=None):
+    """(rc, stdout lines, stderr) of the CLI (the self-test not asked for)."""
+    buf, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
+        rc = main(["build_layered_readings.py"] + (f.args() if args is None else args), selftest_first=False)
+    return rc, [x for x in buf.getvalue().split("\n") if x], err.getvalue()
+
+
+def _jd(f, sid="toy-top", lang="en"):
+    with open(os.path.join(f.out, lang, sid + ".json"), "rb") as fh:
+        return json.loads(fh.read().decode("utf-8"))
+
+
+def _step(d, key):
+    todo = list(d["steps"])
+    while todo:
+        s = todo.pop(0)
+        if s["key"] == key:
+            return s
+        todo += s["children"]
+    return None
+
+
+def _eq(actual, expected):
+    return actual == expected, f"expected {expected!r}, got {actual!r}"
+
+
+def _codes(refs):
+    return [r.split(" ", 1)[0] for r in refs]
+
+
+def _only(refs, code, n=1, where=None, msg=None):
+    got = _codes(refs)
+    ok = got == [code] * n
+    if ok and where is not None:
+        ok = any(r.split(" ", 2)[1] == where for r in refs)
+    if ok and msg is not None:
+        ok = any(msg in r for r in refs)
+    return ok, f"expected {n} x {code} (where {where!r}, msg {msg!r}), got {refs!r}"
+
+
+def _snap(root):
+    """{relative path: (bytes, mtime_ns)} of every file under root, and the folder list."""
+    out = {}
+    for r, ds, fs in os.walk(root):
+        for n in fs + ds:
+            p = os.path.join(r, n)
+            out[os.path.relpath(p, root)] = (open(p, "rb").read() if os.path.isfile(p) else None, os.stat(p).st_mtime_ns)
+    return out
+
+
+def _s3(md, text):
+    """The base reading with step 3's text replaced."""
+    return _sub(md, "3. Combine the parts.", "3. " + text)
+
+
+def _place(kind, file, first, last, text, remainder=0, comment=None, name=None):
+    p = {"kind": kind, "file": file, "first_line": first, "last_line": last, "pin": PIN, "text": text, "remainder": remainder, "comment": comment}
+    if name is not None:
+        p["name"] = name
+    return p
+
+
+P_L910 = _place("lines", "Toy/Alpha.lean", 9, 10, T_L910)
+P_L1213 = _place("lines", "Toy/Alpha.lean", 12, 13, T_L1213)
+P_SUM = _place("name", "Toy/Alpha.lean", 7, 13, DOC_SUM + "\ntheorem sum_le (h : 0 < n) :\n    sumTo n ≤ n * n := by\n  induction n with\n" + T_L1213,
+               comment=DOC_SUM, name="Toy.Alpha.sum_le")
+P_CFG = _place("name", "Toy/Alpha.lean", 15, 18, "/-- A toy configuration. -/\ndef cfg : Config where\n  width := 3\n  height := 4",
+               comment="/-- A toy configuration. -/", name="Toy.Alpha.cfg")
+
+EXPECTED_JSON = {
+    "statement": "toy-top", "lang": "en", "pin": PIN, "status": "read", "reasons": [], "by": "Ada", "second_read_by": "Bo", "date": "2026-11-28",
+    "uses": [
+        {"key": "u1", "name": "Standing assumptions", "gives": "those of the statement, for the data `D`.", "step": None, "cites": [], "places": []},
+        {"key": "u2", "name": "Lemma Alpha, bounded sums", "gives": "the sum is at most `n²`.", "step": "toy-alpha", "cites": [], "places": [P_SUM]}],
+    "steps": [
+        {"key": "1", "maths": "By Lemma Alpha, the sum `S` is at most `n²`.", "places": [P_L910], "cites": [], "ai": False, "comment": "", "children": []},
+        {"key": "2", "maths": "Split the range in two parts.", "places": [P_CFG], "cites": [], "ai": True,
+         "comment": "The split point is chosen so both parts have equal weight.",
+         "children": [{"key": "2.1", "maths": "The left part is bounded.", "places": [P_L1213], "cites": [], "ai": False, "comment": "", "children": []}]},
+        {"key": "3", "maths": "Combine the parts.", "places": [], "cites": [], "ai": False, "comment": "", "children": []}],
+    "about": "The proof adds two bounds and nothing else.", "not_opened": ["The proof of Lemma Alpha."]}
+
+
+def _selftest_cases():
+    cases = []
+
+    def case(cid, desc):
+        def deco(fn):
+            cases.append((cid, desc, fn))
+            return fn
+        return deco
+
+    # ---- U: usage
+    @case("U1", "[H1] usage: each of the six options is required once with a value, `--for-publication` once with none; a missing, repeated or unknown option, a missing value, "
+                "a value that is an option, an empty --pin, an extra word, `--for-publication=x`, a flag twice and `--help` are exit 2 with nothing on stdout and nothing written. "
+                "Catches: an option with a default, a repeat taking the last, a flag taking a value")
+    def _():
+        with _fx() as f:
+            base = f.args()
+            res = {}
+
+            def run(name, args):
+                rc, so, _se = _cli(f, args)
+                res[name] = (rc, so, os.path.exists(f.out))
+            for o in ("--readings", "--ilean-dir", "--src", "--pin", "--map-index", "--out"):
+                i = base.index(o)
+                run("missing " + o, base[:i] + base[i + 2:])
+            run("repeat pin", base + ["--pin", PIN])
+            run("repeat flag", base + ["--for-publication", "--for-publication"])
+            run("value missing", base[:-1])
+            run("value is option", base[:-1] + ["--for-publication"])
+            run("empty pin", base[:base.index("--pin") + 1] + [""] + base[base.index("--pin") + 2:])
+            run("extra word", base + ["more"])
+            run("flag with value", base + ["--for-publication=x"])
+            run("flag then word", base + ["--for-publication", "yes"])
+            run("unknown", base + ["--force"])
+            run("help", ["--help"])
+            run("none", [])
+            return _eq(res, {k: (2, [], False) for k in res})
+
+    @case("U1b", "[H1] a full command line builds (exit 0, one file written); so does the same with `--for-publication` for a reading that is `read`. Catches: a usage parser that refuses the good line")
+    def _():
+        with _fx() as f:
+            a = _cli(f)
+            with _fx() as g:
+                b = _cli(g, g.args("--for-publication"))
+            return _eq((a[0], os.path.exists(os.path.join(f.out, "en", "toy-top.json")), b[0]), (0, True, 0))
+
+    @case("U2", "[H10] a normal run asks for the self-test first: a failing one is exit 4, nothing on stdout, `REFUSED: selftest failed; no result reported`, nothing written; "
+                "`main` has `selftest_first` defaulting to True and the `__main__` entry does not override it. Catches: a normal run that skips the self-test")
+    def _():
+        g, real = globals(), globals()["selftest_quiet"]
+        with _fx() as f:
+            try:
+                g["selftest_quiet"] = lambda: 4
+                buf, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
+                    rc = main(["build_layered_readings.py"] + f.args())
+            finally:
+                g["selftest_quiet"] = real
+            default = inspect.signature(main).parameters["selftest_first"].default
+            with open(__file__, encoding="utf-8") as fh:
+                src = fh.read()
+            entries = list(re.finditer(r"if\s+__name__\s*==\s*[\"']__main__[\"']\s*:", src))
+            tail = src[entries[-1].end():] if entries else ""
+            return _eq((rc, buf.getvalue(), err.getvalue().strip(), os.path.exists(f.out), default is True, "main(" in tail, "selftest_first" in tail),
+                       (4, "", "REFUSED: selftest failed; no result reported", False, True, True, False))
+
+    # ---- C: the repo check first
+    @case("C1", "[H2] a refusal of the repo check is printed unchanged and alone (the host's own checks are not run beside it), nothing is written: an unknown marker on step 3 is "
+                "the check's line verbatim even though another reading has a host-level fault. Catches: skipping the check, reordering or rewording its line, host faults mixed in")
+    def _():
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Combine the parts. {note here}"), "toy-alpha": _s3(BASE_MD, "Combine. {lean Toy.Alpha.nope}")}, sidecars={}) as f:
+            refs, rep = f.build()
+            return _eq((refs, rep, os.path.exists(f.out)), (["LREAD-MARKER toy-top#3 unknown or malformed marker {note here}"], [], False))
+
+    @case("C1b", "[H2] the check's folder-level refusals are the check's too: a misnamed `toy-x.MD` is its line verbatim. Catches: a folder listing of the host's own that misses it")
+    def _():
+        with _fx() as f:
+            _put(os.path.join(f.rd, "toy-x.MD"), BASE_MD)
+            refs, rep = f.build()
+            return _eq((refs, os.path.exists(f.out)), (["LREAD-SHAPE toy-x.MD misnamed: a reading's file name ends in `.md` in lower case"], False))
+
+    @case("C2", "[H2] a reading the check accepts builds: no refusal, the report starts `READING toy-top: read`, one file `out/en/toy-top.json`. Catches: a build that refuses a clean reading")
+    def _():
+        with _fx() as f:
+            refs, rep = f.build()
+            return _eq((refs, rep[0], os.listdir(os.path.join(f.out, "en"))), ([], "READING toy-top: read", ["toy-top.json"]))
+
+    @case("C3", "[H2] an empty readings folder is the check's `CHECKED NOTHING: no reading in <folder>`, nothing written. Catches: a clean exit that built nothing")
+    def _():
+        with _fx(readings={}, sidecars={}) as f:
+            refs, rep = f.build()
+            rc = _cli(f)[0]
+            return _eq((refs, rc, os.path.exists(f.out)), (["CHECKED NOTHING: no reading in " + f.rd], 1, False))
+
+    @case("C4", "[H5] a reading whose id is not a statement of the map index is `LREAD-STATEMENT <id>` (no map statement to hang it on; its own file is unknown). Catches: building a reading for no statement")
+    def _():
+        with _fx(readings={"toy-zzz": BASE_MD}, sidecars={}) as f:
+            return _only(f.build()[0], "LREAD-STATEMENT", where="toy-zzz")
+
+    # ---- N: names
+    @case("N1", "[H3] `{lean Name}` resolves to its index range: `Toy.Alpha.sum_le` is lines 7 to 13 of `Toy/Alpha.lean` (the range includes the doc comment); an absent name is "
+                "`LREAD-LEAN-NAME toy-top#3` naming it. Catches: a name taken from the first line of the statement, or an absent name passed")
+    def _():
+        with _fx() as f:
+            ok = f.build()[0]
+            got = _jd(f)["uses"][1]["places"][0]
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. {lean Toy.Alpha.nope}")}, sidecars={}) as g:
+            bad = _only(g.build()[0], "LREAD-LEAN-NAME", where="toy-top#3", msg="Toy.Alpha.nope")
+        return (ok == [] and (got["file"], got["first_line"], got["last_line"]) == ("Toy/Alpha.lean", 7, 13) and bad[0]), (ok, got, bad)
+
+    @case("N2", "[H3,Q1] a name listed in two files is `LREAD-LEAN-AMBIGUOUS toy-top#3`, the message listing BOTH files and never choosing one. Catches: taking the first listing")
+    def _():
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. {lean Toy.Beta.shared}")}, sidecars={}) as f:
+            refs = f.build()[0]
+            ok, d = _only(refs, "LREAD-LEAN-AMBIGUOUS", where="toy-top#3", msg="Toy/Beta.lean")
+            return ok and "Toy/Gamma.lean" in refs[0] and not os.path.exists(f.out), (d, refs)
+
+    @case("N3", "[H3,Q1] `{lean Name in File}`: for the ambiguous name it resolves to that file (Toy/Gamma.lean, line 3); a file the name is not in (`Toy/Alpha.lean`) is `LREAD-LEAN-NAME`; "
+                "a file for a name that is not ambiguous, even the right file, is `LREAD-LEAN-NAME` with `names a file for a name that is not ambiguous`; a name the index lacks, with a file, is `LREAD-LEAN-NAME`. "
+                "Catches: a file always accepted, or ignored")
+    def _():
+        def go(marker):
+            with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. " + marker)}, sidecars={}) as f:
+                refs = f.build()[0]
+                return refs, (_jd(f)["steps"][2]["places"] if not refs else None)
+        r1, p1 = go("{lean Toy.Beta.shared in Toy/Gamma.lean}")
+        r2, _ = go("{lean Toy.Beta.shared in Toy/Alpha.lean}")
+        r3, _ = go("{lean Toy.Alpha.sum_le in Toy/Alpha.lean}")
+        r4, _ = go("{lean Toy.Alpha.nope in Toy/Alpha.lean}")
+        got = (r1, [(p["file"], p["first_line"], p["last_line"]) for p in p1], _codes(r2), _codes(r3), "names a file for a name that is not ambiguous" in r3[0], _codes(r4))
+        return _eq(got, ([], [("Toy/Gamma.lean", 3, 3)], ["LREAD-LEAN-NAME"], ["LREAD-LEAN-NAME"], True, ["LREAD-LEAN-NAME"]))
+
+    @case("N4", "[H3,Q1] a name listed twice with the identical file and range (two index files of one module) is not ambiguous: it resolves. Catches: any second listing counted as ambiguous")
+    def _():
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. {lean Toy.Dup.twice}")}, sidecars={}) as f:
+            refs = f.build()[0]
+            p = _jd(f)["steps"][2]["places"][0] if not refs else None
+            return _eq((refs, p and (p["file"], p["first_line"], p["last_line"])), ([], ("Toy/Dup.lean", 1, 1)))
+
+    @case("N5", "[H7] the index range is checked against the source: a range whose last line is past the file, a column past its line, and a name position where the declared name is not "
+                "are each `LREAD-LEAN-NAME ... does not fit the source`, nothing written. Catches: cutting from a stale index")
+    def _():
+        out = []
+        for label, over in (("line", [14, 0, 90, 2, 15, 4]), ("col", [14, 0, 17, 99, 15, 4]), ("name", [14, 0, 17, 14, 16, 2])):
+            with _fx(index_over={"Toy/Alpha.ilean": _ilean("Toy.Alpha", dict(json.loads(_index_files(ALPHA)["Toy/Alpha.ilean"])["decls"], **{"Toy.Alpha.cfg": over}))}) as f:
+                refs = f.build()[0]
+                out.append((_codes(refs), "does not fit the source" in " ".join(refs), os.path.exists(f.out)))
+        return _eq(out, [(["LREAD-LEAN-NAME"], True, False)] * 3)
+
+    # ---- L: lines
+    @case("L1", "[H4] `{lean lines a-b}` of the statement's own file (26 lines, ending in LF): a > b, b past the end (27, and 26 is fine), a < 1 are `LREAD-LEAN-LINES toy-top#3`; "
+                "1-26, 26-26 and 20-20 build. Catches: 0-based lines, a phantom line after the final LF, a missing a <= b check")
+    def _():
+        out = {}
+        for rng in ("5-4", "20-27", "0-3", "27-27", "26-26", "1-26", "20-20"):
+            with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. {lean lines %s}" % rng)}, sidecars={}) as f:
+                out[rng] = _codes(f.build()[0])
+        L = ["LREAD-LEAN-LINES"]
+        return _eq(out, {"5-4": L, "20-27": L, "0-3": L, "27-27": L, "26-26": [], "1-26": [], "20-20": []})
+
+    @case("L2", "[H4] exactly lines a to b are cut, both ends inclusive, joined by LF with no trailing LF: lines 17-18 are `  width := 3` and `  height := 4`; 12-12 is one line; the file is the "
+                "STATEMENT's own (a reading `toy-beta` has the file `Toy/Beta.lean`, whose line 4 is its theorem). Catches: an off-by-one at either end, the wrong file")
+    def _():
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. {lean lines 17-18} {lean lines 12-12}"),
+                           "toy-beta": BASE_MD.replace("{lean lines 9-10}", "{lean lines 4-4}")}, sidecars={}) as f:
+            refs = f.build()[0]
+            a = _step(_jd(f), "3")["places"]
+            b = _step(_jd(f, "toy-beta"), "1")["places"][0]
+            return _eq((refs, [(p["first_line"], p["last_line"], p["text"]) for p in a], (b["file"], b["text"])),
+                       ([], [(17, 18, "  width := 3\n  height := 4"), (12, 12, "  | zero => simp")], ("Toy/Beta.lean", "theorem pos (q : Nat) : 0 < q + 1 := Nat.succ_pos q")))
+
+    # ---- K: cites and steps
+    @case("K1", "[H5] `{cite X}` must be a statement of the map index: `toy-nowhere` is `LREAD-CITE toy-top#3`; `toy-beta` passes and is listed in the step's `cites`; the reading's own id is the "
+                "check's `LREAD-CITE` line, verbatim. Catches: any id accepted, the own-statement rule dropped")
+    def _():
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. {cite toy-nowhere}")}, sidecars={}) as f:
+            bad = _only(f.build()[0], "LREAD-CITE", where="toy-top#3", msg="toy-nowhere")
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. {cite toy-beta}")}, sidecars={}) as g:
+            refs = g.build()[0]
+            cites = _step(_jd(g), "3")["cites"]
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. {cite toy-top}")}, sidecars={}) as h:
+            own = h.build()[0]
+        return (bad[0] and refs == [] and cites == ["toy-beta"] and own == ["LREAD-CITE toy-top#3 a reading may not cite its own statement"]), (bad, refs, cites, own)
+
+    @case("K2", "[H5,Q2] a Uses line's map step is derived from its `{lean Name}`: `Toy.Beta.pos` gives `toy-beta`; a `{cite toy-beta}` beside it passes, `{cite toy-alpha}` is `LREAD-USES-STEP toy-top#u2`; "
+                "a name that is no statement (`Toy.Alpha.cfg`) gives no step, so a cite beside it is `LREAD-USES-STEP`; a Uses line with no `{lean Name}` has step null and its cite is only a cite. "
+                "Catches: a cite trusted without comparing, a step taken from the cite")
+    def _():
+        line = "- Lemma Alpha, bounded sums: the sum is at most `n²`. {lean Toy.Alpha.sum_le}"
+
+        def go(new):
+            with _fx(readings={"toy-top": _sub(BASE_MD, line, new)}, sidecars={}) as f:
+                refs = f.build()[0]
+                return refs, (_jd(f)["uses"][1] if not refs else None)
+        a, ua = go("- Lemma B, sign: the quantity is positive. {lean Toy.Beta.pos} {cite toy-beta}")
+        b, _ = go("- Lemma B, sign: the quantity is positive. {lean Toy.Beta.pos} {cite toy-alpha}")
+        c, _ = go("- Lemma C, config: the setting is fixed. {lean Toy.Alpha.cfg} {cite toy-beta}")
+        d, ud = go("- Lemma D, config: the setting is fixed. {lean Toy.Alpha.cfg}")
+        e, ue = go("- Lemma E, plain: the lines are read. {lean lines 9-10} {cite toy-beta}")
+        got = (a, ua["step"], ua["cites"], _codes(b), b and b[0].split(" ")[1], _codes(c), d, ud["step"], e, ue["step"], ue["cites"])
+        return _eq(got, ([], "toy-beta", ["toy-beta"], ["LREAD-USES-STEP"], "toy-top#u2", ["LREAD-USES-STEP"], [], None, [], None, ["toy-beta"]))
+
+    # ---- V: visible names
+    @case("V1", "[H6,Q3] rule A: a visible token equal to a full qualified name of the index is `LREAD-VISIBLE-NAME` (in a step's maths, inside a backtick span, in a step's comment, in a Uses `gives`, "
+                "in About and in a Not-opened line, each naming its own item). Catches: a rule over the maths of steps only, a backtick span exempt")
+    def _():
+        t = "Toy.Alpha.sum_le"
+        cases = {"3": _s3(BASE_MD, f"Combine using {t} here."), "3b": _s3(BASE_MD, f"Combine using `{t}` here."),
+                 "2": _sub(BASE_MD, "have equal weight.", f"have equal weight by {t}."),
+                 "u1": _sub(BASE_MD, "for the data `D`.", f"for the data {t}."),
+                 "about": _sub(BASE_MD, "and nothing else.", f"and {t} else."), "n1": _sub(BASE_MD, "The proof of Lemma Alpha.", f"The proof of {t}.")}
+        out = {}
+        for k, md in cases.items():
+            with _fx(readings={"toy-top": md}, sidecars={}) as f:
+                refs = f.build()[0]
+                out[k] = (_codes(refs), refs[0].split(" ")[1] if refs else None)
+        V = ["LREAD-VISIBLE-NAME"]
+        return _eq(out, {"3": (V, "toy-top#3"), "3b": (V, "toy-top#3"), "2": (V, "toy-top#2"), "u1": (V, "toy-top#u1"), "about": (V, "toy-top#about"), "n1": (V, "toy-top#n1")})
+
+    @case("V2", "[H6,Q3] rule B: the last component `property_of_isToy` of an index name (6 or more characters, an underscore) is refused bare, after a dot of a prefix the index does not hold "
+                "(`Other.property_of_isToy`), before a sentence period, and as `sum_le` (6 characters). Catches: rule B only for full names, or only bare")
+    def _():
+        out = []
+        for w in ("the property_of_isToy bound", "the Other.property_of_isToy bound", "see property_of_isToy.", "the sum_le bound"):
+            with _fx(readings={"toy-top": _s3(BASE_MD, w)}, sidecars={}) as f:
+                out.append(_codes(f.build()[0]))
+        return _eq(out, [["LREAD-VISIBLE-NAME"]] * 4)
+
+    @case("V3", "[H6,Q3] never refused: `Z1`, `H0`, `B2` and `n_pos` (an index last component of 5 characters), and `sum_le2` / `Toy.Alpha.sum_le2` (no such name). Catches: rule B without the 6-character floor, a prefix match")
+    def _():
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Take Z1, H0, B2 and n_pos with sum_le2 and Toy.Alpha.sum_le2.")}, sidecars={}) as f:
+            return _eq(f.build()[0], [])
+
+    @case("V4", "[H6,Q3] a name inside a `{lean ...}` marker is not visible text: `{lean Toy.Beta.property_of_isToy}` and `{lean Toy.Alpha.sum_le}` on a step build. Catches: scanning the raw text, markers included")
+    def _():
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. {lean Toy.Beta.property_of_isToy} {lean Toy.Alpha.sum_le}")}, sidecars={}) as f:
+            return _eq(f.build()[0], [])
+
+    @case("V5", "[H6,Q3] a single-component index name is not a qualified name: `weight` (6 characters, no underscore) is an ordinary word and builds; `half_sum` (single component, 6+ characters, underscore) "
+                "is caught by rule B. Catches: rule A over names with no dot (every English word equal to a root-level name refused)")
+    def _():
+        out = []
+        for w in ("the weight of the parts", "the half_sum of the parts"):
+            with _fx(readings={"toy-top": _s3(BASE_MD, w)}, sidecars={}) as f:
+                out.append(_codes(f.build()[0]))
+        return _eq(out, [[], ["LREAD-VISIBLE-NAME"]])
+
+    # ---- W: windows
+    @case("W1", "[H7] the window is capped at 40 lines with the remainder: `Toy.Long.long_one` is 45 lines (doc comment, theorem, 43 body lines): `text` is the first 40, `remainder` 5, the range is 1 to 45; "
+                "a `{lean lines 1-45}` window of the same file is the same; 40 lines exactly has remainder 0. Catches: a cap of 39 or 41, no remainder, a truncated count")
+    def _():
+        first40 = "\n".join(LONG_LINES[:40])
+        md = _sub(BASE_MD, "3. Combine the parts.", "3. Combine. {lean Toy.Long.long_one} {lean lines 1-45} {lean lines 1-40}")
+        with _fx(readings={"toy-long": md}, sidecars={}) as f:
+            refs = f.build()[0]
+            ps = _step(_jd(f, "toy-long"), "3")["places"] if not refs else []
+            got = [(p["first_line"], p["last_line"], p["text"], p["remainder"]) for p in ps]
+        return _eq((refs, got), ([], [(1, 45, first40, 5), (1, 45, first40, 5), (1, 40, first40, 0)]))
+
+    @case("W2", "[H7] the repository's comment is the doc comment byte for byte: `/-- ... -/` with its two-line body, the double space and `²` as written, and no trailing LF; a declaration "
+                "with no doc comment (`Toy.Alpha.instOneToy`) and a line range have comment null. Catches: a comment stripped, re-wrapped or escaped; a doc invented for an undocumented declaration")
+    def _():
+        md = _s3(BASE_MD, "Combine. {lean Toy.Alpha.instOneToy} {lean lines 9-10}")
+        with _fx(readings={"toy-top": md}) as f:
+            refs = f.build()[0]
+            d = _jd(f)
+            return _eq((refs, d["uses"][1]["places"][0]["comment"].encode("utf-8"), [p["comment"] for p in _step(d, "3")["places"]]),
+                       ([], DOC_SUM.encode("utf-8"), [None, None]))
+
+    @case("W3", "[H7] a declaration shorter than 40 lines has remainder 0 and its text is all of its lines (`Toy.Alpha.cfg`, 4 lines). Catches: a remainder of 40 minus the length, a padded window")
+    def _():
+        with _fx() as f:
+            f.build()
+            p = _step(_jd(f), "2")["places"][0]
+            return _eq((p["remainder"], p["text"].count("\n") + 1), (0, 4))
+
+    @case("W4", "[H9,Q6] every place carries exactly `kind`, `name` (names only), `file`, `first_line`, `last_line`, `pin`, `text`, `remainder`, `comment`; the pin is the --pin given. "
+                "Catches: a place without its pin or lines")
+    def _():
+        with _fx() as f:
+            f.build()
+            d = _jd(f)
+            a, b = d["uses"][1]["places"][0], d["steps"][0]["places"][0]
+            return _eq((sorted(a), sorted(b), a["pin"], b["pin"]),
+                       (sorted(["kind", "name", "file", "first_line", "last_line", "pin", "text", "remainder", "comment"]),
+                        sorted(["kind", "file", "first_line", "last_line", "pin", "text", "remainder", "comment"]), PIN, PIN))
+
+    # ---- H: sidecar v2, the Lean hashes
+    def status(f):
+        refs, rep = f.build()
+        return refs, rep[0], [x for x in rep if x.startswith("  reason: ")]
+
+    def with_alpha(old, new, **kw):
+        assert old in ALPHA, old
+        return _fx(alpha=ALPHA.replace(old, new, 1), **kw)
+
+    @case("H1a", "[H11,Q4] an item whose Lean text hash is in `lean` is checked: the full sidecar makes the reading `read`, with no reason. Catches: a status that never reaches `read`")
+    def _():
+        with _fx() as f:
+            return _eq(status(f), ([], "READING toy-top: read", []))
+
+    @case("H1b", "[H11,Q4] a changed STATEMENT part of a `{lean Name}` (line 16 `Config` to `Config2`, before the `where`) sends step 2 to not checked: `draft`, reason `lean lines changed: 2`. "
+                 "Catches: a name hash over the whole declaration or none")
+    def _():
+        with with_alpha("def cfg : Config where", "def cfg : Config2 where") as f:
+            return _eq(status(f), ([], "READING toy-top: draft", ["  reason: lean lines changed: 2"]))
+
+    @case("H1c", "[H11,Q4] a changed PROOF body of a `{lean Name}` leaves it checked (the scope ruling): line 11 inside `sum_le`, outside lines 9-10 and 12-13, keeps the reading `read`. "
+                 "Catches: a name hash over the whole declaration range")
+    def _():
+        with with_alpha("  induction n with", "  induction n generalizing h with") as f:
+            return _eq(status(f), ([], "READING toy-top: read", []))
+
+    @case("H1d", "[H11,Q4] a changed line inside `{lean lines 9-10}` makes step 1 not checked (reason `lean lines changed: 1`); line 10's change after `:=` is in the proof of `sum_le`, so the Uses line u2 stays checked. "
+                 "Catches: lines hashed by their numbers only, or the statement cut wrong")
+    def _():
+        with with_alpha("sumTo n ≤ n * n := by\n", "sumTo n ≤ n * n := by simp\n") as f:
+            return _eq(status(f), ([], "READING toy-top: draft", ["  reason: lean lines changed: 1"]))
+
+    @case("H1e", "[H11,Q4] an unrelated change outside every window and statement part (line 18, `height := 4` to `5`, in a `where` body) leaves the reading `read`. Catches: any source change unchecking")
+    def _():
+        with with_alpha("height := 4", "height := 5") as f:
+            return _eq(status(f), ([], "READING toy-top: read", []))
+
+    @case("H1f", "[H11,Q4] several changed items are listed in the check's item order joined by `, `: a change in line 10 and in the statement of cfg gives `lean lines changed: 1, 2`. Catches: a set order, a missing separator")
+    def _():
+        with _fx(alpha=ALPHA.replace("n * n := by\n", "n * n := by simp\n", 1).replace("def cfg : Config where", "def cfg : Config2 where", 1)) as f:
+            return _eq(status(f), ([], "READING toy-top: draft", ["  reason: lean lines changed: 1, 2"]))
+
+    @case("H1g", "[H11,Q4] an item with several Lean places hashes their texts in marker order joined by LF: step 3 `{lean lines 12-12} {lean lines 13-13}` is checked by the hash of the two lines joined by LF "
+                 "and not checked by the hash of the reverse order. Catches: places hashed separately, in another order, or joined by another separator")
+    def _():
+        items = [(k, ("Combine the parts. {lean lines 12-12} {lean lines 13-13}" if k == "3" else t)) for k, t in BASE_ITEMS]
+        md = _s3(BASE_MD, "Combine the parts. {lean lines 12-12} {lean lines 13-13}")
+        fwd = LEAN_HASHES + [_h("  | zero => simp\n  | succ k ih => omega")]
+        rev = LEAN_HASHES + [_h("  | succ k ih => omega\n  | zero => simp")]
+        out = []
+        for lean in (fwd, rev):
+            with _fx(readings={"toy-top": md}, sidecars={"toy-top": _sc(items, lean)}) as f:
+                out.append(status(f))
+        return _eq(out, [([], "READING toy-top: read", []), ([], "READING toy-top: draft", ["  reason: lean lines changed: 3"])])
+
+    @case("H2", "[H11,Q4] a sidecar with no `lean` list is `draft` with reason `no lean hashes` (and no other reason), and a v1 sidecar (no `lean`) is the same: not a refusal, no `lean lines changed`. "
+                "Catches: a refusal of the old shape, or `read` without Lean hashes")
+    def _():
+        with _fx(sidecars={"toy-top": _sc(drop_lean=True)}) as f:
+            return _eq(status(f), ([], "READING toy-top: draft", ["  reason: no lean hashes"]))
+
+    @case("H2b", "[H11,Q4] `lean` that is not a list, or holds an entry that is not 64 lowercase hex, is `LREAD-SIDECAR toy-top#lean`, nothing written. Catches: an unvalidated list")
+    def _():
+        out = []
+        for bad in ("nope", {"a": 1}, ["abc"], [LEAN_HASHES[0].upper()], [5]):
+            d = json.loads(GOOD_SC)
+            d["lean"] = bad
+            with _fx(sidecars={"toy-top": json.dumps(d)}) as f:
+                refs = f.build()[0]
+                out.append((_codes(refs), refs[0].split(" ")[1] if refs else None, os.path.exists(f.out)))
+        return _eq(out, [(["LREAD-SIDECAR"], "toy-top#lean", False)] * 5)
+
+    @case("H2c", "[H11] an extra entry of `lean` that matches no item is accepted (the reading stays `read`), as a stale hash is in the check; with no sidecar at all the only reason is `no second read`. "
+                 "Catches: a refusal of a stale Lean hash, `no lean hashes` added when there is no sidecar")
+    def _():
+        d = json.loads(GOOD_SC)
+        d["lean"] = d["lean"] + ["0" * 64]
+        with _fx(sidecars={"toy-top": json.dumps(d)}) as f:
+            a = status(f)
+        with _fx(sidecars={}) as g:
+            b = status(g)
+        return _eq((a, b), (([], "READING toy-top: read", []), ([], "READING toy-top: draft", ["  reason: no second read"])))
+
+    @case("H3", "[H11,Q4] KNOWN GAP, pinned as it is: a change of a `variable` line in scope (line 5, `(n : Nat)` to `(n m : Nat)`), a hypothesis of the statement, is in no hash and leaves the reading `read`. "
+                "If this cell goes red the gap was closed: change the contract, not the cell")
+    def _():
+        with with_alpha("variable (n : Nat)", "variable (n m : Nat)") as f:
+            return _eq(status(f), ([], "READING toy-top: read", []))
+
+    @case("HP1", "[H2,H11] the status is the check's, not a second derivation: with a reworded step 3 the host's report lines equal the check's own `check_reading` lines for the same files, "
+                 "and the only difference with a clean sidecar is the Lean reasons. Catches: a status derived a second time in the host")
+    def _():
+        md = _s3(BASE_MD, "Combine the parts again.")
+        with _fx(readings={"toy-top": md}) as f:
+            rep = f.build()[1]
+            _refs, want = chk.check_reading(os.path.join(f.rd, "toy-top.md"), os.path.join(f.rd, "toy-top.second-read.json"))
+            return _eq((rep, rep[0]), (want, "READING toy-top: draft"))
+
+    # ---- P: publication
+    @case("P1", "[H8] with `for_publication` a `draft` reading is `SKEL-MATHS-DRAFT reading toy-top` and nothing is written; with two readings, one `read` and one draft, only the draft is named "
+                "and the `read` one is not written either; a `draft` by `no lean hashes` counts. Catches: publishing a draft, a partial write")
+    def _():
+        with _fx(sidecars={}) as f:
+            a = f.build(for_publication=True)[0]
+            ea = os.path.exists(f.out)
+        with _fx(readings={"toy-top": BASE_MD, "toy-alpha": BASE_MD}, sidecars={"toy-top": GOOD_SC}) as g:
+            b = g.build(for_publication=True)[0]
+            eb = os.path.exists(g.out)
+        with _fx(sidecars={"toy-top": _sc(drop_lean=True)}) as h:
+            c = h.build(for_publication=True)[0]
+        return _eq((a, ea, b, eb, c), (["SKEL-MATHS-DRAFT reading toy-top"], False, ["SKEL-MATHS-DRAFT reading toy-alpha"], False, ["SKEL-MATHS-DRAFT reading toy-top"]))
+
+    @case("P2", "[H8] without `for_publication` a draft reading builds, its status in the JSON (`draft`, reasons `no second read`, by/second_read_by/date null). Catches: refusing drafts always")
+    def _():
+        with _fx(sidecars={}) as f:
+            refs = f.build()[0]
+            d = _jd(f)
+            return _eq((refs, d["status"], d["reasons"], d["by"], d["second_read_by"], d["date"]), ([], "draft", ["no second read"], None, None, None))
+
+    # ---- O: output
+    @case("J1", "[H9] the JSON of the base reading, exactly: statement, lang, pin, status, reasons, by, second_read_by, date, uses (key, name, gives, step, cites, places), steps nested by children "
+                "(key, maths, places, cites, ai, comment, children), about, not_opened. Catches: a missing, renamed or flattened field, a comment kept in the maths")
+    def _():
+        with _fx() as f:
+            f.build()
+            return _eq(_jd(f), EXPECTED_JSON)
+
+    @case("O1", "[H9] the bytes are deterministic: keys sorted, separators `,` and `:`, non-ASCII as is (`²` is two bytes, not an escape), UTF-8, one LF at the end; a second run gives the same bytes. "
+                "Catches: default separators, escaped non-ASCII, unsorted keys")
+    def _():
+        with _fx() as f:
+            f.build()
+            p = os.path.join(f.out, "en", "toy-top.json")
+            a = open(p, "rb").read()
+            f.build()
+            b = open(p, "rb").read()
+            want = (json.dumps(EXPECTED_JSON, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+            return _eq((a == b, a == want, "²".encode("utf-8") in a, b"\\u" in a), (True, True, True, False))
+
+    @case("O2", "[H9] all or nothing: a refusal leaves OUT untouched (an existing `out/en/old.json` byte- and mtime-identical, no new file) and does not create OUT when it was absent; "
+                "a refusing reading beside a good one writes neither. Catches: writing before every reading is checked")
+    def _():
+        with _fx(readings={"toy-top": BASE_MD, "toy-alpha": _s3(BASE_MD, "Combine. {lean Toy.Alpha.nope}")}) as f:
+            a = f.build()[0]
+            absent = os.path.exists(f.out)
+            _put(os.path.join(f.out, "en", "old.json"), '{"old":1}\n')
+            before = _snap(f.out)
+            f.build()
+            after = _snap(f.out)
+        return _eq((_codes(a), absent, before == after), (["LREAD-LEAN-NAME"], False, True))
+
+    @case("O3", "[H10] read-only on every input: the readings, the index, the source and the map index are byte- and mtime-identical after a clean run and after a refusing one. Catches: any write beside the inputs")
+    def _():
+        res = []
+        for md in (BASE_MD, _s3(BASE_MD, "Combine. {lean Toy.Alpha.nope}")):
+            with _fx(readings={"toy-top": md}) as f:
+                snaps = lambda: [_snap(x) for x in (f.rd, f.idx, f.src)] + [(open(f.map, "rb").read(), os.stat(f.map).st_mtime_ns)]
+                before = snaps()
+                f.build()
+                _cli(f)
+                res.append(snaps() == before)
+        return _eq(res, [True, True])
+
+    @case("O4", "[H10] bounded and contained input: a symlinked reading is the check's `LREAD-SHAPE toy-top.md is a symlink: not read`; a symlinked source file, a source file that is a FIFO, a source "
+                "folder that is a symlink out of --src, a symlinked index file, a symlinked map index are each an unreadable input (InputError, CLI exit 2, nothing written), none opened or followed. "
+                "Catches: following a link, opening a FIFO, containment checked on the last component only")
+    def _():
+        out = {}
+
+        def attempt(name, f):
+            try:
+                f.build()
+                out[name] = "no error"
+            except InputError:
+                out[name] = ("InputError", _cli(f)[0], os.path.exists(f.out))
+        with _fx() as f:
+            os.rename(os.path.join(f.rd, "toy-top.md"), os.path.join(f.root, "real.md"))
+            os.symlink(os.path.join(f.root, "real.md"), os.path.join(f.rd, "toy-top.md"))
+            out["reading"] = f.build()[0]
+        with _fx() as f:
+            os.rename(os.path.join(f.src, "Toy", "Alpha.lean"), os.path.join(f.root, "real.lean"))
+            os.symlink(os.path.join(f.root, "real.lean"), os.path.join(f.src, "Toy", "Alpha.lean"))
+            attempt("src link", f)
+        with _fx() as f:
+            os.remove(os.path.join(f.src, "Toy", "Alpha.lean"))
+            os.mkfifo(os.path.join(f.src, "Toy", "Alpha.lean"))
+            attempt("src fifo", f)
+        with _fx() as f:
+            os.rename(os.path.join(f.src, "Toy"), os.path.join(f.root, "elsewhere"))
+            os.symlink(os.path.join(f.root, "elsewhere"), os.path.join(f.src, "Toy"))
+            attempt("src dir link", f)
+        with _fx() as f:
+            os.rename(os.path.join(f.idx, "Toy", "Beta.ilean"), os.path.join(f.root, "real.ilean"))
+            os.symlink(os.path.join(f.root, "real.ilean"), os.path.join(f.idx, "Toy", "Beta.ilean"))
+            attempt("idx link", f)
+        with _fx() as f:
+            os.rename(f.map, os.path.join(f.root, "real.json"))
+            os.symlink(os.path.join(f.root, "real.json"), f.map)
+            attempt("map link", f)
+        want = ("InputError", 2, False)
+        return _eq(out, {"reading": ["LREAD-SHAPE toy-top.md is a symlink: not read"], "src link": want, "src fifo": want, "src dir link": want, "idx link": want, "map link": want})
+
+    @case("O5", "[H10] the cap of an index file, a source file and the map index is 8 MiB (8,388,608 bytes): exactly that is read, one byte more is an unreadable input (InputError, exit 2) for each of the three. "
+                "Catches: the check's 1 MiB cap applied to sources, no cap, a cap off by one")
+    def _():
+        cap = 8 * 1024 * 1024
+        md = _s3(BASE_MD, "Combine. {lean Toy.Dup.twice}")
+        out = {}
+        for extra in (0, 1):
+            pad_src = DUP + "-- " + "x" * (cap - len(DUP.encode()) - 4 + extra) + "\n"
+            assert len(pad_src.encode()) == cap + extra
+            with _fx(readings={"toy-top": md}, sidecars={}, files_over={"Toy/Dup.lean": pad_src}) as f:
+                try:
+                    out[("src", extra)] = f.build()[0]
+                except InputError:
+                    out[("src", extra)] = "InputError"
+            dj = _index_files(ALPHA)["Toy/Dup.ilean"]
+            pad_idx = dj + " " * (cap - len(dj.encode()) + extra)
+            with _fx(readings={"toy-top": md}, sidecars={}, index_over={"Toy/Dup.ilean": pad_idx}) as f:
+                try:
+                    out[("idx", extra)] = f.build()[0]
+                except InputError:
+                    out[("idx", extra)] = "InputError"
+            with _fx() as f:
+                mj = json.dumps(MAP_OBJ)
+                _put(f.map, mj + " " * (cap - len(mj.encode()) + extra))
+                try:
+                    out[("map", extra)] = f.build()[0]
+                except InputError:
+                    out[("map", extra)] = "InputError"
+        return _eq(out, {("src", 0): [], ("src", 1): "InputError", ("idx", 0): [], ("idx", 1): "InputError", ("map", 0): [], ("map", 1): "InputError"})
+
+    @case("E1", "[H10,Q6] `--out` is never inside the build store, the source or the readings: `out` equal to or under --ilean-dir, --src or --readings is an unreadable input (InputError, exit 2), nothing written; "
+                "a sibling folder whose name starts the same is fine. Catches: a prefix test on the path text, no test")
+    def _():
+        out = []
+        for where in ("idx", "src", "rd"):
+            with _fx() as f:
+                f.out = os.path.join(getattr(f, where), "sub")
+                try:
+                    f.build()
+                    out.append("no error")
+                except InputError:
+                    out.append(("InputError", _cli(f)[0], os.path.exists(f.out)))
+        with _fx() as f:
+            f.out = f.idx + "-out"
+            out.append(f.build()[0])
+        return _eq(out, [("InputError", 2, False)] * 3 + [[]])
+
+    @case("E2", "[H9] the language is the readings folder's name (`readings/zh` writes `out/zh/`); `lang=` overrides it; a language that is not a plain name (`..`, `a/b`, empty) is an unreadable input. "
+                "Catches: a fixed `en`, a path out of OUT")
+    def _():
+        with _fx(lang="zh") as f:
+            f.build()
+            a = os.listdir(f.out)
+        with _fx() as g:
+            g.build(lang="fr")
+            b = os.listdir(g.out)
+        bad = []
+        for lg in ("..", "a/b", ""):
+            with _fx() as h:
+                try:
+                    h.build(lang=lg)
+                    bad.append("no error")
+                except InputError:
+                    bad.append("InputError")
+        return _eq((a, b, bad), (["zh"], ["fr"], ["InputError"] * 3))
+
+    @case("E3", "[H1] the map index is the contract of its input: a repeated statement id, a statement without `id`, `lean` or `file`, and a document that is not `{\"statements\": [...]}` are an unreadable input "
+                "(InputError). Catches: a map index read without checking its shape")
+    def _():
+        out = []
+        for obj in ({"statements": MAP_OBJ["statements"] + [MAP_OBJ["statements"][0]]}, {"statements": [{"id": "x", "lean": "A.b"}]}, [1, 2], {"nope": []}):
+            with _fx(map_obj=obj) as f:
+                try:
+                    f.build()
+                    out.append("no error")
+                except InputError:
+                    out.append("InputError")
+        return _eq(out, ["InputError"] * 4)
+
+    return cases
+
+
+def selftest(verbose=True):
+    ok, n = True, 0
+    for cid, desc, fn in _selftest_cases():
+        n += 1
+        try:
+            good, detail = fn()
+        except Exception as e:  # a crash is a failed case, not a skipped one
+            good, detail = False, f"{type(e).__name__}: {e}"
+        ok = ok and bool(good)
+        if verbose:
+            print(f"CASE {cid} {'PASS' if good else 'FAIL'} {desc}")
+            if not good:
+                print(f"  detail: {detail}")
+    if verbose:
+        print("SELFTEST " + ("PASS" if ok else "FAIL") + f" ({n} cases)")
+    return 0 if ok else 4
+
+
+def selftest_quiet():
+    with contextlib.redirect_stdout(io.StringIO()):
+        return selftest(verbose=False)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
