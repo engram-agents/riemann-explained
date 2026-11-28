@@ -19,10 +19,10 @@
    the prompt, and every listener carries the page's abort signal. The two buttons live inside the card body, never in the sheet's tools row (amendment 2). */
 import { hashFor, titleChildren } from "./dom.js";
 import { renderNote, typesetChildren } from "./note.js";
+import { mathsWordsOn } from "./data.js";
 
 /* One line as inline children, as renderNote draws it: code spans as code, or set as maths with `typeset` (page B: the rests_on list and the Sources, which sit beside text drawn that way). */
 const inlineNote = (text, el, typeset) => (typeset ? typesetChildren(text, el) : titleChildren(text, el));
-import { mathsWordsOn } from "./data.js";
 
 const fill = (template, n) => String(template).replace("{n}", () => String(n));
 
