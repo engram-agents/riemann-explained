@@ -245,7 +245,7 @@ def _selftest():
         case("L17b", "with the flag set, the real pair stays clean (S6)", run(), [])
     finally:
         bs.CODE_ON_SURFACE_REFUSES = keep
-    # ---- L18 to L29: the three What-to-try markers (the assembler handles them on bytes before it builds the page; the checker calls the assembler's own _try_shell)
+    # ---- L18 to L30: the three What-to-try markers (the assembler handles them on bytes before it builds the page; the checker calls the assembler's own _try_shell)
     first, fall = asm.TRY_FIRST_MARKER.decode(), asm.TRY_FALLBACK_MARKER.decode()
     stripped = shell_text.replace(first, "").replace(fall, "")
     with open(os.path.join(_HERE, "check_lean_shell.py"), encoding="utf-8") as f:
@@ -287,6 +287,9 @@ def _selftest():
     case("L28", "a literal link to try/ in the shell is refused (run (a) has no try page, so try/ is no ref there)",
          run(sh=shell_text.replace("</header>", '<a href="try/">x</a></header>', 1)), ["LEAN-SHELL ref 'try/' is not an asset or credits/"])
     case("L29", "the strings file names try_link and it is not reported as a word with no reader", run(w=dict(words, try_link="What to try")), [])
+    odd = dict(words, try_link="Try <b>this</b>")
+    case("L30", "the link text of run (b) is the try_link word of the strings file read at the call (escaped), not a constant",
+         ([p.count('<a href="try/">Try &lt;b&gt;this&lt;/b&gt;</a>') for p in _pages(shell_text, odd)], run(w=odd)), ([0, 3], []))
     print(f"{sum(results)}/{len(results)} pass")
     return 0 if all(results) else 4
 
