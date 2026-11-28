@@ -6,8 +6,8 @@ This reading says what the Lean text states and how its proof runs; it does not 
 - The transform of the remainder: for `d` odd, `q` prime to `d` and `Re s > 2`, the Laplace transform of `v ↦ R_q(e^v)` at `s - 1` is `(G_q(s)/s - c_q)/(s - 1)`.
 - The value at 1 is real: `G_q(1)` is real, so the constant `c_q` is `G_q(1)` itself.
 - The remainder is Lipschitz in log y: `|R_q(e^v) - R_q(e^u)| ≤ 26 (v - u)` for `0 ≤ u ≤ v ≤ u + 1`.
-- The mean logarithmic derivative over s, near Re s = 1: for all large `l`, `G_q(s)/s` is holomorphic and `|G_q(s)/s| ≤ l^{26}` on `Re s ≥ 1 - l^{-26}`, `|s| ≤ e^l`.
-- A Tauberian theorem from the repository's library: a function that is Lipschitz in `v`, whose transform has this shape, the function `F` in it being holomorphic and with such a bound just left of the line `Re s = 1`, decays faster than every power of `1/v`.
+- The mean logarithmic derivative over s, near Re s = 1: for all large `l`, at every `s` with `Re s ≥ 1 - l^{-26}` and `|s| ≤ e^l`, `G_q(s)/s` is complex differentiable and `|G_q(s)/s| ≤ l^{26}`.
+- A Tauberian theorem from the repository's library: a function that is Lipschitz on `v ≥ 0`, whose transform has this shape, the function `F` in it being complex differentiable at every point of a region just left of the line `Re s = 1`, with such a bound there, decays faster than every power of `1/v`.
 
 The repository's comment says: "**Tauberian theorem.** Let `R` be measurable and Lipschitz on `v ≥ 0` (it suffices to test steps of length at most `1`), with transform `∫₀^∞ R(v) e^{(1 - s) v} dv = (F s - F 1) / (s - 1)` in `re s > 2`. Suppose that for all large `l` the function `F` is holomorphic and at most `l ^ A` on `re s ≥ 1 - l ^ (-A)`, `|s| ≤ e ^ l`. Then `|R(u)| ≤ u ^ (-B)` for every `B` and all large `u`."
 
@@ -23,11 +23,13 @@ The proof is three steps, because everything hard is in the results above. It is
 
 1. The transform has the required shape. By the transform of the remainder it is `(G_q(s)/s - c_q)/(s - 1)` for `Re s > 2`. Since the value at 1 is real, `c_q = G_q(1) = F(1)`. So the transform is `(F(s) - F(1))/(s - 1)`, the form the Tauberian theorem asks for.
 
-2. The hypotheses of the Tauberian theorem are supplied. `R` is measurable; the Lean text gets this from a general tactic after unfolding the definitions, and does not spell out the reason. `R` is Lipschitz with constant `26`. The transform identity is step 1. That `F` is holomorphic and has this bound near the line `Re s = 1` is the result on the mean logarithmic derivative over s. The conclusion is `|R_q(e^v)| ≤ v^{-B}` for all large `v`.
+2. The hypotheses of the Tauberian theorem are supplied. `R` is measurable; the Lean text gets this from a general tactic after unfolding the definitions, and does not spell out the reason. `R` is Lipschitz with constant `26`. The transform identity is step 1. That `F` is complex differentiable at every point of the region and has this bound near the line `Re s = 1` is the result on the mean logarithmic derivative over s. The conclusion is `|R_q(e^v)| ≤ v^{-B}` for all large `v`.
 
 3. Change of variable. Put `v = log y`. Since `log y → ∞`, and `e^{log y} = y` for `y > 0`, the bound becomes `|R_q(y)| ≤ (log y)^{-B}` for all large `y`.
 
 ## What the Lean text adds to the comment
+
+Holomorphic or differentiable. The repository's comment says that `F` is holomorphic on the region. The Lean statement asks for less: for all large `l`, that `F` is complex differentiable at every point of the region.
 
 Why the constant is `c_q`. The Tauberian theorem needs the transform in the form `(F(s) - F(1))/(s - 1)`, which has no pole at `s = 1`. Our reading, not stated in the Lean text: the constant subtracted in `R_q` is exactly what removes that pole. What the text does show is that `c_q` equals `F(1)`. The next result in the file, that the remainder tends to 0, reads this the other way round: `c_q` is the limit of `∑_{n ≤ y} λ(n) (1/n - 1/y) - (log y)/φ(q)`.
 
