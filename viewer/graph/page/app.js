@@ -12,7 +12,7 @@ import { createGraph, checkOptions } from "../engine/index.js";
 import { el, isId, titleChildren } from "./dom.js";
 import { createData, DataError, checkedOptions, isTransportCode, KIND_CLASS, STATE_CLASS, SHEET_PROOF_CLASS, EDGE_BASIS_HEADING, TYPESET_STRINGS, statementsOn, cueWordsOn, mathsWordsOn } from "./data.js";
 import { createLeanControl } from "./lean.js";
-import { makeRenderFace } from "./face.js";
+import { makeRenderFace, numberTag } from "./face.js";
 import { templateParts } from "./note.js";
 import { createSheet, partsWords } from "./sheet.js";
 import { buildStatement, docstringTypeset } from "./statement.js";
@@ -41,8 +41,9 @@ const CARD_SIZES = Object.freeze({ nodeH: 140, gapY: 56 });
    markup lacks for an id the data knows is MADE here, from the step's title alone: a div.card holding one h3.claim (the title through titleChildren,
    so a backtick span is a code element and nothing in a title is markup). Nothing else is invented: no paragraph, no list of parts, and no id of any
    kind on it (the page keys cards by its own Map, never by a DOM id). The sheet adds the status line and the note, as for any card. */
-export function madeCard(title, elFn = el) {
-  return elFn("div", { class: "card" }, [elFn("h3", { class: "claim" }, titleChildren(title, elFn))]);
+/* `prefix` (page B): the number tag and the separator that go before the title in the card's heading, as text; "" draws the heading as it always was. */
+export function madeCard(title, elFn = el, prefix = "") {
+  return elFn("div", { class: "card" }, [elFn("h3", { class: "claim" }, [...(prefix === "" ? [] : [prefix]), ...titleChildren(title, elFn)])]);
 }
 
 const SHELL = ["graph-layer", "graph", "graph-sheet", "graph-crumbs", "graph-sheet-tools", "graph-sheet-body", "graph-sheet-close",
@@ -224,7 +225,11 @@ export async function start(doc, deps) {
       const anc = m ? m.path.map((a) => data.meta(a)) : [];
       if (!m || anc.some((a) => !a)) { say(strings.link_refused); return false; }
       let art = articles.get(id);       // the markup's own card wins; only an id it has none for gets a made one
-      if (!art) { art = madeCard(m.title); articles.set(id, art); }
+      if (!art) {
+        const tag = numberTag(strings, index.symbols.cardWords, m.kind, m.role, m.number);      // maths-first: `Theorem 2.1 · name`
+        art = madeCard(m.title, el, tag === null ? "" : tag + " · ");
+        articles.set(id, art);
+      }
       if (!carriesNotes && !carriesStatements) return showOpenCard(id, art, m, anc, undefined);
       return openCardWithNote(t, id, art, m, anc);
     }
@@ -396,7 +401,7 @@ export async function start(doc, deps) {
       // the map's sibling_layout (data v3; absent on the live map, and then there is no `layout` key at all): "column"
       ...(index.siblingLayout !== undefined ? { layout: { siblings: index.siblingLayout } } : {}),
       loadChildren: (id) => data.loadChildren(id).catch((e) => { loadFailures.set(id, e instanceof DataError ? e.code : null); throw e; }),
-      renderFace: makeRenderFace(strings, index.symbols.countWords, index.symbols.childCountWords),
+      renderFace: makeRenderFace(strings, index.symbols.countWords, index.symbols.childCountWords, index.symbols.cardWords),
     };
     /* The engine's own rule, asked BEFORE createGraph on the exact options it will get: a floor outside the engine's range is this page's
        bad-scale-floor (the fallback, through the setup catch), any other refusal is the engine's TypeError as before (data.js checkedOptions). */
