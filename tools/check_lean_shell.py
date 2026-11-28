@@ -273,13 +273,13 @@ def _selftest():
          (["LEAN-SHELL page comment is not allowed in the shell"],) * 2)
     case("L24", "TRY-LINK-MISSING: the strings file lacks try_link (the assembler reads it)", run(w={k: v for k, v in words.items() if k != "try_link"}),
          ["LEAN-SHELL try_link missing (the assembler reads it)"])
-    ariadne = "/home/agents-shared/ariadne/rh-viewer/graph-view-strings-v2.md"
-    if os.access(ariadne, os.R_OK):
+    ariadne = os.environ.get("LEAN_SHELL_WORDS_FILE", "")
+    if ariadne and os.access(ariadne, os.R_OK):
         with open(ariadne, encoding="utf-8") as f:
             found = re.findall(r"^- try_link(?: \(.*?\))?:\s+`([^`]*)`", f.read(), re.M)
         case("L25", "TRY-LINK-VALUE: the try_link word is the value of the words file the wording was agreed in (extracted by code)", (len(found), words.get("try_link")), (1, found[0] if found else None))
     else:
-        print("SKIP L25 TRY-LINK-VALUE: the agreed words file is not readable here")
+        print("SKIP L25 TRY-LINK-VALUE: LEAN_SHELL_WORDS_FILE is unset or the agreed words file is not readable here")
     case("L26", "MARKER-WITH-LINK: the page of run (b) holds exactly 3 try/ anchors, the page of run (a) none",
          [p.count('<a href="try/">') for p in _pages(shell_text, words)], [0, 3])
     case("L27", "NO-SECOND-IMPLEMENTATION: the checker holds no marker text of its own and calls the assembler's _try_shell",
