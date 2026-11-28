@@ -9836,11 +9836,13 @@ def _selftest_cases():
                          "e-acute": (0, []), "e-acute-space": form})
 
     @case("MTR2-OPENER-BAD", "the opener must be non-empty, one line (no line feed, carriage return, vertical tab, form feed, next line, line or paragraph separator), without a backtick, without a double quote, at most 80 code points (a character outside the BMP counts once) and must not contain `In the repository's words (`: "
-                             "else `SKEL-STATEMENT-WORDS decl_reading_quote_opener <empty|line|backtick|quote|length|old-opener>` (a value that is no string: `type`), nothing written; neighbours that build: 80 code points, 79 and a non-BMP character, an apostrophe, `In the repository's words` without ` (`")
+                             "else `SKEL-STATEMENT-WORDS decl_reading_quote_opener <empty|line|backtick|quote|length|old-opener>` (a value that is no string: `type`), nothing written; neighbours that build: 80 code points, 79 and a non-BMP character, an apostrophe, `In the repository's words` without ` (`; "
+                             "an opener with white space at either end (an ASCII space, U+3000, U+00A0) is `space`, a line break still `line`")
     def _():
         text, vis = _mtr_text()
         bad = {"empty": ("", "empty"), "backtick": ("a`b", "backtick"), "quote": ('a"b', "quote"), "lf": ("a\nb", "line"), "lf-end": ("a\n", "line"), "cr": ("a\rb", "line"), "cr-end": ("a\r", "line"), "crlf": ("a\r\nb", "line"), "fs": ("a\x1cb", "line"), "gs": ("a\x1db", "line"), "rs": ("a\x1eb", "line"), "vt": ("a\x0bb", "line"), "ff": ("a\x0cb", "line"), "nel": ("a\x85b", "line"), "ls": ("a b", "line"), "ps": ("a b", "line"),
-               "81": ("x" * 81, "length"), "80-nb": ("x" * 80 + MTR2_NB, "length"), "old": ("Said In the repository's words (", "old-opener"), "old-only": ("In the repository's words (", "old-opener"), "int": (5, "type"), "null": (None, "type")}
+               "81": ("x" * 81, "length"), "80-nb": ("x" * 80 + MTR2_NB, "length"), "old": ("Said In the repository's words (", "old-opener"), "old-only": ("In the repository's words (", "old-opener"), "int": (5, "type"), "null": (None, "type"),
+               "space-trail": ("The repository's comment says: ", "space"), "space-lead": (" The repository's comment says:", "space"), "u3000-trail": ("仓库注释原文：\u3000", "space"), "nbsp-trail": ("The repository's comment says:\u00a0", "space")}
         got = {k: (lambda r: (r[0], r[1], r[3]))(_mtr_one(text, words=dict(MTR_WORDS, **{MTR_OPENER_KEY: v}))) for k, (v, _w) in bad.items()}
         good = {k: _mtr_one(text, words=dict(MTR_WORDS, **{MTR_OPENER_KEY: v}))[:2] for k, v in {"80": "x" * 80, "79-nb": "x" * 79 + MTR2_NB, "apostrophe": "It's said:", "old-no-paren": "In the repository's words", "zh": MTR2_ZH}.items()}
         return _eq((got, good), ({k: (1, [mw(MTR_OPENER_KEY, w)], False) for k, (_v, w) in bad.items()}, {k: (0, []) for k in ("80", "79-nb", "apostrophe", "old-no-paren", "zh")}))
