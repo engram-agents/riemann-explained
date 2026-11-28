@@ -1,5 +1,5 @@
 /* Page B, piece 1: the maths-first words (Ariadne 40705 and 40713; Kepler's page-first rule, ob_1693). The page ACCEPTS ten words as one all-or-none group and one optional word, and draws nothing from them.
-   The fixture is the made-up maths sample (fixtures/maths): its index carries the statement words and the ten; `base()` takes them out. */
+   The fixture is the made-up maths sample (fixtures/maths): its index carries the statement words and the eleven; `base()` takes them out. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -11,7 +11,7 @@ const FIX = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures");
 const fixture = () => JSON.parse(readFileSync(path.join(FIX, "maths", "index.json"), "utf8"));
 const base = () => { const i = fixture(); for (const k of MATHS_STRINGS) delete i.strings[k]; return i; };      // the maths fixture holds the ten words; the cases start without them
 const WORDS = {
-  lean_sources_show: "Show the Lean sources", lean_sources_hide: "Hide the Lean sources", decl_number_tag: "{kind} {number}",
+  lean_sources_show: "Show the Lean sources", lean_sources_hide: "Hide the Lean sources", decl_number_tag: "{kind} {number}", reading_rests_on_heading: "What it rests on",
   reading_sources_heading: "Sources", file_notation_heading: "Notation",
   key_names_ours_text: "Names are ours.", key_statement_ours_text: "Statements are ours.", key_file_summary_ours_text: "Summaries are ours.",
   key_file_title_ours_text: "Some titles are ours.", key_lean_sources_text: "Nothing is deleted.",
@@ -24,7 +24,7 @@ const refuses = (fn, code, mention) => assert.throws(fn, (e) => {
   return true;
 });
 
-test("the group is these ten words, the optional one is file_summary_label, and the fixture index holds all ten as made-up English", () => {
+test("the group is these eleven words, the optional one is file_summary_label, and the fixture index holds all eleven as made-up English", () => {
   assert.deepEqual([...MATHS_STRINGS], Object.keys(WORDS));
   assert.equal(MATHS_OPTIONAL, "file_summary_label");
   assert.equal(mathsWordsOn(base().strings), false);
@@ -34,7 +34,7 @@ test("the group is these ten words, the optional one is file_summary_label, and 
   validateIndex(fixture());
 });
 
-test("the ten words together validate, and the strings carry them as given", () => {
+test("the eleven words together validate, and the strings carry them as given", () => {
   const v = validateIndex(withWords());
   for (const k of MATHS_STRINGS) assert.equal(v.strings[k], WORDS[k]);
 });
@@ -59,7 +59,7 @@ test("decl_number_tag must hold {kind} and {number}", () => {
   validateIndex(withWords({ decl_number_tag: "{number} {kind}" }));
 });
 
-test("without the statement words every one of the ten is an extra-string, named", () => {
+test("without the statement words every one of the eleven is an extra-string, named", () => {
   for (const k of MATHS_STRINGS) {
     const i = base();
     for (const o of [...STATEMENT_STRINGS, ...USES_LIBRARY_STRINGS, ...READING_STRINGS, ...CUE_STRINGS, READING_NONE]) delete i.strings[o];

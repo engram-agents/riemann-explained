@@ -88,11 +88,11 @@ export const readingWordsOn = (strings) => READING_STRINGS.some((k) => has(strin
    A map with the reading words and no cue words draws no cue. */
 export const CUE_STRINGS = Object.freeze(["face_reading_cue", "count_reading_one", "count_reading_many", "key_reading_cue_text"]);
 export const cueWordsOn = (strings) => CUE_STRINGS.some((k) => has(strings, k));
-/* THE MATHS-FIRST SURFACE's words (page B, Ariadne 40705 and 40713): the one control that shows the Lean side, the number tag, the heading of a reading's Sources, the heading of a file's Notation list,
-   and the five sentences of the Key. All TEN or none, and only with the statement words on (`bad-maths-strings` names the first missing or empty one; with the statement group off they are
+/* THE MATHS-FIRST SURFACE's words (page B, Ariadne 40705 and 40713): the one control that shows the Lean side, the number tag, the heading of a reading's list of what it rests on, the heading of a reading's Sources, the heading of a file's Notation list,
+   and the five sentences of the Key. All ELEVEN or none, and only with the statement words on (`bad-maths-strings` names the first missing or empty one; with the statement group off they are
    extra-strings like any key the page does not read). `decl_number_tag` holds `{kind}` and `{number}`, each filled as TEXT. `file_summary_label` is ONE optional word outside the group
    (the label over a file's summary; absent, the summary has no label); present, it is non-empty. In this step the page ACCEPTS the words and draws nothing from them. */
-export const MATHS_STRINGS = Object.freeze(["lean_sources_show", "lean_sources_hide", "decl_number_tag", "reading_sources_heading", "file_notation_heading",
+export const MATHS_STRINGS = Object.freeze(["lean_sources_show", "lean_sources_hide", "decl_number_tag", "reading_rests_on_heading", "reading_sources_heading", "file_notation_heading",
   "key_names_ours_text", "key_statement_ours_text", "key_file_summary_ours_text", "key_file_title_ours_text", "key_lean_sources_text"]);
 export const MATHS_OPTIONAL = "file_summary_label";
 export const mathsWordsOn = (strings) => MATHS_STRINGS.some((k) => has(strings, k));
