@@ -9832,8 +9832,8 @@ def _selftest_cases():
 
     @case("MTR-REPO-READINGS", "the committed English readings (`readings/en/readings.json` under the repository root found from this file; no environment variable, no real source): `_repo_readings_problems` is empty for the real folder (a list of exactly 2 entries "
                               "with the six string keys, each `text_path` a bare file name of a file beside the file, the file shape, the text, the names and the date all passing the builder's own `_reading_entries`, each text ending with one `## Sources` heading, "
-                              "`by` differing from `second_read_by`, the two statements distinct) and names the problem for each of 12 planted defects in scratch copies (an extra key, a missing text file, a carriage return, 20001 bytes, `by` equal to `second_read_by`, "
-                              "a `..` path, `..` or a backslash inside a file name, the date 2026-02-30, one entry only, a repeated statement, no Sources heading; a text of exactly 20000 bytes is clean); and `MTR-REAL`'s default paths are the two committed texts, the variable's own two paths when it is set")
+                              "`by` differing from `second_read_by`, the two statements distinct) and names the problem for each of 16 planted defects in scratch copies (an extra key, a missing text file, a carriage return, 20001 bytes, `by` equal to `second_read_by`, "
+                              "a `..` path, `..` or a backslash inside a file name, the date 2026-02-30, one entry only, a repeated statement, no Sources heading in entry 1 and in entry 2, `by` equal to `second_read_by` in entry 2, a Sources heading that is not the last heading, two Sources headings; a text of exactly 20000 bytes is clean); and `MTR-REAL`'s default paths are the two committed texts, the variable's own two paths when it is set")
     def _():
         root = _repo_root()
         en = os.path.join(root, *REPO_READINGS_REL)
@@ -9841,6 +9841,7 @@ def _selftest_cases():
             real = json.loads(fh.read().decode("utf-8"))
         n0 = _safe(real[0]["statement"])
         t0 = real[0]["text_path"]
+        t1 = real[1]["text_path"]
 
         def scratch(mut):
             with _tmp() as d:
@@ -9857,11 +9858,11 @@ def _selftest_cases():
                     json.dump(obj, fh)
             return mut
 
-        def edit_text(fn):
+        def edit_text(fn, tp=t0):
             def mut(p):
-                with open(os.path.join(p, t0), "rb") as fh:
+                with open(os.path.join(p, tp), "rb") as fh:
                     raw = fh.read()
-                with open(os.path.join(p, t0), "wb") as fh:
+                with open(os.path.join(p, tp), "wb") as fh:
                     fh.write(fn(raw))
             return mut
 
@@ -9880,6 +9881,10 @@ def _selftest_cases():
 
         def same_by(obj):
             obj[0]["second_read_by"] = obj[0]["by"]
+            return obj
+
+        def same_by_2(obj):
+            obj[1]["second_read_by"] = obj[1]["by"]
             return obj
 
         def dotdot(obj):
@@ -9918,6 +9923,10 @@ def _selftest_cases():
             ("one-entry", edit_json(one_entry), ["readings count 1, want 2"]),
             ("same-statement", edit_json(same_statement), ["readings statements are not distinct"]),
             ("no-sources", edit_text(lambda raw: raw.replace(b"## Sources", b"## Notes")), ["readings entry 1 does not end with a ## Sources heading"]),
+            ("sources-missing-2", edit_text(lambda raw: raw.replace(b"## Sources", b"## Notes"), t1), ["readings entry 2 does not end with a ## Sources heading"]),
+            ("same-reader-2", edit_json(same_by_2), ["readings entry 2 by equals second_read_by"]),
+            ("sources-not-last", edit_text(lambda raw: raw.rstrip(b"\n") + b"\n\n## After\n"), ["readings entry 1 does not end with a ## Sources heading"]),
+            ("sources-twice", edit_text(lambda raw: raw.rstrip(b"\n") + b"\n\n## Sources\n"), ["readings entry 1 does not end with a ## Sources heading"]),
         ]
         got = {name: scratch(mut) for name, mut, _want in rows}
         want = {name: w for name, _mut, w in rows}
