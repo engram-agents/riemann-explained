@@ -198,7 +198,14 @@ export function createController(rawOptions, view) {
     if (destroyed || !n) return false;      // a node held in `nodes` is a visible one: release() drops every descendant of a closed node
     const v = vp();
     if (!(v.w > 0 && v.h > 0)) return false;
-    const d = (lo, hi, lim) => (lo >= 0 && hi <= lim ? 0 : hi - lo > lim - 2 * pad || lo < pad ? pad - lo : lim - pad - hi);
+    /* per axis: fully inside -> no move; larger than the stage -> its start at the pad; otherwise the least move that fits it, with the pad when the pad fits too (a node
+       that fits the stage but not with the pad is brought just inside, not cut by the pad's two pixels) */
+    const d = (lo, hi, lim) => {
+      if (lo >= 0 && hi <= lim) return 0;
+      if (hi - lo > lim) return pad - lo;
+      const m = hi - lo <= lim - 2 * pad ? pad : 0;
+      return lo < m ? m - lo : lim - m - hi;
+    };
     const l = cam.tx + n.x * cam.k, t = cam.ty + n.y * cam.k;
     const dx = d(l, l + n.w * cam.k, v.w), dy = d(t, t + n.h * cam.k, v.h);
     if (dx !== 0 || dy !== 0) panBy(dx, dy);
