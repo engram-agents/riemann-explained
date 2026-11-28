@@ -26,7 +26,9 @@ CONTRACT (cases are named by these tags; the self-test plants made-up index, sou
      A normal run runs the self-test first (`main` has `selftest_first` defaulting to True): a failing one exits 4, nothing reported.
  C   The repo check first. `check_layered_readings.run_dir` runs on the folder; every refusal of it (a reading's, a folder's:
      misnamed, orphan sidecar) is printed first, unchanged, and nothing else is checked or written. A reading the check accepts goes on.
- N   `{lean Name}`: the name must be a declaration of the index, else `LREAD-LEAN-NAME <id>#<key> ...`. A name the index lists in
+ N   `{lean Name}`: the name must be a declaration of the index, else `LREAD-LEAN-NAME <id>#<key> ...`; when it is absent the message
+     ends `; did you mean <a>, <b>` with up to 3 index names whose full name ends with `.` and the written name, sorted (none: no
+     suffix); a candidate is only a hint and is never taken, the one spelling stays the full qualified name. A name the index lists in
      more than one place (a place is a source file and a range) is `LREAD-LEAN-AMBIGUOUS`, the message listing every file, never
      choosing one; listings of one file and one range are one place. `{lean Name in File}` (File as in the map index, e.g.
      `Toy/Alpha.lean`) is accepted only for an ambiguous name and only when the name is listed in File; a file the name is not in, a
@@ -298,7 +300,8 @@ def _name_place(ctx, out, key, name, in_file):
     """(place, Lean text) of `{lean name}` (or `{lean name in in_file}`), or None with a refusal added to `out`."""
     listed = ctx.index.get(name)
     if not listed:
-        out.add("LREAD-LEAN-NAME", key, f"{{lean {name}}} is not a declaration of the index")
+        near = sorted(n for n in ctx.index if n.endswith("." + name))[:3]      # a hint only: a candidate is never taken
+        out.add("LREAD-LEAN-NAME", key, f"{{lean {name}}} is not a declaration of the index" + ("; did you mean " + ", ".join(near) if near else ""))
         return None
     if in_file is not None:
         if len(listed) == 1:
@@ -1072,6 +1075,59 @@ def _selftest_cases():
             refs, rep = f.build()
             ps = _step(_jd(f), "3")["places"] if not refs else []
             return _eq((refs, rep[0], [(p["file"], p["first_line"], p["last_line"]) for p in ps]), ([], "READING toy-top: read", [("Toy/Astral.lean", 3, 3), ("Toy/Astral.lean", 1, 1)]))
+
+    # ---- F: candidates for an absent name
+    def sug(names):
+        """An extra index file `Toy/Sug.ilean` (module `Toy.Sug`) that declares `names`, in the order given (a range of one line, never cut)."""
+        return {"Toy/Sug.ilean": _ilean("Toy.Sug", {n: [0, 0, 0, 5, 0, 0] for n in names})}
+
+    def absent(written, names, marker=None):
+        """(refusal lines, OUT exists) of step 3 `{lean <written>}` (or `marker`) over the base index plus the extra names."""
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. " + (marker or "{lean %s}" % written))}, sidecars={}, index_over=sug(names)) as f:
+            return f.build()[0], os.path.exists(f.out)
+
+    OLD = "LREAD-LEAN-NAME toy-top#3 {lean %s} is not a declaration of the index"
+
+    @case("F1", "[N] an absent name whose full-name candidate is unique gets the suffix `; did you mean <name>`: `cfg` is absent and `Toy.Alpha.cfg` ends with `.cfg`; a written name with a dot (`Alpha.cfg`) works the same; "
+                "the build still refuses and writes nothing. Catches: no candidates, a candidate found by a substring or a prefix")
+    def _():
+        a, ea = absent("cfg", [])
+        b, _eb = absent("Alpha.cfg", [])
+        c, _ec = absent("fg", [])
+        return _eq((a, ea, b, c), ([OLD % "cfg" + "; did you mean Toy.Alpha.cfg"], False, [OLD % "Alpha.cfg" + "; did you mean Toy.Alpha.cfg"], [OLD % "fg"]))
+
+    @case("F2", "[N] two candidates are listed sorted, whatever order the index lists them in: `pair_lemma` with `Toy.B.pair_lemma` listed before `Toy.A.pair_lemma` gives `; did you mean Toy.A.pair_lemma, Toy.B.pair_lemma`. "
+                "Catches: index order, or only the first")
+    def _():
+        return _eq(absent("pair_lemma", ["Toy.B.pair_lemma", "Toy.A.pair_lemma"])[0], [OLD % "pair_lemma" + "; did you mean Toy.A.pair_lemma, Toy.B.pair_lemma"])
+
+    @case("F3", "[N] more than 3 candidates: only the first 3 in sorted order are listed (five `gap_lemma` names, listed shuffled, give A, B, C). Catches: all of them, the last 3, the first 3 in index order")
+    def _():
+        names = ["Toy.D.gap_lemma", "Toy.A.gap_lemma", "Toy.E.gap_lemma", "Toy.C.gap_lemma", "Toy.B.gap_lemma"]
+        return _eq(absent("gap_lemma", names)[0], [OLD % "gap_lemma" + "; did you mean Toy.A.gap_lemma, Toy.B.gap_lemma, Toy.C.gap_lemma"])
+
+    @case("F4", "[N] no candidate: the old message exactly, with no suffix (`Toy.Alpha.nope`). Catches: a trailing `; did you mean` with nothing after it")
+    def _():
+        return _eq(absent("Toy.Alpha.nope", [])[0], [OLD % "Toy.Alpha.nope"])
+
+    @case("F5", "[N] the same for `{lean Name in File}` whose name is absent: the suffix is added and the build refuses (the candidate is never taken, the file is not looked at). Catches: the suffix only without a file")
+    def _():
+        refs, exists = absent("cfg", [], marker="{lean cfg in Toy/Alpha.lean}")
+        return _eq((refs, exists), (["LREAD-LEAN-NAME toy-top#3 {lean cfg} is not a declaration of the index; did you mean Toy.Alpha.cfg"], False))
+
+    @case("F6", "[N] a candidate is never AUTO-RESOLVED: with a unique candidate the reading is refused, nothing is written (not even a place built from the candidate), and the report is empty. "
+                "Catches: an implementation that resolves the unique suffix match and builds")
+    def _():
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. {lean cfg}")}, sidecars={}) as f:
+            refs, rep = f.build()
+            return _eq((_codes(refs), rep, os.path.exists(f.out)), (["LREAD-LEAN-NAME"], [], False))
+
+    @case("F7", "[N] a written name that IS a full name is not touched: `Toy.Alpha.cfg` resolves (no refusal) although another index name (`Other.Toy.Alpha.cfg`) ends with it. Catches: suggesting or refusing when the name exists")
+    def _():
+        with _fx(readings={"toy-top": _s3(BASE_MD, "Combine. {lean Toy.Alpha.cfg}")}, sidecars={}, index_over=sug(["Other.Toy.Alpha.cfg"])) as f:
+            refs = f.build()[0]
+            p = _step(_jd(f), "3")["places"][0] if not refs else None
+            return _eq((refs, p and (p["name"], p["file"])), ([], ("Toy.Alpha.cfg", "Toy/Alpha.lean")))
 
     # ---- L: lines
     @case("L1", "[L] `{lean lines a-b}` of the statement's own file (26 lines, ending in LF): a > b, b past the end (27, and 26 is fine), a < 1 are `LREAD-LEAN-LINES toy-top#3`; "
