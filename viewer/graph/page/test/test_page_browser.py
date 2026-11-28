@@ -4875,7 +4875,7 @@ def c_mf_control(b, S0, engine, mutate=None):
         assert pg.ev("document.querySelector('%s').textContent" % btn) == "Show the Lean sources"
         assert pg.ev("document.querySelector('%s').hasAttribute('aria-pressed')" % btn) is False
         assert pg.ev("document.documentElement.classList.contains('lean-shown')") is False
-        open_card_by_hash(pg, "fx-thm-a", "foo_bar")
+        open_card_by_hash(pg, "fx-thm-a", "Theorem 1.1 · foo_bar")
         layer = "#graph-sheet-body .lean-layer"
         assert pg.ev("document.querySelectorAll('%s').length" % layer) == 1
         assert pg.ev("getComputedStyle(document.querySelector('%s')).display" % layer) == "none", "hidden by default"
@@ -4921,7 +4921,7 @@ def c_mf_control(b, S0, engine, mutate=None):
     S, pg = mf_open(b, engine, fix="maths", mutate=mutate)
     try:
         assert pg.ev("document.querySelectorAll('.lean-toggle').length") == 0
-        open_card_by_hash(pg, "fx-thm-a", "foo_bar")
+        open_card_by_hash(pg, "fx-thm-a", "foo_bar")      # the title as it always was: no tag without the words
         assert pg.ev("document.querySelectorAll('#graph-sheet-body .lean-layer').length") == 0
         assert pg.ev("document.querySelectorAll('#graph-sheet-body .decl-math').length") == 0
         pg.page.click("#graph-key")
@@ -4937,7 +4937,7 @@ def c_mf_card(b, S0, engine, mutate=None):
     doc-string, the Lean statement (no button of its own) and the other-files uses are ONE Lean layer after them; a statement with no `math` keeps today's card (name first, the Lean button, no layer)."""
     S, pg = mf_open(b, engine, mutate=mutate)
     try:
-        open_card_by_hash(pg, "fx-thm-a", "foo_bar")
+        open_card_by_hash(pg, "fx-thm-a", "Theorem 1.1 · foo_bar")
         kids = pg.ev(CARD_CHILDREN_JS)
         assert kids == ["claim", "sheet-status", "decl-math", "decl-uses decl-uses-here", "decl-prompt", "lean-layer"], kids
         assert pg.ev("document.querySelector('#graph-sheet-body .decl-math').textContent").startswith("For every natural number"), "our statement, as given"
@@ -4946,11 +4946,44 @@ def c_mf_card(b, S0, engine, mutate=None):
         assert pg.ev("document.querySelectorAll('#graph-sheet-body .decl-lean button').length") == 0, "the one control replaces the card's own Lean button"
         assert pg.ev("document.querySelector('#graph-sheet-body .decl-lean-body').hidden") is False
         # a statement with no math: today's card
-        open_card_by_hash(pg, "fx-def-c", "Fx.qux")
+        open_card_by_hash(pg, "fx-def-c", "Definition 1.3 · Fx.qux")
         kids = pg.ev(CARD_CHILDREN_JS)
         assert "lean-layer" not in kids and "decl-math" not in kids and kids[2] == "decl-name", kids
         assert pg.ev("document.querySelectorAll('#graph-sheet-body .decl-lean button').length") == 1
         no_console_errors_but_favicon(pg)
+    finally:
+        pg.close()
+        S.stop()
+
+
+
+def c_mf_number(b, S0, engine, mutate=None):
+    """Page B, the number tag: with the maths-first words each numbered statement box says `Theorem 1.1` on its role line (the kind row's word and the number; nothing else on the face changes) and its card's
+    heading is `Theorem 1.1 · name` (the crumbs keep the plain title); a box with no number (the file, the group) keeps its face; a map WITHOUT the words draws none of it."""
+    S, pg = mf_open(b, engine, mutate=mutate)
+    try:
+        at_hash(pg, "fx-stmt-file")
+        pg.wait("document.querySelector('#graph-sheet-body .claim') !== null && document.querySelector('[data-node=\"fx-group\"]') !== null", 8000)
+        pg.page.wait_for_timeout(500)
+        pg.page.click("#graph-sheet-tools .sheet-tool")
+        pg.wait("['fx-thm-a', 'fx-lem-b', 'fx-def-c'].every(i => document.querySelector('[data-node=\"' + i + '\"]'))", 8000)
+        pg.page.wait_for_timeout(500)
+        role = lambda i: pg.ev("(document.querySelector('[data-node=\"%s\"] > .ge-face .face-role') || {}).textContent || null" % i)
+        assert [role(i) for i in ("fx-thm-a", "fx-lem-b", "fx-def-c")] == ["Theorem 1.1", "Lemma 1.2", "Definition 1.3"]
+        assert role("fx-group") is None and role("fx-stmt-file") is None
+        open_card_by_hash(pg, "fx-lem-b", "Lemma 1.2 · baz")
+        no_console_errors_but_favicon(pg)
+    finally:
+        pg.close()
+        S.stop()
+    S, pg = mf_open(b, engine, fix="maths", mutate=mutate)
+    try:
+        at_hash(pg, "fx-stmt-file")
+        pg.wait("document.querySelector('#graph-sheet-body .claim') !== null", 8000)
+        pg.page.wait_for_timeout(500)
+        pg.page.click("#graph-sheet-tools .sheet-tool")
+        pg.wait("['fx-thm-a', 'fx-lem-b', 'fx-def-c'].every(i => document.querySelector('[data-node=\"' + i + '\"]'))", 8000)
+        assert pg.ev("document.querySelectorAll('.face-role').length") == 0, "no tag without the words"
     finally:
         pg.close()
         S.stop()
@@ -4966,6 +4999,9 @@ def c_mf_mutants(b, S0, engine):
         ("label not swapped", c_mf_control, {"page/lean.js": lambda t: t.replace("shown ? strings.lean_sources_hide : strings.lean_sources_show", "strings.lean_sources_show")}),
         ("control drawn without the words", c_mf_control, {"page/app.js": lambda t: t.replace("if (statementsOn(strings) && mathsWordsOn(strings)) leanCtl", "if (statementsOn(strings)) leanCtl")}),
         ("key sentences drawn without the words", c_mf_control, {"page/app.js": lambda t: t.replace("if (statementsOn(s) && mathsWordsOn(s)) for", "if (statementsOn(s)) for")}),
+        ("tag drawn without the words", c_mf_number, {"page/face.js": lambda t: t.replace("if (!mathsWordsOn(strings) || typeof number", "if (typeof number")}),
+        ("tag takes no kind word", c_mf_number, {"page/face.js": lambda t: t.replace("own(cardWords, kind) && own(strings, cardWords[kind]) ? strings[cardWords[kind]] :", "false ? 0 :")}),
+        ("heading without the tag", c_mf_number, {"page/app.js": lambda t: t.replace('art = madeCard(m.title, el, tag === null ? "" : tag + " · ");', "art = madeCard(m.title);")}),
         ("layer before our statement", c_mf_card, {"page/sheet.js": lambda t: t.replace("[...lead, ...tail, ...(layerKids.length", "[...tail, ...lead, ...(layerKids.length")}),
         ("lean statement behind its own button too", c_mf_card, {"page/statement.js": lambda t: t.replace("mathsFirst ? [leanBody] : [leanBtn, leanBody]", "[leanBtn, leanBody]")}),
     )
@@ -4980,7 +5016,8 @@ def c_mf_mutants(b, S0, engine):
 MF_CASES = [
     ("page B: the one control (two labels, hidden by default, remembered, storage that throws, no button without the words)", c_mf_control),
     ("page B: the statement card leads with our statement; the Lean side is one layer; a statement with no math keeps today's card", c_mf_card),
-    ("page B mutants: each of seven breaks turns its case red", c_mf_mutants),
+    ("page B: the number tag on the face role line and in the card heading; none without the words", c_mf_number),
+    ("page B mutants: each of ten breaks turns its case red", c_mf_mutants),
 ]
 
 STMT_CASES = [

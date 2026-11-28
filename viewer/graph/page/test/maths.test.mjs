@@ -204,9 +204,10 @@ test("the maths fixture and the statements fixture differ ONLY by the new keys: 
   }
 });
 
-test("createData over the maths tree: the engine's data for a box carries no number (nothing is drawn from it yet), the title is as in the statements tree", async () => {
+test("createData over the maths tree: the engine's data for a box carries the number (page B: the face draws it only with the maths-first words), the title and the rest are as in the statements tree", async () => {
   const m = createData(fetchOf("maths")), s = createData(fetchOf("statements"));
   const [mk, sk] = [await m.loadChildren("fx-stmt-file"), await s.loadChildren("fx-stmt-file")];
-  assert.deepEqual(mk.map((k) => k.data), sk.map((k) => k.data));
+  assert.deepEqual(mk.map((k) => k.data.number), ["1.1", "1.2", "1.3"]);
+  assert.deepEqual(mk.map((k) => { const { number, ...rest } = k.data; return rest; }), sk.map((k) => k.data));
   assert.deepEqual(mk.map((k) => k.childCount), sk.map((k) => k.childCount));
 });
