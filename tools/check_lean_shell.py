@@ -290,6 +290,9 @@ def _selftest():
     odd = dict(words, try_link="Try <b>this</b>")
     case("L30", "the link text of run (b) is the try_link word of the strings file read at the call (escaped), not a constant",
          ([p.count('<a href="try/">Try &lt;b&gt;this&lt;/b&gt;</a>') for p in _pages(shell_text, odd)], run(w=odd)), ([0, 3], []))
+    hostish = ("/ho" + "me/", "agents" + "-shared")
+    case("L31", "NO-HOST-PATH: the checker's own source text holds no host path (no home folder, no shared-seat folder)",
+         [h for h in hostish if h in own_source], [])
     print(f"{sum(results)}/{len(results)} pass")
     return 0 if all(results) else 4
 
