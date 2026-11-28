@@ -621,10 +621,18 @@ MATHS_NOTATION = [{"lean": ["Fx.foo_bar", "Fx.qux"], "status": "read", "symbol":
 
 MATHS_FILE_SUMMARY = {"status": "draft", "text": "A made-up summary of the file, written by us, in one line."}
 
+# Page B piece 1 (Ariadne 40705, 40713): the eleven maths-first words, made up in English like the rest; the page accepts them and draws nothing from them.
+MATHS_WORDS = {"lean_sources_show": "Show the Lean sources", "lean_sources_hide": "Hide the Lean sources", "decl_number_tag": "{kind} {number}", "reading_rests_on_heading": "What it rests on",
+               "reading_sources_heading": "Sources", "file_notation_heading": "Notation",
+               "key_names_ours_text": "Made-up key sentence: the names and numbers are ours.", "key_statement_ours_text": "Made-up key sentence: the statements are ours.",
+               "key_file_summary_ours_text": "Made-up key sentence: the file summaries are ours.", "key_file_title_ours_text": "Made-up key sentence: some file titles are ours.",
+               "key_lean_sources_text": "Made-up key sentence: nothing is deleted."}
+
 
 def maths_build():
     """(index, steps): statements_build plus `number` on every statement card and on its closed entry in the file step, `math` and `human` on the statements that have a row, and `notation` on the file step."""
     index, steps = statements_build()
+    index["strings"].update(MATHS_WORDS)
     for sid, (num, math, human) in MATHS_ROWS.items():
         steps[sid]["card"]["number"] = num
         for c in steps["fx-stmt-file"]["children"]:

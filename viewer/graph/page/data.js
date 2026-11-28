@@ -88,6 +88,14 @@ export const readingWordsOn = (strings) => READING_STRINGS.some((k) => has(strin
    A map with the reading words and no cue words draws no cue. */
 export const CUE_STRINGS = Object.freeze(["face_reading_cue", "count_reading_one", "count_reading_many", "key_reading_cue_text"]);
 export const cueWordsOn = (strings) => CUE_STRINGS.some((k) => has(strings, k));
+/* THE MATHS-FIRST SURFACE's words (page B, Ariadne 40705 and 40713): the one control that shows the Lean side, the number tag, the heading of a reading's list of what it rests on, the heading of a reading's Sources, the heading of a file's Notation list,
+   and the five sentences of the Key. All ELEVEN or none, and only with the statement words on (`bad-maths-strings` names the first missing or empty one; with the statement group off they are
+   extra-strings like any key the page does not read). `decl_number_tag` holds `{kind}` and `{number}`, each filled as TEXT. `file_summary_label` is ONE optional word outside the group
+   (the label over a file's summary; absent, the summary has no label); present, it is non-empty. In this step the page ACCEPTS the words and draws nothing from them. */
+export const MATHS_STRINGS = Object.freeze(["lean_sources_show", "lean_sources_hide", "decl_number_tag", "reading_rests_on_heading", "reading_sources_heading", "file_notation_heading",
+  "key_names_ours_text", "key_statement_ours_text", "key_file_summary_ours_text", "key_file_title_ours_text", "key_lean_sources_text"]);
+export const MATHS_OPTIONAL = "file_summary_label";
+export const mathsWordsOn = (strings) => MATHS_STRINGS.some((k) => has(strings, k));
 export const statementsOn = (strings) => STATEMENT_STRINGS.some((k) => has(strings, k));
 /* One more word of the Graph view that a map MAY hold (Lei, 11-26: the way back from a card to the box it was opened from): present, the sheet shows the control; absent, it does not. Present it is not empty. */
 export const GRAPH_VIEW_OPTIONAL = Object.freeze(["spine_back_to_graph"]);
@@ -287,6 +295,11 @@ export function validateIndex(raw) {
     refuseEmptyOptional(raw.strings, [READING_NONE, ...DECL_KIND_STRINGS, ...USES_LIBRARY_STRINGS]);
     for (const k of USES_LIBRARY_STRINGS) if (!has(raw.strings, k) && USES_LIBRARY_STRINGS.some((o) => has(raw.strings, o))) throw new DataError("bad-statement-strings", "index strings holds only one of decl_uses_library_one and decl_uses_library_many, lacks " + k);
     for (const k of READING_STRINGS) if (readingWordsOn(raw.strings) && (!has(raw.strings, k) || raw.strings[k] === "")) throw new DataError("bad-reading-strings", "index strings holds part of the reading words, lacks " + k);
+    if (mathsWordsOn(raw.strings)) {
+      for (const k of MATHS_STRINGS) if (!has(raw.strings, k) || raw.strings[k] === "") throw new DataError("bad-maths-strings", "index strings holds part of the maths-first words, lacks " + k);
+      if (!raw.strings.decl_number_tag.includes("{kind}") || !raw.strings.decl_number_tag.includes("{number}")) throw new DataError("bad-maths-strings", "decl_number_tag holds no {kind} or no {number}");
+    }
+    refuseEmptyOptional(raw.strings, [MATHS_OPTIONAL]);
     if (cueWordsOn(raw.strings)) {
       if (!readingWordsOn(raw.strings)) throw new DataError("bad-cue-strings", "index strings holds cue words but no reading words");
       for (const k of CUE_STRINGS) if (!has(raw.strings, k) || raw.strings[k] === "") throw new DataError("bad-cue-strings", "index strings holds part of the cue words, lacks " + k);
@@ -311,7 +324,7 @@ export function validateIndex(raw) {
     if (has(raw.strings, k) && !viewOn) throw new DataError("bad-view-words", "index strings holds " + k + " without the Graph view words");
     if (has(raw.strings, k) && raw.strings[k] === "") throw new DataError("empty-string", "index strings holds an empty Graph view word " + k);
   }
-  const known = (k) => need.includes(k) || edgeStrings.includes(k) || OPTIONAL_STRINGS.includes(k) || (viewOn && (GRAPH_VIEW_STRINGS.includes(k) || GRAPH_VIEW_OPTIONAL.includes(k))) || (stmtOn && (STATEMENT_STRINGS.includes(k) || k === "spine_content_label" || k === READING_NONE || DECL_KIND_STRINGS.includes(k) || USES_LIBRARY_STRINGS.includes(k) || READING_STRINGS.includes(k) || CUE_STRINGS.includes(k)));
+  const known = (k) => need.includes(k) || edgeStrings.includes(k) || OPTIONAL_STRINGS.includes(k) || (viewOn && (GRAPH_VIEW_STRINGS.includes(k) || GRAPH_VIEW_OPTIONAL.includes(k))) || (stmtOn && (STATEMENT_STRINGS.includes(k) || k === "spine_content_label" || k === READING_NONE || DECL_KIND_STRINGS.includes(k) || USES_LIBRARY_STRINGS.includes(k) || READING_STRINGS.includes(k) || CUE_STRINGS.includes(k) || MATHS_STRINGS.includes(k) || k === MATHS_OPTIONAL));
   const leftover = Object.keys(raw.strings).filter((k) => !known(k));
   if (viewOn && leftover.length === 0) throw new DataError("bad-view-words", "index strings carries no spine sentence key beside the Graph view words");
   for (const k of viewOn ? leftover.slice(1) : leftover) throw new DataError("extra-string", "index strings holds a key the page does not read: " + k);
