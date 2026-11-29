@@ -84,7 +84,7 @@ export function createNotesIO({ desk, el, formEl, save, readText, strings, onCha
     importLabel.replaceChildren(strings.importButton, fileInput);
   }
 
-  /* a token that grows with every new choice and every Cancel: a result that was started under an older token is dropped (the status, the chosen text and the input are left alone) */
+  /* a token that grows with every new choice and every Cancel: a preview or a finished import started under an older token shows nothing (status, chosen text and input are left alone); a stopped or refused import is always shown, because it describes stored data */
   let seq = 0;
   let importing = false;
 
