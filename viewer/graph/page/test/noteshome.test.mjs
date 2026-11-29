@@ -94,7 +94,7 @@ test("H3 a first line is cut at 80 code points", () => {
 
 test("H4 marks: a displaced step note says why; a note whose statement left the map goes in its own section with no link", () => {
   const st = new Store(); const d = mkDesk(st);
-  d.addNote(stepAnchor("st-a", "9.9", "z", "orphaned"), "step vanished");
+  d.addNote(stepAnchor("st-a", "9.9", "f", "orphaned"), "step vanished");
   d.addNote(stAnchor("st-gone"), "statement left the map");
   const { home, links } = mk(st);
   assert.ok(textOf(section(home.root, S.notesHeading)).includes(S.markStepGone));
@@ -121,7 +121,7 @@ test("H6 Recently opened lists statements newest first with links; Where I stopp
 });
 
 test("H7 a stopped place whose step is gone falls back to its statement", () => {
-  const st = new Store(); mkDesk(st).setStopped(stepAnchor("st-a", "9.9", "z", "gone step"));
+  const st = new Store(); mkDesk(st).setStopped(stepAnchor("st-a", "9.9", "f", "gone step"));
   const { home, links } = mk(st); assert.ok(links.some((l) => l.id === "st-a")); assert.ok(!links.some((l) => l.id === "9.9"));
   assert.ok(!textOf(section(home.root, S.stoppedHeading)).includes(S.stoppedNone));
 });
