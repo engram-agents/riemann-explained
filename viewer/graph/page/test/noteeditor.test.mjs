@@ -217,3 +217,21 @@ test("E18 (B2) an editor in the error state that gets an unrelated storage event
   d2.addNote({ statement: "st-b", pin: "pin1", step: null }, "other"); ed.onStorage();
   assert.deepEqual([ed.state().mode, msg(ed)], ["error", S.overLimit]);
 });
+
+test("E19 Load the other needs confirm to return exactly true; a truthy non-true stays in conflict", async () => {
+  const st = new Store(); const d1 = mkDesk(st), d2 = mkDesk(st); const n = d1.addNote(A, "orig");
+  const { ed } = mk(st, d1, { noteId: n.id, confirm: () => "yes" }); ed.edit("draft"); d2.updateNote(n.id, "theirs"); ed.onStorage();
+  assert.equal(await ed.loadOther(), false); assert.deepEqual([ed.state().mode, area(ed).value], ["conflict", "draft"]);
+});
+
+test("E20 (B4) a blocked editor stays blocked after save() and after a storage event, with its sentence", () => {
+  const st = new Store(); st.failGet = new Error("blocked"); const { ed } = mk(st, mkDesk(st));
+  ed.save(); ed.onStorage(); ed.edit("typed"); assert.equal(ed.keepMine(), false);
+  assert.deepEqual([ed.state().mode, msg(ed)], ["blocked", S.blocked]);
+});
+
+test("E21 (B2) a change to this note that leaves its text alone still counts: only `updated` differs", () => {
+  const st = new Store(); const d1 = mkDesk(st), d2 = mkDesk(st); const n = d1.addNote(A, "same text");
+  const { ed } = mk(st, d1, { noteId: n.id }); ed.edit("draft"); d2.updateNote(n.id, "same text"); ed.onStorage();
+  assert.equal(ed.state().mode, "conflict");
+});
