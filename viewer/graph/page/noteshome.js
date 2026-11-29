@@ -4,7 +4,7 @@
 import { placeNotes, placeAnchor, NotesError } from "./privatenotes.js";
 
 const KEYS = ["storageLine", "storageWarning", "stoppedHeading", "stoppedNone", "recentHeading", "recentNone", "notesHeading", "notesNone", "goneHeading", "goneLine", "importedCopy",
-  "slotStatement", "slotStep", "markAmbiguous", "markSuggested", "markStepGone", "headUnreadable", "unreadableLine", "unreadableLineOne", "downloadUnreadable", "blocked", "noIndex"];
+  "slotStatement", "slotStep", "markAmbiguous", "markSuggested", "markStepGone", "headUnreadable", "unreadableLine", "unreadableLineOne", "downloadUnreadable", "blocked", "noIndex", "rowOpen"];
 const FIRST_LINE_MAX = 80;
 
 export function createNotesHome(opts = {}) {
@@ -50,16 +50,14 @@ export function createNotesHome(opts = {}) {
   }
 
   function noteItem(p) {
-    const line = firstLine(p.note.text);
-    const kids = [line, " "];
-    kids.push(el("span", {}, [p.slot.kind === "step" ? fill(strings.slotStep, "key", p.slot.key) : strings.slotStatement]));
-    if (p.note.copy_of) kids.push(" ", el("span", {}, [strings.importedCopy]));
+    // the row: the first line ALONE, a quiet meta line (the slot, then the imported-copy word, then the mark, each in its own span), then the link, labelled by strings.rowOpen
+    const meta = [el("span", {}, [p.slot.kind === "step" ? fill(strings.slotStep, "key", p.slot.key) : strings.slotStatement])];
+    if (p.note.copy_of) meta.push(el("span", {}, [strings.importedCopy]));
     const mark = p.mark === "ambiguous" ? strings.markAmbiguous : p.mark === "suggested" ? fill(strings.markSuggested, "key", p.suggestedKey) : p.mark === "step-gone" ? strings.markStepGone : null;
-    if (mark !== null) kids.push(" ", el("span", {}, [mark]));
+    if (mark !== null) meta.push(el("span", {}, [mark]));
     // the stored step hash goes along whenever the note has a step anchor, marked or not: the map says what a hash that matches none or several means (Kepler 42042); a statement note sends none. A step KEY is never passed.
     const hash = p.note.anchor.step ? p.note.anchor.step.text_sha256 : undefined;
-    kids.push(" ", makeLink(p.statement, p.slot.kind === "step" ? label(p.statement) + " " + fill(strings.slotStep, "key", p.slot.key) : label(p.statement), hash));
-    return el("li", {}, kids);
+    return el("li", {}, [el("p", { class: "note-first" }, [firstLine(p.note.text)]), el("p", { class: "note-meta" }, meta), makeLink(p.statement, strings.rowOpen, hash)]);
   }
 
   function notesSection(notes) {

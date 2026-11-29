@@ -21,7 +21,7 @@ import { makeFakeDoc } from "./fakedoc.mjs";
 import * as dom from "../dom.js";
 
 const mk = () => { const doc = makeFakeDoc(); return { doc, link: dom.makeRouteLink(doc) }; };
-const BAD_IDS = [undefined, null, 5, {}, ["a"], "", " ", "A", "St-A", "a/b", "a#b", "a?b", "a&b", "a=b", "a b", "javascript:x", "https://x", "//x", "..", "a/../b", ".a", "-a", "_a", "é", "a\nb", "a\u0000b", "<img src=x>", "a\\b", "%2e", "a%23b"];
+const BAD_IDS = [undefined, null, 5, {}, ["a"], "", " ", "A", "St-A", "a/b", "a#b", "a?b", "a&b", "a=b", "a b", "javascript:x", "https://x", "//x", "..", "a/../b", ".a", "-a", "_a", "é", "a\nb", "a\u0000b", "<img src=x>", "a\\b", "%2e", "a%23b", "~", "a~b", "a~0123456789ab", "~0123456789ab"];
 const HASH = "0123456789abcdef".repeat(4);
 const BAD_HASHES = [null, "", " ", 5, {}, ["a"], HASH.slice(1), HASH + "0", HASH.toUpperCase(), HASH.replace("0", "g"), HASH.slice(0, 12), "~" + HASH, HASH + "\n", "../" + HASH.slice(3)];
 const GOOD_IDS = ["st-a", "1.2", "a", "0", "abc.def_ghi-1", "x".repeat(200)];
