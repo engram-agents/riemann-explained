@@ -410,3 +410,9 @@ test("E39 the saved line clears itself after the page's timer: once per shown li
   ed.edit("six"); ed.keepMine(); const n = timers.length; assert.equal(msg(ed), S.saved); const last = timers[n - 1]; ed.save(); timers[n - 1].fn(); assert.equal(msg(ed), "");
   const w = mk(new Store(), mkDesk(new Store())); w.ed.edit("x"); assert.doesNotThrow(() => w.ed.save());
 });
+
+test("E40 an old timer never clears a newer saved line: save, edit, save again, then the FIRST timer fires: the second line stays", () => {
+  const st = new Store(); const timers = []; const { ed } = mk(st, mkDesk(st), { later: (fn) => { timers.push(fn); } });
+  ed.edit("one"); ed.save(); ed.edit("two"); ed.save(); assert.equal(timers.length, 2); assert.equal(msg(ed), S.saved);
+  timers[0](); assert.equal(msg(ed), S.saved, "the first timer must not clear the second saved line"); timers[1](); assert.equal(msg(ed), "");
+});
