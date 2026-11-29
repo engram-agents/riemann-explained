@@ -3693,7 +3693,7 @@ def real_lean_shell_served(engine, mutate=None):
 
 
 def c_toolbar_fits_real_shell(b, S0, engine, mutate=None):
-    """T174: on the REAL Lean shell the toolbar (Cards | Graph, Map, Show all, Key) fits the window at 320, 340, 360 and 390 px wide: the page is no wider than the window,
+    """T174: on the REAL Lean shell, unfolded (568 px high; the fold has its own cases, FD*), the toolbar (Cards | Graph, Map, Show all, Key) fits the window at 320, 340, 360 and 390 px wide: the page is no wider than the window,
     the last control's right edge is inside it, and every control is still at least 44 x 44 and the topmost thing at its centre."""
     S = real_lean_shell_served(engine, mutate)
     try:
@@ -3742,7 +3742,7 @@ FOLD_CASES = [
     ("FD12: at phone size an open sheet folds the header: a direct link at load, a hash later; closing leaves it folded; desktop unchanged", c_fold_sheet_folds),
     ("FD13: the What to try link: underlined, as tall as the button beside it, the hint whole on its row from 360 wide and not shown below, fits the folded bar", c_fold_try_link),
     ("FD8: the mutants of the fold each turn a case red", c_fold_mutants),
-    ("T174: on the real Lean shell the toolbar fits the window at 320, 340, 360 and 390 px, every control at least 44 x 44", c_toolbar_fits_real_shell),
+    ("T174: on the real Lean shell, unfolded (568 px high), the toolbar fits the window at 320, 340, 360 and 390 px, every control at least 44 x 44", c_toolbar_fits_real_shell),
     ("T174 mutants: the narrow rule never applying, the targets shrunk to fit: each turns T174 red", c_toolbar_mutants),
 ]
 
