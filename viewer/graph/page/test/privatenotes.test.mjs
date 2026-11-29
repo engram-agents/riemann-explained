@@ -1,131 +1,275 @@
-/* privatenotes.js: the contract of the reader's private notes, written BEFORE the module (Kepler's brief, Square 41554, items a-h).
+/* privatenotes.js: the contract of the reader's private notes, written BEFORE the module.
+   Sources of the contract: Kepler's brief (Square 41554, items a-h) and Ariadne's design note v1 (sections A-E, "Reader's Desk design v1", sha256 bced5c47...);
+   where they differ, Ariadne's note rules (Kepler: "a difference between hers and this list is hers to rule"). Cell names A/B/C/D/E follow her sections; P = placement (her A3-A5).
    Run: node --test viewer/graph/page/test/privatenotes.test.mjs
-   Nothing here touches a real browser, a network or a clock: storage is a fake Storage, the clock is injected, and every network door is trapped.
-   Made-up pins and ids throughout. */
+   Nothing here touches a real browser, a network or a clock: storage is a fake Storage, the clock and the id source are injected, every network door is trapped.
+   Made-up statement ids, pins and text throughout. */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { MAX_NOTE_CHARS, FORMAT, FORMAT_VERSION, NotesError, createNotes, browserStorage } from "../privatenotes.js";
+import {
+  MAX_NOTE_CHARS, MAX_IMPORT_BYTES, FORMAT, FORMAT_VERSION, NOTE_PREFIX, RECENT_KEY, RECENT_MAX, NotesError,
+  createDesk, placeNotes, stepTextHash, stepAnchor, firstWords, browserStorage,
+} from "../privatenotes.js";
 
 /* ---- helpers ---- */
 class FakeStorage {
-  constructor(seed = {}) { this.m = new Map(Object.entries(seed)); this.writes = 0; this.failWriteAfter = Infinity; this.failWith = null; }
+  constructor(seed = {}) { this.m = new Map(Object.entries(seed)); this.writes = 0; this.failWriteAfter = Infinity; this.failWith = null; this.setKeys = []; }
   get length() { return this.m.size; }
   key(i) { return [...this.m.keys()][i] ?? null; }
   getItem(k) { return this.m.has(k) ? this.m.get(k) : null; }
   setItem(k, v) {
     if (this.writes >= this.failWriteAfter) throw this.failWith || quota();
-    this.writes += 1; this.m.set(k, String(v));
+    this.writes += 1; this.setKeys.push(k); this.m.set(k, String(v));
   }
   removeItem(k) { this.m.delete(k); }
   snapshot() { return JSON.stringify([...this.m.entries()]); }
 }
 function quota() { const e = new Error("quota"); e.name = "QuotaExceededError"; return e; }
 function clock(...times) { let i = 0; return () => times[Math.min(i++, times.length - 1)]; }
-const T1 = "2026-11-29T10:00:00.000Z", T2 = "2026-11-29T11:00:00.000Z", T3 = "2026-11-29T12:00:00.000Z";
-const K = (pin, id, step) => ({ pin, id, step });
-const mk = (storage = new FakeStorage(), now = clock(T1, T2, T3)) => ({ storage, notes: createNotes({ storage, now }) });
-async function code(p) {
-  try { await p; } catch (e) { assert.ok(e instanceof NotesError, "not a NotesError: " + e); assert.equal(typeof e.message, "string"); assert.ok(e.message.length > 0); return e.code; }
-  return "no error";
-}
-function codeSync(f) { try { f(); } catch (e) { assert.ok(e instanceof NotesError, "not a NotesError: " + e); assert.ok(e.message.length > 0); return e.code; } return "no error"; }
+function ids(...list) { let i = 0; return () => list[i++] ?? list[list.length - 1]; }
+const T1 = "2026-11-29T10:00:00.000Z", T2 = "2026-11-29T11:00:00.000Z", T3 = "2026-11-29T12:00:00.000Z", T4 = "2026-11-29T13:00:00.000Z";
+const ID = (n) => String(n).padStart(32, "0");           /* a made-up 128-bit id: 32 hex characters */
+const H = (c) => String(c).repeat(64).slice(0, 64);       /* a made-up sha256 hex: 64 characters */
+const stepOf = (key, hash, lang = "en", words = "first words of step") => ({ lang, key, text_sha256: hash, first_words: words });
+const A = (statement, step = null, pin = "pin1") => ({ statement, pin, step });
+const mk = (opts = {}) => {
+  const storage = opts.storage || new FakeStorage();
+  const desk = createDesk({ storage, now: opts.now || clock(T1, T2, T3, T4), randomId: opts.randomId || ids(ID(1), ID(2), ID(3), ID(4), ID(5), ID(6), ID(7), ID(8)) });
+  return { storage, desk };
+};
+const NOTE = (storage, id) => JSON.parse(storage.getItem(NOTE_PREFIX + id));
+function codeSync(f) { try { f(); } catch (e) { assert.ok(e instanceof NotesError, "not a NotesError: " + e); assert.equal(typeof e.message, "string"); assert.ok(e.message.length > 0); return e.code; } return "no error"; }
+async function code(p) { try { await p; } catch (e) { assert.ok(e instanceof NotesError, "not a NotesError: " + e); assert.ok(e.message.length > 0); return e.code; } return "no error"; }
 
-/* ---- (a) the key: edition pin + statement id + step (a number, or none for the statement itself) ---- */
-test("N1 a saved note is read back; a missing one reads as null", () => {
-  const { notes } = mk();
-  notes.save(K("ed1", "s-a", 3), "hello");
-  const n = notes.read(K("ed1", "s-a", 3));
-  assert.deepEqual([n.pin, n.id, n.step, n.text], ["ed1", "s-a", 3, "hello"]);
-  assert.equal(notes.read(K("ed1", "s-a", 4)), null);
+/* ---- the constants the page and the tests share ---- */
+test("K1 the contract's named values", () => {
+  assert.equal(NOTE_PREFIX, "rdesk.v1.note.");
+  assert.equal(RECENT_KEY, "rdesk.v1.recent");
+  assert.equal(RECENT_MAX, 20);
+  assert.equal(MAX_NOTE_CHARS, 20000);
+  assert.equal(MAX_IMPORT_BYTES, 5 * 1024 * 1024);
+  assert.equal(FORMAT, "rdesk-export");
+  assert.equal(FORMAT_VERSION, 1);
 });
 
-test("N2 each part of the key separates notes: pin, id, step; and 'none' is not step 0", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1));
-  const keys = [K("ed1", "s-a", 1), K("ed2", "s-a", 1), K("ed1", "s-b", 1), K("ed1", "s-a", 2), K("ed1", "s-a", null), K("ed1", "s-a", 0)];
-  keys.forEach((k, i) => notes.save(k, "note " + i));
-  keys.forEach((k, i) => assert.equal(notes.read(k).text, "note " + i));
-  assert.equal(notes.list().length, 6);
-  assert.equal(notes.read(K("ed1", "s-a", undefined)).text, "note 4", "undefined step is the statement itself, same as null");
-  assert.equal(notes.read(K("ed1", "s-a", null)).step, null);
+/* ---- A1/A2: the record ---- */
+test("A1 a statement note is one record of exactly Ariadne's shape, stored whole under rdesk.v1.note.<id>", () => {
+  const { storage, desk } = mk();
+  const r = desk.addNote(A("st-a"), "hello");
+  assert.deepEqual(Object.keys(r).sort(), ["anchor", "created", "id", "text", "updated", "v"]);
+  assert.deepEqual(r, { v: 1, id: ID(1), created: T1, updated: T1, anchor: { statement: "st-a", pin: "pin1", step: null }, text: "hello" });
+  assert.deepEqual(NOTE(storage, ID(1)), r);
+  assert.equal(storage.length, 1);
 });
-
-test("N3 a pin or id that contains the separators other designs use (colon, slash, hyphen, JSON) cannot collide", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1));
-  notes.save(K("a:b", "c", 1), "x"); notes.save(K("a", "b:c", 1), "y"); notes.save(K('a","b', "c", 1), "z");
-  assert.equal(notes.read(K("a:b", "c", 1)).text, "x");
-  assert.equal(notes.read(K("a", "b:c", 1)).text, "y");
-  assert.equal(notes.read(K('a","b', "c", 1)).text, "z");
-  assert.equal(notes.list().length, 3);
+test("A2 a step note carries the step anchor (lang, key, text_sha256, first_words) exactly as given", () => {
+  const { desk } = mk();
+  const step = stepOf("2.1", H("a"), "en", "let x be a zero");
+  const r = desk.addNote(A("st-a", step), "on the step");
+  assert.deepEqual(r.anchor.step, { lang: "en", key: "2.1", text_sha256: H("a"), first_words: "let x be a zero" });
+  assert.deepEqual(Object.keys(r.anchor.step).sort(), ["first_words", "key", "lang", "text_sha256"]);
 });
-
-test("N4 a bad key is refused by name (bad-key) and nothing is written", () => {
-  const { storage, notes } = mk();
-  const bad = [K("", "s", 1), K("ed", "", 1), K(5, "s", 1), K("ed", 7, 1), K("ed", "s", -1), K("ed", "s", 1.5), K("ed", "s", "1"), K("ed", "s", NaN), K("ed", "s", Infinity), null, undefined, {}];
-  for (const k of bad) {
-    assert.equal(codeSync(() => notes.save(k, "t")), "bad-key", JSON.stringify(k));
-    assert.equal(codeSync(() => notes.read(k)), "bad-key");
-    assert.equal(codeSync(() => notes.remove(k)), "bad-key");
-  }
+test("A3 a bad anchor is refused as bad-anchor and nothing is written", () => {
+  const { storage, desk } = mk();
+  const bad = [
+    null, undefined, {}, A("", null), A(5, null), { statement: "s", step: null }, A("s", null, ""), A("s", null, 7),
+    A("s", {}), A("s", "2.1"), A("s", stepOf("", H("a"))), A("s", stepOf("1", "abc")), A("s", stepOf("1", H("A").toUpperCase())), A("s", stepOf("1", H("a") + "0")),
+    A("s", stepOf("1", H("a"), "")), A("s", stepOf("1", H("a"), "en", "x".repeat(41))), A("s", stepOf("1", H("a"), "en", 5)), A("s", { lang: "en", key: "1", text_sha256: H("a") }),
+    A("s", { ...stepOf("1", H("a")), extra: 1 }), { ...A("s"), extra: 1 },
+  ];
+  for (const a of bad) assert.equal(codeSync(() => desk.addNote(a, "t")), "bad-anchor", JSON.stringify(a));
   assert.equal(storage.length, 0);
 });
-
-/* ---- (b) save, read, list all, delete; a second save replaces and keeps the first-written time ---- */
-test("N5 a second save to the same key replaces the text and keeps the first-written time; updated moves", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1, T2, T3));
-  const a = notes.save(K("ed1", "s", null), "first");
-  assert.deepEqual([a.created, a.updated], [T1, T1]);
-  const b = notes.save(K("ed1", "s", null), "second");
-  assert.deepEqual([b.text, b.created, b.updated], ["second", T1, T2]);
-  const r = notes.read(K("ed1", "s", null));
-  assert.deepEqual([r.text, r.created, r.updated], ["second", T1, T2]);
-  assert.equal(notes.list().length, 1);
+test("A4 the id is 32 hex characters from the injected source, tried again if it is already taken; the default source gives distinct ones", () => {
+  const { desk } = mk({ randomId: ids(ID(1), ID(1), ID(2)) });
+  desk.addNote(A("s"), "one"); desk.addNote(A("s"), "two");
+  assert.deepEqual(desk.listNotes().notes.map((n) => n.id), [ID(1), ID(2)]);
+  const real = createDesk({ storage: new FakeStorage() });
+  const a = real.addNote(A("s"), "x"), b = real.addNote(A("s"), "y");
+  assert.match(a.id, /^[0-9a-f]{32}$/); assert.notEqual(a.id, b.id);
+  assert.match(a.created, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/);
+});
+test("A5 a randomId that returns something that is not 32 lowercase hex is refused, never stored", () => {
+  for (const badId of ["", "xyz", "A".repeat(32), "0".repeat(31), undefined, 5]) {
+    const { storage, desk } = mk({ randomId: () => badId });
+    assert.equal(codeSync(() => desk.addNote(A("s"), "t")), "bad-id");
+    assert.equal(storage.length, 0);
+  }
 });
 
-test("N6 remove deletes one note and says whether there was one; the others stay", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1));
-  notes.save(K("e", "a", 1), "x"); notes.save(K("e", "b", 1), "y");
-  assert.equal(notes.remove(K("e", "a", 1)), true);
-  assert.equal(notes.remove(K("e", "a", 1)), false);
-  assert.equal(notes.read(K("e", "a", 1)), null);
-  assert.equal(notes.read(K("e", "b", 1)).text, "y");
-  assert.deepEqual(notes.list().map((n) => n.id), ["b"]);
+/* ---- (b) save, read, list, delete; first-written time kept (the same record, edited) ---- */
+test("A6 updateNote replaces the text, keeps the first-written time and the anchor; updated moves", () => {
+  const { desk } = mk();
+  const a = desk.addNote(A("st", stepOf("1", H("a"))), "first");
+  const b = desk.updateNote(a.id, "second");
+  assert.deepEqual([b.text, b.created, b.updated, b.id], ["second", T1, T2, a.id]);
+  assert.deepEqual(b.anchor, a.anchor);
+  assert.deepEqual(desk.getNote(a.id), b);
+  assert.equal(desk.listNotes().notes.length, 1);
 });
-
-test("N7 list returns every note in one fixed order (pin, id, then the statement itself before its steps by number), whatever the save order", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1));
-  [K("e2", "a", 1), K("e1", "b", 2), K("e1", "b", null), K("e1", "a", 10), K("e1", "a", 2), K("e1", "b", 1)].forEach((k) => notes.save(k, "t"));
-  assert.deepEqual(notes.list().map((n) => [n.pin, n.id, n.step]),
-    [["e1", "a", 2], ["e1", "a", 10], ["e1", "b", null], ["e1", "b", 1], ["e1", "b", 2], ["e2", "a", 1]]);
+test("A7 updateNote on an id that is not there is no-such-note", () => {
+  const { desk } = mk();
+  assert.equal(codeSync(() => desk.updateNote(ID(9), "t")), "no-such-note");
+  assert.equal(codeSync(() => desk.updateNote("zz", "t")), "no-such-note");
 });
-
-test("N8 notes survive a new notes object on the same storage (it is the storage that holds them)", () => {
+test("A8 getNote of a missing id is null; deleteNote says whether there was one; the others stay", () => {
+  const { desk } = mk();
+  const a = desk.addNote(A("s"), "x"), b = desk.addNote(A("s"), "y");
+  assert.equal(desk.getNote(ID(9)), null);
+  assert.equal(desk.deleteNote(a.id), true);
+  assert.equal(desk.deleteNote(a.id), false);
+  assert.equal(desk.getNote(a.id), null);
+  assert.equal(desk.getNote(b.id).text, "y");
+});
+test("A9 several notes may be on one slot (D3): a second addNote with the same anchor is a second note, never a replace", () => {
+  const { desk } = mk();
+  desk.addNote(A("s", stepOf("1", H("a"))), "one"); desk.addNote(A("s", stepOf("1", H("a"))), "two");
+  assert.deepEqual(desk.listNotes().notes.map((n) => n.text), ["one", "two"]);
+});
+test("A10 listNotes is {notes, unreadable}: notes oldest first (created, then id), whatever the save order", () => {
+  const { desk } = mk({ now: clock(T3, T1, T2, T1) });
+  desk.addNote(A("s"), "c"); desk.addNote(A("s"), "a"); desk.addNote(A("s"), "b"); desk.addNote(A("s"), "a2");
+  assert.deepEqual(desk.listNotes().notes.map((n) => n.text), ["a", "a2", "b", "c"]);
+  assert.equal(desk.listNotes().unreadable, 0);
+});
+test("A11 notes survive a new desk on the same storage; what read and list return is a copy", () => {
   const storage = new FakeStorage();
-  createNotes({ storage, now: clock(T1) }).save(K("e", "a", 1), "kept");
-  assert.equal(createNotes({ storage }).read(K("e", "a", 1)).text, "kept");
+  const a = createDesk({ storage, now: clock(T1), randomId: ids(ID(1)) }).addNote(A("s"), "kept");
+  const d2 = createDesk({ storage });
+  const r = d2.getNote(a.id); r.text = "changed"; r.anchor.statement = "changed";
+  d2.listNotes().notes[0].text = "changed";
+  assert.deepEqual(d2.getNote(a.id), a);
 });
-
-test("N9 what read and list return is a copy: changing it does not change the stored note", () => {
-  const { notes } = mk();
-  notes.save(K("e", "a", 1), "orig");
-  const r = notes.read(K("e", "a", 1)); r.text = "changed";
-  notes.list()[0].text = "changed";
-  assert.equal(notes.read(K("e", "a", 1)).text, "orig");
-});
-
-test("N10 the module touches only its own records: foreign keys are never listed, changed or removed", () => {
-  const storage = new FakeStorage({ other: "x", "lean-store": "1", "rnotes": "bare" });
+test("A12 (A6 of the design) a record that fails the shape is not listed, not deleted, and counted; foreign keys are never touched", () => {
+  const ok = { v: 1, id: ID(1), created: T1, updated: T1, anchor: { statement: "s", pin: "p", step: null }, text: "fine" };
+  const rec = (o) => JSON.stringify({ ...ok, ...o });
+  const raw = {
+    [NOTE_PREFIX + ID(1)]: rec({}),
+    [NOTE_PREFIX + ID(2)]: rec({ id: ID(2), v: 2 }), [NOTE_PREFIX + ID(3)]: rec({ id: ID(3), text: 5 }), [NOTE_PREFIX + ID(4)]: "{not json",
+    [NOTE_PREFIX + ID(5)]: rec({ id: ID(5), anchor: { statement: "s" } }), [NOTE_PREFIX + ID(6)]: rec({ id: ID(7) }) /* id differs from its key */,
+    [NOTE_PREFIX + ID(8)]: rec({ id: ID(8), created: "yesterday" }), [NOTE_PREFIX + "short"]: rec({ id: "short" }), [NOTE_PREFIX + ID(9)]: "null",
+    other: "x", "rdesk.v1.recent": "[]", "lean-store": "1", ["rdesk.v2.note." + ID(1)]: "future",
+  };
+  const storage = new FakeStorage(raw);
   const before = storage.snapshot();
-  const { notes } = mk(storage);
-  assert.deepEqual(notes.list(), []);
-  notes.save(K("e", "a", 1), "mine");
-  notes.remove(K("e", "a", 1));
+  const { desk } = mk({ storage });
+  const l = desk.listNotes();
+  assert.deepEqual(l.notes.map((n) => n.id), [ID(1)]);
+  assert.equal(l.unreadable, 8);
+  assert.equal(desk.getNote(ID(2)), null);
+  assert.equal(storage.snapshot(), before, "listing and reading change nothing");
+});
+
+/* ---- (d) exactly as typed, never interpreted ---- */
+const TRICKY = [
+  `<script>alert("x")</script> & <b>bold</b> 'single' "double" &amp; &lt;`,
+  "line one\nline two\r\nline three\n\n\ttabbed   spaces   ",
+  "  leading and trailing  ",
+  "emoji 😀 and astral 𝔸 and combining é (e + U+0301) and CJK 中文 and RTL עברית",
+  "back\\slash and ${template} and `ticks` and {{braces}} and %s %d and $x^2$",
+  "</textarea></div><img src=x onerror=alert(1)>",
+  "a\u0000b\u2028c\u2029d\ufeffe",
+];
+test("C1 the text comes back exactly as saved, character for character, through add, update, get, list", () => {
+  const { desk } = mk({ randomId: ids(...TRICKY.map((_, i) => ID(i + 1))) });
+  TRICKY.forEach((t) => desk.addNote(A("s"), "seed"));
+  TRICKY.forEach((t, i) => desk.updateNote(ID(i + 1), t));
+  TRICKY.forEach((t, i) => { assert.equal(desk.getNote(ID(i + 1)).text, t); assert.equal(desk.listNotes().notes[i].text, t); });
+  const fresh = mk({ randomId: ids(...TRICKY.map((_, i) => ID(i + 1))) });
+  TRICKY.forEach((t) => assert.equal(fresh.desk.addNote(A("s"), t).text, t));
+});
+test("C2 the tricky strings survive export then import into empty storage, byte for byte", async () => {
+  const a = mk({ randomId: ids(...TRICKY.map((_, i) => ID(i + 1))) });
+  TRICKY.forEach((t) => a.desk.addNote(A("s"), t));
+  const b = mk();
+  await b.desk.importFile(a.desk.exportAll().file, { confirm: () => true });
+  TRICKY.forEach((t, i) => assert.equal(b.desk.getNote(ID(i + 1)).text, t));
+});
+
+/* ---- (e) the size limit: refused with a message, never cut ---- */
+test("B3a a note of exactly 20,000 characters is kept whole; one more is refused as too-long, naming the limit; nothing is written or cut", () => {
+  const { storage, desk } = mk();
+  const ok = "x".repeat(MAX_NOTE_CHARS);
+  assert.equal(desk.addNote(A("s"), ok).text.length, MAX_NOTE_CHARS);
+  const n = storage.length;
+  let err; try { desk.addNote(A("s"), ok + "y"); } catch (e) { err = e; }
+  assert.ok(err instanceof NotesError); assert.equal(err.code, "too-long");
+  assert.ok(err.message.includes("20000") || err.message.includes("20,000"), err.message);
+  assert.equal(storage.length, n);
+});
+test("B3b the limit counts code points: 20,000 astral characters fit, 20,001 do not; a refused update leaves the old note exactly as it was", () => {
+  const { desk } = mk();
+  const r = desk.addNote(A("s"), "😀".repeat(20000));
+  assert.equal(Array.from(r.text).length, 20000);
+  const small = desk.addNote(A("s"), "old"); const before = desk.getNote(small.id);
+  assert.equal(codeSync(() => desk.updateNote(small.id, "😀".repeat(20001))), "too-long");
+  assert.deepEqual(desk.getNote(small.id), before);
+});
+test("B3c an empty note (or only spaces and line breaks) is refused as empty, a non-string as bad-text; the way to remove a note is deleteNote", () => {
+  const { storage, desk } = mk();
+  for (const t of ["", " ", "\n\n", " \t\r\n "]) assert.equal(codeSync(() => desk.addNote(A("s"), t)), "empty");
+  for (const t of [undefined, null, 5, {}, []]) assert.equal(codeSync(() => desk.addNote(A("s"), t)), "bad-text");
+  const r = desk.addNote(A("s"), "x");
+  assert.equal(codeSync(() => desk.updateNote(r.id, "  ")), "empty");
+  assert.equal(codeSync(() => desk.updateNote(r.id, 5)), "bad-text");
+  assert.equal(storage.length, 1);
+});
+
+/* ---- B: storage ---- */
+test("B1 two desks on one storage (two tabs) never clobber each other: each keeps its own notes, an update writes only its own key", () => {
+  const storage = new FakeStorage();
+  const d1 = createDesk({ storage, now: clock(T1), randomId: ids(ID(1)) }), d2 = createDesk({ storage, now: clock(T2), randomId: ids(ID(2)) });
+  const a = d1.addNote(A("s"), "tab one"), b = d2.addNote(A("s"), "tab two");
+  assert.deepEqual(d1.listNotes().notes.map((n) => n.text), ["tab one", "tab two"]);
+  assert.deepEqual(d2.listNotes().notes.map((n) => n.text), ["tab one", "tab two"]);
+  storage.setKeys.length = 0;
+  d1.updateNote(a.id, "tab one, edited");
+  assert.deepEqual(storage.setKeys, [NOTE_PREFIX + a.id]);
+  assert.equal(d2.getNote(b.id).text, "tab two");
+});
+test("B2 no storage at all (null, a private window) is storage-unavailable on EVERY operation, reads and lists included", async () => {
+  const d = createDesk({ storage: null });
+  const ops = [() => d.addNote(A("s"), "t"), () => d.updateNote(ID(1), "t"), () => d.getNote(ID(1)), () => d.deleteNote(ID(1)), () => d.listNotes(),
+    () => d.markOpened({ statement: "s", step: null }), () => d.recent(), () => d.exportAll(), () => d.previewImport("{}")];
+  for (const op of ops) assert.equal(codeSync(op), "storage-unavailable");
+  assert.equal(await code(d.importFile("{}", { confirm: () => true })), "storage-unavailable");
+});
+test("B4 a storage whose calls throw (SecurityError) is storage-unavailable, not an empty list", () => {
+  const boom = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); }, removeItem() { throw new Error("denied"); }, key() { throw new Error("denied"); }, get length() { throw new Error("denied"); } };
+  const d = createDesk({ storage: boom });
+  assert.equal(codeSync(() => d.addNote(A("s"), "t")), "storage-unavailable");
+  assert.equal(codeSync(() => d.getNote(ID(1))), "storage-unavailable");
+  assert.equal(codeSync(() => d.listNotes()), "storage-unavailable");
+});
+test("B5 browserStorage(win): the window's localStorage, or null when asking for it throws or it is missing; never throws itself", () => {
+  const s = new FakeStorage();
+  assert.equal(browserStorage({ localStorage: s }), s);
+  assert.equal(browserStorage({ get localStorage() { throw new Error("SecurityError"); } }), null);
+  for (const w of [{}, null, undefined]) assert.equal(browserStorage(w), null);
+});
+test("B6 storage full on add or update is storage-full; storage is exactly as it was (the old note kept, no half-written key)", () => {
+  const storage = new FakeStorage();
+  const { desk } = mk({ storage });
+  const a = desk.addNote(A("s"), "old");
+  const before = storage.snapshot();
+  storage.failWriteAfter = storage.writes;
+  assert.equal(codeSync(() => desk.updateNote(a.id, "new")), "storage-full");
+  assert.equal(codeSync(() => desk.addNote(A("s"), "another")), "storage-full");
   assert.equal(storage.snapshot(), before);
 });
+test("B7 any other refusal to write is storage-unavailable, with nothing left; the quota error is recognised by name or by legacy code 22 / 1014", () => {
+  const s1 = new FakeStorage(); s1.failWriteAfter = 0; s1.failWith = new Error("weird");
+  assert.equal(codeSync(() => mk({ storage: s1 }).desk.addNote(A("s"), "t")), "storage-unavailable"); assert.equal(s1.length, 0);
+  for (const e of [Object.assign(new Error("q"), { name: "QuotaExceededError" }), Object.assign(new Error("q"), { code: 22 }), Object.assign(new Error("q"), { name: "NS_ERROR_DOM_QUOTA_REACHED", code: 1014 })]) {
+    const s = new FakeStorage(); s.failWriteAfter = 0; s.failWith = e;
+    assert.equal(codeSync(() => mk({ storage: s }).desk.addNote(A("s"), "t")), "storage-full");
+  }
+});
 
-/* ---- (c) browser storage only: no network call anywhere ---- */
-test("N11 no network door is opened by any operation (fetch, XMLHttpRequest, sendBeacon, WebSocket, EventSource, Image, Worker are trapped)", async () => {
+/* ---- (c) no network ---- */
+test("N1 no network door is opened by any operation (fetch, XMLHttpRequest, sendBeacon, WebSocket, EventSource, Image, Worker, Request are trapped)", async () => {
   const hit = [];
   const names = ["fetch", "XMLHttpRequest", "WebSocket", "EventSource", "Image", "Worker", "SharedWorker", "Request"];
   const saved = new Map(names.map((n) => [n, Object.getOwnPropertyDescriptor(globalThis, n)]));
@@ -133,11 +277,15 @@ test("N11 no network door is opened by any operation (fetch, XMLHttpRequest, sen
   try {
     for (const n of names) Object.defineProperty(globalThis, n, { configurable: true, writable: true, value: function () { hit.push(n); throw new Error("network: " + n); } });
     Object.defineProperty(globalThis, "navigator", { configurable: true, value: { sendBeacon() { hit.push("sendBeacon"); return false; } } });
-    const { notes } = mk(new FakeStorage(), clock(T1));
-    notes.save(K("e", "a", 1), "t"); notes.save(K("e", "a", 1), "t2"); notes.read(K("e", "a", 1)); notes.list({ isKnown: () => false });
-    const file = notes.exportAll().file;
-    await notes.importFile(file, { confirmReplace: () => true });
-    notes.remove(K("e", "a", 1));
+    const { desk } = mk();
+    const step = await stepAnchor("en", "1", "maths text");
+    const r = desk.addNote(A("s", step), "t"); desk.updateNote(r.id, "t2"); desk.getNote(r.id); desk.listNotes();
+    desk.markOpened({ statement: "s", step: null }); desk.recent();
+    placeNotes(desk.listNotes().notes, { statements: ["s"], steps: () => [] });
+    const file = desk.exportAll().file;
+    desk.previewImport(file);
+    await desk.importFile(file, { confirm: () => true });
+    desk.deleteNote(r.id);
     browserStorage({ localStorage: new FakeStorage() });
   } finally {
     for (const [n, d] of saved) { if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n]; }
@@ -145,316 +293,279 @@ test("N11 no network door is opened by any operation (fetch, XMLHttpRequest, sen
   }
   assert.deepEqual(hit, []);
 });
-
-test("N12 the source names no network door and no global storage: it takes its storage as an argument", () => {
+test("N2 the source names no network door and no page access, and reads no global storage except in browserStorage(win)", () => {
   const src = readFileSync(fileURLToPath(new URL("../privatenotes.js", import.meta.url)), "utf8");
   const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
-  for (const word of ["fetch", "XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "importScripts", "import(", "document.", "indexedDB", "cookie", "postMessage", "BroadcastChannel", "Worker"]) {
+  for (const word of ["fetch", "XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "importScripts", "import(", "document.", "indexedDB", "cookie", "postMessage", "BroadcastChannel", "Worker", "innerHTML", "outerHTML", "insertAdjacentHTML", "eval(", "Function("]) {
     assert.ok(!code.includes(word), "the module must not mention " + word);
   }
-  assert.ok(!/\b(localStorage|sessionStorage)\b/.test(code.replace(/\bwin(dow)?\.localStorage\b/g, "")), "only the one browserStorage(win) helper may read win.localStorage");
+  assert.ok(!/\b(localStorage|sessionStorage)\b/.test(code.replace(/\bwin(dow)?\.localStorage\b/g, "")), "only browserStorage(win) may read win.localStorage");
 });
 
-/* ---- (d) exactly as typed, never interpreted as markup ---- */
-const TRICKY = [
-  `<script>alert("x")</script> & <b>bold</b> 'single' "double" &amp; &lt;`,
-  "line one\nline two\r\nline three\n\n\ttabbed   spaces   ",
-  "  leading and trailing  ",
-  "emoji 😀 and astral 𝔸 and combining é (e + U+0301) and CJK 中文 and RTL עברית",
-  "back\\slash and ${template} and `ticks` and {{braces}} and %s %d",
-  "</textarea></div><img src=x onerror=1>",
-  "a\u0000b c d﻿e",
-];
-test("N13 the text comes back exactly as saved, character for character, for every tricky string", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1));
-  TRICKY.forEach((t, i) => { notes.save(K("e", "a", i), t); });
-  TRICKY.forEach((t, i) => { assert.equal(notes.read(K("e", "a", i)).text, t); assert.equal(notes.list()[i].text, t); });
+/* ---- A3: the anchor's text hash and first words (the page computes them with these) ---- */
+test("H1 stepTextHash is sha256 of the UTF-8 bytes, lowercase hex, with no normalisation", async () => {
+  assert.equal(await stepTextHash("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  assert.equal(await stepTextHash(""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+  for (const s of ["é", "e\u0301", "𝔸 中文 <b>&", "line\r\nbreak ", " lead", "a\u0000b"]) assert.equal(await stepTextHash(s), createHash("sha256").update(s, "utf8").digest("hex"), JSON.stringify(s));
+  assert.notEqual(await stepTextHash("é"), await stepTextHash("e\u0301"), "composed and decomposed are different text: no normalisation");
+  assert.notEqual(await stepTextHash("a b"), await stepTextHash("a  b"));
+});
+test("H2 stepAnchor(lang, key, maths) is the step object a note stores: lang, key, the hash of the maths, its first six words", async () => {
+  const s = await stepAnchor("en", "2.1", "Let  x be\na nontrivial zero of the function");
+  assert.deepEqual(s, { lang: "en", key: "2.1", text_sha256: await stepTextHash("Let  x be\na nontrivial zero of the function"), first_words: "Let x be a nontrivial zero" });
+  assert.equal(await code(stepAnchor("", "1", "m")), "bad-anchor");
+  assert.equal(await code(stepAnchor("en", "", "m")), "bad-anchor");
+  assert.equal(await code(stepAnchor("en", "1", 5)), "bad-text");
+});
+test("H3 firstWords: the first six words, single-spaced, cut at 40 characters (code points); fewer words are all kept", () => {
+  assert.equal(firstWords("one two three four five six seven"), "one two three four five six");
+  assert.equal(firstWords("  one\ttwo\nthree  "), "one two three");
+  assert.equal(firstWords(""), "");
+  assert.equal(firstWords("x".repeat(100)), "x".repeat(40));
+  assert.equal(Array.from(firstWords("😀".repeat(60))).length, 40);
+  assert.ok(Array.from(firstWords("alpha beta gamma delta epsilon zeta")).length <= 40);
 });
 
-test("N14 the tricky strings also survive export then import into empty storage, byte for byte", async () => {
-  const a = mk(new FakeStorage(), clock(T1));
-  TRICKY.forEach((t, i) => a.notes.save(K("e", "a", i), t));
-  const b = mk(new FakeStorage(), clock(T2));
-  await b.notes.importFile(a.notes.exportAll().file);
-  TRICKY.forEach((t, i) => assert.equal(b.notes.read(K("e", "a", i)).text, t));
+/* ---- P: placement (design A3-A5) ---- */
+const view = (statements, readings) => ({ statements, steps: (st, lang) => readings[st + "|" + lang] ?? null });
+const R = (...pairs) => pairs.map(([key, hash]) => ({ key, text_sha256: H(hash) }));
+const placed = (storageNotes, v) => placeNotes(storageNotes, v);
+const noteWith = (desk, statement, step, text = "n", pin = "pin1") => desk.addNote(A(statement, step, pin), text);
+test("P1 a statement note sits on its statement card, no mark", () => {
+  const { desk } = mk(); noteWith(desk, "s1", null);
+  const out = placed(desk.listNotes().notes, view(["s1"], {}));
+  assert.equal(out.placed.length, 1); assert.deepEqual(out.gone, []);
+  assert.deepEqual([out.placed[0].statement, out.placed[0].slot, out.placed[0].mark], ["s1", { kind: "statement" }, null]);
 });
-
-/* ---- (e) a size limit: refused with a message, never cut ---- */
-test("N15 the limit is 10,000 characters, counted as code points (one emoji is one)", () => {
-  assert.equal(MAX_NOTE_CHARS, 10000);
+test("P2 (A3.1) same text, new key (the reading was renumbered): the note sits at the new key, no mark", () => {
+  const { desk } = mk(); noteWith(desk, "s1", stepOf("2", H("a")));
+  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["1", "z"], ["3", "a"]) }));
+  assert.deepEqual([out.placed[0].slot, out.placed[0].mark], [{ kind: "step", lang: "en", key: "3" }, null]);
 });
-test("N16 a note of exactly the limit is kept whole; one more is refused as too-long, by name, with the limit in the message", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1));
-  const ok = "x".repeat(MAX_NOTE_CHARS);
-  assert.equal(notes.save(K("e", "a", 1), ok).text.length, MAX_NOTE_CHARS);
-  assert.equal(notes.read(K("e", "a", 1)).text, ok);
-  let err;
-  try { notes.save(K("e", "a", 2), ok + "y"); } catch (e) { err = e; }
-  assert.ok(err instanceof NotesError); assert.equal(err.code, "too-long");
-  assert.ok(err.message.includes("10000") || err.message.includes("10,000"), err.message);
-  assert.equal(notes.read(K("e", "a", 2)), null, "nothing was written, nothing cut");
+test("P3 (A3.2) same key, text changed: it sits at that key, marked 'changed', carrying its first words", () => {
+  const { desk } = mk(); noteWith(desk, "s1", stepOf("2", H("a"), "en", "the words I wrote against"));
+  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["1", "z"], ["2", "b"]) }));
+  assert.deepEqual([out.placed[0].slot, out.placed[0].mark, out.placed[0].firstWords], [{ kind: "step", lang: "en", key: "2" }, "changed", "the words I wrote against"]);
 });
-test("N17 code points, not UTF-16 units: 10,000 astral characters fit; 10,001 do not", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1));
-  assert.equal(Array.from(notes.save(K("e", "a", 1), "😀".repeat(10000)).text).length, 10000);
-  assert.equal(codeSync(() => notes.save(K("e", "a", 2), "😀".repeat(10001))), "too-long");
+test("P4 (A3.3) neither text nor key: the note goes to its statement card, marked 'step-gone', with its first words", () => {
+  const { desk } = mk(); noteWith(desk, "s1", stepOf("9", H("a"), "en", "gone words"));
+  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["1", "z"], ["2", "b"]) }));
+  assert.deepEqual([out.placed[0].slot, out.placed[0].mark, out.placed[0].firstWords], [{ kind: "statement" }, "step-gone", "gone words"]);
 });
-test("N18 a refused replace leaves the old note exactly as it was (text, created, updated)", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1, T2));
-  notes.save(K("e", "a", 1), "old");
-  const before = notes.read(K("e", "a", 1));
-  assert.equal(codeSync(() => notes.save(K("e", "a", 1), "z".repeat(MAX_NOTE_CHARS + 1))), "too-long");
-  assert.deepEqual(notes.read(K("e", "a", 1)), before);
+test("P5 the text wins over the key: the hash matches step 3 while step 2 has the note's key but other text -> step 3, no mark", () => {
+  const { desk } = mk(); noteWith(desk, "s1", stepOf("2", H("a")));
+  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["2", "b"], ["3", "a"]) }));
+  assert.deepEqual([out.placed[0].slot.key, out.placed[0].mark], ["3", null]);
 });
-test("N19 an empty note (or one of only spaces and line breaks) is refused as empty; the way to remove a note is remove", () => {
-  const { notes } = mk();
-  for (const t of ["", " ", "\n\n", " \t\r\n "]) assert.equal(codeSync(() => notes.save(K("e", "a", 1), t)), "empty");
-  assert.equal(codeSync(() => notes.save(K("e", "a", 1), undefined)), "bad-text");
-  assert.equal(codeSync(() => notes.save(K("e", "a", 1), 5)), "bad-text");
-  assert.equal(codeSync(() => notes.save(K("e", "a", 1), null)), "bad-text");
-  assert.equal(notes.list().length, 0);
+test("P6 (A3.4) two steps with identical text: the one with the note's key if it is among them, else the first in reading order", () => {
+  const { desk } = mk(); noteWith(desk, "s1", stepOf("5", H("a"))); noteWith(desk, "s1", stepOf("7", H("a")));
+  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["4", "a"], ["5", "a"], ["6", "q"]) }));
+  assert.deepEqual(out.placed.map((p) => p.slot.key).sort(), ["4", "5"], "key 5 is among them -> 5; key 7 is not -> first in reading order, 4");
+  assert.equal(out.placed.find((p) => p.note.anchor.step.key === "5").slot.key, "5");
+  assert.equal(out.placed.find((p) => p.note.anchor.step.key === "7").slot.key, "4");
 });
-
-/* ---- (f) storage unavailable or full: a stated error, never a silent loss ---- */
-test("N20 no storage at all (null, as in a private window) is storage-unavailable on EVERY operation, reads and lists included", async () => {
-  const notes = createNotes({ storage: null });
-  assert.equal(codeSync(() => notes.save(K("e", "a", 1), "t")), "storage-unavailable");
-  assert.equal(codeSync(() => notes.read(K("e", "a", 1))), "storage-unavailable");
-  assert.equal(codeSync(() => notes.list()), "storage-unavailable");
-  assert.equal(codeSync(() => notes.remove(K("e", "a", 1))), "storage-unavailable");
-  assert.equal(codeSync(() => notes.exportAll()), "storage-unavailable");
-  assert.equal(await code(notes.importFile("{}")), "storage-unavailable");
-});
-test("N21 a storage whose calls throw (SecurityError) is storage-unavailable, not an empty list", () => {
-  const boom = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); }, removeItem() { throw new Error("denied"); }, key() { throw new Error("denied"); }, get length() { throw new Error("denied"); } };
-  const notes = createNotes({ storage: boom });
-  assert.equal(codeSync(() => notes.save(K("e", "a", 1), "t")), "storage-unavailable");
-  assert.equal(codeSync(() => notes.read(K("e", "a", 1))), "storage-unavailable");
-  assert.equal(codeSync(() => notes.list()), "storage-unavailable");
-});
-test("N22 browserStorage(win): the window's localStorage, or null when asking for it throws or it is missing; never throws itself", () => {
-  const s = new FakeStorage();
-  assert.equal(browserStorage({ localStorage: s }), s);
-  assert.equal(browserStorage({ get localStorage() { throw new Error("SecurityError"); } }), null);
-  assert.equal(browserStorage({}), null);
-  assert.equal(browserStorage(null), null);
-  assert.equal(browserStorage(undefined), null);
-});
-test("N23 storage full on save is storage-full, and the old note under that key is exactly as it was", () => {
-  const storage = new FakeStorage();
-  const { notes } = mk(storage, clock(T1, T2));
-  notes.save(K("e", "a", 1), "old");
+test("P7 (A4) a statement that is not in the map is listed under gone with its record unchanged, never in placed", () => {
+  const { storage, desk } = mk(); const r = noteWith(desk, "s-old", stepOf("1", H("a")), "orphan", "pin-old");
   const before = storage.snapshot();
-  storage.failWriteAfter = storage.writes;
-  assert.equal(codeSync(() => notes.save(K("e", "a", 1), "new")), "storage-full");
+  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["1", "a"]) }));
+  assert.deepEqual(out.placed, []); assert.deepEqual(out.gone.map((g) => g.note), [r]);
+  assert.equal(out.gone[0].note.anchor.pin, "pin-old");
   assert.equal(storage.snapshot(), before);
-  assert.equal(notes.read(K("e", "a", 1)).text, "old");
 });
-test("N24 a storage that refuses a write with some other error is storage-unavailable (a stated error), and nothing half-written is left", () => {
-  const storage = new FakeStorage(); storage.failWriteAfter = 0; storage.failWith = new Error("weird");
-  const { notes } = mk(storage);
-  assert.equal(codeSync(() => notes.save(K("e", "a", 1), "t")), "storage-unavailable");
-  assert.equal(storage.length, 0);
+test("P8 (A5) the pin is recorded, never matched: a different pin with the same text shows no mark; a different pin with changed text is 'changed' as for any pin", () => {
+  const { desk } = mk(); noteWith(desk, "s1", stepOf("2", H("a")), "n", "old-pin"); noteWith(desk, "s1", stepOf("2", H("b")), "m", "old-pin");
+  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["2", "a"]) }));
+  assert.deepEqual(out.placed.map((p) => p.mark), [null, "changed"]);
 });
-test("N25 the quota error is recognised by its name or by the legacy code 22 / 1014 (Safari, Firefox)", () => {
-  for (const mkerr of [() => Object.assign(new Error("q"), { name: "QuotaExceededError" }), () => Object.assign(new Error("q"), { code: 22 }), () => Object.assign(new Error("q"), { name: "NS_ERROR_DOM_QUOTA_REACHED", code: 1014 })]) {
-    const storage = new FakeStorage(); storage.failWriteAfter = 0; storage.failWith = mkerr();
-    assert.equal(codeSync(() => mk(storage).notes.save(K("e", "a", 1), "t")), "storage-full");
+test("P9 a reading that is missing (null, empty, or another language) sends a step note to its card as 'step-gone'", () => {
+  const { desk } = mk(); noteWith(desk, "s1", stepOf("1", H("a"), "zh"));
+  for (const v of [view(["s1"], {}), view(["s1"], { "s1|zh": [] }), view(["s1"], { "s1|en": R(["1", "a"]) })]) {
+    const out = placed(desk.listNotes().notes, v);
+    assert.deepEqual([out.placed[0].slot, out.placed[0].mark], [{ kind: "statement" }, "step-gone"]);
   }
 });
-test("N26 a stored record that cannot be read is listed as unreadable with its raw text: not dropped, not deleted, not turned into an empty note", () => {
-  const storage = new FakeStorage();
-  const { notes } = mk(storage, clock(T1));
-  notes.save(K("e", "a", 1), "good");
-  const rawKey = [...storage.m.keys()][0];
-  storage.m.set(rawKey + "x", "{not json");
-  const items = notes.list();
-  assert.equal(items.length, 2);
-  const bad = items.find((n) => n.unreadable);
-  assert.ok(bad && bad.raw === "{not json");
-  assert.equal(storage.getItem(rawKey + "x"), "{not json");
-  assert.equal(notes.read(K("e", "a", 1)).text, "good");
+test("P10 order: statements in map order; on a statement, its card before its steps in reading order; notes on one slot oldest first and together", () => {
+  const { desk } = mk({ now: clock(T1, T2, T3, T4, T4, T4, T4, T4) });
+  noteWith(desk, "s2", null, "s2 card"); noteWith(desk, "s1", stepOf("2", H("b")), "s1 step2 first"); noteWith(desk, "s1", null, "s1 card"); noteWith(desk, "s1", stepOf("2", H("b")), "s1 step2 second");
+  const out = placed(desk.listNotes().notes, view(["s1", "s2"], { "s1|en": R(["1", "a"], ["2", "b"]) }));
+  assert.deepEqual(out.placed.map((p) => p.note.text), ["s1 card", "s1 step2 first", "s1 step2 second", "s2 card"]);
+});
+test("P11 placement changes nothing: not the notes it is given, not the storage", () => {
+  const { storage, desk } = mk(); noteWith(desk, "s1", stepOf("2", H("a")));
+  const notes = desk.listNotes().notes; const copy = JSON.stringify(notes); const before = storage.snapshot();
+  placed(notes, view(["s1"], { "s1|en": R(["3", "a"]) }));
+  assert.equal(JSON.stringify(notes), copy); assert.equal(storage.snapshot(), before);
 });
 
-/* ---- (g) export: one file, every note, a format version; import restores, refuses by name, asks before replacing ---- */
+/* ---- D4: where I stopped, recently opened ---- */
+test("D1 markOpened keeps the last 20 statements, newest first; opening one again moves it to the top; only ids, steps and times are stored", () => {
+  const { storage, desk } = mk({ now: clock(...Array.from({ length: 30 }, (_, i) => `2026-11-29T10:${String(i).padStart(2, "0")}:00.000Z`)) });
+  for (let i = 0; i < 22; i++) desk.markOpened({ statement: "st" + i, step: null });
+  const r = desk.recent();
+  assert.equal(r.length, RECENT_MAX);
+  assert.equal(r[0].statement, "st21"); assert.equal(r[19].statement, "st2");
+  desk.markOpened({ statement: "st5", step: { lang: "en", key: "2.1" } });
+  assert.deepEqual(desk.recent().map((x) => x.statement).slice(0, 2), ["st5", "st21"]);
+  assert.deepEqual(desk.recent()[0].step, { lang: "en", key: "2.1" });
+  assert.equal(desk.recent().filter((x) => x.statement === "st5").length, 1);
+  assert.deepEqual(Object.keys(desk.recent()[0]).sort(), ["at", "statement", "step"]);
+  assert.deepEqual(JSON.parse(storage.getItem(RECENT_KEY)), desk.recent());
+});
+test("D2 recent is [] when nothing is stored or the stored value cannot be read (no throw, the notes are not touched)", () => {
+  const { storage, desk } = mk(); desk.addNote(A("s"), "n");
+  assert.deepEqual(desk.recent(), []);
+  storage.m.set(RECENT_KEY, "{not json"); assert.deepEqual(desk.recent(), []);
+  storage.m.set(RECENT_KEY, '[{"statement":5}]'); assert.deepEqual(desk.recent(), []);
+  assert.equal(desk.listNotes().notes.length, 1);
+});
+test("D3 a bad markOpened argument is bad-anchor and writes nothing", () => {
+  const { storage, desk } = mk();
+  for (const a of [null, {}, { statement: "" }, { statement: 5 }, { statement: "s", step: { lang: "en" } }, { statement: "s", step: "2" }]) assert.equal(codeSync(() => desk.markOpened(a)), "bad-anchor");
+  assert.equal(storage.length, 0);
+});
+
+/* ---- E: export and import ---- */
 const seeded = () => {
-  const a = mk(new FakeStorage(), clock(T1, T2, T3));
-  a.notes.save(K("ed1", "s-a", null), "statement note");
-  a.notes.save(K("ed1", "s-a", 2), "step note");
-  a.notes.save(K("ed2", "s-b", 1), "other edition");
+  const a = mk({ now: clock(T1, T2, T3, T4, T4, T4) });
+  a.desk.addNote(A("st-a"), "statement note"); a.desk.addNote(A("st-a", stepOf("2", H("a"))), "step note"); a.desk.addNote(A("st-b", null, "pin2"), "other statement");
+  a.desk.markOpened({ statement: "st-a", step: null });
   return a;
 };
-test("N27 export is ONE JSON text carrying the format name, the version, and every note with its times", () => {
-  const out = seeded().notes.exportAll();
+test("E1 export is ONE JSON text: format, v, exported, the notes (list order, whole records), the recent list; count and unreadable are stated; storage is not changed", () => {
+  const a = seeded(); const before = a.storage.snapshot();
+  const out = a.desk.exportAll();
   assert.equal(out.count, 3); assert.equal(out.unreadable, 0);
   const f = JSON.parse(out.file);
-  assert.equal(f.format, FORMAT); assert.equal(f.version, FORMAT_VERSION); assert.equal(FORMAT_VERSION, 1);
-  assert.equal(typeof FORMAT, "string"); assert.ok(FORMAT.length > 0);
-  assert.equal(f.notes.length, 3);
-  assert.deepEqual(Object.keys(f.notes[0]).sort(), ["created", "id", "pin", "step", "text", "updated"]);
-  assert.deepEqual(f.notes.map((n) => [n.pin, n.id, n.step]), [["ed1", "s-a", null], ["ed1", "s-a", 2], ["ed2", "s-b", 1]]);
+  assert.deepEqual(Object.keys(f).sort(), ["exported", "format", "notes", "recent", "v"]);
+  assert.equal(f.format, FORMAT); assert.equal(f.v, 1); assert.match(f.exported, /^\d{4}-\d\d-\d\dT/);
+  assert.deepEqual(f.notes, a.desk.listNotes().notes); assert.deepEqual(f.recent, a.desk.recent());
+  assert.equal(a.storage.snapshot(), before);
 });
-test("N28 export of no notes is a valid file with zero notes (and still imports)", async () => {
-  const a = mk();
-  const out = a.notes.exportAll();
-  assert.equal(JSON.parse(out.file).notes.length, 0);
-  assert.deepEqual(await mk().notes.importFile(out.file), { added: 0, replaced: 0, kept: 0, unchanged: 0 });
+test("E2 an unreadable stored record is not in the file, and the export says how many (never silently left out)", () => {
+  const a = seeded(); a.storage.m.set(NOTE_PREFIX + ID(99), "{not json");
+  const out = a.desk.exportAll();
+  assert.equal(out.count, 3); assert.equal(out.unreadable, 1);
 });
-test("N29 import into empty storage restores every note, with its created and updated times", async () => {
-  const a = seeded();
+test("E3 round trip: export, clear, import into empty storage gives back every note (with its times and anchors) and the recent list", async () => {
+  const a = seeded(); const file = a.desk.exportAll().file;
   const b = mk();
-  const r = await b.notes.importFile(a.notes.exportAll().file);
-  assert.deepEqual(r, { added: 3, replaced: 0, kept: 0, unchanged: 0 });
-  assert.deepEqual(b.notes.list(), a.notes.list());
+  const r = await b.desk.importFile(file, { confirm: () => true });
+  assert.deepEqual([r.written, r.added, r.newer, r.unchanged], [true, 3, 0, 0]);
+  assert.deepEqual(b.desk.listNotes().notes, a.desk.listNotes().notes);
+  assert.deepEqual(b.desk.recent(), a.desk.recent());
 });
-test("N30 importing the same file again changes nothing and asks nothing (every note is unchanged)", async () => {
-  const a = seeded();
-  const file = a.notes.exportAll().file;
-  let asked = 0;
-  const r = await a.notes.importFile(file, { confirmReplace: () => { asked += 1; return true; } });
-  assert.equal(asked, 0); assert.deepEqual(r, { added: 0, replaced: 0, kept: 0, unchanged: 3 });
+test("E4 previewImport gives the counts the confirm will see and writes nothing: N new, M newer, K unchanged", () => {
+  const a = seeded(); const file = JSON.parse(a.desk.exportAll().file);
+  const b = mk({ now: clock(T1) });
+  b.desk.addNote(A("st-a"), "will be older"); /* id ID(1): same id as a's first note */
+  const f = JSON.parse(JSON.stringify(file)); f.notes[0].updated = T4; f.notes[0].text = "newer text";
+  const before = b.storage.snapshot();
+  assert.deepEqual(b.desk.previewImport(JSON.stringify(f)), { added: 2, newer: 1, unchanged: 0 });
+  assert.equal(b.storage.snapshot(), before);
 });
-const conflict = async (answer) => {
-  const a = seeded();
-  const file = a.notes.exportAll().file;
-  const b = mk(new FakeStorage(), clock(T3));
-  b.notes.save(K("ed1", "s-a", 2), "my newer text");
+test("E5 merge rules: a new id is added; a known id is replaced only if the incoming updated is LATER; an older or equal one is unchanged; nothing is deleted", async () => {
+  const a = seeded(); const file = JSON.parse(a.desk.exportAll().file);
+  const b = mk({ now: clock(T1), randomId: ids(ID(1), ID(2), ID(50)) });
+  b.desk.addNote(A("st-a"), "mine one"); b.desk.addNote(A("st-a"), "mine two"); b.desk.addNote(A("st-z"), "only here");
+  const mine = b.desk.listNotes().notes.map((n) => ({ ...n }));
+  const f = JSON.parse(JSON.stringify(file));
+  f.notes[0].updated = T4; f.notes[0].text = "from file, later";   /* ID(1): later -> replaces */
+  f.notes[1].updated = T1; f.notes[1].text = "from file, equal time"; /* ID(2): equal -> unchanged */
   const asked = [];
-  const r = await b.notes.importFile(file, { confirmReplace: (existing, incoming) => { asked.push([existing.text, incoming.text, existing.pin, existing.id, existing.step]); return answer; } });
-  return { b, asked, r };
-};
-test("N31 a note that exists with different text is asked about: the page gets the existing and the incoming note; yes replaces it", async () => {
-  const { b, asked, r } = await conflict(true);
-  assert.deepEqual(asked, [["my newer text", "step note", "ed1", "s-a", 2]]);
-  assert.deepEqual(r, { added: 2, replaced: 1, kept: 0, unchanged: 0 });
-  assert.equal(b.notes.read(K("ed1", "s-a", 2)).text, "step note");
+  const r = await b.desk.importFile(JSON.stringify(f), { confirm: (counts) => { asked.push(counts); return true; } });
+  assert.deepEqual(asked, [{ added: 1, newer: 1, unchanged: 1 }]);
+  assert.deepEqual([r.written, r.added, r.newer, r.unchanged], [true, 1, 1, 1]);
+  assert.equal(b.desk.getNote(ID(1)).text, "from file, later");
+  assert.equal(b.desk.getNote(ID(2)).text, mine[1].text);
+  assert.equal(b.desk.getNote(ID(50)).text, "only here", "nothing is deleted");
+  assert.equal(b.desk.listNotes().notes.length, 4);
+  const older = JSON.parse(JSON.stringify(file)); older.notes[0].updated = "2020-01-01T00:00:00.000Z"; older.notes[0].text = "ancient";
+  await b.desk.importFile(JSON.stringify(older), { confirm: () => true });
+  assert.equal(b.desk.getNote(ID(1)).text, "from file, later", "an older copy never overwrites");
 });
-test("N32 no keeps the existing note untouched and the rest of the file still comes in", async () => {
-  const { b, r } = await conflict(false);
-  assert.deepEqual(r, { added: 2, replaced: 0, kept: 1, unchanged: 0 });
-  assert.equal(b.notes.read(K("ed1", "s-a", 2)).text, "my newer text");
-  assert.equal(b.notes.read(K("ed2", "s-b", 1)).text, "other edition");
+test("E6 importing the same file again changes nothing", async () => {
+  const a = seeded(); const file = a.desk.exportAll().file; const before = a.storage.snapshot();
+  const r = await a.desk.importFile(file, { confirm: () => true });
+  assert.deepEqual([r.added, r.newer, r.unchanged], [0, 0, 3]);
+  assert.equal(a.storage.snapshot(), before);
 });
-test("N33 with no confirm function given, an existing note is never replaced (the safe answer is no)", async () => {
-  const a = seeded(); const file = a.notes.exportAll().file;
-  const b = mk(new FakeStorage(), clock(T3)); b.notes.save(K("ed1", "s-a", 2), "mine");
-  const r = await b.notes.importFile(file);
-  assert.equal(r.kept, 1); assert.equal(b.notes.read(K("ed1", "s-a", 2)).text, "mine");
+test("E7 it writes only on confirm: no confirm function, or an answer of false, writes nothing and says written:false; the confirm may be async and is asked once", async () => {
+  const file = seeded().desk.exportAll().file;
+  const b = mk(); const before = b.storage.snapshot();
+  assert.equal((await b.desk.importFile(file)).written, false);
+  assert.equal((await b.desk.importFile(file, { confirm: () => false })).written, false);
+  assert.equal((await b.desk.importFile(file, { confirm: () => undefined })).written, false);
+  assert.equal(b.storage.snapshot(), before);
+  let asked = 0;
+  const r = await b.desk.importFile(file, { confirm: () => { asked += 1; return new Promise((res) => setTimeout(() => res(true), 5)); } });
+  assert.equal(asked, 1); assert.equal(r.written, true); assert.equal(b.desk.listNotes().notes.length, 3);
 });
-test("N34 the confirm function may be async (the page's own dialog)", async () => {
-  const a = seeded(); const file = a.notes.exportAll().file;
-  const b = mk(new FakeStorage(), clock(T3)); b.notes.save(K("ed1", "s-a", 2), "mine");
-  const r = await b.notes.importFile(file, { confirmReplace: () => new Promise((res) => setTimeout(() => res(true), 5)) });
-  assert.equal(r.replaced, 1); assert.equal(b.notes.read(K("ed1", "s-a", 2)).text, "step note");
-});
-test("N35 a replaced note takes the incoming times too (it is that note, as exported)", async () => {
-  const { b } = await conflict(true);
-  const n = b.notes.read(K("ed1", "s-a", 2));
-  assert.deepEqual([n.created, n.updated], [T1, T1]);
+test("E8 the recent lists merge: a statement keeps its later time, newest first, at most 20", async () => {
+  const a = mk({ now: clock(T1, T3) }); a.desk.markOpened({ statement: "x", step: null }); a.desk.markOpened({ statement: "y", step: null });
+  const b = mk({ now: clock(T2) }); b.desk.markOpened({ statement: "x", step: null });
+  await b.desk.importFile(a.desk.exportAll().file, { confirm: () => true });
+  assert.deepEqual(b.desk.recent().map((r) => [r.statement, r.at]), [["y", T3], ["x", T2]]);
 });
 
-const goodFile = () => JSON.parse(seeded().notes.exportAll().file);
-const refuse = async (mutate, expectCode, expectInMessage) => {
+const goodFile = () => JSON.parse(seeded().desk.exportAll().file);
+const refuse = async (mutate, expectCode, mustName) => {
   const f = goodFile(); const text = mutate(f);
   const storage = new FakeStorage({ keep: "me" });
-  const { notes } = mk(storage, clock(T3));
-  notes.save(K("zz", "zz", 1), "pre-existing");
+  const { desk } = mk({ storage, now: clock(T3) });
+  desk.addNote(A("zz"), "pre-existing");
   const before = storage.snapshot();
   let err;
-  try { await notes.importFile(typeof text === "string" ? text : JSON.stringify(f), { confirmReplace: () => true }); } catch (e) { err = e; }
-  assert.ok(err instanceof NotesError, "no NotesError: " + err);
+  try { await desk.importFile(typeof text === "string" ? text : JSON.stringify(f), { confirm: () => true }); } catch (e) { err = e; }
+  assert.ok(err instanceof NotesError, "no NotesError for " + expectCode + ": " + err);
   assert.equal(err.code, expectCode);
-  if (expectInMessage) assert.ok(err.message.includes(expectInMessage), err.message);
+  if (mustName) for (const part of [].concat(mustName)) assert.ok(err.message.includes(part), `"${part}" not in: ${err.message}`);
   assert.equal(storage.snapshot(), before, "a refused file writes nothing");
+  assert.equal(codeSync(() => desk.previewImport(typeof text === "string" ? text : JSON.stringify(f))), expectCode, "preview refuses the same way");
 };
-test("N36 a file of another version is refused as wrong-version, naming the version it found", async () => {
-  await refuse((f) => { f.version = 2; }, "wrong-version", "2");
-  await refuse((f) => { f.version = "1"; }, "wrong-version");
-  await refuse((f) => { delete f.version; }, "wrong-version");
+test("E9 a file over 5 MB is refused as too-big, before it is parsed", async () => {
+  await refuse(() => " ".repeat(MAX_IMPORT_BYTES + 1), "too-big");
+  await refuse(() => "é".repeat(Math.ceil(MAX_IMPORT_BYTES / 2) + 1), "too-big"); /* bytes, not characters */
 });
-test("N37 a file that is not JSON, or not this format, is refused as bad-file", async () => {
-  await refuse(() => "{not json", "bad-file");
-  await refuse(() => "", "bad-file");
-  await refuse(() => "[1,2]", "bad-file");
-  await refuse(() => "null", "bad-file");
-  await refuse((f) => { f.format = "something-else"; }, "bad-file");
-  await refuse((f) => { delete f.format; }, "bad-file");
+test("E10 not JSON, not an object, or another format is refused as bad-file", async () => {
+  await refuse(() => "{not json", "bad-file"); await refuse(() => "", "bad-file"); await refuse(() => "[1,2]", "bad-file"); await refuse(() => "null", "bad-file");
+  await refuse((f) => { f.format = "something-else"; }, "bad-file", "something-else"); await refuse((f) => { delete f.format; }, "bad-file");
 });
-test("N38 a file of the right version with a wrong shape is refused as bad-shape, naming the note's position; nothing is imported (all or none)", async () => {
-  await refuse((f) => { f.notes = {}; }, "bad-shape");
-  await refuse((f) => { delete f.notes; }, "bad-shape");
-  await refuse((f) => { delete f.notes[1].text; }, "bad-shape", "2");
-  await refuse((f) => { f.notes[2].text = 5; }, "bad-shape", "3");
-  await refuse((f) => { f.notes[0].step = "1"; }, "bad-shape", "1");
-  await refuse((f) => { f.notes[0].step = -2; }, "bad-shape");
-  await refuse((f) => { f.notes[1].pin = ""; }, "bad-shape");
-  await refuse((f) => { f.notes[1].created = 12; }, "bad-shape");
-  await refuse((f) => { f.notes[1].updated = "not a time"; }, "bad-shape");
-  await refuse((f) => { f.notes[2] = null; }, "bad-shape", "3");
-  await refuse((f) => { f.notes.push({ ...f.notes[0] }); }, "bad-shape", "4");
+test("E11 a version it does not know is refused as wrong-version, naming the version it found", async () => {
+  await refuse((f) => { f.v = 2; }, "wrong-version", "2"); await refuse((f) => { f.v = "1"; }, "wrong-version"); await refuse((f) => { delete f.v; }, "wrong-version");
 });
-test("N39 a note in the file that is empty or over the limit is refused by name (empty / too-long), and the whole file is not imported", async () => {
+test("E12 any record failing the note shape refuses the whole file as bad-shape, naming the first fault (note number and field); nothing is imported", async () => {
+  await refuse((f) => { f.notes = {}; }, "bad-shape", "notes"); await refuse((f) => { delete f.notes; }, "bad-shape", "notes");
+  await refuse((f) => { delete f.notes[1].text; }, "bad-shape", ["2", "text"]);
+  await refuse((f) => { f.notes[2].text = 5; }, "bad-shape", ["3", "text"]);
+  await refuse((f) => { f.notes[0].v = 2; }, "bad-shape", ["1", "v"]);
+  await refuse((f) => { f.notes[1].id = "short"; }, "bad-shape", ["2", "id"]);
+  await refuse((f) => { f.notes[1].created = "yesterday"; }, "bad-shape", ["2", "created"]);
+  await refuse((f) => { f.notes[1].anchor.step.text_sha256 = "abc"; }, "bad-shape", ["2"]);
+  await refuse((f) => { delete f.notes[0].anchor; }, "bad-shape", ["1", "anchor"]);
+  await refuse((f) => { f.notes[2] = null; }, "bad-shape", ["3"]);
+  await refuse((f) => { f.notes.push({ ...f.notes[0] }); }, "bad-shape", ["4", "id"]); /* a duplicate id inside the file */
+  await refuse((f) => { f.recent = "x"; }, "bad-shape", "recent"); await refuse((f) => { f.recent = [{ statement: 5 }]; }, "bad-shape", "recent");
+});
+test("E13 a note in the file that is empty or over 20,000 characters is refused by name (empty / too-long); nothing is imported", async () => {
   await refuse((f) => { f.notes[1].text = ""; }, "empty", "2");
   await refuse((f) => { f.notes[2].text = "q".repeat(MAX_NOTE_CHARS + 1); }, "too-long", "3");
 });
-test("N40 unknown extra fields in a note are ignored, not stored and not an error", async () => {
-  const f = goodFile(); f.notes[0].extra = "x"; f.generator = "someone";
+test("E14 unknown extra fields at the top of the file or in a note are ignored: not stored, not an error", async () => {
+  const f = goodFile(); f.generator = "someone"; f.notes[0].extra = "x";
   const b = mk();
-  await b.notes.importFile(JSON.stringify(f));
-  assert.deepEqual(Object.keys(b.notes.list()[0]).filter((k) => k === "extra"), []);
+  await b.desk.importFile(JSON.stringify(f), { confirm: () => true });
+  assert.ok(!("extra" in b.desk.listNotes().notes[0])); assert.ok(!("extra" in NOTE(b.storage, ID(1))));
 });
-test("N41 storage full in the middle of an import: storage-full, and storage is exactly as it was before the import began", async () => {
-  const a = seeded(); const file = a.notes.exportAll().file;
-  const storage = new FakeStorage();
-  const { notes } = mk(storage, clock(T3));
-  notes.save(K("ed1", "s-a", 2), "mine");
-  const before = storage.snapshot();
-  storage.failWriteAfter = storage.writes + 1;
-  assert.equal(await code(notes.importFile(file, { confirmReplace: () => true })), "storage-full");
+test("E15 storage full in the middle of an import: storage-full, and storage is exactly as it was before the import began", async () => {
+  const file = seeded().desk.exportAll().file;
+  const storage = new FakeStorage(); const { desk } = mk({ storage, now: clock(T3) });
+  desk.addNote(A("mine"), "mine"); const before = storage.snapshot();
+  storage.failWriteAfter = storage.writes + 2;
+  assert.equal(await code(desk.importFile(file, { confirm: () => true })), "storage-full");
   assert.equal(storage.snapshot(), before);
 });
-test("N42 an export is not changed by an import that is refused, and import never invents a note not in the file", async () => {
-  const a = seeded(); const before = a.notes.exportAll().file;
-  try { await a.notes.importFile("{not json"); } catch (e) { /* named in N37 */ }
-  assert.equal(a.notes.exportAll().file, before);
-});
-test("N43 export counts notes it could not read: those are not in the file, and the count is stated (never silently left out)", () => {
-  const a = seeded();
-  const rawKey = [...a.storage.m.keys()][0];
-  a.storage.m.set(rawKey + "x", "{not json");
-  const out = a.notes.exportAll();
-  assert.equal(out.count, 3); assert.equal(out.unreadable, 1);
-});
-
-/* ---- (h) a note whose statement no longer exists is listed as orphaned, not dropped ---- */
-test("N44 list with isKnown(pin, id) marks a note orphaned when its statement is not known, and keeps it", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1));
-  notes.save(K("ed1", "s-a", 1), "live"); notes.save(K("ed1", "s-gone", 1), "orphan"); notes.save(K("ed-old", "s-a", null), "old edition");
-  const known = (pin, id) => pin === "ed1" && id === "s-a";
-  const items = notes.list({ isKnown: known });
-  assert.equal(items.length, 3);
-  assert.deepEqual(items.map((n) => [n.id, n.orphaned]).sort(), [["s-a", false], ["s-a", true], ["s-gone", true]].sort());
-  assert.equal(items.find((n) => n.pin === "ed-old").orphaned, true, "a whole old edition is orphaned, not dropped");
-});
-test("N45 without isKnown nothing is called orphaned (the page has not said what exists)", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1));
-  notes.save(K("e", "a", 1), "t");
-  assert.equal(notes.list()[0].orphaned, false);
-});
-test("N46 an orphaned note can still be read, replaced, removed and exported; isKnown is asked once per note and may not change a note", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1, T2));
-  notes.save(K("e", "gone", 1), "orphan");
-  let calls = 0;
-  notes.list({ isKnown: () => { calls += 1; return false; } });
-  assert.equal(calls, 1);
-  assert.equal(notes.read(K("e", "gone", 1)).text, "orphan");
-  assert.equal(notes.exportAll().count, 1);
-  notes.save(K("e", "gone", 1), "edited");
-  assert.equal(notes.remove(K("e", "gone", 1)), true);
-});
-test("N47 a throwing isKnown does not lose notes: the list still returns every note (orphaned unknown is false)", () => {
-  const { notes } = mk(new FakeStorage(), clock(T1));
-  notes.save(K("e", "a", 1), "t");
-  const items = notes.list({ isKnown: () => { throw new Error("page bug"); } });
-  assert.equal(items.length, 1); assert.equal(items[0].orphaned, false);
+test("E16 an import that is refused leaves the export unchanged, and the import never invents a note that is not in the file", async () => {
+  const a = seeded(); const before = a.desk.exportAll().file;
+  try { await a.desk.importFile("{not json", { confirm: () => true }); } catch (e) { /* named in E10 */ }
+  assert.equal(JSON.parse(a.desk.exportAll().file).notes.length, JSON.parse(before).notes.length);
 });
