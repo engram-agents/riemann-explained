@@ -37,9 +37,9 @@ test("the maths fixture validates: every step, and the numbers are carried on th
   assert.equal(validateStep(stp("fx-file-2"), c).card.number, undefined);
 });
 
-test("number: only <file>.<n>, two counters of 1 or more, no zero, no leading zero, no spaces, nothing else", () => {
-  const ok = ["1.1", "2.7", "10.24", "3.12", "123456.654321"];
-  const bad = ["", "1", "1.", ".1", "0.1", "1.0", "01.1", "1.01", "1.1.1", "1,1", "1.1 ", " 1.1", "1.1\n", "a.1", "1.a", "1234567.1", "1.1234567", "１.1", "1.1​", 1.1, null, true, ["1.1"]];
+test("number: two or three counters of 1 or more (<file>.<n>, <part>.<group>.<n>), no zero, no leading zero, no spaces, nothing else", () => {
+  const ok = ["1.1", "2.7", "10.24", "3.12", "123456.654321", "1.1.1", "3.1.2", "12.34.56", "123456.654321.111111"];
+  const bad = ["", "1", "1.", ".1", "0.1", "1.0", "01.1", "1.01", "1.1.", "1..1", "1.1.0", "1.1.01", "0.1.1", "1.1.1.1", "1.2.3.4", "1.1.1234567", "1,1", "1.1 ", " 1.1", "1.1\n", "a.1", "1.a", "1234567.1", "1.1234567", "１.1", "1.1​", 1.1, null, true, ["1.1"]];
   for (const v of ok) { const s = stp("fx-thm-a"); s.card.number = v; validateStep(s, ctxOf()); }
   for (const v of bad) { const s = stp("fx-thm-a"); s.card.number = v; refuses(() => validateStep(s, ctxOf()), "bad-number", "step.card"); }
 });
