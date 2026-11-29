@@ -3,7 +3,7 @@
    Note text enters the page only through the injected setValue on the textarea, never as a text node or a message. */
 import { MAX_NOTE_CHARS, NotesError } from "./privatenotes.js";
 
-const KEYS = ["save", "keepMine", "loadOther", "changedElsewhere", "overLimit", "notSaved", "blocked", "empty"];
+const KEYS = ["save", "keepMine", "loadOther", "changedElsewhere", "overLimit", "notSaved", "blocked", "empty", "unreadableAtOpen"];
 
 export function createNoteEditor(opts = {}) {
   const { desk, el, formEl, setValue, strings, anchor, confirm, signal } = opts;   // signal: the page's shared teardown signal (optional)
@@ -11,7 +11,7 @@ export function createNoteEditor(opts = {}) {
     throw new TypeError("strings must hold a string for each of: " + KEYS.join(", "));
   }
 
-  let mode = "clean";            // clean | dirty | conflict | error | blocked
+  let mode = "clean";            // clean | dirty | conflict | error | blocked | unreadable
   let noteId = null;
   let loadedText = "";           // the text of the last record this editor loaded or saved
   let loadedUpdated = null;      // that record's updated value: the guard for the next write
@@ -19,10 +19,13 @@ export function createNoteEditor(opts = {}) {
   let message = "";              // the injected sentence shown for the mode ("" = none)
   let textarea = null;
 
-  /* Open: read the slot. A desk that cannot read (or has no storage) blocks the editor. A new slot is probed with a read of an id nothing uses. */
+  /* Open: read the slot. A desk that cannot read (or has no storage) blocks the editor. An unreadable stored note opens read-only (never shown as empty, never written over). A new slot is probed with a read of an id nothing uses. */
   try {
-    const rec = desk.getNote(typeof opts.noteId === "string" ? opts.noteId : "0");
-    if (rec && typeof opts.noteId === "string") { noteId = rec.id; loadedText = rec.text; loadedUpdated = rec.updated; draft = rec.text; }
+    if (typeof opts.noteId === "string") {
+      const s = desk.noteState(opts.noteId);
+      if (s.state === "ok") { noteId = s.note.id; loadedText = s.note.text; loadedUpdated = s.note.updated; draft = s.note.text; }
+      else if (s.state === "unreadable") { mode = "unreadable"; message = strings.unreadableAtOpen; noteId = opts.noteId; }
+    } else desk.getNote("0");
   } catch (e) {
     if (!(e instanceof NotesError)) throw e;
     mode = "blocked"; message = strings.blocked;
@@ -30,7 +33,7 @@ export function createNoteEditor(opts = {}) {
 
   const actions = el("div", { class: "note-actions" }, []);
   const kids = [];
-  if (mode !== "blocked") {
+  if (mode !== "blocked" && mode !== "unreadable") {
     textarea = formEl("textarea", { class: "note-text", rows: "6" });
     setValue(textarea, draft);
     // a real textarea reports typing through its input event; the test fake has no listeners
@@ -48,10 +51,10 @@ export function createNoteEditor(opts = {}) {
 
   let renderedSig = null;        // what the actions container shows now; rebuilding it on every keystroke would drop button focus
   function render() {
-    renderedSig = JSON.stringify([message, mode === "blocked", mode === "conflict"]);
+    renderedSig = JSON.stringify([message, mode === "blocked" || mode === "unreadable", mode === "conflict"]);
     const parts = [];
     if (message) parts.push(el("p", { class: "note-msg", role: "status" }, [message]));
-    if (mode !== "blocked") parts.push(wire(el("button", { type: "button", class: "note-save" }, [strings.save]), () => save()));
+    if (mode !== "blocked" && mode !== "unreadable") parts.push(wire(el("button", { type: "button", class: "note-save" }, [strings.save]), () => save()));
     if (mode === "conflict") {
       parts.push(wire(el("button", { type: "button", class: "note-keep" }, [strings.keepMine]), () => keepMine()));
       // loadOther() handles NotesError itself; an error thrown by the page's confirm is left to surface, not swallowed
@@ -65,7 +68,7 @@ export function createNoteEditor(opts = {}) {
   const state = () => ({ mode, noteId, dirty: dirty() });
   const show = (m, msg) => {
     mode = m; message = msg;
-    if (renderedSig !== JSON.stringify([message, mode === "blocked", mode === "conflict"])) render();
+    if (renderedSig !== JSON.stringify([message, mode === "blocked" || mode === "unreadable", mode === "conflict"])) render();
   };
   const fail = (e) => {
     if (!(e instanceof NotesError)) throw e;
@@ -76,7 +79,7 @@ export function createNoteEditor(opts = {}) {
   const put = (text, existing) => (existing ? desk.updateNote(noteId, text, { ifUpdated: loadedUpdated }) : desk.addNote(anchor, text));
 
   function edit(value) {
-    if (mode === "blocked") return;
+    if (mode === "blocked" || mode === "unreadable") return;
     draft = String(value);
     setValue(textarea, draft);
     // a conflict stays a conflict until the writer chooses; any other mode follows the text
@@ -84,7 +87,7 @@ export function createNoteEditor(opts = {}) {
   }
 
   function save() {
-    if (mode === "blocked") return false;
+    if (mode === "blocked" || mode === "unreadable") return false;
     // unchanged and stored: nothing to write (not in conflict, where the stored copy is no longer the one loaded)
     if (mode !== "conflict" && noteId !== null && !dirty()) return true;
     if (draft.trim() === "") { show("error", strings.empty); return false; }
@@ -97,7 +100,7 @@ export function createNoteEditor(opts = {}) {
   }
 
   function onStorage() {
-    if (mode === "blocked") return;
+    if (mode === "blocked" || mode === "unreadable") return;
     if (mode === "clean") {
       if (noteId === null) return;
       try {

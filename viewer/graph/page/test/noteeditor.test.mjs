@@ -3,10 +3,11 @@
    and every sentence it may show (strings, copy by Ariadne). It does not wire itself into a page.
    CONTRACT
      createNoteEditor({ desk, el, formEl, setValue, strings, anchor, noteId, confirm }) -> editor
-       strings: a plain object with string values for EXACTLY the keys save, keepMine, loadOther, changedElsewhere, overLimit, notSaved, blocked, empty (a missing or non-string one THROWS TypeError /strings/ at construction).
+       strings: a plain object with string values for EXACTLY the keys save, keepMine, loadOther, changedElsewhere, overLimit, notSaved, blocked, empty, unreadableAtOpen (a missing or non-string one THROWS TypeError /strings/ at construction).
+     Unreadable at open: a noteId whose stored value exists but cannot be read (desk.noteState says unreadable) opens in mode "unreadable": the sentence strings.unreadableAtOpen, NO textarea, NO Save, NO Keep mine, NO Load the other; save, keepMine and edit do nothing and write nothing; onStorage leaves it as it is. A noteId with no stored value (state none) still opens as an empty new slot.
        noteId: optional. With it the editor opens that stored note; without it the slot is new. confirm: optional function (sync or async) asked once by loadOther.
-     editor.root           the one container element: [ the textarea, an actions container ]. The textarea exists unless blocked (then there is none).
-     editor.state()        -> { mode, noteId, dirty }.  mode: "clean" | "dirty" | "conflict" | "error" | "blocked".
+     editor.root           the one container element: [ the textarea, an actions container ]. The textarea exists unless blocked or unreadable (then there is none).
+     editor.state()        -> { mode, noteId, dirty }.  mode: "clean" | "dirty" | "conflict" | "error" | "blocked" | "unreadable".
      editor.edit(value)    what the textarea's input event calls: sets the textarea text through setValue, dirty = (value differs from the last saved or loaded text); mode "dirty" (or "clean" if equal), clears an error message.
      editor.save()         -> boolean. New slot: desk.addNote(anchor, text); open note: desk.updateNote(noteId, text, { ifUpdated: the updated value this editor last loaded or saved }).
                               Never writes when text is unchanged (true, no write). Whitespace-only: no write, mode "error", message strings.empty. Over 20,000 CHARACTERS (code points): no write, mode "error", strings.overLimit, text NOT truncated.
@@ -34,7 +35,7 @@ class Store {
   removeItem(k) { this.m.delete(k); }
 }
 const quota = () => { const e = new Error("quota"); e.name = "QuotaExceededError"; return e; };
-const S = { save: "S-SAVE", keepMine: "S-KEEP", loadOther: "S-LOAD", changedElsewhere: "S-CHANGED", overLimit: "S-OVER", notSaved: "S-NOTSAVED", blocked: "S-BLOCKED", empty: "S-EMPTY" };
+const S = { save: "S-SAVE", keepMine: "S-KEEP", loadOther: "S-LOAD", changedElsewhere: "S-CHANGED", overLimit: "S-OVER", notSaved: "S-NOTSAVED", blocked: "S-BLOCKED", empty: "S-EMPTY", unreadableAtOpen: "S-UNREADABLE-OPEN" };
 const A = { statement: "st-a", pin: "pin1", step: null };
 let tick = 0, idn = 0;
 const now = () => new Date(Date.UTC(2026, 10, 29, 10, 0, 0) + 1000 * ++tick).toISOString();
@@ -319,4 +320,29 @@ test("E29 a confirm given in a conflict does not license a discard after the mod
   assert.equal(c.ed.keepMine(), false); assert.equal(c.ed.state().mode, "error"); g.go(true);
   assert.equal(await pending, false);
   assert.deepEqual([c.ed.state().mode, area(c.ed).value, msg(c.ed)], ["error", "draft", S.notSaved]);
+});
+
+
+/* ---- the unreadable note at open (design owner's "needs from the code" 3; reviewer round 1 of PR 188) ---- */
+const texts = (root) => all(root).filter((n) => n.nodeType === 3).map((n) => n.textContent);
+const UNREADABLE = (st, id = "d".repeat(32)) => { st.setItem(NOTE_PREFIX + id, "{not json <img src=x onerror=1> RAW-STORED"); return id; };
+
+test("E30 a note id whose stored value cannot be read opens as unreadable: the sentence, no textarea, no Save, no conflict buttons, nothing written, the stored value untouched", () => {
+  const st = new Store(); const id = UNREADABLE(st); const raw = st.getItem(NOTE_PREFIX + id); const { ed } = mk(st, mkDesk(st), { noteId: id }); const w = st.writes;
+  assert.deepEqual(ed.state(), { mode: "unreadable", noteId: id, dirty: false });
+  assert.equal(msg(ed), S.unreadableAtOpen); assert.equal(area(ed), undefined);
+  assert.equal(byClass(ed.root, "note-save").length + byClass(ed.root, "note-keep").length + byClass(ed.root, "note-load").length, 0);
+  assert.equal(ed.save(), false); ed.edit("typed"); assert.equal(ed.keepMine(), false); ed.onStorage();
+  assert.equal(ed.state().mode, "unreadable"); assert.equal(st.writes, w); assert.equal(st.getItem(NOTE_PREFIX + id), raw);
+  assert.ok(!texts(ed.root).some((t) => t.includes("RAW-STORED")));
+});
+
+test("E31 a note id with NO stored value still opens as an empty new slot, not as unreadable", () => {
+  const st = new Store(); const { ed } = mk(st, mkDesk(st), { noteId: "e".repeat(32) });
+  assert.deepEqual(ed.state(), { mode: "clean", noteId: null, dirty: false }); assert.ok(area(ed));
+});
+
+test("E32 an unreadable stored note is never written over by a new slot's save either: a different slot's Save leaves it byte for byte", () => {
+  const st = new Store(); const id = UNREADABLE(st); const raw = st.getItem(NOTE_PREFIX + id);
+  const { ed } = mk(st, mkDesk(st)); ed.edit("a new note"); assert.equal(ed.save(), true); assert.equal(st.getItem(NOTE_PREFIX + id), raw);
 });
