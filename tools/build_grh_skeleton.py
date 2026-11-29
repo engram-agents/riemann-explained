@@ -3,7 +3,7 @@
 
 usage: build_grh_skeleton.py --grh DIR --pin COMMIT --strings strings.json --out OUT_DIR --ilean-dir DIR [--outline outline.json] [--strings-overlay overlay.json] [--strings-overlay-graph overlay.json] [--notes-lean-dir DIR]
                               [--statements-for ID[,ID...] --strings-overlay-statements overlay.json [--statement-page-url URL --statement-page-title TEXT]
-                              [--maths-names FILE --maths-statements FILE --maths-notation FILE [--maths-files FILE]]]
+                              [--maths-names FILE --maths-statements FILE --maths-notation FILE [--maths-files FILE]]] [--for-publication]
        build_grh_skeleton.py --selftest [--only ID,ID] [--grh DIR] [--ilean-dir DIR] [--notes-lean-dir DIR]
 
 DIR is the folder that holds CONTENTS.md and src/. The tool reads the `## New` section of CONTENTS.md and the .lean files under src/New and writes
@@ -1935,9 +1935,20 @@ def _maths_numbers(stm_rows, rows, ids, limit=None):
     return errors, ({} if errors else numbers)
 
 
-def _maths_check(maths, ilean_dir, stm, rows, ids):
+def _maths_drafts(maths, tables):
+    """[(SKEL-MATHS-DRAFT, `<table> <id>`, "")] for `--for-publication`: one for each row of `tables` (the order names, statements, notation, files; row order within a table) whose `status` is exactly `draft`. The id is the one the ROWS lines print (`_maths_row_where`: the statement, `<file> <symbol>`, the file;
+    `row#<k>` when the key is not text). A table file that `_maths_rows` refuses as a whole, and a row that is not an object, have no rows to list; a row with any other status is not this flag's business."""
+    out = []
+    for t in tables:
+        obj = maths.get(t)
+        rows = obj["rows"] if isinstance(obj, dict) and set(obj) == {"rows"} and isinstance(obj["rows"], list) else []
+        out += [("SKEL-MATHS-DRAFT", t + " " + _maths_row_where(t, row, k), "") for k, row in enumerate(rows, 1) if isinstance(row, dict) and row.get("status") == "draft"]
+    return out
+
+
+def _maths_check(maths, ilean_dir, stm, rows, ids, for_publication=False):
     """(errors, written) for the three tables `maths` ({table: parsed JSON}) of a build with the statements `stm` (contract section 34): the rows of each table (A2), then the names, the statements and the notation (A3 to A5),
-    each in row order, every refusal printed. `written` is None with errors, else {"rows": the statement rows with `number` and `title`, "step_extra": the statements' extras with `math` and `human`, "notation": {file id: [row]},
+    each in row order, every refusal printed; with `for_publication`, a `SKEL-MATHS-DRAFT` line for each draft row is added AFTER every other line (`_maths_drafts`). `written` is None with errors, else {"rows": the statement rows with `number` and `title`, "step_extra": the statements' extras with `math` and `human`, "notation": {file id: [row]},
     "report": {table: (rows, used, not in this build)}}."""
     _ie, where, _uses, _pos = _ilean_index(ilean_dir, set())   # the compiled index: every declaration of every .ilean (its errors were refused by `build_rows` before)
     known = _maths_known(where)
@@ -1973,6 +1984,8 @@ def _maths_check(maths, ilean_dir, stm, rows, ids):
         errors += [("SKEL-MATHS-NOTATION", _maths_row_where("notation", row, k), w) for w in why]
     for _k, row in good.get("files", []):   # the files table (A7), after the other three: one line for each problem found in the summary or the title, in the order file, shape, chars, P, lean-file, line-number, link, backtick
         errors += [("SKEL-MATHS-FILES", _safe(row["file"]), w) for w in _maths_files_whys(row, ids, known)]
+    if for_publication:   # after every existing guard of every table, so one build tells everything that is wrong
+        errors += _maths_drafts(maths, tables)
     if errors:
         return errors, None
     names = {row["statement"]: row for _k, row in good["names"]}
@@ -2615,8 +2628,8 @@ def _reading_counts(all_rows, attached):
     return counts
 
 
-def build(grh, pin, strings, live_ids=(), ilean_dir=None, source_prefix=SOURCE_PREFIX, open_scale_floor=None, notes_lean_dir=None, statements_for=None, page_url=None, page_title=None, readings=None, maths=None, reading_words=None, reading_errors=()):
-    """(errors, {relative name: bytes}, rows, report): the files only when there are no errors. `live_ids` are the ids of the repository's outline; `ilean_dir` (required) is
+def build(grh, pin, strings, live_ids=(), ilean_dir=None, source_prefix=SOURCE_PREFIX, open_scale_floor=None, notes_lean_dir=None, statements_for=None, page_url=None, page_title=None, readings=None, maths=None, reading_words=None, reading_errors=(), for_publication=False):
+    """(errors, {relative name: bytes}, rows, report): the files only when there are no errors. `for_publication` (`--for-publication`) refuses every draft row of the maths tables (`_maths_drafts`) and writes `"for_publication": true` in graph/index.json, and changes nothing else. `live_ids` are the ids of the repository's outline; `ilean_dir` (required) is
     the folder of the .ilean files of the build; `notes_lean_dir` (optional) is the folder of the contributed notes (readings); `statements_for` (optional, a list of FILE step ids) opens those files
     to their statements (one step per declaration, contract section 31), with the options `page_url` and `page_title` of the prompt; `readings` (optional, the entries `_reading_entries` returns, needs
     `statements_for`) puts a `reading` on the statement steps they name; `maths` (optional, needs `statements_for`: {"names", "statements", "notation"}, each the parsed JSON of a table file, contract section 34) writes the number, the
@@ -2647,7 +2660,7 @@ def build(grh, pin, strings, live_ids=(), ilean_dir=None, source_prefix=SOURCE_P
     if maths is not None:   # the three tables of ours (contract section 34): checked after the statements and before the readings the build attaches; with the maths options AND `--readings` (the maths surface) the reading file, text, name, date and heading refusals are held back by `_run` and made AFTER the tables (`reading_errors`, `_readings_maths`), without the maths options they are made in `_run` before the tables are read; the statement rows then carry `number` and `title`
         if stm is None:
             return [("SKEL-MATHS-OPTIONS", "maths", "needs --statements-for")], {}, rows, rep
-        errors, maths_out = _maths_check(maths, ilean_dir, stm, rows, statements_for)
+        errors, maths_out = _maths_check(maths, ilean_dir, stm, rows, statements_for, for_publication)
         if errors:
             return errors, {}, rows, rep
         stm = dict(stm, rows=maths_out["rows"], step_extra=maths_out["step_extra"])
@@ -2724,6 +2737,8 @@ def build(grh, pin, strings, live_ids=(), ilean_dir=None, source_prefix=SOURCE_P
                                                      **({"readings": index_rows} if index_rows else {})) or None)
     if errors:
         return errors, {}, rows, rep
+    if for_publication:   # the stamp the assembler looks for: the one byte-level difference from a build without the flag
+        objs["graph/index.json"]["for_publication"] = True
     objs["graph/uses.json"] = {"commit": pin, "format": USES_FORMAT, "imports": rep["imports"], "lib_index_rows": rep["lib_index_rows"], "titles": rep["titles"], "used_by": rep["used_by"],
                                "uses": rep["uses"]}
     objs["graph/spine.json"] = {"commit": pin, "format": SPINE_FORMAT, "links": rep["spine"]["links"], "nodes": rep["spine"]["nodes"]}
@@ -2735,17 +2750,20 @@ def build(grh, pin, strings, live_ids=(), ilean_dir=None, source_prefix=SOURCE_P
     return [], bs._graph_bytes(objs), all_rows, rep
 
 
-USAGE = ("usage: build_grh_skeleton.py --grh DIR --pin COMMIT --strings strings.json --out OUT_DIR --ilean-dir DIR [--outline outline.json] [--strings-overlay overlay.json] [--strings-overlay-graph overlay.json] [--source-prefix PREFIX] [--open-scale-floor N] [--notes-lean-dir DIR] [--statements-for ID[,ID...] --strings-overlay-statements FILE [--statement-page-url URL --statement-page-title TEXT] [--readings FILE] [--maths-names FILE --maths-statements FILE --maths-notation FILE [--maths-files FILE]]]\n"
+USAGE = ("usage: build_grh_skeleton.py --grh DIR --pin COMMIT --strings strings.json --out OUT_DIR --ilean-dir DIR [--outline outline.json] [--strings-overlay overlay.json] [--strings-overlay-graph overlay.json] [--source-prefix PREFIX] [--open-scale-floor N] [--notes-lean-dir DIR] [--statements-for ID[,ID...] --strings-overlay-statements FILE [--statement-page-url URL --statement-page-title TEXT] [--readings FILE] [--maths-names FILE --maths-statements FILE --maths-notation FILE [--maths-files FILE]]] [--for-publication]\n"
          "       build_grh_skeleton.py --selftest [--only ID,ID] [--grh DIR] [--ilean-dir DIR] [--notes-lean-dir DIR]")
 
 
 def _parse(a):
-    """{grh, pin, strings, out[, outline][, strings-overlay][, strings-overlay-graph]} or None: each option once, with a value; --pin not empty; nothing else."""
+    """{grh, pin, strings, out[, outline][, strings-overlay][, strings-overlay-graph]} or None: each option once, with a value (`--for-publication` once, with none: its value in the result is True); --pin not empty; nothing else."""
     opts, i = {}, 0
     while i < len(a):
         if a[i] in ("--grh", "--pin", "--strings", "--out", "--outline", "--strings-overlay", "--strings-overlay-graph", "--ilean-dir", "--source-prefix", "--open-scale-floor", "--notes-lean-dir", "--statements-for", "--statement-page-url", "--statement-page-title", "--strings-overlay-statements", "--readings", "--maths-names", "--maths-statements", "--maths-notation", "--maths-files") and a[i][2:] not in opts and i + 1 < len(a):
             opts[a[i][2:]] = a[i + 1]
             i += 2
+        elif a[i] == "--for-publication" and "for-publication" not in opts:   # the one option with no value: once
+            opts["for-publication"] = True
+            i += 1
         else:
             return None
     return opts if {"grh", "pin", "strings", "out", "ilean-dir"} <= set(opts) and opts["pin"] else None
@@ -2825,6 +2843,10 @@ def _run(opts):
         wrong += [("SKEL-MATHS-OPTIONS", "files", "needs the three")] if "maths-files" in opts and not all("maths-" + t in opts for t in MATHS_TABLES) else []
         if wrong:
             return refuse(wrong)
+    if "for-publication" in opts:   # a stamp that says `for publication` on a tree whose maths tables nobody checked is a hole: the maths options are required (--maths-files stays optional); after the guard above, which refuses a partial set (its lines are not repeated here)
+        lacking = [o for o in ("statements-for",) + tuple("maths-" + t for t in MATHS_TABLES) if o not in opts]
+        if lacking:
+            return refuse([("SKEL-MATHS-OPTIONS", o, "is missing: --for-publication needs it") for o in lacking])
     if ("statements-for" in opts) != ("strings-overlay-statements" in opts):   # checked before any file is read: a build without statements never reads or ships the statement words
         return refuse([("SKEL-STATEMENT-WORDS", "strings-overlay-statements", "is required with --statements-for" if "statements-for" in opts else "needs --statements-for")])
     try:
@@ -2899,7 +2921,7 @@ def _run(opts):
                 maths[t] = None
     errors, files, rows, rep = build(opts["grh"], opts["pin"], strings, [g["id"] for g in outline["groups"]], opts["ilean-dir"], opts.get("source-prefix", SOURCE_PREFIX),
                                        _scale_from_text(opts["open-scale-floor"]) if "open-scale-floor" in opts else None, opts.get("notes-lean-dir"),
-                                       opts["statements-for"].split(",") if "statements-for" in opts else None, opts.get("statement-page-url"), opts.get("statement-page-title"), entries, maths, words if maths_surface else None, reading_errors)
+                                       opts["statements-for"].split(",") if "statements-for" in opts else None, opts.get("statement-page-url"), opts.get("statement-page-title"), entries, maths, words if maths_surface else None, reading_errors, "for-publication" in opts)
     if errors:
         return refuse([(c, opts["open-scale-floor"], r) if c == "GRAPH-SCALE-FLOOR" else (c, k, r) for c, k, r in errors])   # the floor is named as it was typed (`1e400`, not `inf`)
     try:
@@ -3994,6 +4016,85 @@ def _mtf_cli(d, g, files=None, names=True, statements=True, notation=True, extra
         more += ["--maths-files", p]
     T = {"rows": []}
     return _mth_cli(d, g, names=T if names is True else names, statements=T if statements is True else statements, notation=T if notation is True else notation, extra=more + list(extra), ids=ids, out=out)
+
+
+# ---- `--for-publication` (the PUB cases): helpers; every file, name, row and sentence here is made up.
+PUB_FLAG = "--for-publication"
+
+
+def _pub_tables(draft=("names", "statements", "notation", "files")):
+    """The four tables of the MTH fixture, two rows each: the first row of a table named in `draft` is a draft row, every other row (the neighbour of each, always) is read."""
+    st = lambda t, k: "draft" if (t in draft and k == 0) else "read"
+    return {"names": {"rows": [_mth_n("alpha", "Alpha result", status=st("names", 0)), _mth_n("beta", "Beta lemma", status=st("names", 1))]},
+            "statements": {"rows": [_mth_s("alpha", status=st("statements", 0)), _mth_s("beta", status=st("statements", 1))]},
+            "notation": {"rows": [_mth_t("lean-p-a", "x", status=st("notation", 0)), _mth_t("lean-p-a", "y", status=st("notation", 1))]},
+            "files": {"rows": [_mtf_f("lean-p-a", status=st("files", 0)), _mtf_f("lean-p-b", status=st("files", 1))]}}
+
+
+def _pub_cli(d, g, tables, flag, out="out", extra=()):
+    """`_mtf_cli` of the four tables `tables` with `--for-publication` when `flag`; (exit code, stdout lines, stderr, whether OUT_DIR exists)."""
+    return _mtf_cli(d, g, files=tables["files"], names=tables["names"], statements=tables["statements"], notation=tables["notation"], extra=([PUB_FLAG] if flag else []) + list(extra), out=out)
+
+
+def _pub_files(path):
+    """{relative name: bytes} of every file under `path`, or None when `path` does not exist."""
+    if not os.path.isdir(path):
+        return None
+    out = {}
+    for root, _dirs, names in os.walk(path):
+        for n in names:
+            with open(os.path.join(root, n), "rb") as fh:
+                out[os.path.relpath(os.path.join(root, n), path).replace(os.sep, "/")] = fh.read()
+    return out
+
+
+PUB_REFUSED = "REFUSED: nothing written\n"
+REPO_READINGS_REL = ("readings", "en")   # the folder of the committed English readings, under the repository root
+REPO_READING_TEXTS = ("PrimeNumberTheorem.eventually_abs_primeRemainder_le.md", "Criterion.LFunction_ne_zero_of_primeRemainder_le.md")   # the two committed texts, in the order MTR-REAL takes them
+
+
+def _repo_root():
+    return os.path.dirname(_HERE)
+
+
+def _repo_readings_problems(root):
+    """[problem] (empty is clean) of the committed readings folder `root`/readings/en: the file is a JSON list of exactly 2 entries; the file shape, each text, the names and the date pass the builder's own `_reading_entries` (its refusal lines, as `CODE where message`);
+    each `text_path` is a bare file name (no `/`, no `\\`, no `..`); `by` differs from `second_read_by`; the statements are distinct; each text ends with one `## Sources` heading (the last heading line, and the only one of that name)."""
+    base = os.path.join(root, *REPO_READINGS_REL)
+    try:
+        with open(os.path.join(base, "readings.json"), "rb") as fh:
+            raw = fh.read()
+    except OSError:
+        return ["readings file is not readable"]
+    errors, entries = _reading_entries(raw, base)
+    problems = [" ".join(x for x in err if x) for err in errors]
+    obj = json.loads(raw.decode("utf-8")) if not any(c == "SKEL-STATEMENT-READING-FILE" and w in ("not-json", "not-a-list") for c, w, _m in errors) else []
+    if len(obj) != 2:
+        problems.append(f"readings count {len(obj)}, want 2")
+    seen = []
+    for i, e in enumerate(obj, 1):
+        if not isinstance(e, dict):
+            continue
+        tp = e.get("text_path")
+        if isinstance(tp, str) and (tp == "" or "/" in tp or "\\" in tp or ".." in tp):
+            problems.append(f"readings entry {i} text_path is not a bare file name")
+        if isinstance(e.get("by"), str) and e.get("by") == e.get("second_read_by"):
+            problems.append(f"readings entry {i} by equals second_read_by")
+        seen.append(e.get("statement"))
+    if len(set(s for s in seen if isinstance(s, str))) != len([s for s in seen if isinstance(s, str)]):
+        problems.append("readings statements are not distinct")
+    for i, e in enumerate(entries, 1):
+        heads = [ln.rstrip(" \t") for ln in e["text"].split("\n") if _HEADING_LINE.match(ln)]
+        if not heads or heads[-1] != "## Sources" or heads.count("## Sources") != 1:
+            problems.append(f"readings entry {i} does not end with a ## Sources heading")
+    return problems
+
+
+def _mtr_real_paths(value):
+    """The two reading texts of MTR-REAL: the paths of `value` (the variable MTR_READING_FILES, separated by `:`, empty parts dropped) when it is set and not empty, else the two committed texts under the repository root."""
+    if not value:
+        return [os.path.join(_repo_root(), *REPO_READINGS_REL, x) for x in REPO_READING_TEXTS]
+    return [p for p in value.split(":") if p]
 
 
 def _selftest_cases():
@@ -9392,6 +9493,161 @@ def _selftest_cases():
                         "SKEL-MATHS-FILES lean-p-a shape", "SKEL-MATHS-FILES lean-nope file", "SKEL-MATHS-FILES lean-p-b link"], False,
                     1, ["SKEL-MATHS-ROWS files - shape", "SKEL-MATHS-NAMES bdef chars"], False))
 
+    # ---------------------------------------------------------------- `--for-publication` (PUB cases): a build that refuses every draft row of the four tables and stamps index.json; every row here is made up
+
+    PD = "SKEL-MATHS-DRAFT "
+    PUB_LINES = {"names": PD + "names alpha", "statements": PD + "statements alpha", "notation": PD + "notation lean-p-a x", "files": PD + "files lean-p-a"}   # the line of the first (draft) row of each table of `_pub_tables`
+
+    @case("PUB-DEFAULT", "C1, P1, P9: WITHOUT the flag a build with a draft row in each of the four tables is as it is today: exit 0, no `SKEL-MATHS-DRAFT` line, nothing on stderr, OUT_DIR written, the draft statement's card is built as a draft (`math.status` is `draft`) "
+                         "and no file holds a `for_publication` key (the stamp is written only with the flag)")
+    def _():
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            r = _pub_cli(d, g, _pub_tables(), False, out="o-plain")
+            files = _pub_files(os.path.join(d, "o-plain"))
+            card = json.loads(files["graph/step/lean-p-a-alpha.json"].decode("utf-8"))
+        return _eq((r[0], [x for x in r[1] if x.startswith("SKEL-")], r[2], r[3], sorted(k for k, v in files.items() if b"for_publication" in v), card["math"]["status"]), (0, [], "", True, [], "draft"))
+
+    @case("PUB-USAGE", "C2, P2: `--for-publication` takes no value and may appear once: with a value (`--for-publication x`, `--for-publication=1`), twice, or alone (none of the required options) it is the usage error (exit 2, USAGE on stderr, nothing on stdout, OUT_DIR not written); "
+                       "once among the other required options but WITHOUT the maths options it is refused (changed: it used to build and stamp; a stamp on a tree whose maths tables nobody checked is a hole): exit 1, the four lines of PUB-OPTIONS, `REFUSED: nothing written` and nothing else on stderr, OUT_DIR absent; USAGE lists it as `[--for-publication]`")
+    def _():
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            bad = {label: _stm_cli(d, g, extra, out="o-" + label) for label, extra in (("value", [PUB_FLAG, "x"]), ("equals", [PUB_FLAG + "=1"]), ("twice", [PUB_FLAG, PUB_FLAG]), ("twice-apart", [PUB_FLAG, "--open-scale-floor", "1", PUB_FLAG]))}
+            ok = _stm_cli(d, g, [PUB_FLAG], out="o-ok")
+            alone = _cli([PUB_FLAG])
+            bare = _cli([])
+        need = ["SKEL-MATHS-OPTIONS %s is missing: --for-publication needs it" % x for x in ("statements-for", "maths-names", "maths-statements", "maths-notation")]
+        return _eq(({k: (r[0], r[1], PUB_FLAG in r[2] and r[2].startswith("usage:"), r[3]) for k, r in bad.items()}, (ok[0], ok[1], ok[2], ok[3]), (alone[0], alone[1], PUB_FLAG in alone[2]), (bare[0], "[--for-publication]" in bare[2])),
+                   ({k: (2, [], True, False) for k in ("value", "equals", "twice", "twice-apart")}, (1, need, PUB_REFUSED, False), (2, "", True), (2, True)))
+
+    @case("PUB-OPTIONS", "the maths options are REQUIRED with `--for-publication` (`--statements-for`, `--maths-names`, `--maths-statements`, `--maths-notation`; `--maths-files` stays optional): a missing one is `SKEL-MATHS-OPTIONS <option> is missing: --for-publication needs it`, one line each in that order, "
+                         "exit 1, `REFUSED: nothing written`, OUT_DIR absent; the existing guard's lines are not duplicated: three tables without `--statements-for` print only `maths needs --statements-for`, `--statements-for` with one table only the two `is missing` lines of the other tables; "
+                         "`--statements-for` alone with the flag names the three tables; all four required options without `--maths-files` build and stamp (exit 0, `for_publication` true); WITHOUT the flag and without any maths option the build is as before (exit 0, no stamp)")
+    def _():
+        T = {"rows": []}
+        need = lambda *o: ["SKEL-MATHS-OPTIONS %s is missing: --for-publication needs it" % x for x in o]
+        old_miss = lambda *o: ["SKEL-MATHS-OPTIONS maths-%s is missing" % x for x in o]
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            three = _mth_cli(d, g, names=T, statements=T, notation=T, extra=[PUB_FLAG], ids=None, out="o-three")
+            one = _mth_cli(d, g, names=T, extra=[PUB_FLAG], out="o-one")
+            only_for = _mth_cli(d, g, extra=[PUB_FLAG], out="o-for")
+            built = _mth_cli(d, g, names=T, statements=T, notation=T, extra=[PUB_FLAG], out="o-built")
+            built_files = _pub_files(os.path.join(d, "o-built")) or {}
+            plain = _stm_cli(d, g, [], out="o-plain")
+            plain_files = _pub_files(os.path.join(d, "o-plain")) or {}
+        stamp = json.loads(built_files["graph/index.json"].decode("utf-8")).get("for_publication", "absent") if "graph/index.json" in built_files else None
+        refused = lambda r: (r[0], r[1], r[2], r[3])
+        return _eq((refused(three), refused(one), refused(only_for), (built[0], built[1] and [x for x in built[1] if x.startswith("SKEL-")], built[2], built[3], stamp), (plain[0], plain[3], sorted(k for k, v in plain_files.items() if b"for_publication" in v))),
+                   ((1, ["SKEL-MATHS-OPTIONS maths needs --statements-for"], PUB_REFUSED, False), (1, old_miss("statements", "notation"), PUB_REFUSED, False), (1, need("maths-names", "maths-statements", "maths-notation"), PUB_REFUSED, False),
+                    (0, [], "", True, True), (0, True, [])))
+
+    @case("PUB-REFUSE", "C3, C4, P3: WITH the flag a draft row in each of names, statements, notation and files, each beside a read row, is refused, one line each in that order (`SKEL-MATHS-DRAFT names alpha`, `statements alpha`, `notation lean-p-a x`, `files lean-p-a`: the read neighbours are not named), "
+                        "nothing else on stdout, `REFUSED: nothing written` and nothing else on stderr, exit 1, OUT_DIR absent (and no sibling temporary folder of it left), and an existing empty OUT_DIR still exists, empty and with its modification time unchanged")
+    def _():
+        want = [PUB_LINES[t] for t in ("names", "statements", "notation", "files")]
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            os.makedirs(os.path.join(d, "o-pre"))
+            m0 = os.stat(os.path.join(d, "o-pre")).st_mtime_ns
+            a = _pub_cli(d, g, _pub_tables(), True, out="o-abs")
+            b = _pub_cli(d, g, _pub_tables(), True, out="o-pre")
+            left = sorted(x for x in os.listdir(d) if x.startswith("o-abs"))
+            pre = (os.listdir(os.path.join(d, "o-pre")), os.stat(os.path.join(d, "o-pre")).st_mtime_ns == m0)
+        return _eq((a, left, b[:3], pre), ((1, want, PUB_REFUSED, False), [], (1, want, PUB_REFUSED), ([], True)))
+
+    @case("PUB-EACH-TABLE", "C3, C4: a draft row in ONE table only (the others all read) is exactly one line naming that table (names, statements, notation, files), exit 1, OUT_DIR absent: no table is skipped and none is named for another")
+    def _():
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            got = {t: _pub_cli(d, g, _pub_tables(draft=(t,)), True, out="o-" + t) for t in PUB_LINES}
+        return _eq({t: (r[0], r[1], r[3]) for t, r in got.items()}, {t: (1, [PUB_LINES[t]], False) for t in PUB_LINES})
+
+    @case("PUB-ALL-DRAFTS", "C4, P4: EVERY draft row is listed, not the first, in the order of its table's rows (not sorted): three draft names (beta, alpha, countError, a read row between) and two draft statements (countError, a read row, beta) are exactly five lines, "
+                            "the three names first and the two statements next, each in row order")
+    def _():
+        t = _pub_tables(draft=())
+        t["names"] = {"rows": [_mth_n("beta", "Beta lemma"), _mth_n("bdef", "Bdef thing", status="read"), _mth_n("alpha", "Alpha result"), _mth_n("countError", "Count error")]}
+        t["statements"] = {"rows": [_mth_s("countError"), _mth_s("alpha", status="read"), _mth_s("beta")]}
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            r = _pub_cli(d, g, t, True)
+        return _eq((r[0], r[1], r[3]), (1, [PD + "names beta", PD + "names alpha", PD + "names countError", PD + "statements countError", PD + "statements beta"], False))
+
+    @case("PUB-ONLY-DRAFT", "C5, P5: a `read` row is never refused: all rows read, with the flag, builds (exit 0, OUT_DIR written, no `SKEL-MATHS-DRAFT` line); a row whose status is neither (`oops`, and `Draft` in capitals) keeps ONLY its existing `status` line, "
+                            "with the flag exactly as without it (exit 1, no `SKEL-MATHS-DRAFT` line)")
+    def _():
+        odd_n, odd_s = _pub_tables(draft=()), _pub_tables(draft=())
+        odd_n["names"]["rows"][0] = _mth_n("alpha", "Alpha result", status="oops")
+        odd_s["statements"]["rows"][0] = _mth_s("alpha", status="Draft")
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            read = _pub_cli(d, g, _pub_tables(draft=()), True, out="o-read")
+            n_on, n_off = _pub_cli(d, g, odd_n, True, out="o-n-on"), _pub_cli(d, g, odd_n, False, out="o-n-off")
+            s_on, s_off = _pub_cli(d, g, odd_s, True, out="o-s-on"), _pub_cli(d, g, odd_s, False, out="o-s-off")
+        return _eq(((read[0], [x for x in read[1] if x.startswith("SKEL-")], read[3]), (n_on[0], n_on[1], n_on[1] == n_off[1]), (s_on[0], s_on[1], s_on[1] == s_off[1])),
+                   ((0, [], True), (1, ["SKEL-MATHS-ROWS names alpha status"], True), (1, ["SKEL-MATHS-ROWS statements alpha status"], True)))
+
+    @case("PUB-GUARDS-FIRST", "C6, P6: the existing guards run as today and the draft lines are ADDED after them, in the same run, one exit 1: a draft names row with a bad `rule` and a read statements row with an empty text print `NAMES alpha rule`, `STATEMENTS beta shape`, then `DRAFT names alpha`; "
+                              "a draft row that also fails a row check (a draft with a `read_by`, a draft of a statement the index does not know) prints its ROWS line and is still listed as a draft, all ROWS lines before all DRAFT lines; without the flag the same tables print the existing lines only")
+    def _():
+        t1 = _pub_tables(draft=())
+        t1["names"]["rows"][0] = _mth_n("alpha", "Alpha result", rule="oops")
+        t1["statements"]["rows"][1] = _mth_s("beta", text="", status="read")
+        t2 = _pub_tables(draft=())
+        t2["names"]["rows"] = [dict(_mth_n("alpha", "Alpha result"), read_by="Agent Two"), _mth_n("nope", "Nope name"), _mth_n("beta", "Beta lemma", status="read")]
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            a_on, a_off = _pub_cli(d, g, t1, True, out="o-a-on"), _pub_cli(d, g, t1, False, out="o-a-off")
+            b_on, b_off = _pub_cli(d, g, t2, True, out="o-b-on"), _pub_cli(d, g, t2, False, out="o-b-off")
+        old1 = ["SKEL-MATHS-NAMES alpha rule", "SKEL-MATHS-STATEMENTS beta shape"]
+        old2 = ["SKEL-MATHS-ROWS names alpha read-fields", "SKEL-MATHS-ROWS names nope unknown"]
+        return _eq(((a_on[0], a_on[1], a_on[2], a_on[3]), (a_off[0], a_off[1]), (b_on[0], b_on[1], b_on[3]), (b_off[0], b_off[1])),
+                   ((1, old1 + [PD + "names alpha"], PUB_REFUSED, False), (1, old1), (1, old2 + [PD + "names alpha", PD + "names nope"], False), (1, old2)))
+
+    @case("PUB-SAME", "C7, C9 (the stamp), P7, P10: all rows read, with and without the flag, exit 0 and the same stdout; the two output trees hold the same files, every one byte-identical except graph/index.json, which differs by exactly one key, `for_publication`, "
+                      "the boolean true; the unflagged tree has that word in no file and the flagged tree in index.json only")
+    def _():
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            on, off = _pub_cli(d, g, _pub_tables(draft=()), True, out="o-on"), _pub_cli(d, g, _pub_tables(draft=()), False, out="o-off")
+            fa, fb = _pub_files(os.path.join(d, "o-on")), _pub_files(os.path.join(d, "o-off"))
+        fa, fb = fa or {}, fb or {}
+        ia, ib = (json.loads(f["graph/index.json"].decode("utf-8")) if "graph/index.json" in f else {} for f in (fa, fb))
+        stamp = ia.pop("for_publication", "absent")
+        return _eq((on[0], off[0], on[1] == off[1] and bool(on[1]), sorted(fa) == sorted(fb) and bool(fa), [k for k in fa if k != "graph/index.json" and fa[k] != fb.get(k)], stamp, ia == ib and bool(ib),
+                    sorted(k for k, v in fa.items() if b"for_publication" in v), sorted(k for k, v in fb.items() if b"for_publication" in v)),
+                   (0, 0, True, True, [], True, True, ["graph/index.json"], []))
+
+    @case("PUB-QUOTE", "C3, `_safe`: the id of a draft row is quoted as the other SKEL-MATHS lines quote it: a name of a statement, a statement, a notation symbol and a file with an ESC character in them print as JSON text (`\\u001b`), "
+                       "so no line of stdout holds the raw character; the four lines are listed in the table order")
+    def _():
+        t = _pub_tables(draft=())
+        t["names"] = {"rows": [_mth_n("al\x1bpha", "Alpha result")]}
+        t["statements"] = {"rows": [_mth_s("be\x1bta")]}
+        t["notation"] = {"rows": [_mth_t("lean-p-a", "x\x1b")]}
+        t["files"] = {"rows": [_mtf_f("lean\x1bp")]}
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            r = _pub_cli(d, g, t, True)
+        return _eq((r[0], [x for x in r[1] if x.startswith(PD)], any("\x1b" in x for x in r[1]), r[3]),
+                   (1, [PD + "names " + json.dumps("al\x1bpha"), PD + "statements " + json.dumps("be\x1bta"), PD + "notation lean-p-a " + json.dumps("x\x1b"), PD + "files " + json.dumps("lean\x1bp")], False, False))
+
+    @case("PUB-ODD-ROWS", "a draft row whose key is not text is named as the other SKEL-MATHS-ROWS lines name it (`row#<k>`, k from 1) and its ROWS `shape` line still prints first; a row that is not an object has no status and gets no draft line; no traceback")
+    def _():
+        t = _pub_tables(draft=())
+        t["names"]["rows"] = [dict(_mth_n("alpha", "Alpha result"), statement=5), "not a row"]
+        with _tmp() as d:
+            g = _tree(d, RDC_BODY, MTH_SRCS, ileans=MTH_ILEANS)
+            r = _pub_cli(d, g, t, True)
+        return _eq((r[0], r[1], r[2], r[3]), (1, ["SKEL-MATHS-ROWS names row#1 shape", "SKEL-MATHS-ROWS names row#2 shape", PD + "names row#1"], PUB_REFUSED, False))
+
+    @case("PUB-READING", "C8, P8 (PENDING): a draft READING is refused under the flag, `SKEL-MATHS-DRAFT reading <statement>`, after the four tables, in the order the readings guard lists them. Skipped until a reading row carries `status` "
+                         "(the structured readings of the readings note v1.3, where `status` is `read` only when every step's review hash matches): today a reading has no status field, so there is nothing to refuse; when the field lands this case is written for real")
+    def _():
+        raise _SkipCase("PENDING: waits for the readings to carry a `status` field (structured readings, note v1.3); written for real when it lands")
+
     # ---- the real source with Ariadne's draft tables (read only where they are readable; never copied into the repository)
 
     MTH_REAL_DIR = os.environ.get("MTH_SAMPLE_DIR")   # the folder of the draft tables (names.json, statements.json, notation.json); unset: MTH-REAL is skipped
@@ -9782,6 +10038,110 @@ def _selftest_cases():
         return _eq((a[0], [k for k, v in files.items() if b'"reading' in v], [x for x in a[1] if x.startswith("readings ") or x.startswith("maths reading")], plain[:2], many[0], "SKEL-STATEMENT-WORDS decl_reading_sources is not a statement word" in many[1]),
                    (0, [], [], (0, []), 1, True))
 
+    @case("MTR-REPO-READINGS", "the committed English readings (`readings/en/readings.json` under the repository root found from this file; no environment variable, no real source): `_repo_readings_problems` is empty for the real folder (a list of exactly 2 entries "
+                              "with the six string keys, each `text_path` a bare file name of a file beside the file, the file shape, the text, the names and the date all passing the builder's own `_reading_entries`, each text ending with one `## Sources` heading, "
+                              "`by` differing from `second_read_by`, the two statements distinct) and names the problem for each of 16 planted defects in scratch copies (an extra key, a missing text file, a carriage return, 20001 bytes, `by` equal to `second_read_by`, "
+                              "a `..` path, `..` or a backslash inside a file name, the date 2026-02-30, one entry only, a repeated statement, no Sources heading in entry 1 and in entry 2, `by` equal to `second_read_by` in entry 2, a Sources heading that is not the last heading, two Sources headings; a text of exactly 20000 bytes is clean); and `MTR-REAL`'s default paths are the two committed texts, the variable's own two paths when it is set")
+    def _():
+        root = _repo_root()
+        en = os.path.join(root, *REPO_READINGS_REL)
+        with open(os.path.join(en, "readings.json"), "rb") as fh:
+            real = json.loads(fh.read().decode("utf-8"))
+        n0 = _safe(real[0]["statement"])
+        t0 = real[0]["text_path"]
+        t1 = real[1]["text_path"]
+
+        def scratch(mut):
+            with _tmp() as d:
+                shutil.copytree(en, os.path.join(d, *REPO_READINGS_REL))
+                mut(os.path.join(d, *REPO_READINGS_REL))
+                return _repo_readings_problems(d)
+
+        def edit_json(fn):
+            def mut(p):
+                with open(os.path.join(p, "readings.json"), "rb") as fh:
+                    obj = json.loads(fh.read().decode("utf-8"))
+                obj = fn(obj)
+                with open(os.path.join(p, "readings.json"), "w", encoding="utf-8") as fh:
+                    json.dump(obj, fh)
+            return mut
+
+        def edit_text(fn, tp=t0):
+            def mut(p):
+                with open(os.path.join(p, tp), "rb") as fh:
+                    raw = fh.read()
+                with open(os.path.join(p, tp), "wb") as fh:
+                    fh.write(fn(raw))
+            return mut
+
+        def pad_to(size):
+            def fn(raw):
+                base = raw.decode("utf-8")
+                base = base[:-1] if base.endswith("\n") else base
+                k = size - len(base.encode("utf-8")) - 1
+                first = base.index("\n") + 1
+                return (base[:first] + "x" * k + "\n" + base[first:] + "\n").encode("utf-8")
+            return fn
+
+        def with_key(obj):
+            obj[0]["extra"] = "x"
+            return obj
+
+        def same_by(obj):
+            obj[0]["second_read_by"] = obj[0]["by"]
+            return obj
+
+        def same_by_2(obj):
+            obj[1]["second_read_by"] = obj[1]["by"]
+            return obj
+
+        def dotdot(obj):
+            obj[0]["text_path"] = "../" + obj[0]["text_path"]
+            return obj
+
+        def rename_to(new):
+            def mut(p):
+                os.rename(os.path.join(p, t0), os.path.join(p, new))
+                edit_json(lambda obj: [dict(obj[0], text_path=new)] + obj[1:])(p)
+            return mut
+
+        def bad_date(obj):
+            obj[0]["date"] = "2026-02-30"
+            return obj
+
+        def one_entry(obj):
+            return obj[:1]
+
+        def same_statement(obj):
+            obj[1]["statement"] = obj[0]["statement"]
+            return obj
+
+        T = "SKEL-STATEMENT-READING-"
+        rows = [
+            ("extra-key", edit_json(with_key), [T + "FILE entry 1 keys"]),
+            ("missing-text", lambda p: os.remove(os.path.join(p, t0)), [T + "FILE entry 1 text_path missing"]),
+            ("carriage-return", edit_text(lambda raw: raw.replace(b"\n", b"\r\n", 1)), [T + "TEXT " + n0 + " carriage-return"]),
+            ("20001-bytes", edit_text(pad_to(20001)), [T + "TEXT " + n0 + " size 20001 bytes, at most 20000"]),
+            ("20000-bytes-clean", edit_text(pad_to(20000)), []),
+            ("by-equals-second", edit_json(same_by), ["readings entry 1 by equals second_read_by"]),
+            ("dotdot", edit_json(dotdot), [T + "FILE entry 1 text_path dotdot", "readings entry 1 text_path is not a bare file name"]),
+            ("dots-in-name", rename_to("x..md"), ["readings entry 1 text_path is not a bare file name"]),
+            ("backslash-in-name", rename_to("x\\y.md"), ["readings entry 1 text_path is not a bare file name"]),
+            ("date", edit_json(bad_date), [T + "DATE " + n0]),
+            ("one-entry", edit_json(one_entry), ["readings count 1, want 2"]),
+            ("same-statement", edit_json(same_statement), ["readings statements are not distinct"]),
+            ("no-sources", edit_text(lambda raw: raw.replace(b"## Sources", b"## Notes")), ["readings entry 1 does not end with a ## Sources heading"]),
+            ("sources-missing-2", edit_text(lambda raw: raw.replace(b"## Sources", b"## Notes"), t1), ["readings entry 2 does not end with a ## Sources heading"]),
+            ("same-reader-2", edit_json(same_by_2), ["readings entry 2 by equals second_read_by"]),
+            ("sources-not-last", edit_text(lambda raw: raw.rstrip(b"\n") + b"\n\n## After\n"), ["readings entry 1 does not end with a ## Sources heading"]),
+            ("sources-twice", edit_text(lambda raw: raw.rstrip(b"\n") + b"\n\n## Sources\n"), ["readings entry 1 does not end with a ## Sources heading"]),
+        ]
+        got = {name: scratch(mut) for name, mut, _want in rows}
+        want = {name: w for name, _mut, w in rows}
+        paths = _mtr_real_paths("")
+        mine = [os.path.join(en, x) for x in REPO_READING_TEXTS]
+        return _eq((_repo_readings_problems(root), got, paths, [os.path.isfile(p) for p in paths], _mtr_real_paths("/a/one.md:/b/two.md"), _mtr_real_paths(None)),
+                   ([], want, mine, [True, True], ["/a/one.md", "/b/two.md"], mine))
     # ---- the opener of a quote paragraph as a builder-only overlay word, and two caps (contract section 34, C3; the cases MTR2-): made-up readings only; the real ones are MTR-REAL
     mw = lambda k, what: "SKEL-STATEMENT-WORDS %s %s" % (k, what)
     mtr2_run = lambda opener, paras, sources=None, **kw: _mtr_one(_mtr_text(quotes=paras, sources=[_mtr_own(), "- Quotation %d: %s line %d" % (1, MTR_PA, MTR_DOC_ALPHA)] if sources is None else sources)[0], words=dict(MTR_WORDS, **{MTR_OPENER_KEY: opener}), **kw)
@@ -9901,13 +10261,13 @@ def _selftest_cases():
 
     # ---- the two real readings of Kepler and Halley with Ariadne's read tables (paths given by the environment; never copied into the repository)
 
-    @case("MTR-REAL", "the two real readings (MTR_READING_FILES: their two paths separated by `:`) with the real tables (MTH_SAMPLE_DIR) and the real source (`--selftest --grh DIR --ilean-dir DIR`), otherwise SKIPPED with a printed reason: both are written with no refusal; 10 and 8 `result` sources, 1 and 0 `quote` "
+    @case("MTR-REAL", "the two real readings (MTR_READING_FILES: their two paths separated by `:`; the two committed texts of `readings/en` when it is unset or empty) with the real tables (MTH_SAMPLE_DIR) and the real source (`--selftest --grh DIR --ilean-dir DIR`), otherwise SKIPPED with a printed reason: both are written with no refusal; 10 and 8 `result` sources, 1 and 0 `quote` "
                       "sources; every result's line and resolved name equal an independent read of the compiled index, every `quote` paragraph equals the chunk index recomputed independently, and the written `text` equals the authored text up to the Sources heading minus its trailing "
                       "newlines; `rests_on` of the first has 6 entries (4 name a statement with its step, 2 are words only) and of the second 5 (1 on the map); the advisory lines (a name found with a different first letter) are those, and only those, of the first reading; the current pair has none (the earlier pair had two, which the made-up MTR cases still pin)")
     def _():
         if _GRH_FOR_SK13 is None or _ILEAN_FOR_SK13 is None:
             raise _SkipCase("SKIPPED: no --grh and --ilean-dir given to the self-test")
-        paths = [p for p in os.environ.get("MTR_READING_FILES", "").split(":") if p]
+        paths = _mtr_real_paths(os.environ.get("MTR_READING_FILES", ""))
         tdir = os.environ.get("MTH_SAMPLE_DIR", "")
         if len(paths) != 2 or not tdir:
             raise _SkipCase("SKIPPED: MTR_READING_FILES (two paths separated by ':') and MTH_SAMPLE_DIR are not both set")
@@ -10052,7 +10412,7 @@ def _selftest_cases():
             return False, "the child self-test timed out"
         finally:
             shutil.rmtree(t, ignore_errors=True)
-        return (not left and r.returncode == 0), "exit %d, %d left in its TMPDIR: %s" % (r.returncode, len(left), ", ".join(left[:20]))
+        return (not left and r.returncode in (0, 4)), "exit %d, %d left in its TMPDIR: %s" % (r.returncode, len(left), ", ".join(left[:20]))   # exit 4 is "a case failed": that is the other cases' business, so a mutant run reddens the cases it breaks and not this one; a leak, a crash or a usage exit still fails here
 
     return cases
 
