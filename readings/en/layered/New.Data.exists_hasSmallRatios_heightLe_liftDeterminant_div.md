@@ -3,7 +3,7 @@
 - The direction amount: `A = Σ_σ (s_∞(κ(σ)) − s_fin(κ(σ), σ))` over all infinite places `σ`, the size of a derivative of order `κ(σ)` less the prime sum that measures its divisibility. {lean New.Data.directionAmount}
 - The budget: `β = f a log³ b / (m k)`, the bound for the sum over all primes of the logarithmic denominator bounds; its numerator `f a log³ b` is the unit of loss. {lean New.Data.denominatorBudget} {lean New.Data.errorUnit}
 - Small ratios: a family `θ` of `m`-fold twists, one for each `ι`, has small ratios if the modulus of `θ ι` is prime to `l` and, for `1 ≤ j ≤ m`, every ramified pair and each sign `s = ±1`, the inverse ratios of `L`-values at `(θ ι)^j` (for `s = 1`) or at its inverse (for `s = −1`) form a family of height at most `x₁`. {lean New.Data.HasSmallRatios}
-- Regular families: a regular family has small ratios and, for each `j`, denominators within the budget `β`; so a regular family has small ratios. {lean New.Data.IsRegularFamily}
+- Regular families: a family is regular if it has small ratios and, for each `j`, its `j`-th powers have denominators within the budget `β`. {lean New.Data.IsRegularFamily}
 - Twists with few congruences: the data have a regular family of `m`-fold twists. {lean New.exists_isRegularFamily}
 - The cost of one lift: for a regular family `θ` and each lift `1 ≤ j ≤ m`, the family `Z_j(1) / Z_j(θ ι)` of ratios of Gram determinants has height at most `d k (log b · β − A)`. {lean New.Data.heightLe_liftDeterminant_ratio}
 
