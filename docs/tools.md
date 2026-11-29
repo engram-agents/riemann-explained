@@ -609,7 +609,7 @@ scope are in no hash. With `--for-publication` a `draft` reading is refused `SKE
 run; with any refusal nothing is written and OUT is not touched; `--out` is required, has no default and may not lie inside or around the readings, index or source folder, nor hold the map index file in
 `<out>/<lang>` (a map index file elsewhere in `--out`'s folder is fine). A fault of the output side is exit 2 (`cannot write output: ...`), never a refusal; every temporary file is written before any is
 renamed, created exclusively and never through a link (a stale `<id>.json.tmp`, or a link planted at that name, is removed first, never what the
-link points to; a directory at that name is a refusal), and an `<out>/<lang>` that is a symlink is refused. The containment test of `--out` is
+link points to; a directory at that name is a refusal), and an `<out>/<lang>` that is a symlink is refused. `--out` and the folders above it are trusted: they are the builder's own private folder, the checks above hold for a path as it is when they run, and the tool does not defend against another account that can change that path while the build runs. The containment test of `--out` is
 exact-case: it is complete on a case-sensitive file system, and on a case-insensitive one (macOS) a path that differs only in letter case is not
 seen as inside. A CRLF source keeps its `\r` in the windows and hashes; a possessive `Toy.Alpha.sum_le's` is not flagged by the visible-name rule; the build
 uses the check's private helpers, so a change to the check's parsing must re-run the host's self-test. `--map-index` is JSON `{"statements": [{"id": ..., "lean": <Lean name>, "file": <path under --src>}, ...]}`. The tool changes nothing it
