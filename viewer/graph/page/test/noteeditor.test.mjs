@@ -473,3 +473,16 @@ test("E47 a read-back that finds junk under the id is a refused delete, and an e
   const st2 = new Store(); const o2 = openNote(st2); const boom = new TypeError("desk bug"); o2.d.deleteNote = () => { throw boom; }; fire(del(o2.ed), "click");
   assert.throws(() => fire(del(o2.ed), "click"), (e) => e === boom);
 });
+
+/* ---- Keep mine is a save site too: it claims success only after the read-back ---- */
+test("E48 Keep mine claims a save only after a read-back: a write that does not store, or stores other text, is a refusal (error, the not-saved sentence, the draft kept; when nothing is written, the other tab's version is untouched); a real write still shows saved", () => {
+  const a = conflicted(); a.st.setItem = () => {};
+  assert.equal(a.ed.keepMine(), false);
+  assert.deepEqual([a.ed.state().mode, msg(a.ed), area(a.ed).value, stored(a.st, a.n.id).text], ["error", S.notSaved, "draft", "theirs"]);
+  const b = conflicted(); const realB = b.st.setItem.bind(b.st); b.st.setItem = (k, v) => realB(k, String(v).replace("draft", "changed"));
+  assert.equal(b.ed.keepMine(), false); assert.deepEqual([b.ed.state().mode, msg(b.ed), area(b.ed).value], ["error", S.notSaved, "draft"]);
+  const c = conflicted(); assert.equal(c.ed.keepMine(), true); assert.deepEqual([c.ed.state().mode, msg(c.ed), stored(c.st, c.n.id).text], ["clean", S.saved, "draft"]);
+  /* the note was deleted elsewhere: Keep mine adds it again, and the add is read back too */
+  const st = new Store(); const d1 = mkDesk(st), d2 = mkDesk(st); const n = d1.addNote(A, "orig"); const e = mk(st, d1, { noteId: n.id }); e.ed.edit("mine"); d2.deleteNote(n.id);
+  e.ed.save(); assert.equal(e.ed.state().mode, "conflict"); st.setItem = () => {}; assert.equal(e.ed.keepMine(), false); assert.deepEqual([e.ed.state().mode, msg(e.ed), area(e.ed).value, noteKeys(st).length], ["error", S.notSaved, "mine", 0]);
+});
