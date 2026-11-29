@@ -403,10 +403,16 @@ export function createDesk(opts = {}) {
     let f;
     try { f = JSON.parse(text); } catch (_e) { throw fail("bad-file", "That file is not valid JSON, so it is not a notes export.", { reason: "not-json" }); }
     if (!isObj(f)) throw fail("bad-file", "That file is not a notes export (it is not a JSON object).", { reason: "not-object" });
-    if (f.format !== FORMAT) throw fail("bad-file", `That file is not a notes export: its format is ${f.format === undefined ? "missing" : clip(JSON.stringify(f.format))}, not "${FORMAT}".`,
-      f.format === UNREADABLE_FORMAT ? { reason: "unreadable-file" } : { reason: "format", found: f.format === undefined ? "missing" : clip(JSON.stringify(f.format)) });
-    if (f.v !== FORMAT_VERSION) throw fail("wrong-version", `That export is version ${f.v === undefined ? "missing" : clip(JSON.stringify(f.v))}. This page reads version ${FORMAT_VERSION} only.`,
-      { found: f.v === undefined ? "missing" : clip(JSON.stringify(f.v)) });
+    if (f.format !== FORMAT) {
+      const foundFormat = f.format === undefined ? "missing" : clip(JSON.stringify(f.format));
+      throw fail("bad-file", `That file is not a notes export: its format is ${foundFormat}, not "${FORMAT}".`,
+        f.format === UNREADABLE_FORMAT ? { reason: "unreadable-file" } : { reason: "format", found: foundFormat });
+    }
+    if (f.v !== FORMAT_VERSION) {
+      const foundV = f.v === undefined ? "missing" : clip(JSON.stringify(f.v));
+      throw fail("wrong-version", `That export is version ${foundV}. This page reads version ${FORMAT_VERSION} only.`,
+        { found: foundV });
+    }
     if (!Array.isArray(f.notes)) throw fail("bad-shape", 'The export has no "notes" list.', { reason: "no-list" });
     const seen = new Set();
     const notes = f.notes.map((raw, i) => {
@@ -483,11 +489,12 @@ export function createDesk(opts = {}) {
     return ids;
   }
   function stopImport(cause, saved, plannedIds, extraNote) {
-    const total = extraNote ? saved.length : saved.length + plannedIds.length;
+    const all = saved.length + plannedIds.length;
+    const total = extraNote ? saved.length : all;
     const why = cause.code === "storage-full" ? "The browser's storage is full." : "The browser would not store or confirm a write.";
     const tail = extraNote ? "All notes were saved, but the recent list was not saved." : "Notes already saved are kept.";
     return fail("import-stopped", `Import stopped: saved ${saved.length} of ${total} notes. ${why} ${tail} Importing the same file again finishes it safely (nothing is duplicated).`,
-      { fault: cause.code, saved: saved.slice(), notSaved: plannedIds.slice(), total: saved.length + plannedIds.length, recentOnly: !!extraNote });
+      { fault: cause.code, saved: saved.slice(), notSaved: plannedIds.slice(), total: all, recentOnly: !!extraNote });
   }
 
   async function previewImport(text) {
