@@ -160,6 +160,5 @@ export function createNotesIO({ desk, el, formEl, save, readText, strings, onCha
   }
 
   const root = el("div", { class: "notes-io" }, [exportButton, importLabel, statusDiv]);
-  /* desk.recent() first: it reads one stored item, so a storage that cannot be read refuses here even when it holds no record to list */
-  return { root, downloadUnreadable() { doExport("unreadable", () => { desk.recent(); return desk.exportUnreadable(); }); } };
+  return { root, downloadUnreadable() { doExport("unreadable", () => desk.exportUnreadable()); } };
 }
