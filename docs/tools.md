@@ -591,7 +591,7 @@ Exit codes: 0 every reading clean; 1 a refusal (`REFUSED: nothing written` on st
 **`tools/build_layered_readings.py --readings DIR --ilean-dir DIR --src DIR --pin COMMIT --map-index FILE --out DIR [--for-publication]`**
 is the host build of the layered readings. It runs on the build host, because it needs the compiled index and the source at the pin, and its
 output holds repository text, so that output is never committed. It runs `check_layered_readings` on the folder first (every refusal of the
-check is printed first, unchanged, and nothing else is looked at), then resolves each Lean pointer: `{lean Name}` must be a declaration of the
+check is printed first, unchanged, and nothing else is looked at; the check's report lines for an accepted reading, including its advisory lines such as `label over 80 (advisory)`, are passed through to the builder's printed report and change neither a reading's status nor the exit code), then resolves each Lean pointer: `{lean Name}` must be a declaration of the
 index (`LREAD-LEAN-NAME`; an absent name lists up to 3 index names that end with it, `; did you mean <a>, <b>`, and never takes one); a name the index lists in more than one place is `LREAD-LEAN-AMBIGUOUS` (a name listed twice in one file is too, with its own message), and the author writes
 `{lean Name in New/Path/File.lean}` (accepted only for an ambiguous name that is listed in that file); `{lean lines a-b}` is checked against the
 statement's own file (`LREAD-LEAN-LINES`); `{cite X}` must be a statement of the map index (`LREAD-CITE`); a reading whose id is not a statement of the map index is `LREAD-STATEMENT`,
