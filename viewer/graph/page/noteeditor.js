@@ -31,7 +31,7 @@ export function createNoteEditor(opts = {}) {
     mode = "blocked"; message = strings.blocked;
   }
 
-  const msgSlot = el("div", { class: "note-msg-slot" }, []);
+  const msgSlot = el("div", { class: "note-msg-slot", role: "status" }, []);
   const btnSlot = el("div", { class: "note-buttons" }, []);
   const actions = el("div", { class: "note-actions" }, [msgSlot, btnSlot]);
   const kids = [];
@@ -57,7 +57,7 @@ export function createNoteEditor(opts = {}) {
   function render() {
     if (renderedMsg !== message) {
       renderedMsg = message;
-      msgSlot.replaceChildren(...(message ? [el("p", { class: "note-msg", role: "status" }, [message])] : []));
+      msgSlot.replaceChildren(...(message ? [el("p", { class: "note-msg" }, [message])] : []));
     }
     if (renderedSig === shapeSig()) return;
     renderedSig = shapeSig();
