@@ -74,9 +74,22 @@ export function createNoteEditor(opts = {}) {
 
   const dirty = () => draft !== loadedText;
   const state = () => ({ mode, noteId, dirty: dirty() });
+  let savedToken = 0;            // bumped by every show(); a saved line's timer clears it only if the token is unchanged
   const show = (m, msg) => {
-    mode = m; message = msg;
+    mode = m; message = msg; savedToken++;
     render();
+  };
+  // after a verified save: show the saved line, and ask the page's timer (if any) to clear that same line later
+  const showSaved = () => {
+    show("clean", strings.saved);
+    if (typeof opts.later !== "function") return;
+    const token = savedToken;
+    opts.later(() => { if (message === strings.saved && savedToken === token) show("clean", ""); }, 4000);
+  };
+  // a write is claimed only after the stored note reads back as ok with the saved text; null = it did not store
+  const verified = (rec, text) => {
+    const s = desk.noteState(rec.id);
+    return s.state === "ok" && s.note.text === text ? rec : null;
   };
   const fail = (e) => {
     if (!(e instanceof NotesError)) throw e;
@@ -101,9 +114,11 @@ export function createNoteEditor(opts = {}) {
     if (draft.trim() === "") { show("error", strings.empty); return false; }
     if (Array.from(draft).length > MAX_NOTE_CHARS) { show("error", strings.overLimit); return false; }
     try {
-      adopt(put(draft, noteId !== null));
+      const rec = verified(put(draft, noteId !== null), draft);
+      if (!rec) { show("error", strings.notSaved); return false; }
+      adopt(rec);
     } catch (e) { return fail(e); }
-    show("clean", strings.saved);
+    showSaved();
     return true;
   }
 
@@ -137,9 +152,11 @@ export function createNoteEditor(opts = {}) {
       // take the other tab's updated value as the guard, or add the note again if it is gone
       const cur = noteId === null ? null : desk.getNote(noteId);
       if (cur) loadedUpdated = cur.updated; else noteId = null;
-      adopt(put(draft, noteId !== null));
+      const rec = verified(put(draft, noteId !== null), draft);
+      if (!rec) { show("error", strings.notSaved); return false; }
+      adopt(rec);
     } catch (e) { return fail(e); }
-    show("clean", strings.saved);
+    showSaved();
     return true;
   }
 
