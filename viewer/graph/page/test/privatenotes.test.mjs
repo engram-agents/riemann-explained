@@ -1,5 +1,5 @@
 /* privatenotes.js: the contract of the reader's private notes, written BEFORE the module.
-   Sources of the contract: Kepler's brief (Square 41554, items a-h) and Ariadne's design note v1.3 (sections A-E, "Reader's Desk design v1.3", sha256 c20c7bcc...; Mira's cross-lineage read and delta read folded);
+   Sources of the contract: Kepler's brief (Square 41554, items a-h) and Ariadne's design note v1.4 (sections A-E, "Reader's Desk design v1.4", sha256 0bba63ff...; v1.5 adds the three additions built here); Mira's reads and Zephyr's security read folded;
    where they differ, Ariadne's note rules (Kepler: "a difference between hers and this list is hers to rule"). Cell names A/B/C/D/E follow her sections; P = placement (her A3-A5).
    Run: node --test viewer/graph/page/test/privatenotes.test.mjs
    Nothing here touches a real browser, a network or a clock: storage is a fake Storage, the clock and the id source are injected, every network door is trapped.
@@ -802,23 +802,23 @@ test("E18 an import that changes nothing does not rewrite the recent list either
 });
 
 /* ---- round 2: reviewer-fairy round 1 findings (suggestions 1-6 and nits), written before the fixes ---- */
-test("R1 (finding 1) updated never goes backwards: an edit made while the clock reads EARLIER than the stored updated keeps the stored time; then an older export of the same note is a conflict (both kept), never a silent replace of the newer edit", async () => {
+test("R1 (finding 1, peer round) updated moves STRICTLY forward: an edit made while the clock reads earlier than (or equal to) the stored updated stores stored + 1 ms, never the same or an earlier time; an older export of the same note is then skipped as older, never a silent replace of the newer edit", async () => {
   const { desk } = mk({ now: clock(T3, T1, T1), randomId: ids(ID(1)) });
   const a = desk.addNote(A("s"), "v1");                       /* created = updated = T3 */
   const file = desk.exportAll().file;
   const b = desk.updateNote(a.id, "v2");                       /* the clock now says T1 */
-  assert.equal(b.updated, T3, "monotonic: max(now, stored updated)");
+  assert.equal(b.updated, "2026-11-29T12:00:00.001Z", "stored + 1 ms");
   assert.equal(b.created, T3);
   const r = await desk.importFile(file, { confirm: () => true });
-  assert.deepEqual([r.newer, r.older, r.conflicts], [0, 0, 1]);
+  assert.deepEqual([r.newer, r.older, r.conflicts], [0, 1, 0]);
   assert.equal(desk.getNote(a.id).text, "v2", "the newer edit is not replaced");
-});
-test("R1b the same for attachNote", async () => {
-  const { desk } = mk({ now: clock(T3, T1), randomId: ids(ID(1)) });
+});test("R1b the same for attachNote: equal or earlier clock gives stored + 1 ms", async () => {
+  const { desk } = mk({ now: clock(T3, T1, T3), randomId: ids(ID(1)) });
   const a = desk.addNote(A("s", stepOf("2", H("a"))), "n");
-  assert.equal(desk.attachNote(a.id, stepOf("4", H("b")), H("d")).updated, T3);
-});
-test("R2 (finding 2) the stop report is built from write time: a record that became older after the preview is not 'not saved', and M counts what had to be written", async () => {
+  const b = desk.attachNote(a.id, stepOf("4", H("b")), H("d"));
+  assert.equal(b.updated, "2026-11-29T12:00:00.001Z");
+  assert.equal(desk.attachNote(a.id, stepOf("5", H("c")), H("d")).updated, "2026-11-29T12:00:00.002Z", "again with a clock equal to the first time: strictly forward again");
+});test("R2 (finding 2) the stop report is built from write time: a record that became older after the preview is not 'not saved', and M counts what had to be written", async () => {
   const a = seeded(); const file = a.desk.exportAll().file;      /* ID(1) updated T1, ID(2) T2, ID(3) T3 */
   const storage = new FakeStorage(); const b = mk({ storage });
   let err;
@@ -980,4 +980,34 @@ test("R14 (survivors R2-R4, R9) order of notes on a statement: step notes follow
 test("R15 (survivor R10) placeAnchor refuses what it cannot read: null, a non-object, no statement, a step that is not null or an object (bad-anchor)", () => {
   const v = view(["s1"], {});
   for (const a of [null, undefined, 5, "s1", {}, { statement: "" }, { statement: "s1", step: "2" }, { statement: 5, step: null }]) assert.equal(codeSync(() => placeAnchor(a, v)), "bad-anchor", JSON.stringify(a));
+});
+test("R16 (peer finding) every edit strictly increases updated; a clock that is ahead is used as it is (not stored + 1)", () => {
+  const { desk } = mk({ now: clock(T3, T3, T3, T4), randomId: ids(ID(1)) });
+  const a = desk.addNote(A("s"), "one");
+  const u1 = desk.updateNote(a.id, "two").updated, u2 = desk.updateNote(a.id, "three").updated, u3 = desk.updateNote(a.id, "four").updated;
+  assert.deepEqual([u1, u2, u3], ["2026-11-29T12:00:00.001Z", "2026-11-29T12:00:00.002Z", T4]);
+});
+test("R16b (peer finding) the ifUpdated guard sees another tab's save even when that tab's clock is equal to or behind the stored time", () => {
+  for (const other of [T1, "2026-11-29T09:00:00.000Z"]) {
+    const storage = new FakeStorage();
+    const d1 = createDesk({ storage, now: clock(T1), randomId: ids(ID(1)) });
+    const loaded = d1.addNote(A("s"), "v1").updated;
+    const d2 = createDesk({ storage, now: clock(other) });
+    d2.updateNote(ID(1), "other tab");
+    assert.equal(codeSync(() => d1.updateNote(ID(1), "mine", { ifUpdated: loaded })), "changed", "clock " + other);
+    assert.equal(d1.getNote(ID(1)).text, "other tab");
+  }
+});
+test("R16c (peer finding, device move) a note imported from a device whose clock runs a day ahead keeps moving forward from that time with local edits, so the guard is not blind", async () => {
+  const a = mk({ now: clock("2026-11-30T12:00:00.000Z"), randomId: ids(ID(1)) }); a.desk.addNote(A("s"), "from the fast clock");
+  const storage = new FakeStorage(); const b = mk({ storage, now: clock(T1, T1, T1) });
+  await b.desk.importFile(a.desk.exportAll().file, { confirm: () => true });
+  const loaded = b.desk.getNote(ID(1)).updated;
+  const edited = b.desk.updateNote(ID(1), "local edit");
+  assert.equal(edited.updated, "2026-11-30T12:00:00.001Z");
+  assert.equal(codeSync(() => b.desk.updateNote(ID(1), "stale tab", { ifUpdated: loaded })), "changed");
+});
+test("R17 (security note b) exportAll validates the clock like every other write path: a bad injected clock is bad-time", () => {
+  const { desk } = mk({ now: () => "nope" });
+  assert.equal(codeSync(() => desk.exportAll()), "bad-time");
 });
