@@ -3,7 +3,7 @@
    Note text enters the page only through the injected setValue on the textarea, never as a text node or a message. */
 import { MAX_NOTE_CHARS, NotesError } from "./privatenotes.js";
 
-const KEYS = ["save", "keepMine", "loadOther", "changedElsewhere", "overLimit", "notSaved", "blocked", "empty", "unreadableAtOpen"];
+const KEYS = ["save", "keepMine", "loadOther", "changedElsewhere", "overLimit", "notSaved", "blocked", "empty", "unreadableAtOpen", "saved"];
 
 export function createNoteEditor(opts = {}) {
   const { desk, el, formEl, setValue, strings, anchor, confirm, signal } = opts;   // signal: the page's shared teardown signal (optional)
@@ -31,7 +31,9 @@ export function createNoteEditor(opts = {}) {
     mode = "blocked"; message = strings.blocked;
   }
 
-  const actions = el("div", { class: "note-actions" }, []);
+  const msgSlot = el("div", { class: "note-msg-slot", role: "status" }, []);
+  const btnSlot = el("div", { class: "note-buttons" }, []);
+  const actions = el("div", { class: "note-actions" }, [msgSlot, btnSlot]);
   const kids = [];
   if (mode !== "blocked" && mode !== "unreadable") {
     textarea = formEl("textarea", { class: "note-text", rows: "6" });
@@ -49,26 +51,45 @@ export function createNoteEditor(opts = {}) {
     return btn;
   };
 
-  let renderedSig = null;        // what the actions container shows now; rebuilding it on every keystroke would drop button focus
+  let renderedSig = null;        // the SHAPE of the buttons slot; rebuilding it on every keystroke would drop button focus
+  let renderedMsg = null;        // what the message slot shows now
+  const shapeSig = () => JSON.stringify([mode === "blocked" || mode === "unreadable", mode === "conflict"]);
   function render() {
-    renderedSig = JSON.stringify([message, mode === "blocked" || mode === "unreadable", mode === "conflict"]);
+    if (renderedMsg !== message) {
+      renderedMsg = message;
+      msgSlot.replaceChildren(...(message ? [el("p", { class: "note-msg" }, [message])] : []));
+    }
+    if (renderedSig === shapeSig()) return;
+    renderedSig = shapeSig();
     const parts = [];
-    if (message) parts.push(el("p", { class: "note-msg", role: "status" }, [message]));
     if (mode !== "blocked" && mode !== "unreadable") parts.push(wire(el("button", { type: "button", class: "note-save" }, [strings.save]), () => save()));
     if (mode === "conflict") {
       parts.push(wire(el("button", { type: "button", class: "note-keep" }, [strings.keepMine]), () => keepMine()));
       // loadOther() handles NotesError itself; an error thrown by the page's confirm is left to surface, not swallowed
       parts.push(wire(el("button", { type: "button", class: "note-load" }, [strings.loadOther]), () => { void loadOther(); }));
     }
-    actions.replaceChildren(...parts);
+    btnSlot.replaceChildren(...parts);
   }
   render();
 
   const dirty = () => draft !== loadedText;
   const state = () => ({ mode, noteId, dirty: dirty() });
+  let savedToken = 0;            // bumped by every show(); a saved line's timer clears it only if the token is unchanged
   const show = (m, msg) => {
-    mode = m; message = msg;
-    if (renderedSig !== JSON.stringify([message, mode === "blocked" || mode === "unreadable", mode === "conflict"])) render();
+    mode = m; message = msg; savedToken++;
+    render();
+  };
+  // after a verified save: show the saved line, and ask the page's timer (if any) to clear that same line later
+  const showSaved = () => {
+    show("clean", strings.saved);
+    if (typeof opts.later !== "function") return;
+    const token = savedToken;
+    opts.later(() => { if (message === strings.saved && savedToken === token) show("clean", ""); }, 4000);
+  };
+  // a write is claimed only after the stored note reads back as ok with the saved text; null = it did not store
+  const verified = (rec, text) => {
+    const s = desk.noteState(rec.id);
+    return s.state === "ok" && s.note.text === text ? rec : null;
   };
   const fail = (e) => {
     if (!(e instanceof NotesError)) throw e;
@@ -93,9 +114,11 @@ export function createNoteEditor(opts = {}) {
     if (draft.trim() === "") { show("error", strings.empty); return false; }
     if (Array.from(draft).length > MAX_NOTE_CHARS) { show("error", strings.overLimit); return false; }
     try {
-      adopt(put(draft, noteId !== null));
+      const rec = verified(put(draft, noteId !== null), draft);
+      if (!rec) { show("error", strings.notSaved); return false; }
+      adopt(rec);
     } catch (e) { return fail(e); }
-    show("clean", "");
+    showSaved();
     return true;
   }
 
@@ -129,9 +152,11 @@ export function createNoteEditor(opts = {}) {
       // take the other tab's updated value as the guard, or add the note again if it is gone
       const cur = noteId === null ? null : desk.getNote(noteId);
       if (cur) loadedUpdated = cur.updated; else noteId = null;
-      adopt(put(draft, noteId !== null));
+      const rec = verified(put(draft, noteId !== null), draft);
+      if (!rec) { show("error", strings.notSaved); return false; }
+      adopt(rec);
     } catch (e) { return fail(e); }
-    show("clean", "");
+    showSaved();
     return true;
   }
 

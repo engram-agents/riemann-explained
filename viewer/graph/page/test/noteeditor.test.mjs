@@ -3,7 +3,9 @@
    and every sentence it may show (strings, copy by Ariadne). It does not wire itself into a page.
    CONTRACT
      createNoteEditor({ desk, el, formEl, setValue, strings, anchor, noteId, confirm }) -> editor
-       strings: a plain object with string values for EXACTLY the keys save, keepMine, loadOther, changedElsewhere, overLimit, notSaved, blocked, empty, unreadableAtOpen (a missing or non-string one THROWS TypeError /strings/ at construction).
+       strings: a plain object with string values for EXACTLY the keys save, keepMine, loadOther, changedElsewhere, overLimit, notSaved, blocked, empty, unreadableAtOpen, saved (a missing or non-string one THROWS TypeError /strings/ at construction).
+     Saved: after a save or Keep mine that WROTE the note, the sentence strings.saved shows in the note-msg line (mode clean); the next edit, a storage refresh or any other message clears it; it is never shown for an unchanged save, a refusal, a conflict, or Load the other. Changing only the message never rebuilds the buttons.
+     Verified (design owner, strings v1.3): a save is claimed only after the editor READS THE NOTE BACK (desk.noteState(id): state ok and the same text); a write that did not store, or stored something else, is a refusal (mode error, strings.notSaved, text kept, false). Timed: an optional `later(fn, ms)` option (the page's timer, ms between 1 and 10000) is called once after a saved line is shown; when fn runs it clears the line ONLY if that same saved line is still on screen (a newer message or an edit is never cleared by an old timer); no `later` means no timer.
      Unreadable at open: a noteId whose stored value exists but cannot be read (desk.noteState says unreadable) opens in mode "unreadable": the sentence strings.unreadableAtOpen, NO textarea, NO Save, NO Keep mine, NO Load the other; save, keepMine and edit do nothing and write nothing; onStorage leaves it as it is. A noteId with no stored value (state none) still opens as an empty new slot.
        noteId: optional. With it the editor opens that stored note; without it the slot is new. confirm: optional function (sync or async) asked once by loadOther.
      editor.root           the one container element: [ the textarea, an actions container ]. The textarea exists unless blocked or unreadable (then there is none).
@@ -35,7 +37,7 @@ class Store {
   removeItem(k) { this.m.delete(k); }
 }
 const quota = () => { const e = new Error("quota"); e.name = "QuotaExceededError"; return e; };
-const S = { save: "S-SAVE", keepMine: "S-KEEP", loadOther: "S-LOAD", changedElsewhere: "S-CHANGED", overLimit: "S-OVER", notSaved: "S-NOTSAVED", blocked: "S-BLOCKED", empty: "S-EMPTY", unreadableAtOpen: "S-UNREADABLE-OPEN" };
+const S = { save: "S-SAVE", keepMine: "S-KEEP", loadOther: "S-LOAD", changedElsewhere: "S-CHANGED", overLimit: "S-OVER", notSaved: "S-NOTSAVED", blocked: "S-BLOCKED", empty: "S-EMPTY", unreadableAtOpen: "S-UNREADABLE-OPEN", saved: "S-SAVED" };
 const A = { statement: "st-a", pin: "pin1", step: null };
 let tick = 0, idn = 0;
 const now = () => new Date(Date.UTC(2026, 10, 29, 10, 0, 0) + 1000 * ++tick).toISOString();
@@ -345,4 +347,72 @@ test("E31 a note id with NO stored value still opens as an empty new slot, not a
 test("E32 an unreadable stored note is never written over by a new slot's save either: a different slot's Save leaves it byte for byte", () => {
   const st = new Store(); const id = UNREADABLE(st); const raw = st.getItem(NOTE_PREFIX + id);
   const { ed } = mk(st, mkDesk(st)); ed.edit("a new note"); assert.equal(ed.save(), true); assert.equal(st.getItem(NOTE_PREFIX + id), raw);
+});
+
+
+/* ---- the word after a successful save (Kepler 41950, from Borges's browser pass) ---- */
+test("E33 after a save or Keep mine that wrote the note the saved sentence shows; the next edit clears it; it is never shown for an unchanged save, a refusal, a conflict or Load the other", async () => {
+  const st = new Store(); const d1 = mkDesk(st), d2 = mkDesk(st); const { ed } = mk(st, d1, { confirm: () => true });
+  assert.equal(msg(ed), "");
+  ed.edit("first"); assert.equal(ed.save(), true); assert.deepEqual([ed.state().mode, msg(ed)], ["clean", S.saved]);
+  assert.equal(ed.save(), true); assert.equal(msg(ed), S.saved, "an unchanged save leaves things as they were");
+  ed.edit("second"); assert.equal(msg(ed), ""); assert.equal(ed.save(), true); assert.equal(msg(ed), S.saved);
+  ed.edit("third"); d2.updateNote(ed.state().noteId, "theirs"); ed.onStorage(); assert.equal(msg(ed), S.changedElsewhere);
+  assert.equal(ed.keepMine(), true); assert.equal(msg(ed), S.saved);
+  ed.edit("fourth"); d2.updateNote(ed.state().noteId, "theirs again"); ed.onStorage(); assert.equal(await ed.loadOther(), true); assert.equal(msg(ed), "");
+  const e = mk(st, mkDesk(st)); e.ed.edit("x".repeat(MAX_NOTE_CHARS + 1)); e.ed.save(); assert.equal(msg(e.ed), S.overLimit);
+  const u = new Store(); const f = mk(u, mkDesk(u)); f.ed.edit("keep"); u.failSet = quota(); f.ed.save(); assert.equal(msg(f.ed), S.notSaved);
+});
+
+test("E34 a storage refresh clears the saved sentence; the Save button stays the same element across a save that shows it and across the edit that clears it", () => {
+  const st = new Store(); const d1 = mkDesk(st), d2 = mkDesk(st); const { ed } = mk(st, d1); ed.edit("a"); const btn = byClass(ed.root, "note-save")[0];
+  ed.save(); assert.equal(msg(ed), S.saved); assert.equal(byClass(ed.root, "note-save")[0], btn);
+  ed.edit("ab"); assert.equal(msg(ed), ""); assert.equal(byClass(ed.root, "note-save")[0], btn);
+  ed.save(); assert.equal(msg(ed), S.saved); d2.updateNote(ed.state().noteId, "from the other tab"); ed.onStorage(); assert.deepEqual([msg(ed), area(ed).value], ["", "from the other tab"]);
+  assert.equal(byClass(ed.root, "note-save")[0], btn);
+});
+
+/* ---- folded from reviewer round 1 ---- */
+test("E35 pressing Save on a note that was only opened (nothing written) shows no saved sentence", () => {
+  const st = new Store(); const d = mkDesk(st); const n = d.addNote(A, "stored"); const { ed } = mk(st, d, { noteId: n.id }); const w = st.writes;
+  assert.equal(ed.save(), true); assert.equal(st.writes, w); assert.equal(msg(ed), "");
+});
+
+test("E36 a save that succeeds after a refused write (retry from the error state) shows the saved sentence", () => {
+  const st = new Store(); const { ed } = mk(st, mkDesk(st)); ed.edit("keep me"); st.failSet = quota(); assert.equal(ed.save(), false); assert.equal(msg(ed), S.notSaved);
+  st.failSet = null; assert.equal(ed.save(), true); assert.deepEqual([ed.state().mode, msg(ed)], ["clean", S.saved]);
+});
+
+test("E37 the message slot is the live region: it exists from the start with role status, so a message inserted later is announced; the paragraph inside carries no role of its own", () => {
+  const st = new Store(); const { ed } = mk(st, mkDesk(st)); const slots = byClass(ed.root, "note-msg-slot");
+  assert.equal(slots.length, 1); assert.equal(slots[0].attrs.role, "status"); ed.edit("x"); ed.save();
+  assert.equal(byClass(ed.root, "note-msg-slot")[0], slots[0]); assert.ok(byClass(ed.root, "note-msg").length === 1 && byClass(ed.root, "note-msg")[0].attrs.role === undefined);
+});
+
+
+/* ---- the design owner's strings v1.3: "shown after a verified save, cleared after a few seconds" ---- */
+test("E38 a save is claimed only after a read-back: a write that does not store, or stores other text, is a refusal with the text kept; a real write still shows saved", () => {
+  const st = new Store(); const real = st.setItem.bind(st); const { ed } = mk(st, mkDesk(st)); ed.edit("kept text");
+  st.setItem = () => {}; assert.equal(ed.save(), false); assert.deepEqual([ed.state().mode, msg(ed), area(ed).value, noteKeys(st).length], ["error", S.notSaved, "kept text", 0]);
+  st.setItem = (k, v) => real(k, String(v).replace("kept text", "changed text")); assert.equal(ed.save(), false); assert.equal(msg(ed), S.notSaved); assert.equal(area(ed).value, "kept text");
+  st.setItem = real; assert.equal(ed.save(), true); assert.equal(msg(ed), S.saved);
+  const st2 = new Store(); const w = mk(st2, mkDesk(st2)); w.ed.edit("a"); const real2 = st2.setItem.bind(st2); w.ed.save(); const id = w.ed.state().noteId; w.ed.edit("b"); st2.setItem = () => {};
+  assert.equal(w.ed.save(), false); assert.equal(msg(w.ed), S.notSaved); assert.equal(w.ed.state().noteId, id); st2.setItem = real2;
+});
+
+test("E39 the saved line clears itself after the page's timer: once per shown line, only if it is still the one on screen; no timer option means no timer", () => {
+  const st = new Store(); const timers = []; const later = (fn, ms) => { timers.push({ fn, ms }); };
+  const d1 = mkDesk(st), d2 = mkDesk(st); const { ed } = mk(st, d1, { later });
+  ed.edit("one"); ed.save(); assert.equal(timers.length, 1); assert.ok(timers[0].ms >= 1 && timers[0].ms <= 10000); assert.equal(msg(ed), S.saved);
+  timers[0].fn(); assert.equal(msg(ed), ""); assert.equal(ed.state().mode, "clean");
+  ed.edit("two"); ed.save(); assert.equal(msg(ed), S.saved); ed.edit("three"); assert.equal(msg(ed), ""); timers[1].fn(); assert.equal(msg(ed), "");
+  ed.edit("four"); ed.save(); d2.updateNote(ed.state().noteId, "theirs"); ed.edit("five"); ed.onStorage(); assert.equal(msg(ed), S.changedElsewhere); timers[2].fn(); assert.equal(msg(ed), S.changedElsewhere);
+  ed.edit("six"); ed.keepMine(); const n = timers.length; assert.equal(msg(ed), S.saved); const last = timers[n - 1]; ed.save(); timers[n - 1].fn(); assert.equal(msg(ed), "");
+  const w = mk(new Store(), mkDesk(new Store())); w.ed.edit("x"); assert.doesNotThrow(() => w.ed.save());
+});
+
+test("E40 an old timer never clears a newer saved line: save, edit, save again, then the FIRST timer fires: the second line stays", () => {
+  const st = new Store(); const timers = []; const { ed } = mk(st, mkDesk(st), { later: (fn) => { timers.push(fn); } });
+  ed.edit("one"); ed.save(); ed.edit("two"); ed.save(); assert.equal(timers.length, 2); assert.equal(msg(ed), S.saved);
+  timers[0](); assert.equal(msg(ed), S.saved, "the first timer must not clear the second saved line"); timers[1](); assert.equal(msg(ed), "");
 });
