@@ -8,13 +8,15 @@
 - The representation for one embedding: under the hypotheses above other than the free jumps, for each complex embedding `τ₀` of `E` some continuous `ρ` is spherical above the places of most Frobenius data, above `v`, and above `w'` if `w'` and its conjugate are off `S`. {lean New.GaloisRep.exists_padicRep_of_cuspidal_type_at_embedding}
 - Its jumps: there the jumps of `κ` at `τ₀` occur among the jumps of `ρ`, with no condition at the other embeddings, and `ι P(w)` kills the geometric Frobenius elements. {lean New.GaloisRep.exists_padicRep_of_cuspidal_type_at_embedding}
 - Almost all places: for a finite set `S`, all but finitely many places `w` have `w` and its conjugate off `S` and are prime to `ℓ`. {lean New.GaloisRep.eventually_notMem_star_notMem}
+- Prime norm: if `E` contains a primitive 5040th root of unity, a finite place whose norm is prime is split. {lean New.isSplit_of_q_prime}
+- Hecke polynomials are monic: a Hecke polynomial of a nonzero form at a split place is monic of degree `a`. {lean New.HasHeckePolyAt.isMonicOfDegree}
 - Most Frobenius data: what holds at almost all places holds at the places of most Frobenius data. {lean New.eventually_mostFrobenii}
 - Joining the embeddings: let `P(w)` be monic of degree `a` at the places of most Frobenius data, prime to `ℓ`; let the `a` jumps of `κ` at `ε` be free; let a set `F` of places contain the place of `ε`. {lean New.GaloisRep.exists_galRep_charpoly_eq_of_forall_embedding}
 - Its conclusion: if for each embedding `τ₀` some continuous `ρ` is spherical, with the jumps of `κ` at `τ₀` occurring, above most Frobenius places and above `F`, then one continuous `r` of rank `a` has characteristic polynomials `P(w)` at most Frobenius elements and is spherical with exactly the jumps of `κ` above `F`. {lean New.GaloisRep.exists_galRep_charpoly_eq_of_forall_embedding}
 
 ## Proof
 1. For each complex embedding `τ₀`, the representation for one embedding gives `ρ`, spherical above most Frobenius places, above `v` and above `w'` when `w'` and its conjugate are off `S`, with the jumps of `κ` at `τ₀` occurring. {lean lines 851-852}
-2. At most Frobenius data the place is prime to `ℓ` and `ι P` there is monic of degree `a`: almost all places are off `S` with their conjugates and prime to `ℓ`, and there `P` is a Hecke polynomial of `f`. {lean lines 853-858}
+2. At most Frobenius data the place is prime to `ℓ` and `ι P` there is monic of degree `a`: almost all places are off `S` with their conjugates and prime to `ℓ`; the place has prime norm, so it is split, and there `P` is a Hecke polynomial of `f`, monic of degree `a`. {lean lines 853-858}
 3. Joining the embeddings, with `F` the place `v` together with `w'` when `w'` and its conjugate are off `S` (`v` is the place of `ε`), gives one continuous `r` with characteristic polynomials `ι P` and exactly the jumps of `κ` above `F`. {lean lines 859-861}
 4. So `r` is spherical above `w'` with the jumps of `κ` when `w'` and its conjugate are off `S`. {lean lines 862-862}
 
