@@ -455,3 +455,21 @@ test("E44 a refused delete keeps the note, the text and the id and says so; a no
   const st2 = new Store(); const o2 = openNote(st2); fire(del(o2.ed), "click"); o2.d.deleteNote(o2.n.id); fire(del(o2.ed), "click");
   assert.deepEqual([o2.ed.state(), msg(o2.ed), area(o2.ed).value], [{ mode: "clean", noteId: null, dirty: false }, "", ""]);
 });
+
+/* ---- folded from reviewer round 1 (the newer-version guard, the adopted note, the read-back edges) ---- */
+test("E45 press 2 never deletes a newer version: another tab edited the note after press 1 and no storage event arrived yet -> the stored note stays, the editor goes to conflict", () => {
+  const st = new Store(); const o = openNote(st); fire(del(o.ed), "click"); mkDesk(st).updateNote(o.n.id, "newer from the other tab");
+  fire(del(o.ed), "click"); assert.deepEqual([o.ed.state().mode, msg(o.ed)], ["conflict", S.changedElsewhere]); assert.equal(JSON.parse(st.getItem(NOTE_PREFIX + o.n.id)).text, "newer from the other tab"); assert.equal(del(o.ed), undefined);
+});
+
+test("E46 a note saved from a new slot (adopted by the verified save) can be deleted like any open note", () => {
+  const st = new Store(); const { ed } = mk(st, mkDesk(st)); ed.edit("fresh"); assert.equal(ed.save(), true); const id = ed.state().noteId; assert.ok(del(ed));
+  fire(del(ed), "click"); fire(del(ed), "click"); assert.equal(st.getItem(NOTE_PREFIX + id), null); assert.deepEqual(ed.state(), { mode: "clean", noteId: null, dirty: false });
+});
+
+test("E47 a read-back that finds junk under the id is a refused delete, and an error that is not a NotesError is not swallowed", () => {
+  const st = new Store(); const o = openNote(st); st.removeItem = (k) => { st.m.set(k, "junk"); };
+  fire(del(o.ed), "click"); fire(del(o.ed), "click"); assert.deepEqual([o.ed.state().mode, msg(o.ed), o.ed.state().noteId], ["error", S.deleteFailed, o.n.id]);
+  const st2 = new Store(); const o2 = openNote(st2); const boom = new TypeError("desk bug"); o2.d.deleteNote = () => { throw boom; }; fire(del(o2.ed), "click");
+  assert.throws(() => fire(del(o2.ed), "click"), (e) => e === boom);
+});
