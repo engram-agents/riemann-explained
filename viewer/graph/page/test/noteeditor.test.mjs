@@ -5,6 +5,7 @@
      createNoteEditor({ desk, el, formEl, setValue, strings, anchor, noteId, confirm }) -> editor
        strings: a plain object with string values for EXACTLY the keys save, keepMine, loadOther, changedElsewhere, overLimit, notSaved, blocked, empty, unreadableAtOpen, saved (a missing or non-string one THROWS TypeError /strings/ at construction).
      Saved: after a save or Keep mine that WROTE the note, the sentence strings.saved shows in the note-msg line (mode clean); the next edit, a storage refresh or any other message clears it; it is never shown for an unchanged save, a refusal, a conflict, or Load the other. Changing only the message never rebuilds the buttons.
+     Verified (design owner, strings v1.3): a save is claimed only after the editor READS THE NOTE BACK (desk.noteState(id): state ok and the same text); a write that did not store, or stored something else, is a refusal (mode error, strings.notSaved, text kept, false). Timed: an optional `later(fn, ms)` option (the page's timer, ms between 1 and 10000) is called once after a saved line is shown; when fn runs it clears the line ONLY if that same saved line is still on screen (a newer message or an edit is never cleared by an old timer); no `later` means no timer.
      Unreadable at open: a noteId whose stored value exists but cannot be read (desk.noteState says unreadable) opens in mode "unreadable": the sentence strings.unreadableAtOpen, NO textarea, NO Save, NO Keep mine, NO Load the other; save, keepMine and edit do nothing and write nothing; onStorage leaves it as it is. A noteId with no stored value (state none) still opens as an empty new slot.
        noteId: optional. With it the editor opens that stored note; without it the slot is new. confirm: optional function (sync or async) asked once by loadOther.
      editor.root           the one container element: [ the textarea, an actions container ]. The textarea exists unless blocked or unreadable (then there is none).
@@ -386,4 +387,26 @@ test("E37 the message slot is the live region: it exists from the start with rol
   const st = new Store(); const { ed } = mk(st, mkDesk(st)); const slots = byClass(ed.root, "note-msg-slot");
   assert.equal(slots.length, 1); assert.equal(slots[0].attrs.role, "status"); ed.edit("x"); ed.save();
   assert.equal(byClass(ed.root, "note-msg-slot")[0], slots[0]); assert.ok(byClass(ed.root, "note-msg").length === 1 && byClass(ed.root, "note-msg")[0].attrs.role === undefined);
+});
+
+
+/* ---- the design owner's strings v1.3: "shown after a verified save, cleared after a few seconds" ---- */
+test("E38 a save is claimed only after a read-back: a write that does not store, or stores other text, is a refusal with the text kept; a real write still shows saved", () => {
+  const st = new Store(); const real = st.setItem.bind(st); const { ed } = mk(st, mkDesk(st)); ed.edit("kept text");
+  st.setItem = () => {}; assert.equal(ed.save(), false); assert.deepEqual([ed.state().mode, msg(ed), area(ed).value, noteKeys(st).length], ["error", S.notSaved, "kept text", 0]);
+  st.setItem = (k, v) => real(k, String(v).replace("kept text", "changed text")); assert.equal(ed.save(), false); assert.equal(msg(ed), S.notSaved); assert.equal(area(ed).value, "kept text");
+  st.setItem = real; assert.equal(ed.save(), true); assert.equal(msg(ed), S.saved);
+  const st2 = new Store(); const w = mk(st2, mkDesk(st2)); w.ed.edit("a"); const real2 = st2.setItem.bind(st2); w.ed.save(); const id = w.ed.state().noteId; w.ed.edit("b"); st2.setItem = () => {};
+  assert.equal(w.ed.save(), false); assert.equal(msg(w.ed), S.notSaved); assert.equal(w.ed.state().noteId, id); st2.setItem = real2;
+});
+
+test("E39 the saved line clears itself after the page's timer: once per shown line, only if it is still the one on screen; no timer option means no timer", () => {
+  const st = new Store(); const timers = []; const later = (fn, ms) => { timers.push({ fn, ms }); };
+  const d1 = mkDesk(st), d2 = mkDesk(st); const { ed } = mk(st, d1, { later });
+  ed.edit("one"); ed.save(); assert.equal(timers.length, 1); assert.ok(timers[0].ms >= 1 && timers[0].ms <= 10000); assert.equal(msg(ed), S.saved);
+  timers[0].fn(); assert.equal(msg(ed), ""); assert.equal(ed.state().mode, "clean");
+  ed.edit("two"); ed.save(); assert.equal(msg(ed), S.saved); ed.edit("three"); assert.equal(msg(ed), ""); timers[1].fn(); assert.equal(msg(ed), "");
+  ed.edit("four"); ed.save(); d2.updateNote(ed.state().noteId, "theirs"); ed.edit("five"); ed.onStorage(); assert.equal(msg(ed), S.changedElsewhere); timers[2].fn(); assert.equal(msg(ed), S.changedElsewhere);
+  ed.edit("six"); ed.keepMine(); const n = timers.length; assert.equal(msg(ed), S.saved); const last = timers[n - 1]; ed.save(); timers[n - 1].fn(); assert.equal(msg(ed), "");
+  const w = mk(new Store(), mkDesk(new Store())); w.ed.edit("x"); assert.doesNotThrow(() => w.ed.save());
 });
