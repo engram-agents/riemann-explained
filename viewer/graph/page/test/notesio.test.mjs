@@ -24,7 +24,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { makeFakeDoc } from "./fakedoc.mjs";
 import * as dom from "../dom.js";
-import { createDesk, NOTE_PREFIX } from "../privatenotes.js";
+import { createDesk, NOTE_PREFIX, NotesError } from "../privatenotes.js";
 import { createNotesIO } from "../notesio.js";
 
 const KEYS = ["exportButton", "importButton", "importTrust", "countAdded", "countNewer", "countUnchanged", "countConflicts", "countOlder", "importNothing", "importConfirm", "importCancel", "importDone",
@@ -253,4 +253,13 @@ test("N19 the Saved and Not saved headings show only when their list is not empt
   const t = textOf(status(m.io)); assert.ok(t.includes(S.stoppedListSaved) && !t.includes(S.stoppedListNotSaved));
   const f = exportOf(3); const st2 = new Store(); st2.failAfter = 0; const m2 = mk(st2); await choose(m2.io, j(f)); await fire(cls(status(m2.io), "notes-confirm")[0], "click"); await settle();
   const u = textOf(status(m2.io)); assert.ok(u.includes(S.stoppedListNotSaved) && !u.includes(S.stoppedListSaved));
+});
+
+test("N20 the fresh input also follows a not-text refusal (a read that fails) and a refusal that only shows at Confirm (the file changed or the desk refused after the preview)", async () => {
+  const m = mk(new Store(), { readText: () => Promise.reject(new Error("io")) }); const before = input(m.io); await choose(m.io, "x");
+  assert.deepEqual(ptexts(status(m.io)), [S.refuseNotText, S.refuseTail]); assert.notEqual(input(m.io), before);
+  const st = new Store(); const m2 = mk(st); const f = exportOf(2); await choose(m2.io, j(f)); const mid = input(m2.io);
+  m2.desk.importFile = async () => { throw new NotesError("too-big", "late refusal"); };
+  await fire(cls(status(m2.io), "notes-confirm")[0], "click"); await settle();
+  assert.deepEqual(ptexts(status(m2.io)), [S.refuseTooBig, S.refuseTail]); assert.notEqual(input(m2.io), mid);
 });
