@@ -46,7 +46,9 @@ export function createNoteEditor(opts = {}) {
     return btn;
   };
 
+  let renderedSig = null;        // what the actions container shows now; rebuilding it on every keystroke would drop button focus
   function render() {
+    renderedSig = JSON.stringify([message, mode === "blocked", mode === "conflict"]);
     const parts = [];
     if (message) parts.push(el("p", { class: "note-msg", role: "status" }, [message]));
     if (mode !== "blocked") parts.push(wire(el("button", { type: "button", class: "note-save" }, [strings.save]), () => save()));
@@ -61,7 +63,10 @@ export function createNoteEditor(opts = {}) {
 
   const dirty = () => draft !== loadedText;
   const state = () => ({ mode, noteId, dirty: dirty() });
-  const show = (m, msg) => { mode = m; message = msg; render(); };
+  const show = (m, msg) => {
+    mode = m; message = msg;
+    if (renderedSig !== JSON.stringify([message, mode === "blocked", mode === "conflict"])) render();
+  };
   const fail = (e) => {
     if (!(e instanceof NotesError)) throw e;
     if (e.code === "changed" || e.code === "no-such-note") { show("conflict", strings.changedElsewhere); return false; }
@@ -127,9 +132,17 @@ export function createNoteEditor(opts = {}) {
     return true;
   }
 
+  let loadPending = false;
   async function loadOther() {
-    if (mode !== "conflict") return false;
-    const ok = typeof confirm === "function" ? (await confirm()) === true : false;
+    if (mode !== "conflict" || loadPending) return false;
+    loadPending = true;
+    let ok = false;
+    try {
+      // the confirm may be async: remember what was on screen, and discard only if it is still exactly that
+      const askedDraft = draft;
+      ok = typeof confirm === "function" ? (await confirm()) === true : false;
+      if (mode !== "conflict" || draft !== askedDraft) return false;
+    } finally { loadPending = false; }
     if (!ok) return false;
     try {
       const rec = noteId === null ? null : desk.getNote(noteId);
