@@ -20,7 +20,7 @@ export function createNotesHome(opts = {}) {
     return typeof l === "string" && l !== "" ? l : String(id);
   };
   // a statement id from storage becomes a link only when it is on the map; otherwise its label is a plain string child
-  const linkOrLabel = (id) => (onMap.has(id) ? makeLink(id, label(id)) : label(id));
+  const linkOrLabel = (id, hash) => (onMap.has(id) ? makeLink(id, label(id), hash) : label(id));
   const firstLine = (text) => {
     const first = String(text).split(/\r\n|\n|\r/).map((l) => l.trim()).find((l) => l !== "") || "";
     return Array.from(first).slice(0, FIRST_LINE_MAX).join("");
@@ -41,7 +41,7 @@ export function createNotesHome(opts = {}) {
     if (!placed.mark && placed.slot.kind === "step") {
       return section(strings.stoppedHeading, [el("p", {}, [makeLink(placed.statement, label(placed.statement) + " " + fill(strings.slotStep, "key", placed.slot.key), stopped.step.text_sha256)])]);
     }
-    return section(strings.stoppedHeading, [el("p", {}, [linkOrLabel(placed.statement)])]);
+    return section(strings.stoppedHeading, [el("p", {}, [linkOrLabel(placed.statement, stopped.step ? stopped.step.text_sha256 : undefined)])]);
   }
 
   function recentSection(recent) {
@@ -56,9 +56,9 @@ export function createNotesHome(opts = {}) {
     if (p.note.copy_of) kids.push(" ", el("span", {}, [strings.importedCopy]));
     const mark = p.mark === "ambiguous" ? strings.markAmbiguous : p.mark === "suggested" ? fill(strings.markSuggested, "key", p.suggestedKey) : p.mark === "step-gone" ? strings.markStepGone : null;
     if (mark !== null) kids.push(" ", el("span", {}, [mark]));
-    // a step slot (never a marked note: a marked note is placed as a statement slot) hands over the statement id and the step's own anchor hash, never the step key; a statement slot gets two arguments only
-    if (p.slot.kind === "step") kids.push(" ", makeLink(p.statement, label(p.statement) + " " + fill(strings.slotStep, "key", p.slot.key), p.note.anchor.step.text_sha256));
-    else kids.push(" ", makeLink(p.statement, p.slot.kind === "step" ? label(p.statement) + " " + fill(strings.slotStep, "key", p.slot.key) : label(p.statement)));
+    // the stored step hash goes along whenever the note has a step anchor, marked or not: the map says what a hash that matches none or several means (Kepler 42042); a statement note sends none. A step KEY is never passed.
+    const hash = p.note.anchor.step ? p.note.anchor.step.text_sha256 : undefined;
+    kids.push(" ", makeLink(p.statement, p.slot.kind === "step" ? label(p.statement) + " " + fill(strings.slotStep, "key", p.slot.key) : label(p.statement), hash));
     return el("li", {}, kids);
   }
 

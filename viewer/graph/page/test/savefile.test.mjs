@@ -140,7 +140,7 @@ test("S8 no shipped file other than savefile.js (and, pinned by S8c, dom.js's on
   for (const f of files) if (!f.endsWith("savefile.js") && relative(ROOT, f) !== "page/dom.js") assert.ok(!offends(readFileSync(f, "utf8")), relative(ROOT, f) + " makes an anchor itself");
 });
 /* S8c: the ONE exception, dom.js's routeLink (Kepler 42016/42024: the map link is an a element with a single href). Exactly one createElement("a") and exactly one setAttribute("href", href), both inside makeRouteLink,
-   and nothing else in dom.js offends once those two statements are taken out. A second anchor, a property assignment, a window.open or a location change anywhere in dom.js is refused. */
+   and nothing else in dom.js offends once those two statements are taken out. A second anchor, a property assignment, a window.open or a location change anywhere in dom.js is refused IN ITS LITERAL SPELLINGS ONLY: a computed tag name or a concatenated attribute name is a tripwire limit (S8 has the same one for every file); review is the gate for those. */
 test("S8c dom.js makes an anchor in exactly one place: makeRouteLink's createElement and its one setAttribute of href; everything else in dom.js is clean under the S8 patterns", () => {
   const src = readFileSync(join(ROOT, "page/dom.js"), "utf8");
   const MAKE = 'const node = d.createElement("a");', SET = 'node.setAttribute("href", href);';

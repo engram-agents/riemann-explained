@@ -7,9 +7,9 @@
          markStepGone, headUnreadable, unreadableLine, unreadableLineOne, downloadUnreadable, blocked, noIndex (a missing or non-string one THROWS TypeError /strings/).
          Three are TEMPLATES the module fills: {key} in slotStep and markSuggested (the step key), {n} in unreadableLine (the count). The filled value is only ever a step key from the map or digits.
        view: { statements: [ids in map order], steps(statement, lang) -> [{key, text_sha256}], digest?(statement, lang), label?(statement) -> string } (privatenotes.js placeNotes' view, plus the optional label).
-       makeLink(id, label) -> an element: the page's link to a place: a statement id, plus the step's 64-hex text_sha256 as a third argument for a step note or a step stop (Kepler 42024: the link is '#<statement>~<hash12>', built by the page's factory; a step KEY is never passed); a statement link gets no third argument (undefined); the module never builds an href.
+       makeLink(id, label) -> an element: the page's link to a place: a statement id, plus the stored 64-hex text_sha256 as a third argument for EVERY note or stop that has a step anchor, marked or not (Kepler 42024/42042: the link is '#<statement>~<hash12>', built by the page's factory; the MAP says what a hash that matches none or several means; a step KEY is never passed); a statement note or a Recently opened row gets no third argument (undefined); the module never builds an href.
      root is a div that holds, in this order: the storage line (p, class notes-storage) and directly under it strings.storageWarning (p, class notes-warning), BOTH always present, even when blocked, then three sections, each a div with class notes-section: Where I stopped, Recently opened, My notes (each an h2 of its injected heading).
-     Where I stopped: desk.stopped() placed with placeAnchor; none -> p strings.stoppedNone; else makeLink(statement, label, text_sha256) for a step slot (the note's or the stop's own anchor hash, the label adds the step) and makeLink(statement, label) for a statement slot or a marked/displaced one (a step key is never passed), labelled by the place label (view.label or the id; a step slot adds the filled strings.slotStep).
+     Where I stopped: desk.stopped() placed with placeAnchor; none -> p strings.stoppedNone; else makeLink(statement, label, text_sha256) for a note or stop with a step anchor, marked or not (the stored hash; the label adds the step only when the step is placed) and makeLink(statement, label) for a statement note (a step key is never passed), labelled by the place label (view.label or the id; a step slot adds the filled strings.slotStep).
        A statement id that is NOT in view.statements (a statement that left the map, a hand-edited or imported record) is NEVER passed to makeLink: it is shown as a plain text label, no link; the same for Recently opened. Nothing from storage can make the page throw.
      Recently opened: desk.recent(), newest first as stored; none -> strings.recentNone; each is a makeLink to its statement (or a plain label when the statement is not on the map).
      My notes: desk.listNotes() placed with placeNotes, grouped by statement in view.statements order; a group is a div class notes-group with an h3 (the statement's label) then one li per note: the note's FIRST NON-BLANK LINE, trimmed, as a text node (up to its line break, at most 80 code points),
@@ -205,11 +205,11 @@ test("H17 only a NotesError means blocked: any other error from the desk is not 
   assert.throws(() => mk(st, { desk }), (e) => e === boom);
 });
 
-test("H18 Where I stopped on a displaced step (two steps share its text) links to the statement, never to a guessed step", () => {
+test("H18 Where I stopped on a displaced step (two steps share its text) links to the statement with the stored hash (the map marks each match), never to a guessed step key", () => {
   const st = new Store(); mkDesk(st).setStopped(stepAnchor("st-a", "1.1", "a"));
   const twin = { ...VIEW, steps: (s, l) => (s === "st-a" && l === "en" ? [{ key: "1.1", text_sha256: H("a") }, { key: "1.2", text_sha256: H("a") }] : []) };
   const { links } = mk(st, { opts: { view: twin } });
-  assert.deepEqual(links.map((l) => l.id), ["st-a"]);
+  assert.deepEqual(links.map((l) => [l.id, l.hash]), [["st-a", H("a")]]);
 });
 
 
@@ -299,12 +299,11 @@ test("H30 a note on a step whose stored key is off the map but whose text matche
   const { links } = mk(st); assert.deepEqual(links.map((l) => [l.id, l.hash]), [["st-a", H("b")], ["st-a", H("b")]]); assert.ok(!links.some((l) => l.id === "7.7" || l.id === "1.2"));
 });
 
-/* ---- a MARKED step note (its step changed, is gone or is ambiguous) links the statement only: the stored hash no longer names the step, so no hash is sent (the header's rule; open question to Kepler whether the map wants the stale hash for its notice) ---- */
-test("H31 a step note whose text matches no step on the map (marked) links the statement with NO hash; an unmarked step note on the same statement still gets its hash", () => {
+/* ---- a MARKED step note (its step changed, is gone or is ambiguous) still sends its stored hash (Kepler 42042, from Ariadne 42021 parts 3 and 4): one link form everywhere, and the MAP says what happened when the hash matches none or several; a statement note sends none ---- */
+test("H31 a step note whose text matches no step on the map (marked) links the statement WITH its stored hash, like an unmarked step note; a statement note sends no hash", () => {
   const st = new Store(); const d = mkDesk(st);
-  d.addNote(stepAnchor("st-a", "9.9", "e", "a step that changed"), "note on a changed step"); d.addNote(stepAnchor("st-a", "1.2", "b"), "note on a live step");
+  d.addNote(stepAnchor("st-a", "9.9", "e", "a step that changed"), "note on a changed step"); d.addNote(stepAnchor("st-a", "1.2", "b"), "note on a live step"); d.addNote(stAnchor("st-a"), "note on the statement");
   const { links } = mk(st);
-  const byLabel = links.filter((l) => l.id === "st-a");
-  assert.equal(byLabel.length, 2); assert.deepEqual(byLabel.map((l) => l.hash).sort(), [H("b"), undefined].sort());
+  assert.deepEqual(links.filter((l) => l.id === "st-a").map((l) => l.hash).sort(), [H("b"), H("e"), undefined].sort());
   assert.ok(!links.some((l) => l.id === "9.9" || l.id === "1.2"));
 });
