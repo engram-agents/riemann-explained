@@ -298,3 +298,13 @@ test("H30 a note on a step whose stored key is off the map but whose text matche
   const st = new Store(); const d = mkDesk(st); d.addNote(stepAnchor("st-a", "7.7", "b", "renumbered"), "note on a renumbered step"); d.setStopped(stepAnchor("st-a", "7.7", "b", "renumbered"));
   const { links } = mk(st); assert.deepEqual(links.map((l) => [l.id, l.hash]), [["st-a", H("b")], ["st-a", H("b")]]); assert.ok(!links.some((l) => l.id === "7.7" || l.id === "1.2"));
 });
+
+/* ---- a MARKED step note (its step changed, is gone or is ambiguous) links the statement only: the stored hash no longer names the step, so no hash is sent (the header's rule; open question to Kepler whether the map wants the stale hash for its notice) ---- */
+test("H31 a step note whose text matches no step on the map (marked) links the statement with NO hash; an unmarked step note on the same statement still gets its hash", () => {
+  const st = new Store(); const d = mkDesk(st);
+  d.addNote(stepAnchor("st-a", "9.9", "e", "a step that changed"), "note on a changed step"); d.addNote(stepAnchor("st-a", "1.2", "b"), "note on a live step");
+  const { links } = mk(st);
+  const byLabel = links.filter((l) => l.id === "st-a");
+  assert.equal(byLabel.length, 2); assert.deepEqual(byLabel.map((l) => l.hash).sort(), [H("b"), undefined].sort());
+  assert.ok(!links.some((l) => l.id === "9.9" || l.id === "1.2"));
+});
