@@ -95,7 +95,15 @@ export function createNoteEditor(opts = {}) {
       draft = loadedText; setValue(textarea, draft); show("clean", "");
       return;
     }
-    show("conflict", strings.changedElsewhere);   // dirty, conflict or error: keep the draft, write nothing
+    // dirty, conflict or error: storage fires for any key, so only a change to THIS slot's note is a conflict
+    let elsewhere = false;
+    if (noteId !== null) {
+      try {
+        const rec = desk.getNote(noteId);
+        elsewhere = !rec || rec.updated !== loadedUpdated;
+      } catch (e) { fail(e); return; }
+    }
+    if (elsewhere) show("conflict", strings.changedElsewhere);   // keep the draft, write nothing
   }
 
   function keepMine() {
