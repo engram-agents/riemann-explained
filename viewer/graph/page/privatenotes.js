@@ -388,9 +388,9 @@ export function createDesk(opts = {}) {
     keys.sort();
     const records = [];
     for (const k of keys) {
-      if (readNote(k.slice(NOTE_PREFIX.length))) continue;
-      const raw = readItem(k);
-      if (typeof raw === "string") records.push({ key: k, raw });
+      const s = readStored(k.slice(NOTE_PREFIX.length));
+      if (s.state === "ok") continue;
+      records.push({ key: k, raw: typeof s.raw === "string" ? s.raw : null });
     }
     const file = JSON.stringify({ format: UNREADABLE_FORMAT, v: 1, exported: clock(), records }, null, 2);
     return { file, count: records.length };
