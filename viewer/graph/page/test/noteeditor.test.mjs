@@ -3,7 +3,8 @@
    and every sentence it may show (strings, copy by Ariadne). It does not wire itself into a page.
    CONTRACT
      createNoteEditor({ desk, el, formEl, setValue, strings, anchor, noteId, confirm }) -> editor
-       strings: a plain object with string values for EXACTLY the keys save, keepMine, loadOther, changedElsewhere, overLimit, notSaved, blocked, empty, unreadableAtOpen, saved (a missing or non-string one THROWS TypeError /strings/ at construction).
+       strings: a plain object with string values for EXACTLY the keys save, keepMine, loadOther, changedElsewhere, overLimit, notSaved, blocked, empty, unreadableAtOpen, saved, deleteButton, deleteConfirm, deleteFailed (a missing or non-string one THROWS TypeError /strings/ at construction).
+     Delete (design D1, asks once; the design owner's words): a button class note-delete, text strings.deleteButton, exists ONLY for an open stored note in mode clean, dirty or error (never for a new slot, blocked, unreadable or conflict). First press: its text becomes strings.deleteConfirm IN PLACE (the same element, so focus stays) and nothing is deleted; a second press deletes (desk.deleteNote, then a read-back that the note is gone): the editor becomes a new empty slot (noteId null, empty textarea, clean, no message) and the optional onDeleted() is called once. Typing, a save, a storage refresh or editor.cancelDelete() put the text back to strings.deleteButton. A refused delete (storage error, or the note still reads back) shows strings.deleteFailed (mode error), keeps the text and the noteId; a note already gone elsewhere is simply cleared.
      Saved: after a save or Keep mine that WROTE the note, the sentence strings.saved shows in the note-msg line (mode clean); the next edit, a storage refresh or any other message clears it; it is never shown for an unchanged save, a refusal, a conflict, or Load the other. Changing only the message never rebuilds the buttons.
      Verified (design owner, strings v1.3): a save is claimed only after the editor READS THE NOTE BACK (desk.noteState(id): state ok and the same text); a write that did not store, or stored something else, is a refusal (mode error, strings.notSaved, text kept, false). Timed: an optional `later(fn, ms)` option (the page's timer, ms between 1 and 10000) is called once after a saved line is shown; when fn runs it clears the line ONLY if that same saved line is still on screen (a newer message or an edit is never cleared by an old timer); no `later` means no timer.
      Unreadable at open: a noteId whose stored value exists but cannot be read (desk.noteState says unreadable) opens in mode "unreadable": the sentence strings.unreadableAtOpen, NO textarea, NO Save, NO Keep mine, NO Load the other; save, keepMine and edit do nothing and write nothing; onStorage leaves it as it is. A noteId with no stored value (state none) still opens as an empty new slot.
@@ -37,7 +38,7 @@ class Store {
   removeItem(k) { this.m.delete(k); }
 }
 const quota = () => { const e = new Error("quota"); e.name = "QuotaExceededError"; return e; };
-const S = { save: "S-SAVE", keepMine: "S-KEEP", loadOther: "S-LOAD", changedElsewhere: "S-CHANGED", overLimit: "S-OVER", notSaved: "S-NOTSAVED", blocked: "S-BLOCKED", empty: "S-EMPTY", unreadableAtOpen: "S-UNREADABLE-OPEN", saved: "S-SAVED" };
+const S = { save: "S-SAVE", keepMine: "S-KEEP", loadOther: "S-LOAD", changedElsewhere: "S-CHANGED", overLimit: "S-OVER", notSaved: "S-NOTSAVED", blocked: "S-BLOCKED", empty: "S-EMPTY", unreadableAtOpen: "S-UNREADABLE-OPEN", saved: "S-SAVED", deleteButton: "S-DELETE", deleteConfirm: "S-DELETE-CONFIRM", deleteFailed: "S-DELETE-FAILED" };
 const A = { statement: "st-a", pin: "pin1", step: null };
 let tick = 0, idn = 0;
 const now = () => new Date(Date.UTC(2026, 10, 29, 10, 0, 0) + 1000 * ++tick).toISOString();
@@ -415,4 +416,60 @@ test("E40 an old timer never clears a newer saved line: save, edit, save again, 
   const st = new Store(); const timers = []; const { ed } = mk(st, mkDesk(st), { later: (fn) => { timers.push(fn); } });
   ed.edit("one"); ed.save(); ed.edit("two"); ed.save(); assert.equal(timers.length, 2); assert.equal(msg(ed), S.saved);
   timers[0](); assert.equal(msg(ed), S.saved, "the first timer must not clear the second saved line"); timers[1](); assert.equal(msg(ed), "");
+});
+
+
+/* ---- Delete (design D1, strings v1.3): asks once ---- */
+const del = (ed) => byClass(ed.root, "note-delete")[0];
+const openNote = (st, extra = {}) => { const d = mkDesk(st); const n = d.addNote(A, "stored words"); return { n, d, ...mk(st, d, { noteId: n.id, ...extra }) }; };
+
+test("E41 the Delete button exists only for an open stored note in mode clean, dirty or error", () => {
+  const st = new Store(); const o = openNote(st); assert.equal(textOf(del(o.ed)), S.deleteButton);
+  o.ed.edit("typed"); assert.ok(del(o.ed), "dirty"); st.failSet = quota(); o.ed.save(); assert.equal(o.ed.state().mode, "error"); assert.ok(del(o.ed), "error");
+  const fresh = mk(new Store(), mkDesk(new Store())); assert.equal(del(fresh.ed), undefined, "new slot");
+  const b = new Store(); b.failGet = new Error("x"); assert.equal(del(mk(b, mkDesk(b), { noteId: "e".repeat(32) }).ed), undefined, "blocked");
+  const u = new Store(); u.setItem(NOTE_PREFIX + "d".repeat(32), "junk"); assert.equal(del(mk(u, mkDesk(u), { noteId: "d".repeat(32) }).ed), undefined, "unreadable");
+  const st2 = new Store(); const o2 = openNote(st2); o2.ed.edit("mine"); mkDesk(st2).updateNote(o2.n.id, "theirs"); o2.ed.onStorage(); assert.equal(o2.ed.state().mode, "conflict"); assert.equal(del(o2.ed), undefined, "conflict");
+});
+
+test("E42 asks once: the first press only changes the text, in place; the second press deletes, empties the editor and calls onDeleted once", () => {
+  let gone = 0; const st = new Store(); const o = openNote(st, { onDeleted: () => { gone += 1; } }); const btn = del(o.ed); const id = o.n.id; const w = st.writes;
+  fire(btn, "click"); assert.equal(textOf(del(o.ed)), S.deleteConfirm); assert.equal(del(o.ed), btn, "the same element"); assert.equal(st.getItem(NOTE_PREFIX + id) !== null, true); assert.equal(gone, 0);
+  fire(btn, "click");
+  assert.equal(st.getItem(NOTE_PREFIX + id), null); assert.deepEqual([o.ed.state(), area(o.ed).value, msg(o.ed), gone], [{ mode: "clean", noteId: null, dirty: false }, "", "", 1]); assert.equal(del(o.ed), undefined);
+});
+
+test("E43 typing, a save, a storage refresh and cancelDelete() all put the Delete text back; one press then asks again, never deletes", () => {
+  const st = new Store(); const o = openNote(st); const btn = del(o.ed); const id = o.n.id;
+  for (const undo of [() => o.ed.edit("x"), () => o.ed.save(), () => o.ed.onStorage(), () => o.ed.cancelDelete()]) {
+    fire(btn, "click"); assert.equal(textOf(del(o.ed)), S.deleteConfirm); undo(); assert.equal(textOf(del(o.ed)), S.deleteButton);
+    fire(btn, "click"); assert.equal(textOf(del(o.ed)), S.deleteConfirm); assert.notEqual(st.getItem(NOTE_PREFIX + id), null); o.ed.cancelDelete();
+  }
+});
+
+test("E44 a refused delete keeps the note, the text and the id and says so; a note already gone elsewhere is just cleared", () => {
+  const st = new Store(); const o = openNote(st); const realRemove = st.removeItem.bind(st); st.removeItem = () => { throw new Error("refused"); };
+  fire(del(o.ed), "click"); fire(del(o.ed), "click"); assert.deepEqual([o.ed.state().mode, msg(o.ed), area(o.ed).value, o.ed.state().noteId], ["error", S.deleteFailed, "stored words", o.n.id]); assert.notEqual(st.getItem(NOTE_PREFIX + o.n.id), null);
+  st.removeItem = () => {}; fire(del(o.ed), "click"); fire(del(o.ed), "click"); assert.equal(msg(o.ed), S.deleteFailed, "a delete that did not remove the note reads back as refused");
+  st.removeItem = realRemove; fire(del(o.ed), "click"); fire(del(o.ed), "click"); assert.equal(st.getItem(NOTE_PREFIX + o.n.id), null); assert.equal(o.ed.state().noteId, null);
+  const st2 = new Store(); const o2 = openNote(st2); fire(del(o2.ed), "click"); o2.d.deleteNote(o2.n.id); fire(del(o2.ed), "click");
+  assert.deepEqual([o2.ed.state(), msg(o2.ed), area(o2.ed).value], [{ mode: "clean", noteId: null, dirty: false }, "", ""]);
+});
+
+/* ---- folded from reviewer round 1 (the newer-version guard, the adopted note, the read-back edges) ---- */
+test("E45 press 2 never deletes a newer version: another tab edited the note after press 1 and no storage event arrived yet -> the stored note stays, the editor goes to conflict", () => {
+  const st = new Store(); const o = openNote(st); fire(del(o.ed), "click"); mkDesk(st).updateNote(o.n.id, "newer from the other tab");
+  fire(del(o.ed), "click"); assert.deepEqual([o.ed.state().mode, msg(o.ed)], ["conflict", S.changedElsewhere]); assert.equal(JSON.parse(st.getItem(NOTE_PREFIX + o.n.id)).text, "newer from the other tab"); assert.equal(del(o.ed), undefined);
+});
+
+test("E46 a note saved from a new slot (adopted by the verified save) can be deleted like any open note", () => {
+  const st = new Store(); const { ed } = mk(st, mkDesk(st)); ed.edit("fresh"); assert.equal(ed.save(), true); const id = ed.state().noteId; assert.ok(del(ed));
+  fire(del(ed), "click"); fire(del(ed), "click"); assert.equal(st.getItem(NOTE_PREFIX + id), null); assert.deepEqual(ed.state(), { mode: "clean", noteId: null, dirty: false });
+});
+
+test("E47 a read-back that finds junk under the id is a refused delete, and an error that is not a NotesError is not swallowed", () => {
+  const st = new Store(); const o = openNote(st); st.removeItem = (k) => { st.m.set(k, "junk"); };
+  fire(del(o.ed), "click"); fire(del(o.ed), "click"); assert.deepEqual([o.ed.state().mode, msg(o.ed), o.ed.state().noteId], ["error", S.deleteFailed, o.n.id]);
+  const st2 = new Store(); const o2 = openNote(st2); const boom = new TypeError("desk bug"); o2.d.deleteNote = () => { throw boom; }; fire(del(o2.ed), "click");
+  assert.throws(() => fire(del(o2.ed), "click"), (e) => e === boom);
 });

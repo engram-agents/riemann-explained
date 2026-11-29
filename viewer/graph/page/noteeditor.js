@@ -3,7 +3,7 @@
    Note text enters the page only through the injected setValue on the textarea, never as a text node or a message. */
 import { MAX_NOTE_CHARS, NotesError } from "./privatenotes.js";
 
-const KEYS = ["save", "keepMine", "loadOther", "changedElsewhere", "overLimit", "notSaved", "blocked", "empty", "unreadableAtOpen", "saved"];
+const KEYS = ["save", "keepMine", "loadOther", "changedElsewhere", "overLimit", "notSaved", "blocked", "empty", "unreadableAtOpen", "saved", "deleteButton", "deleteConfirm", "deleteFailed"];
 
 export function createNoteEditor(opts = {}) {
   const { desk, el, formEl, setValue, strings, anchor, confirm, signal } = opts;   // signal: the page's shared teardown signal (optional)
@@ -51,9 +51,23 @@ export function createNoteEditor(opts = {}) {
     return btn;
   };
 
+  let deleteArmed = false;       // the first press asked; the second deletes
+  let deleteBtn = null;
+  const deletePresent = () => noteId !== null && (mode === "clean" || mode === "dirty" || mode === "error");
+  // put the Delete text back, in place (the same element, so keyboard focus stays)
+  const setDeleteText = (t) => {
+    // the label is swapped inside the same button element (el makes the text node), so keyboard focus stays
+    if (deleteBtn) deleteBtn.replaceChildren(el("span", {}, [t]));
+  };
+  const disarm = () => {
+    if (!deleteArmed) return;
+    deleteArmed = false;
+    setDeleteText(strings.deleteButton);
+  };
+  let saveBtn = null;            // one Save element for the editor's life: a new slot's first save must not replace it
   let renderedSig = null;        // the SHAPE of the buttons slot; rebuilding it on every keystroke would drop button focus
   let renderedMsg = null;        // what the message slot shows now
-  const shapeSig = () => JSON.stringify([mode === "blocked" || mode === "unreadable", mode === "conflict"]);
+  const shapeSig = () => JSON.stringify([mode === "blocked" || mode === "unreadable", mode === "conflict", deletePresent()]);
   function render() {
     if (renderedMsg !== message) {
       renderedMsg = message;
@@ -62,7 +76,15 @@ export function createNoteEditor(opts = {}) {
     if (renderedSig === shapeSig()) return;
     renderedSig = shapeSig();
     const parts = [];
-    if (mode !== "blocked" && mode !== "unreadable") parts.push(wire(el("button", { type: "button", class: "note-save" }, [strings.save]), () => save()));
+    deleteBtn = null;
+    if (mode !== "blocked" && mode !== "unreadable") {
+      if (!saveBtn) saveBtn = wire(el("button", { type: "button", class: "note-save" }, [strings.save]), () => save());
+      parts.push(saveBtn);
+    }
+    if (deletePresent()) {
+      deleteBtn = wire(el("button", { type: "button", class: "note-delete" }, [deleteArmed ? strings.deleteConfirm : strings.deleteButton]), () => deleteNote());
+      parts.push(deleteBtn);
+    }
     if (mode === "conflict") {
       parts.push(wire(el("button", { type: "button", class: "note-keep" }, [strings.keepMine]), () => keepMine()));
       // loadOther() handles NotesError itself; an error thrown by the page's confirm is left to surface, not swallowed
@@ -100,6 +122,7 @@ export function createNoteEditor(opts = {}) {
   const put = (text, existing) => (existing ? desk.updateNote(noteId, text, { ifUpdated: loadedUpdated }) : desk.addNote(anchor, text));
 
   function edit(value) {
+    disarm();
     if (mode === "blocked" || mode === "unreadable") return;
     draft = String(value);
     setValue(textarea, draft);
@@ -108,6 +131,7 @@ export function createNoteEditor(opts = {}) {
   }
 
   function save() {
+    disarm();
     if (mode === "blocked" || mode === "unreadable") return false;
     // unchanged and stored: nothing to write (not in conflict, where the stored copy is no longer the one loaded)
     if (mode !== "conflict" && noteId !== null && !dirty()) return true;
@@ -123,6 +147,7 @@ export function createNoteEditor(opts = {}) {
   }
 
   function onStorage() {
+    disarm();
     if (mode === "blocked" || mode === "unreadable") return;
     if (mode === "clean") {
       if (noteId === null) return;
@@ -145,6 +170,7 @@ export function createNoteEditor(opts = {}) {
   }
 
   function keepMine() {
+    disarm();
     if (mode !== "conflict") return false;
     if (draft.trim() === "") { show("error", strings.empty); return false; }
     if (Array.from(draft).length > MAX_NOTE_CHARS) { show("error", strings.overLimit); return false; }
@@ -162,6 +188,7 @@ export function createNoteEditor(opts = {}) {
 
   let loadPending = false;
   async function loadOther() {
+    disarm();
     if (mode !== "conflict" || loadPending) return false;
     loadPending = true;
     let ok = false;
@@ -180,5 +207,33 @@ export function createNoteEditor(opts = {}) {
     return true;
   }
 
-  return { root, state, edit, save, onStorage, keepMine, loadOther };
+  // Delete asks once: the first press arms (text changes in place), the second deletes and reads back that the note is gone
+  function deleteNote() {
+    if (!deletePresent()) return false;
+    if (!deleteArmed) {
+      deleteArmed = true;
+      setDeleteText(strings.deleteConfirm);
+      return false;
+    }
+    disarm();
+    let gone = false;
+    try {
+      const cur = desk.getNote(noteId);   // changed elsewhere since this editor loaded it: do not delete
+      if (cur && cur.updated !== loadedUpdated) { show("conflict", strings.changedElsewhere); return false; }
+      desk.deleteNote(noteId);   // false = already gone: the read-back decides
+      gone = desk.noteState(noteId).state === "none";
+    } catch (e) {
+      if (!(e instanceof NotesError)) throw e;
+    }
+    if (!gone) { show("error", strings.deleteFailed); return false; }
+    noteId = null; loadedText = ""; loadedUpdated = null; draft = "";
+    setValue(textarea, "");
+    show("clean", "");
+    if (typeof opts.onDeleted === "function") opts.onDeleted();
+    return true;
+  }
+
+  function cancelDelete() { disarm(); }
+
+  return { root, state, edit, save, onStorage, keepMine, loadOther, cancelDelete };
 }
