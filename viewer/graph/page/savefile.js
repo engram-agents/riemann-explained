@@ -3,7 +3,10 @@
    page's element creator": that creator refuses any link that is not an in-page hash, and a download link is
    exactly that. The file name is a fixed literal prefix by kind plus a digits-only date, and nothing from the
    text ever reaches a name, an attribute or a node: the text lives only inside the file's content.
-   Contract: test/savefile.test.mjs (S1 to S8). */
+   Every check runs before anything is built: the url object and the Blob constructor must be usable, the
+   address the url object returns must be a string, and a failing revoke is swallowed (the save already
+   happened) and never replaces the click's own error. Extra arguments are never read.
+   Contract: test/savefile.test.mjs (S1 to S10). */
 
 const PREFIX = { notes: "reader-notes-", unreadable: "reader-notes-unreadable-" };
 const DATE_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
@@ -17,16 +20,19 @@ export function saveTextFile(args) {
   if (typeof date !== "string" || !DATE_RE.test(date)) throw new TypeError("saveTextFile: date must be YYYY-MM-DD digits");
   if (typeof text !== "string") throw new TypeError("saveTextFile: text must be a string");
   if (doc === null || typeof doc !== "object" || typeof doc.createElement !== "function") throw new TypeError("saveTextFile: doc with createElement is required");
+  if (url === null || typeof url !== "object" || typeof url.createObjectURL !== "function" || typeof url.revokeObjectURL !== "function") throw new TypeError("saveTextFile: url with createObjectURL and revokeObjectURL is required");
+  if (typeof BlobCtor !== "function") throw new TypeError("saveTextFile: Blob must be a constructor");
   const name = PREFIX[kind] + date + ".json";
   const blob = new BlobCtor([text], { type: "application/json" });
   const href = url.createObjectURL(blob);
+  if (typeof href !== "string") throw new TypeError("saveTextFile: createObjectURL must return a string");
   try {
     const a = doc.createElement("a");
     a.href = href;
     a.download = name;
     a.click();
   } finally {
-    url.revokeObjectURL(href);
+    try { url.revokeObjectURL(href); } catch (_) { /* the save already happened; a failed revoke must not replace its outcome */ }
   }
   return { name };
 }
