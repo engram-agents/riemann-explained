@@ -36,7 +36,7 @@ class Store {
   removeItem(k) { this.m.delete(k); }
 }
 const S = { storageLine: "S-STORAGE", storageWarning: "S-WARN", stoppedHeading: "S-H-STOPPED", stoppedNone: "S-STOPPED-NONE", recentHeading: "S-H-RECENT", recentNone: "S-RECENT-NONE", notesHeading: "S-H-NOTES", notesNone: "S-NOTES-NONE", goneHeading: "S-H-GONE", goneLine: "S-GONE-LINE",
-  importedCopy: "S-COPY", slotStatement: "S-SLOT-ST", slotStep: "S-SLOT-STEP {key}", markAmbiguous: "S-M-AMB", markSuggested: "S-M-SUG {key}", markStepGone: "S-M-GONE", headUnreadable: "S-H-UNREADABLE", unreadableLine: "S-UNREADABLE {n}", unreadableLineOne: "S-UNREADABLE-ONE", downloadUnreadable: "S-DL", blocked: "S-BLOCKED", noIndex: "S-NOINDEX" };
+  importedCopy: "S-COPY", slotStatement: "S-SLOT-ST", slotStep: "S-SLOT-STEP {key}", markAmbiguous: "S-M-AMB", markSuggested: "S-M-SUG {key}", markStepGone: "S-M-GONE", headUnreadable: "S-H-UNREADABLE", unreadableLine: "S-UNREADABLE {n}", unreadableLineOne: "S-UNREADABLE-ONE", downloadUnreadable: "S-DL", blocked: "S-BLOCKED", noIndex: "S-NOINDEX", rowOpen: "S-OPEN" };
 let tick = 0, idn = 0;
 const now = () => new Date(Date.UTC(2026, 10, 29, 10, 0, 0) + 1000 * ++tick).toISOString();
 const rid = () => String(++idn).padStart(32, "0");
@@ -185,11 +185,11 @@ test("H14 the source: no element creation, no document/window, no network or sto
   assert.deepEqual([...src.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]).filter((p) => p !== "./privatenotes.js"), []);
 });
 
-test("H15 a note's first line is shown once, not once as text and again as its own link label; the link is labelled with the place", () => {
+test("H15 a note's first line is shown once, not once as text and again as its own link label; the link is the word Open (strings.rowOpen), the row's meta line says which place", () => {
   const st = new Store(); const d = mkDesk(st); d.addNote(stAnchor("st-b"), "UNIQUE-FIRST-LINE-xyz"); d.addNote(stepAnchor("st-a", "1.2", "b"), "STEP-NOTE-LINE-abc");
   const { home, links } = mk(st);
   for (const needle of ["UNIQUE-FIRST-LINE-xyz", "STEP-NOTE-LINE-abc"]) assert.equal(texts(home.root).filter((t) => t.includes(needle)).length, 1, needle);
-  assert.ok(links.some((l) => l.id === "st-b" && l.label === "L:st-b")); assert.ok(links.some((l) => l.id === "st-a" && l.hash === H("b") && l.label === "L:st-a " + step("1.2"))); assert.ok(!links.some((l) => l.id === "1.2"));
+  const noteLinks = links.filter((l) => l.label === S.rowOpen); assert.deepEqual(noteLinks.map((l) => [l.id, l.hash]), [["st-b", undefined], ["st-a", H("b")]]); assert.ok(!links.some((l) => l.id === "1.2"));
 });
 
 /* ---- pins for the mutants my own run left alive ---- */
@@ -306,4 +306,61 @@ test("H31 a step note whose text matches no step on the map (marked) links the s
   const { links } = mk(st);
   assert.deepEqual(links.filter((l) => l.id === "st-a").map((l) => l.hash).sort(), [H("b"), H("e"), undefined].sort());
   assert.ok(!links.some((l) => l.id === "9.9" || l.id === "1.2"));
+});
+
+
+/* ---- the My notes ROW layout (Kepler's ruling, design v1.6 + strings v1.3 rowOpen = "Open"): the first line ALONE, a quiet meta line under it, and a link whose label is the word Open ---- */
+/* CONTRACT (rows, the notes under My notes; the gone notes are unchanged)
+     N1  strings needs a tenth-plus required key `rowOpen` (a string): a strings object without it THROWS (TypeError naming the keys), like every other key.
+     N2  a note row is an li with exactly three children, in this order: (a) a p class note-first holding the note's first line as ONE text node and nothing else; (b) a p class note-meta holding, each in its own span in this order, the slot (slotStatement or the filled slotStep), then strings.importedCopy when the note is a copy, then the mark sentence when the note has a mark; no first line, no link, no other text;
+         (c) the link. The meta p is always present (the slot is always there).
+     N3  the link is the LAST child of the li (not inside the meta or first-line p), made by makeLink(statement, strings.rowOpen, hash): its label is exactly strings.rowOpen for every note (statement, step, marked, copy); hash as before (stored hash for a step anchor, undefined for a statement note).
+     N4  the first-line p holds nothing but the first line: the slot, copy and mark words never appear in it, and the first line never appears in the meta p.
+     N5  nothing else changes: the grouping, the h3 label, the 80 code point cut, the gone notes (first line, no link, no Open), Where I stopped and Recently opened (their links keep the place label), the unreadable block. */
+const rows = (home) => cls(section(home.root, S.notesHeading), "notes-group").flatMap((g) => all(g).filter((n) => n.tagName === "LI"));
+test("N1 strings without rowOpen is refused like any other missing key", () => {
+  const st = new Store(); const doc = mkDoc(); const strings = { ...S }; delete strings.rowOpen;
+  assert.throws(() => createNotesHome({ desk: mkDesk(st), el: dom.makeEl(doc), makeLink: () => dom.makeEl(doc)("span", {}, []), view: VIEW, strings }), (e) => e instanceof TypeError && e.message.includes("rowOpen"));
+});
+
+test("N2 a note row is the first line alone, then the meta line (slot, copy, mark each in a span, in that order), then the link", () => {
+  const st = new Store(); const d = mkDesk(st);
+  d.addNote(stAnchor("st-a"), "plain first\nsecond line"); d.addNote(stepAnchor("st-a", "1.2", "b"), "step note");
+  const copy = d.addNote(stAnchor("st-b"), "copied note"); const raw = JSON.parse(st.getItem(NOTE_PREFIX + copy.id)); raw.copy_of = "other-id"; st.setItem(NOTE_PREFIX + copy.id, JSON.stringify(raw));
+  d.addNote(stepAnchor("st-a", "9.9", "e", "gone step"), "marked note");
+  const { home } = mk(st); const lis = rows(home); assert.equal(lis.length, 4);
+  for (const li of lis) {
+    assert.equal(li.children.length, 3); const [first, meta, link] = li.children;
+    assert.deepEqual([first.tagName, first.attrs.class, meta.tagName, meta.attrs.class, link.tagName], ["P", "note-first", "P", "note-meta", "A"]);
+    assert.equal(first.children.length, 1); assert.equal(first.children[0].nodeType, 3);
+    assert.ok(meta.children.length >= 1 && meta.children.every((c) => c.tagName === "SPAN"));
+  }
+  const byFirst = (t) => lis.find((li) => textOf(li.children[0]) === t);
+  assert.deepEqual(byFirst("plain first").children[1].children.map(textOf), [S.slotStatement]);
+  assert.deepEqual(byFirst("step note").children[1].children.map(textOf), [S["slotStep"].replace("{key}", "1.2")]);
+  assert.deepEqual(byFirst("copied note").children[1].children.map(textOf), [S.slotStatement, S.importedCopy]);
+  const marked = byFirst("marked note").children[1].children.map(textOf); assert.equal(marked.length, 2); assert.equal(marked[0], S.slotStatement); assert.ok(marked[1].startsWith("S-M-"), marked[1]);
+});
+
+test("N3 the link is the last child, labelled exactly rowOpen, for every kind of note, with the same id and hash as before", () => {
+  const st = new Store(); const d = mkDesk(st);
+  d.addNote(stAnchor("st-a"), "one"); d.addNote(stepAnchor("st-a", "1.2", "b"), "two"); d.addNote(stepAnchor("st-a", "9.9", "e", "gone step"), "three");
+  const { home, links } = mk(st); const lis = rows(home);
+  for (const li of lis) { const link = li.children[li.children.length - 1]; assert.equal(link.tagName, "A"); assert.equal(textOf(link), S.rowOpen); }
+  assert.deepEqual(links.filter((l) => l.label === S.rowOpen).map((l) => [l.id, l.hash]).sort(), [["st-a", undefined], ["st-a", H("b")], ["st-a", H("e")]].sort());
+});
+
+test("N4 the first-line paragraph holds only the first line; the meta paragraph never holds it", () => {
+  const st = new Store(); const d = mkDesk(st); d.addNote(stepAnchor("st-a", "1.2", "b"), "FIRSTLINE-xyz\nmore");
+  const { home } = mk(st); const [li] = rows(home);
+  assert.equal(textOf(li.children[0]), "FIRSTLINE-xyz"); assert.ok(!textOf(li.children[1]).includes("FIRSTLINE-xyz"));
+  for (const w of [S.slotStatement, S.importedCopy, "S-SLOT-STEP", "S-M-"]) assert.ok(!textOf(li.children[0]).includes(w), w);
+});
+
+test("N5 the gone notes keep first line and no link; Where I stopped and Recently opened keep the place label", () => {
+  const st = new Store(); const d = mkDesk(st); d.addNote(stAnchor("st-gone"), "GONE-NOTE"); d.markOpened({ statement: "st-b", step: null }); d.setStopped(stAnchor("st-a"));
+  const { home, links } = mk(st);
+  assert.ok(!links.some((l) => l.label === S.rowOpen)); assert.ok(textOf(cls(home.root, "notes-gone")[0]).includes("GONE-NOTE"));
+  assert.deepEqual(links.map((l) => l.label).sort(), ["L:st-a", "L:st-b"]);
+  assert.ok(links.every((l) => l.label !== S.rowOpen)); assert.ok(links.some((l) => l.id === "st-b") && links.some((l) => l.id === "st-a"));
 });
