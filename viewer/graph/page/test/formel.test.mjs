@@ -150,4 +150,16 @@ test("F6 setValue accepts a real textarea element only: a plain object that clai
   assert.equal(fake.value, undefined);
   const real = formEl("textarea"); dom.setValue(real, "ok"); assert.equal(real.value, "ok");
 });
+test("F6b (round 2) the children copy is a REAL array: an array with its own slice that returns an iterable with length 0, and a proxy of an array whose length reads 0 then 1, cannot smuggle a child onto a textarea or an input", () => {
+  const { formEl } = mk();
+  const ownSlice = () => Object.assign([], { slice() { return { length: 0, *[Symbol.iterator]() { yield "SMUGGLED"; } }; } });
+  assert.doesNotThrow(() => formEl("textarea", {}, ownSlice()), "an empty array is no child, whatever its slice returns");
+  assert.equal(formEl("textarea", {}, ownSlice()).children.length, 0);
+  assert.equal(formEl("input", { type: "file" }, ownSlice()).children.length, 0);
+  assert.equal(formEl("label", {}, ownSlice()).children.length, 0, "a label shows no smuggled child either");
+  let reads = 0; const flip = new Proxy(["x"], { get(target, prop, recv) { if (prop === "length") { reads += 1; return reads === 1 ? 0 : 1; } return Reflect.get(target, prop, recv); } });
+  let node = null, threw = false; try { node = formEl("textarea", {}, flip); } catch (e) { threw = true; assert.ok(e instanceof TypeError); }
+  assert.ok(threw || node.children.length === 0, "a flipping length cannot put a child on a textarea");
+  const lbl = formEl("label", {}, ["a", "b"]); assert.deepEqual(lbl.children.map((c) => c.textContent), ["a", "b"]);
+});
 
