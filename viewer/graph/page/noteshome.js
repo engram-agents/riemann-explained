@@ -49,7 +49,7 @@ export function createNotesHome(opts = {}) {
     kids.push(el("span", {}, [p.slot.kind === "step" ? strings.slotStep + " " + p.slot.key : strings.slotStatement]));
     if (p.note.copy_of) kids.push(" ", el("span", {}, [strings.importedCopy]));
     if (p.mark && MARKS[p.mark]) kids.push(" ", el("span", {}, [MARKS[p.mark]]));
-    kids.push(" ", makeLink(p.slot.kind === "step" ? p.slot.key : p.statement, line));
+    kids.push(" ", makeLink(p.slot.kind === "step" ? p.slot.key : p.statement, p.slot.kind === "step" ? label(p.statement) + " " + strings.slotStep + " " + p.slot.key : label(p.statement)));
     return el("li", {}, kids);
   }
 
