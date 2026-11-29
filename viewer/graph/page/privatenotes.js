@@ -15,6 +15,7 @@ export const MAX_NOTE_CHARS = 20000;
 export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 export const FORMAT = "rdesk-export";
 export const FORMAT_VERSION = 1;
+export const UNREADABLE_FORMAT = ""; /* stub: the real value comes with the implementation */
 
 const FIRST_WORDS_MAX = 40;
 const ID_TRIES = 10;

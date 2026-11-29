@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
-  MAX_NOTE_CHARS, MAX_IMPORT_BYTES, FORMAT, FORMAT_VERSION, NOTE_PREFIX, RECENT_KEY, STOPPED_KEY, RECENT_MAX, NotesError,
+  MAX_NOTE_CHARS, MAX_IMPORT_BYTES, FORMAT, FORMAT_VERSION, UNREADABLE_FORMAT, NOTE_PREFIX, RECENT_KEY, STOPPED_KEY, RECENT_MAX, NotesError,
   createDesk, placeNotes, placeAnchor, readingDigest, stepTextHash, stepAnchor, firstWords, browserStorage,
 } from "../privatenotes.js";
 
@@ -1010,4 +1010,48 @@ test("R16c (peer finding, device move) a note imported from a device whose clock
 test("R17 (security note b) exportAll validates the clock like every other write path: a bad injected clock is bad-time", () => {
   const { desk } = mk({ now: () => "nope" });
   assert.equal(codeSync(() => desk.exportAll()), "bad-time");
+});
+
+/* ---- unreadable records: a separate download (Ariadne 41664: a record the export leaves out is a quiet loss) ---- */
+test("U1 UNREADABLE_FORMAT is 'rdesk-unreadable' and differs from the export format", () => {
+  assert.equal(UNREADABLE_FORMAT, "rdesk-unreadable"); assert.notEqual(UNREADABLE_FORMAT, FORMAT);
+});
+test("U2 exportUnreadable() gives ONE JSON text {format, v, exported, records:[{key, raw}]} with every stored note record the module cannot read, the raw string BYTE FOR BYTE, sorted by key; readable notes and foreign keys are not in it; count says how many; storage is unchanged", () => {
+  const raws = { [NOTE_PREFIX + ID(7)]: "{not json", [NOTE_PREFIX + ID(3)]: JSON.stringify({ v: 2, id: ID(3) }), [NOTE_PREFIX + "short"]: "  <b>tab\tand \u2028 and 😀</b>  ", [NOTE_PREFIX + ID(9)]: "null" };
+  const storage = new FakeStorage({ ...raws, other: "x", [RECENT_KEY]: "{bad recent" });
+  const { desk } = mk({ storage, now: clock(T1, T2, T3) });
+  desk.addNote(A("s"), "a readable note");
+  const before = storage.snapshot();
+  const out = desk.exportUnreadable();
+  assert.equal(out.count, 4);
+  const f = JSON.parse(out.file);
+  assert.deepEqual(Object.keys(f).sort(), ["exported", "format", "records", "v"]);
+  assert.equal(f.format, UNREADABLE_FORMAT); assert.equal(f.v, 1); assert.match(f.exported, /^\d{4}-\d\d-\d\dT/);
+  assert.deepEqual(f.records.map((r) => r.key), Object.keys(raws).sort());
+  for (const r of f.records) { assert.deepEqual(Object.keys(r).sort(), ["key", "raw"]); assert.equal(r.raw, raws[r.key], "byte for byte: " + r.key); }
+  assert.equal(storage.snapshot(), before);
+});
+test("U3 with nothing unreadable it is a valid file with no records and count 0 (the page offers the download only when count is above 0)", () => {
+  const { desk } = mk(); desk.addNote(A("s"), "fine");
+  const out = desk.exportUnreadable();
+  assert.equal(out.count, 0); assert.deepEqual(JSON.parse(out.file).records, []);
+});
+test("U4 the unreadable file is NOT importable: import and preview refuse it as bad-file, naming the format, and write nothing", async () => {
+  const storage = new FakeStorage({ [NOTE_PREFIX + ID(7)]: "{not json" });
+  const { desk } = mk({ storage });
+  const file = desk.exportUnreadable().file; const before = storage.snapshot();
+  let err; try { await desk.importFile(file, { confirm: () => true }); } catch (e) { err = e; }
+  assert.ok(err instanceof NotesError); assert.equal(err.code, "bad-file"); assert.ok(err.message.includes(UNREADABLE_FORMAT), err.message);
+  assert.equal(await code(desk.previewImport(file)), "bad-file");
+  assert.equal(storage.snapshot(), before);
+});
+test("U5 the stored raw strings are never changed by exporting them: exportUnreadable twice gives the same records, and a later exportAll still counts them as unreadable", () => {
+  const storage = new FakeStorage({ [NOTE_PREFIX + ID(7)]: "{not json" }); const { desk } = mk({ storage });
+  assert.deepEqual(JSON.parse(desk.exportUnreadable().file).records, JSON.parse(desk.exportUnreadable().file).records);
+  assert.equal(desk.exportAll().unreadable, 1);
+});
+test("U6 no storage, or a storage that throws, is storage-unavailable (never an empty file)", () => {
+  assert.equal(codeSync(() => createDesk({ storage: null }).exportUnreadable()), "storage-unavailable");
+  const boom = { getItem() { throw new Error("x"); }, setItem() {}, removeItem() {}, key() { throw new Error("x"); }, get length() { throw new Error("x"); } };
+  assert.equal(codeSync(() => createDesk({ storage: boom }).exportUnreadable()), "storage-unavailable");
 });
