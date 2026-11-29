@@ -184,3 +184,23 @@ test("H15 a note's first line is shown once, not once as text and again as its o
   for (const needle of ["UNIQUE-FIRST-LINE-xyz", "STEP-NOTE-LINE-abc"]) assert.equal(texts(home.root).filter((t) => t.includes(needle)).length, 1, needle);
   assert.ok(links.some((l) => l.id === "st-b" && l.label === "L:st-b")); assert.ok(links.some((l) => l.id === "1.2" && l.label === "L:st-a " + S.slotStep + " 1.2"));
 });
+
+/* ---- pins for the mutants my own run left alive ---- */
+test("H16 a first line ends at a carriage return as well as a line feed", () => {
+  const st = new Store(); const d = mkDesk(st); d.addNote(stAnchor("st-a"), "cr-first\rcr-second"); d.addNote(stAnchor("st-b"), "crlf-first\r\ncrlf-second");
+  const { home } = mk(st); const t = texts(home.root).join("|");
+  assert.ok(t.includes("cr-first") && t.includes("crlf-first")); assert.ok(!t.includes("cr-second") && !t.includes("crlf-second"));
+});
+
+test("H17 only a NotesError means blocked: any other error from the desk is not swallowed", () => {
+  const st = new Store(); const desk = mkDesk(st); const boom = new TypeError("not a notes error");
+  desk.listNotes = () => { throw boom; };
+  assert.throws(() => mk(st, { desk }), (e) => e === boom);
+});
+
+test("H18 Where I stopped on a displaced step (two steps share its text) links to the statement, never to a guessed step", () => {
+  const st = new Store(); mkDesk(st).setStopped(stepAnchor("st-a", "1.1", "a"));
+  const twin = { ...VIEW, steps: (s, l) => (s === "st-a" && l === "en" ? [{ key: "1.1", text_sha256: H("a") }, { key: "1.2", text_sha256: H("a") }] : []) };
+  const { links } = mk(st, { opts: { view: twin } });
+  assert.deepEqual(links.map((l) => l.id), ["st-a"]);
+});
