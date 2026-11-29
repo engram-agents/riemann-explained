@@ -370,3 +370,20 @@ test("E34 a storage refresh clears the saved sentence; the Save button stays the
   ed.save(); assert.equal(msg(ed), S.saved); d2.updateNote(ed.state().noteId, "from the other tab"); ed.onStorage(); assert.deepEqual([msg(ed), area(ed).value], ["", "from the other tab"]);
   assert.equal(byClass(ed.root, "note-save")[0], btn);
 });
+
+/* ---- folded from reviewer round 1 ---- */
+test("E35 pressing Save on a note that was only opened (nothing written) shows no saved sentence", () => {
+  const st = new Store(); const d = mkDesk(st); const n = d.addNote(A, "stored"); const { ed } = mk(st, d, { noteId: n.id }); const w = st.writes;
+  assert.equal(ed.save(), true); assert.equal(st.writes, w); assert.equal(msg(ed), "");
+});
+
+test("E36 a save that succeeds after a refused write (retry from the error state) shows the saved sentence", () => {
+  const st = new Store(); const { ed } = mk(st, mkDesk(st)); ed.edit("keep me"); st.failSet = quota(); assert.equal(ed.save(), false); assert.equal(msg(ed), S.notSaved);
+  st.failSet = null; assert.equal(ed.save(), true); assert.deepEqual([ed.state().mode, msg(ed)], ["clean", S.saved]);
+});
+
+test("E37 the message slot is the live region: it exists from the start with role status, so a message inserted later is announced; the paragraph inside carries no role of its own", () => {
+  const st = new Store(); const { ed } = mk(st, mkDesk(st)); const slots = byClass(ed.root, "note-msg-slot");
+  assert.equal(slots.length, 1); assert.equal(slots[0].attrs.role, "status"); ed.edit("x"); ed.save();
+  assert.equal(byClass(ed.root, "note-msg-slot")[0], slots[0]); assert.ok(byClass(ed.root, "note-msg").length === 1 && byClass(ed.root, "note-msg")[0].attrs.role === undefined);
+});
