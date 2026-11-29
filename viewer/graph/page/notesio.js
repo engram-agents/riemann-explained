@@ -133,11 +133,13 @@ export function createNotesIO({ desk, el, formEl, save, readText, strings, onCha
       } catch (e) {
         if (!(e instanceof NotesError)) throw e;
         if (e.code === "import-stopped") {
-          if (mine === seq) { stopped(e, text); resetInput(); }
+          stopped(e, text);
+          resetInput();
           if (e.saved.length > 0 && typeof onChanged === "function") onChanged();
           return;
         }
-        if (mine === seq) { refusal(e); resetInput(); }
+        refusal(e);
+        resetInput();
         return;
       }
       if (mine === seq) { show(line(strings.importDone)); resetInput(); }
