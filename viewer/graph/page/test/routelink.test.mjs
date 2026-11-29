@@ -1,14 +1,15 @@
 /* dom.js makeRouteLink: the page's ONE link to the map from the Reader's Desk (the My notes page). Written BEFORE the code (contract-first).
-   Rulings: Kepler 42016 (route and shape: '/review/files/' absolute path on our own origin, link '/review/files/#<id>' for a STATEMENT id, same tab only, a plain link), Zephyr reads it (security).
+   Rulings: Kepler 42016 (route '/review/files/', an absolute path on our own origin, same tab only, a plain link) and 42024 (the step form, ruled by Ariadne, step-reactions design v1.5: a statement is '/review/files/#<id>', a step is '/review/files/#<id>~<hash12>', hash12 = the first 12 hex of the note's text_sha256; one closed rule on the fragment ^[a-z0-9][a-z0-9._-]*(~[0-9a-f]{12})?$). Zephyr reads it (security).
    The page's element creator `el` is NOT changed: its `a` still takes only '#' + id, and refuses this route.
    CONTRACT
-     L1  ROUTE_FILES is the string "/review/files/" and nothing else; routeHref(id) is ROUTE_FILES + "#" + id for a valid id, and THROWS (TypeError, /id/) for any other (the same rule as hashFor: isId).
-     L2  makeRouteLink(doc) -> routeLink(id, children): returns an `a` element (doc.createElement("a")) whose ONLY attribute is href, exactly routeHref(id). No class, target, rel, download, id, role, on* handler, nothing else. Same tab: no target.
+     L1  ROUTE_FILES is the string "/review/files/" and nothing else; routeHref(id) is ROUTE_FILES + "#" + id for a valid id, and routeHref(id, textSha256) is ROUTE_FILES + "#" + id + "~" + the first 12 hex of textSha256, where textSha256 is exactly 64 lower-case hex characters.
+         A bad id THROWS (TypeError, /id/; the same rule as hashFor: isId). A hash that is present but not 64 lower-case hex (wrong length, upper case, non-hex, a non-string, null, an empty string) THROWS (TypeError, /hash/). Only `undefined` means "no hash": the statement form.
+     L2  makeRouteLink(doc) -> routeLink(id, children, textSha256): returns an `a` element (doc.createElement("a")) whose ONLY attribute is href, exactly routeHref(id, textSha256). No class, target, rel, download, id, role, on* handler, nothing else. Same tab: no target.
      L3  an id that fails isId THROWS (TypeError, /id/): non-strings, empty, upper case, a slash, '#', '?', '&', '=', a space, a scheme ('javascript:x', 'https://x'), '..', a leading dot or hyphen, non-ASCII, a newline, an id of 'a/../b'.
-         No href is ever built from a value that did not pass; no element is created before the id passed.
+         No href is ever built from a value that did not pass; no element is created before the id and the hash passed.
      L4  the label: children is a NON-EMPTY real Array of strings, finite numbers, and element or text nodes (el's rule); a missing, empty or non-array list THROWS (TypeError, /child/); any other child THROWS (/child/).
          A string label stays one text node (createTextNode): '<b>x</b>' is text, never markup. The list is copied once (Array.from) and the copy is what is checked and appended.
-     L5  the href written is always exactly ROUTE_FILES + "#" + id, with no host or scheme: for every valid id it matches /^\/review\/files\/#[a-z0-9][a-z0-9._-]*$/.
+     L5  the href written is always exactly ROUTE_FILES + "#" + id (+ "~" + 12 hex), with no host or scheme: for every valid id and hash it matches /^\/review\/files\/#[a-z0-9][a-z0-9._-]*(~[0-9a-f]{12})?$/ (Ariadne's fragment rule, behind the route).
      L6  the factory makes elements only through doc.createElement, sets attributes only through setAttribute and text only through createTextNode; dom.js holds no innerHTML, outerHTML, insertAdjacentHTML, srcdoc, createElementNS, eval, document.write, Function( , location or window.open.
      L7  el is untouched: el("a", { href: "/review/files/#x" }) still THROWS (/href/), TAGS is unchanged, hashFor is unchanged ('#' + id), and `a` is not added to FORM_TAGS.
      L8  the default routeLink (made with the real document) exists and is the one the page imports; makeRouteLink(doc) with a stand-in document behaves identically. */
@@ -21,12 +22,17 @@ import * as dom from "../dom.js";
 
 const mk = () => { const doc = makeFakeDoc(); return { doc, link: dom.makeRouteLink(doc) }; };
 const BAD_IDS = [undefined, null, 5, {}, ["a"], "", " ", "A", "St-A", "a/b", "a#b", "a?b", "a&b", "a=b", "a b", "javascript:x", "https://x", "//x", "..", "a/../b", ".a", "-a", "_a", "é", "a\nb", "a\u0000b", "<img src=x>", "a\\b", "%2e", "a%23b"];
+const HASH = "0123456789abcdef".repeat(4);
+const BAD_HASHES = [null, "", " ", 5, {}, ["a"], HASH.slice(1), HASH + "0", HASH.toUpperCase(), HASH.replace("0", "g"), HASH.slice(0, 12), "~" + HASH, HASH + "\n", "../" + HASH.slice(3)];
 const GOOD_IDS = ["st-a", "1.2", "a", "0", "abc.def_ghi-1", "x".repeat(200)];
 
 test("L1 ROUTE_FILES is exactly '/review/files/'; routeHref adds '#' and a valid id and refuses every other", () => {
   assert.equal(dom.ROUTE_FILES, "/review/files/");
   for (const id of GOOD_IDS) assert.equal(dom.routeHref(id), "/review/files/#" + id);
   for (const bad of BAD_IDS) assert.throws(() => dom.routeHref(bad), /id/i, JSON.stringify(bad));
+  assert.equal(dom.routeHref("st-a", HASH), "/review/files/#st-a~" + HASH.slice(0, 12)); assert.equal(dom.routeHref("st-a", undefined), "/review/files/#st-a");
+  for (const bad of BAD_HASHES) assert.throws(() => dom.routeHref("st-a", bad), /hash/i, JSON.stringify(bad));
+  for (const bad of BAD_IDS) assert.throws(() => dom.routeHref(bad, HASH), /id/i, "id first: " + JSON.stringify(bad));
 });
 
 test("L2 the link is an a element with exactly one attribute, href, and no target (same tab)", () => {
@@ -34,10 +40,15 @@ test("L2 the link is an a element with exactly one attribute, href, and no targe
   const a = link("st-a", ["Statement A"]);
   assert.equal(a.tagName, "A"); assert.deepEqual(Object.keys(a.attrs), ["href"]); assert.equal(a.attrs.href, "/review/files/#st-a");
   for (const k of ["target", "rel", "class", "download", "id", "role", "onclick"]) assert.ok(!(k in a.attrs), k);
+  const s = link("st-a", ["Step 2.1"], HASH); assert.deepEqual(Object.keys(s.attrs), ["href"]); assert.equal(s.attrs.href, "/review/files/#st-a~" + HASH.slice(0, 12));
 });
 
 test("L3 a bad id THROWS and nothing is created first", () => {
   for (const bad of BAD_IDS) { const { doc, link } = mk(); assert.throws(() => link(bad, ["x"]), /id/i, JSON.stringify(bad)); assert.equal(doc.made.length, 0, "created before the id passed: " + JSON.stringify(bad)); }
+});
+
+test("L3b a bad hash THROWS and nothing is created first", () => {
+  for (const bad of BAD_HASHES) { const { doc, link } = mk(); assert.throws(() => link("st-a", ["x"], bad), /hash/i, JSON.stringify(bad)); assert.equal(doc.made.length, 0, JSON.stringify(bad)); }
 });
 
 test("L4 the label is a non-empty array of strings, finite numbers and nodes; anything else THROWS; markup in a string stays text", () => {
@@ -57,7 +68,7 @@ test("L4b a label item is read exactly once: a getter that answers differently o
 
 test("L5 every valid id gives an href that is a path on our own origin and nothing else", () => {
   const { link } = mk();
-  for (const id of GOOD_IDS) assert.match(link(id, ["x"]).attrs.href, /^\/review\/files\/#[a-z0-9][a-z0-9._-]*$/);
+  for (const id of GOOD_IDS) { assert.match(link(id, ["x"]).attrs.href, /^\/review\/files\/#[a-z0-9][a-z0-9._-]*$/); assert.match(link(id, ["x"], HASH).attrs.href, /^\/review\/files\/#[a-z0-9][a-z0-9._-]*~[0-9a-f]{12}$/); }
 });
 
 test("L6 the factory uses only createElement, setAttribute and createTextNode; dom.js holds none of the forbidden sinks", () => {
