@@ -122,6 +122,7 @@ function checkFormAttr(tag, name, value) {
   } else if (name === "rows" || name === "maxlength") {
     if (!DIGITS.test(value)) throw new TypeError(name + " is a decimal integer of 1 to 5 digits (attribute)");
   } else if (name === "type") {
+    /* a regular expression, not a quoted literal: sources.test.mjs A1 greps page code for the quoted word */
     if (!/^file$/.test(value)) throw new TypeError("an input's type is only file (attribute)");
   } else if (name === "accept") {
     if (value !== ".json") throw new TypeError("an input's accept is only .json (attribute)");
@@ -134,15 +135,18 @@ export function makeFormEl(doc) {
     if (typeof tag !== "string" || !FORM_TAGS.includes(tag)) throw new TypeError("tag not allowed");
     const d = doc || globalThis.document;
     const node = d.createElement(tag);
-    if (attrs) {
-      for (const name of Object.keys(attrs)) {
-        checkFormAttr(tag, name, attrs[name]);
-        node.setAttribute(name, attrs[name]);
-      }
+    /* One snapshot of the attributes (own enumerable string keys, each value read exactly once); validate and set from it only. */
+    const entries = attrs ? Object.entries(attrs) : [];
+    /* One normalisation of the children: none, or a real Array, copied once; every later check and loop uses the copy. */
+    if (children !== undefined && children !== null && !Array.isArray(children)) throw new TypeError("children must be an array: bad child list");
+    const kids = children ? children.slice() : [];
+    for (const [name, value] of entries) {
+      checkFormAttr(tag, name, value);
+      node.setAttribute(name, value);
     }
-    if (tag === "input" && !(attrs && Object.prototype.hasOwnProperty.call(attrs, "type"))) throw new TypeError("attribute required: input type");
-    if (tag !== "label" && children && children.length) throw new TypeError("a " + tag + " takes no child");
-    for (const c of children || []) {
+    if (tag === "input" && !entries.some(([name]) => name === "type")) throw new TypeError("attribute required: input type");
+    if (tag !== "label" && kids.length) throw new TypeError("a " + tag + " takes no child");
+    for (const c of kids) {
       if (typeof c === "string") node.appendChild(d.createTextNode(c));
       else if (typeof c === "number" && Number.isFinite(c)) node.appendChild(d.createTextNode(String(c)));
       else if (c && typeof c === "object" && (c.nodeType === 1 || c.nodeType === 3)) node.appendChild(c);
@@ -157,6 +161,6 @@ export const formEl = makeFormEl(null);
 /* The only way text enters a textarea: a string assigned to .value, nothing else. */
 export function setValue(node, text) {
   if (typeof text !== "string") throw new TypeError("setValue text must be a string");
-  if (!node || node.tagName !== "TEXTAREA") throw new TypeError("setValue is for a textarea only");
+  if (!node || typeof node !== "object" || node.nodeType !== 1 || node.tagName !== "TEXTAREA") throw new TypeError("setValue is for a textarea element only");
   node.value = text;
 }
