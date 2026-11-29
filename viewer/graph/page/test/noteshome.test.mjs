@@ -265,3 +265,19 @@ test("H25 only gone notes: the gone block shows, and the empty-notes sentence do
   const st = new Store(); mkDesk(st).addNote(stAnchor("st-gone"), "only gone"); const { home } = mk(st);
   assert.equal(cls(home.root, "notes-gone").length, 1); assert.ok(!textOf(section(home.root, S.notesHeading)).includes(S.notesNone));
 });
+
+/* ---- pins for round 2's two surviving mutants ---- */
+test("H26 the slot label is its own element: a step note's slot span holds the filled step text, a statement note's holds the statement word", () => {
+  const st = new Store(); const d = mkDesk(st); d.addNote(stepAnchor("st-a", "1.2", "b"), "step note"); d.addNote(stAnchor("st-b"), "statement note");
+  const { home } = mk(st); const spans = all(home.root).filter((n) => n.tagName === "SPAN").map(textOf);
+  assert.ok(spans.includes(step("1.2")), spans.join("|")); assert.ok(spans.includes(S.slotStatement), spans.join("|"));
+  const li = all(home.root).filter((n) => n.tagName === "LI").find((n) => textOf(n).includes("step note")); assert.ok(!all(li).filter((n) => n.tagName === "SPAN").map(textOf).includes(S.slotStatement));
+});
+
+test("H27 a template is filled by value, never by pattern: a doubled {key} fills both, and a key that looks like a replacement pattern comes out literally", () => {
+  const st = new Store(); mkDesk(st).addNote(stepAnchor("st-a", "$&", "b"), "pattern-key note");
+  const view = { ...VIEW, steps: (s, l) => (s === "st-a" && l === "en" ? [{ key: "$&", text_sha256: H("b") }] : []) };
+  const strings = { ...S, slotStep: "{key}/{key}" };
+  const el = dom.makeEl(mkDoc()); const { home } = mk(st, { opts: { view, strings, el, makeLink: (id, label) => el("span", {}, [label]) } });
+  const t = textOf(home.root); assert.ok(t.includes("$&/$&"), t); assert.ok(!t.includes("{key}"));
+});
