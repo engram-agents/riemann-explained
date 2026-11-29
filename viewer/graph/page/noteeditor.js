@@ -3,7 +3,7 @@
    Note text enters the page only through the injected setValue on the textarea, never as a text node or a message. */
 import { MAX_NOTE_CHARS, NotesError } from "./privatenotes.js";
 
-const KEYS = ["save", "keepMine", "loadOther", "changedElsewhere", "overLimit", "notSaved", "blocked", "empty", "unreadableAtOpen"];
+const KEYS = ["save", "keepMine", "loadOther", "changedElsewhere", "overLimit", "notSaved", "blocked", "empty", "unreadableAtOpen", "saved"];
 
 export function createNoteEditor(opts = {}) {
   const { desk, el, formEl, setValue, strings, anchor, confirm, signal } = opts;   // signal: the page's shared teardown signal (optional)
@@ -31,7 +31,9 @@ export function createNoteEditor(opts = {}) {
     mode = "blocked"; message = strings.blocked;
   }
 
-  const actions = el("div", { class: "note-actions" }, []);
+  const msgSlot = el("div", { class: "note-msg-slot" }, []);
+  const btnSlot = el("div", { class: "note-buttons" }, []);
+  const actions = el("div", { class: "note-actions" }, [msgSlot, btnSlot]);
   const kids = [];
   if (mode !== "blocked" && mode !== "unreadable") {
     textarea = formEl("textarea", { class: "note-text", rows: "6" });
@@ -49,18 +51,24 @@ export function createNoteEditor(opts = {}) {
     return btn;
   };
 
-  let renderedSig = null;        // what the actions container shows now; rebuilding it on every keystroke would drop button focus
+  let renderedSig = null;        // the SHAPE of the buttons slot; rebuilding it on every keystroke would drop button focus
+  let renderedMsg = null;        // what the message slot shows now
+  const shapeSig = () => JSON.stringify([mode === "blocked" || mode === "unreadable", mode === "conflict"]);
   function render() {
-    renderedSig = JSON.stringify([message, mode === "blocked" || mode === "unreadable", mode === "conflict"]);
+    if (renderedMsg !== message) {
+      renderedMsg = message;
+      msgSlot.replaceChildren(...(message ? [el("p", { class: "note-msg", role: "status" }, [message])] : []));
+    }
+    if (renderedSig === shapeSig()) return;
+    renderedSig = shapeSig();
     const parts = [];
-    if (message) parts.push(el("p", { class: "note-msg", role: "status" }, [message]));
     if (mode !== "blocked" && mode !== "unreadable") parts.push(wire(el("button", { type: "button", class: "note-save" }, [strings.save]), () => save()));
     if (mode === "conflict") {
       parts.push(wire(el("button", { type: "button", class: "note-keep" }, [strings.keepMine]), () => keepMine()));
       // loadOther() handles NotesError itself; an error thrown by the page's confirm is left to surface, not swallowed
       parts.push(wire(el("button", { type: "button", class: "note-load" }, [strings.loadOther]), () => { void loadOther(); }));
     }
-    actions.replaceChildren(...parts);
+    btnSlot.replaceChildren(...parts);
   }
   render();
 
@@ -68,7 +76,7 @@ export function createNoteEditor(opts = {}) {
   const state = () => ({ mode, noteId, dirty: dirty() });
   const show = (m, msg) => {
     mode = m; message = msg;
-    if (renderedSig !== JSON.stringify([message, mode === "blocked" || mode === "unreadable", mode === "conflict"])) render();
+    render();
   };
   const fail = (e) => {
     if (!(e instanceof NotesError)) throw e;
@@ -95,7 +103,7 @@ export function createNoteEditor(opts = {}) {
     try {
       adopt(put(draft, noteId !== null));
     } catch (e) { return fail(e); }
-    show("clean", "");
+    show("clean", strings.saved);
     return true;
   }
 
@@ -131,7 +139,7 @@ export function createNoteEditor(opts = {}) {
       if (cur) loadedUpdated = cur.updated; else noteId = null;
       adopt(put(draft, noteId !== null));
     } catch (e) { return fail(e); }
-    show("clean", "");
+    show("clean", strings.saved);
     return true;
   }
 
