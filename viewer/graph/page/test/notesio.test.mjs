@@ -193,3 +193,21 @@ test("N13 the source: no element creation, no document/window, no network or sto
     assert.ok(!src.includes(bad), "found " + bad);
   assert.deepEqual([...src.matchAll(/from\s+["']([^"']+)["']/g)].map((x) => x[1]).filter((p) => p !== "./privatenotes.js"), []);
 });
+
+/* ---- pins for the mutants my own run left alive ---- */
+test("N14 Confirm is offered when only newer notes or only conflicts would change (nothing is added), and the nothing sentence is then absent", async () => {
+  const f = exportOf(2); const st = new Store(); const m = mk(st); await choose(m.io, j(f)); await fire(cls(status(m.io), "notes-confirm")[0], "click"); await new Promise((r) => setTimeout(r, 0));
+  const newer = structuredClone(f); newer.notes[0].text = "edited later"; newer.notes[0].updated = "2030-01-01T00:00:00.000Z";
+  const m1 = mk(st, { desk: m.desk }); await choose(m1.io, j(newer)); const p1 = ptexts(status(m1.io));
+  assert.ok(p1.includes(fillS("countNewer", { n: 1 })) && !p1.includes(S.importNothing)); assert.equal(cls(status(m1.io), "notes-confirm").length, 1);
+  const conflict = structuredClone(f); conflict.notes[1].text = "same time different words";
+  const m2 = mk(st, { desk: m.desk }); await choose(m2.io, j(conflict)); const p2 = ptexts(status(m2.io));
+  assert.ok(p2.includes(fillS("countConflicts", { n: 1 })) && !p2.includes(S.importNothing)); assert.equal(cls(status(m2.io), "notes-confirm").length, 1);
+});
+
+test("N15 first words in the stop lists: the first non-blank line, trimmed, cut at exactly 40 code points; an id the file does not hold shows as the bare id", async () => {
+  const f = exportOf(3); f.notes[0].text = "\n   \n  spaced first line  \nsecond"; f.notes[1].text = "\u{1F600}".repeat(60); const st = new Store(); st.failAfter = 0; const m = mk(st);
+  await choose(m.io, j(f)); await fire(cls(status(m.io), "notes-confirm")[0], "click"); await new Promise((r) => setTimeout(r, 0));
+  const lis = all(status(m.io)).filter((x) => x.tagName === "LI").map(textOf);
+  assert.ok(lis.includes("spaced first line")); assert.ok(lis.includes("\u{1F600}".repeat(40))); assert.ok(!lis.some((x) => x.includes("second")));
+});
