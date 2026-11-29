@@ -42,7 +42,7 @@ const rid = () => String(++idn).padStart(32, "0");
 const mkDesk = (storage) => createDesk({ storage, now, randomId: rid });
 function mkDoc() {
   const doc = makeFakeDoc(); const base = doc.createElement;
-  doc.createElement = (t) => { const n = base(t); n.replaceChildren = function (...k) { this.children = k; }; return n; };
+  doc.createElement = (t) => { const n = base(t); n.replaceChildren = function (...k) { this.children = k; }; n.listeners = []; n.addEventListener = function (type, fn, o) { this.listeners.push({ type, fn, o }); }; return n; };
   return doc;
 }
 function mk(storage, desk, extra = {}) {
@@ -234,4 +234,22 @@ test("E21 (B2) a change to this note that leaves its text alone still counts: on
   const st = new Store(); const d1 = mkDesk(st), d2 = mkDesk(st); const n = d1.addNote(A, "same text");
   const { ed } = mk(st, d1, { noteId: n.id }); ed.edit("draft"); d2.updateNote(n.id, "same text"); ed.onStorage();
   assert.equal(ed.state().mode, "conflict");
+});
+
+const fire = (node, type) => { const ls = node.listeners.filter((l) => l.type === type); assert.ok(ls.length >= 1, "no " + type + " listener on " + node.tagName + " " + (node.attrs.class || "")); for (const l of ls) l.fn({ type }); };
+
+test("E22 the editor wires its own events: typing, Save, Keep mine and Load the other work from the elements alone, and every listener carries the page's signal", async () => {
+  const st = new Store(); const d1 = mkDesk(st), d2 = mkDesk(st); const sig = { aborted: false };
+  const { ed } = mk(st, d1, { signal: sig, confirm: () => true });
+  const ta = area(ed); ta.value = "typed by hand"; fire(ta, "input");
+  assert.deepEqual([ed.state().mode, ed.state().dirty], ["dirty", true]);
+  fire(byClass(ed.root, "note-save")[0], "click"); const id = ed.state().noteId; assert.equal(stored(st, id).text, "typed by hand");
+  ta.value = "my draft"; fire(ta, "input"); d2.updateNote(id, "theirs"); ed.onStorage(); assert.equal(ed.state().mode, "conflict");
+  fire(byClass(ed.root, "note-keep")[0], "click"); assert.equal(stored(st, id).text, "my draft");
+  ta.value = "another draft"; fire(ta, "input"); d2.updateNote(id, "theirs again"); ed.onStorage();
+  fire(byClass(ed.root, "note-load")[0], "click"); await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual([ed.state().mode, ta.value], ["clean", "theirs again"]);
+  for (const n of all(ed.root)) for (const l of n.listeners || []) assert.deepEqual(l.o, { signal: sig }, n.tagName);
+  const wired = all(ed.root).filter((n) => (n.listeners || []).length);
+  assert.ok(wired.length >= 2);
 });
