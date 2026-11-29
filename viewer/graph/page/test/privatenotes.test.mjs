@@ -1,5 +1,5 @@
 /* privatenotes.js: the contract of the reader's private notes, written BEFORE the module.
-   Sources of the contract: Kepler's brief (Square 41554, items a-h) and Ariadne's design note v1 (sections A-E, "Reader's Desk design v1", sha256 bced5c47...);
+   Sources of the contract: Kepler's brief (Square 41554, items a-h) and Ariadne's design note v1.3 (sections A-E, "Reader's Desk design v1.3", sha256 c20c7bcc...; Mira's cross-lineage read and delta read folded);
    where they differ, Ariadne's note rules (Kepler: "a difference between hers and this list is hers to rule"). Cell names A/B/C/D/E follow her sections; P = placement (her A3-A5).
    Run: node --test viewer/graph/page/test/privatenotes.test.mjs
    Nothing here touches a real browser, a network or a clock: storage is a fake Storage, the clock and the id source are injected, every network door is trapped.
@@ -10,8 +10,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
-  MAX_NOTE_CHARS, MAX_IMPORT_BYTES, FORMAT, FORMAT_VERSION, NOTE_PREFIX, RECENT_KEY, RECENT_MAX, NotesError,
-  createDesk, placeNotes, stepTextHash, stepAnchor, firstWords, browserStorage,
+  MAX_NOTE_CHARS, MAX_IMPORT_BYTES, FORMAT, FORMAT_VERSION, NOTE_PREFIX, RECENT_KEY, STOPPED_KEY, RECENT_MAX, NotesError,
+  createDesk, placeNotes, placeAnchor, readingDigest, stepTextHash, stepAnchor, firstWords, browserStorage,
 } from "../privatenotes.js";
 
 /* ---- helpers ---- */
@@ -48,6 +48,7 @@ async function code(p) { try { await p; } catch (e) { assert.ok(e instanceof Not
 test("K1 the contract's named values", () => {
   assert.equal(NOTE_PREFIX, "rdesk.v1.note.");
   assert.equal(RECENT_KEY, "rdesk.v1.recent");
+  assert.equal(STOPPED_KEY, "rdesk.v1.stopped");
   assert.equal(RECENT_MAX, 20);
   assert.equal(MAX_NOTE_CHARS, 20000);
   assert.equal(MAX_IMPORT_BYTES, 5 * 1024 * 1024);
@@ -71,6 +72,25 @@ test("A2 a step note carries the step anchor (lang, key, text_sha256, first_word
   assert.deepEqual(r.anchor.step, { lang: "en", key: "2.1", text_sha256: H("a"), first_words: "let x be a zero" });
   assert.deepEqual(Object.keys(r.anchor.step).sort(), ["first_words", "key", "lang", "text_sha256"]);
 });
+test("A2b (v1.3) a step may carry placed = {reading_sha256, key} (or null, or absent): kept exactly when given, absent when not; copy_of is absent on an ordinary note", () => {
+  const { desk } = mk();
+  const withPlaced = { ...stepOf("2", H("a")), placed: { reading_sha256: H("b"), key: "2" } };
+  assert.deepEqual(desk.addNote(A("s", withPlaced), "t").anchor.step, withPlaced);
+  assert.ok(!("placed" in desk.addNote(A("s", stepOf("2", H("a"))), "t").anchor.step));
+  assert.ok(!("placed" in desk.addNote(A("s", { ...stepOf("2", H("a")), placed: null }), "t").anchor.step), "null is stored as absent");
+  assert.ok(!("copy_of" in desk.listNotes().notes[0]));
+});
+test("H4 (v1.3) readingDigest(steps) = sha256 of the UTF-8 bytes of the lines '<key>:<text_sha256>', one per step in the order given (pre-order), joined by a newline, no trailing newline", async () => {
+  const steps = [{ key: "1", text_sha256: H("a") }, { key: "2", text_sha256: H("b") }, { key: "2.1", text_sha256: H("c") }];
+  const want = createHash("sha256").update(`1:${H("a")}\n2:${H("b")}\n2.1:${H("c")}`, "utf8").digest("hex");
+  assert.equal(await readingDigest(steps), want);
+  assert.notEqual(await readingDigest([steps[1], steps[0], steps[2]]), want, "order matters");
+  assert.notEqual(await readingDigest([{ ...steps[0], key: "9" }, steps[1], steps[2]]), want, "a renumbered step changes the digest");
+  assert.equal(await readingDigest([]), createHash("sha256").update("", "utf8").digest("hex"));
+  assert.equal(await code(readingDigest("x")), "bad-anchor");
+  assert.equal(await code(readingDigest([{ key: "1" }])), "bad-anchor");
+});
+const copyId = (origId, updated, text) => createHash("sha256").update(`conflict:${origId}:${updated}:${createHash("sha256").update(text, "utf8").digest("hex")}`, "utf8").digest("hex").slice(0, 32);
 test("A3 a bad anchor is refused as bad-anchor and nothing is written", () => {
   const { storage, desk } = mk();
   const bad = [
@@ -78,6 +98,8 @@ test("A3 a bad anchor is refused as bad-anchor and nothing is written", () => {
     A("s", {}), A("s", "2.1"), A("s", stepOf("", H("a"))), A("s", stepOf("1", "abc")), A("s", stepOf("1", H("A").toUpperCase())), A("s", stepOf("1", H("a") + "0")),
     A("s", stepOf("1", H("a"), "")), A("s", stepOf("1", H("a"), "en", "x".repeat(41))), A("s", stepOf("1", H("a"), "en", 5)), A("s", { lang: "en", key: "1", text_sha256: H("a") }),
     A("s", { ...stepOf("1", H("a")), extra: 1 }), { ...A("s"), extra: 1 },
+    A("s", { ...stepOf("1", H("a")), placed: "x" }), A("s", { ...stepOf("1", H("a")), placed: { key: "1" } }), A("s", { ...stepOf("1", H("a")), placed: { reading_sha256: "abc", key: "1" } }),
+    A("s", { ...stepOf("1", H("a")), placed: { reading_sha256: H("b"), key: "" } }), A("s", { ...stepOf("1", H("a")), placed: { reading_sha256: H("b"), key: "1", extra: 1 } }),
   ];
   for (const a of bad) assert.equal(codeSync(() => desk.addNote(a, "t")), "bad-anchor", JSON.stringify(a));
   assert.equal(storage.length, 0);
@@ -229,11 +251,25 @@ test("B1 two desks on one storage (two tabs) never clobber each other: each keep
   assert.deepEqual(storage.setKeys, [NOTE_PREFIX + a.id]);
   assert.equal(d2.getNote(b.id).text, "tab two");
 });
+test("B1b (B2, v1.2) updateNote(id, text, {ifUpdated}) re-reads the stored record at write time: if its updated is not the one the editor loaded, it refuses with code 'changed' and writes nothing; with the right value it saves", () => {
+  const storage = new FakeStorage();
+  const d1 = createDesk({ storage, now: clock(T1, T2, T3, T4), randomId: ids(ID(1)) }), d2 = createDesk({ storage, now: clock(T2, T3, T4) });
+  const a = d1.addNote(A("s"), "v1");                       /* updated T1 */
+  d2.updateNote(a.id, "other tab's text");                  /* updated T2 */
+  const before = storage.snapshot();
+  assert.equal(codeSync(() => d1.updateNote(a.id, "my draft", { ifUpdated: T1 })), "changed");
+  assert.equal(storage.snapshot(), before);
+  const ok = d1.updateNote(a.id, "my draft", { ifUpdated: T2 });
+  assert.equal(ok.text, "my draft");
+  assert.equal(d1.updateNote(a.id, "no guard given").text, "no guard given", "without the option it is a plain save (Keep mine)");
+  assert.equal(codeSync(() => d1.updateNote(ID(77), "t", { ifUpdated: T1 })), "no-such-note");
+});
 test("B2 no storage at all (null, a private window) is storage-unavailable on EVERY operation, reads and lists included", async () => {
   const d = createDesk({ storage: null });
   const ops = [() => d.addNote(A("s"), "t"), () => d.updateNote(ID(1), "t"), () => d.getNote(ID(1)), () => d.deleteNote(ID(1)), () => d.listNotes(),
-    () => d.markOpened({ statement: "s", step: null }), () => d.recent(), () => d.exportAll(), () => d.previewImport("{}")];
+    () => d.markOpened({ statement: "s", step: null }), () => d.recent(), () => d.exportAll()];
   for (const op of ops) assert.equal(codeSync(op), "storage-unavailable");
+  assert.equal(await code(d.previewImport("{}")), "storage-unavailable");
   assert.equal(await code(d.importFile("{}", { confirm: () => true })), "storage-unavailable");
 });
 test("B4 a storage whose calls throw (SecurityError) is storage-unavailable, not an empty list", () => {
@@ -283,7 +319,7 @@ test("N1 no network door is opened by any operation (fetch, XMLHttpRequest, send
     desk.markOpened({ statement: "s", step: null }); desk.recent();
     placeNotes(desk.listNotes().notes, { statements: ["s"], steps: () => [] });
     const file = desk.exportAll().file;
-    desk.previewImport(file);
+    await desk.previewImport(file);
     await desk.importFile(file, { confirm: () => true });
     desk.deleteNote(r.id);
     browserStorage({ localStorage: new FakeStorage() });
@@ -327,7 +363,7 @@ test("H3 firstWords: the first six words, single-spaced, cut at 40 characters (c
 });
 
 /* ---- P: placement (design A3-A5) ---- */
-const view = (statements, readings) => ({ statements, steps: (st, lang) => readings[st + "|" + lang] ?? null });
+const view = (statements, readings, digests = {}) => ({ statements, steps: (st, lang) => readings[st + "|" + lang] ?? null, digest: (st, lang) => digests[st + "|" + lang] ?? null });
 const R = (...pairs) => pairs.map(([key, hash]) => ({ key, text_sha256: H(hash) }));
 const placed = (storageNotes, v) => placeNotes(storageNotes, v);
 const noteWith = (desk, statement, step, text = "n", pin = "pin1") => desk.addNote(A(statement, step, pin), text);
@@ -342,12 +378,22 @@ test("P2 (A3.1) same text, new key (the reading was renumbered): the note sits a
   const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["1", "z"], ["3", "a"]) }));
   assert.deepEqual([out.placed[0].slot, out.placed[0].mark], [{ kind: "step", lang: "en", key: "3" }, null]);
 });
-test("P3 (A3.2) same key, text changed: it sits at that key, marked 'changed', carrying its first words", () => {
-  const { desk } = mk(); noteWith(desk, "s1", stepOf("2", H("a"), "en", "the words I wrote against"));
+test("P3 (A3.3, v1.2) same key, text gone: NOT inline. The note goes to its statement card, marked 'suggested', with the suggested key and its first words; the anchor is unchanged", () => {
+  const { desk } = mk(); const r = noteWith(desk, "s1", stepOf("2", H("a"), "en", "the words I wrote against"));
   const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["1", "z"], ["2", "b"]) }));
-  assert.deepEqual([out.placed[0].slot, out.placed[0].mark, out.placed[0].firstWords], [{ kind: "step", lang: "en", key: "2" }, "changed", "the words I wrote against"]);
+  const p = out.placed[0];
+  assert.deepEqual([p.slot, p.mark, p.suggestedKey, p.firstWords, p.oldKey], [{ kind: "statement" }, "suggested", "2", "the words I wrote against", "2"]);
+  assert.deepEqual(p.note.anchor, r.anchor);
 });
-test("P4 (A3.3) neither text nor key: the note goes to its statement card, marked 'step-gone', with its first words", () => {
+test("P3b (A3.3, insert-and-reuse-key) a step was inserted above and a different step now holds the note's old key: still 'suggested', never inline", () => {
+  const { desk } = mk(); noteWith(desk, "s1", stepOf("3", H("a")));
+  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["1", "x"], ["2", "y"], ["3", "q"], ["4", "a"]) }));
+  assert.equal(out.placed[0].slot.kind === "step" ? out.placed[0].slot.key : "card", "4", "its text is still there once, at key 4: rule 1 finds it by text");
+  const gone = noteWith(desk, "s1", stepOf("3", H("b")));
+  const out2 = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["1", "x"], ["2", "y"], ["3", "q"]) }));
+  const p = out2.placed.find((x) => x.note.id === gone.id);
+  assert.deepEqual([p.slot, p.mark, p.suggestedKey], [{ kind: "statement" }, "suggested", "3"]);
+});test("P4 (A3.3) neither text nor key: the note goes to its statement card, marked 'step-gone', with its first words", () => {
   const { desk } = mk(); noteWith(desk, "s1", stepOf("9", H("a"), "en", "gone words"));
   const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["1", "z"], ["2", "b"]) }));
   assert.deepEqual([out.placed[0].slot, out.placed[0].mark, out.placed[0].firstWords], [{ kind: "statement" }, "step-gone", "gone words"]);
@@ -357,14 +403,18 @@ test("P5 the text wins over the key: the hash matches step 3 while step 2 has th
   const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["2", "b"], ["3", "a"]) }));
   assert.deepEqual([out.placed[0].slot.key, out.placed[0].mark], ["3", null]);
 });
-test("P6 (A3.4) two steps with identical text: the one with the note's key if it is among them, else the first in reading order", () => {
-  const { desk } = mk(); noteWith(desk, "s1", stepOf("5", H("a"))); noteWith(desk, "s1", stepOf("7", H("a")));
-  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["4", "a"], ["5", "a"], ["6", "q"]) }));
-  assert.deepEqual(out.placed.map((p) => p.slot.key).sort(), ["4", "5"], "key 5 is among them -> 5; key 7 is not -> first in reading order, 4");
-  assert.equal(out.placed.find((p) => p.note.anchor.step.key === "5").slot.key, "5");
-  assert.equal(out.placed.find((p) => p.note.anchor.step.key === "7").slot.key, "4");
-});
-test("P7 (A4) a statement that is not in the map is listed under gone with its record unchanged, never in placed", () => {
+test("P6 (A3.2a/b, v1.2) two or more steps with the note's text, in EITHER order: the note goes to the statement card as 'ambiguous' with every candidate key, its old key and first words; never attached to any; anchor unchanged", () => {
+  for (const reading of [R(["3", "a"], ["5", "a"], ["6", "q"]), R(["1", "a"], ["3", "a"], ["6", "q"])]) {
+    const { desk } = mk(); const r = noteWith(desk, "s1", stepOf("3", H("a"), "en", "dup words"));
+    const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": reading }));
+    const p = out.placed[0];
+    assert.deepEqual([p.slot, p.mark, p.firstWords, p.oldKey], [{ kind: "statement" }, "ambiguous", "dup words", "3"]);
+    assert.deepEqual(p.candidates, reading.filter((x) => x.text_sha256 === H("a")).map((x) => x.key));
+    assert.deepEqual(p.note.anchor, r.anchor);
+  }
+  const { desk } = mk(); noteWith(desk, "s1", stepOf("9", H("a")));
+  assert.equal(placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["4", "a"], ["5", "a"]) })).placed[0].mark, "ambiguous", "the note's key being absent changes nothing");
+});test("P7 (A4) a statement that is not in the map is listed under gone with its record unchanged, never in placed", () => {
   const { storage, desk } = mk(); const r = noteWith(desk, "s-old", stepOf("1", H("a")), "orphan", "pin-old");
   const before = storage.snapshot();
   const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["1", "a"]) }));
@@ -372,12 +422,11 @@ test("P7 (A4) a statement that is not in the map is listed under gone with its r
   assert.equal(out.gone[0].note.anchor.pin, "pin-old");
   assert.equal(storage.snapshot(), before);
 });
-test("P8 (A5) the pin is recorded, never matched: a different pin with the same text shows no mark; a different pin with changed text is 'changed' as for any pin", () => {
+test("P8 (A5) the pin is recorded, never matched: a different pin with the same text shows no mark; a different pin with the text gone is 'suggested' as for any pin", () => {
   const { desk } = mk(); noteWith(desk, "s1", stepOf("2", H("a")), "n", "old-pin"); noteWith(desk, "s1", stepOf("2", H("b")), "m", "old-pin");
   const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["2", "a"]) }));
-  assert.deepEqual(out.placed.map((p) => p.mark), [null, "changed"]);
-});
-test("P9 a reading that is missing (null, empty, or another language) sends a step note to its card as 'step-gone'", () => {
+  assert.deepEqual(out.placed.map((p) => p.mark), [null, "suggested"]);
+});test("P9 a reading that is missing (null, empty, or another language) sends a step note to its card as 'step-gone'", () => {
   const { desk } = mk(); noteWith(desk, "s1", stepOf("1", H("a"), "zh"));
   for (const v of [view(["s1"], {}), view(["s1"], { "s1|zh": [] }), view(["s1"], { "s1|en": R(["1", "a"]) })]) {
     const out = placed(desk.listNotes().notes, v);
@@ -395,6 +444,59 @@ test("P11 placement changes nothing: not the notes it is given, not the storage"
   const notes = desk.listNotes().notes; const copy = JSON.stringify(notes); const before = storage.snapshot();
   placed(notes, view(["s1"], { "s1|en": R(["3", "a"]) }));
   assert.equal(JSON.stringify(notes), copy); assert.equal(storage.snapshot(), before);
+});
+test("P12 (A3.5) attachNote(id, step, readingSha256) rewrites the anchor's step to the chosen step (lang, key, text_sha256, first_words, placed = {reading_sha256, key}) and updated, nothing else", async () => {
+  const { storage, desk } = mk({ now: clock(T1, T2) });
+  const r = noteWith(desk, "s1", stepOf("2", H("a"), "en", "old words"), "my text");
+  const target = await stepAnchor("en", "4", "the new maths text");
+  const a = desk.attachNote(r.id, target, H("d"));
+  assert.deepEqual(a.anchor.step, { ...target, placed: { reading_sha256: H("d"), key: "4" } });
+  assert.deepEqual([a.id, a.text, a.created, a.updated, a.anchor.statement, a.anchor.pin], [r.id, "my text", T1, T2, "s1", "pin1"]);
+  assert.deepEqual(NOTE(storage, r.id), a);
+  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": [{ key: "4", text_sha256: target.text_sha256 }] }));
+  assert.deepEqual([out.placed[0].slot, out.placed[0].mark], [{ kind: "step", lang: "en", key: "4" }, null], "unique text: rule 1 finds it too");
+});
+test("P12b (A3.5, rule 0) duplicate text, the reader attaches to the LATER duplicate: on the same reading digest the note sits inline at that later step, not 'ambiguous'", () => {
+  const { desk } = mk(); const r = noteWith(desk, "s1", stepOf("3", H("a")));
+  desk.attachNote(r.id, stepOf("5", H("a")), H("d"));
+  const reading = R(["3", "a"], ["5", "a"], ["6", "q"]);
+  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": reading }, { "s1|en": H("d") }));
+  assert.deepEqual([out.placed[0].slot, out.placed[0].mark], [{ kind: "step", lang: "en", key: "5" }, null]);
+});
+test("P12c (A3.6, rule 0 skipped) the reading changed (another digest): placed is ignored; the note goes back through rules 1-4 and does NOT sit at the recycled key", () => {
+  const { desk } = mk(); const r = noteWith(desk, "s1", stepOf("5", H("a")));
+  desk.attachNote(r.id, stepOf("5", H("a")), H("d"));
+  let out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["3", "x"], ["5", "q"]) }, { "s1|en": H("e") }));
+  assert.deepEqual([out.placed[0].slot, out.placed[0].mark, out.placed[0].suggestedKey], [{ kind: "statement" }, "suggested", "5"]);
+  out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["3", "a"], ["5", "q"], ["6", "a"]) }, { "s1|en": H("e") }));
+  assert.deepEqual([out.placed[0].slot, out.placed[0].mark, out.placed[0].candidates], [{ kind: "statement" }, "ambiguous", ["3", "6"]]);
+  out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["3", "a"], ["5", "a"]) }));
+  assert.equal(out.placed[0].mark, "ambiguous", "a view with no digest at all also ignores placed");
+});
+test("P12d rule 0 needs the step to exist: the same digest but no step with the placed key falls through to rules 1-4", () => {
+  const { desk } = mk(); const r = noteWith(desk, "s1", stepOf("5", H("a"))); desk.attachNote(r.id, stepOf("5", H("a")), H("d"));
+  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["3", "a"]) }, { "s1|en": H("d") }));
+  assert.deepEqual([out.placed[0].slot.key, out.placed[0].mark], ["3", null]);
+});
+test("P13 attachNote refuses by name: an unknown id (no-such-note), a bad step (bad-anchor), a statement note (not-a-step-note); nothing is written", () => {
+  const { storage, desk } = mk(); const stepNote = noteWith(desk, "s1", stepOf("2", H("a"))); const cardNote = noteWith(desk, "s1", null);
+  const before = storage.snapshot();
+  assert.equal(codeSync(() => desk.attachNote(ID(99), stepOf("1", H("b")), H("d"))), "no-such-note");
+  assert.equal(codeSync(() => desk.attachNote(stepNote.id, { key: "1" }, H("d"))), "bad-anchor");
+  assert.equal(codeSync(() => desk.attachNote(stepNote.id, null, H("d"))), "bad-anchor");
+  assert.equal(codeSync(() => desk.attachNote(cardNote.id, stepOf("1", H("b")), H("d"))), "not-a-step-note");
+  assert.equal(codeSync(() => desk.attachNote(stepNote.id, stepOf("1", H("b")), "abc")), "bad-anchor");
+  assert.equal(codeSync(() => desk.attachNote(stepNote.id, stepOf("1", H("b")), undefined)), "bad-anchor");
+  assert.equal(storage.snapshot(), before);
+});
+test("P14 placeAnchor(anchor, view) is the same rule for one anchor (the 'Where I stopped' place): same answers as for a note, falling back to the statement; a gone statement is {gone:true}", () => {
+  const v = view(["s1"], { "s1|en": R(["1", "a"], ["2", "b"]) });
+  const at = (step) => placeAnchor({ statement: "s1", pin: "p", step }, v);
+  assert.deepEqual([at(null).slot, at(null).mark], [{ kind: "statement" }, null]);
+  assert.deepEqual([at(stepOf("9", H("b"))).slot, at(stepOf("9", H("b"))).mark], [{ kind: "step", lang: "en", key: "2" }, null]);
+  assert.deepEqual([at(stepOf("2", H("z"))).slot, at(stepOf("2", H("z"))).mark], [{ kind: "statement" }, "suggested"]);
+  assert.equal(at(stepOf("7", H("z"))).mark, "step-gone");
+  assert.equal(placeAnchor({ statement: "nope", pin: "p", step: null }, v).gone, true);
 });
 
 /* ---- D4: where I stopped, recently opened ---- */
@@ -422,6 +524,29 @@ test("D3 a bad markOpened argument is bad-anchor and writes nothing", () => {
   const { storage, desk } = mk();
   for (const a of [null, {}, { statement: "" }, { statement: 5 }, { statement: "s", step: { lang: "en" } }, { statement: "s", step: "2" }]) assert.equal(codeSync(() => desk.markOpened(a)), "bad-anchor");
   assert.equal(storage.length, 0);
+});
+test("D4 (v1.2) 'Where I stopped' is its own key, rdesk.v1.stopped, with a note's anchor shape; setStopped moves it, stopped() reads it; markOpened (a glance at a card) never moves it", () => {
+  const { storage, desk } = mk({ now: clock(T1, T2, T3) });
+  assert.equal(desk.stopped(), null);
+  const step = stepOf("2", H("a"));
+  desk.setStopped(A("st-a", step));
+  desk.markOpened({ statement: "st-b", step: null });
+  desk.markOpened({ statement: "st-c", step: null });
+  assert.deepEqual(desk.stopped(), { statement: "st-a", pin: "pin1", step, at: T1 });
+  assert.deepEqual(JSON.parse(storage.getItem(STOPPED_KEY)), desk.stopped());
+  assert.equal(desk.recent()[0].statement, "st-c");
+  desk.setStopped(A("st-d", null));
+  assert.deepEqual([desk.stopped().statement, desk.stopped().step], ["st-d", null]);
+});
+test("D5 stopped() is null for a value that cannot be read (no throw); a bad setStopped is bad-anchor and writes nothing; no storage is storage-unavailable", () => {
+  const { storage, desk } = mk();
+  storage.m.set(STOPPED_KEY, "{not json"); assert.equal(desk.stopped(), null);
+  storage.m.set(STOPPED_KEY, '{"statement":5}'); assert.equal(desk.stopped(), null);
+  storage.m.delete(STOPPED_KEY);
+  for (const a of [null, {}, A("", null), A("s", { lang: "en" })]) assert.equal(codeSync(() => desk.setStopped(a)), "bad-anchor");
+  assert.equal(storage.length, 0);
+  assert.equal(codeSync(() => createDesk({ storage: null }).stopped()), "storage-unavailable");
+  assert.equal(codeSync(() => createDesk({ storage: null }).setStopped(A("s", null))), "storage-unavailable");
 });
 
 /* ---- E: export and import ---- */
@@ -454,36 +579,70 @@ test("E3 round trip: export, clear, import into empty storage gives back every n
   assert.deepEqual(b.desk.listNotes().notes, a.desk.listNotes().notes);
   assert.deepEqual(b.desk.recent(), a.desk.recent());
 });
-test("E4 previewImport gives the counts the confirm will see and writes nothing: N new, M newer, K unchanged", () => {
+test("E4 previewImport (async) gives the counts the confirm will see and writes nothing: {added, newer, unchanged, conflicts, older}", async () => {
   const a = seeded(); const file = JSON.parse(a.desk.exportAll().file);
-  const b = mk({ now: clock(T1) });
-  b.desk.addNote(A("st-a"), "will be older"); /* id ID(1): same id as a's first note */
-  const f = JSON.parse(JSON.stringify(file)); f.notes[0].updated = T4; f.notes[0].text = "newer text";
+  const b = mk({ now: clock(T1, T1, T1), randomId: ids(ID(1), ID(2), ID(3)) });
+  b.desk.addNote(A("st-a"), "same");            /* ID(1): will be LATER in the file -> newer */
+  b.desk.addNote(A("st-a"), "same time other");  /* ID(2): same updated, different text -> conflict */
+  b.desk.addNote(A("st-b", null, "pin2"), "other statement"); /* ID(3) */
+  const f = JSON.parse(JSON.stringify(file));
+  f.notes[0].updated = T4; f.notes[0].text = "newer text";           /* ID(1) newer */
+  f.notes[1].updated = T1; f.notes[1].text = "a different text";      /* ID(2) conflict */
+  f.notes[2].updated = "2020-01-01T00:00:00.000Z";                    /* ID(3) older */
   const before = b.storage.snapshot();
-  assert.deepEqual(b.desk.previewImport(JSON.stringify(f)), { added: 2, newer: 1, unchanged: 0 });
+  assert.deepEqual(await b.desk.previewImport(JSON.stringify(f)), { added: 0, newer: 1, unchanged: 0, conflicts: 1, older: 1 });
   assert.equal(b.storage.snapshot(), before);
-});
-test("E5 merge rules: a new id is added; a known id is replaced only if the incoming updated is LATER; an older or equal one is unchanged; nothing is deleted", async () => {
+});test("E5 merge rules (E2): new id added; later updated replaces; earlier updated is skipped as older; equal updated + same text is unchanged; nothing is deleted", async () => {
   const a = seeded(); const file = JSON.parse(a.desk.exportAll().file);
   const b = mk({ now: clock(T1), randomId: ids(ID(1), ID(2), ID(50)) });
-  b.desk.addNote(A("st-a"), "mine one"); b.desk.addNote(A("st-a"), "mine two"); b.desk.addNote(A("st-z"), "only here");
-  const mine = b.desk.listNotes().notes.map((n) => ({ ...n }));
+  b.desk.addNote(A("st-a"), "mine one"); b.desk.addNote(A("st-a"), "statement note"); b.desk.addNote(A("st-z"), "only here");
   const f = JSON.parse(JSON.stringify(file));
   f.notes[0].updated = T4; f.notes[0].text = "from file, later";   /* ID(1): later -> replaces */
-  f.notes[1].updated = T1; f.notes[1].text = "from file, equal time"; /* ID(2): equal -> unchanged */
+  f.notes[1].updated = T1; f.notes[1].text = "statement note";      /* ID(2): equal time, same text -> unchanged */
   const asked = [];
   const r = await b.desk.importFile(JSON.stringify(f), { confirm: (counts) => { asked.push(counts); return true; } });
-  assert.deepEqual(asked, [{ added: 1, newer: 1, unchanged: 1 }]);
-  assert.deepEqual([r.written, r.added, r.newer, r.unchanged], [true, 1, 1, 1]);
+  assert.deepEqual(asked, [{ added: 1, newer: 1, unchanged: 1, conflicts: 0, older: 0 }]);
+  assert.deepEqual([r.written, r.added, r.newer, r.unchanged, r.conflicts, r.older], [true, 1, 1, 1, 0, 0]);
   assert.equal(b.desk.getNote(ID(1)).text, "from file, later");
-  assert.equal(b.desk.getNote(ID(2)).text, mine[1].text);
   assert.equal(b.desk.getNote(ID(50)).text, "only here", "nothing is deleted");
   assert.equal(b.desk.listNotes().notes.length, 4);
   const older = JSON.parse(JSON.stringify(file)); older.notes[0].updated = "2020-01-01T00:00:00.000Z"; older.notes[0].text = "ancient";
-  await b.desk.importFile(JSON.stringify(older), { confirm: () => true });
+  const r2 = await b.desk.importFile(JSON.stringify(older), { confirm: () => true });
   assert.equal(b.desk.getNote(ID(1)).text, "from file, later", "an older copy never overwrites");
+  assert.equal(r2.older, 1);
 });
-test("E6 importing the same file again changes nothing", async () => {
+test("E5b (E2c, v1.3) equal updated with DIFFERENT text is a conflict: both kept; the import is stored as a copy with its text unchanged, copy_of = the original id, and the DETERMINISTIC id sha256('conflict:<id>:<updated>:<sha256 of text>') first 32 hex; the stored note is untouched", async () => {
+  const a = mk({ now: clock(T1), randomId: ids(ID(1)) }); a.desk.addNote(A("s"), "first line\nsecond line\r\nthird");
+  const b = mk({ now: clock(T1), randomId: ids(ID(1)) }); b.desk.addNote(A("s"), "my version\nkept");
+  const r = await b.desk.importFile(a.desk.exportAll().file, { confirm: () => true });
+  assert.deepEqual([r.written, r.added, r.newer, r.unchanged, r.conflicts, r.older], [true, 0, 0, 0, 1, 0]);
+  assert.equal(b.desk.getNote(ID(1)).text, "my version\nkept");
+  const cid = copyId(ID(1), T1, "first line\nsecond line\r\nthird");
+  const copy = b.desk.getNote(cid);
+  assert.ok(copy, "the copy is stored under the deterministic id");
+  assert.deepEqual([copy.text, copy.copy_of, copy.created, copy.updated, copy.id], ["first line\nsecond line\r\nthird", ID(1), T1, T1, cid]);
+  assert.deepEqual(copy.anchor, { statement: "s", pin: "pin1", step: null });
+  assert.equal(b.desk.listNotes().notes.length, 2);
+});
+test("E5e (E2e) the same file with a conflict imported twice successfully makes exactly ONE copy: the second time the copy id exists and the record counts as unchanged", async () => {
+  const a = mk({ now: clock(T1), randomId: ids(ID(1)) }); a.desk.addNote(A("s"), "theirs");
+  const b = mk({ now: clock(T1), randomId: ids(ID(1)) }); b.desk.addNote(A("s"), "mine");
+  const file = a.desk.exportAll().file;
+  await b.desk.importFile(file, { confirm: () => true });
+  const r = await b.desk.importFile(file, { confirm: () => true });
+  assert.deepEqual([r.added, r.newer, r.unchanged, r.conflicts, r.older], [0, 0, 1, 0, 0]);
+  assert.equal(b.desk.listNotes().notes.length, 2);
+  assert.equal((await b.desk.previewImport(file)).unchanged, 1);
+});
+test("E5d (E2d) a note edited after the preview is never overwritten from the preview: the stored records are re-read at write time and the same rules apply; the counts returned are the ones actually applied", async () => {
+  const a = mk({ now: clock(T1, T2), randomId: ids(ID(1)) }); a.desk.addNote(A("s"), "orig"); a.desk.updateNote(ID(1), "file version"); /* file: updated T2 */
+  const b = mk({ now: clock(T1, T4), randomId: ids(ID(1)) }); b.desk.addNote(A("s"), "orig"); /* stored: updated T1 -> the file is newer at preview */
+  let seen;
+  const r = await b.desk.importFile(a.desk.exportAll().file, { confirm: (counts) => { seen = counts; b.desk.updateNote(ID(1), "edited meanwhile"); return true; } });
+  assert.deepEqual(seen, { added: 0, newer: 1, unchanged: 0, conflicts: 0, older: 0 });
+  assert.equal(b.desk.getNote(ID(1)).text, "edited meanwhile");
+  assert.deepEqual([r.written, r.newer, r.older], [true, 0, 1]);
+});test("E6 importing the same file again changes nothing", async () => {
   const a = seeded(); const file = a.desk.exportAll().file; const before = a.storage.snapshot();
   const r = await a.desk.importFile(file, { confirm: () => true });
   assert.deepEqual([r.added, r.newer, r.unchanged], [0, 0, 3]);
@@ -520,7 +679,7 @@ const refuse = async (mutate, expectCode, mustName) => {
   assert.equal(err.code, expectCode);
   if (mustName) for (const part of [].concat(mustName)) assert.ok(err.message.includes(part), `"${part}" not in: ${err.message}`);
   assert.equal(storage.snapshot(), before, "a refused file writes nothing");
-  assert.equal(codeSync(() => desk.previewImport(typeof text === "string" ? text : JSON.stringify(f))), expectCode, "preview refuses the same way");
+  assert.equal(await code(desk.previewImport(typeof text === "string" ? text : JSON.stringify(f))), expectCode, "preview refuses the same way");
 };
 test("E9 a file over 5 MB is refused as too-big, before it is parsed", async () => {
   await refuse(() => " ".repeat(MAX_IMPORT_BYTES + 1), "too-big");
@@ -544,6 +703,9 @@ test("E12 any record failing the note shape refuses the whole file as bad-shape,
   await refuse((f) => { delete f.notes[0].anchor; }, "bad-shape", ["1", "anchor"]);
   await refuse((f) => { f.notes[2] = null; }, "bad-shape", ["3"]);
   await refuse((f) => { f.notes.push({ ...f.notes[0] }); }, "bad-shape", ["4", "id"]); /* a duplicate id inside the file */
+  await refuse((f) => { f.notes[1].copy_of = 5; }, "bad-shape", ["2", "copy_of"]);
+  await refuse((f) => { f.notes[1].anchor.step.placed = { key: "2" }; }, "bad-shape", ["2"]);
+  await refuse((f) => { f.notes[0].anchor.step = { lang: "en", key: "1", text_sha256: H("a"), first_words: "w", placed: "x" }; }, "bad-shape", ["1"]);
   await refuse((f) => { f.recent = "x"; }, "bad-shape", "recent"); await refuse((f) => { f.recent = [{ statement: 5 }]; }, "bad-shape", "recent");
 });
 test("E13 a note in the file that is empty or over 20,000 characters is refused by name (empty / too-long); nothing is imported", async () => {
@@ -556,13 +718,64 @@ test("E14 unknown extra fields at the top of the file or in a note are ignored: 
   await b.desk.importFile(JSON.stringify(f), { confirm: () => true });
   assert.ok(!("extra" in b.desk.listNotes().notes[0])); assert.ok(!("extra" in NOTE(b.storage, ID(1))));
 });
-test("E15 storage full in the middle of an import: storage-full, and storage is exactly as it was before the import began", async () => {
-  const file = seeded().desk.exportAll().file;
-  const storage = new FakeStorage(); const { desk } = mk({ storage, now: clock(T3) });
-  desk.addNote(A("mine"), "mine"); const before = storage.snapshot();
-  storage.failWriteAfter = storage.writes + 2;
-  assert.equal(await code(desk.importFile(file, { confirm: () => true })), "storage-full");
-  assert.equal(storage.snapshot(), before);
+test("E15 (E2b, v1.3) a write that throws part-way (the second of three): import STOPS with code import-stopped, fault storage-full, message 'Import stopped: saved 1 of 3'; .saved and .notSaved list the ids; the first is saved and verified, NO rollback; a second import of the same file (storage working) finishes with all three and no duplicate", async () => {
+  const a = seeded(); const file = a.desk.exportAll().file;
+  const storage = new FakeStorage(); const b = mk({ storage });
+  storage.failWriteAfter = 1;
+  let err; try { await b.desk.importFile(file, { confirm: () => true }); } catch (e) { err = e; }
+  assert.ok(err instanceof NotesError); assert.equal(err.code, "import-stopped"); assert.equal(err.fault, "storage-full");
+  assert.ok(err.message.includes("Import stopped: saved 1 of 3"), err.message); assert.ok(/again/.test(err.message), err.message);
+  assert.deepEqual(err.saved, [ID(1)]); assert.deepEqual(err.notSaved, [ID(2), ID(3)]);
+  assert.deepEqual(b.desk.listNotes().notes.map((n) => n.id), [ID(1)], "no rollback: the saved one stays");
+  storage.failWriteAfter = Infinity;
+  const r = await b.desk.importFile(file, { confirm: () => true });
+  assert.deepEqual([r.written, r.added, r.unchanged], [true, 2, 1]);
+  assert.deepEqual(b.desk.listNotes().notes, a.desk.listNotes().notes);
+});
+test("E15b (E2b) a write that does NOT throw but is not there when read back is caught at once: it stops with saved N of M, naming what was not saved; earlier saved records stay", async () => {
+  const a = seeded(); const file = a.desk.exportAll().file;
+  const storage = new FakeStorage(); const b = mk({ storage });
+  const real = storage.setItem.bind(storage); let n = 0;
+  storage.setItem = (k, v) => { n += 1; if (n === 2) return; real(k, v); };
+  let err; try { await b.desk.importFile(file, { confirm: () => true }); } catch (e) { err = e; }
+  assert.ok(err instanceof NotesError); assert.equal(err.code, "import-stopped");
+  assert.ok(err.message.includes("saved 1 of 3"), err.message);
+  assert.deepEqual(err.saved, [ID(1)]); assert.deepEqual(err.notSaved, [ID(2), ID(3)]);
+});
+test("E15c (E2b) a read-back that differs (stored altered) stops the same way, and the altered record is reported as not saved", async () => {
+  const a = seeded(); const file = a.desk.exportAll().file;
+  const storage = new FakeStorage(); const b = mk({ storage });
+  const real = storage.setItem.bind(storage); let n = 0;
+  storage.setItem = (k, v) => { n += 1; real(k, n === 1 ? v + " " : v); };
+  let err; try { await b.desk.importFile(file, { confirm: () => true }); } catch (e) { err = e; }
+  assert.ok(err instanceof NotesError); assert.equal(err.code, "import-stopped");
+  assert.ok(err.message.includes("saved 0 of 3"), err.message); assert.deepEqual(err.saved, []); assert.deepEqual(err.notSaved, [ID(1), ID(2), ID(3)]);
+});
+test("E15d (E2f) a failure right after the conflict copy was written, then a retry: still exactly one copy, and the rest comes in", async () => {
+  const a = mk({ now: clock(T1), randomId: ids(ID(1), ID(2)) });
+  a.desk.addNote(A("s"), "theirs one"); a.desk.addNote(A("s"), "theirs two");
+  const file = a.desk.exportAll().file;
+  const storage = new FakeStorage(); const b = mk({ storage, now: clock(T1), randomId: ids(ID(1)) });
+  b.desk.addNote(A("s"), "mine");
+  storage.failWriteAfter = storage.writes + 1;
+  assert.equal(await code(b.desk.importFile(file, { confirm: () => true })), "import-stopped");
+  assert.ok(b.desk.getNote(copyId(ID(1), T1, "theirs one")), "the copy was written");
+  storage.failWriteAfter = Infinity;
+  await b.desk.importFile(file, { confirm: () => true });
+  assert.equal(b.desk.listNotes().notes.filter((n) => n.copy_of === ID(1)).length, 1);
+  assert.equal(b.desk.getNote(ID(2)).text, "theirs two");
+});
+test("E15e a good import reports success only after every record was written and read back: result.verified is true and the storage holds exactly the merged records", async () => {
+  const a = seeded(); const b = mk();
+  const r = await b.desk.importFile(a.desk.exportAll().file, { confirm: () => true });
+  assert.equal(r.verified, true);
+  for (const n of a.desk.listNotes().notes) assert.deepEqual(NOTE(b.storage, n.id), n);
+});
+test("E15f import never rewrites a record it does not need to: an unchanged stored record is not written again (another tab's edit cannot be clobbered by a re-import)", async () => {
+  const a = seeded(); const file = a.desk.exportAll().file;
+  a.storage.setKeys.length = 0;
+  await a.desk.importFile(file, { confirm: () => true });
+  assert.deepEqual(a.storage.setKeys.filter((k) => k.startsWith(NOTE_PREFIX)), []);
 });
 test("E16 an import that is refused leaves the export unchanged, and the import never invents a note that is not in the file", async () => {
   const a = seeded(); const before = a.desk.exportAll().file;
