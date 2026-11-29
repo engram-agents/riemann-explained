@@ -1,5 +1,5 @@
 ## What this proof uses
-- Standing assumptions: a prime `ℓ` with an isomorphism `ι` from `ℂ` to the algebraic closure of `ℚ_ℓ`; a CM field `E` with a base place, containing a primitive 5040th root of unity and `ℚ(√−d)`, with `d ≡ 3` modulo `4`; `Ω` an algebraic closure of `E`.
+- Standing assumptions: a prime `ℓ` with an isomorphism `ι` from `ℂ` to the algebraic closure of `ℚ_ℓ`; a CM field `E` with a base place and a fixed embedding in `ℂ`, containing a primitive 5040th root of unity and `ℚ(√−d)`, with `d ≡ 3` modulo `4`; `Ω` an algebraic closure of `E`.
 - The PEL datum: `D` of nonzero rank, with neat level, `β = (1 + √−d)/2`, and good at every place safe for its level; `v` a place safe for the level. {lean New.PEL} {lean New.PEL.IsGoodAt} {lean New.Variety.IsNeat}
 - The eigenvalues and the jumps: `θ` a system of numbers at the safe places, and `J` nonnegative integers, each occurring in weight for `θ` with the parameter `ν + 1`. {lean New.Variety.OccursInWeight}
 - Neat levels: a level is neat if it is nonzero and every rational element that, conjugated by a signed frame, lies in the level and fixes the frame's form is `1`. {lean New.Variety.IsNeat}
@@ -19,7 +19,7 @@
    1. A place is disjoint from `M` exactly when it is safe. {lean lines 530-531}
    2. `M` lies in the complement of the safe place `v`, so it holds no zero divisor, and `R` is the localisation as a subalgebra of `E`. {lean lines 532-534}
 2. Every maximal ideal of `R` lies over a safe place, where `D` is good. {lean lines 537-541}
-   1. `R` is not a field: the ideal of `v` maps to an ideal of `R` that is nonzero, and proper since `v` is safe, so disjoint from `M`. {lean lines 537-538}
+   1. `R` is not a field: the ideal of `v` maps to a nonzero ideal of `R`, and, since `v` is safe, it is disjoint from `M`, so its image is proper. {lean lines 537-538}
    2. So a maximal ideal of `R` is nonzero; it contracts to a nonzero prime of the integers of `E` that is disjoint from `M`, a safe place, where `D` is good. {lean lines 539-541}
 3. A universal family for `D` over `R` gives a model over `R` at the neat level of `D`, in weight `ν + 1`. {lean lines 542-543}
 4. The model's weight is `ν + 1`, the parameter with which the members of `J` occur for `θ`; so the Galois representation of the model, for `θ` and `J`, is spherical above every safe place as stated. {lean lines 544-544}
