@@ -3680,6 +3680,54 @@ def c_fold_sheet_folds(b, S0, engine):
         S.stop()
 
 
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+
+
+def real_lean_shell_served(engine, mutate=None):
+    """The Lean map's REAL shell (site/shell-lean.html with the words of site/strings-lean-shell.json), not the fixture's: the fixture's toolbar was narrower and hid issue 174."""
+    shell = open(os.path.join(REPO_ROOT, "site", "shell-lean.html"), encoding="utf-8").read()
+    words = json.load(open(os.path.join(REPO_ROOT, "site", "strings-lean-shell.json"), encoding="utf-8"))
+    root = tempfile.mkdtemp(prefix="pg-tools-")
+    assemble.assemble(root, engine, fix="graphview", mutate=mutate, shell_edit=lambda t: shell, words_edit=lambda w: w.update(words))
+    return Served(root)
+
+
+def c_toolbar_fits_real_shell(b, S0, engine, mutate=None):
+    """T174: on the REAL Lean shell the toolbar (Cards | Graph, Map, Show all, Key) fits the window at 320, 340, 360 and 390 px wide: the page is no wider than the window,
+    the last control's right edge is inside it, and every control is still at least 44 x 44 and the topmost thing at its centre."""
+    S = real_lean_shell_served(engine, mutate)
+    try:
+        for w in (320, 340, 360, 390):
+            pg = Pg(b, S.base + "graph/index.html", w, 568, mobile=True).settled()
+            r = pg.ev("""(() => { const t = document.querySelector('.toolbar'), cs = [...t.querySelectorAll('button, .seg-here, .seg-link')];
+              const bs = cs.map((e) => e.getBoundingClientRect());
+              return { iw: innerWidth, sw: document.documentElement.scrollWidth, right: Math.max(...bs.map((x) => x.right)), minW: Math.min(...bs.map((x) => x.width)), minH: Math.min(...bs.map((x) => x.height)),
+                       n: cs.length, topmost: cs.every((e) => { const x = e.getBoundingClientRect(), p = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return p === e || e.contains(p); }) }; })()""")
+            assert r["n"] >= 5, (w, r)
+            assert r["iw"] <= w and r["sw"] <= w and r["right"] <= w + 0.5, (w, "the toolbar is wider than the window (a phone widens its layout viewport to fit the content, so the nominal width w is the measure)", r)
+            assert r["minW"] >= 43.9 and r["minH"] >= 43.9, (w, "a control is under 44 px", r)
+            assert r["topmost"], (w, r)
+            pg.close()
+    finally:
+        S.stop()
+
+
+def once1(t, a, z):
+    assert t.count(a) == 1, ("the mutant's target is not exactly once", a, t.count(a))
+    return t.replace(a, z)
+
+
+def c_toolbar_mutants(b, S0, engine):
+    """T174 mutants: the narrow rule removed; the toolbar 'fixed' by shrinking the targets under 44 px: each turns T174 red."""
+    for name, mut in (("narrow rule never applies", {"graph.css": lambda t: once1(t, "@media (max-width: 359px) {\n  .toolbar", "@media (max-width: 1px) {\n  .toolbar")}),
+                      ("targets shrunk to fit", {"graph.css": lambda t: once1(t, ".toolbar :is(.seg-here, .seg-link, .view-btn, .tool) { padding: 0 8px; }", ".toolbar :is(.seg-here, .seg-link, .view-btn, .tool) { padding: 0 8px; min-width: 30px; min-height: 30px; width: 30px; height: 30px; }")})):
+        try:
+            c_toolbar_fits_real_shell(b, S0, engine, mutate=mut)
+        except AssertionError:
+            continue
+        raise AssertionError("MUTANT SURVIVED: " + name)
+
+
 FOLD_CASES = [
     ("FD1: on a phone the header starts compact: a quarter of the window at most, the sentence whole, no scope line", c_fold_start_compact),
     ("FD2: under 520 px of window height the page starts folded: a bar of 48 px at most, the toolbar in the flow under it, the map area 85 percent, no box under the toolbar", c_fold_short_window_starts_folded),
@@ -3694,6 +3742,8 @@ FOLD_CASES = [
     ("FD12: at phone size an open sheet folds the header: a direct link at load, a hash later; closing leaves it folded; desktop unchanged", c_fold_sheet_folds),
     ("FD13: the What to try link: underlined, as tall as the button beside it, the hint whole on its row from 360 wide and not shown below, fits the folded bar", c_fold_try_link),
     ("FD8: the mutants of the fold each turn a case red", c_fold_mutants),
+    ("T174: on the real Lean shell the toolbar fits the window at 320, 340, 360 and 390 px, every control at least 44 x 44", c_toolbar_fits_real_shell),
+    ("T174 mutants: the narrow rule never applying, the targets shrunk to fit: each turns T174 red", c_toolbar_mutants),
 ]
 
 
