@@ -306,6 +306,15 @@ export function createDesk(opts = {}) {
     const n = readNote(id);
     return n ? clone(n) : null;
   }
+  /* a stored note that is not there vs one that is there but cannot be read; never carries the stored text */
+  function noteState(id) {
+    need();
+    if (typeof id !== "string") return { state: "none" };
+    const s = readStored(id);
+    if (s.state === "none") return { state: "none" };
+    if (s.state === "bad") return { state: "unreadable" };
+    return { state: "ok", note: clone(s.rec) };
+  }
   function deleteNote(id) {
     need();
     if (typeof id !== "string" || readItem(noteKey(id)) === null) return false;
@@ -531,5 +540,5 @@ export function createDesk(opts = {}) {
     return out;
   }
 
-  return { addNote, updateNote, getNote, deleteNote, listNotes, attachNote, markOpened, recent, setStopped, stopped, exportAll, exportUnreadable, previewImport, importFile };
+  return { addNote, updateNote, getNote, noteState, deleteNote, listNotes, attachNote, markOpened, recent, setStopped, stopped, exportAll, exportUnreadable, previewImport, importFile };
 }
