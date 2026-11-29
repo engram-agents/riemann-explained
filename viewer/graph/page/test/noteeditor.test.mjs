@@ -200,3 +200,20 @@ test("E16 (B1, C1) the source: no element creation, no document/window, no netwo
   const imports = [...src.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]);
   assert.deepEqual(imports.filter((p) => p !== "./privatenotes.js"), []);
 });
+
+test("E17 (B2) a storage event that did not change THIS note is not a conflict: a dirty editor stays dirty, new slot or open note", () => {
+  const st = new Store(); const d1 = mkDesk(st), d2 = mkDesk(st); const n = d1.addNote(A, "orig");
+  const open = mk(st, d1, { noteId: n.id }); open.ed.edit("draft");
+  const fresh = mk(st, d1, { anchor: { statement: "st-z", pin: "pin1", step: null } }); fresh.ed.edit("new draft");
+  d2.addNote({ statement: "st-b", pin: "pin1", step: null }, "someone else's note");   /* another note, and the recent list, change */
+  for (const e of [open.ed, fresh.ed]) { e.onStorage(); assert.deepEqual([e.state().mode, e.state().dirty, msg(e)], ["dirty", true, ""]); }
+  assert.equal(area(open.ed).value, "draft"); assert.equal(area(fresh.ed).value, "new draft");
+  d2.updateNote(n.id, "now changed"); open.ed.onStorage(); assert.equal(open.ed.state().mode, "conflict");   /* the same cell still catches a real change */
+  fresh.ed.onStorage(); assert.equal(fresh.ed.state().mode, "dirty");
+});
+
+test("E18 (B2) an editor in the error state that gets an unrelated storage event keeps its error and its text", () => {
+  const st = new Store(); const d1 = mkDesk(st), d2 = mkDesk(st); const { ed } = mk(st, d1); ed.edit("x".repeat(MAX_NOTE_CHARS + 1)); ed.save();
+  d2.addNote({ statement: "st-b", pin: "pin1", step: null }, "other"); ed.onStorage();
+  assert.deepEqual([ed.state().mode, msg(ed)], ["error", S.overLimit]);
+});
