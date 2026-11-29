@@ -315,7 +315,7 @@ test("H31 a step note whose text matches no step on the map (marked) links the s
          (c) the link. The meta p is always present (the slot is always there).
      N3  the link is the LAST child of the li (not inside the meta or first-line p), made by makeLink(statement, strings.rowOpen, hash): its label is exactly strings.rowOpen for every note (statement, step, marked, copy); hash as before (stored hash for a step anchor, undefined for a statement note).
      N4  the first-line p holds nothing but the first line: the slot, copy and mark words never appear in it, and the first line never appears in the meta p.
-     N5  nothing else changes: the grouping, the h3 label, the 80 code point cut, the gone notes (first line, no link, no Open), Where I stopped and Recently opened (their links keep the place label), the unreadable block. */
+     N5  the gone notes (first line, no link, no Open) and the links in Where I stopped and Recently opened (they keep the place label) do not change. (A non-regression pin: N5 passes on the old layout too. The grouping, the h3 label and the 80 code point cut are pinned by H2, H3 and H21, not by N5.) */
 const rows = (home) => cls(section(home.root, S.notesHeading), "notes-group").flatMap((g) => all(g).filter((n) => n.tagName === "LI"));
 test("N1 strings without rowOpen is refused like any other missing key", () => {
   const st = new Store(); const doc = mkDoc(); const strings = { ...S }; delete strings.rowOpen;
