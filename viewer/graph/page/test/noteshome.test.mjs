@@ -177,3 +177,10 @@ test("H14 the source: no element creation, no document/window, no network or sto
     assert.ok(!src.includes(bad), "found " + bad);
   assert.deepEqual([...src.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]).filter((p) => p !== "./privatenotes.js"), []);
 });
+
+test("H15 a note's first line is shown once, not once as text and again as its own link label; the link is labelled with the place", () => {
+  const st = new Store(); const d = mkDesk(st); d.addNote(stAnchor("st-b"), "UNIQUE-FIRST-LINE-xyz"); d.addNote(stepAnchor("st-a", "1.2", "b"), "STEP-NOTE-LINE-abc");
+  const { home, links } = mk(st);
+  for (const needle of ["UNIQUE-FIRST-LINE-xyz", "STEP-NOTE-LINE-abc"]) assert.equal(texts(home.root).filter((t) => t.includes(needle)).length, 1, needle);
+  assert.ok(links.some((l) => l.id === "st-b" && l.label === "L:st-b")); assert.ok(links.some((l) => l.id === "1.2" && l.label === "L:st-a " + S.slotStep + " 1.2"));
+});
