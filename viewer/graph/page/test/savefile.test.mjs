@@ -10,8 +10,12 @@
      S5  nothing from the text reaches a file name, an href, an attribute or any other node: a text that looks like a path or a URL changes nothing but the Blob's content.
      S6  bad arguments (an unknown kind, a date that is not YYYY-MM-DD digits, a non-string text, a missing doc) THROW a TypeError BEFORE anything is created (doc.createElement and createObjectURL are not called).
      S7  the source of savefile.js holds no literal URL scheme for blobs (the gate's scheme rule stays on everywhere), no innerHTML, outerHTML, insertAdjacentHTML, srcdoc, eval(, Function(, and no network word.
+     S9  (reviewer round 1 on 185) the href must be a STRING from createObjectURL: anything else THROWS TypeError before the anchor is made; a url or Blob that is not usable (null, missing functions, not a constructor) THROWS
+         TypeError before anything (the Blob included) is created; objects with a toString and Symbols are not accepted for kind or date; extra arguments (prefix, name, filename, href) never reach the name.
+     S10 a revoke that throws never replaces the click's error and never turns a successful save into a failure (the save already happened): the revoke error is swallowed.
      S8  (Zephyr: "a mechanical cell that refuses createElement-plus-href outside savefile.js") no other shipped .js file under viewer/graph/ makes an anchor itself: none contains createElement("a"), an assignment to
-         .href or .download, or setAttribute("href"|"download"); the scan is itself shown to refuse planted offenders. */
+         .href or .download, or setAttribute("href"|"download"); the scan is itself shown to refuse planted offenders. It is a TRIPWIRE for these literal shapes
+         (case-insensitive, compound assignment, bracket-string names, setAttributeNS, window.open, location navigation), not a proof that no file makes an anchor. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -27,7 +31,7 @@ function rig({ clickThrows = false, createThrows = false } = {}) {
   const body = { appended: [], appendChild(c) { log.push(["body.appendChild"]); this.appended.push(c); return c; }, removeChild(c) { log.push(["body.removeChild"]); this.appended = this.appended.filter((x) => x !== c); return c; } };
   const doc = { body, createElement(t) { log.push(["createElement", t]); return anchor; } };
   const blobs = [];
-  class FakeBlob { constructor(parts, opts) { this.parts = parts; this.opts = opts; blobs.push(this); } }
+  class FakeBlob { constructor(parts, opts) { log.push(["Blob"]); this.parts = parts; this.opts = opts; blobs.push(this); } }
   const url = { createObjectURL(b) { log.push(["createObjectURL"]); if (createThrows) throw new Error("no url"); n += 1; return "blob-handle-" + n; }, revokeObjectURL(u) { log.push(["revokeObjectURL", u]); } };
   return { log, doc, anchor, body, blobs, url, Blob: FakeBlob };
 }
@@ -85,7 +89,8 @@ test("S5 nothing from the text reaches a name, an href, an attribute or a node: 
 
 test("S6 bad arguments throw a TypeError before anything is created", () => {
   const bad = [{ kind: "export" }, { kind: "" }, { kind: "Notes" }, { kind: "../x" }, { kind: undefined }, { date: "2026-1-5" }, { date: "26-11-29" }, { date: "2026-11-29 " }, { date: "2026-11-29/../x" }, { date: "" }, { date: undefined }, { date: 20261129 },
-    { date: "2026-11-29\n" }, { date: "\u0662026-11-29" }, { text: undefined }, { text: null }, { text: 5 }, { text: {} }, { doc: null }, { doc: undefined }, { doc: {} }];
+    { date: "2026-11-29\n" }, { date: "\u0662026-11-29" }, { kind: { toString() { return "notes"; } } }, { date: { toString() { return "2026-11-29"; } } }, { kind: Symbol("x") }, { date: Symbol("x") },
+    { kind: "__proto__" }, { kind: "constructor" }, { kind: "toString" }, { kind: "hasOwnProperty" }, { url: null }, { url: {} }, { url: { createObjectURL() { return "h"; } } }, { url: { revokeObjectURL() {} } }, { Blob: null }, { Blob: {} }, { Blob: 5 }, { text: undefined }, { text: null }, { text: 5 }, { text: {} }, { doc: null }, { doc: undefined }, { doc: {} }];
   for (const over of bad) {
     const r = rig();
     assert.throws(() => saveTextFile(ok(r, over)), TypeError, JSON.stringify(over));
@@ -100,13 +105,33 @@ test("S7 the source names no blob scheme literal, no markup building and no netw
     assert.ok(!src.includes(w), "savefile.js must not contain " + w);
 });
 
+test("S9 the href must be a string from createObjectURL: a number, an object with toString, undefined and null THROW TypeError before the anchor is made (and nothing is clicked)", () => {
+  for (const bad of [42, { toString() { return "javascript:1"; } }, undefined, null, true, ["x"]]) {
+    const r = rig(); r.url.createObjectURL = (b) => { r.log.push(["createObjectURL"]); return bad; };
+    assert.throws(() => saveTextFile(ok(r)), TypeError, JSON.stringify(String(bad)));
+    assert.equal(r.log.filter((e) => e[0] === "createElement" || e[0] === "click").length, 0, "no anchor for " + String(bad));
+  }
+});
+test("S9 extra arguments (prefix, name, filename, href, download) never reach the name or the href", () => {
+  const r = rig(); saveTextFile({ ...ok(r), prefix: "x-", name: "y.json", filename: "z.json", href: "w", download: "v" });
+  assert.equal(r.anchor.download, "reader-notes-2026-11-29.json"); assert.equal(r.anchor.href, "blob-handle-1");
+});
+test("S10 a revoke that throws never replaces the click's error and never turns a successful save into a failure", () => {
+  let r = rig({ clickThrows: true }); r.url.revokeObjectURL = () => { throw new Error("REVOKE"); };
+  assert.throws(() => saveTextFile(ok(r)), /click failed/);
+  r = rig(); r.url.revokeObjectURL = () => { throw new Error("REVOKE"); };
+  assert.deepEqual(saveTextFile(ok(r)), { name: "reader-notes-2026-11-29.json" });
+});
+
 /* S8: the per-file exception. A scan over every shipped .js file under viewer/graph/ (not under a `test` folder). */
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 function shipped(dir = ROOT, out = []) {
   for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) { if (f !== "test" && f !== "__pycache__") shipped(p, out); } else if (f.endsWith(".js") || f.endsWith(".mjs")) out.push(p); }
   return out;
 }
-const MAKES_ANCHOR = [/createElement\s*\(\s*["'`]a["'`]\s*\)/, /\.\s*href\s*=[^=]/, /\.\s*download\s*=[^=]/, /setAttribute\s*\(\s*["'`](?:href|download)["'`]/];
+/* A TRIPWIRE, not a proof (reviewer round 1 on 185): it refuses these literal shapes: case-insensitive, compound assignment, bracket-string names, setAttributeNS, window.open, location navigation. */
+const MAKES_ANCHOR = [/createElement\s*\(\s*["'`]a["'`]\s*\)/i, /\.\s*(?:href|download)\s*(?:\|\||&&|\?\?|[-+*])?=(?!=)/i, /\[\s*["'`](?:href|download)["'`]\s*\]\s*(?:\|\||&&|\?\?|[-+*])?=(?!=)/i,
+  /setAttribute(?:NS)?\s*\([^)]*["'`](?:href|download)["'`]/i, /\bwindow\s*\.\s*open\s*\(/, /\blocation\s*\.\s*(?:assign|replace)\s*\(/, /\blocation\s*=(?!=)/, /createElement\s*\(\s*["'`]a["'`]\s*\+/i];
 const offends = (src) => MAKES_ANCHOR.some((re) => re.test(src));
 test("S8 no shipped file other than savefile.js makes an anchor itself (createElement('a'), .href=, .download=, setAttribute of href or download)", () => {
   const files = shipped(); assert.ok(files.length > 15, "the scan found the shipped files: " + files.length);
@@ -115,7 +140,8 @@ test("S8 no shipped file other than savefile.js makes an anchor itself (createEl
   for (const f of files) if (!f.endsWith("savefile.js")) assert.ok(!offends(readFileSync(f, "utf8")), relative(ROOT, f) + " makes an anchor itself");
 });
 test("S8b the scan can fail: it flags each planted offender and passes a clean source", () => {
-  for (const planted of ['const a = doc.createElement("a");', "const a = doc.createElement('a');", "x.href = u;", "x.download = n;", 'x.setAttribute("href", u);', "x.setAttribute('download', n)", "node . href  = y;"])
+  for (const planted of ['const a = doc.createElement("a");', "const a = doc.createElement('a');", "x.href = u;", "x.download = n;", 'x.setAttribute("href", u);', "x.setAttribute('download', n)", "node . href  = y;",
+    'doc.createElement("A")', "x.href += u;", "x.href ||= u;", "x.href\n  = u;", 'x["href"] = u;', "x['download']=n", 'a.setAttributeNS(null, "href", u)', 'a.setAttribute("HREF", u)', "window.open(u)", "window . open (u)", "location.assign(u)", "location.replace(u)", "location = u", 'doc.createElement("a" + "")'])
     assert.ok(offends(planted), planted);
-  for (const clean of ['doc.createElement(tag)', "const href = 1;", "a.hrefLang", "if (x.href === y) {}", 'node.setAttribute(name, value)', 'checkAttr("a", "href", v)']) assert.ok(!offends(clean), clean);
+  for (const clean of ['doc.createElement(tag)', "const href = 1;", "a.hrefLang", "if (x.href === y) {}", 'node.setAttribute(name, value)', 'checkAttr("a", "href", v)', 'new Set(["href"])', "if (location.hash) {}", "win.location.hash", "x.href !== y", "const { href } = u;"]) assert.ok(!offends(clean), clean);
 });
