@@ -5,7 +5,8 @@
    Every failure is a thrown NotesError with a stable .code and a human .message. One thing is not wrapped: a confirm callback given to
    importFile that throws propagates exactly as it threw (the module does not catch it or turn it into a NotesError).
    Import is trusted by choice: validation guards against malformed files, not against a file the reader chose on purpose, which may replace a note by carrying a later "updated".
-   The "updated" time of a note moves strictly forward, so a clock that is behind never hides an edit from the ifUpdated guard. */
+   The "updated" time of a note moves strictly forward, so a clock that is behind never hides an edit from the ifUpdated guard.
+   exportUnreadable() hands back, in a file that cannot be imported, the stored records this module cannot read, byte for byte. */
 
 export const NOTE_PREFIX = "rdesk.v1.note.";
 export const RECENT_KEY = "rdesk.v1.recent";
@@ -15,7 +16,7 @@ export const MAX_NOTE_CHARS = 20000;
 export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 export const FORMAT = "rdesk-export";
 export const FORMAT_VERSION = 1;
-export const UNREADABLE_FORMAT = ""; /* stub: the real value comes with the implementation */
+export const UNREADABLE_FORMAT = "rdesk-unreadable";
 
 const FIRST_WORDS_MAX = 40;
 const ID_TRIES = 10;
@@ -376,6 +377,24 @@ export function createDesk(opts = {}) {
     const file = JSON.stringify({ format: FORMAT, v: FORMAT_VERSION, exported: clock(), notes, recent: readRecent() }, null, 2);
     return { file, count: notes.length, unreadable };
   }
+  /* the stored records the module cannot read, raw and untouched, in a file that is NOT importable; same rule as listNotes' unreadable count */
+  function exportUnreadable() {
+    need();
+    const keys = [];
+    try {
+      const n = storage.length;
+      for (let i = 0; i < n; i++) { const k = storage.key(i); if (typeof k === "string" && k.startsWith(NOTE_PREFIX)) keys.push(k); }
+    } catch (_e) { throw unavailable("listing failed"); }
+    keys.sort();
+    const records = [];
+    for (const k of keys) {
+      if (readNote(k.slice(NOTE_PREFIX.length))) continue;
+      const raw = readItem(k);
+      if (typeof raw === "string") records.push({ key: k, raw });
+    }
+    const file = JSON.stringify({ format: UNREADABLE_FORMAT, v: 1, exported: clock(), records }, null, 2);
+    return { file, count: records.length };
+  }
   function readFile(text) {
     if (typeof text !== "string") throw fail("bad-file", "That is not a text file.");
     if (new TextEncoder().encode(text).length > MAX_IMPORT_BYTES) throw fail("too-big", "That file is larger than 5 MB, so it was not read.");
@@ -511,5 +530,5 @@ export function createDesk(opts = {}) {
     return out;
   }
 
-  return { addNote, updateNote, getNote, deleteNote, listNotes, attachNote, markOpened, recent, setStopped, stopped, exportAll, previewImport, importFile };
+  return { addNote, updateNote, getNote, deleteNote, listNotes, attachNote, markOpened, recent, setStopped, stopped, exportAll, exportUnreadable, previewImport, importFile };
 }
