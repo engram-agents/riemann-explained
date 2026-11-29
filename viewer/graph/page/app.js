@@ -12,7 +12,7 @@ import { createGraph, checkOptions } from "../engine/index.js";
 import { el, isId, titleChildren } from "./dom.js";
 import { createData, DataError, checkedOptions, isTransportCode, KIND_CLASS, STATE_CLASS, SHEET_PROOF_CLASS, EDGE_BASIS_HEADING, TYPESET_STRINGS, statementsOn, cueWordsOn, mathsWordsOn } from "./data.js";
 import { createLeanControl } from "./lean.js";
-import { makeRenderFace } from "./face.js";
+import { makeRenderFace, numberTag } from "./face.js";
 import { templateParts } from "./note.js";
 import { createSheet, partsWords } from "./sheet.js";
 import { buildStatement, docstringTypeset } from "./statement.js";
@@ -22,7 +22,7 @@ import { createFold } from "./viewfold.js";
 /* Every way the sheet can close. Each one is a function in `routes` below that begins with the sheet's one close
    function; a case drives each of these with a cancelling listener installed. */
 export const CLOSE_ROUTES = Object.freeze([
-  "close-button", "tap-outside", "escape", "open-card", "deep-link", "toolbar-show-all", "toolbar-key", "toolbar-about", "open-parts",
+  "close-button", "escape", "open-card", "deep-link", "toolbar-show-all", "toolbar-key", "toolbar-about", "open-parts",
 ]);
 /* The routes of the Graph view (graphview.js); they exist on every map but do something only on one that carries the view. Each begins with the sheet's close
    function like the routes above, so the same cancelling-listener case drives them on a map that has the view. */
@@ -41,8 +41,9 @@ const CARD_SIZES = Object.freeze({ nodeH: 140, gapY: 56 });
    markup lacks for an id the data knows is MADE here, from the step's title alone: a div.card holding one h3.claim (the title through titleChildren,
    so a backtick span is a code element and nothing in a title is markup). Nothing else is invented: no paragraph, no list of parts, and no id of any
    kind on it (the page keys cards by its own Map, never by a DOM id). The sheet adds the status line and the note, as for any card. */
-export function madeCard(title, elFn = el) {
-  return elFn("div", { class: "card" }, [elFn("h3", { class: "claim" }, titleChildren(title, elFn))]);
+/* `prefix` (page B): the number tag and the separator that go before the title in the card's heading, as text; "" draws the heading as it always was. */
+export function madeCard(title, elFn = el, prefix = "") {
+  return elFn("div", { class: "card" }, [elFn("h3", { class: "claim" }, [...(prefix === "" ? [] : [prefix]), ...titleChildren(title, elFn)])]);
 }
 
 const SHELL = ["graph-layer", "graph", "graph-sheet", "graph-crumbs", "graph-sheet-tools", "graph-sheet-body", "graph-sheet-close",
@@ -214,7 +215,7 @@ export async function start(doc, deps) {
             sourceParts: templateParts(decl ? strings.decl_note_source : strings.note_source,{ source: step.note.source, commit: step.note.commit.slice(0, 8) }) } : null }),
         crumbs: (cardWord !== undefined ? anc : anc.concat(m)).map((x) => ({ id: x.id, title: x.title, role: x.role })),
       });
-      if (ok) { hush(); handle.select(id); }
+      if (ok) { hush(); handle.select(id); handle.keepVisible(id); }   // the tray took its room out of the map: a box it would hide is panned into view (engine PR 168)
       return ok;
     }
     /* Not async, on purpose: on a map that carries no notes it returns the boolean at once, as it always did, and an exception from the sheet reaches
@@ -224,7 +225,11 @@ export async function start(doc, deps) {
       const anc = m ? m.path.map((a) => data.meta(a)) : [];
       if (!m || anc.some((a) => !a)) { say(strings.link_refused); return false; }
       let art = articles.get(id);       // the markup's own card wins; only an id it has none for gets a made one
-      if (!art) { art = madeCard(m.title); articles.set(id, art); }
+      if (!art) {
+        const tag = numberTag(strings, index.symbols.cardWords, m.kind, m.role, m.number);      // maths-first: `Theorem 2.1 · name`
+        art = madeCard(m.title, el, tag === null ? "" : tag + " · ");
+        articles.set(id, art);
+      }
       if (!carriesNotes && !carriesStatements) return showOpenCard(id, art, m, anc, undefined);
       return openCardWithNote(t, id, art, m, anc);
     }
@@ -276,7 +281,6 @@ export async function start(doc, deps) {
     }
 
     routes["close-button"] = () => sheet.close();
-    routes["tap-outside"] = () => sheet.close();
     routes["escape"] = () => sheet.close();
     routes["open-card"] = (t, id) => openCard(t, id);
     routes["deep-link"] = go;
@@ -365,6 +369,9 @@ export async function start(doc, deps) {
       const run = routes[name];
       routes[name] = (...a) => run(++nav, ...a);
     }
+    /* A tap on empty map does NOT close the tray (a tray stays while the map is worked: Ariadne's one-view note). It is a route that does nothing, so a tap handler has one name to call,
+       and it is defined AFTER the loop above on purpose: it takes no ticket, so a card still opening is not cancelled by it (nav B1). */
+    routes["tap-outside"] = () => false;
     /* The in-sheet close request closes through the sheet's own listener, not through a route: it takes a ticket here, so a card still loading
        cannot open over a close the reader asked for. */
     q["graph-sheet"].addEventListener("sheetcloserequest", () => { nav++; }, { signal });
@@ -376,6 +383,8 @@ export async function start(doc, deps) {
     /* THE ONE CONTROL (page B): only when the strings hold the maths-first words; a map without them has no button and no hidden layer to show. */
     if (statementsOn(strings) && mathsWordsOn(strings)) leanCtl = createLeanControl({ doc, strings, anchor: q["graph-about-open"], signal });
     doc.addEventListener("keydown", (e) => { if (e.key === "Escape") routes["escape"](); }, { signal });
+    /* A window made another size (a turned phone, a resized browser) changes how much room the tray leaves: the open card's box is kept in view (a pan only, and none when it is already inside). */
+    doc.defaultView.addEventListener("resize", () => { const id = sheet.cardId(); if (id !== null && !dead) try { handle.keepVisible(id); } catch (e) { fallback(e && e.message); } }, { signal });
     doc.defaultView.addEventListener("hashchange", () => { const id = hashId(doc); if (id !== null) routes["deep-link"](id); }, { signal });
 
     /* The fold (viewfold.js; null on a shell without the bar, the live map). The engine has no resize handling: a press on Show all or on the view switch that folded the
@@ -396,7 +405,7 @@ export async function start(doc, deps) {
       // the map's sibling_layout (data v3; absent on the live map, and then there is no `layout` key at all): "column"
       ...(index.siblingLayout !== undefined ? { layout: { siblings: index.siblingLayout } } : {}),
       loadChildren: (id) => data.loadChildren(id).catch((e) => { loadFailures.set(id, e instanceof DataError ? e.code : null); throw e; }),
-      renderFace: makeRenderFace(strings, index.symbols.countWords, index.symbols.childCountWords),
+      renderFace: makeRenderFace(strings, index.symbols.countWords, index.symbols.childCountWords, index.symbols.cardWords),
     };
     /* The engine's own rule, asked BEFORE createGraph on the exact options it will get: a floor outside the engine's range is this page's
        bad-scale-floor (the fallback, through the setup catch), any other refusal is the engine's TypeError as before (data.js checkedOptions). */

@@ -701,6 +701,7 @@ export function createData(fetchLike) {
   function note(c, cueOn) {
     const m = { id: c.id, title: c.title, kind: c.kind, state: c.state, proof: c.proof, childCount: c.child_count, path: c.path.slice() };
     if (has(c, "role")) m.role = c.role;
+    if (has(c, "number")) m.number = c.number;
     /* One card, one count: the parent's entry for a step and the step's own card must say the same (a builder slip would show a cue on the box and none on the card, or the reverse). */
     const n = c.reading_count || 0;
     if (cueOn && counts.has(c.id) && counts.get(c.id) !== n) throw new DataError("bad-reading-count", "step " + c.id + " is told as holding " + counts.get(c.id) + " readings and as holding " + n);
@@ -771,6 +772,7 @@ function dataOf(c) {
   const d = { title: c.title, kind: c.kind, state: c.state };
   if (has(c, "role")) d.role = c.role;
   if (has(c, "reading_count")) d.readingCount = c.reading_count;
+  if (has(c, "number")) d.number = c.number;      // handed to the face; drawn only when the maths-first words are on (face.js numberTag)
   if (has(c, "child_kind")) d.childKind = c.child_kind;
   return d;
 }
