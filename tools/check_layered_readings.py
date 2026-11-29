@@ -4,7 +4,7 @@
 A layered reading is an author's Markdown file `<statement id>.md` with four sections in this order:
 `## What this proof uses` (bullets `- label: gives {markers}`), `## Proof` (numbered steps, sub-steps indented, an indented
 comment paragraph under a step), `## About this proof` (prose), `## Not opened` (bullets). Markers on a step or a Uses
-line: `{lean Name}`, `{lean lines a-b}`, `{ai}`, `{cite STATEMENT_ID}`. Beside it may sit `<statement id>.second-read.json`:
+line: `{lean Name}`, `{lean Name in File}` (the file is read by the host build only: for a name the index lists in more than one file), `{lean lines a-b}`, `{ai}`, `{cite STATEMENT_ID}`. Beside it may sit `<statement id>.second-read.json`:
 `by`, `second_read_by`, `date`, `order`, and what the second reader READ, not where: `steps`, `uses`, `not_opened`, each a
 list of sha256 hex (one per step or sub-step, Uses line, Not-opened line read), and `about`, one sha256 hex string.
 This tool needs no index and no Lean source. Resolving names and line ranges, and cutting Lean windows, is the host build's.
@@ -60,10 +60,19 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      unit deeper than the last (the first nesting fixes the unit; anything else is `inconsistent indentation`), no byte order
      mark (LREAD-SHAPE); `{cite X}` with X the reading's own statement id (LREAD-CITE).
  X   LREAD-SIDECAR only for: malformed JSON, a value that is not an object, a missing key among `by`, `second_read_by`,
-     `date`, `order`, `steps`, `uses`, `not_opened`, `about`, an empty or non-string `by`, `second_read_by` or `date`, an
+     `date`, `order`, `steps`, `uses`, `not_opened`, `about`, an empty or non-string `by`, `second_read_by` or `date`, a `by` or `second_read_by` over 80 characters or holding a control
+     character (a code point below 0x20, or 0x7f), a `date` that is not a real day written `YYYY-MM-DD` (ASCII digits, four-digit year, no
+     other format; `2024-02-29` is one, `2026-02-30` and `2026-2-3` are not) (each names the key), an
      `order` or `about` that is not 64 lowercase hex, `steps`, `uses` or `not_opened` that is not a list (an object keyed by
      path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex, a key
      repeated in any object, JSON nested too deep to read.
+ I   The id of a reading (its file stem; a Lean qualified name such as `New.Foo.bar'`) must be a safe file name on Linux, macOS and Windows,
+     and is refused, never escaped: only ASCII letters, digits, `_`, `.` and `'`, not empty, not starting or ending with `.`, the part
+     before its first dot not a Windows device name (CON PRN AUX NUL COM1 to COM9 LPT1 to LPT9, any letter case), at most 200 characters
+     (`LREAD-SHAPE <id>.md not a safe file name: letters, digits, underscore, dot and apostrophe only | starts or ends with a dot | a Windows
+     device name | longer than 200 characters`);
+     the same for a sidecar's stem (`LREAD-SIDECAR <id>.second-read.json ...`); two reading files that are equal up to letter case
+     are both refused, each naming the other (`... not a safe file name: equal up to letter case to <other>`); one line per bad name.
  B   Input is bounded and contained: a reading or sidecar is read only if `lstat` says it is a regular file (not a symlink, a FIFO, a
      socket or a device) of at most 1 MiB (1,048,576 bytes; one byte more is refused), and a non-regular file is never opened.
      Refusals, one line each: `<name> is a symlink: not read`, `<name> is not a regular file`, `<name> is over 1 MiB`, under
@@ -96,6 +105,7 @@ if sys.version_info[:2] < (3, 12):
     raise SystemExit("check_layered_readings.py: needs Python 3.12 or newer (tested with 3.12); this is %d.%d.%d at %s" % (sys.version_info[0], sys.version_info[1], sys.version_info[2], sys.executable))
 
 import contextlib
+import datetime
 import errno
 import hashlib
 import inspect
@@ -234,6 +244,8 @@ def _strip_markers(text):
                     markers.append(("lines", int(m.group(1)), int(m.group(2))))
                 elif body == "lean lines" or body.startswith("lean lines "):
                     problems.append("malformed marker {" + body + "}: a line range is written {lean lines a-b}")
+                elif re.fullmatch(r"lean (\S+) in (\S+)", body):
+                    markers.append(("lean",) + tuple(body[5:].split(" in ")))
                 elif re.fullmatch(r"lean (\S+)", body):
                     markers.append(("lean", body[5:]))
                 elif body == "ai":
@@ -447,6 +459,20 @@ def _read_file(path):
         os.close(fd)
 
 
+MAX_NAME = 80
+
+
+def _real_day(text):
+    """True when `text` is a real calendar day written `YYYY-MM-DD` (ASCII digits, four-digit year, nothing else)."""
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", text):
+        return False
+    try:
+        datetime.date(int(text[:4]), int(text[5:7]), int(text[8:]))
+    except ValueError:
+        return False
+    return True
+
+
 def _sidecar(out, path):
     """None when absent or not a JSON object (faults are added to `out`); else the parsed dict. The sidecar records what was
     read: `steps`, `uses`, `not_opened` are lists of sha256 hex and `about` is one sha256 hex string."""
@@ -486,6 +512,14 @@ def _sidecar(out, path):
     for k in ("by", "second_read_by", "date"):
         if k in data and not (isinstance(data[k], str) and data[k].strip()):
             out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` must be a non-empty string")
+        elif k in data and k == "date":
+            if not _real_day(data[k]):
+                out.add("LREAD-SIDECAR", "sidecar", "key `date` is not a real YYYY-MM-DD day")
+        elif k in data:
+            if len(data[k]) > MAX_NAME:
+                out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` has {len(data[k])} characters (limit {MAX_NAME})")
+            if any(ord(c) < 0x20 or ord(c) == 0x7F for c in data[k]):
+                out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` holds a control character")
     if "order" in data and not (isinstance(data["order"], str) and HEX64.fullmatch(data["order"])):
         out.add("LREAD-SIDECAR", "order", "`order` is not 64 lowercase hex digits")
     for k, what in LISTS:
@@ -505,6 +539,36 @@ def _sidecar(out, path):
     return data
 
 
+SAFE_ID = re.compile(r"[A-Za-z0-9_.']+")
+SIDE_TAIL = ".second-read.json"
+
+
+WINDOWS_DEVICES = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
+MAX_ID = 200
+
+
+def _unsafe_why(stem):
+    """None when `stem` is a safe file name on Linux, macOS and Windows, else why not: only ASCII letters, digits, `_`, `.`, `'`; not empty; no dot at either end;
+    the part before the first dot is not a Windows device name (CON PRN AUX NUL COM1-COM9 LPT1-LPT9, any letter case); at most MAX_ID characters."""
+    if not SAFE_ID.fullmatch(stem):
+        return "letters, digits, underscore, dot and apostrophe only"
+    if stem.startswith(".") or stem.endswith("."):
+        return "starts or ends with a dot"
+    if stem.split(".", 1)[0].upper() in WINDOWS_DEVICES:
+        return "a Windows device name"
+    if len(stem) > MAX_ID:
+        return f"longer than {MAX_ID} characters"
+    return None
+
+
+def _case_collisions(code, names):
+    """One line for each of the names that is equal up to letter case to another of `names`, naming the first other one in sorted order."""
+    groups = {}
+    for n in sorted(names):
+        groups.setdefault(n.casefold(), []).append(n)
+    return [f"{code} {n} not a safe file name: equal up to letter case to {next(x for x in g if x != n)}" for g in groups.values() if len(g) > 1 for n in g]
+
+
 def _first_words(text):
     """The first 6 words of `text` or its first 40 code points, whichever is shorter."""
     return " ".join(text.split()[:6])[:40].rstrip()
@@ -517,6 +581,18 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
     if sid is None:
         base = os.path.basename(md_path)
         sid = base[:-3] if base.endswith(".md") else base
+    unsafe = []
+    why = _unsafe_why(sid)
+    if why:
+        unsafe.append(f"LREAD-SHAPE {sid}.md not a safe file name: {why}")
+    if sidecar_path is not None:
+        base = os.path.basename(sidecar_path)
+        stem = base[:-len(SIDE_TAIL)] if base.endswith(SIDE_TAIL) else base
+        why = _unsafe_why(stem)
+        if why:
+            unsafe.append(f"LREAD-SIDECAR {stem}{SIDE_TAIL} not a safe file name: {why}")
+    if unsafe:
+        return unsafe, []
     raw, problem = _read_file(md_path)
     if problem == "missing":
         raise FileNotFoundError(md_path)
@@ -660,6 +736,9 @@ def run_dir(folder):
         return 2
     for sid in sorted(sides - set(mds)):
         refusals.append(f"LREAD-SIDECAR {sid} the sidecar has no reading beside it ({sid}.md)")
+        if _unsafe_why(sid):
+            refusals.append(f"LREAD-SIDECAR {sid}{tail} not a safe file name: {_unsafe_why(sid)}")
+    refusals += _case_collisions("LREAD-SHAPE", [sid + ".md" for sid in mds]) + _case_collisions("LREAD-SIDECAR", [sid + tail for sid in sorted(sides)])
     for n in names:
         if n == ".md":
             refusals.append(f"LREAD-SHAPE {n} no statement id in the file name")
@@ -820,7 +899,7 @@ def _mini_md(proof, about="Text."):
 def _mini_sc(step_texts, depths, steps=None, order_depths=None):
     """A sidecar for a reading with no Uses and no Not-opened lines and the About text `Text.`; `steps` overrides the list."""
     od = depths if order_depths is None else order_depths
-    return _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("\n".join("%d:%s" % (d, _h(t)) for t, d in zip(step_texts, od))),
+    return _js({"by": "A", "second_read_by": "B", "date": "2026-11-28", "order": _h("\n".join("%d:%s" % (d, _h(t)) for t, d in zip(step_texts, od))),
                 "steps": [_h(t) for t in step_texts] if steps is None else steps, "uses": [], "not_opened": [], "about": _h("Text.")})
 
 
@@ -1487,7 +1566,7 @@ def _selftest_cases():
         d = _sc()
         d["steps"] = {"1": _h("x"), "2.1": _h("y")}
         one = _only(_rd(BASE_MD, _js(d))[0], "LREAD-SIDECAR", where="toy#steps", msg="the old shape")
-        old = {"by": "A", "second_read_by": "B", "date": "d", "order": _h("o"), "steps": {"1": _h("x"), "u1": _h("y"), "about": _h("z")}}
+        old = {"by": "A", "second_read_by": "B", "date": "2026-11-28", "order": _h("o"), "steps": {"1": _h("x"), "u1": _h("y"), "about": _h("z")}}
         whole = _rd(BASE_MD, _js(old))[0]
         return one[0] and set(_codes(whole)) == {"LREAD-SIDECAR"} and any("list of sha256" in r for r in whole), repr((one[1], whole))
 
@@ -1509,7 +1588,7 @@ def _selftest_cases():
 
     @case("SC9", "[X] an extra top-level key in the sidecar is ignored, and `date` is not checked for form")
     def _():
-        return _eq(_rd(BASE_MD, _js(_sc(top={"note": "x"}, date="whenever")))[0], [])
+        return _eq(_rd(BASE_MD, _js(_sc(top={"note": "x"}, date="2026-11-27")))[0], [])
 
     @case("SC10", "[X,R] a reading with refusals and a perfect sidecar prints refusals only (no report block)")
     def _():
@@ -1902,7 +1981,7 @@ def _selftest_cases():
 
     def pool_sc(steps, uses, nots):
         h = _h("Same words here.")
-        return _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("0:" + h), "steps": [h] * steps, "uses": [h] * uses,
+        return _js({"by": "A", "second_read_by": "B", "date": "2026-11-28", "order": _h("0:" + h), "steps": [h] * steps, "uses": [h] * uses,
                     "not_opened": [h] * nots, "about": _h("Text.")})
 
     @case("POOL1", "[S] a hash read for one kind does not check an item of another kind with the same text (the mutant: one pooled set of all hashes)")
@@ -1930,7 +2009,7 @@ def _selftest_cases():
         md = _mini_md("1. A.\n", about="  Indented first line.\nSecond line.")
 
         def sc(about):
-            return _js({"by": "A", "second_read_by": "B", "date": "d", "order": _h("0:" + _h("A.")), "steps": [_h("A.")], "uses": [],
+            return _js({"by": "A", "second_read_by": "B", "date": "2026-11-28", "order": _h("0:" + _h("A.")), "steps": [_h("A.")], "uses": [],
                         "not_opened": [], "about": _h(about)})
         return _eq([_rd(md, sc(a))[1][0] for a in ("  Indented first line.\nSecond line.", "Indented first line.\nSecond line.",
                                                     "  Indented first line. Second line.")],
@@ -2024,6 +2103,134 @@ def _selftest_cases():
         out = [_only(swap("3. Combine the parts; the total is at most `2 n²`.", "3. Combine. " + m), "LREAD-MARKER", where="toy#3")[0] for m in bad]
         good = _rd(_sub(BASE_MD, "3. Combine the parts; the total is at most `2 n²`.", "3. Combine. {lean lines.x}"))[0]
         return _eq((out, good), ([True] * len(bad), []))
+
+    @case("M11", "[V,D] `{lean Name in File}` (the host build's spelling for a name the index lists in two files) is a marker and a Lean place: no refusal, step 3 leaves the `no Lean place` list; "
+                 "`{lean Name in}`, `{lean Name in A B}` and `{lean lines in X}` are each exactly one LREAD-MARKER (the mutant: the form is refused as unknown, or `in` is part of the name)")
+    def _():
+        step3 = "3. Combine the parts; the total is at most `2 n²`."
+        refs, rep = _rd(_sub(BASE_MD, step3, "3. Combine. {lean Toy.Beta.shared in Toy/Gamma.lean}"))
+        bad = [_only(swap(step3, "3. Combine. " + m), "LREAD-MARKER", where="toy#3")[0] for m in ("{lean Name in}", "{lean Name in A B}", "{lean lines in X}")]
+        return _eq((refs, "  no Lean place (1): u1" in rep, bad), ([], True, [True] * 3))
+
+    # ---- I: the id of a reading is a safe file name
+    WHY_CHARS = "letters, digits, underscore, dot and apostrophe only"
+    WHY_DOT = "starts or ends with a dot"
+
+    @case("SAFE1", "[I] a Lean qualified name is a safe id: `New.Foo.bar'` (a prime and dots), `A_b.c9` and `a'b` give no refusal. Catches: a rule that refuses `'` or `.` or `_`")
+    def _():
+        return _eq([_rd(BASE_MD, stem=x)[0] for x in ("New.Foo.bar'", "A_b.c9", "a'b")], [[], [], []])
+
+    @case("SAFE2", "[I] an id that is not a safe file name is REFUSED, not escaped, one line `LREAD-SHAPE <id>.md not a safe file name: <why>`: a space, a non-ASCII letter (`\u00e9`), a slash and an empty id "
+                   "(letters, digits, underscore, dot and apostrophe only), a trailing dot and a leading dot (starts or ends with a dot); a name that is bad twice gets the first why only. "
+                   "Catches: any one of the characters let through, a dot rule on the inside of a name only, two lines for one name")
+    def _():
+        out = []
+        for stem in ("a b", "\u00e9", "a.", ".a", "a b."):
+            refs, rep = _rd(BASE_MD, stem=stem)
+            out.append((refs, rep))
+        for sid in ("a/b", ""):
+            with tempfile.TemporaryDirectory() as d:
+                _put(d, "ok.md", BASE_MD)
+                out.append(check_reading(os.path.join(d, "ok.md"), None, statement_id=sid))
+        line = lambda i, why: ["LREAD-SHAPE %s.md not a safe file name: %s" % (i, why)]
+        return _eq(out, [(line("a b", WHY_CHARS), []), (line("\u00e9", WHY_CHARS), []), (line("a.", WHY_DOT), []), (line(".a", WHY_DOT), []),
+                         (line("a b.", WHY_CHARS), []), (line("a/b", WHY_CHARS), []), (line("", WHY_CHARS), [])])
+
+    @case("SAFE3", "[I] the same for a sidecar's stem under LREAD-SIDECAR, naming the sidecar file: a good reading with the sidecar `a b.second-read.json` is one `LREAD-SIDECAR a b.second-read.json not a safe file name: ...`; "
+                   "a bad reading beside a bad sidecar gives both lines, reading first. Catches: the sidecar stem not looked at")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "ok.md", BASE_MD)
+            _put(d, "a b.second-read.json", GOOD_SC)
+            _put(d, "x y.md", BASE_MD)
+            a = check_reading(os.path.join(d, "ok.md"), os.path.join(d, "a b.second-read.json"))
+            b = check_reading(os.path.join(d, "x y.md"), os.path.join(d, "a b.second-read.json"))
+        side = "LREAD-SIDECAR a b.second-read.json not a safe file name: " + WHY_CHARS
+        return _eq((a, b), (([side], []), (["LREAD-SHAPE x y.md not a safe file name: " + WHY_CHARS, side], [])))
+
+    @case("SAFE4", "[I] case collisions, by the pure rule `_case_collisions(code, names)`: names equal up to letter case are refused BOTH, each line naming the other (`equal up to letter case to <other>`), in sorted order; "
+                   "names that differ by more than case are not. Catches: only one of the two refused, no other named, a collision on a prefix")
+    def _():
+        a = _case_collisions("LREAD-SHAPE", ["foo.md", "Foo.md", "bar.md", "foo2.md"])
+        b = _case_collisions("LREAD-SIDECAR", ["Ab.second-read.json", "aB.second-read.json"])
+        return _eq((a, b), (["LREAD-SHAPE Foo.md not a safe file name: equal up to letter case to foo.md", "LREAD-SHAPE foo.md not a safe file name: equal up to letter case to Foo.md"],
+                           ["LREAD-SIDECAR Ab.second-read.json not a safe file name: equal up to letter case to aB.second-read.json",
+                            "LREAD-SIDECAR aB.second-read.json not a safe file name: equal up to letter case to Ab.second-read.json"]))
+
+    @case("SAFE5", "[I] in a folder the case collision is refused in `run_dir`: `Foo.md` and `foo.md` are exactly the two lines of SAFE4 (exit 1, no report); on a case-insensitive file system the two files cannot both exist "
+                   "and the cell passes without running. The unsafe stem is refused in a folder too (`a b.md`: one line, no report block), and an orphan sidecar with an unsafe stem gets its two lines. "
+                   "Catches: the rule only in `check_reading`, a folder that lets a collision through")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "q", "")
+            insensitive = os.path.exists(os.path.join(d, "Q"))
+        why = "not a safe file name: "
+        rc, out, _err = _cli({"a b.md": BASE_MD})
+        rc2, out2, _e2 = _cli({"a b.second-read.json": GOOD_SC})
+        got = [(rc, out), (rc2, out2)]
+        want = [(1, ["LREAD-SHAPE a b.md " + why + WHY_CHARS]),
+                (1, ["LREAD-SIDECAR a b the sidecar has no reading beside it (a b.md)", "LREAD-SIDECAR a b.second-read.json " + why + WHY_CHARS])]
+        if not insensitive:
+            rc3, out3, _e3 = _cli({"Foo.md": BASE_MD, "foo.md": BASE_MD})
+            got.append((rc3, out3))
+            want.append((1, ["LREAD-SHAPE Foo.md " + why + "equal up to letter case to foo.md", "LREAD-SHAPE foo.md " + why + "equal up to letter case to Foo.md"]))
+        return _eq(got, want)
+
+    @case("SAFE6", "[I] a Windows device name is not a safe id: the part of the id before its first dot, compared without case, is CON PRN AUX NUL COM1 to COM9 or LPT1 to LPT9: `con`, `NUL`, `aux.x`, `com1`, `LPT9.foo` are each one "
+                   "`LREAD-SHAPE <id>.md not a safe file name: a Windows device name`; `console`, `lptx`, `com10`, `com0` and `x.con` are fine; the same for a sidecar. "
+                   "Catches: a match on the whole id only (`aux.x` passes), a prefix match (`console` refused), a case-sensitive match, a list that stops at COM1/LPT1")
+    def _():
+        why = "a Windows device name"
+        bad = ["con", "NUL", "aux.x", "com1", "LPT9.foo", "Prn", "com9", "lpt1"]
+        got = [_rd(BASE_MD, stem=x)[0] for x in bad]
+        good = [_rd(BASE_MD, stem=x)[0] for x in ("console", "lptx", "com10", "com0", "x.con")]
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "ok.md", BASE_MD)
+            _put(d, "nul.second-read.json", GOOD_SC)
+            side = check_reading(os.path.join(d, "ok.md"), os.path.join(d, "nul.second-read.json"))
+        return _eq((got, good, side), ([["LREAD-SHAPE %s.md not a safe file name: %s" % (x, why)] for x in bad], [[]] * 5,
+                                      (["LREAD-SIDECAR nul.second-read.json not a safe file name: " + why], [])))
+
+    @case("SAFE7", "[I] an id longer than 200 characters is refused (`LREAD-SHAPE <id>.md not a safe file name: longer than 200 characters`), exactly 200 passes; the same for a sidecar's stem. "
+                   "Catches: no length rule, a limit of 199 or 201, the length counted with the extension")
+    def _():
+        ok, bad = "a" * 200, "a" * 201
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "ok.md", BASE_MD)
+            _put(d, bad + ".second-read.json", GOOD_SC)
+            side = check_reading(os.path.join(d, "ok.md"), os.path.join(d, bad + ".second-read.json"))
+        return _eq((_rd(BASE_MD, stem=ok)[0], _rd(BASE_MD, stem=bad)[0], side),
+                   ([], ["LREAD-SHAPE %s.md not a safe file name: longer than 200 characters" % bad],
+                    (["LREAD-SIDECAR %s.second-read.json not a safe file name: longer than 200 characters" % bad], [])))
+
+    # ---- X again: the limits of `by`, `second_read_by` and `date` (the page's)
+    def side(**kw):
+        return _rd(BASE_MD, _js(_sc(**kw)))[0]
+
+    @case("SCL1", "[X] `by` and `second_read_by` are at most 80 characters: 80 pass, 81 are `LREAD-SIDECAR toy#sidecar key `<key>` has 81 characters (limit 80)`, each key on its own. "
+                  "Catches: no limit, a limit of 79 or 81, a limit on `by` only")
+    def _():
+        a, b = "a" * 80, "b" * 80
+        return _eq((side(by=a, second=b), side(by="a" * 81, second=b), side(by=a, second="b" * 81)),
+                   ([], ["LREAD-SIDECAR toy#sidecar key `by` has 81 characters (limit 80)"], ["LREAD-SIDECAR toy#sidecar key `second_read_by` has 81 characters (limit 80)"]))
+
+    @case("SCL2", "[X] a control character (any code point below 0x20, and 0x7f) in `by` or `second_read_by` is `LREAD-SIDECAR toy#sidecar key `<key>` holds a control character`: a tab, a newline, 0x1f and 0x7f; "
+                  "a space and a non-ASCII letter are fine. Catches: a check for the tab only, 0x7f let through, a space refused")
+    def _():
+        bad = ["a\tb", "a\nb", "a\x1fb", "a\x7fb"]
+        got = [side(by=x) for x in bad] + [side(second=bad[0])]
+        want = [["LREAD-SIDECAR toy#sidecar key `by` holds a control character"]] * 4 + [["LREAD-SIDECAR toy#sidecar key `second_read_by` holds a control character"]]
+        return _eq((got, side(by="Ada Lovelace", second="Bo \u00e9")), (want, []))
+
+    @case("SCL3", "[X] `date` is a real `YYYY-MM-DD` day, four-digit year, no other format: `2024-02-29` (a leap day) and `2026-11-28` pass; `2026-02-30`, `2023-02-29`, `2026-2-3`, `2026-02-3`, `20261128`, `2026-11-28T00:00`, "
+                  "` 2026-11-28`, `2026-11-28 ` (a trailing space), `2026-11-28` + a newline, `2026-11-28` + a tab, `0000-01-01` and a date written with non-ASCII digits are each `LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day`. "
+                  "Catches: `fromisoformat` accepting `20261128`, a month length of 31, no leap rule, `\\d` matching other digits, `re.match` in place of `re.fullmatch` "
+                  "(only the three trailing-whitespace cases catch it: `int()` of the day already refuses the `T` suffix)")
+    def _():
+        ok = [side(date=d) for d in ("2024-02-29", "2026-11-28")]
+        bad = ["2026-02-30", "2023-02-29", "2026-2-3", "2026-02-3", "20261128", "2026-11-28T00:00", " 2026-11-28", "2026-11-28 ", "2026-11-28\n", "2026-11-28\t", "0000-01-01", "\u0662\u0660\u0662\u0666-11-28"]
+        line = ["LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day"]
+        return _eq((ok, [side(date=d) for d in bad]), ([[], []], [line] * len(bad)))
 
     # bounded, contained input
     MIB = 1048576
