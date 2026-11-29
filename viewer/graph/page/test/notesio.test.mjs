@@ -263,3 +263,40 @@ test("N20 the fresh input also follows a not-text refusal (a read that fails) an
   await fire(cls(status(m2.io), "notes-confirm")[0], "click"); await settle();
   assert.deepEqual(ptexts(status(m2.io)), [S.refuseTooBig, S.refuseTail]); assert.notEqual(input(m2.io), mid);
 });
+
+/* ---- folded from reviewer round 2: a stopped or refused import is a statement about STORED data, never dropped as stale ---- */
+test("N21 a stopped import is ALWAYS reported, even when the reader pressed Cancel or chose another file while it ran; onChanged fires once; the input is fresh so the retry can be done", async () => {
+  const f = exportOf(3);
+  for (const interfere of ["cancel", "choose"]) {
+    const st = new Store(); st.failAfter = 1; const m = mk(st); const g = gate(); const orig = m.desk.importFile.bind(m.desk); m.desk.importFile = async (t, o) => { await g.p; return orig(t, o); };
+    await choose(m.io, j(f)); const run = fire(cls(status(m.io), "notes-confirm")[0], "click"); const mid = input(m.io);
+    if (interfere === "cancel") await fire(cls(status(m.io), "notes-cancel")[0], "click"); else await choose(m.io, j(exportOf(1)));
+    g.go(); await run; await settle();
+    assert.equal(ptexts(status(m.io))[0], fillS("importStopped", { saved: 1, total: 3 }), interfere); assert.equal(m.calls.changed, 1, interfere); assert.equal(noteKeys(st).length, 1);
+    assert.equal(all(m.io.root).filter((x) => x.tagName === "INPUT").length, 1); assert.notEqual(input(m.io), mid, interfere);
+  }
+});
+
+test("N22 a refusal that only shows at Confirm is also always shown when the reader has moved on; a stale DONE still shows nothing", async () => {
+  const f = exportOf(2); const st = new Store(); const m = mk(st); const g = gate(); m.desk.importFile = async () => { await g.p; throw new NotesError("too-big", "late"); };
+  await choose(m.io, j(f)); const run = fire(cls(status(m.io), "notes-confirm")[0], "click"); await fire(cls(status(m.io), "notes-cancel")[0], "click"); g.go(); await run; await settle();
+  assert.deepEqual(ptexts(status(m.io)), [S.refuseTooBig, S.refuseTail]);
+  const st2 = new Store(); const m2 = mk(st2); const g2 = gate(); const orig = m2.desk.importFile.bind(m2.desk); m2.desk.importFile = async (t, o) => { await g2.p; return orig(t, o); };
+  await choose(m2.io, j(f)); const run2 = fire(cls(status(m2.io), "notes-confirm")[0], "click"); await fire(cls(status(m2.io), "notes-cancel")[0], "click"); g2.go(); await run2; await settle();
+  assert.equal(textOf(status(m2.io)), "");
+});
+
+test("N23 a slow preview of the first file never replaces the preview of the file chosen after it", async () => {
+  const st = new Store(); const m = mk(st); const slow = gate(); const orig = m.desk.previewImport.bind(m.desk); let calls = 0;
+  m.desk.previewImport = async (t) => { calls += 1; if (calls === 1) await slow.p; return orig(t); };
+  const inp = input(m.io); inp.files = [{ text: j(exportOf(5)) }]; const first = fire(inp, "change"); await settle(); inp.files = [{ text: j(exportOf(1)) }]; await fire(inp, "change"); await settle();
+  slow.go(); await first; await settle(); const p = ptexts(status(m.io)); assert.ok(p.includes(fillS("countAdded", { n: 1 })), p.join("|")); assert.ok(!p.includes(fillS("countAdded", { n: 5 })));
+});
+
+test("N24 Confirm works again after an import finished and after one that threw: the running flag is always cleared", async () => {
+  const f = exportOf(2); const st = new Store(); const m = mk(st); let calls = 0; const orig = m.desk.importFile.bind(m.desk);
+  m.desk.importFile = async (t, o) => { calls += 1; if (calls === 1) throw new TypeError("desk bug"); return orig(t, o); };
+  await choose(m.io, j(f)); const btn = cls(status(m.io), "notes-confirm")[0]; await assert.rejects(fire(btn, "click"), /desk bug/);
+  await fire(btn, "click"); await settle(); assert.equal(calls, 2); assert.deepEqual(ptexts(status(m.io)), [S.importDone]);
+  await choose(m.io, j(exportOf(3))); await fire(cls(status(m.io), "notes-confirm")[0], "click"); await settle(); assert.equal(calls, 3);
+});
