@@ -145,3 +145,29 @@ test("S8b the scan can fail: it flags each planted offender and passes a clean s
     assert.ok(offends(planted), planted);
   for (const clean of ['doc.createElement(tag)', "const href = 1;", "a.hrefLang", "if (x.href === y) {}", 'node.setAttribute(name, value)', 'checkAttr("a", "href", v)', 'new Set(["href"])', "if (location.hash) {}", "win.location.hash", "x.href !== y", "const { href } = u;"]) assert.ok(!offends(clean), clean);
 });
+
+/* ---- Zephyr's blocker on 185: the DEFAULT url (globalThis.URL, a FUNCTION with static methods) must work, and a function-shaped url must be accepted like an object-shaped one ---- */
+test("S11 a url that is a CLASS (a function) with static createObjectURL and revokeObjectURL is accepted exactly like a plain object: the same operations, the same result", () => {
+  const r = rig();
+  const calls = [];
+  class UrlClass { static createObjectURL(b) { calls.push("create"); return r.url.createObjectURL(b); } static revokeObjectURL(u) { calls.push("revoke"); return r.url.revokeObjectURL(u); } }
+  assert.equal(typeof UrlClass, "function");
+  assert.deepEqual(saveTextFile({ ...ok(r), url: UrlClass }), { name: "reader-notes-2026-11-29.json" });
+  assert.deepEqual(calls, ["create", "revoke"]); assert.equal(r.anchor.href, "blob-handle-1");
+});
+test("S11 the DEFAULT path runs: with no url and no Blob injected, the helper uses globalThis.URL and globalThis.Blob (present in Node and in every browser) and finishes with a string href on the anchor", () => {
+  assert.equal(typeof globalThis.URL, "function", "the premise: URL is a function in this runtime");
+  const r = rig();
+  const res = saveTextFile({ doc: r.doc, kind: "notes", date: "2026-11-29", text: '{"probe":1}' });
+  assert.deepEqual(res, { name: "reader-notes-2026-11-29.json" });
+  assert.equal(typeof r.anchor.href, "string"); assert.ok(r.anchor.href.length > 0);
+  assert.equal(r.anchor.download, "reader-notes-2026-11-29.json");
+  assert.equal(r.log.filter((e) => e[0] === "click").length, 1);
+});
+test("S11 an unusable url is still refused: null, a number, a string, and a function or object missing either method", () => {
+  for (const bad of [null, 5, "URL", true, function () {}, Object.assign(function () {}, { createObjectURL() { return "h"; } }), Object.assign(function () {}, { revokeObjectURL() {} })]) {
+    const r = rig(); assert.throws(() => saveTextFile({ ...ok(r), url: bad }), TypeError, String(bad));
+    assert.equal(r.log.length, 0);
+  }
+});
+
