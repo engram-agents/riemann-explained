@@ -560,10 +560,12 @@ written inside a backtick span (an unmatched pair of `$` reads as a maths span),
 sentence ends. A reading or sidecar is read only if it is a regular file of at most 1 MiB; a symlink, a FIFO or a file over 1 MiB
 is refused (`is a symlink: not read`, `is not a regular file`, `is over 1 MiB`) and never opened or followed, and a real folder
 named like a reading is skipped silently. The tool checks the shape, the markers (`{lean Name}`, `{lean Name in File}`,
-`{lean lines a-b}`, `{ai}`, `{cite ID}`), the limits (steps 280 code points and 2 sentences, a Uses `gives` 350 and 2, a comment 600, About 1,500),
+`{lean lines a-b}`, `{ai}`, `{cite ID}`), the limits (steps 280 code points and 2 sentences, a Uses `gives` 350 and 2, a Uses label (the text before its first `: `) 120 code points (`LREAD-LABEL-LIMIT`), a comment 600, About 1,500),
 the visible-text rule, and the sidecar, and it derives each reading's status: `read` when a second reader other than the
 author has a matching hash for every item and the order hash matches, else `draft` with the reasons. A `draft` is not a
 refusal here. Refusals are one line each, `LREAD-<KIND> where msg`, all listed, then `REFUSED: nothing written` on stderr.
+A Uses label of 81 to 120 code points is accepted with an advisory: the report of that reading ends with one line per such Uses line,
+`  label over 80 (advisory): u3 has 103 code points (limit 120)`; it changes neither the status nor the exit code, and a refused reading prints only its refusals. A Uses line with no `: ` has no label.
 The hash domain, the sentence rule and the keys are in the tool's docstring (`CONTRACT`). In the repository a reading is `readings/<lang>/layered/<Lean qualified name of the statement>.md`, one version, and the
 statement id is that Lean name. The id must be a safe file name on Linux, macOS and Windows, and is refused, never escaped:
 only ASCII letters, digits, `_`, `.` and `'`, not empty, no dot at either end, the part before the first dot not a Windows device name

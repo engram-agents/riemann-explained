@@ -53,7 +53,11 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      `Lemma.` `Fig.` `Eq.` `Cor.` `Def.` `Sec.` `Rem.` `Ex.` `Ch.` `p.` `pp.` `No.` (case-sensitive, only when whitespace and a
      digit follow), each after the start of the text or a non-letter.
  L   Limits (refused, never cut): step or sub-step maths at most 2 sentences and 280 code points (LREAD-STEP-LIMIT); a Uses
-     `gives` (the text after the first `: `) at most 2 sentences and 350 (LREAD-GIVES-LIMIT); a comment at most 600 per step
+     `gives` (the text after the first `: `) at most 2 sentences and 350 (LREAD-GIVES-LIMIT); a Uses label (the visible text before
+     that `: `, stripped, in code points) at most 120 (LREAD-LABEL-LIMIT: `the label has N code points (limit 120)`), and a line with no
+     `: ` has no label; a label of 81 to 120 code points is accepted and the report of an accepted reading ends with one advisory line per
+     such Uses line, in document order, `  label over 80 (advisory): <key> has <n> code points (limit 120)`, which changes neither the status
+     nor the exit code and is not printed for a refused reading; a comment at most 600 per step
      or sub-step and About at most 1,500 (LREAD-AI-LIMIT); at most 12 top steps, at most 2 levels below, at least 1 step,
      the four headings exactly (the old `## Uses` and `## Cited results` are refused, naming the new heading), every step
      numbered with ASCII digits, a step's maths not empty once the markers are cut, a step's indent either an open level or one
@@ -138,6 +142,7 @@ HEADS = [HEAD_USES, "## Proof", "## About this proof", "## Not opened"]
 OLD_HEADS = ("## Uses", "## Cited results")
 MAX_TOP, MAX_DEPTH = 12, 2
 STEP_SENT, STEP_CP, GIVES_SENT, GIVES_CP, AI_STEP, AI_ABOUT = 2, 280, 2, 350, 600, 1500
+LABEL_CP, LABEL_ADVISE = 120, 80       # a Uses label: refused above 120, an advisory line above 80 (LREAD-LABEL-LIMIT)
 STEP_RE = re.compile(r"^([ \t]*)([0-9]+)\.(?:[ \t]+(.*))?$")
 BULLET_RE = re.compile(r"^-(?:[ \t]+(.*))?$")
 HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -621,7 +626,7 @@ def check_reading(md_path, sidecar_path=None, statement_id=None, items_out=None)
     vis_of = {}
 
     # Uses
-    uses_items = []
+    uses_items, label_advice = [], []
     for key, t in _bullets(out, body.get(0, []), "u", "Uses"):
         vis, marks, probs = _strip_markers(t)
         for p in probs:
@@ -635,6 +640,12 @@ def check_reading(md_path, sidecar_path=None, statement_id=None, items_out=None)
                 break
         gives = vis[colon + 1:].strip() if colon is not None else vis
         _limit(out, "LREAD-GIVES-LIMIT", key, "the `gives` text", gives, GIVES_SENT, GIVES_CP)
+        if colon is not None:              # a line with no `: ` has no label (its whole text is the `gives`)
+            n_label = len(vis[:colon].strip())
+            if n_label > LABEL_CP:
+                out.add("LREAD-LABEL-LIMIT", key, f"the label has {n_label} code points (limit {LABEL_CP})")
+            elif n_label > LABEL_ADVISE:
+                label_advice.append(f"  label over {LABEL_ADVISE} (advisory): {key} has {n_label} code points (limit {LABEL_CP})")
         _visible_checks(out, key, vis)
         vis_of[key] = vis
         uses_items.append((key, t, any(mk[0] in ("lean", "lines") for mk in marks)))
@@ -720,6 +731,7 @@ def check_reading(md_path, sidecar_path=None, statement_id=None, items_out=None)
     report.append(f"  no Lean place ({len(no_lean)}): " + (", ".join(no_lean) if no_lean else "none"))
     report.append(f"  checked with no Lean place: {sum(1 for k in no_lean if k in checked)} of {len(no_lean)}")
     report.append(f"  checked: {len(checked)} of {len(all_items)}")
+    report += label_advice
     return [], report
 
 
@@ -1548,7 +1560,12 @@ def _selftest_cases():
         e = "é"
         return _eq((lab_read(e * 60), _rd(lab_md(e * 61))), (([], FULL_READ + [adv("u3", 120)]), (lab_ref(122), [])))
 
-    @case("LL6", "[ITEMS,L] `--items` is not changed by an advisory: a reading with an 81-code-point label prints exactly its own block (the label is in the hash and the first words) and exit 0; "
+    @case("LL12", "[L,N] format characters in a label count as code points (the check refuses no such line for another reason): 60 `L` plus 30 pairs of U+200B U+200D (120) pass, 31 pairs (122) are one LREAD-LABEL-LIMIT")
+    def _():
+        zw = "​‍"
+        return _eq((lab_read("L" * 60 + zw * 30), _rd(lab_md("L" * 60 + zw * 31))), (([], FULL_READ + [adv("u3", 120)]), (lab_ref(122), [])))
+
+    @case("LL6","[ITEMS,L] `--items` is not changed by an advisory: a reading with an 81-code-point label prints exactly its own block (the label is in the hash and the first words) and exit 0; "
                  "against the same reading with a short label only the `u3` row differs")
     def _():
         rc, out, err = icli({"toy.md": lab_md("L" * 81)})
