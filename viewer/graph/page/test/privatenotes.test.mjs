@@ -329,14 +329,6 @@ test("N1 no network door is opened by any operation (fetch, XMLHttpRequest, send
   }
   assert.deepEqual(hit, []);
 });
-test("N2 the source names no network door and no page access, and reads no global storage except in browserStorage(win)", () => {
-  const src = readFileSync(fileURLToPath(new URL("../privatenotes.js", import.meta.url)), "utf8");
-  const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
-  for (const word of ["fetch", "XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "importScripts", "import(", "document.", "indexedDB", "cookie", "postMessage", "BroadcastChannel", "Worker", "innerHTML", "outerHTML", "insertAdjacentHTML", "eval(", "Function("]) {
-    assert.ok(!code.includes(word), "the module must not mention " + word);
-  }
-  assert.ok(!/\b(localStorage|sessionStorage)\b/.test(code.replace(/\bwin(dow)?\.localStorage\b/g, "")), "only browserStorage(win) may read win.localStorage");
-});
 
 /* ---- A3: the anchor's text hash and first words (the page computes them with these) ---- */
 test("H1 stepTextHash is sha256 of the UTF-8 bytes, lowercase hex, with no normalisation", async () => {
@@ -807,4 +799,185 @@ test("E18 an import that changes nothing does not rewrite the recent list either
   a.storage.setKeys.length = 0;
   await a.desk.importFile(file, { confirm: () => true });
   assert.deepEqual(a.storage.setKeys, []);
+});
+
+/* ---- round 2: reviewer-fairy round 1 findings (suggestions 1-6 and nits), written before the fixes ---- */
+test("R1 (finding 1) updated never goes backwards: an edit made while the clock reads EARLIER than the stored updated keeps the stored time; then an older export of the same note is a conflict (both kept), never a silent replace of the newer edit", async () => {
+  const { desk } = mk({ now: clock(T3, T1, T1), randomId: ids(ID(1)) });
+  const a = desk.addNote(A("s"), "v1");                       /* created = updated = T3 */
+  const file = desk.exportAll().file;
+  const b = desk.updateNote(a.id, "v2");                       /* the clock now says T1 */
+  assert.equal(b.updated, T3, "monotonic: max(now, stored updated)");
+  assert.equal(b.created, T3);
+  const r = await desk.importFile(file, { confirm: () => true });
+  assert.deepEqual([r.newer, r.older, r.conflicts], [0, 0, 1]);
+  assert.equal(desk.getNote(a.id).text, "v2", "the newer edit is not replaced");
+});
+test("R1b the same for attachNote", async () => {
+  const { desk } = mk({ now: clock(T3, T1), randomId: ids(ID(1)) });
+  const a = desk.addNote(A("s", stepOf("2", H("a"))), "n");
+  assert.equal(desk.attachNote(a.id, stepOf("4", H("b")), H("d")).updated, T3);
+});
+test("R2 (finding 2) the stop report is built from write time: a record that became older after the preview is not 'not saved', and M counts what had to be written", async () => {
+  const a = seeded(); const file = a.desk.exportAll().file;      /* ID(1) updated T1, ID(2) T2, ID(3) T3 */
+  const storage = new FakeStorage(); const b = mk({ storage });
+  let err;
+  try {
+    await b.desk.importFile(file, { confirm: () => {
+      const other = createDesk({ storage, now: clock(T4), randomId: ids(ID(2)) }); other.addNote(A("st-a", stepOf("2", H("a"))), "another tab, newer");   /* ID(2) now stored with updated T4 */
+      storage.failWriteAfter = storage.writes + 1;                 /* ID(1) is written, ID(2) is skipped as older, ID(3)'s write fails */
+      return true;
+    } });
+  } catch (e) { err = e; }
+  assert.ok(err instanceof NotesError); assert.equal(err.code, "import-stopped");
+  assert.deepEqual(err.saved, [ID(1)]); assert.deepEqual(err.notSaved, [ID(3)]);
+  assert.ok(err.message.includes("saved 1 of 2"), err.message);
+});
+test("R2b a record that needed no write at preview but needs one at write time is counted: nothing saved, M = 2", async () => {
+  const a = seeded(); const file = a.desk.exportAll().file;
+  const storage = new FakeStorage(); const b = mk({ storage });
+  await b.desk.importFile(file, { confirm: () => true });          /* everything stored: a re-import is all 'unchanged' */
+  let err;
+  try {
+    await b.desk.importFile(file, { confirm: () => {
+      b.desk.deleteNote(ID(1)); b.desk.deleteNote(ID(2));          /* both gone by write time: they must be written again */
+      storage.failWriteAfter = storage.writes;                     /* the very next write fails */
+      return true;
+    } });
+  } catch (e) { err = e; }
+  assert.ok(err instanceof NotesError); assert.equal(err.code, "import-stopped");
+  assert.deepEqual(err.saved, []); assert.deepEqual(err.notSaved, [ID(1), ID(2)]);
+  assert.ok(err.message.includes("saved 0 of 2"), err.message);
+});
+test("R3 (finding 3) the source scan is on the RAW text and a whitelist: no network or page word anywhere (comments and strings included), no bracketed access to a global, and every globalThis use is globalThis.crypto", () => {
+  const src = readFileSync(fileURLToPath(new URL("../privatenotes.js", import.meta.url)), "utf8");
+  const banned = ["fetch", "XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "importScripts", "import(", "document", "indexedDB", "cookie", "postMessage", "BroadcastChannel", "Worker", "innerHTML", "outerHTML",
+    "insertAdjacentHTML", "eval(", "Function(", "navigator", "location", "window", "self.", "top.", "parent.", "Image", "open(", "history", "WebTransport", "RTCPeerConnection", "require(", "process."];
+  for (const w of banned) assert.ok(!src.includes(w), "the module must not contain " + w + " anywhere (raw text, comments and strings included)");
+  assert.ok(!/globalThis\s*\[/.test(src), "no bracketed access to globalThis");
+  assert.ok(!/(?:^|[^A-Za-z0-9_$.])(?:this|globalThis)\s*\[/.test(src), "no bracketed access to a global object");
+  for (const m of src.matchAll(/globalThis/g)) assert.ok(src.slice(m.index, m.index + 17) === "globalThis.crypto", "every use of globalThis is globalThis.crypto, at " + m.index);
+  for (const m of src.matchAll(/\b(?:localStorage|sessionStorage)\b/g)) assert.ok(src.slice(m.index - 4, m.index + m[0].length) === "win." + m[0], "storage is read only as win." + m[0] + ", at " + m.index);
+});
+test("R3b the scan itself can fail: it rejects each of the bypasses the reviewer found (a string that looks like a comment, a spelled-out global, a new Image)", () => {
+  const scan = (src) => {
+    for (const w of ["fetch", "navigator", "Image", "window"]) if (src.includes(w)) return "word";
+    if (/globalThis\s*\[/.test(src)) return "bracket";
+    for (const m of src.matchAll(/globalThis/g)) if (src.slice(m.index, m.index + 17) !== "globalThis.crypto") return "global";
+    return "clean";
+  };
+  assert.equal(scan('const u = "//"; fetch(u);'), "word");
+  assert.equal(scan('globalThis["fe"+"tch"]("x")'), "bracket");
+  assert.equal(scan("new Image().src = 'x'"), "word");
+  assert.equal(scan('globalThis.open("x")'), "global");
+  assert.equal(scan("const h = await globalThis.crypto.subtle.digest(a, b);"), "clean");
+});
+test("R4 (finding 4) placeNotes and placeAnchor refuse a view with no usable index (statements not an array, steps not a function): code bad-view, so the page can tell 'no index' from 'statement absent'", () => {
+  const { desk } = mk(); noteWith(desk, "s1", null);
+  const notes = desk.listNotes().notes;
+  for (const v of [null, undefined, {}, { statements: "s1", steps: () => null }, { statements: ["s1"] }, { statements: ["s1"], steps: "x" }]) {
+    assert.equal(codeSync(() => placeNotes(notes, v)), "bad-view", JSON.stringify(v));
+  }
+  assert.equal(codeSync(() => placeAnchor(A("s1", null), {})), "bad-view");
+});
+test("R5 (finding 5) a refusal message never quotes more than a bounded part of the file: a 200,000-character key, format or version cannot make the message long", async () => {
+  const huge = "k".repeat(200000);
+  const lens = [];
+  for (const mutate of [(f) => { f.notes[0].anchor[huge] = 1; }, (f) => { f.format = huge; }, (f) => { f.v = huge; }, (f) => { f.notes[0][huge] = 1; f.notes[0].anchor.step = { lang: "en", key: "1", text_sha256: H("a"), first_words: "w", [huge]: 1 }; }]) {
+    const f = goodFile(); mutate(f);
+    let err; try { await mk().desk.importFile(JSON.stringify(f), { confirm: () => true }); } catch (e) { err = e; }
+    assert.ok(err instanceof NotesError, "expected a refusal");
+    lens.push(err.message.length);
+    assert.ok(err.message.length <= 400, "message length " + err.message.length);
+  }
+  assert.equal(lens.length, 4);
+});
+test("R6 (nit) times must be real: 2026-02-31 and T24:00:00 are refused as bad-shape; a real leap day is accepted", async () => {
+  await refuse((f) => { f.notes[0].created = "2026-02-31T00:00:00.000Z"; }, "bad-shape", ["1", "created"]);
+  await refuse((f) => { f.notes[1].updated = "2026-01-01T24:00:00.000Z"; }, "bad-shape", ["2", "updated"]);
+  await refuse((f) => { f.notes[2].created = "2026-13-01T00:00:00.000Z"; }, "bad-shape", ["3", "created"]);
+  const f = goodFile(); f.notes[0].created = "2028-02-29T00:00:00.000Z"; f.notes[0].updated = "2028-02-29T00:00:00.000Z";
+  const b = mk(); await b.desk.importFile(JSON.stringify(f), { confirm: () => true });
+  assert.equal(b.desk.getNote(ID(1)).created, "2028-02-29T00:00:00.000Z");
+});
+test("R6b (nit) an injected clock that returns something that is not an ISO time is refused as bad-time, and nothing is written", () => {
+  for (const bad of ["yesterday", "", undefined, 5, "2026-02-31T00:00:00.000Z"]) {
+    const { storage, desk } = mk({ now: () => bad });
+    assert.equal(codeSync(() => desk.addNote(A("s"), "t")), "bad-time");
+    assert.equal(storage.length, 0);
+  }
+});
+test("R7 (survivor M41) importing over a stored record that cannot be read never overwrites it: the import is stored as a conflict copy beside it, the bad value is intact, and it is counted as a conflict", async () => {
+  const a = mk({ now: clock(T1), randomId: ids(ID(1)) }); a.desk.addNote(A("s"), "theirs");
+  const storage = new FakeStorage({ [NOTE_PREFIX + ID(1)]: "{not json" });
+  const b = mk({ storage });
+  const file = a.desk.exportAll().file;
+  assert.deepEqual(await b.desk.previewImport(file), { added: 0, newer: 0, unchanged: 0, conflicts: 1, older: 0 });
+  const r = await b.desk.importFile(file, { confirm: () => true });
+  assert.equal(r.conflicts, 1);
+  assert.equal(storage.getItem(NOTE_PREFIX + ID(1)), "{not json");
+  assert.equal(b.desk.getNote(copyId(ID(1), T1, "theirs")).copy_of, ID(1));
+  assert.equal(storage.length, 2);
+});
+test("R8 (survivor M46) the recent list failing to save after every note was saved: import-stopped, .saved lists all notes, .notSaved is empty, and the message says the recent list was not saved", async () => {
+  const a = seeded(); const file = a.desk.exportAll().file;      /* 3 notes + a recent list */
+  const storage = new FakeStorage(); const b = mk({ storage });
+  storage.failWriteAfter = 3;                                    /* three note writes succeed, the recent write fails */
+  let err; try { await b.desk.importFile(file, { confirm: () => true }); } catch (e) { err = e; }
+  assert.ok(err instanceof NotesError); assert.equal(err.code, "import-stopped");
+  assert.deepEqual(err.saved, [ID(1), ID(2), ID(3)]); assert.deepEqual(err.notSaved, []);
+  assert.ok(/recent list/.test(err.message), err.message);
+  assert.equal(b.desk.listNotes().notes.length, 3);
+});
+test("R9 (survivor M48) editing an import-conflict copy keeps its copy_of", async () => {
+  const a = mk({ now: clock(T1), randomId: ids(ID(1)) }); a.desk.addNote(A("s"), "theirs");
+  const b = mk({ now: clock(T1, T2), randomId: ids(ID(1)) }); b.desk.addNote(A("s"), "mine");
+  await b.desk.importFile(a.desk.exportAll().file, { confirm: () => true });
+  const cid = copyId(ID(1), T1, "theirs");
+  const e = b.desk.updateNote(cid, "edited copy");
+  assert.equal(e.copy_of, ID(1)); assert.equal(b.desk.getNote(cid).copy_of, ID(1));
+});
+test("R10 (survivor M52) deleteNote when the storage refuses the removal is a stated error, never a silent true; deleting an unreadable record is the reader's explicit act: it is removed and says true", () => {
+  const storage = new FakeStorage(); const { desk } = mk({ storage });
+  const r = desk.addNote(A("s"), "t");
+  storage.removeItem = () => { throw new Error("denied"); };
+  assert.equal(codeSync(() => desk.deleteNote(r.id)), "storage-unavailable");
+  const s2 = new FakeStorage({ [NOTE_PREFIX + ID(5)]: "{not json" }); const d2 = createDesk({ storage: s2 });
+  assert.equal(d2.deleteNote(ID(5)), true); assert.equal(s2.length, 0);
+  assert.equal(d2.deleteNote(ID(5)), false);
+});
+test("R11 (survivor M16) the merged recent list is capped at 20 on import, newest first", async () => {
+  const mkAt = (n) => `2026-11-29T10:${String(n).padStart(2, "0")}:00.000Z`;
+  const a = mk({ now: clock(...Array.from({ length: 15 }, (_, i) => mkAt(30 + i))) });
+  for (let i = 0; i < 15; i++) a.desk.markOpened({ statement: "a" + i, step: null });
+  const b = mk({ now: clock(...Array.from({ length: 15 }, (_, i) => mkAt(i))) });
+  for (let i = 0; i < 15; i++) b.desk.markOpened({ statement: "b" + i, step: null });
+  await b.desk.importFile(a.desk.exportAll().file, { confirm: () => true });
+  const r = b.desk.recent();
+  assert.equal(r.length, 20); assert.equal(r[0].statement, "a14"); assert.equal(r[14].statement, "a0"); assert.equal(r[15].statement, "b14"); assert.equal(r[19].statement, "b10");
+});
+test("R12 (survivor M33) stopped() is null when the stored 'at' is not a real time", () => {
+  const { storage, desk } = mk();
+  storage.m.set(STOPPED_KEY, JSON.stringify({ statement: "s", pin: "p", step: null, at: "yesterday" })); assert.equal(desk.stopped(), null);
+  storage.m.set(STOPPED_KEY, JSON.stringify({ statement: "s", pin: "p", step: null, at: "2026-02-31T00:00:00.000Z" })); assert.equal(desk.stopped(), null);
+  storage.m.set(STOPPED_KEY, JSON.stringify({ statement: "s", pin: "p", step: null })); assert.equal(desk.stopped(), null);
+});
+test("R13 (survivor M44) confirm must answer exactly true: 1, 'yes', {} and a Promise of them write nothing", async () => {
+  const file = seeded().desk.exportAll().file;
+  for (const answer of [1, "yes", {}, [], "true"]) {
+    const b = mk(); const r = await b.desk.importFile(file, { confirm: () => answer });
+    assert.equal(r.written, false); assert.equal(b.storage.length, 0);
+    const r2 = await b.desk.importFile(file, { confirm: () => Promise.resolve(answer) }); assert.equal(r2.written, false);
+  }
+});
+test("R14 (survivors R2-R4, R9) order of notes on a statement: step notes follow READING order (not key order); the same slot is by created, then by id when created is equal; a card note comes before step notes", () => {
+  const { desk } = mk({ now: clock(T1, T1, T1, T1, T1, T1), randomId: ids(ID(9), ID(3), ID(5), ID(4)) });
+  noteWith(desk, "s1", stepOf("3", H("a")), "at 3, id 9"); noteWith(desk, "s1", stepOf("1", H("b")), "at 1, id 3");
+  noteWith(desk, "s1", stepOf("3", H("a")), "at 3, id 5"); noteWith(desk, "s1", null, "card, id 4");
+  const out = placed(desk.listNotes().notes, view(["s1"], { "s1|en": R(["3", "a"], ["1", "b"]) }));    /* reading order: 3 then 1 */
+  assert.deepEqual(out.placed.map((p) => p.note.text), ["card, id 4", "at 3, id 5", "at 3, id 9", "at 1, id 3"]);
+});
+test("R15 (survivor R10) placeAnchor refuses what it cannot read: null, a non-object, no statement, a step that is not null or an object (bad-anchor)", () => {
+  const v = view(["s1"], {});
+  for (const a of [null, undefined, 5, "s1", {}, { statement: "" }, { statement: "s1", step: "2" }, { statement: 5, step: null }]) assert.equal(codeSync(() => placeAnchor(a, v)), "bad-anchor", JSON.stringify(a));
 });
