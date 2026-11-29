@@ -137,9 +137,9 @@ export function makeFormEl(doc) {
     const node = d.createElement(tag);
     /* One snapshot of the attributes (own enumerable string keys, each value read exactly once); validate and set from it only. */
     const entries = attrs ? Object.entries(attrs) : [];
-    /* One normalisation of the children: none, or a real Array, copied once; every later check and loop uses the copy. */
+    /* One normalisation of the children: none, or a real Array, copied once with Array.from (an own slice on the array cannot change the copy); every later check and loop uses the copy. */
     if (children !== undefined && children !== null && !Array.isArray(children)) throw new TypeError("children must be an array: bad child list");
-    const kids = children ? children.slice() : [];
+    const kids = children ? Array.from(children) : [];
     for (const [name, value] of entries) {
       checkFormAttr(tag, name, value);
       node.setAttribute(name, value);
