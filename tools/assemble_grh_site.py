@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """The page of the new map: the data tree of the skeleton builder, plus the shell, the engine, the page layer and the stylesheet, plus a manifest, as ONE flat tree.
 
-usage: assemble_grh_site.py --data DIR --pin COMMIT --strings strings.json --shell shell.html --out OUT_DIR [--graph-src DIR]
+usage: assemble_grh_site.py --data DIR --pin COMMIT --strings strings.json --shell shell.html --out OUT_DIR [--graph-src DIR] [--preview]
        assemble_grh_site.py --selftest [--only ID,ID]
+
+FOR PUBLICATION: a tree is for publication when its index.json holds `"for_publication": true` (the JSON value true; the stamp `build_grh_skeleton.py --for-publication` writes). The tool REFUSES a tree
+without it by default (`ASM-STAMP index.json unstamped`, exit 1, nothing written: absent, "true", 1, null and false are all absent). `--preview` (a flag with no value, once) is the only way to assemble
+an unstamped tree: the run then prints one line, `PREVIEW: not for publication`, first on stdout, when it has assembled. `--preview` on a stamped tree is accepted and prints no such line (the line says the
+tree is not for publication, and this one is). A missing index.json is `ASM-DATA index.json missing`, as before.
 
 The tool writes, from the data of `build_grh_skeleton.py` (index.json, spine.json, uses.json, step/<id>.json; DATA holds nothing else), the graph assets of `build_site._graph_assets`,
 and a page made by `build_site._graph_page`, the tree below, FLAT (the page loads its data and scripts relative to its own address):
@@ -107,33 +112,51 @@ CREDITS_DIR = "credits/"            # its folder: the href of the About link (A2
 CREDITS_REPO = "https://github.com/lsernau/grh-lean/"   # the one repository the credits page may link to (A27), at the run's own --pin
 ABOUT_CREDITS_KEYS = ("about_credits_before", "about_credits_link", "about_credits_after")   # the three strings keys of the About link, required when --page is given (A24)
 NO_PAGE_NOTE = "note: no credits page (--page credits/index.html=PATH); place.mjs refuses a tree without it"   # the second line of the success report of a run without --page (A20)
+TRY_REL = "try/index.html"          # the second path `--page` may name: the "What to try" page (contract 32, A1)
+TRY_DIR = "try/"                    # its folder: the href of the shell links (A3) and the base its refs resolve against (A2)
+TRY_LINK_KEY = "try_link"           # the one strings key of the shell links, required when the try page is given (A3 revised)
+TRY_FIRST_MARKER = b"<!--try:first-->"       # in the shell, once or twice (each just before an About button): replaced by TRY_FIRST_SEP-shaped link bytes
+TRY_FALLBACK_MARKER = b"<!--try:fallback-->"  # in the shell, at most once (a line of the fallback block)
+TRY_FIRST_MAX = 2                   # the most occurrences of the first marker (the real shell holds two); more is `marker-many first`
+TRY_FALLBACK_MAX = 1                # the most occurrences of the fallback marker; more is `marker-many fallback`
+TRY_FIRST_SEP = " "                 # what follows the first link: the separator before the About button that follows it in the header row
+TRY_FALLBACK_WRAP = ("<p>", "</p>")  # what wraps the fallback link: a line of the fallback block
+TRY_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")   # the shape of a step id in `../#ID` (A2): no percent-encoding, compared as written
 SCOPE_KEY = "front_scope_line"      # the shell key PR C lets the page carry besides GRAPH_SHELL_KEYS (A7)
 READINGS_FRONT_KEY = "readings_front"   # the shell key whose strings value is the template of the readings front line (A18)
 READINGS_KEY = "readings"           # the key of index.json that holds the list of reading notes, one row per note (A18; the real name is still being asked: ONE constant, used everywhere)
 SHELL_KEYS = bs.GRAPH_SHELL_KEYS + ("front_scope_line", "readings_front")   # the `{{S:key}}` tokens the shell may hold: the builder's eleven, the scope line (A7), the readings front line (A18)
 PAGE_SECTION_ATTRS = (("data-page-feedback", "off"),)   # A7, A8
-CODES = ("ASM-DATA", "ASM-PIN", "ASM-OUT", "ASM-ASSET", "ASM-SINK", "ASM-PAGE", "ASM-STRINGS", "ASM-READINGS", "ASM-STATIC")   # the codes of a refusal line: `<CODE> <what> <reason>`
+CODES = ("ASM-DATA", "ASM-PIN", "ASM-OUT", "ASM-ASSET", "ASM-SINK", "ASM-PAGE", "ASM-STRINGS", "ASM-READINGS", "ASM-STATIC", "ASM-STAMP")   # the codes of a refusal line: `<CODE> <what> <reason>`
+STAMP_KEY = "for_publication"       # the key of index.json that `build_grh_skeleton.py --for-publication` writes, as the JSON value true: the stamp of a tree that is for publication
+PREVIEW_LINE = "PREVIEW: not for publication"   # the one line a `--preview` run prints (first on stdout) when it assembled a tree that carries no stamp
 DATA_REASONS = ("symlink", "not-regular", "too-large", "encoding", "unexpected", "missing")   # the reasons of ASM-DATA
 
 _OPTIONS = ("--data", "--pin", "--strings", "--shell", "--out", "--graph-src", "--page")
 _PIN = re.compile(r"[0-9a-f]{40}")
-USAGE = ("usage: assemble_grh_site.py --data DIR --pin COMMIT --strings strings.json --shell shell.html --out OUT_DIR [--graph-src DIR] [--page credits/index.html=PATH]\n"
+USAGE = ("usage: assemble_grh_site.py --data DIR --pin COMMIT --strings strings.json --shell shell.html --out OUT_DIR [--graph-src DIR] [--page credits/index.html=PATH] [--page try/index.html=PATH] [--preview]\n"
          "       assemble_grh_site.py --selftest [--only ID,ID]")
 
 
 def _parse(a):
-    """{data, pin, strings, shell, out, graph-src[, page]} or None: each option once, with a value; --pin a 40-hex string (lower case); --page `credits/index.html=PATH` with a non-empty PATH
-    (`page` is the PATH); nothing else; --graph-src defaults to build_site.GRAPH_SRC."""
+    """{data, pin, strings, shell, out, graph-src[, page][, try]} or None: each option once, with a value; --pin a 40-hex string (lower case); --page `REL=PATH` with a non-empty PATH, once for each of
+    the two RELs `credits/index.html` (`page` is the PATH) and `try/index.html` (`try` is the PATH), in either order, independent; `--preview` once, with no value (`preview` is then True); nothing else;
+    --graph-src defaults to build_site.GRAPH_SRC."""
     opts, i = {}, 0
     while i < len(a):
-        if a[i] in _OPTIONS and a[i][2:] not in opts and i + 1 < len(a):
-            opts[a[i][2:]] = a[i + 1]
-            if a[i] == "--page":   # REL=PATH: REL exactly CREDITS_REL, PATH not empty (split at the first `=`)
-                rel, eq, path = a[i + 1].partition("=")
-                if rel != CREDITS_REL or not eq or not path:
-                    return None
-                opts["page"] = path
+        if a[i] == "--page" and i + 1 < len(a):   # REL=PATH: REL exactly CREDITS_REL or TRY_REL, each once, PATH not empty (split at the first `=`)
+            rel, eq, path = a[i + 1].partition("=")
+            key = {CREDITS_REL: "page", TRY_REL: "try"}.get(rel)
+            if key is None or not eq or not path or key in opts:
+                return None
+            opts[key] = path
             i += 2
+        elif a[i] in _OPTIONS and a[i] != "--page" and a[i][2:] not in opts and i + 1 < len(a):
+            opts[a[i][2:]] = a[i + 1]
+            i += 2
+        elif a[i] == "--preview" and "preview" not in opts:   # the one option with no value: once
+            opts["preview"] = True
+            i += 1
         else:
             return None
     if not {"data", "pin", "strings", "shell", "out"} <= set(opts) or not _PIN.fullmatch(opts["pin"]):
@@ -210,12 +233,12 @@ def _stage_data(opts):
             _data_steps(data, path, raws, lines)
         else:
             lines.append(f"ASM-DATA {name} {_other(path)}")
-    for key in ("strings", "shell") + (("page",) if "page" in opts else ()):   # named as given on the command line
+    for key in ("strings", "shell") + (("page",) if "page" in opts else ()) + (("try",) if "try" in opts else ()):   # named as given on the command line
         p = opts[key]
         raws[key] = _data_read(os.path.dirname(os.path.abspath(p)), p, TOP_READ_LIMIT, p, lines)
     objs = {}
     for name, raw in raws.items():
-        if raw is None or name in ("shell", "page"):
+        if raw is None or name in ("shell", "page", "try"):
             continue
         try:
             obj = json.loads(raw.decode("utf-8"))
@@ -329,7 +352,63 @@ def _ref_problems(page, names, base="", label=None, link_pin=None):
     return [f"ASM-PAGE {label + ': ' if label else ''}{ref} {reason}" for (ref, reason), _where in sorted(seen.items(), key=lambda kv: kv[1])]
 
 
-def _stage_page(shell_bytes, assets, strings, index, names, credits=None, pin=None):
+def _try_link_problems(page, steps):
+    """THE LINK RULE of the try page (A2): [`ASM-PAGE try/index.html: <ref> not-a-step|link`], one line for each distinct (ref, word), ordered by the place of its first occurrence in the page. A LINK is an `<a>`
+    element (tag and attribute names in any case) with an `href` attribute; a bare `href` with no value is an EMPTY href (as a browser reads it), a link; an `<a>` with no `href` is not a link; every `href`
+    of the element counts. The ref is the value with control whitespace (tab, newline, carriage return) dropped and then stripped, as `_ref_problems` shows it. It must be exactly `../` (the map), or `../#ID`
+    with ID of the shape TRY_ID, and that ID one of `steps` (the step ids of the data being assembled; a well-formed ID that is not one is `not-a-step`), or `../credits/` (whether the credits page is in the
+    tree is the ref check's business, not this rule's); anything else, including an ID of another shape (upper case, trailing text, percent-encoded, a backslash), is `link`."""
+    seen = {}
+
+    class P(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag != "a":
+                return
+            for k, v in attrs:
+                if k != "href":
+                    continue
+                shown = "".join(ch for ch in (v or "") if ch not in "\t\n\r").strip()
+                if shown in ("../", "../" + CREDITS_DIR):
+                    continue
+                if shown.startswith("../#") and TRY_ID.fullmatch(shown[4:]):
+                    word = None if shown[4:] in steps else "not-a-step"
+                else:
+                    word = "link"
+                if word:
+                    seen.setdefault((shown, word), self.getpos())
+
+    parser = P()
+    parser.feed(page)
+    parser.close()
+    return [f"ASM-PAGE {TRY_REL}: {ref} {word}" for (ref, word), _where in sorted(seen.items(), key=lambda kv: kv[1])]
+
+
+def _try_link_token_problem(link):
+    """None, or the refusal line `ASM-STRINGS try_link token`: a `link` holding the two characters `{{`. The markers are filled before the page build expands `{{S:key}}`, so such a value would be filled
+    silently; the builder's rule is that no `{{` is brought by a value. The shell checker calls this same helper."""
+    return f"ASM-STRINGS {TRY_LINK_KEY} token" if isinstance(link, str) and "{{" in link else None
+
+
+def _try_shell(shell_bytes, link):
+    """(bytes, [lines]): A3 (revised and amended). The shell with the two markers handled, and the faults of the markers. With `link` a str (the page is given), every occurrence of TRY_FIRST_MARKER is replaced by
+    `<a href="try/">` + the escaped `link` + `</a>` + TRY_FIRST_SEP and every occurrence of TRY_FALLBACK_MARKER by TRY_FALLBACK_WRAP around `<a href="try/">` + the escaped `link` + `</a>`; a marker with no
+    occurrence is `ASM-PAGE try-link marker-missing first|fallback`. With `link` None (no page) every occurrence of both is removed. More than TRY_FIRST_MAX occurrences of the first marker, or more than
+    TRY_FALLBACK_MAX of the fallback one, is `ASM-PAGE try-link marker-many first|fallback` with or without the page. The shell is handled as bytes; a shell with no marker comes back as it was."""
+    anchor = '<a href="' + TRY_DIR + '">' + _e(link or "") + "</a>"
+    plan = (("first", TRY_FIRST_MARKER, TRY_FIRST_MAX, (anchor + TRY_FIRST_SEP).encode("utf-8")),
+            ("fallback", TRY_FALLBACK_MARKER, TRY_FALLBACK_MAX, (TRY_FALLBACK_WRAP[0] + anchor + TRY_FALLBACK_WRAP[1]).encode("utf-8")))
+    lines = []
+    for name, marker, most, new in plan:
+        n = shell_bytes.count(marker)
+        if n > most:
+            lines.append(f"ASM-PAGE try-link marker-many {name}")
+        elif n == 0 and link is not None:
+            lines.append(f"ASM-PAGE try-link marker-missing {name}")
+        shell_bytes = shell_bytes.replace(marker, new if link is not None else b"")
+    return shell_bytes, lines
+
+
+def _stage_page(shell_bytes, assets, strings, index, names, credits=None, pin=None, try_page=None, steps=()):
     """(lines, page): A7 and A18. The page is the builder's `_graph_page` over the Lean shell, `cards` empty, `about` the escaped about_text in one paragraph, the section carrying
     `data-page-feedback="off"`; then the builder's own element, static, head and surface checks over the assembled page. With `credits` (the bytes of the credits page, A21) the About block holds a
     second paragraph, the link to it (A24), and the credits page is checked (A22, A23) in the same stage: its lines come after the index.html lines."""
@@ -341,6 +420,19 @@ def _stage_page(shell_bytes, assets, strings, index, names, credits=None, pin=No
             lines.append(f"ASM-STRINGS {key} not-a-string")
         elif key in ABOUT_CREDITS_KEYS and not strings[key]:
             lines.append(f"ASM-STRINGS {key} missing")
+    link = None   # contract 32, A3: the try link's words, read only when the try page is given; the markers are handled BEFORE any token of the shell is read, and their faults join this stage's lines
+    if try_page is not None:
+        if TRY_LINK_KEY not in strings:
+            lines.append(f"ASM-STRINGS {TRY_LINK_KEY} missing")
+        elif not isinstance(strings[TRY_LINK_KEY], str):
+            lines.append(f"ASM-STRINGS {TRY_LINK_KEY} not-a-string")
+        elif not strings[TRY_LINK_KEY]:
+            lines.append(f"ASM-STRINGS {TRY_LINK_KEY} empty")
+        elif _try_link_token_problem(strings[TRY_LINK_KEY]):
+            lines.append(_try_link_token_problem(strings[TRY_LINK_KEY]))
+        link = strings[TRY_LINK_KEY] if isinstance(strings.get(TRY_LINK_KEY), str) else ""
+    shell_bytes, marker_lines = _try_shell(shell_bytes, link)
+    lines += marker_lines
     seen = set()   # A28: every other key a shell token names, in the order the tokens first appear (the builder's own token pattern); readings_front is A18's, below
     for mt in _GRAPH_TOKEN.finditer(shell_bytes.decode("utf-8")):
         key = mt.group(1)
@@ -378,6 +470,11 @@ def _stage_page(shell_bytes, assets, strings, index, names, credits=None, pin=No
         cpage = credits.decode("utf-8")
         lines += [f"ASM-PAGE {pb} found in {CREDITS_REL}" for pb in static_problems(cpage, "") + element_problems(cpage) + head_meta_problems(cpage) + link_problems(cpage)]
         lines += _ref_problems(cpage, names, CREDITS_DIR, CREDITS_REL, link_pin=pin)   # A27: the run's own pin, for the one repository the page may link to
+    if try_page is not None:   # contract 32, A2: a plain document too, refs from its own folder, NO link_pin (no outbound link), then THE LINK RULE
+        tpage = try_page.decode("utf-8")
+        lines += [f"ASM-PAGE {pb} found in {TRY_REL}" for pb in static_problems(tpage, "") + element_problems(tpage) + head_meta_problems(tpage) + link_problems(tpage)]
+        lines += _ref_problems(tpage, names, TRY_DIR, TRY_REL)
+        lines += _try_link_problems(tpage, steps)
     return lines, (None if lines else page)
 
 
@@ -385,6 +482,11 @@ def run(opts):
     """The whole of A1 to A18: every check before the first write; one `ASM-<CODE> <what> <reason>` line per refusal of the first stage that fails, exit 1; 0 built."""
     pin, out = opts["pin"], opts["out"]
     lines, raws, objs = _stage_data(opts)
+    stamped = False
+    if not lines:   # the stamp stage: right after the data stage (it reads the parsed index.json), before the pin stage; `--preview` skips this stage and no other
+        stamped = objs["index.json"].get(STAMP_KEY) is True   # `is True`: the JSON value true and nothing else (not "true", not 1)
+        if not stamped and "preview" not in opts:
+            lines = ["ASM-STAMP index.json unstamped"]
     if not lines:
         lines = _stage_pin(pin, objs)
     if lines:
@@ -410,13 +512,13 @@ def run(opts):
     if errors:
         print("\n".join("ASM-SINK " + e[2] for e in errors))
         return 1
-    names = set(DATA_FIXED) | set(steps) | set(assets) | {"index.html", "manifest.json"} | ({CREDITS_REL} if "page" in raws else set())   # the names the tree will hold (manifest.json is written after the page, and is a file of the tree)
-    lines, page = _stage_page(shell_bytes, assets, objs["strings"], objs["index.json"], names, raws.get("page"), pin=pin)
+    names = set(DATA_FIXED) | set(steps) | set(assets) | {"index.html", "manifest.json"} | ({CREDITS_REL} if "page" in raws else set()) | ({TRY_REL} if "try" in raws else set())   # the names the tree will hold (manifest.json is written after the page, and is a file of the tree)
+    lines, page = _stage_page(shell_bytes, assets, objs["strings"], objs["index.json"], names, raws.get("page"), pin=pin, try_page=raws.get("try"), steps={s[len("step/"):-len(".json")] for s in steps})
     if lines:
         print("\n".join(lines))
         return 1
     pairs = ([("index.json", index_bytes), ("spine.json", raws["spine.json"]), ("uses.json", raws["uses.json"])] + [(rel, raws[rel]) for rel in steps]
-             + ([(CREDITS_REL, raws["page"])] if "page" in raws else []) + sorted(assets.items()) + [("index.html", page.encode("utf-8"))])
+             + ([(CREDITS_REL, raws["page"])] if "page" in raws else []) + ([(TRY_REL, raws["try"])] if "try" in raws else []) + sorted(assets.items()) + [("index.html", page.encode("utf-8"))])
     names = [rel for rel, _data in pairs]
     lines = ["ASM-ASSET " + " ".join(e[1:]) for e in _graph_asset_errors(index["assets"], {"graph/" + rel: data for rel, data in pairs})]   # empty by construction
     lines += [f"ASM-OUT {rel} twice" for rel in sorted(set(r for r in names if names.count(r) > 1))]
@@ -439,6 +541,8 @@ def run(opts):
     except OSError as e:
         print(f"ASM-OUT {out} {e.strerror or type(e).__name__}")
         return 1
+    if not stamped:   # only a `--preview` run gets here with no stamp; `--preview` on a stamped tree is accepted and says nothing
+        print(PREVIEW_LINE)
     print(f"assembled {len(steps)} steps, {len(files)} files, into {out}")
     if "page" not in raws:   # A20
         print(NO_PAGE_NOTE)
@@ -458,6 +562,7 @@ def main(argv):
 
 # ==== self-test ====
 # Everything above this marker is the tool; everything below is the self-test. Case A16 reads the text above the marker (and only that) for anything that could execute what the tool reads.
+# A run of the self-test on a mutated copy of the tool (a mutant run) reddens the 22 M-controls (M-a to M-v) as well as the cases the mutant is aimed at, because any mutant breaks the baseline each of them compares against, so the reader of a mutant run expects them red.
 import ast
 import contextlib
 import hashlib
@@ -693,18 +798,25 @@ def _world(d, big=False, scope=False, strings=None, shell=None, pin=PIN):
     return w
 
 
-def _argv(w, pin=PIN, drop=(), **over):
+def _argv(w, pin=PIN, drop=(), preview=True, **over):
     pairs = [("--data", w["data"]), ("--pin", pin), ("--strings", w["strings"]), ("--shell", w["shell"]), ("--out", w["out"]), ("--graph-src", w["gsrc"])]
-    return [x for k, v in pairs if k not in drop for x in (k, over.get(k[2:], v))] + list(w.get("page_argv", ()))   # a world made by `_page_world` also passes --page (A20 on)
+    return (["--preview"] if preview else []) + [x for k, v in pairs if k not in drop for x in (k, over.get(k[2:], v))] + list(w.get("page_argv", ()))   # a world made by `_page_world` also passes --page (A20 on); every fixture is an unstamped tree, so every run is a preview build (the P11 cases pass `preview=False`)
 
 
-def _cli(argv, env=None, cwd=None, preexec=None):
+def _cli_raw(argv, env=None, cwd=None, preexec=None):
     """(exit code, stdout lines, stderr) of the tool run in a SUBPROCESS (`-I`, 60 s timeout: a tool that blocks on a FIFO fails the case, it does not hang the self-test).
     The stub's NotImplementedError is `_Absent`: the case is red because the behaviour is absent."""
     r = _spawn([sys.executable, "-I", TOOL] + argv, 60, capture_output=True, text=True, env=env, cwd=cwd, preexec_fn=preexec)
     if "NotImplementedError: phase 2" in r.stderr:
         raise _Absent("behaviour absent: the stub raised NotImplementedError('phase 2')")
     return r.returncode, r.stdout.splitlines(), r.stderr
+
+
+def _cli(argv, env=None, cwd=None, preexec=None):
+    """`_cli_raw` with the one PREVIEW line a `--preview` run of an unstamped tree prints first on stdout taken off: every fixture is built through `_argv`, which passes `--preview`, and the older cases
+    assert the success report and the refusal lines alone. The P11 cases, which assert that line, read `_cli_raw`."""
+    rc, lines, err = _cli_raw(argv, env, cwd, preexec)
+    return rc, (lines[1:] if "--preview" in argv and lines[:1] == [PREVIEW_LINE] else lines), err
 
 
 def _refused(w, argv, want, what, out_state="absent"):
@@ -826,6 +938,113 @@ def _no_feedback(page):
     return page.replace(' data-page-feedback="off"', "")
 
 
+# ---- the "What to try" page (A29 on): the literals below are the contract's own (section 32), NOT read from the tool's constants, so a wrong constant is a red case.
+TRY_TEST_REL = "try/index.html"
+TRY_MARKS = ("<!--try:first-->", "<!--try:fallback-->")   # the two shell markers, each at most once
+TRY_LINK_WORDS = "What to try"
+TRY_PAGE_TEXT = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Synthetic try page</title>
+<style>body { margin: 2em; }</style>
+</head>
+<body>
+<main>
+<h1>Synthetic try page</h1>
+<p>Invented words only: blenk, ostrava, quillion.</p>
+</main>
+</body>
+</html>
+"""   # SYNTHETIC (invented words), scanner-clean, no ref and no link at all
+
+
+def _try_text(body="", head_add="", drop_viewport=False):
+    t = TRY_PAGE_TEXT.replace("</main>", body + "</main>").replace("</head>", head_add + "</head>")
+    return t.replace(VIEWPORT_LINE, "") if drop_viewport else t
+
+
+def _shell_try(first=1, fallback=1):
+    """SHELL with the first marker `first` times, each just before an About button (the first in the links paragraph of the first screen, each further one in a paragraph of its own after it, the shape of
+    the real shell's intro bar), and the fallback marker `fallback` times as a line of the fallback block."""
+    s = SHELL.replace('<p class="links"><button', '<p class="links">' + TRY_MARKS[0] * min(first, 1) + "<button", 1)
+    bars = "".join('<p class="bar">' + TRY_MARKS[0] + f'<button type="button" id="graph-about-open-bar{i}" class="linkbtn">{{{{S:about_link}}}}</button></p>\n' for i in range(1, first))
+    s = s.replace("</header>\n", bars + "</header>\n", 1)
+    s = s.replace("<p>{{S:fallback_sentence}}</p>\n", "<p>{{S:fallback_sentence}}</p>\n" + (TRY_MARKS[1] + "\n") * fallback, 1)
+    if (s.count(TRY_MARKS[0]), s.count(TRY_MARKS[1])) != (first, fallback):
+        raise _FixtureError("the synthetic shell does not hold the markers asked for")
+    return s
+
+
+def _try_strings(**over):
+    """The `--strings` file of a run with the try page: the credits keys (harmless when no credits page is given) and `try_link`."""
+    return _page_strings(**dict({"try_link": TRY_LINK_WORDS}, **over))
+
+
+def _try_world(d, body=None, credits=False, shell=None, strings_over=None, text=None, big=False):
+    """`_world` over the marker shell, plus a try page file `try.html` (the text `text`, or `_try_text(body)` with `{id}` replaced by the first step id of the case's data; neither: no try page) and, with
+    `credits`, a credits page file. `w["page_argv"]` carries one `--page REL=PATH` for each page given (credits first)."""
+    w = _world(d, strings=_try_strings(**(strings_over or {})), shell=_shell_try() if shell is None else shell, big=big)
+    w["step_id"] = _step_names(w["files"])[0][len("step/"):-len(".json")]
+    argv = []
+    if credits:
+        w["page"] = os.path.join(d, "credits.html")
+        _put(w["page"], CREDITS_PAGE)
+        argv += ["--page", TEST_REL + "=" + w["page"]]
+    if text is None and body is not None:
+        text = _try_text(body.replace("{id}", w["step_id"]))
+    if text is not None:
+        w["try"] = os.path.join(d, "try.html")
+        _put(w["try"], text)
+        argv += ["--page", TRY_TEST_REL + "=" + w["try"]]
+    w["page_argv"] = argv
+    return w
+
+
+def _try_built(w, credits):
+    """(ok, why, tree): the run builds, with the success line (and the note line when no credits page is given) and nothing on stderr."""
+    rc, lines, err = _cli(_argv(w))
+    tree = _read_tree(w["out"])[0] if os.path.isdir(w["out"]) else {}
+    want = [f"assembled {len(_step_names(w['files']))} steps, {len(tree)} files, into {w['out']}"] + ([] if credits else [NO_PAGE_LINE])
+    ok, why = _eq((rc, lines, err), (0, want, ""))
+    return ok, why, tree
+
+
+def _exact_lines(w, want, what):
+    """(ok, why): the run exits 1 with EXACTLY the lines `want`, in that order (the order of the lines is the contract here), no traceback, OUT_DIR not created."""
+    rc, lines, err = _cli(_argv(w))
+    ok, why = _eq((rc, lines, "Traceback" in err, os.path.exists(w["out"])), (1, want, False, False))
+    return ok, f"{what}: {why}"
+
+
+# the link-rule refusals of the try page, one case each (A32-<suffix>): (suffix, the href as the page holds it, a credits page in the tree, the ref check's word or None, the link rule's word, builder's static line)
+TRY_FORMS = (
+    ("unknown-id", "../#nope", False, None, "not-a-step", False),
+    ("index-html", "../index.html", False, None, "link", False),
+    ("empty-fragment", "../#", False, None, "link", False),
+    ("query", "../?x", False, None, "link", False),
+    ("credits-fragment", "../credits/#x", True, None, "link", False),
+    ("fragment-only", "#frag", False, None, "link", False),
+    ("empty-href", "", False, None, "link", False),
+    ("credits-own-folder", "credits/", True, "missing", "link", False),
+    ("credits-no-slash", "../credits", True, "missing", "link", False),
+    ("uppercase-id", "../#LEAN-MAIN", False, None, "link", False),
+    ("trailing-text", "../#lean-main/more", False, None, "link", False),
+    ("percent-encoded", "../#lean%2Dmain", False, None, "link", False),
+    ("backslash", "..\\#lean-main", False, None, "link", False),
+    ("hyphen-trailing", "../#lean-main-", False, None, "link", False),
+    ("hyphen-double", "../#lean--main", False, None, "link", False),
+    ("hyphen-leading", "../#-lean-main", False, None, "link", False),
+    ("absolute-https", "https://example.org/x", False, "absolute", "link", True),
+    ("mailto", "mailto:someone@example.org", False, "absolute", "link", False),
+    ("repo-link-at-pin", "https://github.com/lsernau/grh-lean/tree/" + PIN, False, "absolute", "link", True),
+)
+PUB_CASE_IDS = ("P11a", "P11b", "P11c", "P11d", "P11e", "P11f", "P11g", "P11h")   # the cases of the for-publication contract, the assembler's half (C9, cell P11)
+TRY_CASE_IDS = ("A29", "A30", "A31") + tuple("A32-" + f[0] for f in TRY_FORMS) + ("A33", "A34", "A35", "A36", "A37", "A38", "A39", "A40", "A41", "A42", "A43", "A44")
+
+
 def _limit_writes(n):
     """A preexec function: no file of the child may exceed n bytes (SIGXFSZ ignored, so a write fails with EFBIG instead of killing the child)."""
     def f():
@@ -838,7 +1057,7 @@ def _limit_writes(n):
 
 # ---------------------------------------------------------------- the mutation controls: exact specifications, for phase 2 to turn into live checks
 
-CLAUSES = tuple(f"A{i}" for i in range(1, 19)) + ("A7b-element", "A7b-static", "A7b-head", "A7b-surface", "A11b", "A11b-attrs", "A19", "A19-call") + tuple(f"A{i}" for i in range(20, 29))   # A7b is four cases, one per check the builder's `_run` applies; A11b and A19 are two
+CLAUSES = tuple(f"A{i}" for i in range(1, 19)) + ("A7b-element", "A7b-static", "A7b-head", "A7b-surface", "A11b", "A11b-attrs", "A19", "A19-call") + tuple(f"A{i}" for i in range(20, 29)) + TRY_CASE_IDS + PUB_CASE_IDS   # A7b is four cases, one per check the builder's `_run` applies; A11b and A19 are two
 MUTATIONS = {
     "M-a": ("A3", "in the pin stage, skip the comparison of `commit` with --pin for every step/<id>.json (index.json, spine.json and uses.json are still compared)", ("A3",)),
     "M-b": ("A1", "in the data stage, read a step/<id>.json that is a symlink as if it were a regular file (follow it; no `symlink` refusal for it). Every other symlink refusal "
@@ -912,7 +1131,7 @@ MUTATION_EDITS = {
     "M-u": ('        if key in SHELL_KEYS and key != READINGS_FRONT_KEY and key in strings and key not in seen:\n', '        if False:\n'),
     "M-v": ('return not any(g in (".", "..") for g in segs) and "" not in segs[:-1]', 'return "" not in segs[:-1]'),
 }
-MUTATION_TIMEOUT = 120   # seconds, for the self-test of one mutated copy
+MUTATION_TIMEOUT = 240   # seconds, for the self-test of one mutated copy (120 until the try-page cases A29 to A44 added about 45 s to the A-cases every control runs)
 
 
 def _mutation_case(mid):
@@ -1721,7 +1940,8 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
             for k, v in saved.items():
                 setattr(m, k, v)
             m.bs.CODE_ON_SURFACE_REFUSES = flag_was
-        return rc, buf.getvalue().splitlines()
+        lines = buf.getvalue().splitlines()
+        return rc, (lines[1:] if lines[:1] == [PREVIEW_LINE] else lines)   # the PREVIEW line of a `--preview` build is not what these cases assert
 
     def a7b_refuses(fname, stand_in, want, flag=False):
         """(a) a stand-in returning one problem: `run` returns 1, prints one ASM-PAGE line carrying it, writes nothing (no OUT_DIR, no sibling folder)."""
@@ -2347,6 +2567,536 @@ print(json.dumps({"planted_seen": planted, "diffs": diffs, "build_site_diffs": b
                           (1, [f"ASM-STRINGS {CREDITS_KEYS[0]} not-a-string", f"ASM-STRINGS {CREDITS_KEYS[1]} missing", f"ASM-STRINGS {CREDITS_KEYS[2]} not-a-string", "ASM-STRINGS title not-a-string"], False))
             if not ok:
                 return ok, "with --page, the three credits keys and a bad title: " + why
+        return True, ""
+
+    # ---- phase 5: the second page, `try/index.html` (contract 32: A1 to A4 and the revised A3, with the amended marker count). ALL page bytes below are SYNTHETIC (invented words); nothing is read from any real page.
+    @case("A29", "the option, twice: `--page REL=PATH` is accepted for TWO RELs, `credits/index.html` and `try/index.html`, each at most once, each independent (either, both in either order, or none); the same REL "
+                 "twice, another REL, a bare REL, an empty PATH are usage errors as before (exit 2, nothing written); the usage text shows both options")
+    def _():
+        base = ["--data", "D", "--pin", PIN, "--strings", "S", "--shell", "H", "--out", "O"]
+        C, T = TEST_REL + "=c.html", TRY_TEST_REL + "=t.html"
+
+        def got(*extra):
+            o = _parse(base + list(extra))
+            return None if o is None else (o.get("page"), o.get("try"))
+        good = (("both, credits first", ["--page", C, "--page", T], ("c.html", "t.html")), ("both, try first", ["--page", T, "--page", C], ("c.html", "t.html")),
+                ("credits alone", ["--page", C], ("c.html", None)), ("try alone", ["--page", T], (None, "t.html")), ("none", [], (None, None)))
+        for what, extra, want in good:
+            ok, why = _eq(got(*extra), want)
+            if not ok:
+                return ok, f"{what}: {why}"
+        bad = {"credits twice": ["--page", C, "--page", C], "try twice": ["--page", T, "--page", T], "credits, try, credits": ["--page", C, "--page", T, "--page", C],
+               "try, credits, try": ["--page", T, "--page", C, "--page", T], "no `=`": ["--page", TRY_TEST_REL], "empty PATH": ["--page", TRY_TEST_REL + "="], "empty REL": ["--page", "=t.html"],
+               "other REL beside the try page": ["--page", T, "--page", "other/index.html=x.html"], "other REL in the try folder": ["--page", "try/other.html=t.html"],
+               "doubled slash": ["--page", "try//index.html=t.html"], "leading slash": ["--page", "/try/index.html=t.html"], "case": ["--page", "Try/index.html=t.html"],
+               "a folder deeper": ["--page", "x/try/index.html=t.html"], "bare --page at the end": ["--page", T, "--page"]}
+        for what, extra in bad.items():
+            ok, why = _eq(got(*extra), None)
+            if not ok:
+                return ok, f"{what} is a usage error: {why}"
+        with _tmp() as d:
+            w = _try_world(d, body="", credits=True)
+            rc, lines, err = _cli(_argv(w) + ["--page", T])   # the try REL a second time on the command line
+            ok, why = _eq((rc, lines, err.startswith("usage:"), os.path.exists(w["out"])), (2, [], True, False))
+            if not ok:
+                return ok, "the try REL twice, on the command line: " + why
+            rc, lines, err = _cli([])
+            ok, why = _eq((rc, lines, "[--page credits/index.html=PATH]" in err, "[--page try/index.html=PATH]" in err), (2, [], True, True))
+            if not ok:
+                return ok, "the usage text shows both options: " + why
+        return True, ""
+
+    @case("A30", "the try page is accepted when its links are exactly `../`, `../#ID` (ID a step id of the data being assembled) and `../credits/` (with a credits page in the tree); an `<a>` without `href` is not a "
+                 "link and passes; control whitespace in an href is dropped and the value stripped before the test; with the try page ALONE (no credits page) the run builds and prints the note line")
+    def _():
+        _need_pr_c()
+        with _tmp() as d:
+            w = _try_world(d, body='<p><a href="../">map</a></p><p><a href="../#{id}">step</a></p><p><a href="../credits/">credits</a></p><p><a>no href</a></p>'
+                                   '<p><a href=" ../#{id}\n">padded</a> <a href="..\t/">tab</a></p>', credits=True)
+            ok, why, tree = _try_built(w, True)
+            if not ok:
+                return ok, "map, step and credits links, both pages: " + why
+            ok, why = _eq(tree.get(TRY_TEST_REL) == open(w["try"], "rb").read(), True)
+            if not ok:
+                return ok, "the try page is copied to try/index.html: " + why
+        with _tmp() as d:
+            w = _try_world(d, body='<p><a href="../">map</a> <a href="../#{id}">step</a></p>')
+            ok, why, tree = _try_built(w, False)
+            if not ok:
+                return ok, "the try page alone: " + why
+        return True, ""
+
+    @case("A31", "the tree: try/index.html is copied BYTE FOR BYTE (CRLF and non-ASCII kept), listed in manifest.json `files` with the sha256 of its bytes, `counts.steps` unchanged, nothing else new (the write set is "
+                 "closed), no empty folder, counted in the success line (with the credits page and alone) with no new report line; with BOTH pages both are in the tree and the manifest")
+    def _():
+        _need_pr_c()
+        odd = _try_text(body='<p>blenk é</p>').replace("\n", "\r\n").encode("utf-8")
+        for credits in (False, True):
+            with _tmp() as d:
+                w = _try_world(d, text=odd, credits=credits)
+                ok, why, tree = _try_built(w, credits)
+                if not ok:
+                    return ok, f"credits page {credits}: " + why
+                m, empty = json.loads(tree["manifest.json"]), _read_tree(w["out"])[1]
+                extra = {TRY_TEST_REL} | ({TEST_REL} if credits else set())
+                want_names = sorted({"index.html", "index.json", "spine.json", "uses.json", "manifest.json"} | set(GRAPH_SRC_FILES) | set(_step_names(w["files"])) | extra)
+                ok, why = _eq((sorted(tree), empty, tree.get(TRY_TEST_REL) == odd, m["files"].get(TRY_TEST_REL) == hashlib.sha256(odd).hexdigest(),
+                               sorted(k for k in m["files"] if k not in ("index.html", TEST_REL)), m["counts"], sorted(os.listdir(d))),
+                              (want_names, [], True, True, sorted(n for n in want_names if n not in ("manifest.json", "index.html", TEST_REL)), {"steps": len(_step_names(w["files"]))},
+                               sorted(["data", "gsrc", "shell.html", "strings.json", "try.html", "out"] + (["credits.html"] if credits else []))))
+                if not ok:
+                    return ok, f"credits page {credits}: " + why
+        return True, ""
+
+    def form_case(ref, credits, ref_reason, rule, static):
+        def fn():
+            _need_pr_c()
+            with _tmp() as d:
+                w = _try_world(d, body='<article id="frag">x</article><p><a href="' + ref + '">x</a></p>', credits=credits)
+                want = ([f"ASM-PAGE href=http found in {TRY_TEST_REL}"] if static else []) + ([f"ASM-PAGE {TRY_TEST_REL}: {ref} {ref_reason}"] if ref_reason else []) + [f"ASM-PAGE {TRY_TEST_REL}: {ref} {rule}"]
+                return _exact_lines(w, want, f"href {ref!r}")
+        return fn
+    for suffix, ref, with_credits, ref_reason, rule, static in TRY_FORMS:
+        case("A32-" + suffix, f"the link rule, one refusal form: an `<a href={ref!r}>` on the try page is `ASM-PAGE try/index.html: <ref> {rule}`" + (f" after the ref check's `{ref_reason}` line" if ref_reason else "")
+             + ("" if rule == "link" else " (a well-formed id that is not a step id of the data)") + "; exit 1, nothing written")(form_case(ref, with_credits, ref_reason, rule, static))
+
+    @case("A33", "`../credits/` on the try page resolves only when the credits page is in the tree: with no credits page it is the ref check's `ASM-PAGE try/index.html: ../credits/ missing` (and not a link-rule line: the form "
+                 "is allowed); with the credits page it builds (A30)")
+    def _():
+        _need_pr_c()
+        with _tmp() as d:
+            w = _try_world(d, body='<p><a href="../credits/">credits</a></p>')
+            return _exact_lines(w, [f"ASM-PAGE {TRY_TEST_REL}: ../credits/ missing"], "no credits page in the tree")
+
+    @case("A34", "the try page is a plain DOCUMENT, checked as the credits page is: a `<script>`, an inline handler, a `<base>`, no viewport meta, a static token, a `#link` with no id, a duplicate id are each "
+                 "`ASM-PAGE <problem> found in try/index.html`; non-`<a>` refs follow the ref rules, resolved from the page's own folder (a stylesheet `<link href>` that is not a file of the tree is "
+                 "`ASM-PAGE try/index.html: <ref> missing`, beside the element check's own line)")
+    def _():
+        _need_pr_c()
+        runs = (("a script", _try_text(body="<script>var a = 1;</script>\n"), ["element script"]),
+                ("an inline handler", _try_text(body='<p onclick="a()">x</p>\n'), ["attribute onclick on p"]),
+                ("a base element", _try_text(head_add='<base target="_top">\n'), ["element base"]),
+                ("no viewport meta", _try_text(drop_viewport=True), ["viewport missing"]),
+                ("a static token", _try_text(body="<p>call fetch(x) here</p>\n"), ["fetch("]),
+                ("a #link with no id", _try_text(body='<p><a href="#nowhere">x</a></p>\n'), ["#nowhere"]),
+                ("a duplicate id", _try_text(body='<article id="a"></article><article id="a"></article>\n'), ["duplicate id a"]))
+        with _tmp() as d:
+            w = _try_world(d, text=_try_text())
+            for what, text, probs in runs:
+                _put(w["try"], text)
+                want = [f"ASM-PAGE {pb} found in {TRY_TEST_REL}" for pb in probs] + ([f"ASM-PAGE {TRY_TEST_REL}: #nowhere link"] if probs == ["#nowhere"] else [])
+                good, why = _refused(w, _argv(w), want, what)
+                if not good:
+                    return good, why
+            for what, text, want in (("a missing stylesheet", _try_text(head_add='<link rel="stylesheet" href="missing.css">\n'),
+                                      [f"ASM-PAGE element link found in {TRY_TEST_REL}", f"ASM-PAGE {TRY_TEST_REL}: missing.css missing"]),
+                                     ):
+                _put(w["try"], text)
+                good, why = _exact_lines(w, want, what)
+                if not good:
+                    return good, why
+        return True, ""
+
+    @case("A35", "the order of the lines: the credits page's lines, then the try page's own document-check lines, then its ref lines, then the link-rule lines (`not-a-step` and `link` mixed, by the place of each "
+                 "ref's first occurrence in the page), a repeated ref once; every one reported together, exit 1, nothing written")
+    def _():
+        _need_pr_c()
+        body = ('<p>call fetch(x) here</p><article id="a"></article><article id="a"></article>'
+                '<p><a href="../#nope">1</a> <a href="../index.html">2</a> <a href="credits/">3</a> <a href="../#nope">again</a> <a href="../#zzz">4</a> <a href="../#nope">and again</a></p>')
+        with _tmp() as d:
+            w = _try_world(d, body=body, credits=True)
+            _put(w["page"], page_of(drop_viewport=True))
+            want = ["ASM-PAGE viewport missing found in credits/index.html", f"ASM-PAGE fetch( found in {TRY_TEST_REL}", f"ASM-PAGE duplicate id a found in {TRY_TEST_REL}",
+                    f"ASM-PAGE {TRY_TEST_REL}: credits/ missing", f"ASM-PAGE {TRY_TEST_REL}: ../#nope not-a-step", f"ASM-PAGE {TRY_TEST_REL}: ../index.html link",
+                    f"ASM-PAGE {TRY_TEST_REL}: credits/ link", f"ASM-PAGE {TRY_TEST_REL}: ../#zzz not-a-step"]
+            return _exact_lines(w, want, "faults of both pages")
+
+    @case("A36", "the step ids are those of the data being assembled (the `step/<id>.json` files of the run): the same page with `../#ID` for an id that only the larger data holds builds on that data and is "
+                 "`not-a-step` on the smaller one")
+    def _():
+        _need_pr_c()
+        small, big = _step_names(_data_files()), _step_names(_data_files(big=True))
+        only_big = sorted(set(big) - set(small))
+        if not only_big:
+            raise _FixtureError("the larger fixture has no step the smaller one lacks")
+        sid = only_big[0][len("step/"):-len(".json")]
+        text = _try_text(body=f'<p><a href="../#{sid}">step</a></p>')
+        with _tmp() as d:
+            w = _try_world(d, text=text, big=True)
+            ok, why, _tree = _try_built(w, False)
+            if not ok:
+                return ok, "on the data that holds the step: " + why
+        with _tmp() as d:
+            w = _try_world(d, text=text)
+            return _exact_lines(w, [f"ASM-PAGE {TRY_TEST_REL}: ../#{sid} not-a-step"], "on the data that does not")
+
+    @case("A37", "the try page is a name of the tree for the refs of index.html: a shell that links `try/` (a plain link beside the markers) builds when the try page is given")
+    def _():
+        _need_pr_c()
+        shell = _shell_try().replace('<p class="links">', '<p class="links"><a href="try/">go</a> ', 1)   # the markers are required with the page; the plain link is the one under test
+        if shell == _shell_try():
+            raise _FixtureError("the synthetic shell was not changed")
+        with _tmp() as d:
+            w = _try_world(d, body="", shell=shell)
+            ok, why, tree = _try_built(w, False)
+            return ok, "a shell that links try/, with the try page: " + why
+
+    def _ok_tree_page(w):
+        ok, why, tree = _try_built(w, False)
+        if not ok:
+            raise AssertionError("a clean world must build: " + why)
+        return tree["index.html"].decode("utf-8")
+
+    @case("A38", "the shell links: with the page given EVERY occurrence of the first marker (once or twice) is replaced by exactly `<a href=\"try/\">` + the escaped `try_link` + `</a> ` (the separator before the "
+                 "About button) and the fallback marker by `<p><a href=\"try/\">` + the escaped `try_link` + `</a></p>`, the href the folder `try/` and never a strings value; the written index.html is the "
+                 "builder's page over the shell so replaced; a `<` or `&` in `try_link` is escaped")
+    def _():
+        _need_pr_c()
+        with _tmp() as d:
+            w = _try_world(d, body="")
+            page = _ok_tree_page(w)
+            for what, lit in (("the first marker", '<p class="links"><a href="try/">What to try</a> <button'), ("the fallback marker", '\n<p><a href="try/">What to try</a></p>\n</div>')):
+                if lit not in page:
+                    return False, f"{what}: the page does not hold {lit!r}"
+            if "<!--try" in page or page.count('<a href="try/">') != 2:
+                return False, "the page keeps a marker or does not hold exactly two links to try/"
+        words = 'Try <b> & "this"'
+        for first in (1, 2):
+            with _tmp() as d:
+                shell = _shell_try(first=first)
+                w = _try_world(d, body="", shell=shell, strings_over={"try_link": words, "try_href": "elsewhere/"})
+                page = _ok_tree_page(w)
+                rep = shell.replace(TRY_MARKS[0], '<a href="try/">' + _e(words) + "</a> ").replace(TRY_MARKS[1], '<p><a href="try/">' + _e(words) + "</a></p>")
+                ok, why = _eq((_no_feedback(page), page.count('<a href="try/">'), "elsewhere/" in page, "<b>" in page),
+                              (_no_feedback(_expected_page(w, rep, _try_strings(try_link=words, try_href="elsewhere/"))), first + 1, False, False))
+                if not ok:
+                    return ok, f"the first marker {first} time(s), escaped words, a strings key that is not read: " + why
+        return True, ""
+
+    @case("A39", "with the page given a marker the shell lacks (zero occurrences) is `ASM-PAGE try-link marker-missing first|fallback` (both named when both are lacking, first before fallback; a shell cannot silently "
+                 "drop the link); without the page a missing marker is no fault")
+    def _():
+        _need_pr_c()
+        for what, shell, want in (("the first", _shell_try(first=0), ["marker-missing first"]), ("the fallback", _shell_try(fallback=0), ["marker-missing fallback"]),
+                                  ("both", _shell_try(0, 0), ["marker-missing first", "marker-missing fallback"])):
+            with _tmp() as d:
+                w = _try_world(d, body="", shell=shell)
+                good, why = _exact_lines(w, [f"ASM-PAGE try-link {x}" for x in want], f"{what} marker missing")
+                if not good:
+                    return good, why
+            with _tmp() as d:
+                w = _try_world(d, shell=shell)   # no try page
+                ok, why, _tree = _try_built(w, False)
+                if not ok:
+                    return ok, f"{what} marker missing, no page: " + why
+        return True, ""
+
+    @case("A40", "the marker count: the first marker may stand once or twice (both occurrences replaced, with the page, or removed, without it: the run builds); three times is `ASM-PAGE try-link marker-many first`; "
+                 "the fallback marker once, twice is `marker-many fallback`; with the page and without it (the strings file and the other marker do not matter); reported together with the other faults of "
+                 "the same stage (a missing `try_link`, a marker lacking)")
+    def _():
+        _need_pr_c()
+        for what, shell, want in (("the first x3", _shell_try(first=3), ["marker-many first"]), ("the fallback x2", _shell_try(fallback=2), ["marker-many fallback"]),
+                                  ("both", _shell_try(3, 2), ["marker-many first", "marker-many fallback"])):
+            for page in (True, False):
+                with _tmp() as d:
+                    w = _try_world(d, body="" if page else None, shell=shell)
+                    good, why = _exact_lines(w, [f"ASM-PAGE try-link {x}" for x in want], f"{what}, page {page}")
+                    if not good:
+                        return good, why
+        for page in (True, False):   # twice is allowed for the first marker
+            with _tmp() as d:
+                w = _try_world(d, body="" if page else None, shell=_shell_try(first=2))
+                ok, why, _tree = _try_built(w, False)
+                if not ok:
+                    return ok, f"the first marker twice, page {page}: " + why
+        with _tmp() as d:   # the same stage reports its faults together: the first x3, the fallback lacking, and try_link missing
+            w = _try_world(d, body="", shell=_shell_try(first=3, fallback=0), strings_over={"try_link": None})
+            return _refused(w, _argv(w), ["ASM-STRINGS try_link missing", "ASM-PAGE try-link marker-many first", "ASM-PAGE try-link marker-missing fallback"], "three faults of the one stage")
+
+    @case("A41", "`try_link` is required only when the try page is given: a missing key is `ASM-STRINGS try_link missing`, a value that is not a string `not-a-string`, an empty string `empty`; when the page is "
+                 "not given the key is not read (a run with it missing, 7 or empty builds as a run without it)")
+    def _():
+        _need_pr_c()
+        for what, val, word in (("missing", None, "missing"), ("an integer", 7, "not-a-string"), ("a list", ["x"], "not-a-string"), ("empty", "", "empty")):
+            with _tmp() as d:
+                w = _try_world(d, body="", strings_over={"try_link": val})
+                good, why = _refused(w, _argv(w), [f"ASM-STRINGS try_link {word}"], f"try_link {what}, with the page")
+                if not good:
+                    return good, why
+            with _tmp() as d:
+                w = _try_world(d, strings_over={"try_link": val})
+                ok, why, _tree = _try_built(w, False)
+                if not ok:
+                    return ok, f"try_link {what}, no page: " + why
+        return True, ""
+
+    @case("A42", "BYTE-IDENTITY: a run WITHOUT the try page on a shell that holds the markers (the first once and the fallback once; the first twice and the fallback once, the shape of the real shell) equals, in every "
+                 "file and in the report lines, the run of the same shell with the markers deleted (the markers are removed wherever they stand, nothing else changes), with and without the credits page, with no "
+                 "`try_link` in the strings; and no output holds `try`")
+    def _():
+        _need_pr_c()
+        for credits in (False, True):
+            for first in (1, 2):
+                outs = []
+                for shell in (_shell_try(first=first), _shell_try(first=first).replace(TRY_MARKS[0], "").replace(TRY_MARKS[1], "")):
+                    with _tmp() as d:
+                        w = _try_world(d, credits=credits, shell=shell, strings_over={"try_link": None})
+                        rc, lines, err = _cli(_argv(w))
+                        outs.append((rc, [ln.replace(w["out"], "OUT") for ln in lines], err, _read_tree(w["out"])))
+                ok, why = _eq(outs[0], outs[1])
+                if not ok:
+                    return ok, f"credits page {credits}, first marker x{first}, markers against no markers: " + why
+                if outs[0][0] != 0 or any(b"try" in data for rel, data in outs[0][3][0].items() if rel in ("index.html", "manifest.json")):
+                    return False, f"credits page {credits}, first marker x{first}: the run did not build, or its page holds 'try'"
+        return True, ""
+
+    @case("A43", "a marker stands wherever the shell puts it and is replaced literally; the page checks then decide: a marker inside an attribute value of the shell leaves a page the checks refuse (`ASM-PAGE`, exit 1, "
+                 "nothing written; the shell check names the attribute `try` the literal replacement made); a marker written in the strings (the About text, or the value of a shell token) is NOT a marker of the shell: it is escaped as any text, is not replaced and is not another marker")
+    def _():
+        _need_pr_c()
+        attr = SHELL.replace('<p class="links"><button', '<p class="links" title="' + TRY_MARKS[0] + '"><button', 1).replace("<p>{{S:fallback_sentence}}</p>\n", "<p>{{S:fallback_sentence}}</p>\n" + TRY_MARKS[1] + "\n", 1)
+        with _tmp() as d:
+            w = _try_world(d, body="", shell=attr)
+            res = _cli(_argv(w))
+            ok, why = _eq((res[0], bool(res[1]) and all(ln.startswith("ASM-PAGE ") for ln in res[1]), any("attribute try on p" in ln for ln in res[1]), os.path.exists(w["out"])), (1, True, True, False))
+            if not ok:
+                return ok, f"a marker inside an attribute value: exit, lines {res[1]!r}: " + why
+        for what, over in (("the About text", {ABOUT_KEY: "see " + TRY_MARKS[0] + " and " + TRY_MARKS[1]}), ("a shell token's value", {"title": "A " + TRY_MARKS[0] + " title"})):
+            with _tmp() as d:
+                w = _try_world(d, body="", strings_over=over)
+                page = _ok_tree_page(w)
+                ok, why = _eq((page.count('<a href="try/">'), "&lt;!--try:" in page, TRY_MARKS[0] in page or TRY_MARKS[1] in page), (2, True, False))
+                if not ok:
+                    return ok, f"a marker in {what}: " + why
+        return True, ""
+
+    @case("A44", "what is a link on the try page: an `<a>` with an `href` attribute, whatever the case of the tag and attribute names; a bare `href` (no value) is an EMPTY href, a link, refused as `ASM-PAGE "
+                 "try/index.html:  link` (the ref empty); no `href` is not a link (A30); the test is on the whole value after control whitespace is dropped and the value stripped; EVERY href of one `<a>` counts, whatever its position: "
+                 "`<a href=\"../\" href=\"https://evil.example/\">`, the absolute one first, and the absolute one in the middle of three are each refused with the lines of a lone absolute href (no earlier layer "
+                 "refuses a repeated `href`, so the link rule's loop is reached); two legal hrefs (`../` and `../credits/`, the credits page in the tree) build")
+    def _():
+        _need_pr_c()
+        for what, tag, want in (("a bare href", "<a href>x</a>", [f"ASM-PAGE {TRY_TEST_REL}:  link"]), ("an empty href", '<a href="">x</a>', [f"ASM-PAGE {TRY_TEST_REL}:  link"]),
+                                ("upper-case names", '<A HREF="../#nope">x</A>', [f"ASM-PAGE {TRY_TEST_REL}: ../#nope not-a-step"]),
+                                ("a space inside", '<a href="../ #lean-main">x</a>', [f"ASM-PAGE {TRY_TEST_REL}: ../ #lean-main missing", f"ASM-PAGE {TRY_TEST_REL}: ../ #lean-main link"]),
+                                ("a newline inside", '<a href="../#lean-\nmain">x</a>', None)):
+            with _tmp() as d:
+                w = _try_world(d, body="<p>" + tag + "</p>")
+                if want is None:   # control whitespace is dropped first: `../#lean-main`, a link of the allowed form
+                    ok, why, _tree = _try_built(w, False)
+                    if not ok:
+                        return ok, f"{what}: " + why
+                    continue
+                good, why = _exact_lines(w, want, what)
+                if not good:
+                    return good, why
+        # every href of ONE `<a>` counts, whatever its position (the loop of `_try_link_problems` reads them all): (what, the element's attributes, a credits page in the tree, the exact lines or None = builds)
+        ABS = "https://evil.example/"
+        abs_lines = [f"ASM-PAGE href=http found in {TRY_TEST_REL}", f"ASM-PAGE {TRY_TEST_REL}: {ABS} absolute", f"ASM-PAGE {TRY_TEST_REL}: {ABS} link"]   # the lines of a lone absolute href (A32-absolute-https)
+        for what, attrs, credits, want in (("the neighbour, one legal href", 'href="../"', False, None),
+                                           ("a legal first href, an absolute second", f'href="../" href="{ABS}"', False, abs_lines),
+                                           ("an absolute first href, a legal second", f'href="{ABS}" href="../"', False, abs_lines),
+                                           ("an absolute href in the middle of three", f'href="../" href="{ABS}" href="../"', False, abs_lines),
+                                           ("two legal hrefs", 'href="../" href="../credits/"', True, None)):
+            with _tmp() as d:
+                w = _try_world(d, body="<p><a " + attrs + ">x</a></p>", credits=credits)
+                if want is None:
+                    ok, why, _tree = _try_built(w, credits)
+                    if not ok:
+                        return ok, f"{what}: " + why
+                    continue
+                good, why = _exact_lines(w, want, what)
+                if not good:
+                    return good, why
+        return True, ""
+
+    @case("A45", "a `{{` inside `try_link` is refused when the try page is given (`ASM-STRINGS try_link token`, one line, exit 1, nothing written, at the stage of a missing `try_link`; the markers are filled before the "
+                 "page build expands `{{S:key}}`, so the value would be filled silently): `{{S:title}}`, `{{` alone, `a{{b` and a trailing `{{` are refused; a single `{`, `}}` and the real words build; WITHOUT the "
+                 "page the value is ignored (the run equals, in every file and line, the run with the real words)")
+    def _():
+        _need_pr_c()
+        for what, val in (("a token", "{{S:title}}"), ("the two braces alone", "{{"), ("two braces inside", "a{{b"), ("a trailing pair", "What to try{{")):
+            with _tmp() as d:
+                w = _try_world(d, body="", strings_over={"try_link": val})
+                good, why = _refused(w, _argv(w), ["ASM-STRINGS try_link token"], f"try_link {what}, with the page")
+                if not good:
+                    return good, why
+        for what, val in (("one brace", "{"), ("closing braces", "}}"), ("the real words", TRY_LINK_WORDS)):
+            with _tmp() as d:
+                w = _try_world(d, body="", strings_over={"try_link": val})
+                ok, why, _tree = _try_built(w, False)
+                if not ok:
+                    return ok, f"try_link {what}, with the page: " + why
+        outs = []
+        for val in ("{{S:title}}", TRY_LINK_WORDS):
+            with _tmp() as d:
+                w = _try_world(d, strings_over={"try_link": val})
+                rc, lines, err = _cli(_argv(w))
+                outs.append((rc, [ln.replace(w["out"], "OUT") for ln in lines], err, _read_tree(w["out"])))
+        ok, why = _eq(outs[0], outs[1])
+        if not ok:
+            return ok, "a token in try_link, no page, against the real words: " + why
+        return _eq(outs[0][0], 0)
+
+    # ---- P11: the for-publication contract (C9), the assembler's half. A tree is for publication when its index.json holds `"for_publication": true` (the stamp of `build_grh_skeleton.py --for-publication`);
+    # the assembler refuses every other tree by default, and `--preview` is the one way to assemble it. Every tree here is a made-up fixture.
+    PREVIEW = "PREVIEW: not for publication"
+    STAMP_LINE = "ASM-STAMP index.json unstamped"
+    NOKEY = object()
+
+    def pub_world(d, stamp=True, where="index.json"):
+        """`_world` with the stamp `stamp` written under `for_publication` in DATA's `where` (NOKEY: the key removed); a `where` other than index.json leaves index.json as built (unstamped)."""
+        w = _world(d)
+        obj = json.loads(w["files"][where])
+        if stamp is NOKEY:
+            obj.pop("for_publication", None)
+        else:
+            obj["for_publication"] = stamp
+        data = _graph_bytes({"x": obj})["x"]
+        w["files"][where] = data
+        _put(os.path.join(w["data"], *where.split("/")), data)
+        return w
+
+    def pub_built(w, argv, preview):
+        """(ok, why, tree): the run exits 0, stdout is exactly [PREVIEW (when `preview`), the success line, the credits note], stderr is empty; the tree is what was written."""
+        rc, lines, err = _cli_raw(argv)
+        tree = _read_tree(w["out"])[0] if os.path.isdir(w["out"]) else {}
+        want = ([PREVIEW] if preview else []) + [f"assembled {len(_step_names(w['files']))} steps, {len(tree)} files, into {w['out']}", NO_PAGE_LINE]
+        ok, why = _eq((rc, lines, err), (0, want, ""))
+        return ok, why, tree
+
+    def pub_refused(w, argv, want, what):
+        """(ok, why): exit 1, stdout exactly `want`, stderr empty, OUT_DIR absent."""
+        rc, lines, err = _cli_raw(argv)
+        ok, why = _eq((rc, lines, err, os.path.exists(w["out"])), (1, want, "", False))
+        return ok, f"{what}: {why}"
+
+    @case("P11a", "C9: a tree whose index.json carries no `for_publication` key is refused BY DEFAULT: exit 1, exactly one stdout line `ASM-STAMP index.json unstamped`, nothing on stderr, OUT_DIR not created "
+                  "(and an existing empty OUT_DIR left empty)")
+    def _():
+        with _tmp() as d:
+            w = _world(d)
+            ok, why = pub_refused(w, _argv(w, preview=False), [STAMP_LINE], "no stamp, no --preview")
+            if not ok:
+                return ok, why
+            os.mkdir(w["out"])
+            rc, lines, err = _cli_raw(_argv(w, preview=False))
+            return _eq((rc, lines, err, sorted(os.listdir(w["out"]))), (1, [STAMP_LINE], "", []))
+
+    @case("P11b", "C9: with `--preview` an unstamped tree assembles: exit 0, stdout exactly `PREVIEW: not for publication`, then the success line and the credits note, nothing on stderr; the tree is written "
+                  "without a stamp of its own, and `--preview` may stand anywhere among the options")
+    def _():
+        with _tmp() as d:
+            w = _world(d)
+            ok, why, tree = pub_built(w, _argv(w, preview=False) + ["--preview"], True)
+            if not ok:
+                return ok, "--preview last: " + why
+            if "index.json" not in tree or "for_publication" in json.loads(tree["index.json"]):
+                return False, "the unstamped tree was written with a stamp of its own"
+        with _tmp() as d:
+            w = _world(d)
+            ok, why, _tree = pub_built(w, ["--preview"] + _argv(w, preview=False), True)
+            return ok, "--preview first: " + why
+
+    @case("P11c", "C9: a stamped tree assembles with no PREVIEW line (exit 0, the success line and the credits note only, nothing on stderr), and its tree is the tree of the same data built as a preview "
+                  "except index.json and manifest.json: the stamp is carried into the written index.json, and nothing else differs")
+    def _():
+        with _tmp() as d:
+            w = pub_world(d)
+            ok, why, tree = pub_built(w, _argv(w, preview=False), False)
+            if not ok:
+                return ok, why
+        with _tmp() as d:
+            w2 = _world(d)
+            ok, why, tree2 = pub_built(w2, _argv(w2, preview=False) + ["--preview"], True)
+            if not ok:
+                return ok, "the preview build: " + why
+        differ = sorted(k for k in set(tree) | set(tree2) if tree.get(k) != tree2.get(k))
+        ix, ix2 = json.loads(tree["index.json"]), json.loads(tree2["index.json"])
+        return _eq((differ, ix.get("for_publication"), dict(ix, for_publication=None) == dict(ix2, for_publication=None)), (["index.json", "manifest.json"], True, True))
+
+    @case("P11d", "C9, decided here: `--preview` on a STAMPED tree is accepted and prints no PREVIEW line (the line says the tree is not for publication, and this one is): the same exit, stdout, stderr and "
+                  "tree as the run without it")
+    def _():
+        outs = []
+        for extra in ([], ["--preview"]):
+            with _tmp() as d:
+                w = pub_world(d)
+                ok, why, tree = pub_built(w, _argv(w, preview=False) + extra, False)
+                if not ok:
+                    return ok, f"stamped tree, {extra or 'no --preview'}: " + why
+                outs.append(tree)
+        return _eq(outs[0] == outs[1], True)
+
+    @case("P11e", "C9: `--preview` is a flag with no value, at most once: `--preview` twice, `--preview x`, `--preview=1` and `--preview` among no other options are the usage error (exit 2, nothing on "
+                  "stdout, USAGE on stderr, nothing written), on an unstamped and on a stamped tree; USAGE lists `[--preview]`")
+    def _():
+        with _tmp() as d:
+            w = _world(d)
+            bad = {"twice": _argv(w, preview=False) + ["--preview", "--preview"], "with a value": _argv(w, preview=False) + ["--preview", "x"], "with a value, first": ["--preview", "x"] + _argv(w, preview=False), "=1": _argv(w, preview=False) + ["--preview=1"],
+                   "alone": ["--preview"]}
+            for what, argv in bad.items():
+                rc, lines, err = _cli_raw(argv)
+                ok, why = _eq((rc, lines, err.startswith("usage:"), os.path.exists(w["out"])), (2, [], True, False))
+                if not ok:
+                    return ok, f"--preview {what}: " + why
+            rc, lines, err = _cli_raw([])
+            ok, why = _eq((rc, lines, "[--preview]" in err), (2, [], True))
+            if not ok:
+                return ok, "the usage text shows the option: " + why
+        with _tmp() as d:
+            w = pub_world(d)
+            rc, lines, err = _cli_raw(_argv(w, preview=False) + ["--preview", "--preview"])
+            return _eq((rc, lines, err.startswith("usage:"), os.path.exists(w["out"])), (2, [], True, False))
+
+    @case("P11f", "C9: a data tree with no index.json is refused as the data stage always refused it (`ASM-DATA index.json missing`, exit 1), with `--preview` or without, and no stamp line is added on top: "
+                  "the stamp stage reads a parsed index.json; nothing is written")
+    def _():
+        for extra in ([], ["--preview"]):
+            with _tmp() as d:
+                w = pub_world(d)
+                os.remove(os.path.join(w["data"], "index.json"))
+                ok, why = pub_refused(w, _argv(w, preview=False) + extra, ["ASM-DATA index.json missing"], f"index.json missing, {extra or 'no --preview'}")
+                if not ok:
+                    return ok, why
+        return True, ""
+
+    @case("P11g", "C9: a stamp that is not boolean `true` is an absent stamp: the strings \"true\" and \"True\", the numbers 1 and 0, null, false, a list and an object are each refused by default "
+                  "(`ASM-STAMP index.json unstamped`, exit 1, nothing written) and assembled, with the PREVIEW line, under `--preview`; so is a stamp in spine.json with none in index.json")
+    def _():
+        for what, stamp, where in (("\"true\"", "true", "index.json"), ("\"True\"", "True", "index.json"), ("1", 1, "index.json"), ("0", 0, "index.json"), ("null", None, "index.json"),
+                                   ("false", False, "index.json"), ("[true]", [True], "index.json"), ("{}", {}, "index.json"), ("true in spine.json only", True, "spine.json")):
+            with _tmp() as d:
+                w = pub_world(d, stamp, where)
+                ok, why = pub_refused(w, _argv(w, preview=False), [STAMP_LINE], f"stamp {what}")
+                if not ok:
+                    return ok, why
+                ok, why, _tree = pub_built(w, _argv(w, preview=False) + ["--preview"], True)
+                if not ok:
+                    return ok, f"stamp {what} with --preview: " + why
+        return True, ""
+
+    @case("P11h", "C9: the stamp stage comes right after the data stage and before the pin stage, and `--preview` skips only the stamp stage: an unstamped tree with a wrong --pin is refused with the stamp line "
+                  "alone by default, and with `ASM-PIN` lines alone (no PREVIEW line: a refused run prints none) under `--preview`; a STAMPED tree with a wrong --pin is the `ASM-PIN` lines in both")
+    def _():
+        with _tmp() as d:
+            w = _world(d)
+            bad = _argv(w, pin=BAD_PIN, preview=False)
+            ok, why = pub_refused(w, bad, [STAMP_LINE], "unstamped, wrong pin")
+            if not ok:
+                return ok, why
+            rc, lines, err = _cli_raw(bad + ["--preview"])
+            if not (rc == 1 and lines and all(ln.startswith("ASM-PIN ") for ln in lines) and err == "" and not os.path.exists(w["out"])):
+                return False, f"unstamped, wrong pin, --preview: exit {rc}, stdout {lines!r}, stderr {err[-200:]!r}"
+            n_pin = len(lines)
+        with _tmp() as d:
+            w = pub_world(d)
+            for extra in ([], ["--preview"]):
+                rc, lines, err = _cli_raw(_argv(w, pin=BAD_PIN, preview=False) + extra)
+                ok, why = _eq((rc, len(lines), all(ln.startswith("ASM-PIN ") for ln in lines), err, os.path.exists(w["out"])), (1, n_pin, True, "", False))
+                if not ok:
+                    return ok, f"stamped, wrong pin, {extra or 'no --preview'}: " + why
         return True, ""
 
     for mid in MUTATIONS:
