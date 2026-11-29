@@ -101,3 +101,62 @@ export function titleSegments(title) {
 export function titleChildren(title, elFn = el) {
   return titleSegments(title).map((seg) => (seg.kind === "code" ? elFn("code", {}, [seg.text]) : seg.text));
 }
+
+/* The page's SECOND, tiny element factory: only the three form elements the Reader's Desk needs (a textarea for a note, a file input for Import, a label that wraps it).
+   It is separate from el() on purpose: el's table (TAGS) stays exactly as it is and still refuses all three, and this factory is CLOSED with its own small attribute table.
+   A tag or attribute outside that table THROWS. A textarea's text goes in only through setValue (the .value property), never as markup or a child node. */
+export const FORM_TAGS = Object.freeze(["input", "label", "textarea"]);
+
+const FORM_ATTRS = {
+  textarea: new Set(["class", "rows", "maxlength", "aria-label", "aria-describedby"]),
+  input: new Set(["type", "accept", "class"]),
+  label: new Set(["class"]),
+};
+const DIGITS = /^[0-9]{1,5}$/;
+
+function checkFormAttr(tag, name, value) {
+  if (!FORM_ATTRS[tag].has(name)) throw new TypeError("attribute not allowed: " + tag + " " + name);
+  if (typeof value !== "string") throw new TypeError("attribute value must be a string: " + name);
+  if (name === "class") {
+    if (!CLASS_TOKEN.test(value)) throw new TypeError("bad class token (one token only)");
+  } else if (name === "rows" || name === "maxlength") {
+    if (!DIGITS.test(value)) throw new TypeError(name + " is a decimal integer of 1 to 5 digits (attribute)");
+  } else if (name === "type") {
+    if (!/^file$/.test(value)) throw new TypeError("an input's type is only file (attribute)");
+  } else if (name === "accept") {
+    if (value !== ".json") throw new TypeError("an input's accept is only .json (attribute)");
+  }
+}
+
+/* makeFormEl(doc) -> formEl. A factory so tests can pass a stand-in document; the page uses the default `formEl` below. */
+export function makeFormEl(doc) {
+  return function formEl(tag, attrs, children) {
+    if (typeof tag !== "string" || !FORM_TAGS.includes(tag)) throw new TypeError("tag not allowed");
+    const d = doc || globalThis.document;
+    const node = d.createElement(tag);
+    if (attrs) {
+      for (const name of Object.keys(attrs)) {
+        checkFormAttr(tag, name, attrs[name]);
+        node.setAttribute(name, attrs[name]);
+      }
+    }
+    if (tag === "input" && !(attrs && Object.prototype.hasOwnProperty.call(attrs, "type"))) throw new TypeError("attribute required: input type");
+    if (tag !== "label" && children && children.length) throw new TypeError("a " + tag + " takes no child");
+    for (const c of children || []) {
+      if (typeof c === "string") node.appendChild(d.createTextNode(c));
+      else if (typeof c === "number" && Number.isFinite(c)) node.appendChild(d.createTextNode(String(c)));
+      else if (c && typeof c === "object" && (c.nodeType === 1 || c.nodeType === 3)) node.appendChild(c);
+      else throw new TypeError("bad child");
+    }
+    return node;
+  };
+}
+
+export const formEl = makeFormEl(null);
+
+/* The only way text enters a textarea: a string assigned to .value, nothing else. */
+export function setValue(node, text) {
+  if (typeof text !== "string") throw new TypeError("setValue text must be a string");
+  if (!node || node.tagName !== "TEXTAREA") throw new TypeError("setValue is for a textarea only");
+  node.value = text;
+}
