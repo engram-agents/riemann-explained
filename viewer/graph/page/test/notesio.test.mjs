@@ -176,7 +176,7 @@ test("N10 hostile values from a file are text only: a format that looks like mar
 test("N11 downloadUnreadable saves kind unreadable with the desk's file; blocked and a throwing save show their sentences", async () => {
   const st = new Store(); st.m.set(NOTE_PREFIX + "d".repeat(32), "junk"); const m = mk(st); m.io.downloadUnreadable();
   assert.equal(m.saves.length, 1); assert.equal(m.saves[0].kind, "unreadable"); assert.equal(JSON.parse(m.saves[0].text).format, "rdesk-unreadable"); assert.equal(JSON.parse(m.saves[0].text).records.length, 1);
-  const b = new Store(); b.failGet = new Error("x"); const mb = mk(b, { desk: createDesk({ storage: b, now, randomId: rid }) }); mb.io.downloadUnreadable(); assert.equal(textOf(status(mb.io)), S.blocked); assert.equal(mb.saves.length, 0);
+  const b = new Store(); b.m.set(NOTE_PREFIX + "d".repeat(32), "junk"); b.failGet = new Error("x"); const mb = mk(b, { desk: createDesk({ storage: b, now, randomId: rid }) }); mb.io.downloadUnreadable(); assert.equal(textOf(status(mb.io)), S.blocked); assert.equal(mb.saves.length, 0);
   const mt = mk(st, { saveThrows: true }); mt.io.downloadUnreadable(); assert.equal(textOf(mt.io.root.children ? status(mt.io) : mt.io.root), S.exportFailed);
 });
 
