@@ -42,7 +42,11 @@ test("R1: only dom.js creates elements; page code adds text only as text nodes",
   for (const f of files.filter((x) => x.includes(path.join("graph", "page")) && x.endsWith(".js"))) {
     const n = rel(f), src = read(f);
     if (n !== path.join("page", "dom.js")) {
-      assert.ok(!/createElement\s*\(/.test(src), n + " creates an element outside el()");
+      /* THE ONE NAMED EXCEPTION (Zephyr 41730, Ariadne 41734): page/savefile.js, the audited download helper, makes exactly ONE element, an anchor, with createElement("a"); every other page file makes none.
+         The cell in savefile.test.mjs (S8) keeps the other direction: no other shipped file may make an anchor itself. */
+      const calls = src.match(/createElement\s*\(/g) || [], anchors = src.match(/createElement\s*\(\s*"a"\s*\)/g) || [];
+      if (n === path.join("page", "savefile.js")) assert.ok(calls.length === 1 && anchors.length === 1, n + " may create exactly one element, an anchor");
+      else assert.ok(calls.length === 0, n + " creates an element outside el()");
       assert.ok(!/\.(textContent|innerText)\s*=[^=]/.test(src), n + " assigns text without createTextNode");
       assert.ok(!/setAttribute\s*\(\s*["']on/i.test(src), n);
       assert.ok(!/\.style\.cssText|\.setAttribute\(\s*["']style/.test(src), n);
