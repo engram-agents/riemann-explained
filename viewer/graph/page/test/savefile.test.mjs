@@ -133,11 +133,23 @@ function shipped(dir = ROOT, out = []) {
 const MAKES_ANCHOR = [/createElement\s*\(\s*["'`]a["'`]\s*\)/i, /\.\s*(?:href|download)\s*(?:\|\||&&|\?\?|[-+*])?=(?!=)/i, /\[\s*["'`](?:href|download)["'`]\s*\]\s*(?:\|\||&&|\?\?|[-+*])?=(?!=)/i,
   /setAttribute(?:NS)?\s*\([^)]*["'`](?:href|download)["'`]/i, /\bwindow\s*\.\s*open\s*\(/, /\blocation\s*\.\s*(?:assign|replace)\s*\(/, /\blocation\s*=(?!=)/, /createElement\s*\(\s*["'`]a["'`]\s*\+/i];
 const offends = (src) => MAKES_ANCHOR.some((re) => re.test(src));
-test("S8 no shipped file other than savefile.js makes an anchor itself (createElement('a'), .href=, .download=, setAttribute of href or download)", () => {
+test("S8 no shipped file other than savefile.js (and, pinned by S8c, dom.js's one routeLink) makes an anchor itself (createElement('a'), .href=, .download=, setAttribute of href or download)", () => {
   const files = shipped(); assert.ok(files.length > 15, "the scan found the shipped files: " + files.length);
   const names = files.map((f) => relative(ROOT, f));
   assert.ok(names.includes("page/savefile.js"), "savefile.js is among the scanned files");
-  for (const f of files) if (!f.endsWith("savefile.js")) assert.ok(!offends(readFileSync(f, "utf8")), relative(ROOT, f) + " makes an anchor itself");
+  for (const f of files) if (!f.endsWith("savefile.js") && relative(ROOT, f) !== "page/dom.js") assert.ok(!offends(readFileSync(f, "utf8")), relative(ROOT, f) + " makes an anchor itself");
+});
+/* S8c: the ONE exception, dom.js's routeLink (Kepler 42016/42024: the map link is an a element with a single href). Exactly one createElement("a") and exactly one setAttribute("href", href), both inside makeRouteLink,
+   and nothing else in dom.js offends once those two statements are taken out. A second anchor, a property assignment, a window.open or a location change anywhere in dom.js is refused IN ITS LITERAL SPELLINGS ONLY: a computed tag name or a concatenated attribute name is a tripwire limit (S8 has the same one for every file); review is the gate for those. */
+test("S8c dom.js makes an anchor in exactly one place: makeRouteLink's createElement and its one setAttribute of href; everything else in dom.js is clean under the S8 patterns", () => {
+  const src = readFileSync(join(ROOT, "page/dom.js"), "utf8");
+  const MAKE = 'const node = d.createElement("a");', SET = 'node.setAttribute("href", href);';
+  assert.equal(src.split(MAKE).length - 1, 1, "one createElement a"); assert.equal(src.split(SET).length - 1, 1, "one setAttribute href");
+  const body = src.slice(src.indexOf("export function makeRouteLink"), src.indexOf("export const routeLink"));
+  assert.ok(body.includes(MAKE) && body.includes(SET), "both statements are inside makeRouteLink");
+  assert.ok(!offends(src.replace(MAKE, "").replace(SET, "")), "dom.js is clean outside those two statements");
+  assert.ok(offends(src.replace(SET, 'node.setAttribute("href", href); x.href = u;')), "the check can fail: an added property assignment is refused");
+  assert.ok(offends(src + '\nconst b = d.createElement("a");'), "the check can fail: a second anchor is refused");
 });
 test("S8b the scan can fail: it flags each planted offender and passes a clean source", () => {
   for (const planted of ['const a = doc.createElement("a");', "const a = doc.createElement('a');", "x.href = u;", "x.download = n;", 'x.setAttribute("href", u);', "x.setAttribute('download', n)", "node . href  = y;",
