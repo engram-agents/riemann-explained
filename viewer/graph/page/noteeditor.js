@@ -218,6 +218,8 @@ export function createNoteEditor(opts = {}) {
     disarm();
     let gone = false;
     try {
+      const cur = desk.getNote(noteId);   // changed elsewhere since this editor loaded it: do not delete
+      if (cur && cur.updated !== loadedUpdated) { show("conflict", strings.changedElsewhere); return false; }
       desk.deleteNote(noteId);   // false = already gone: the read-back decides
       gone = desk.noteState(noteId).state === "none";
     } catch (e) {
