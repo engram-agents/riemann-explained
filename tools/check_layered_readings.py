@@ -62,8 +62,8 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
  X   LREAD-SIDECAR only for: malformed JSON, a value that is not an object, a missing key among `by`, `second_read_by`,
      `date`, `order`, `steps`, `uses`, `not_opened`, `about`, an empty or non-string `by`, `second_read_by` or `date`, a `by` or `second_read_by` over 80 characters or holding a control
      or format character (Unicode category Cc, U+0000-001F and U+007F-009F, or Cf, such as U+00AD, U+200B-200F, U+202A-202E, U+2060-2064,
-     U+FEFF; the message says `holds a control character`), a `date` that is not a real day written `YYYY-MM-DD` (ASCII digits, a year of at
-     least 1000, no other format; `2024-02-29` is one, `2026-02-30`, `2026-2-3` and `0999-12-31` are not) (each names the key; these are the
+     U+FEFF; the message says `holds a control or format character`), a `date` that is not a real day written `YYYY-MM-DD` (ASCII digits, a year of at
+     least 100, no other format; `2024-02-29` and `0100-01-01` are real days, `2026-02-30`, `2026-2-3` and `0099-12-31` are not) (each names the key; these are the
      page's own limits), an
      `order` or `about` that is not 64 lowercase hex, `steps`, `uses` or `not_opened` that is not a list (an object keyed by
      path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex, a key
@@ -475,10 +475,10 @@ MAX_NAME = 80
 
 
 def _real_day(text):
-    """True when `text` is a real calendar day written `YYYY-MM-DD` (ASCII digits, a year of at least 1000, nothing else): the page's `Date.UTC` maps the years 0 to 99 to 19xx."""
+    """True when `text` is a real calendar day written `YYYY-MM-DD` (ASCII digits, a year of at least 100, nothing else): the page's `Date.UTC` maps the years 0 to 99 to 19xx, which the page then rejects."""
     if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", text):
         return False
-    if int(text[:4]) < 1000:
+    if int(text[:4]) < 100:
         return False
     try:
         datetime.date(int(text[:4]), int(text[5:7]), int(text[8:]))
@@ -533,7 +533,7 @@ def _sidecar(out, path):
             if len(data[k]) > MAX_NAME:
                 out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` has {len(data[k])} characters (limit {MAX_NAME})")
             if any(unicodedata.category(c) in ("Cc", "Cf") for c in data[k]):
-                out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` holds a control character")
+                out.add("LREAD-SIDECAR", "sidecar", f"key `{k}` holds a control or format character")
     if "order" in data and not (isinstance(data["order"], str) and HEX64.fullmatch(data["order"])):
         out.add("LREAD-SIDECAR", "order", "`order` is not 64 lowercase hex digits")
     for k, what in LISTS:
@@ -2292,33 +2292,40 @@ def _selftest_cases():
         return _eq((side(by=a, second=b), side(by="a" * 81, second=b), side(by=a, second="b" * 81)),
                    ([], ["LREAD-SIDECAR toy#sidecar key `by` has 81 characters (limit 80)"], ["LREAD-SIDECAR toy#sidecar key `second_read_by` has 81 characters (limit 80)"]))
 
-    @case("SCL2", "[X] a control character (any code point below 0x20, and 0x7f) in `by` or `second_read_by` is `LREAD-SIDECAR toy#sidecar key `<key>` holds a control character`: a tab, a newline, 0x1f and 0x7f; "
+    @case("SCL2", "[X] a control character (any code point below 0x20, and 0x7f) in `by` or `second_read_by` is `LREAD-SIDECAR toy#sidecar key `<key>` holds a control or format character`: a tab, a newline, 0x1f and 0x7f; "
                   "a space and a non-ASCII letter are fine. Catches: a check for the tab only, 0x7f let through, a space refused")
     def _():
         bad = ["a\tb", "a\nb", "a\x1fb", "a\x7fb"]
         got = [side(by=x) for x in bad] + [side(second=bad[0])]
-        want = [["LREAD-SIDECAR toy#sidecar key `by` holds a control character"]] * 4 + [["LREAD-SIDECAR toy#sidecar key `second_read_by` holds a control character"]]
+        want = [["LREAD-SIDECAR toy#sidecar key `by` holds a control or format character"]] * 4 + [["LREAD-SIDECAR toy#sidecar key `second_read_by` holds a control or format character"]]
         return _eq((got, side(by="Ada Lovelace", second="Bo \u00e9")), (want, []))
 
     @case("SCL2b", "[X] the page's rule for a name: NO character of Unicode general category Cc (U+0000-001F, U+007F-009F) or Cf (format characters), by `unicodedata.category`. Each of U+0080, U+009F, U+00AD, U+200B, U+200D (the zero-width joiner), "
-                   "U+200E, U+202E, U+2060 and U+FEFF in `by` and in `second_read_by` is `LREAD-SIDECAR toy#sidecar key `<key>` holds a control character`; a space, U+00E9, a CJK character, an emoji (astral, So), U+00A0 (Zs), "
+                   "U+200E, U+202E, U+2060 and U+FEFF in `by` and in `second_read_by` is `LREAD-SIDECAR toy#sidecar key `<key>` holds a control or format character`; a space, U+00E9, a CJK character, an emoji (astral, So), U+00A0 (Zs), "
                    "U+0301 (a combining mark, Mn), U+FE0F (a variation selector, Mn: the emoji-sequence case) and U+E000 (private use, Co) are NOT refused. Catches: a test for Cc only (the format characters pass), for Cf only (U+0080 passes), "
                    "the range 0x80-0x9f dropped or the old rule (below 0x20 or 0x7f) kept, and a rule that is over-strict (every category C*, Zs, Mn)")
     def _():
         bad = ["\u0080", "\u009f", "\u00ad", "\u200b", "\u200d", "\u200e", "\u202e", "\u2060", "\ufeff"]
         good = ["\u0020", "\u00e9", "\u6f22", "\U0001f600", "\u00a0", "\u0301", "\ufe0f", "\ue000"]
-        line = lambda k: ["LREAD-SIDECAR toy#sidecar key `%s` holds a control character" % k]
+        line = lambda k: ["LREAD-SIDECAR toy#sidecar key `%s` holds a control or format character" % k]
         got_by = [side(by="a" + c + "b") for c in bad]
         got_second = [side(second="a" + c + "b") for c in bad]
         ok = [(side(by="a" + c + "b"), side(second="a" + c + "b")) for c in good]
         return _eq((got_by, got_second, ok), ([line("by")] * len(bad), [line("second_read_by")] * len(bad), [([], [])] * len(good)))
 
-    @case("SCL3b", "[X] the page's `date` takes a year of at least 1000 (its `Date.UTC` maps the years 0 to 99 to 19xx, so 0001 to 0099 cannot be told from them): `0001-01-01`, `0099-12-31`, `0999-12-31` and the real leap day `0400-02-29` "
-                   "are each `LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day`; `1000-01-01` and `2024-02-29` pass. Catches: no floor (the real days below 1000 pass), a floor of 100 (`0999-12-31` passes), a floor of 1001 (`1000-01-01` refused)")
+    @case("SCL3b", "[X] the page's `date` takes a year of at least 100 (its `Date.UTC` maps the years 0 to 99 to 19xx, and the page then refuses them, so 0001 to 0099 are refused): `0001-01-01` and `0099-12-31` are each `LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day`; "
+                   "`0100-01-01`, the real leap day `0400-02-29`, `0999-12-31`, `1000-01-01` and `2024-02-29` pass. Catches: no floor (`0001-01-01` and `0099-12-31` pass), a floor of 99 (`0099-12-31` passes), a floor of 101 (`0100-01-01` refused), a floor of 1000 (`0100-01-01`, `0400-02-29` and `0999-12-31` refused: the page accepts them)")
     def _():
-        bad = ["0001-01-01", "0099-12-31", "0999-12-31", "0400-02-29"]
+        bad = ["0001-01-01", "0099-12-31"]
+        good = ["0100-01-01", "0400-02-29", "0999-12-31", "1000-01-01", "2024-02-29"]
         line = ["LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day"]
-        return _eq(([side(date=d) for d in bad], [side(date=d) for d in ("1000-01-01", "2024-02-29")]), ([line] * len(bad), [[], []]))
+        return _eq(([side(date=d) for d in bad], [side(date=d) for d in good]), ([line] * len(bad), [[]] * len(good)))
+
+    @case("SCL2c", "[X] the name rule is Cc and Cf only (the page's `/[\\p{Cc}\\p{Cf}]/u`): an unassigned code point (U+0378, Cn), the line and paragraph separators (U+2028 Zl, U+2029 Zp) and a lone surrogate (U+D800, Cs, which reaches the check as a JSON escape) in `by` and in `second_read_by` are NOT refused. "
+                   "Catches: a rule that refuses every category starting with C or Z, or that adds Cn, Cs or Zl/Zp to Cc and Cf (the page accepts them)")
+    def _():
+        good = ["\u0378", "\u2028", "\u2029", "\ud800"]
+        return _eq([(side(by="a" + c + "b"), side(second="a" + c + "b")) for c in good], [([], [])] * len(good))
 
     @case("SCL3", "[X] `date` is a real `YYYY-MM-DD` day, four-digit year, no other format: `2024-02-29` (a leap day) and `2026-11-28` pass; `2026-02-30`, `2023-02-29`, `2026-2-3`, `2026-02-3`, `20261128`, `2026-11-28T00:00`, "
                   "` 2026-11-28`, `2026-11-28 ` (a trailing space), `2026-11-28` + a newline, `2026-11-28` + a tab, `0000-01-01` and a date written with non-ASCII digits are each `LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day`. "
