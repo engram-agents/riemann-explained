@@ -1,2 +1,128 @@
-/* STUB: the contract is in test/noteeditor.test.mjs; the implementation follows it. */
-export function createNoteEditor() { throw new Error("noteeditor: not implemented"); }
+/* noteeditor.js: the editor for ONE note slot of the Reader's Desk. The contract is the header of test/noteeditor.test.mjs.
+   It creates no element and touches no storage itself: the page injects the desk, the element factories and every sentence.
+   Note text enters the page only through the injected setValue on the textarea, never as a text node or a message. */
+import { MAX_NOTE_CHARS, NotesError } from "./privatenotes.js";
+
+const KEYS = ["save", "keepMine", "loadOther", "changedElsewhere", "overLimit", "notSaved", "blocked", "empty"];
+
+export function createNoteEditor(opts = {}) {
+  const { desk, el, formEl, setValue, strings, anchor, confirm, signal } = opts;   // signal: the page's shared teardown signal (optional)
+  if (!strings || typeof strings !== "object" || KEYS.some((k) => typeof strings[k] !== "string")) {
+    throw new TypeError("strings must hold a string for each of: " + KEYS.join(", "));
+  }
+
+  let mode = "clean";            // clean | dirty | conflict | error | blocked
+  let noteId = null;
+  let loadedText = "";           // the text of the last record this editor loaded or saved
+  let loadedUpdated = null;      // that record's updated value: the guard for the next write
+  let draft = "";                // what the textarea holds now
+  let message = "";              // the injected sentence shown for the mode ("" = none)
+  let textarea = null;
+
+  /* Open: read the slot. A desk that cannot read (or has no storage) blocks the editor. A new slot is probed with a read of an id nothing uses. */
+  try {
+    const rec = desk.getNote(typeof opts.noteId === "string" ? opts.noteId : "0");
+    if (rec && typeof opts.noteId === "string") { noteId = rec.id; loadedText = rec.text; loadedUpdated = rec.updated; draft = rec.text; }
+  } catch (e) {
+    if (!(e instanceof NotesError)) throw e;
+    mode = "blocked"; message = strings.blocked;
+  }
+
+  const actions = el("div", { class: "note-actions" }, []);
+  const kids = [];
+  if (mode !== "blocked") {
+    textarea = formEl("textarea", { class: "note-text", rows: "6" });
+    setValue(textarea, draft);
+    // a real textarea reports typing through its input event; the test fake has no listeners
+    if (typeof textarea.addEventListener === "function") textarea.addEventListener("input", () => edit(textarea.value), { signal });
+    kids.push(textarea);
+  }
+  kids.push(actions);
+  const root = el("div", { class: "note-editor" }, kids);
+
+  function render() {
+    const parts = [];
+    if (message) parts.push(el("p", { class: "note-msg", role: "status" }, [message]));
+    if (mode !== "blocked") parts.push(el("button", { type: "button", class: "note-save" }, [strings.save]));
+    if (mode === "conflict") {
+      parts.push(el("button", { type: "button", class: "note-keep" }, [strings.keepMine]));
+      parts.push(el("button", { type: "button", class: "note-load" }, [strings.loadOther]));
+    }
+    actions.replaceChildren(...parts);
+  }
+  render();
+
+  const dirty = () => draft !== loadedText;
+  const state = () => ({ mode, noteId, dirty: dirty() });
+  const show = (m, msg) => { mode = m; message = msg; render(); };
+  const fail = (e) => {
+    if (!(e instanceof NotesError)) throw e;
+    if (e.code === "changed" || e.code === "no-such-note") { show("conflict", strings.changedElsewhere); return false; }
+    show("error", strings.notSaved); return false;
+  };
+  const adopt = (rec) => { noteId = rec.id; loadedText = rec.text; loadedUpdated = rec.updated; };
+  const put = (text, existing) => (existing ? desk.updateNote(noteId, text, { ifUpdated: loadedUpdated }) : desk.addNote(anchor, text));
+
+  function edit(value) {
+    if (mode === "blocked") return;
+    draft = String(value);
+    setValue(textarea, draft);
+    // a conflict stays a conflict until the writer chooses; any other mode follows the text
+    if (mode !== "conflict") show(dirty() ? "dirty" : "clean", "");
+  }
+
+  function save() {
+    if (mode === "blocked") return false;
+    // unchanged and stored: nothing to write (not in conflict, where the stored copy is no longer the one loaded)
+    if (mode !== "conflict" && noteId !== null && !dirty()) return true;
+    if (draft.trim() === "") { show("error", strings.empty); return false; }
+    if (Array.from(draft).length > MAX_NOTE_CHARS) { show("error", strings.overLimit); return false; }
+    try {
+      adopt(put(draft, noteId !== null));
+    } catch (e) { return fail(e); }
+    show("clean", "");
+    return true;
+  }
+
+  function onStorage() {
+    if (mode === "blocked") return;
+    if (mode === "clean") {
+      if (noteId === null) return;
+      try {
+        const rec = desk.getNote(noteId);
+        if (rec) adopt(rec); else { noteId = null; loadedText = ""; loadedUpdated = null; }
+      } catch (e) { fail(e); return; }
+      draft = loadedText; setValue(textarea, draft); show("clean", "");
+      return;
+    }
+    show("conflict", strings.changedElsewhere);   // dirty, conflict or error: keep the draft, write nothing
+  }
+
+  function keepMine() {
+    if (mode !== "conflict") return false;
+    if (draft.trim() === "") { show("error", strings.empty); return false; }
+    if (Array.from(draft).length > MAX_NOTE_CHARS) { show("error", strings.overLimit); return false; }
+    try {
+      // take the other tab's updated value as the guard, or add the note again if it is gone
+      const cur = noteId === null ? null : desk.getNote(noteId);
+      if (cur) loadedUpdated = cur.updated; else noteId = null;
+      adopt(put(draft, noteId !== null));
+    } catch (e) { return fail(e); }
+    show("clean", "");
+    return true;
+  }
+
+  async function loadOther() {
+    if (mode !== "conflict") return false;
+    const ok = typeof confirm === "function" ? (await confirm()) === true : false;
+    if (!ok) return false;
+    try {
+      const rec = noteId === null ? null : desk.getNote(noteId);
+      if (rec) adopt(rec); else { noteId = null; loadedText = ""; loadedUpdated = null; }
+    } catch (e) { fail(e); return false; }
+    draft = loadedText; setValue(textarea, draft); show("clean", "");
+    return true;
+  }
+
+  return { root, state, edit, save, onStorage, keepMine, loadOther };
+}
