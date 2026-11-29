@@ -116,3 +116,38 @@ test("F2 every hostile attribute value is refused (never stored) on every tag wh
     assert.throws(() => formEl("input", { type: h }), TypeError);
   }
 });
+
+/* ---- reviewer round 1 (PR 184): the factory must read every attribute value ONCE and every children list ONCE, so an object that is not plain data cannot pass a check and store something else ---- */
+test("F6 (blocker) an attrs object with a getter cannot pass a check on its first read and store a different value on its second: each value is read exactly once", () => {
+  const { formEl } = mk();
+  for (const [tag, name, good, bad, extra] of [["textarea", "class", "ok", "x onclick=1", {}], ["input", "type", "file", "text", {}], ["textarea", "maxlength", "5", "<x>", {}], ["input", "accept", ".json", "image/*", { type: "file" }], ["textarea", "aria-label", "fine", "also fine", {}]]) {
+    let reads = 0; const attrs = { ...extra }; Object.defineProperty(attrs, name, { enumerable: true, get() { reads += 1; return reads === 1 ? good : bad; } });
+    let node = null, threw = false; try { node = formEl(tag, attrs); } catch (e) { threw = true; assert.ok(e instanceof TypeError); }
+    assert.ok(reads <= 1, tag + " " + name + " read " + reads + " times");
+    if (!threw) assert.equal(node.attrs[name], good, tag + " " + name + " stored what was checked");
+  }
+});
+test("F6 a non-enumerable or inherited 'type' cannot satisfy the 'input needs type' rule: the required type is the one that was checked and stored", () => {
+  const { formEl } = mk();
+  const hidden = Object.defineProperty({}, "type", { value: "text", enumerable: false });
+  assert.throws(() => formEl("input", hidden), /type|attribute/i);
+  const inherited = Object.create({ type: "file" });
+  assert.throws(() => formEl("input", inherited), /type|attribute/i);
+});
+test("F6 children are read once and must be a real array: an iterable whose length says 0 cannot smuggle a child onto a textarea or an input; a non-array children argument THROWS", () => {
+  const { formEl } = mk();
+  const sneaky = () => ({ length: 0, *[Symbol.iterator]() { yield "SMUGGLED"; } });
+  assert.throws(() => formEl("textarea", {}, sneaky()), /child/i);
+  assert.throws(() => formEl("input", { type: "file" }, sneaky()), /child/i);
+  assert.throws(() => formEl("label", {}, sneaky()), /child/i);
+  for (const bad of ["x", 5, {}, new Set(["x"]), { length: 1, 0: "x" }]) assert.throws(() => formEl("label", {}, bad), /child/i, JSON.stringify(bad));
+  assert.doesNotThrow(() => formEl("textarea", {}, [])); assert.doesNotThrow(() => formEl("label", {}, undefined)); assert.doesNotThrow(() => formEl("label", {}, null));
+});
+test("F6 setValue accepts a real textarea element only: a plain object that claims tagName TEXTAREA is refused, and nothing is written to it", () => {
+  const { formEl } = mk();
+  const fake = { tagName: "TEXTAREA" };
+  assert.throws(() => dom.setValue(fake, "x"), /textarea|value/i);
+  assert.equal(fake.value, undefined);
+  const real = formEl("textarea"); dom.setValue(real, "ok"); assert.equal(real.value, "ok");
+});
+
