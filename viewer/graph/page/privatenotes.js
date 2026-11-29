@@ -396,32 +396,35 @@ export function createDesk(opts = {}) {
     const file = JSON.stringify({ format: UNREADABLE_FORMAT, v: 1, exported: clock(), records }, null, 2);
     return { file, count: records.length };
   }
+  /* The refusals below carry fields (reason, found, n, field) next to the English message: the page fills its own injected sentences from them. */
   function readFile(text) {
-    if (typeof text !== "string") throw fail("bad-file", "That is not a text file.");
+    if (typeof text !== "string") throw fail("bad-file", "That is not a text file.", { reason: "not-text" });
     if (new TextEncoder().encode(text).length > MAX_IMPORT_BYTES) throw fail("too-big", "That file is larger than 5 MB, so it was not read.");
     let f;
-    try { f = JSON.parse(text); } catch (_e) { throw fail("bad-file", "That file is not valid JSON, so it is not a notes export."); }
-    if (!isObj(f)) throw fail("bad-file", "That file is not a notes export (it is not a JSON object).");
-    if (f.format !== FORMAT) throw fail("bad-file", `That file is not a notes export: its format is ${f.format === undefined ? "missing" : clip(JSON.stringify(f.format))}, not "${FORMAT}".`);
-    if (f.v !== FORMAT_VERSION) throw fail("wrong-version", `That export is version ${f.v === undefined ? "missing" : clip(JSON.stringify(f.v))}. This page reads version ${FORMAT_VERSION} only.`);
-    if (!Array.isArray(f.notes)) throw fail("bad-shape", 'The export has no "notes" list.');
+    try { f = JSON.parse(text); } catch (_e) { throw fail("bad-file", "That file is not valid JSON, so it is not a notes export.", { reason: "not-json" }); }
+    if (!isObj(f)) throw fail("bad-file", "That file is not a notes export (it is not a JSON object).", { reason: "not-object" });
+    if (f.format !== FORMAT) throw fail("bad-file", `That file is not a notes export: its format is ${f.format === undefined ? "missing" : clip(JSON.stringify(f.format))}, not "${FORMAT}".`,
+      f.format === UNREADABLE_FORMAT ? { reason: "unreadable-file" } : { reason: "format", found: f.format === undefined ? "missing" : clip(JSON.stringify(f.format)) });
+    if (f.v !== FORMAT_VERSION) throw fail("wrong-version", `That export is version ${f.v === undefined ? "missing" : clip(JSON.stringify(f.v))}. This page reads version ${FORMAT_VERSION} only.`,
+      { found: f.v === undefined ? "missing" : clip(JSON.stringify(f.v)) });
+    if (!Array.isArray(f.notes)) throw fail("bad-shape", 'The export has no "notes" list.', { reason: "no-list" });
     const seen = new Set();
     const notes = f.notes.map((raw, i) => {
       const n = i + 1;
       let rec;
       try { rec = parseNote(raw); } catch (e) {
-        if (e instanceof Bad) throw fail("bad-shape", `Note ${n} in the file is not valid: the field "${clip(e.field)}" is wrong or missing. Nothing was imported.`);
+        if (e instanceof Bad) throw fail("bad-shape", `Note ${n} in the file is not valid: the field "${clip(e.field)}" is wrong or missing. Nothing was imported.`, { reason: "field", n, field: clip(e.field) });
         throw e;
       }
-      if (seen.has(rec.id)) throw fail("bad-shape", `Note ${n} in the file repeats an earlier note's field "id". Nothing was imported.`);
+      if (seen.has(rec.id)) throw fail("bad-shape", `Note ${n} in the file repeats an earlier note's field "id". Nothing was imported.`, { reason: "repeat", n });
       seen.add(rec.id);
-      if (/^\s*$/.test(rec.text)) throw fail("empty", `Note ${n} in the file has an empty field "text". Nothing was imported.`);
-      if (cpLen(rec.text) > MAX_NOTE_CHARS) throw fail("too-long", `Note ${n} in the file has a field "text" over the limit of 20,000 characters. Nothing was imported.`);
+      if (/^\s*$/.test(rec.text)) throw fail("empty", `Note ${n} in the file has an empty field "text". Nothing was imported.`, { n });
+      if (cpLen(rec.text) > MAX_NOTE_CHARS) throw fail("too-long", `Note ${n} in the file has a field "text" over the limit of 20,000 characters. Nothing was imported.`, { n });
       return rec;
     });
     let recentList = [];
     if (f.recent !== undefined && f.recent !== null) {
-      try { recentList = parseRecentList(f.recent); } catch (_e) { throw fail("bad-shape", 'The export\'s "recent" list is not valid. Nothing was imported.'); }
+      try { recentList = parseRecentList(f.recent); } catch (_e) { throw fail("bad-shape", 'The export\'s "recent" list is not valid. Nothing was imported.', { reason: "recent" }); }
     }
     return { notes, recent: recentList };
   }
@@ -484,7 +487,7 @@ export function createDesk(opts = {}) {
     const why = cause.code === "storage-full" ? "The browser's storage is full." : "The browser would not store or confirm a write.";
     const tail = extraNote ? "All notes were saved, but the recent list was not saved." : "Notes already saved are kept.";
     return fail("import-stopped", `Import stopped: saved ${saved.length} of ${total} notes. ${why} ${tail} Importing the same file again finishes it safely (nothing is duplicated).`,
-      { fault: cause.code, saved: saved.slice(), notSaved: plannedIds.slice() });
+      { fault: cause.code, saved: saved.slice(), notSaved: plannedIds.slice(), total: saved.length + plannedIds.length, recentOnly: !!extraNote });
   }
 
   async function previewImport(text) {
