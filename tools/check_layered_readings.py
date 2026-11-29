@@ -88,6 +88,14 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
 
 The module is importable: `check_reading(md_path, sidecar_path=None, statement_id=None)` returns `(refusals, report)`, two lists
 of lines; `sidecar_path` None means no sidecar. `statement_id` defaults to the file name without `.md`.
+ITEMS MODE. `--items PATH` (the one new option, once, no value; PATH a reading's `.md` file or a folder of readings) prints, for each
+reading with no refusal, `READING <statement id>`, then one line per item `<key>` TAB `<sha256 hex>` TAB `<first words>` (steps in
+pre-order, Uses lines, `about`, Not-opened lines; the words are the report's, markers cut, a tab written as one space), then
+`order` TAB `<order hash>`: the hashes this tool derives, one code path with the status above, for a second reader to sign over. A reading
+with a refusal prints its refusal lines only; the file-name refusals of a folder are the check's for `.md` names. It NEVER reads, looks at
+or judges a sidecar. Exit 0 all clean; 1 a refusal (`REFUSED: nothing written` on stderr; the clean readings still print) or CHECKED NOTHING;
+2 usage error or input that cannot be read (nothing on stdout); 4 the self-test failed. `--items` with `--selftest` is a usage error.
+
 Exit codes: 0 no refusal; 1 a refusal, or CHECKED NOTHING; 2 usage error or an input that cannot be read; 4 the self-test
 failed (a normal run does it quietly first and then reports nothing). `--selftest` prints one `CASE <id> PASS|FAIL` line per case and
 `SELFTEST PASS|FAIL`; exit 0 or 4.
@@ -97,6 +105,7 @@ whether a Lean identifier sits in visible text: those need the index and are the
 text the second reader saw, never that the reading is right.
 
 usage: check_layered_readings.py DIR      (DIR holds <statement id>.md and optional <statement id>.second-read.json)
+       check_layered_readings.py --items PATH      (PATH is a reading's .md file or a folder of them; prints the hashes this tool derives)
        check_layered_readings.py --selftest
 """
 
@@ -574,8 +583,10 @@ def _first_words(text):
     return " ".join(text.split()[:6])[:40].rstrip()
 
 
-def check_reading(md_path, sidecar_path=None, statement_id=None):
+def check_reading(md_path, sidecar_path=None, statement_id=None, items_out=None):
     """(refusals, report): two lists of lines. Refusals are `CODE where msg`; with any refusal the report is empty.
+    `items_out`, a list, is filled (only when there is no refusal) with the item rows `(key, sha256, first words)` in the order of the
+    `not checked` line, then `("order", order hash, "")`: the same hashes the status below is derived from.
     Raises OSError or UnicodeDecodeError when the reading cannot be read; the caller decides what that means."""
     sid = statement_id
     if sid is None:
@@ -675,6 +686,9 @@ def check_reading(md_path, sidecar_path=None, statement_id=None):
 
     hashes = {k: _sha(t) for k, t, _h in all_items}
     order_now = _sha("\n".join(f"{d}:{hashes[k]}" for k, _t, _h, d in step_items))
+    if items_out is not None:          # --items: the rows come from the very `hashes` and `order_now` the status below uses
+        items_out.extend((k, hashes[k], _first_words(vis_of[k]).replace("\t", " ")) for k, _t, _h in all_items)
+        items_out.append(("order", order_now, ""))
     checked, reasons, stale = set(), [], None
     if side is None:
         reasons.append("no second read")
@@ -716,13 +730,27 @@ def _real_dir(path):
         return False
 
 
+def _name_refusals(names):
+    """The `.md` side of the file-name rules, the one place they live (the check and `--items` both use it): `(mds, collisions, by_name)` for
+    the file names `names` (no folders). `mds` are the statement ids (names ending in `.md`, not a bare `.md`); `collisions` are the case-collision
+    lines; `by_name` maps a bare `.md` and a name whose extension is `.md` in another letter case to its one refusal line."""
+    mds = [n[:-3] for n in names if n.endswith(".md") and n != ".md"]
+    by_name = {}
+    for n in names:
+        if n == ".md":
+            by_name[n] = f"LREAD-SHAPE {n} no statement id in the file name"
+        elif not n.endswith(".md") and n.lower().endswith(".md"):
+            by_name[n] = f"LREAD-SHAPE {n} misnamed: a reading's file name ends in `.md` in lower case"
+    return mds, _case_collisions("LREAD-SHAPE", [sid + ".md" for sid in mds]), by_name
+
+
 def run_dir(folder):
     if not os.path.isdir(folder):
         print(f"not a folder: {folder}", file=sys.stderr)
         return 2
     tail = ".second-read.json"
     names = sorted(n for n in os.listdir(folder) if not _real_dir(os.path.join(folder, n)))   # a real folder is never a reading; a symlink to one is refused
-    mds = [n[:-3] for n in names if n.endswith(".md") and n != ".md"]
+    mds, md_collisions, md_lines = _name_refusals(names)
     sides = {n[:-len(tail)] for n in names if n.endswith(tail) and n != tail}
     refusals, reports = [], []
     try:
@@ -738,16 +766,14 @@ def run_dir(folder):
         refusals.append(f"LREAD-SIDECAR {sid} the sidecar has no reading beside it ({sid}.md)")
         if _unsafe_why(sid):
             refusals.append(f"LREAD-SIDECAR {sid}{tail} not a safe file name: {_unsafe_why(sid)}")
-    refusals += _case_collisions("LREAD-SHAPE", [sid + ".md" for sid in mds]) + _case_collisions("LREAD-SIDECAR", [sid + tail for sid in sorted(sides)])
+    refusals += md_collisions + _case_collisions("LREAD-SIDECAR", [sid + tail for sid in sorted(sides)])
     for n in names:
-        if n == ".md":
-            refusals.append(f"LREAD-SHAPE {n} no statement id in the file name")
+        if n in md_lines:
+            refusals.append(md_lines[n])
         elif n == tail:
             refusals.append(f"LREAD-SIDECAR {n} no statement id in the file name")
-        if n.endswith(".md") or n.endswith(tail):
+        elif n.endswith(tail) or n.endswith(".md"):
             continue
-        if n.lower().endswith(".md"):
-            refusals.append(f"LREAD-SHAPE {n} misnamed: a reading's file name ends in `.md` in lower case")
         elif n.lower().replace("_", "-").endswith(tail):
             refusals.append(f"LREAD-SIDECAR {n} misnamed: a sidecar's file name is `<statement id>{tail}`")
     if not mds and not refusals:
@@ -763,23 +789,70 @@ def run_dir(folder):
     return 0
 
 
+def run_items(path):
+    """`--items PATH`: print, per reading, the hashes the tool derives (never reads a sidecar). Output is buffered, so an input that
+    cannot be read prints nothing on stdout."""
+    out, refused = [], False
+    try:
+        if os.path.isdir(path):
+            names = sorted(n for n in os.listdir(path) if not _real_dir(os.path.join(path, n)))
+        else:
+            names = [os.path.basename(path)]
+        mds, collisions, by_name = _name_refusals(names)
+        tail = collisions + [by_name[n] for n in names if n in by_name]
+        if os.path.isdir(path):
+            first = {}
+            for sid in mds:
+                first.setdefault(sid.lower(), []).append(sid)
+            targets = [(sid, os.path.join(path, sid + ".md"), len(first[sid.lower()]) > 1) for sid in mds]
+            if not mds and not tail:
+                print(f"CHECKED NOTHING: no reading in {path}")
+                return 1
+        elif mds or tail:
+            targets = [(sid, path, False) for sid in mds]
+        else:
+            raise OSError(f"{path} is neither a folder nor a reading (a `.md` file)")
+        for sid, md, collided in targets:
+            rows = []
+            refs, _rep = check_reading(md, None, statement_id=sid, items_out=rows)
+            if refs or collided:                  # a name the check refuses is no view to sign: its refusals are in `tail`
+                out += refs
+                refused = True
+            else:
+                out.append("READING " + sid)
+                out += ["%s\t%s" % row[:2] if row[0] == "order" else "%s\t%s\t%s" % row for row in rows]
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"cannot read input: {e}", file=sys.stderr)
+        return 2
+    out += tail
+    for ln in out:
+        print(ln)
+    if refused or tail:
+        print("REFUSED: nothing written", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(a, selftest_first=True):
     if a[1:] == ["--selftest"]:
         return selftest()
-    pos = []
+    pos, items = [], 0
     for x in a[1:]:
-        if x.startswith("--"):
+        if x == "--items":
+            items += 1
+        elif x.startswith("--"):
             print(f"unknown option {x}", file=sys.stderr)
             print(USAGE, file=sys.stderr)
             return 2
-        pos.append(x)
-    if len(pos) != 1:
+        else:
+            pos.append(x)
+    if items > 1 or len(pos) != 1:
         print(USAGE, file=sys.stderr)
         return 2
     if selftest_first and selftest_quiet() != 0:
         print("REFUSED: selftest failed; no result reported", file=sys.stderr)
         return 4
-    return run_dir(pos[0])
+    return run_items(pos[0]) if items else run_dir(pos[0])
 
 
 # ---------------------------------------------------------------- self-test
@@ -2369,6 +2442,322 @@ def _selftest_cases():
     @case("CJ6", "[N] the full-width exclamation U+FF01 and question mark U+FF1F end a sentence with no space after them")
     def _():
         return _eq((_sentences("太好了！真的吗？是的。"), _sentences("太好了！真的吗？")), (3, 2))
+
+    # ---- IT: `--items PATH` prints the hashes the tool derives, so a second reader signs over the tool's own view.
+    # (There is no IT13: the number was left free when the cells were first listed and nothing was renumbered; a gap is intended.)
+    # The expected hashes below are computed here from item text written out by hand, never by the tool.
+    NASTY_MD = ("## What this proof uses\n- Lemma A,\tspaced:   the sum is small.   {lean Toy.A}   \n\n## Proof\n"
+                "1. First\tstep with tab here now. {ai}   \n   Comment line.   \n2. Second step.\n\n## About this proof\n"
+                "  Indented about line.   \nSecond about line.\n\n\n## Not opened\n- Not opened thing.  \n")
+    NASTY_ITEMS = [("1", "First\tstep with tab here now. {ai}\n   Comment line."), ("2", "Second step."),
+                   ("u1", "Lemma A,\tspaced:   the sum is small.   {lean Toy.A}"),
+                   ("about", "  Indented about line.\nSecond about line."), ("n1", "Not opened thing.")]
+    NASTY_VIS = {"1": "First\tstep with tab here now.", "2": "Second step.", "u1": "Lemma A,\tspaced:   the sum is small.",
+                 "about": "Indented about line. Second about line.", "n1": "Not opened thing."}
+
+    def blk(sid, items, vis):
+        """The exact block the mode prints for a clean reading, built from hand-written item texts."""
+        rows = ["READING " + sid] + ["%s\t%s\t%s" % (k, _h(t), _fw(vis[k])) for k, t in items] + ["order\t" + _order_of(items)]
+        return "\n".join(rows) + "\n"
+
+    BASE_BLOCK = blk("toy", BASE_ITEMS, BASE_VIS)
+    IT_REF = "REFUSED: nothing written"
+
+    def icli(files, args=None, setup=None, relpath=None, observe=None):
+        """(rc, stdout text, stderr text) of `--items` over a planted folder. `{d}` in args is the folder; `relpath` names a file in it."""
+        with tempfile.TemporaryDirectory() as d:
+            for n, t in files.items():
+                if t is None:
+                    os.mkdir(os.path.join(d, n))
+                else:
+                    _put(d, n, t)
+            if setup:
+                setup(d)
+            if args is None:
+                args = ["--items", "{d}" if relpath is None else os.path.join("{d}", relpath)]
+            argv = ["check_layered_readings.py"] + [x.replace("{d}", d) for x in args]
+            buf, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
+                rc = main(argv, selftest_first=False)
+            if observe:
+                observe(d)
+            return rc, buf.getvalue().replace(d, "<D>"), err.getvalue().replace(d, "<D>")
+
+    def parse_block(text):
+        """[(key, hash, words)] of the lines under the READING line of a printed block, and the order hash."""
+        rows = [ln.split("\t") for ln in text.split("\n")[1:] if ln]
+        return [tuple(r) for r in rows if r[0] != "order"], [r[1] for r in rows if r[0] == "order"]
+
+    def sc_from_block(text, by="Ada", second="Bo"):
+        """A sidecar built BY HAND from a printed block: lists in printed order, about, order."""
+        rows, order = parse_block(text)
+        return _js({"by": by, "second_read_by": second, "date": "2026-11-28", "order": order[0],
+                    "steps": [r[1] for r in rows if r[0][0].isdigit()], "uses": [r[1] for r in rows if r[0][0] == "u"],
+                    "not_opened": [r[1] for r in rows if r[0][0] == "n"], "about": [r[1] for r in rows if r[0] == "about"][0]})
+
+    @case("IT1", "[ITEMS,I4] a clean toy reading in a folder prints exactly `READING toy`, one `<key> TAB <sha256> TAB <first words>` line per item "
+                 "(steps in pre-order, Uses, about, Not-opened), then `order TAB <hash>`; exit 0, nothing on stderr. "
+                 "Catches: a hash taken from the raw line (number token and `- ` in it), about or the order line left out, Uses before steps (markers in the first words: IT1c)")
+    def _():
+        return _eq(icli({"toy.md": BASE_MD}), (0, BASE_BLOCK, ""))
+
+    @case("IT1c", "[ITEMS,I4] the first words are cut from the VISIBLE text: a step whose first line starts with a marker, a step with a marker inside its first words and a Uses line with a marker "
+                  "inside its first words print them with the markers cut (a step's first words never reach its comment). Only steps and Uses lines can differ: a marker in a Not-opened line or in About is "
+                  "refused (LREAD-MARKER), so for those the item text and the visible text give the same words. Catches: first words taken from the item text with its markers or its comment")
+    def _():
+        md = ("## What this proof uses\n- Lemma X: {cite other} gives a bound. {lean Toy.U}\n\n## Proof\n1. {lean Toy.A} Short step. {ai}\n   Comment words follow here.\n"
+              "2. Plain {ai} step.\n\n## About this proof\nText here.\n\n## Not opened\n- Not opened.\n")
+        items = [("1", "{lean Toy.A} Short step. {ai}\n   Comment words follow here."), ("2", "Plain {ai} step."),
+                 ("u1", "Lemma X: {cite other} gives a bound. {lean Toy.U}"), ("about", "Text here."), ("n1", "Not opened.")]
+        vis = {"1": "Short step.", "2": "Plain step.", "u1": "Lemma X: gives a bound.", "about": "Text here.", "n1": "Not opened."}
+        got = icli({"toy.md": md})
+        return _eq((got, [r.split("\t")[2] for r in got[1].split("\n")[1:6]]),
+                   ((0, blk("toy", items, vis), ""), ["Short step.", "Plain step.", "Lemma X: gives a bound.", "Text here.", "Not opened."]))
+
+    @case("IT1b", "[ITEMS,I1] a `.md` file path gives the same block, the id being the file name without `.md`; the same for an id with dots and an apostrophe")
+    def _():
+        a = icli({"toy.md": BASE_MD, "other.md": "junk"}, relpath="toy.md")
+        b = icli({"New.Foo.bar'.md": BASE_MD}, relpath="New.Foo.bar'.md")
+        return _eq((a, b), ((0, BASE_BLOCK, ""), (0, BASE_BLOCK.replace("READING toy", "READING New.Foo.bar'"), "")))
+
+    @case("IT2", "[ITEMS,I5] the rows `check_reading(items_out=...)` fills are the hashes the status derivation uses: a sidecar built FROM THE ROWS makes the same reading `read`, "
+                 "on a reading whose texts have a tab, trailing blanks, an indented About and a comment; the rows equal the hand-hashed item texts; "
+                 "the report is the same with and without `items_out`. Catches: a second hash computation (a strip, a join, a different domain)")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "toy.md", NASTY_MD)
+            rows = []
+            refs, rep = check_reading(os.path.join(d, "toy.md"), None, items_out=rows)
+            keys = [r[0] for r in rows]
+            by = lambda p: [r[1] for r in rows if p(r[0])]
+            sc = _js({"by": "A", "second_read_by": "B", "date": "2026-11-28", "order": by(lambda k: k == "order")[0] if rows else "",
+                      "steps": by(lambda k: k[0].isdigit()), "uses": by(lambda k: k[0] == "u"), "not_opened": by(lambda k: k[0] == "n"),
+                      "about": (by(lambda k: k == "about") or [""])[0]})
+            _put(d, "toy.second-read.json", sc)
+            refs2, rep2 = check_reading(os.path.join(d, "toy.md"), os.path.join(d, "toy.second-read.json"))
+            plain = check_reading(os.path.join(d, "toy.md"))
+            with_rows = check_reading(os.path.join(d, "toy.md"), None, items_out=[])
+        want_rows = [(k, _h(t), _fw(NASTY_VIS[k])) for k, t in NASTY_ITEMS] + [("order", _order_of(NASTY_ITEMS), "")]
+        return _eq((refs, keys, [tuple(r) for r in rows], (refs2, rep2[0]), plain == with_rows),
+                   ([], ["1", "2", "u1", "about", "n1", "order"], want_rows, ([], "READING toy: read"), True))
+
+    @case("IT2b", "[ITEMS,I3] a reading with a refusal leaves `items_out` empty (a hash of text the tool cannot parse is not a view to sign), and the default None is accepted")
+    def _():
+        rows = ["stale"]
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "toy.md", _step1("x" * 300))
+            refs, rep = check_reading(os.path.join(d, "toy.md"), None, items_out=rows)
+            sig = inspect.signature(check_reading).parameters["items_out"].default
+        return _eq((_codes(refs), rep, rows, sig), (["LREAD-STEP-LIMIT"], [], ["stale"], None))
+
+    @case("IT3", "[ITEMS,I6] a sidecar built BY HAND from the printed hashes (steps, uses, not_opened in printed order, about, order), signed by two names, makes `check_reading` say "
+                 "`read` for the toy reading and for the tab/blank/indent reading; the same sidecar with one name is `draft` with `by equals second_read_by` only. End to end.")
+    def _():
+        got = []
+        for md, sid in ((BASE_MD, "toy"), (NASTY_MD, "toy")):
+            printed = icli({"toy.md": md})[1]
+            with tempfile.TemporaryDirectory() as d:
+                _put(d, "toy.md", md)
+                _put(d, "toy.second-read.json", sc_from_block(printed))
+                two = check_reading(os.path.join(d, "toy.md"), os.path.join(d, "toy.second-read.json"))
+                _put(d, "toy.second-read.json", sc_from_block(printed, by="Ada", second="ADA"))
+                one = check_reading(os.path.join(d, "toy.md"), os.path.join(d, "toy.second-read.json"))
+            got.append((two[0], two[1][0], [x for x in one[1] if x.startswith("  reason")]))
+        return _eq(got, [([], "READING toy: read", ["  reason: by equals second_read_by"])] * 2)
+
+    @case("IT4", "[ITEMS,I3] a reading the check would refuse prints its refusal lines (ALL of them) and nothing else: no `READING` line, no hash, no order line; exit 1, `REFUSED: nothing written` on stderr. "
+                 "Catches: the block printed anyway, a block beside the refusals")
+    def _():
+        md = _step1("x" * 300, md=_sub(BASE_MD, "3. Combine the parts; the total is at most `2 n²`.", "3. Combine. {lean Toy.Z} {cite toy}"))
+        refs = _rd(md)[0]
+        got = icli({"toy.md": md})
+        return _eq((len(refs) >= 2, got), (True, (1, "".join(r + "\n" for r in refs), IT_REF + "\n")))
+
+    @case("IT5", "[ITEMS,I3] a folder of two readings, one refused: the refusal lines of that one, the block of the other (in sorted name order), exit 1, `REFUSED: nothing written`; "
+                 "the refused one sorted first and sorted last give the same two parts")
+    def _():
+        bad = _step1("x" * 300)
+        refs = _rd(bad)[0]
+        first = icli({"a.md": bad, "b.md": BASE_MD})
+        last = icli({"a.md": BASE_MD, "b.md": bad})
+        return _eq((first, last), ((1, "".join(r.replace("toy#", "a#") + "\n" for r in refs) + BASE_BLOCK.replace("READING toy", "READING b"), IT_REF + "\n"),
+                                   (1, BASE_BLOCK.replace("READING toy", "READING a") + "".join(r.replace("toy#", "b#") + "\n" for r in refs), IT_REF + "\n")))
+
+    @case("IT6", "[ITEMS,I1] usage errors, each exit 2 with nothing on stdout and the usage text on stderr: `--items` twice, `--items=x` (with and without a path), no path, two paths, `--items --selftest` "
+                 "(either order), an unknown option; the usage text names `--items`. Plain `--selftest` is not a usage error. Catches: a second `--items` accepted, a value accepted")
+    def _():
+        bad = [["--items", "--items", "{d}"], ["--items=x", "{d}"], ["--items=x"], ["--items"], ["--items", "{d}", "{d}"], ["--items", "--selftest"],
+               ["--selftest", "--items"], ["--items", "--bogus", "{d}"], ["--items", "{d}", "--items"]]
+        got = [icli({"toy.md": BASE_MD}, args=a) for a in bad]
+        return _eq(([(r[0], r[1], "check_layered_readings.py --items" in r[2]) for r in got], "--items" in USAGE),
+                   ([(2, "", True)] * len(bad), True))
+
+    @case("IT7", "[ITEMS,I2] the same bounded, contained reader as the check: a symlink PATH is `LREAD-SHAPE x.md is a symlink: not read` (a dangling one too), an oversize PATH is "
+                 "`LREAD-SHAPE toy.md is over 1 MiB`, exactly 1 MiB is read; each refusal is exit 1 with nothing else on stdout")
+    def _():
+        def link(d):
+            os.symlink(os.path.join(d, "real.md"), os.path.join(d, "x.md"))
+
+        def dangling(d):
+            os.symlink(os.path.join(d, "nothing.md"), os.path.join(d, "x.md"))
+        base = BASE_MD.encode("utf-8")
+        sym = icli({"real.md": BASE_MD}, setup=link, relpath="x.md")
+        dang = icli({}, setup=dangling, relpath="x.md")
+        over = icli({"toy.md": base + b"\n" * (MIB - len(base) + 1)}, relpath="toy.md")
+        exact = icli({"toy.md": base + b"\n" * (MIB - len(base))}, relpath="toy.md")
+        return _eq((sym, dang, over, exact[0], exact[1].split("\n")[0]),
+                   ((1, "LREAD-SHAPE x.md is a symlink: not read\n", IT_REF + "\n"), (1, "LREAD-SHAPE x.md is a symlink: not read\n", IT_REF + "\n"),
+                    (1, "LREAD-SHAPE toy.md is over 1 MiB\n", IT_REF + "\n"), 0, "READING toy"))
+
+    @case("IT8", "[ITEMS,I7] deterministic: two runs give the same bytes; a folder is read in sorted name order whatever order the files were made in (`B.md` before `a.md`, code-point order); "
+                 "the same bytes from a folder and from the file path")
+    def _():
+        files = {"c.md": BASE_MD, "a.md": NASTY_MD, "B.md": BASE_MD}
+        one, two = icli(files), icli(files)
+        ids = [ln.split()[1] for ln in one[1].split("\n") if ln.startswith("READING ")]
+        solo = icli({"a.md": NASTY_MD}, relpath="a.md")[1]
+        return _eq((one == two, ids, solo == one[1][one[1].index("READING a"):one[1].index("READING c")]), (True, ["B", "a", "c"], True))
+
+    @case("IT9", "[ITEMS,I9] read-only: every file in the folder keeps its bytes and its mtime, no file is added or removed, for a folder run and a file-path run, a refused reading included. "
+                 "Catches: a mode that writes a file (an items file, a sidecar, a touch)")
+    def _():
+        snaps = {}
+
+        def old(d):
+            for n in os.listdir(d):
+                os.utime(os.path.join(d, n), ns=(1_000_000_000_000_000_000, 1_000_000_000_000_000_000))
+            snaps["before"] = snap(d)
+
+        def snap(d):
+            out = {}
+            for n in sorted(os.listdir(d)):
+                st = os.lstat(os.path.join(d, n))
+                with open(os.path.join(d, n), "rb") as f:
+                    out[n] = (f.read(), st.st_mtime_ns, st.st_mode)
+            return out
+
+        def after(d):
+            snaps["after"] = snap(d)
+        files = {"a.md": BASE_MD, "b.md": _step1("x" * 300), "a.second-read.json": GOOD_SC}
+        icli(files, setup=old, observe=after)
+        same_dir = snaps["before"] == snaps["after"]
+        icli(files, setup=old, observe=after, relpath="a.md")
+        return _eq((same_dir, snaps["before"] == snaps["after"], sorted(snaps["after"])), (True, True, ["a.md", "a.second-read.json", "b.md"]))
+
+    @case("IT10", "[ITEMS,I8] the self-test runs first in this mode too, by the DEFAULT: a failing one exits 4 with nothing on stdout and `REFUSED: selftest failed`; a passing one lets the block print; "
+                  "the default is not overridden (the mutant: the items mode skips the self-test)")
+    def _():
+        g, real, calls, res = globals(), globals()["selftest_quiet"], [], []
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "toy.md", BASE_MD)
+            for stub_rc in (4, 0):
+                def stub(rc=stub_rc):
+                    calls.append(rc)
+                    return rc
+                g["selftest_quiet"] = stub
+                buf, err = io.StringIO(), io.StringIO()
+                try:
+                    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
+                        rc = main(["check_layered_readings.py", "--items", d])
+                finally:
+                    g["selftest_quiet"] = real
+                res.append((rc, buf.getvalue(), "REFUSED: selftest failed" in err.getvalue()))
+        return _eq((res, calls), ([(4, "", True), (0, BASE_BLOCK, False)], [4, 0]))
+
+    @case("IT11", "[ITEMS,I2] no sidecar is read, looked at or judged: a clean reading with a malformed sidecar, a sidecar with an unsafe name, a dangling sidecar symlink, an orphan sidecar and a misnamed "
+                  "sidecar beside it gives the same bytes and the same exit code as the reading alone, by folder and by file path. Catches: a sidecar read when one is present")
+    def _():
+        def link(d):
+            os.symlink(os.path.join(d, "nothing.json"), os.path.join(d, "dang.second-read.json"))
+        alone = icli({"toy.md": BASE_MD})
+        extras = {"toy.md": BASE_MD, "toy.second-read.json": "{not json", "a b.second-read.json": GOOD_SC, "orphan.second-read.json": GOOD_SC,
+                  "mis.second_read.json": GOOD_SC}
+        with_dir = icli(extras, setup=link)
+        with_file = icli(extras, setup=link, relpath="toy.md")
+        return _eq((alone, with_dir, with_file), ((0, BASE_BLOCK, ""),) * 3)
+
+    @case("IT12", "[ITEMS,I4] a tab inside the first words is written as one space, so every item line (the `order` line has one tab) has exactly two tabs; the hash is still over the text with its tab. "
+                  "Catches: first words cut from the raw text, a tab kept")
+    def _():
+        out = icli({"toy.md": NASTY_MD})
+        lines = [ln for ln in out[1].split("\n") if ln and not ln.startswith(("READING", "order\t"))]
+        return _eq((out, [ln.count("\t") for ln in lines], [ln.split("\t")[2] for ln in lines if ln[0] in "1u"]),
+                   ((0, blk("toy", NASTY_ITEMS, NASTY_VIS), ""), [2] * len(lines), ["First step with tab here now.", "Lemma A, spaced: the sum is"]))
+
+    @case("IT14", "[ITEMS,T] the number token is not in the hash: renumbering `1.` `2.` to `7.` `9.` (sub-steps too) and writing the bullets with more blanks gives the same item lines and the same order hash. "
+                  "Catches: a hash over the raw line")
+    def _():
+        md2 = _sub(_sub(_sub(_sub(BASE_MD, "\n1. By", "\n7. By"), "\n2. Split", "\n9. Split"), "\n   1. The left", "\n   5. The left"), "\n- Lemma Alpha", "\n-   Lemma Alpha")
+        return _eq(icli({"toy.md": md2}), (0, BASE_BLOCK, ""))
+
+    @case("IT15", "[ITEMS,I2,I9] a folder gets the same file-name refusals as the check for `.md` names (a bare `.md`, `x.MD`, an unsafe id `a b.md`, a case collision) and NONE about sidecars; "
+                  "the clean reading beside them still prints its block; exit 1")
+    def _():
+        why = "not a safe file name: "
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "q", "")
+            insensitive = os.path.exists(os.path.join(d, "Q"))
+        files = {".md": "x", "x.MD": "x", "a b.md": BASE_MD, "ok.md": BASE_MD, "zz.second-read.json": "junk", "y.second_read.json": "junk"}
+        if not insensitive:
+            files.update({"Foo.md": BASE_MD, "foo.md": BASE_MD})
+        rc, out, err = icli(files)
+        want = ["LREAD-SHAPE a b.md " + why + WHY_CHARS]
+        if not insensitive:
+            want += ["LREAD-SHAPE Foo.md " + why + "equal up to letter case to foo.md", "LREAD-SHAPE foo.md " + why + "equal up to letter case to Foo.md"]
+        want += ["LREAD-SHAPE .md no statement id in the file name", "LREAD-SHAPE x.MD misnamed: a reading's file name ends in `.md` in lower case"]
+        got = out.split("\n")
+        refusal_lines = [ln for ln in got if ln.startswith("LREAD-")]
+        return _eq((rc, err, sorted(refusal_lines), blk("ok", BASE_ITEMS, BASE_VIS).rstrip("\n") in out, "LREAD-SIDECAR" in out),
+                   (1, IT_REF + "\n", sorted(want), True, False))
+
+    @case("IT15b", "[ITEMS,I9] a case collision refuses BOTH readings even when each is otherwise clean: `Foo.md` and `foo.md` print no `READING` line and no hash, only the two collision lines "
+                   "(each naming the other), exit 1, `REFUSED: nothing written`; on a case-insensitive file system the cell passes without running. Catches: a collided reading still printing its block")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            _put(d, "q", "")
+            if os.path.exists(os.path.join(d, "Q")):
+                return True, ""
+        why = "not a safe file name: equal up to letter case to "
+        return _eq(icli({"Foo.md": BASE_MD, "foo.md": BASE_MD}),
+                   (1, "LREAD-SHAPE Foo.md " + why + "foo.md\nLREAD-SHAPE foo.md " + why + "Foo.md\n", IT_REF + "\n"))
+
+    MISNAMED = "LREAD-SHAPE x.MD misnamed: a reading's file name ends in `.md` in lower case"
+    NOID = "LREAD-SHAPE .md no statement id in the file name"
+
+    @case("IT18", "[ITEMS,R] a folder with ONE clean reading and a lone `x.MD` (no other refused reading) is exit 1: the clean block, the misnamed line, `REFUSED: nothing written` on stderr. "
+                  "Catches: a folder-level refusal that prints but leaves the exit 0 (a refusal turned into a silent success)")
+    def _():
+        return _eq(icli({"ok.md": BASE_MD, "x.MD": "x"}), (1, blk("ok", BASE_ITEMS, BASE_VIS) + MISNAMED + "\n", IT_REF + "\n"))
+
+    @case("IT19", "[ITEMS,R] where folder-level refusals sit: AFTER the blocks of all readings, whatever the readings' names (a clean `a.md` before and a clean `z.md` after the names `.md` and `m.MD`), "
+                  "the two lines in sorted name order. Catches: the folder-level lines printed before the blocks, or between them")
+    def _():
+        got = icli({"a.md": BASE_MD, "z.md": BASE_MD, "m.MD": "x", ".md": "x"})
+        want = blk("a", BASE_ITEMS, BASE_VIS) + blk("z", BASE_ITEMS, BASE_VIS) + NOID + "\n" + MISNAMED.replace("x.MD", "m.MD") + "\n"
+        return _eq(got, (1, want, IT_REF + "\n"))
+
+    @case("IT20", "[ITEMS,R] a file path that is a bare `.md` is exit 1 with the single line `LREAD-SHAPE .md no statement id in the file name`, `REFUSED: nothing written` on stderr, no block. "
+                  "Catches: the refusal dropped (exit 0, nothing printed), or the file read as a reading with an empty id")
+    def _():
+        return _eq(icli({".md": BASE_MD}, relpath=".md"), (1, NOID + "\n", IT_REF + "\n"))
+
+    @case("IT21", "[ITEMS,R] a file path `x.MD` is exit 1 with the single misnamed line and `REFUSED: nothing written` on stderr, no block. Catches: the refusal dropped, or the file read as a reading")
+    def _():
+        return _eq(icli({"x.MD": BASE_MD}, relpath="x.MD"), (1, MISNAMED + "\n", IT_REF + "\n"))
+
+    @case("IT16", "[ITEMS,R] a folder with no reading (only sidecars, a folder named like a reading, or nothing) is `CHECKED NOTHING: no reading in <folder>` on stdout, exit 1, nothing on stderr; "
+                  "a sidecar is not judged")
+    def _():
+        got = [icli(f) for f in ({}, {"s.second-read.json": "junk"}, {"x.md": None})]
+        return _eq(got, [(1, "CHECKED NOTHING: no reading in <D>\n", "")] * 3)
+
+    @case("IT17", "[ITEMS,I9] input that cannot be read is exit 2 with `cannot read input: ...` on stderr and NOTHING on stdout, even when a clean reading came first: a reading that is not UTF-8, a path that does not exist, "
+                  "a path that is neither a folder nor a `.md` file")
+    def _():
+        bad = icli({"a.md": BASE_MD, "b.md": b"\xff\xfe junk"})
+        missing = icli({}, args=["--items", os.path.join("{d}", "nope.md")])
+        other = icli({"x.txt": "words"}, relpath="x.txt")
+        return _eq([(r[0], r[1], r[2].startswith("cannot read input: ")) for r in (bad, missing, other)], [(2, "", True)] * 3)
 
     return cases
 
