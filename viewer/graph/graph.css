@@ -47,6 +47,11 @@ a { color: var(--theorem); text-underline-offset: 0.15em; }
 .view-switch .view-btn { min-width: 44px; min-height: 44px; padding: 0 14px; border: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 14px; cursor: pointer; }
 .view-switch .view-btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); font-weight: 600; }
 .tool { min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule); background: var(--bg); font-family: var(--sans); font-size: 14px; cursor: pointer; }
+/* Issue 174: at 320 px the Lean map's toolbar (Cards | Graph, Map, Show all, Key) was wider than the window; below 360 px the padding and gaps give way, the targets stay 44 x 44 */
+@media (max-width: 359px) {
+  .toolbar { padding: 6px 6px; gap: 4px; }
+  .toolbar :is(.seg-here, .seg-link, .view-btn, .tool) { padding: 0 8px; }
+}
 
 /* FOLD BEGIN: the header fold (page/viewfold.js). Only where the shell carries the bar (#graph-intro-bar); the live map's shell has none, so none of this applies there.
    Only on a phone: a window at most 600 px wide, or at most 519 px tall. Desktop is as it was. */
