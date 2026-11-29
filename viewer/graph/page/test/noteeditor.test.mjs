@@ -6,8 +6,8 @@
        strings: a plain object with string values for EXACTLY the keys save, keepMine, loadOther, changedElsewhere, overLimit, notSaved, blocked, empty, unreadableAtOpen (a missing or non-string one THROWS TypeError /strings/ at construction).
      Unreadable at open: a noteId whose stored value exists but cannot be read (desk.noteState says unreadable) opens in mode "unreadable": the sentence strings.unreadableAtOpen, NO textarea, NO Save, NO Keep mine, NO Load the other; save, keepMine and edit do nothing and write nothing; onStorage leaves it as it is. A noteId with no stored value (state none) still opens as an empty new slot.
        noteId: optional. With it the editor opens that stored note; without it the slot is new. confirm: optional function (sync or async) asked once by loadOther.
-     editor.root           the one container element: [ the textarea, an actions container ]. The textarea exists unless blocked (then there is none).
-     editor.state()        -> { mode, noteId, dirty }.  mode: "clean" | "dirty" | "conflict" | "error" | "blocked".
+     editor.root           the one container element: [ the textarea, an actions container ]. The textarea exists unless blocked or unreadable (then there is none).
+     editor.state()        -> { mode, noteId, dirty }.  mode: "clean" | "dirty" | "conflict" | "error" | "blocked" | "unreadable".
      editor.edit(value)    what the textarea's input event calls: sets the textarea text through setValue, dirty = (value differs from the last saved or loaded text); mode "dirty" (or "clean" if equal), clears an error message.
      editor.save()         -> boolean. New slot: desk.addNote(anchor, text); open note: desk.updateNote(noteId, text, { ifUpdated: the updated value this editor last loaded or saved }).
                               Never writes when text is unchanged (true, no write). Whitespace-only: no write, mode "error", message strings.empty. Over 20,000 CHARACTERS (code points): no write, mode "error", strings.overLimit, text NOT truncated.
