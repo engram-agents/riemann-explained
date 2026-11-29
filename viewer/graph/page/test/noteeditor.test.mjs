@@ -253,3 +253,51 @@ test("E22 the editor wires its own events: typing, Save, Keep mine and Load the 
   const wired = all(ed.root).filter((n) => (n.listeners || []).length);
   assert.ok(wired.length >= 2);
 });
+
+/* ---- folded from reviewer round 1 (async confirm window, unpinned guards, focus) ---- */
+const gate = () => { let go; const p = new Promise((r) => { go = r; }); return { p, go }; };
+const within = (p, ms = 200) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("still pending after " + ms + "ms")), ms))]);
+function conflicted(extra = {}) {
+  const st = new Store(); const d1 = mkDesk(st), d2 = mkDesk(st); const n = d1.addNote(A, "orig");
+  const m = mk(st, d1, { noteId: n.id, ...extra }); m.ed.edit("draft"); d2.updateNote(n.id, "theirs"); m.ed.onStorage();
+  return { st, d1, d2, n, ...m };
+}
+
+test("E23 Load the other: typing or saving while the confirm is open cancels the discard; a second click while one is open is ignored", async () => {
+  const g = gate(); let asked = 0;
+  const c = conflicted({ confirm: () => { asked += 1; return g.p; } });
+  const first = c.ed.loadOther(); const second = c.ed.loadOther();
+  assert.equal(await within(second), false); assert.equal(asked, 1);
+  c.ed.keepMine(); c.ed.edit("draft plus precious new typing"); g.go(true);
+  assert.equal(await first, false);
+  assert.deepEqual([area(c.ed).value, c.ed.state().mode], ["draft plus precious new typing", "dirty"]);
+  assert.equal(stored(c.st, c.n.id).text, "draft");
+  const g2 = gate(); const d = conflicted({ confirm: () => g2.p }); const p2 = d.ed.loadOther(); d.ed.edit("changed my mind"); g2.go(true);
+  assert.equal(await p2, false); assert.deepEqual([area(d.ed).value, d.ed.state().mode], ["changed my mind", "conflict"]);
+});
+
+test("E24 Load the other is only for a conflict, and with no confirm function it never discards", async () => {
+  let asked = 0; const st = new Store(); const desk = mkDesk(st); const n = desk.addNote(A, "orig");
+  const { ed } = mk(st, desk, { noteId: n.id, confirm: () => { asked += 1; return true; } }); ed.edit("draft");
+  assert.equal(await ed.loadOther(), false); assert.deepEqual([asked, area(ed).value], [0, "draft"]);
+  const c = conflicted(); assert.equal(await c.ed.loadOther(), false); assert.deepEqual([c.ed.state().mode, area(c.ed).value], ["conflict", "draft"]);
+});
+
+test("E25 Save after the note was deleted elsewhere (no storage event seen) is a conflict, and Keep mine adds it again", () => {
+  const st = new Store(); const d1 = mkDesk(st), d2 = mkDesk(st); const n = d1.addNote(A, "orig");
+  const { ed } = mk(st, d1, { noteId: n.id }); d2.deleteNote(n.id); ed.edit("draft");
+  assert.equal(ed.save(), false); assert.deepEqual([ed.state().mode, msg(ed), noteKeys(st).length], ["conflict", S.changedElsewhere, 0]);
+  assert.equal(ed.keepMine(), true); assert.deepEqual([noteKeys(st).length, stored(st, ed.state().noteId).text], [1, "draft"]);
+});
+
+test("E26 Keep mine in a conflict refuses an empty draft and an over-limit draft with their own sentences", () => {
+  const e = conflicted(); e.ed.edit("   "); assert.equal(e.ed.keepMine(), false); assert.deepEqual([e.ed.state().mode, msg(e.ed)], ["error", S.empty]);
+  const o = conflicted(); o.ed.edit("x".repeat(MAX_NOTE_CHARS + 1)); assert.equal(o.ed.keepMine(), false); assert.deepEqual([o.ed.state().mode, msg(o.ed)], ["error", S.overLimit]);
+  assert.equal(stored(o.st, o.n.id).text, "theirs");
+});
+
+test("E27 typing does not rebuild the buttons: the Save element stays the same node while the text changes", () => {
+  const st = new Store(); const { ed } = mk(st, mkDesk(st)); const before = byClass(ed.root, "note-save")[0];
+  ed.edit("a"); ed.edit("ab"); ed.edit("abc"); assert.equal(byClass(ed.root, "note-save")[0], before);
+  ed.save(); assert.equal(byClass(ed.root, "note-save")[0], before);
+});
