@@ -1055,3 +1055,37 @@ test("U6 no storage, or a storage that throws, is storage-unavailable (never an 
   const boom = { getItem() { throw new Error("x"); }, setItem() {}, removeItem() {}, key() { throw new Error("x"); }, get length() { throw new Error("x"); } };
   assert.equal(codeSync(() => createDesk({ storage: boom }).exportUnreadable()), "storage-unavailable");
 });
+test("U7 (reviewer r1) a stored value that is not a string (a stub or odd storage: 5, null, undefined, an object) is never skipped silently: the key is listed with raw null, and count equals listNotes().unreadable equals exportAll().unreadable", () => {
+  const storage = new FakeStorage({ [NOTE_PREFIX + ID(1)]: 5, [NOTE_PREFIX + ID(2)]: null, [NOTE_PREFIX + ID(3)]: undefined, [NOTE_PREFIX + ID(4)]: { a: 1 } });
+  const { desk } = mk({ storage });
+  const out = desk.exportUnreadable(); const f = JSON.parse(out.file);
+  assert.equal(out.count, 4); assert.deepEqual(f.records.map((r) => r.key), [1, 2, 3, 4].map((n) => NOTE_PREFIX + ID(n)));
+  for (const r of f.records) assert.equal(r.raw, null, r.key);
+  assert.equal(desk.listNotes().unreadable, 4); assert.equal(desk.exportAll().unreadable, 4);
+});
+test("U8 (reviewer r1) each stored record is read ONCE: the readability decision and the raw string come from the same read, even if another tab changes the record between two reads", () => {
+  const key = NOTE_PREFIX + ID(5); const good = JSON.stringify({ v: 1, id: ID(5), created: T1, updated: T1, anchor: { statement: "s", pin: "p", step: null }, text: "fixed meanwhile" });
+  const calls = new Map();
+  const storage = new FakeStorage({ [key]: "{bad" });
+  const real = storage.getItem.bind(storage);
+  storage.getItem = (k) => { const n = (calls.get(k) || 0) + 1; calls.set(k, n); return n === 1 ? real(k) : good; };   /* from the second read on, the record is good */
+  const { desk } = mk({ storage });
+  const out = desk.exportUnreadable();
+  assert.equal(calls.get(key), 1, "one read per record");
+  assert.deepEqual(JSON.parse(out.file).records, [{ key, raw: "{bad" }]);
+  assert.equal(out.count, 1);
+});
+test("U9 (reviewer r1) the readability rule is the one listNotes uses, edge records included: an empty-string raw, an upper-case-hex id, and the bare prefix as a key are each counted and exported byte for byte; the three counts agree", () => {
+  const raws = { [NOTE_PREFIX + ID(1)]: "", [NOTE_PREFIX + "ABCDEF" + "0".repeat(26)]: JSON.stringify({ v: 1, id: "ABCDEF" + "0".repeat(26) }), [NOTE_PREFIX]: "bare prefix", [NOTE_PREFIX + "\ud800 lone"]: "lone surrogate key" };
+  const storage = new FakeStorage(raws); const { desk } = mk({ storage });
+  desk.addNote(A("s"), "readable");
+  const out = desk.exportUnreadable(); const f = JSON.parse(out.file);
+  assert.equal(out.count, 4); assert.equal(desk.listNotes().unreadable, 4); assert.equal(desk.exportAll().unreadable, 4);
+  assert.deepEqual(f.records.map((r) => r.key), Object.keys(raws).sort());
+  for (const r of f.records) assert.equal(r.raw, raws[r.key], "byte for byte: " + JSON.stringify(r.key));
+});
+test("U10 (reviewer r1, decided) exportUnreadable validates the clock like the other export: a bad injected clock is bad-time", () => {
+  const { desk } = mk({ now: () => "nope", storage: new FakeStorage({ [NOTE_PREFIX + ID(1)]: "{bad" }) });
+  assert.equal(codeSync(() => desk.exportUnreadable()), "bad-time");
+});
+
