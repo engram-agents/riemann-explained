@@ -53,3 +53,10 @@ test("U4 storage that cannot be read throws the same NotesError as getNote; no s
   const none = createDesk({ storage: null, now, randomId: rid }); try { none.noteState(ID); assert.fail("no throw"); } catch (x) { assert.ok(x instanceof NotesError); assert.equal(x.code, "storage-unavailable"); }
   const w = st.writes; st.failGet = null; st.m.set(NOTE_PREFIX + ID, "junk"); desk.noteState(ID); assert.equal(st.writes, w);
 });
+
+test("U5 a non-string id is none even where a value is stored under the key its text would make, and it still needs storage (a desk with none throws)", () => {
+  const { st, desk } = mk(); st.m.set(NOTE_PREFIX + "5", "junk"); st.m.set(NOTE_PREFIX + "undefined", "junk");
+  assert.deepEqual(desk.noteState(5), { state: "none" }); assert.deepEqual(desk.noteState(undefined), { state: "none" });
+  const none = createDesk({ storage: null, now, randomId: rid });
+  for (const bad of [5, undefined, null]) { try { none.noteState(bad); assert.fail("no throw"); } catch (x) { assert.ok(x instanceof NotesError, String(bad)); assert.equal(x.code, "storage-unavailable"); } }
+});
