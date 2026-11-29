@@ -281,3 +281,15 @@ test("H27 a template is filled by value, never by pattern: a doubled {key} fills
   const el = dom.makeEl(mkDoc()); const { home } = mk(st, { opts: { view, strings, el, makeLink: (id, label) => el("span", {}, [label]) } });
   const t = textOf(home.root); assert.ok(t.includes("$&/$&"), t); assert.ok(!t.includes("{key}"));
 });
+
+/* ---- Zephyr's security read of PR 191 and Aleph's suggestion ---- */
+test("H28 Where I stopped links the MAP's step key, never the stored one: a record whose stored step key was renumbered (same text, another key) links the map key", () => {
+  const st = new Store(); mkDesk(st).setStopped(stepAnchor("st-a", "7.7", "b", "renumbered"));
+  const { links } = mk(st); assert.deepEqual(links.map((l) => l.id), ["1.2"]);
+});
+
+test("H29 a view with no usable index and a stored stopped record: no id reaches makeLink, no throw, the statement shows as plain text", () => {
+  const st = new Store(); mkDesk(st).setStopped(stAnchor("st-a")); const view = { statements: "nope", steps: () => [] };
+  const { home, links } = mk(st, { opts: { view } }); assert.equal(links.length, 0); assert.ok(textOf(section(home.root, S.stoppedHeading)).includes("st-a"));
+  const st2 = new Store(); mkDesk(st2).setStopped(stepAnchor("st-a", "1.2", "b")); const m = mk(st2, { opts: { view } }); assert.equal(m.links.length, 0);
+});
