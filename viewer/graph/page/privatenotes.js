@@ -1,8 +1,9 @@
-/* privatenotes.js: the reader's private notes (design v1.3, sections A-E). A plain ES module: no dependencies, no build step, no timers.
+/* privatenotes.js: the reader's private notes (design v1.4, sections A-E). A plain ES module: no dependencies, no build step, no timers.
    What it touches: the storage object it is GIVEN (createDesk({storage})), nothing else. Only browserStorage(win) reads win.localStorage.
    It has no network door and no page access: it never builds markup, never reads the page, never opens a connection.
    Notes are kept exactly as typed (no trim, no normalising, no escaping). One storage key per note, so one note is one write.
-   Every failure is a thrown NotesError with a stable .code and a human .message. */
+   Every failure is a thrown NotesError with a stable .code and a human .message. One thing is not wrapped: a confirm callback given to
+   importFile that throws propagates exactly as it threw (the module does not catch it or turn it into a NotesError). */
 
 export const NOTE_PREFIX = "rdesk.v1.note.";
 export const RECENT_KEY = "rdesk.v1.recent";
@@ -17,7 +18,8 @@ const FIRST_WORDS_MAX = 40;
 const ID_TRIES = 10;
 const HEX32 = /^[0-9a-f]{32}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
-const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
+const ISO = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(\.\d+)?Z$/;
+const QUOTE_MAX = 60;
 
 export class NotesError extends Error {
   constructor(code, message, extra) {
@@ -32,7 +34,18 @@ const fail = (code, message, extra) => new NotesError(code, message, extra);
 /* ---- small helpers ---- */
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const isStr = (x) => typeof x === "string" && x.length > 0;
-const isTime = (x) => typeof x === "string" && ISO.test(x) && Number.isFinite(Date.parse(x));
+function isTime(x) {
+  if (typeof x !== "string") return false;
+  const m = ISO.exec(x);
+  if (!m) return false;
+  const [y, mo, d, h, mi, sec] = m.slice(1, 7).map(Number);
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1];
+  if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= days && h <= 23 && mi <= 59 && sec <= 59)) return false;
+  return Number.isFinite(Date.parse(x));
+}
+/* a bounded quote of file content, for messages */
+const clip = (s) => { const t = String(s); return cpLen(t) > QUOTE_MAX ? cpCut(t, QUOTE_MAX) + "\u2026" : t; };
 const cpLen = (s) => { let n = 0; for (const _c of s) n += 1; return n; };
 const cpCut = (s, n) => Array.from(s).slice(0, n).join("");
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -120,7 +133,7 @@ function checkText(text) {
   if (cpLen(text) > MAX_NOTE_CHARS) throw fail("too-long", "This note is longer than the limit of 20,000 characters. It was not saved.");
 }
 function anchorOrThrow(a) {
-  try { return parseAnchor(a); } catch (e) { if (e instanceof Bad) throw fail("bad-anchor", `The note's anchor is not valid (${e.field}).`); throw e; }
+  try { return parseAnchor(a); } catch (e) { if (e instanceof Bad) throw fail("bad-anchor", `The note's anchor is not valid (${clip(e.field)}).`); throw e; }
 }
 function refOrThrow(s) {
   try { return parseRef(s, true); } catch (e) { if (e instanceof Bad) throw fail("bad-anchor", "The opened place is not valid (step)."); throw e; }
@@ -173,13 +186,18 @@ function placeOne(anchor, view) {
   if (reading.some((s) => s.key === key)) return { ...base, mark: "suggested", suggestedKey: key };
   return { ...base, mark: "step-gone" };
 }
+function checkView(view) {
+  if (!isObj(view) || !Array.isArray(view.statements) || typeof view.steps !== "function") throw fail("bad-view", "The page gave no usable index of statements and steps, so notes cannot be placed.");
+}
 export function placeAnchor(anchor, view) {
   /* placement only reads the anchor, so it checks the minimum it needs, not the full storage shape */
   if (!isObj(anchor) || !isStr(anchor.statement) || (anchor.step != null && !isObj(anchor.step))) throw fail("bad-anchor", "The anchor to place is not valid.");
+  checkView(view);
   return placeOne(anchor, view);
 }
 const byTime = (a, b) => (Date.parse(a.created) - Date.parse(b.created)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 export function placeNotes(notes, view) {
+  checkView(view);
   const order = new Map((view.statements || []).map((s, i) => [s, i]));
   const placed = [], gone = [];
   for (const note of notes) {
@@ -211,7 +229,13 @@ export function createDesk(opts = {}) {
   const now = typeof opts.now === "function" ? opts.now : defaultNow;
   const randomId = typeof opts.randomId === "function" ? opts.randomId : defaultRandomId;
 
-  const unavailable = (why) => fail("storage-unavailable", "This browser is not letting the page keep notes" + (why ? " (" + why + ")" : "") + ". Notes cannot be saved or read here. Private windows often do this.");
+  const clock = () => {
+    const t = now();
+    if (!isTime(t)) throw fail("bad-time", "The clock gave a time that is not a real ISO time, so nothing was saved.");
+    return t;
+  };
+  const later = (t, stored) => (Date.parse(stored) > Date.parse(t) ? stored : t);
+  const unavailable = (why) => fail("storage-unavailable", "This browser is not letting the page keep notes" + (why ? " (" + why + ")" : "") + ". Notes cannot be saved or read here. Private browsing often does this.");
   const need = () => { if (!storage) throw unavailable(); };
   function readItem(key) {
     need();
@@ -256,7 +280,7 @@ export function createDesk(opts = {}) {
       if (readItem(noteKey(c)) === null) id = c;
     }
     if (id === null) throw fail("bad-id", "Could not find a free note id.");
-    const t = now();
+    const t = clock();
     const rec = makeRecord({ id, created: t, updated: t, anchor: a, text });
     writeItem(noteKey(id), JSON.stringify(rec));
     return clone(rec);
@@ -269,7 +293,7 @@ export function createDesk(opts = {}) {
     if (options && options.ifUpdated !== undefined && cur.updated !== options.ifUpdated) {
       throw fail("changed", "This note was changed somewhere else since you opened it.");
     }
-    const rec = makeRecord({ ...cur, text, updated: now() });
+    const rec = makeRecord({ ...cur, text, updated: later(clock(), cur.updated) });
     writeItem(noteKey(id), JSON.stringify(rec));
     return clone(rec);
   }
@@ -304,14 +328,14 @@ export function createDesk(opts = {}) {
   function attachNote(id, step, readingSha256) {
     need();
     let s;
-    try { s = parseStep(step, "step"); } catch (e) { if (e instanceof Bad) throw fail("bad-anchor", `The chosen step is not valid (${e.field}).`); throw e; }
+    try { s = parseStep(step, "step"); } catch (e) { if (e instanceof Bad) throw fail("bad-anchor", `The chosen step is not valid (${clip(e.field)}).`); throw e; }
     if (typeof readingSha256 !== "string" || !HEX64.test(readingSha256)) throw fail("bad-anchor", "The reading digest must be 64 lowercase hex characters.");
     const cur = readNote(id);
     if (!cur) throw fail("no-such-note", "That note is not there (it may have been deleted in another tab).");
     if (!cur.anchor.step) throw fail("not-a-step-note", "This note is on a statement, not a step, so it cannot be attached to a step.");
     const next = clone(cur);
     next.anchor.step = { lang: s.lang, key: s.key, text_sha256: s.text_sha256, first_words: s.first_words, placed: { reading_sha256: readingSha256, key: s.key } };
-    next.updated = now();
+    next.updated = later(clock(), cur.updated);
     const rec = makeRecord(next);
     writeItem(noteKey(id), JSON.stringify(rec));
     return clone(rec);
@@ -322,14 +346,14 @@ export function createDesk(opts = {}) {
     if (!isObj(arg) || !isStr(arg.statement)) throw fail("bad-anchor", "markOpened needs a statement id.");
     const step = refOrThrow(arg.step);
     const list = readRecent().filter((e) => e.statement !== arg.statement);
-    list.unshift({ statement: arg.statement, step, at: now() });
+    list.unshift({ statement: arg.statement, step, at: clock() });
     writeItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX)));
   }
   function recent() { need(); return readRecent(); }
   function setStopped(anchor) {
     need();
     const a = anchorOrThrow(anchor);
-    writeItem(STOPPED_KEY, JSON.stringify({ statement: a.statement, pin: a.pin, step: a.step, at: now() }));
+    writeItem(STOPPED_KEY, JSON.stringify({ statement: a.statement, pin: a.pin, step: a.step, at: clock() }));
   }
   function stopped() {
     const raw = readItem(STOPPED_KEY);
@@ -355,15 +379,15 @@ export function createDesk(opts = {}) {
     let f;
     try { f = JSON.parse(text); } catch (_e) { throw fail("bad-file", "That file is not valid JSON, so it is not a notes export."); }
     if (!isObj(f)) throw fail("bad-file", "That file is not a notes export (it is not a JSON object).");
-    if (f.format !== FORMAT) throw fail("bad-file", `That file is not a notes export: its format is ${f.format === undefined ? "missing" : JSON.stringify(f.format)}, not "${FORMAT}".`);
-    if (f.v !== FORMAT_VERSION) throw fail("wrong-version", `That export is version ${f.v === undefined ? "missing" : JSON.stringify(f.v)}. This page reads version ${FORMAT_VERSION} only.`);
+    if (f.format !== FORMAT) throw fail("bad-file", `That file is not a notes export: its format is ${f.format === undefined ? "missing" : clip(JSON.stringify(f.format))}, not "${FORMAT}".`);
+    if (f.v !== FORMAT_VERSION) throw fail("wrong-version", `That export is version ${f.v === undefined ? "missing" : clip(JSON.stringify(f.v))}. This page reads version ${FORMAT_VERSION} only.`);
     if (!Array.isArray(f.notes)) throw fail("bad-shape", 'The export has no "notes" list.');
     const seen = new Set();
     const notes = f.notes.map((raw, i) => {
       const n = i + 1;
       let rec;
       try { rec = parseNote(raw); } catch (e) {
-        if (e instanceof Bad) throw fail("bad-shape", `Note ${n} in the file is not valid: the field "${e.field}" is wrong or missing. Nothing was imported.`);
+        if (e instanceof Bad) throw fail("bad-shape", `Note ${n} in the file is not valid: the field "${clip(e.field)}" is wrong or missing. Nothing was imported.`);
         throw e;
       }
       if (seen.has(rec.id)) throw fail("bad-shape", `Note ${n} in the file repeats an earlier note's field "id". Nothing was imported.`);
@@ -423,12 +447,21 @@ export function createDesk(opts = {}) {
     }
     return [...best.values()].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, RECENT_MAX);
   }
+  /* the records still to write, judged against the storage as it is at this moment (the failing record counts: it was not saved) */
+  async function pending(file, from, failingId) {
+    const ids = failingId ? [failingId] : [];
+    for (let j = from + (failingId ? 1 : 0); j < file.notes.length; j++) {
+      const c = await classify(file.notes[j]);
+      if (c.write) ids.push(c.write.id);
+    }
+    return ids;
+  }
   function stopImport(cause, saved, plannedIds, extraNote) {
-    const total = extraNote ? saved.length : plannedIds.length;
+    const total = extraNote ? saved.length : saved.length + plannedIds.length;
     const why = cause.code === "storage-full" ? "The browser's storage is full." : "The browser would not store or confirm a write.";
     const tail = extraNote ? "All notes were saved, but the recent list was not saved." : "Notes already saved are kept.";
     return fail("import-stopped", `Import stopped: saved ${saved.length} of ${total} notes. ${why} ${tail} Importing the same file again finishes it safely (nothing is duplicated).`,
-      { fault: cause.code, saved: saved.slice(), notSaved: plannedIds.filter((id) => !saved.includes(id)) });
+      { fault: cause.code, saved: saved.slice(), notSaved: plannedIds.slice() });
   }
 
   async function previewImport(text) {
@@ -445,16 +478,20 @@ export function createDesk(opts = {}) {
     if ((await confirm({ ...preview })) !== true) return { written: false, ...preview };
     const counts = counts0();
     const saved = [];
-    for (const rec of file.notes) {
+    for (let i = 0; i < file.notes.length; i++) {
+      let failing = null;
       try {
-        const c = await classify(rec);
+        const c = await classify(file.notes[i]);
         counts[c.kind] += 1;
         if (!c.write) continue;
+        failing = c.write.id;
         writeVerified(noteKey(c.write.id), JSON.stringify(c.write));
         saved.push(c.write.id);
       } catch (e) {
-        if (e instanceof NotesError) throw stopImport(e, saved, planned, false);
-        throw e;
+        if (!(e instanceof NotesError)) throw e;
+        let left;
+        try { left = await pending(file, i, failing); } catch (_e2) { left = planned.filter((id) => !saved.includes(id)); }
+        throw stopImport(e, saved, left, false);
       }
     }
     try {
@@ -463,7 +500,7 @@ export function createDesk(opts = {}) {
       const next = JSON.stringify(merged);
       if (next !== JSON.stringify(mine)) writeVerified(RECENT_KEY, next);
     } catch (e) {
-      if (e instanceof NotesError) throw stopImport(e, saved, saved, true);
+      if (e instanceof NotesError) throw stopImport(e, saved, [], true);
       throw e;
     }
     const out = { written: true, verified: true };
