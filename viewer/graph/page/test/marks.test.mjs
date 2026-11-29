@@ -143,7 +143,7 @@ test("K10 the module is a leaf with no door to the page or the network", () => {
 const KEY = (a) => MARK_PREFIX + a; const BMK = (a) => BM_PREFIX + a;
 test("K3b a write the store damages is undone: a truncated write restores the previous bytes, or removes the key when there were none; a readable record another tab wrote is left alone; a failing restore still ends in not-saved", () => {
   let { st, m } = mk(); m.setMark("st-a", "followed"); const keep = raw(st, KEY("st-a")); const real = st.setItem.bind(st);
-  st.setItem = (k, v) => real(k, String(v).slice(0, 12)); assert.throws(() => m.setMark("st-a", "objected"), (e) => e instanceof MarksError && e.code === "not-saved");
+  let once = 0; st.setItem = (k, v) => real(k, once++ === 0 ? String(v).slice(0, 12) : v); assert.throws(() => m.setMark("st-a", "objected"), (e) => e instanceof MarksError && e.code === "not-saved");
   assert.equal(raw(st, KEY("st-a")), keep); assert.equal(m.markState("st-a"), "followed"); st.setItem = real; assert.equal(m.setMark("st-a", "objected").state, "objected");
   ({ st, m } = mk()); const real2 = st.setItem.bind(st); st.setItem = (k, v) => real2(k, String(v).slice(0, 12)); assert.throws(() => m.setMark("st-b", "followed"), (e) => e.code === "not-saved");
   assert.equal(st.m.has(KEY("st-b")), false); assert.equal(m.markState("st-b"), "none"); assert.throws(() => m.setBookmark("st-b"), (e) => e.code === "not-saved"); assert.equal(st.m.has(BMK("st-b")), false); assert.equal(m.bookmarkState("st-b"), "none");

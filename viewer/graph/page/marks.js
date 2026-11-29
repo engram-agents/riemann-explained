@@ -39,6 +39,7 @@ function checkStatement(address) {
 }
 /* a stored text -> the record if it is a readable mark for this address, else null */
 function parseMark(text, address) {
+  if (typeof text !== "string") return null;
   let o;
   try { o = JSON.parse(text); } catch (_e) { return null; }
   if (!isObj(o) || !sameKeys(o, ["v", "at", "state", "updated"])) return null;
@@ -46,6 +47,7 @@ function parseMark(text, address) {
   return { v: 1, at: o.at, state: o.state, updated: o.updated };
 }
 function parseBookmark(text, address) {
+  if (typeof text !== "string") return null;
   let o;
   try { o = JSON.parse(text); } catch (_e) { return null; }
   if (!isObj(o) || !sameKeys(o, ["v", "at", "created"])) return null;
@@ -53,7 +55,8 @@ function parseBookmark(text, address) {
   return { v: 1, at: o.at, created: o.created };
 }
 
-export function createMarks(opts = {}) {
+export function createMarks(options) {
+  const opts = options || {};
   const storage = opts.storage || null;
   const now = typeof opts.now === "function" ? opts.now : () => new Date().toISOString();
 
@@ -63,20 +66,29 @@ export function createMarks(opts = {}) {
     need();
     try { return storage.getItem(key); } catch (_e) { throw unavailable("reading failed"); }
   }
-  function writeVerified(key, text) {
+  /* prev = the text that was stored before (null when none); isReadable(text) says whether a stored text is a readable record for this address.
+     When the read-back differs: a readable record now stored (another tab won a race) is left alone; anything else (a damaged or truncated write) is undone best-effort,
+     so a failed write never leaves bytes that this module would then refuse to touch for ever. An error while undoing is swallowed: the answer is still not-saved. */
+  function writeVerified(key, text, prev, isReadable) {
     need();
     try { storage.setItem(key, text); } catch (e) {
       if (isQuota(e)) throw fail("storage-full", "The browser's storage for this page is full. The mark was not saved.");
       throw unavailable("writing failed");
     }
-    if (readItem(key) !== text) throw fail("not-saved", "The browser did not keep what was written, so the mark was not saved.");
+    const back = readItem(key);
+    if (back === text) return;
+    if (!(typeof back === "string" && isReadable(back))) {
+      try { if (prev === null || prev === undefined) storage.removeItem(key); else storage.setItem(key, prev); } catch (_e) { /* best effort */ }
+    }
+    throw fail("not-saved", "The browser did not keep what was written, so the mark was not saved.");
   }
   function removeItem(key) {
     need();
     try { storage.removeItem(key); } catch (_e) { throw unavailable("removing failed"); }
   }
   const clock = () => {
-    const t = now();
+    let t;
+    try { t = now(); } catch (_e) { throw fail("bad-time", "The clock failed, so nothing was saved."); }
     if (!nonEmpty(t)) throw fail("bad-time", "The clock gave no time, so nothing was saved.");
     return t;
   };
@@ -111,7 +123,7 @@ export function createMarks(opts = {}) {
       if (cur.state === state) return cur;
     }
     const rec = { v: 1, at: address, state, updated: clock() };
-    writeVerified(key, JSON.stringify(rec));
+    writeVerified(key, JSON.stringify(rec), raw, (t) => parseMark(t, address) !== null);
     return rec;
   }
   function clearMark(address) {
@@ -155,7 +167,7 @@ export function createMarks(opts = {}) {
       return cur;
     }
     const rec = { v: 1, at: address, created: clock() };
-    writeVerified(key, JSON.stringify(rec));
+    writeVerified(key, JSON.stringify(rec), raw, (t) => parseBookmark(t, address) !== null);
     return rec;
   }
   function clearBookmark(address) {
@@ -193,14 +205,12 @@ export function tally(marks, depthOf) {
   const byDepth = {};
   let unplaced = 0;
   for (const m of marks) {
-    const known = MARK_STATES.includes(m.state);
-    if (known) total[m.state] += 1;
+    if (!MARK_STATES.includes(m.state)) continue;   /* a state outside the enum is counted nowhere, and its distance is not asked about */
+    total[m.state] += 1;
     const d = depthOf(m.address);
     if (Number.isInteger(d) && d >= 0) {
-      if (known) {
-        if (!byDepth[d]) byDepth[d] = zero();
-        byDepth[d][m.state] += 1;
-      }
+      if (!byDepth[d]) byDepth[d] = zero();
+      byDepth[d][m.state] += 1;
     } else {
       unplaced += 1;
     }
