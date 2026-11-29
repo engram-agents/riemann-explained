@@ -474,9 +474,9 @@ test("E47 a read-back that finds junk under the id is a refused delete, and an e
   assert.throws(() => fire(del(o2.ed), "click"), (e) => e === boom);
 });
 
-/* ---- Keep mine is a save site too: it claims success only after the read-back (PR 196's open ask) ---- */
-test("E48 Keep mine claims a save only after a read-back: a write that does not store, or stores other text, is a refusal (error, the not-saved sentence, the draft kept, the other tab's version untouched); a real write still shows saved", () => {
-  const a = conflicted(); const real = a.st.setItem.bind(a.st); a.st.setItem = () => {};
+/* ---- Keep mine is a save site too: it claims success only after the read-back ---- */
+test("E48 Keep mine claims a save only after a read-back: a write that does not store, or stores other text, is a refusal (error, the not-saved sentence, the draft kept; when nothing is written, the other tab's version is untouched); a real write still shows saved", () => {
+  const a = conflicted(); a.st.setItem = () => {};
   assert.equal(a.ed.keepMine(), false);
   assert.deepEqual([a.ed.state().mode, msg(a.ed), area(a.ed).value, stored(a.st, a.n.id).text], ["error", S.notSaved, "draft", "theirs"]);
   const b = conflicted(); const realB = b.st.setItem.bind(b.st); b.st.setItem = (k, v) => realB(k, String(v).replace("draft", "changed"));
