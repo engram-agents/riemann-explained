@@ -3693,19 +3693,19 @@ def real_lean_shell_served(engine, mutate=None):
 
 
 def c_toolbar_fits_real_shell(b, S0, engine, mutate=None):
-    """T174: on the REAL Lean shell, unfolded (568 px high; the fold has its own cases, FD*), the toolbar (Cards | Graph, Map, Show all, Key) fits the window at 320, 340, 360 and 390 px wide: the page is no wider than the window,
-    the last control's right edge is inside it, and every control is still at least 44 x 44 and the topmost thing at its centre."""
+    """T174: on the REAL Lean shell the toolbar (Cards | Graph, Map, Show all, Key) fits the window at 320, 340, 360 and 390 px wide, with the header open (568 px high: every control at least 44 x 44) and folded
+    (480 px high, under the fold's 520: the fold's own compact controls, at least 32 px): the page is no wider than the window, the last control's right edge is inside it, and every control is the topmost thing at its centre."""
     S = real_lean_shell_served(engine, mutate)
     try:
-        for w in (320, 340, 360, 390):
-            pg = Pg(b, S.base + "graph/index.html", w, 568, mobile=True).settled()
+        for w, h, floor in ((320, 568, 44), (340, 568, 44), (360, 568, 44), (390, 568, 44), (320, 480, 32), (360, 480, 32)):
+            pg = Pg(b, S.base + "graph/index.html", w, h, mobile=True).settled()
             r = pg.ev("""(() => { const t = document.querySelector('.toolbar'), cs = [...t.querySelectorAll('button, .seg-here, .seg-link')];
               const bs = cs.map((e) => e.getBoundingClientRect());
               return { iw: innerWidth, sw: document.documentElement.scrollWidth, right: Math.max(...bs.map((x) => x.right)), minW: Math.min(...bs.map((x) => x.width)), minH: Math.min(...bs.map((x) => x.height)),
                        n: cs.length, topmost: cs.every((e) => { const x = e.getBoundingClientRect(), p = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return p === e || e.contains(p); }) }; })()""")
             assert r["n"] >= 5, (w, r)
-            assert r["iw"] <= w and r["sw"] <= w and r["right"] <= w + 0.5, (w, "the toolbar is wider than the window (a phone widens its layout viewport to fit the content, so the nominal width w is the measure)", r)
-            assert r["minW"] >= 43.9 and r["minH"] >= 43.9, (w, "a control is under 44 px", r)
+            assert r["iw"] <= w and r["sw"] <= w and r["right"] <= w + 0.5, (w, "the toolbar is wider than the window (a phone widens its layout viewport to fit the content, so the nominal width w is the measure)", h, r)
+            assert r["minW"] >= floor - 0.1 and r["minH"] >= floor - 0.1, (w, h, "a control is under its minimum", floor, r)
             assert r["topmost"], (w, r)
             pg.close()
     finally:
@@ -3713,7 +3713,8 @@ def c_toolbar_fits_real_shell(b, S0, engine, mutate=None):
 
 
 def once1(t, a, z):
-    assert t.count(a) == 1, ("the mutant's target is not exactly once", a, t.count(a))
+    if t.count(a) != 1:
+        raise ValueError(("the mutant's target is not exactly once", a, t.count(a)))      # not an AssertionError: the mutant runner counts those as a mutant killed (Aleph's read of PR 177)
     return t.replace(a, z)
 
 
@@ -3742,7 +3743,7 @@ FOLD_CASES = [
     ("FD12: at phone size an open sheet folds the header: a direct link at load, a hash later; closing leaves it folded; desktop unchanged", c_fold_sheet_folds),
     ("FD13: the What to try link: underlined, as tall as the button beside it, the hint whole on its row from 360 wide and not shown below, fits the folded bar", c_fold_try_link),
     ("FD8: the mutants of the fold each turn a case red", c_fold_mutants),
-    ("T174: on the real Lean shell, unfolded (568 px high), the toolbar fits the window at 320, 340, 360 and 390 px, every control at least 44 x 44", c_toolbar_fits_real_shell),
+    ("T174: on the real Lean shell the toolbar fits the window at 320, 340, 360 and 390 px with the header open (controls at least 44 x 44) and at 320 and 360 folded (at least 32)", c_toolbar_fits_real_shell),
     ("T174 mutants: the narrow rule never applying, the targets shrunk to fit: each turns T174 red", c_toolbar_mutants),
 ]
 
