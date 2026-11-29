@@ -56,8 +56,8 @@ export function createNotesHome(opts = {}) {
     if (p.note.copy_of) kids.push(" ", el("span", {}, [strings.importedCopy]));
     const mark = p.mark === "ambiguous" ? strings.markAmbiguous : p.mark === "suggested" ? fill(strings.markSuggested, "key", p.suggestedKey) : p.mark === "step-gone" ? strings.markStepGone : null;
     if (mark !== null) kids.push(" ", el("span", {}, [mark]));
-    // a step slot hands over the statement id and the step's own anchor hash (never the step key); a statement slot or a marked note gets two arguments only
-    if (p.slot.kind === "step" && !p.mark) kids.push(" ", makeLink(p.statement, label(p.statement) + " " + fill(strings.slotStep, "key", p.slot.key), p.note.anchor.step.text_sha256));
+    // a step slot (never a marked note: a marked note is placed as a statement slot) hands over the statement id and the step's own anchor hash, never the step key; a statement slot gets two arguments only
+    if (p.slot.kind === "step") kids.push(" ", makeLink(p.statement, label(p.statement) + " " + fill(strings.slotStep, "key", p.slot.key), p.note.anchor.step.text_sha256));
     else kids.push(" ", makeLink(p.statement, p.slot.kind === "step" ? label(p.statement) + " " + fill(strings.slotStep, "key", p.slot.key) : label(p.statement)));
     return el("li", {}, kids);
   }
