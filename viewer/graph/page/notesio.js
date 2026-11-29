@@ -79,11 +79,20 @@ export function createNotesIO({ desk, el, formEl, save, readText, strings, onCha
   let fileInput = makeInput();
   const importLabel = formEl("label", { class: "notes-import" }, [strings.importButton, fileInput]);
 
-  function cancel() {
-    show();
-    chosenText = "";
+  function resetInput() {
     fileInput = makeInput();
     importLabel.replaceChildren(strings.importButton, fileInput);
+  }
+
+  /* a token that grows with every new choice and every Cancel: a result that was started under an older token is dropped (the status, the chosen text and the input are left alone) */
+  let seq = 0;
+  let importing = false;
+
+  function cancel() {
+    seq += 1;
+    show();
+    chosenText = "";
+    resetInput();
   }
 
   function firstWords(text) {
@@ -115,35 +124,46 @@ export function createNotesIO({ desk, el, formEl, save, readText, strings, onCha
   }
 
   async function confirm(text) {
+    if (importing) return;
+    importing = true;
+    const mine = seq;
     try {
-      await desk.importFile(text, { confirm: () => true });
-    } catch (e) {
-      if (!(e instanceof NotesError)) throw e;
-      if (e.code === "import-stopped") {
-        stopped(e, text);
-        if (e.saved.length > 0 && typeof onChanged === "function") onChanged();
+      try {
+        await desk.importFile(text, { confirm: () => true });
+      } catch (e) {
+        if (!(e instanceof NotesError)) throw e;
+        if (e.code === "import-stopped") {
+          if (mine === seq) { stopped(e, text); resetInput(); }
+          if (e.saved.length > 0 && typeof onChanged === "function") onChanged();
+          return;
+        }
+        if (mine === seq) { refusal(e); resetInput(); }
         return;
       }
-      refusal(e);
-      return;
+      if (mine === seq) { show(line(strings.importDone)); resetInput(); }
+      if (typeof onChanged === "function") onChanged();
+    } finally {
+      importing = false;
     }
-    show(line(strings.importDone));
-    if (typeof onChanged === "function") onChanged();
   }
 
   async function onChoose(inp) {
     const file = inp.files && inp.files[0];
     if (!file) return;
+    const mine = ++seq;
     let text;
     try { text = await readText(file); } catch (e) { text = undefined; }
-    if (typeof text !== "string") { refusal(new NotesError("bad-file", "not text", { reason: "not-text" })); return; }
+    if (mine !== seq) return;
+    if (typeof text !== "string") { refusal(new NotesError("bad-file", "not text", { reason: "not-text" })); resetInput(); return; }
     let counts;
     try {
       counts = await desk.previewImport(text);
     } catch (e) {
-      if (e instanceof NotesError) { refusal(e); return; }
+      if (mine !== seq) return;
+      if (e instanceof NotesError) { refusal(e); resetInput(); return; }
       throw e;
     }
+    if (mine !== seq) return;
     chosenText = text;
     const kids = [line(strings.importTrust)];
     for (const [key, sk] of COUNTS) if (counts[key]) kids.push(line(fill(strings[sk], { n: counts[key] })));
