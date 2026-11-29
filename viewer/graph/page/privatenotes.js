@@ -323,8 +323,9 @@ export function createDesk(opts = {}) {
     const notes = [];
     let unreadable = 0;
     for (const k of keys) {
-      const rec = readNote(k.slice(NOTE_PREFIX.length));
-      if (rec) notes.push(rec); else unreadable += 1;
+      const s = readStored(k.slice(NOTE_PREFIX.length));
+      if (s.state === "none") continue; /* the value is absent (another tab removed it): not a record */
+      if (s.state === "ok") notes.push(s.rec); else unreadable += 1;
     }
     notes.sort(byTime);
     return { notes, unreadable };
@@ -389,7 +390,7 @@ export function createDesk(opts = {}) {
     const records = [];
     for (const k of keys) {
       const s = readStored(k.slice(NOTE_PREFIX.length));
-      if (s.state === "ok") continue;
+      if (s.state === "ok" || s.state === "none") continue;
       records.push({ key: k, raw: typeof s.raw === "string" ? s.raw : null });
     }
     const file = JSON.stringify({ format: UNREADABLE_FORMAT, v: 1, exported: clock(), records }, null, 2);

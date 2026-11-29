@@ -1055,13 +1055,23 @@ test("U6 no storage, or a storage that throws, is storage-unavailable (never an 
   const boom = { getItem() { throw new Error("x"); }, setItem() {}, removeItem() {}, key() { throw new Error("x"); }, get length() { throw new Error("x"); } };
   assert.equal(codeSync(() => createDesk({ storage: boom }).exportUnreadable()), "storage-unavailable");
 });
-test("U7 (reviewer r1) a stored value that is not a string (a stub or odd storage: 5, null, undefined, an object) is never skipped silently: the key is listed with raw null, and count equals listNotes().unreadable equals exportAll().unreadable", () => {
+test("U7 (reviewer r1, narrowed after Aleph's nit) a stored value that is present but not a string (a stub or odd storage: 5, an object) is never skipped silently: the key is listed with raw null; a key whose value is ABSENT (null or undefined: another tab deleted it between the key listing and the read) is skipped in both; count equals listNotes().unreadable equals exportAll().unreadable", () => {
   const storage = new FakeStorage({ [NOTE_PREFIX + ID(1)]: 5, [NOTE_PREFIX + ID(2)]: null, [NOTE_PREFIX + ID(3)]: undefined, [NOTE_PREFIX + ID(4)]: { a: 1 } });
   const { desk } = mk({ storage });
   const out = desk.exportUnreadable(); const f = JSON.parse(out.file);
-  assert.equal(out.count, 4); assert.deepEqual(f.records.map((r) => r.key), [1, 2, 3, 4].map((n) => NOTE_PREFIX + ID(n)));
+  assert.equal(out.count, 2); assert.deepEqual(f.records.map((r) => r.key), [1, 4].map((n) => NOTE_PREFIX + ID(n)));
   for (const r of f.records) assert.equal(r.raw, null, r.key);
-  assert.equal(desk.listNotes().unreadable, 4); assert.equal(desk.exportAll().unreadable, 4);
+  assert.equal(desk.listNotes().unreadable, 2); assert.equal(desk.exportAll().unreadable, 2);
+});
+test("U11 (Aleph's nit) a key that is listed and then deleted by another tab before it is read is not a record at all: not counted as unreadable by listNotes, exportAll or exportUnreadable, and not in the rescue file", () => {
+  const storage = new FakeStorage(); const { desk } = mk({ storage });
+  desk.addNote(A("s"), "kept");
+  const phantom = NOTE_PREFIX + ID(9);
+  const realKey = storage.key.bind(storage); Object.defineProperty(storage, "length", { get() { return storage.m.size + 1; } });
+  storage.key = (i) => (i === storage.m.size ? phantom : realKey(i));      /* listed, but getItem says it is gone */
+  assert.equal(desk.listNotes().unreadable, 0); assert.equal(desk.listNotes().notes.length, 1);
+  assert.equal(desk.exportAll().unreadable, 0);
+  const out = desk.exportUnreadable(); assert.equal(out.count, 0); assert.deepEqual(JSON.parse(out.file).records, []);
 });
 test("U8 (reviewer r1) each stored record is read ONCE: the readability decision and the raw string come from the same read, even if another tab changes the record between two reads", () => {
   const key = NOTE_PREFIX + ID(5); const good = JSON.stringify({ v: 1, id: ID(5), created: T1, updated: T1, anchor: { statement: "s", pin: "p", step: null }, text: "fixed meanwhile" });
