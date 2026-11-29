@@ -293,3 +293,8 @@ test("H29 a view with no usable index and a stored stopped record: no id reaches
   const { home, links } = mk(st, { opts: { view } }); assert.equal(links.length, 0); assert.ok(textOf(section(home.root, S.stoppedHeading)).includes("st-a"));
   const st2 = new Store(); mkDesk(st2).setStopped(stepAnchor("st-a", "1.2", "b")); const m = mk(st2, { opts: { view } }); assert.equal(m.links.length, 0);
 });
+
+test("H30 a note on a step whose stored key is off the map but whose text matches a map step links the MAP's step key (note row), and the stopped record does the same: makeLink never sees the stored key", () => {
+  const st = new Store(); const d = mkDesk(st); d.addNote(stepAnchor("st-a", "7.7", "b", "renumbered"), "note on a renumbered step"); d.setStopped(stepAnchor("st-a", "7.7", "b", "renumbered"));
+  const { links } = mk(st); assert.deepEqual(links.map((l) => l.id).sort(), ["1.2", "1.2"]); assert.ok(!links.some((l) => l.id === "7.7"));
+});
