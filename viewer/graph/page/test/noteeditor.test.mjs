@@ -301,3 +301,22 @@ test("E27 typing does not rebuild the buttons: the Save element stays the same n
   ed.edit("a"); ed.edit("ab"); ed.edit("abc"); assert.equal(byClass(ed.root, "note-save")[0], before);
   ed.save(); assert.equal(byClass(ed.root, "note-save")[0], before);
 });
+
+/* ---- folded from reviewer round 2 (unpinned finally, unpinned mode re-check) ---- */
+test("E28 a confirm that throws or rejects leaves the draft and does not wedge Load the other: the next click asks again and works", async () => {
+  for (const failer of [() => { throw new Error("sync boom"); }, () => Promise.reject(new Error("async boom"))]) {
+    let calls = 0; let ok = false;
+    const c = conflicted({ confirm: () => { calls += 1; return calls === 1 ? failer() : true; } });
+    await assert.rejects(() => c.ed.loadOther(), /boom/);
+    assert.deepEqual([c.ed.state().mode, area(c.ed).value], ["conflict", "draft"]);
+    ok = await within(c.ed.loadOther()); assert.equal(ok, true); assert.equal(calls, 2); assert.deepEqual([c.ed.state().mode, area(c.ed).value], ["clean", "theirs"]);
+  }
+});
+
+test("E29 a confirm given in a conflict does not license a discard after the mode moved on: Keep mine failing during the confirm leaves the draft in the error state", async () => {
+  const g = gate(); const c = conflicted({ confirm: () => g.p });
+  const pending = c.ed.loadOther(); c.st.failSet = quota();
+  assert.equal(c.ed.keepMine(), false); assert.equal(c.ed.state().mode, "error"); g.go(true);
+  assert.equal(await pending, false);
+  assert.deepEqual([c.ed.state().mode, area(c.ed).value, msg(c.ed)], ["error", "draft", S.notSaved]);
+});
