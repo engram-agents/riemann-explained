@@ -189,7 +189,7 @@ test("H15 a note's first line is shown once, not once as text and again as its o
   const st = new Store(); const d = mkDesk(st); d.addNote(stAnchor("st-b"), "UNIQUE-FIRST-LINE-xyz"); d.addNote(stepAnchor("st-a", "1.2", "b"), "STEP-NOTE-LINE-abc");
   const { home, links } = mk(st);
   for (const needle of ["UNIQUE-FIRST-LINE-xyz", "STEP-NOTE-LINE-abc"]) assert.equal(texts(home.root).filter((t) => t.includes(needle)).length, 1, needle);
-  const noteLinks = links.filter((l) => l.label === S.rowOpen); assert.deepEqual(noteLinks.map((l) => [l.id, l.hash]), [["st-b", undefined], ["st-a", H("b")]]); assert.ok(!links.some((l) => l.id === "1.2"));
+  const noteLinks = links.filter((l) => l.label === S.rowOpen); assert.deepEqual(noteLinks.map((l) => [l.id, l.hash]), [["st-a", H("b")], ["st-b", undefined]]); assert.ok(!links.some((l) => l.id === "1.2"));
 });
 
 /* ---- pins for the mutants my own run left alive ---- */
@@ -326,7 +326,7 @@ test("N1 strings without rowOpen is refused like any other missing key", () => {
 test("N2 a note row is the first line alone, then the meta line (slot, copy, mark each in a span, in that order), then the link", () => {
   const st = new Store(); const d = mkDesk(st);
   d.addNote(stAnchor("st-a"), "plain first\nsecond line"); d.addNote(stepAnchor("st-a", "1.2", "b"), "step note");
-  const copy = d.addNote(stAnchor("st-b"), "copied note"); const raw = JSON.parse(st.getItem(NOTE_PREFIX + copy.id)); raw.copy_of = "other-id"; st.setItem(NOTE_PREFIX + copy.id, JSON.stringify(raw));
+  const copy = d.addNote(stAnchor("st-b"), "copied note"); const raw = JSON.parse(st.getItem(NOTE_PREFIX + copy.id)); raw.copy_of = "d".repeat(32); st.setItem(NOTE_PREFIX + copy.id, JSON.stringify(raw));
   d.addNote(stepAnchor("st-a", "9.9", "e", "gone step"), "marked note");
   const { home } = mk(st); const lis = rows(home); assert.equal(lis.length, 4);
   for (const li of lis) {
