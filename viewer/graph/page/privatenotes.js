@@ -3,7 +3,9 @@
    It has no network door and no page access: it never builds markup, never reads the page, never opens a connection.
    Notes are kept exactly as typed (no trim, no normalising, no escaping). One storage key per note, so one note is one write.
    Every failure is a thrown NotesError with a stable .code and a human .message. One thing is not wrapped: a confirm callback given to
-   importFile that throws propagates exactly as it threw (the module does not catch it or turn it into a NotesError). */
+   importFile that throws propagates exactly as it threw (the module does not catch it or turn it into a NotesError).
+   Import is trusted by choice: validation guards against malformed files, not against a file the reader chose on purpose, which may replace a note by carrying a later "updated".
+   The "updated" time of a note moves strictly forward, so a clock that is behind never hides an edit from the ifUpdated guard. */
 
 export const NOTE_PREFIX = "rdesk.v1.note.";
 export const RECENT_KEY = "rdesk.v1.recent";
@@ -234,7 +236,7 @@ export function createDesk(opts = {}) {
     if (!isTime(t)) throw fail("bad-time", "The clock gave a time that is not a real ISO time, so nothing was saved.");
     return t;
   };
-  const later = (t, stored) => (Date.parse(stored) > Date.parse(t) ? stored : t);
+  const forward = (t, stored) => (Date.parse(t) > Date.parse(stored) ? t : new Date(Date.parse(stored) + 1).toISOString());
   const unavailable = (why) => fail("storage-unavailable", "This browser is not letting the page keep notes" + (why ? " (" + why + ")" : "") + ". Notes cannot be saved or read here. Private browsing often does this.");
   const need = () => { if (!storage) throw unavailable(); };
   function readItem(key) {
@@ -293,7 +295,7 @@ export function createDesk(opts = {}) {
     if (options && options.ifUpdated !== undefined && cur.updated !== options.ifUpdated) {
       throw fail("changed", "This note was changed somewhere else since you opened it.");
     }
-    const rec = makeRecord({ ...cur, text, updated: later(clock(), cur.updated) });
+    const rec = makeRecord({ ...cur, text, updated: forward(clock(), cur.updated) });
     writeItem(noteKey(id), JSON.stringify(rec));
     return clone(rec);
   }
@@ -335,7 +337,7 @@ export function createDesk(opts = {}) {
     if (!cur.anchor.step) throw fail("not-a-step-note", "This note is on a statement, not a step, so it cannot be attached to a step.");
     const next = clone(cur);
     next.anchor.step = { lang: s.lang, key: s.key, text_sha256: s.text_sha256, first_words: s.first_words, placed: { reading_sha256: readingSha256, key: s.key } };
-    next.updated = later(clock(), cur.updated);
+    next.updated = forward(clock(), cur.updated);
     const rec = makeRecord(next);
     writeItem(noteKey(id), JSON.stringify(rec));
     return clone(rec);
@@ -370,7 +372,7 @@ export function createDesk(opts = {}) {
   function exportAll() {
     need();
     const { notes, unreadable } = listNotes();
-    const file = JSON.stringify({ format: FORMAT, v: FORMAT_VERSION, exported: now(), notes, recent: readRecent() }, null, 2);
+    const file = JSON.stringify({ format: FORMAT, v: FORMAT_VERSION, exported: clock(), notes, recent: readRecent() }, null, 2);
     return { file, count: notes.length, unreadable };
   }
   function readFile(text) {
