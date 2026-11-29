@@ -378,6 +378,41 @@ def _selftest_cases():
         real = _cut("def f : C where\n  a := 1", "def f", "f", "a := 1")
         return _eq(([(d["cut_kind"], d["part"]) for d in w], real["cut_kind"]), ([("assign", f"theorem t : {x} = 1 ") for x in ("where!", "where?", "let!", "have?")], "where"))
 
+    @case("M1", "[S3] a modifier before the keyword does not change the kind or the cut: `protected lemma`, `protected theorem`, `private lemma`, `protected def` (with a `where` body), `@[simp] protected lemma` and `noncomputable protected def` "
+                "each have the kind of the keyword after the modifiers and the cut at the right place (`:=` or `where`), and the part from the keyword on is identical to that of the same declaration without the modifier. "
+                "Catches: a kind lookup that takes the first word of the line (`protected`, `private`) or skips `protected`, a regex that treats a modifier as the keyword")
+    def _():
+        out = []
+        for prefix, kw, shape in (("protected lemma", "lemma", "a"), ("protected theorem", "theorem", "a"), ("private lemma", "lemma", "a"), ("protected def", "def", "w"),
+                                  ("@[simp] protected lemma", "lemma", "a"), ("noncomputable protected def", "def", "w")):
+            body = " foo_x (h : P) : Q := by simp" if shape == "a" else " foo_x : Config where\n  a := 1"
+            first = prefix.split(" ")[0]
+            m = _cut(prefix + body, first, "foo_x", "by simp" if shape == "a" else "a := 1")
+            plain = _cut(kw + body, kw, "foo_x", "by simp" if shape == "a" else "a := 1")
+            out.append((m["kind"], m["cut_kind"], m["part"], m["part"][len(prefix) - len(kw):] == plain["part"], plain["kind"]))
+        stm = " foo_x (h : P) : Q "
+        wh = " foo_x : Config "
+        return _eq(out, [("lemma", "assign", "protected lemma" + stm, True, "lemma"), ("theorem", "assign", "protected theorem" + stm, True, "theorem"),
+                         ("lemma", "assign", "private lemma" + stm, True, "lemma"), ("def", "where", "protected def" + wh, True, "def"),
+                         ("lemma", "assign", "@[simp] protected lemma" + stm, True, "lemma"), ("def", "where", "noncomputable protected def" + wh, True, "def")])
+
+    @case("M2", "[S3,D] a doc comment before `protected lemma` is part of the statement part as for an unmodified lemma: the part starts at the doc comment, `doc` is the comment, `hash_text` is the doc, one LF and `protected lemma ... ` up to the `:=` "
+                "(the modifier is statement text). Catches: the doc comment lost or the part cut at the modifier")
+    def _():
+        t = "/-- Bound. -/\nprotected lemma foo_x : P := by simp"
+        d = _cut(t, "/--", "foo_x", "by simp")
+        return _eq((d["kind"], d["doc"], d["part"], d["hash_text"]), ("lemma", "/-- Bound. -/", "/-- Bound. -/\nprotected lemma foo_x : P ", "/-- Bound. -/\nprotected lemma foo_x : P "))
+
+    @case("M3", "[S3] a modifier word inside a NAME or a hypothesis does not change the kind: `lemma protected_foo (private : Nat) : P := by simp`, `theorem private_x (protected : P) : Q := by simp`, `def protected_def : Nat := 1` "
+                "(the keyword inside a name), `lemma foo (h : private) : P := by simp` have the kind of their own keyword and the cut at the `:=`. Catches: a substring match for the modifier words, a kind taken from the whole declaration text")
+    def _():
+        out = [_cut(t, first, n, last) for t, first, n, last in (
+            ("lemma protected_foo (private : Nat) : P := by simp", "lemma", "protected_foo", "by simp"),
+            ("theorem private_x (protected : P) : Q := by simp", "theorem", "private_x", "by simp"),
+            ("def protected_def : Nat := 1", "def", "protected_def", ":= 1"),
+            ("lemma foo (h : private) : P := by simp", "lemma", "foo", "by simp"))]
+        return _eq([(d["kind"], d["cut_kind"]) for d in out], [("lemma", "assign"), ("theorem", "assign"), ("def", "assign"), ("lemma", "assign")])
+
     @case("D1", "[D] a nested block comment inside the doc comment stays inside it: `doc` runs to the `-/` that closes the outer comment, and the statement "
                 "begins after it. Catches: a doc comment cut at the first `-/`")
     def _():

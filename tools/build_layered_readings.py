@@ -2082,6 +2082,18 @@ def _selftest_cases():
             r = attempt(target, [("X.json", b"NEW\n")])
             return _eq((r, open(os.path.join(target, "X.json"), "rb").read(), sorted(os.listdir(target))), ("ok", b"NEW\n", ["X.json"]))
 
+    @case("TMP8", "[B] a HARD LINK planted at a temporary name is unlinked, not written through: the victim file (the other name of the same data) still holds `ORIGINAL`, `X.json` is a regular file (not a link) with the new bytes, no `.tmp` is left. "
+                  "The unlink removes a name, never the content of the other name; this cell is green on the code of the time and is a pin, not a repair. Catches: a write through the temporary name (the victim would hold the JSON), an in-place overwrite of an existing temporary file")
+    def _():
+        with tempfile.TemporaryDirectory() as w:
+            target, _outside = tmp_env(w)
+            victim = os.path.join(w, "victim.txt")
+            _put(victim, "ORIGINAL")
+            os.link(victim, os.path.join(target, "X.json.tmp"))
+            r = attempt(target, [("X.json", b'{"a":1}\n')])
+            x = os.path.join(target, "X.json")
+            return _eq((r, open(victim).read(), os.path.isfile(x), os.path.islink(x), open(x, "rb").read(), sorted(os.listdir(target))), ("ok", "ORIGINAL", True, False, b'{"a":1}\n', ["X.json"]))
+
     def no_unlink(fn):
         real = os.unlink
         os.unlink = lambda p, *a, **k: None
@@ -2173,6 +2185,28 @@ def _selftest_cases():
         return _eq(out, {"src link": "source file Toy/Alpha.lean is a symlink: not read", "src fifo": "source file Toy/Alpha.lean is not a regular file",
                          "src dir link": "source file Toy/Alpha.lean is outside src: not read", "idx link": "index file Toy/Beta.ilean is a symlink: not read",
                          "map link": "map index is a symlink: not read"})
+
+    @case("NS1", "[N,H] a declaration written with a SHORT name inside a namespace: the index lists `Toy.NS.mul` (the full name) and the source reads `lemma mul` inside `namespace Toy.NS`. `{lean Toy.NS.mul}` resolves: the window starts at the declaration "
+                 "(its doc comment, line 3, to line 5), the name-position check accepts the short name at the name position, and the hash is of the statement part cut at the `:=` (a sidecar with that hash is `read`); "
+                 "the same name written short, `{lean mul}`, is refused as a name the index does not know (one spelling, the full name) with the hint `; did you mean Toy.NS.mul` because that name ends with `.mul`, "
+                 "and `{lean mu}` has no hint. Catches: a name-position check that wants the full name in the source, a window that starts at the namespace line, a short name resolved by suffix")
+    def _():
+        ns = "namespace Toy.NS\n\n/-- A product bound. -/\nlemma mul (a b : Nat) : a * b = b * a := by\n  simp\n\nend Toy.NS\n"
+        over = {"Toy/NS.ilean": _ilean("Toy.NS", {"Toy.NS.mul": _rng(ns, "/-- A product", "simp", "mul")})}
+        items = [(k, ("Combine the parts. {lean Toy.NS.mul}" if k == "3" else t)) for k, t in BASE_ITEMS]
+        md = _s3(BASE_MD, "Combine the parts. {lean Toy.NS.mul}")
+        stmt = "/-- A product bound. -/\nlemma mul (a b : Nat) : a * b = b * a "
+        with _fx(readings={"Toy.Alpha.classify": md}, sidecars={"Toy.Alpha.classify": _sc(items, LEAN_HASHES + [_h(stmt)])}, index_over=over, files_over={"Toy/NS.lean": ns}) as f:
+            refs, rep = f.build()
+            p = _step(_jd(f), "3")["places"][0] if not refs else {}
+            full = (refs, rep[0], (p.get("first_line"), p.get("last_line"), p.get("text", "").split("\n")[0], p.get("comment")))
+        bad = []
+        for short in ("mul", "mu"):
+            with _fx(readings={"Toy.Alpha.classify": _s3(BASE_MD, "Combine. {lean %s}" % short)}, sidecars={}, index_over=over, files_over={"Toy/NS.lean": ns}) as g:
+                bad.append((g.build()[0], os.path.exists(g.out)))
+        line = "LREAD-LEAN-NAME Toy.Alpha.classify#3 {lean %s} is not a declaration of the index"
+        return _eq((full, bad), ((([], "READING Toy.Alpha.classify: read", (3, 5, "/-- A product bound. -/", "/-- A product bound. -/"))),
+                                 [([line % "mul" + "; did you mean Toy.NS.mul"], False), ([line % "mu"], False)]))
 
     @case("E3", "[INPUTS] the map index is the contract of its input: a repeated statement id, a statement without `id`, `lean` or `file`, and a document that is not `{\"statements\": [...]}` are an unreadable input "
                 "(InputError). Catches: a map index read without checking its shape")
