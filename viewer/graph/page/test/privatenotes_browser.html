@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>privatenotes browser cells</title>
+<style>body{font:14px/1.4 system-ui,sans-serif;margin:16px}pre{white-space:pre-wrap;word-break:break-word}</style>
+</head>
+<body>
+<h1>privatenotes.js: real-browser cells</h1>
+<p>Test-only page (never shipped). It runs the module against this browser's real localStorage and real WebCrypto, then shows the result below and, if a local runner is listening, sends it there.</p>
+<pre id="result">running…</pre>
+<script type="module">
+import { createDesk, browserStorage, stepTextHash, readingDigest, stepAnchor, placeNotes, NOTE_PREFIX, RECENT_KEY, STOPPED_KEY, MAX_NOTE_CHARS, NotesError } from "../privatenotes.js";
+
+const out = { agent: navigator.userAgent, origin: location.origin, cells: [] };
+const cell = async (name, fn) => {
+  try { const detail = await fn(); out.cells.push({ name, ok: true, detail: detail === undefined ? null : detail }); }
+  catch (e) { out.cells.push({ name, ok: false, error: String(e && e.message || e) + " | " + String(e && e.stack || ""), code: e instanceof NotesError ? e.code : null }); }
+};
+const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((msg || "not equal") + ": " + JSON.stringify(a) + " vs " + JSON.stringify(b)); };
+const ok = (c, msg) => { if (!c) throw new Error(msg || "not true"); };
+const wipe = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith("rdesk.v1.") || k.startsWith("rdesk-filler")) localStorage.removeItem(k); } catch (e) {} };
+const A = (s, step = null) => ({ statement: s, pin: "pin-browser", step });
+const H = (c) => c.repeat(64);
+
+wipe();
+await cell("W1 browserStorage(window) is the real localStorage", () => { const s = browserStorage(window); ok(s !== null, "null"); ok(s === window.localStorage, "not the same object"); });
+await cell("W2 add / get / list / delete through real localStorage, default clock and default random id", () => {
+  const d = createDesk({ storage: browserStorage(window) });
+  const r = d.addNote(A("st-1"), "real storage");
+  ok(/^[0-9a-f]{32}$/.test(r.id), "id " + r.id); ok(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(r.created), "time " + r.created);
+  eq(d.getNote(r.id), r); eq(d.listNotes().notes.length, 1);
+  ok(localStorage.getItem(NOTE_PREFIX + r.id) !== null, "key present");
+  ok(d.deleteNote(r.id) === true); eq(d.listNotes().notes.length, 0);
+});
+await cell("W3 tricky text survives real storage exactly", () => {
+  const d = createDesk({ storage: browserStorage(window) });
+  const T = ['<script>alert("x")<\/script> & <b>b</b>', "a\nb\r\nc\t  d  ", "😀 𝔸 e\u0301 中文 עברית", "a\u0000b\u2028c\u2029d\ufeffe", "</textarea><img src=x onerror=alert(1)>"];
+  const ids = T.map((t) => d.addNote(A("st-2"), t).id);
+  T.forEach((t, i) => eq(d.getNote(ids[i]).text, t, "text " + i));
+  ids.forEach((id) => d.deleteNote(id));
+});
+await cell("W4 real WebCrypto: sha256 vectors, readingDigest", async () => {
+  eq(await stepTextHash("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  eq(await stepTextHash(""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+  ok(await stepTextHash("é") !== await stepTextHash("e\u0301"), "normalised");
+  eq(await readingDigest([{ key: "1", text_sha256: H("a") }]), await stepTextHash("1:" + H("a")));
+  const s = await stepAnchor("en", "2.1", "Let  x be\na nontrivial zero of the function"); eq(s.first_words, "Let x be a nontrivial zero");
+});
+await cell("W5 export, clear, import round trip through real storage; second import changes nothing", async () => {
+  const d = createDesk({ storage: browserStorage(window) });
+  const a = d.addNote(A("st-3"), "one"); const b = d.addNote(A("st-3", { lang: "en", key: "1", text_sha256: H("c"), first_words: "w" }), "two");
+  d.markOpened({ statement: "st-3", step: null });
+  const file = d.exportAll().file; const before = d.listNotes().notes;
+  wipe(); eq(d.listNotes().notes.length, 0);
+  const r = await d.importFile(file, { confirm: () => true });
+  eq([r.written, r.added, r.verified], [true, 2, true]); eq(d.listNotes().notes, before);
+  const r2 = await d.importFile(file, { confirm: () => true }); eq([r2.added, r2.newer, r2.unchanged, r2.conflicts, r2.older], [0, 0, 2, 0, 0]);
+  wipe();
+});
+await cell("W6 REAL quota: fill localStorage until the browser refuses, then a 20,000-character note is refused as storage-full and the earlier notes are intact", async () => {
+  wipe();
+  const d = createDesk({ storage: browserStorage(window) });
+  const keep = d.addNote(A("st-4"), "kept before the quota");
+  const chunk = "x".repeat(65536); let n = 0, filled = false;
+  try { for (; n < 400; n++) localStorage.setItem("rdesk-filler-" + n, chunk); } catch (e) { filled = true; }
+  const info = { fillerKeys: n, bytesApprox: n * 65536 * 2, quotaHit: filled };
+  ok(filled, "never hit the quota within 400 x 64K chars: " + JSON.stringify(info));
+  /* leave only a sliver free, then ask for a big note */
+  let freed = 0; while (freed < 1) { localStorage.removeItem("rdesk-filler-" + (n - 1 - freed)); freed += 1; }
+  const big = "y".repeat(MAX_NOTE_CHARS - 1);
+  let err = null, added = 0;
+  for (let i = 0; i < 60 && !err; i++) { try { d.addNote(A("st-4"), big + String(i % 10)); added += 1; } catch (e) { err = e; } }
+  info.notesAddedBeforeRefusal = added; info.refusalCode = err instanceof NotesError ? err.code : String(err);
+  ok(err instanceof NotesError, "no refusal after " + added + " big notes"); eq(err.code, "storage-full");
+  eq(d.getNote(keep.id), keep, "earlier note intact");
+  wipe();
+  return info;
+});
+await cell("W7 storage facts for the design note (informational): estimate, persisted, persist()", async () => {
+  const o = {};
+  try { o.estimate = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : "no estimate API"; } catch (e) { o.estimate = "error: " + e; }
+  try { o.persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : "no persisted API"; } catch (e) { o.persisted = "error: " + e; }
+  try { o.persistRequest = navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : "no persist API"; } catch (e) { o.persistRequest = "error: " + e; }
+  o.isSecureContext = window.isSecureContext;
+  return o;
+});
+wipe();
+out.passed = out.cells.filter((c) => c.ok).length; out.total = out.cells.length;
+document.getElementById("result").textContent = JSON.stringify(out, null, 1);
+document.title = "privatenotes " + out.passed + "/" + out.total;
+try { await fetch("/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(out) }); } catch (e) { /* no runner: the page itself shows the result */ }
+</script>
+</body>
+</html>
