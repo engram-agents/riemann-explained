@@ -8,13 +8,15 @@
      K1  ADDRESS RULE (one closed rule, Ariadne's fragment rule): /^[a-z0-9][a-z0-9._-]*(~[0-9a-f]{12})?$/ . Any other address THROWS MarksError code "bad-address" BEFORE any storage call (non-strings, empty, upper case, '/', '#', '?', a second '~', a short or upper-case hash, a space, a newline, non-ASCII). Bookmarks take STATEMENT addresses only (no '~').
      K2  setMark(address, state) writes exactly one key MARK_PREFIX + address with the JSON text of {v:1, at:address, state, updated:now()} (key order v, at, state, updated). state must be followed | unsure | objected, else MarksError "bad-state" before any write.
          It returns the record. Setting the SAME state again writes nothing and returns the stored record (updated unchanged); a different state rewrites with a new updated.
-     K3  VERIFIED WRITE: after setItem the record is read back; a write that did not store or stored other text THROWS MarksError "not-saved" and the previous record (if any) is as it was. A quota error is "storage-full"; any other storage failure or a missing storage is "storage-unavailable".
+     K3  VERIFIED WRITE: after setItem the record is read back; a write that did not store or stored other text THROWS MarksError "not-saved". WHAT IS LEFT BEHIND (reviewer round 1): when the bytes now stored are NOT a readable record for this address (a store that truncated or damaged the write), the module best-effort restores the previous text (removes the key when there was none) and swallows any error from the restore, so a failed write never leaves an unreadable record that K5 would then refuse to touch forever; when the bytes now stored ARE a readable record for this address (another tab won a race) they are left alone, never clobbered. A quota error is "storage-full"; any other storage failure or a missing storage is "storage-unavailable".
      K4  markState(address) -> "none" | "followed" | "unsure" | "objected" | "unreadable". A record is readable only if it is JSON text of an object with EXACTLY the keys v, at, state, updated, v === 1, at === the address in its key, state in the enum, updated a non-empty string. Anything else is "unreadable" (never "none").
      K5  an UNREADABLE record is never changed: setMark and clearMark on it THROW MarksError "unreadable" and its bytes are untouched. clearMark on "none" is a no-op that returns false; on a readable record it removes that one key and returns true.
      K6  listMarks() -> { marks: [{ address, state, updated }] sorted by address, unreadable: <count> }: only keys starting MARK_PREFIX count; an unreadable record is counted, never listed; foreign keys, note keys and bookmark keys are ignored. A key whose address part fails K1 counts as unreadable.
      K7  bookmarks: bookmarkState(address) -> "none" | "set" | "unreadable"; setBookmark(address) writes {v:1, at, created:now()} under BM_PREFIX + address (verified like K3; setting an existing bookmark writes nothing and keeps its created); clearBookmark like clearMark (K5); listBookmarks() -> { bookmarks: [{ address, created }] sorted by address, unreadable: <count> }. A bookmark record has EXACTLY v, at, created.
      K8  tally(marks, depthOf) -> { total: { followed, unsure, objected }, byDepth: { "<n>": { followed, unsure, objected } }, unplaced: <count> }: marks is the array listMarks gives; depthOf(address) returns a non-negative integer or anything else for "unknown" (unknown counts in total and in unplaced, not in byDepth); depthOf must be a function (else TypeError); an exception from depthOf propagates. Pure: no storage.
      K9  only its own two prefixes are ever written or removed: a note key (rdesk.v1.note.*), recent, stopped and any foreign key are untouched by every call.
+     K3b  the clock: now() must give a non-empty string, else MarksError "bad-time" before any write; a now() that THROWS is also MarksError "bad-time" (every failure is a MarksError). createMarks(null) does not throw; its methods then throw storage-unavailable. A value from getItem that is not a string is "unreadable", never read as a record.
+     K8b a mark whose state is not in the enum is not counted anywhere by tally (not in total, not in byDepth, not in unplaced) and depthOf is not called for it.
      K10 text only: marks.js holds no innerHTML, outerHTML, document, window, eval, Function(, fetch, XMLHttpRequest, localStorage name or network door; its only import is none (a leaf module). */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -71,7 +73,7 @@ test("K2b a bad state THROWS bad-state before any write", () => {
 test("K3 a write that does not store, or stores other text, is not-saved; a quota error is storage-full; any other failure or no storage is storage-unavailable", () => {
   let { st, m } = mk(); st.setItem = () => {}; assert.throws(() => m.setMark("st-a", "followed"), (e) => e.code === "not-saved"); assert.equal(st.m.size, 0);
   ({ st, m } = mk()); const real = st.setItem.bind(st); m.setMark("st-a", "followed"); const keep = raw(st, MARK_PREFIX + "st-a"); st.setItem = (k, v) => real(k, String(v).replace("objected", "followed")); assert.throws(() => m.setMark("st-a", "objected"), (e) => e.code === "not-saved");
-  st.setItem = real; assert.equal(m.markState("st-a"), "followed"); assert.equal(typeof keep, "string");
+  st.setItem = real; assert.equal(m.markState("st-a"), "followed"); assert.equal(typeof keep, "string"); assert.equal(m.markState("st-a"), "followed");
   ({ st, m } = mk()); st.failSet = quota(); assert.throws(() => m.setMark("st-a", "followed"), (e) => e.code === "storage-full");
   ({ st, m } = mk()); st.failSet = new Error("denied"); assert.throws(() => m.setMark("st-a", "followed"), (e) => e.code === "storage-unavailable");
   ({ st, m } = mk()); st.failGet = new Error("denied"); for (const f of [() => m.markState("st-a"), () => m.listMarks(), () => m.bookmarkState("st-a"), () => m.listBookmarks(), () => m.setBookmark("st-a")]) assert.throws(f, (e) => e instanceof MarksError && e.code === "storage-unavailable");
@@ -135,4 +137,52 @@ test("K9 only its own two prefixes are written or removed: notes, recent, stoppe
 test("K10 the module is a leaf with no door to the page or the network", () => {
   const src = readFileSync(fileURLToPath(new URL("../marks.js", import.meta.url)), "utf8");
   for (const bad of ["innerHTML", "outerHTML", "document", "window", "eval(", "Function(", "fetch", "XMLHttpRequest", "localStorage", "sessionStorage", "import ", "textContent"]) assert.ok(!src.includes(bad), bad);
+});
+
+
+const KEY = (a) => MARK_PREFIX + a; const BMK = (a) => BM_PREFIX + a;
+test("K3b a write the store damages is undone: a truncated write restores the previous bytes, or removes the key when there were none; a readable record another tab wrote is left alone; a failing restore still ends in not-saved", () => {
+  let { st, m } = mk(); m.setMark("st-a", "followed"); const keep = raw(st, KEY("st-a")); const real = st.setItem.bind(st);
+  st.setItem = (k, v) => real(k, String(v).slice(0, 12)); assert.throws(() => m.setMark("st-a", "objected"), (e) => e instanceof MarksError && e.code === "not-saved");
+  assert.equal(raw(st, KEY("st-a")), keep); assert.equal(m.markState("st-a"), "followed"); st.setItem = real; assert.equal(m.setMark("st-a", "objected").state, "objected");
+  ({ st, m } = mk()); const real2 = st.setItem.bind(st); st.setItem = (k, v) => real2(k, String(v).slice(0, 12)); assert.throws(() => m.setMark("st-b", "followed"), (e) => e.code === "not-saved");
+  assert.equal(st.m.has(KEY("st-b")), false); assert.equal(m.markState("st-b"), "none"); assert.throws(() => m.setBookmark("st-b"), (e) => e.code === "not-saved"); assert.equal(st.m.has(BMK("st-b")), false); assert.equal(m.bookmarkState("st-b"), "none");
+  ({ st, m } = mk()); const theirs = JSON.stringify({ v: 1, at: "st-c", state: "unsure", updated: "theirs" }); const real3 = st.setItem.bind(st); st.setItem = (k) => real3(k, theirs);
+  assert.throws(() => m.setMark("st-c", "followed"), (e) => e.code === "not-saved"); assert.equal(raw(st, KEY("st-c")), theirs); assert.equal(m.markState("st-c"), "unsure");
+  ({ st, m } = mk()); m.setMark("st-d", "followed"); const real4 = st.setItem.bind(st); let n = 0; st.setItem = (k, v) => { n += 1; if (n === 1) return real4(k, String(v).slice(0, 12)); throw new Error("restore refused"); };
+  assert.throws(() => m.setMark("st-d", "objected"), (e) => e instanceof MarksError && e.code === "not-saved");
+  ({ st, m } = mk()); m.setMark("st-e", "followed"); const real5 = st.setItem.bind(st); const keep5 = raw(st, KEY("st-e")); let k = 0; st.setItem = (key, v) => { k += 1; if (k === 1) return real5(key, String(v).slice(0, 12)); return real5(key, v); };
+  assert.throws(() => m.setMark("st-e", "objected"), (e) => e.code === "not-saved"); assert.equal(raw(st, KEY("st-e")), keep5);
+});
+
+test("K3c every quota spelling is storage-full; any other write failure is storage-unavailable", () => {
+  for (const e of [Object.assign(new Error("q"), { name: "QuotaExceededError" }), Object.assign(new Error("q"), { name: "NS_ERROR_DOM_QUOTA_REACHED" }), Object.assign(new Error("q"), { code: 22 }), Object.assign(new Error("q"), { code: 1014 })]) {
+    const { st, m } = mk(); st.failSet = e; assert.throws(() => m.setMark("st-a", "followed"), (x) => x.code === "storage-full", JSON.stringify([e.name, e.code])); assert.throws(() => m.setBookmark("st-a"), (x) => x.code === "storage-full");
+  }
+  for (const e of [Object.assign(new Error("x"), { code: 5 }), Object.assign(new Error("x"), { name: "SecurityError" }), null, "string"]) { const { st, m } = mk(); st.failSet = e === null || typeof e === "string" ? new Error("x") : e; assert.throws(() => m.setMark("st-a", "followed"), (x) => x.code === "storage-unavailable"); }
+});
+
+test("K3d the clock: a now() that gives no non-empty string, or throws, is bad-time and writes nothing; createMarks(null) does not throw", () => {
+  for (const bad of [() => "", () => 5, () => null, () => undefined, () => { throw new SyntaxError("clock"); }]) {
+    const st = new Store(); const m = createMarks({ storage: st, now: bad });
+    assert.throws(() => m.setMark("st-a", "followed"), (e) => e instanceof MarksError && e.code === "bad-time"); assert.throws(() => m.setBookmark("st-a"), (e) => e instanceof MarksError && e.code === "bad-time"); assert.equal(st.m.size, 0);
+  }
+  const none = createMarks(null); assert.throws(() => none.markState("st-a"), (e) => e.code === "storage-unavailable");
+});
+
+test("K4b a value from getItem that is not a string is unreadable, even when it would stringify to a good record", () => {
+  const good = JSON.stringify({ v: 1, at: "st-a", state: "followed", updated: "x" }); const { st, m } = mk();
+  for (const weird of [[good], { toString: () => good }, new String(good), 5, true, {}]) { st.getItem = (k) => (k === KEY("st-a") ? weird : null); assert.equal(m.markState("st-a"), "unreadable"); assert.throws(() => m.setMark("st-a", "objected"), (e) => e.code === "unreadable"); }
+  const bm = JSON.stringify({ v: 1, at: "st-a", created: "x" }); for (const weird of [[bm], { toString: () => bm }]) { st.getItem = (k) => (k === BMK("st-a") ? weird : null); assert.equal(m.bookmarkState("st-a"), "unreadable"); }
+});
+
+test("K7b a well-formed bookmark stored under a STEP address is counted unreadable and never listed", () => {
+  const { st, m } = mk(); const a = "st-a~" + H12; st.m.set(BMK(a), JSON.stringify({ v: 1, at: a, created: "x" })); m.setBookmark("st-b");
+  const l = m.listBookmarks(); assert.deepEqual(l.bookmarks.map((b) => b.address), ["st-b"]); assert.equal(l.unreadable, 1);
+});
+
+test("K8b a mark with an unknown state is counted nowhere and depthOf is not asked about it", () => {
+  const asked = []; const t = tally([{ address: "a", state: "followed" }, { address: "b", state: "understood" }, { address: "c", state: "__proto__" }, { address: "d", state: "constructor" }], (x) => { asked.push(x); return x === "a" ? 1 : null; });
+  assert.deepEqual(t.total, { followed: 1, unsure: 0, objected: 0 }); assert.deepEqual(t.byDepth, { 1: { followed: 1, unsure: 0, objected: 0 } }); assert.equal(t.unplaced, 0); assert.deepEqual(asked, ["a"]);
+  assert.equal({}.followed, undefined);
 });
