@@ -39,7 +39,7 @@ export function createNotesHome(opts = {}) {
     // no usable index (bad-view) or a statement no longer on the map: the same rule, a link only for an id on the map
     if (!placed || placed.gone) return section(strings.stoppedHeading, [el("p", {}, [linkOrLabel(stopped.statement)])]);
     if (!placed.mark && placed.slot.kind === "step") {
-      return section(strings.stoppedHeading, [el("p", {}, [makeLink(placed.slot.key, label(placed.statement) + " " + fill(strings.slotStep, "key", placed.slot.key))])]);
+      return section(strings.stoppedHeading, [el("p", {}, [makeLink(placed.statement, label(placed.statement) + " " + fill(strings.slotStep, "key", placed.slot.key), stopped.step.text_sha256)])]);
     }
     return section(strings.stoppedHeading, [el("p", {}, [linkOrLabel(placed.statement)])]);
   }
@@ -56,7 +56,9 @@ export function createNotesHome(opts = {}) {
     if (p.note.copy_of) kids.push(" ", el("span", {}, [strings.importedCopy]));
     const mark = p.mark === "ambiguous" ? strings.markAmbiguous : p.mark === "suggested" ? fill(strings.markSuggested, "key", p.suggestedKey) : p.mark === "step-gone" ? strings.markStepGone : null;
     if (mark !== null) kids.push(" ", el("span", {}, [mark]));
-    kids.push(" ", makeLink(p.slot.kind === "step" ? p.slot.key : p.statement, p.slot.kind === "step" ? label(p.statement) + " " + fill(strings.slotStep, "key", p.slot.key) : label(p.statement)));
+    // a step slot hands over the statement id and the step's own anchor hash (never the step key); a statement slot or a marked note gets two arguments only
+    if (p.slot.kind === "step" && !p.mark) kids.push(" ", makeLink(p.statement, label(p.statement) + " " + fill(strings.slotStep, "key", p.slot.key), p.note.anchor.step.text_sha256));
+    else kids.push(" ", makeLink(p.statement, p.slot.kind === "step" ? label(p.statement) + " " + fill(strings.slotStep, "key", p.slot.key) : label(p.statement)));
     return el("li", {}, kids);
   }
 

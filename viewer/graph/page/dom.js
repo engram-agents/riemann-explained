@@ -164,3 +164,43 @@ export function setValue(node, text) {
   if (!node || typeof node !== "object" || node.nodeType !== 1 || node.tagName !== "TEXTAREA") throw new TypeError("setValue is for a textarea element only");
   node.value = text;
 }
+
+/* The page's THIRD, tiny factory: the ONE link from the Reader's Desk to the map, written as an absolute path on our own origin (Kepler 42016, 42024).
+   A statement is ROUTE_FILES + "#" + id; a step is ROUTE_FILES + "#" + id + "~" + the first 12 hex of the step's text_sha256. el() is not changed and still refuses this href. */
+export const ROUTE_FILES = "/review/files/";
+const HEX64 = /^[0-9a-f]{64}$/;
+
+/* routeHref(id, textSha256?) -> the href. The id is checked first (the same rule as hashFor); only `undefined` means no hash. */
+export function routeHref(id, textSha256) {
+  assertId(id);
+  if (textSha256 === undefined) return ROUTE_FILES + "#" + id;
+  if (typeof textSha256 !== "string" || !HEX64.test(textSha256)) throw new TypeError("hash must be 64 lower-case hex characters");
+  return ROUTE_FILES + "#" + id + "~" + textSha256.slice(0, 12);
+}
+
+/* makeRouteLink(doc) -> routeLink(id, children, textSha256?). A factory so tests can pass a stand-in document; the page uses the default `routeLink` below. */
+export function makeRouteLink(doc) {
+  return function routeLink(id, children, textSha256) {
+    /* The id and the hash are checked (inside routeHref) before any element is made; the href is the link's only attribute. */
+    const href = routeHref(id, textSha256);
+    /* One normalisation of the children: a real non-empty Array, copied once with Array.from; every later check and loop uses the copy (an item is read exactly once). */
+    if (!Array.isArray(children)) throw new TypeError("children must be an array: bad child list");
+    const kids = Array.from(children);
+    if (!kids.length) throw new TypeError("a link needs a child: bad child list");
+    for (const c of kids) {
+      const ok = typeof c === "string" || (typeof c === "number" && Number.isFinite(c)) || (c && typeof c === "object" && (c.nodeType === 1 || c.nodeType === 3));
+      if (!ok) throw new TypeError("bad child");
+    }
+    const d = doc || globalThis.document;
+    const node = d.createElement("a");
+    node.setAttribute("href", href);
+    for (const c of kids) {
+      if (typeof c === "string") node.appendChild(d.createTextNode(c));
+      else if (typeof c === "number") node.appendChild(d.createTextNode(String(c)));
+      else node.appendChild(c);
+    }
+    return node;
+  };
+}
+
+export const routeLink = makeRouteLink(null);
