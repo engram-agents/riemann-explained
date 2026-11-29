@@ -7,9 +7,9 @@
          markStepGone, headUnreadable, unreadableLine, unreadableLineOne, downloadUnreadable, blocked, noIndex (a missing or non-string one THROWS TypeError /strings/).
          Three are TEMPLATES the module fills: {key} in slotStep and markSuggested (the step key), {n} in unreadableLine (the count). The filled value is only ever a step key from the map or digits.
        view: { statements: [ids in map order], steps(statement, lang) -> [{key, text_sha256}], digest?(statement, lang), label?(statement) -> string } (privatenotes.js placeNotes' view, plus the optional label).
-       makeLink(id, label) -> an element: the page's link to a place (a statement id, or a step key); the module never builds an href.
+       makeLink(id, label) -> an element: the page's link to a place: ALWAYS a statement id (Kepler 42016: a step key has no ruled link yet, so a step note links to its statement and the row's muted line says which step); the module never builds an href.
      root is a div that holds, in this order: the storage line (p, class notes-storage) and directly under it strings.storageWarning (p, class notes-warning), BOTH always present, even when blocked, then three sections, each a div with class notes-section: Where I stopped, Recently opened, My notes (each an h2 of its injected heading).
-     Where I stopped: desk.stopped() placed with placeAnchor; none -> p strings.stoppedNone; else makeLink to the step key (a step slot) or to the statement (a statement slot or a marked/displaced one), labelled by the place label (view.label or the id; a step slot adds the filled strings.slotStep).
+     Where I stopped: desk.stopped() placed with placeAnchor; none -> p strings.stoppedNone; else makeLink to the statement, always (a step slot's label adds the step; a step key is never passed), labelled by the place label (view.label or the id; a step slot adds the filled strings.slotStep).
        A statement id that is NOT in view.statements (a statement that left the map, a hand-edited or imported record) is NEVER passed to makeLink: it is shown as a plain text label, no link; the same for Recently opened. Nothing from storage can make the page throw.
      Recently opened: desk.recent(), newest first as stored; none -> strings.recentNone; each is a makeLink to its statement (or a plain label when the statement is not on the map).
      My notes: desk.listNotes() placed with placeNotes, grouped by statement in view.statements order; a group is a div class notes-group with an h3 (the statement's label) then one li per note: the note's FIRST NON-BLANK LINE, trimmed, as a text node (up to its line break, at most 80 code points),
@@ -89,7 +89,7 @@ test("H2 notes are grouped by statement in map order; each item shows its first 
   assert.equal(items(groups[0]).length, 2); assert.ok(items(groups[0])[0].includes("first statement note") && items(groups[0])[0].includes(S.slotStatement));
   assert.ok(items(groups[0])[1].includes("a note on step one-two") && items(groups[0])[1].includes(step("1.2")));
   assert.ok(items(groups[1])[0].includes("second statement note") && !items(groups[1])[0].includes("more lines"));
-  assert.ok(links.some((l) => l.id === "1.2") && links.some((l) => l.id === "st-b"));
+  assert.ok(links.some((l) => l.id === "st-a") && links.some((l) => l.id === "st-b")); assert.ok(!links.some((l) => l.id === "1.2"), "a step key is never handed to makeLink (Kepler 42016)");
 });
 
 test("H3 a first line is cut at 80 code points", () => {
@@ -123,7 +123,7 @@ test("H6 Recently opened lists statements newest first with links; Where I stopp
   const recent = section(home.root, S.recentHeading); const ids = all(recent).filter((n) => n.tagName === "A").map(textOf);
   assert.deepEqual(ids, ["L:st-b", "L:st-a"]);
   const stopped = section(home.root, S.stoppedHeading); assert.ok(textOf(stopped).includes(step("1.2")));
-  assert.ok(links.some((l) => l.id === "1.2"));
+  assert.ok(links.some((l) => l.id === "st-a")); assert.ok(!links.some((l) => l.id === "1.2"), "a step key is never handed to makeLink (Kepler 42016)");
 });
 
 test("H7 a stopped place whose step is gone falls back to its statement", () => {
@@ -189,7 +189,7 @@ test("H15 a note's first line is shown once, not once as text and again as its o
   const st = new Store(); const d = mkDesk(st); d.addNote(stAnchor("st-b"), "UNIQUE-FIRST-LINE-xyz"); d.addNote(stepAnchor("st-a", "1.2", "b"), "STEP-NOTE-LINE-abc");
   const { home, links } = mk(st);
   for (const needle of ["UNIQUE-FIRST-LINE-xyz", "STEP-NOTE-LINE-abc"]) assert.equal(texts(home.root).filter((t) => t.includes(needle)).length, 1, needle);
-  assert.ok(links.some((l) => l.id === "st-b" && l.label === "L:st-b")); assert.ok(links.some((l) => l.id === "1.2" && l.label === "L:st-a " + step("1.2")));
+  assert.ok(links.some((l) => l.id === "st-b" && l.label === "L:st-b")); assert.ok(links.some((l) => l.id === "st-a" && l.label === "L:st-a " + step("1.2"))); assert.ok(!links.some((l) => l.id === "1.2"));
 });
 
 /* ---- pins for the mutants my own run left alive ---- */
