@@ -20,7 +20,8 @@ export function saveTextFile(args) {
   if (typeof date !== "string" || !DATE_RE.test(date)) throw new TypeError("saveTextFile: date must be YYYY-MM-DD digits");
   if (typeof text !== "string") throw new TypeError("saveTextFile: text must be a string");
   if (doc === null || typeof doc !== "object" || typeof doc.createElement !== "function") throw new TypeError("saveTextFile: doc with createElement is required");
-  if (url === null || typeof url !== "object" || typeof url.createObjectURL !== "function" || typeof url.revokeObjectURL !== "function") throw new TypeError("saveTextFile: url with createObjectURL and revokeObjectURL is required");
+  // The real URL is a class (a function with static methods), so a function is accepted as well as an object.
+  if (url === null || (typeof url !== "object" && typeof url !== "function") || typeof url.createObjectURL !== "function" || typeof url.revokeObjectURL !== "function") throw new TypeError("saveTextFile: url with createObjectURL and revokeObjectURL is required");
   if (typeof BlobCtor !== "function") throw new TypeError("saveTextFile: Blob must be a constructor");
   const name = PREFIX[kind] + date + ".json";
   const blob = new BlobCtor([text], { type: "application/json" });
