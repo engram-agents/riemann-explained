@@ -40,13 +40,20 @@ export function createNoteEditor(opts = {}) {
   kids.push(actions);
   const root = el("div", { class: "note-editor" }, kids);
 
+  // wire a button's click to its handler on the shared teardown signal (the test fake has no listeners)
+  const wire = (btn, handler) => {
+    if (typeof btn.addEventListener === "function") btn.addEventListener("click", handler, { signal });
+    return btn;
+  };
+
   function render() {
     const parts = [];
     if (message) parts.push(el("p", { class: "note-msg", role: "status" }, [message]));
-    if (mode !== "blocked") parts.push(el("button", { type: "button", class: "note-save" }, [strings.save]));
+    if (mode !== "blocked") parts.push(wire(el("button", { type: "button", class: "note-save" }, [strings.save]), () => save()));
     if (mode === "conflict") {
-      parts.push(el("button", { type: "button", class: "note-keep" }, [strings.keepMine]));
-      parts.push(el("button", { type: "button", class: "note-load" }, [strings.loadOther]));
+      parts.push(wire(el("button", { type: "button", class: "note-keep" }, [strings.keepMine]), () => keepMine()));
+      // loadOther() handles NotesError itself; an error thrown by the page's confirm is left to surface, not swallowed
+      parts.push(wire(el("button", { type: "button", class: "note-load" }, [strings.loadOther]), () => { void loadOther(); }));
     }
     actions.replaceChildren(...parts);
   }
