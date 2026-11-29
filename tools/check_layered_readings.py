@@ -1605,6 +1605,14 @@ def _selftest_cases():
         pad = lambda n: "x" + "`a: b`" + "L" * (n - 7)
         return _eq((_rd(lab_md(pad(120)))[0], _rd(lab_md(pad(121)))[0], _rd(lab_md("L" * 120 + "  "))[0]), ([], lab_ref(121), []))
 
+    @case("LL13", "[L,N] the label ends at the FIRST `: ` outside backticks and the `gives` starts after it: `Lemma A: the bound: x is small.` has no refusal; a 100-code-point label, `: `, 30 more characters and a second `: ` is the label of 100 (passes with the advisory at 100; split at the LAST colon it would be 132 and refused); "
+                   "a `gives` of exactly 351 code points that holds a later `: ` 9 characters from its end is refused at the gives limit (split at the last colon the gives would be 9 code points and pass). Catches: a colon loop that does not stop at the first colon")
+    def _():
+        two = lab_read("L" * 100 + ": " + "M" * 30)
+        lemma = _rd(_sub(BASE_MD, U3_LINE, "- Lemma A: the bound: x is small."))[0]
+        g = _sub(BASE_MD, U3_LINE, "- A: " + "G" * 340 + ": " + "H" * 9)
+        return _eq((two, lemma, _codes(_rd(g)[0])), (([], FULL_READ + [adv("u3", 100)]), [], ["LREAD-GIVES-LIMIT"]))
+
     # ---- AI limits
     @case("LA1", "[L] a step comment of exactly 600 code points passes; 601 is exactly one LREAD-AI-LIMIT")
     def _():
