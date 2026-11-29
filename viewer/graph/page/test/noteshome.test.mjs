@@ -283,9 +283,9 @@ test("H27 a template is filled by value, never by pattern: a doubled {key} fills
 });
 
 /* ---- Zephyr's security read of PR 191 and Aleph's suggestion ---- */
-test("H28 Where I stopped links the MAP's step key, never the stored one: a record whose stored step key was renumbered (same text, another key) links the map key", () => {
+test("H28 Where I stopped links the statement with the step's text hash, never a step key: a record whose stored step key was renumbered (same text, another key) still links st-a with that hash", () => {
   const st = new Store(); mkDesk(st).setStopped(stepAnchor("st-a", "7.7", "b", "renumbered"));
-  const { links } = mk(st); assert.deepEqual(links.map((l) => l.id), ["1.2"]);
+  const { links } = mk(st); assert.deepEqual(links.map((l) => [l.id, l.hash]), [["st-a", H("b")]]);
 });
 
 test("H29 a view with no usable index and a stored stopped record: no id reaches makeLink, no throw, the statement shows as plain text", () => {
@@ -294,7 +294,7 @@ test("H29 a view with no usable index and a stored stopped record: no id reaches
   const st2 = new Store(); mkDesk(st2).setStopped(stepAnchor("st-a", "1.2", "b")); const m = mk(st2, { opts: { view } }); assert.equal(m.links.length, 0);
 });
 
-test("H30 a note on a step whose stored key is off the map but whose text matches a map step links the MAP's step key (note row), and the stopped record does the same: makeLink never sees the stored key", () => {
+test("H30 a note on a step whose stored key is off the map but whose text matches a map step links the statement with the text hash (note row), and the stopped record does the same: makeLink never sees a step key", () => {
   const st = new Store(); const d = mkDesk(st); d.addNote(stepAnchor("st-a", "7.7", "b", "renumbered"), "note on a renumbered step"); d.setStopped(stepAnchor("st-a", "7.7", "b", "renumbered"));
-  const { links } = mk(st); assert.deepEqual(links.map((l) => l.id).sort(), ["1.2", "1.2"]); assert.ok(!links.some((l) => l.id === "7.7"));
+  const { links } = mk(st); assert.deepEqual(links.map((l) => [l.id, l.hash]), [["st-a", H("b")], ["st-a", H("b")]]); assert.ok(!links.some((l) => l.id === "7.7" || l.id === "1.2"));
 });
