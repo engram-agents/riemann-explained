@@ -366,7 +366,7 @@ export function createDesk(opts = {}) {
     } catch (_e) { return null; }
   }
 
-  /* ---- export and import (E) ---- */
+  /* ---- export and import, section E of the design ---- */
   function exportAll() {
     need();
     const { notes, unreadable } = listNotes();
