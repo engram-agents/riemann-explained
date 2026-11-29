@@ -211,3 +211,46 @@ test("N15 first words in the stop lists: the first non-blank line, trimmed, cut 
   const lis = all(status(m.io)).filter((x) => x.tagName === "LI").map(textOf);
   assert.ok(lis.includes("spaced first line")); assert.ok(lis.includes("\u{1F600}".repeat(40))); assert.ok(!lis.some((x) => x.includes("second")));
 });
+
+/* ---- folded from reviewer round 1 (retry instruction, double Confirm, stale results, headings) ---- */
+const gate = () => { let go; const p = new Promise((r) => { go = r; }); return { p, go }; };
+const settle = () => new Promise((r) => setTimeout(r, 0));
+
+test("N16 after every outcome (done, stopped, a refusal) the file input is a fresh element and the status text stays, so 'import the same file again' can be done", async () => {
+  const f = exportOf(3); const st = new Store(); const m = mk(st); let before = input(m.io);
+  await choose(m.io, j(f)); await fire(cls(status(m.io), "notes-confirm")[0], "click"); await settle();
+  assert.deepEqual(ptexts(status(m.io)), [S.importDone]); assert.notEqual(input(m.io), before); assert.equal(all(m.io.root).filter((x) => x.tagName === "INPUT").length, 1);
+  const st2 = new Store(); st2.failAfter = 1; const m2 = mk(st2); before = input(m2.io); await choose(m2.io, j(f)); await fire(cls(status(m2.io), "notes-confirm")[0], "click"); await settle();
+  assert.equal(ptexts(status(m2.io))[0], fillS("importStopped", { saved: 1, total: 3 })); assert.notEqual(input(m2.io), before);
+  const m3 = mk(new Store()); before = input(m3.io); await choose(m3.io, "{nope"); assert.deepEqual(ptexts(status(m3.io)), [S.refuseNotJson, S.refuseTail]); assert.notEqual(input(m3.io), before);
+  const m4 = mk(new Store()); before = input(m4.io); await choose(m4.io, j(f)); assert.equal(input(m4.io), before, "a preview keeps the chosen input until an outcome");
+});
+
+test("N17 a second Confirm click while the first import is running does nothing: one importFile, one onChanged", async () => {
+  const f = exportOf(3); const st = new Store(); const m = mk(st); let calls = 0; const g = gate(); const orig = m.desk.importFile.bind(m.desk);
+  m.desk.importFile = async (t, o) => { calls += 1; await g.p; return orig(t, o); };
+  await choose(m.io, j(f)); const btn = cls(status(m.io), "notes-confirm")[0]; const a = fire(btn, "click"); const b = fire(btn, "click"); g.go(); await Promise.all([a, b]); await settle();
+  assert.equal(calls, 1); assert.equal(m.calls.changed, 1); assert.deepEqual(ptexts(status(m.io)), [S.importDone]); assert.equal(noteKeys(st).length, 3);
+});
+
+test("N18 stale results never overwrite newer state: Cancel during a running Confirm keeps the status empty; choosing another file during it keeps that file's preview; of two overlapping choices the LAST chosen wins, and Confirm imports that one", async () => {
+  const f = exportOf(3);
+  { const st = new Store(); const m = mk(st); const g = gate(); const orig = m.desk.importFile.bind(m.desk); m.desk.importFile = async (t, o) => { await g.p; return orig(t, o); };
+    await choose(m.io, j(f)); const run = fire(cls(status(m.io), "notes-confirm")[0], "click"); await fire(cls(status(m.io), "notes-cancel")[0], "click"); g.go(); await run; await settle();
+    assert.equal(textOf(status(m.io)), ""); assert.equal(noteKeys(st).length, 3, "the running import still finishes"); assert.equal(m.calls.changed, 1); }
+  { const st = new Store(); const m = mk(st); const g = gate(); const orig = m.desk.importFile.bind(m.desk); m.desk.importFile = async (t, o) => { await g.p; return orig(t, o); };
+    await choose(m.io, j(f)); const run = fire(cls(status(m.io), "notes-confirm")[0], "click"); await choose(m.io, j(exportOf(1))); g.go(); await run; await settle();
+    const p = ptexts(status(m.io)); assert.equal(p[0], S.importTrust); assert.ok(p.includes(fillS("countAdded", { n: 1 })) || p.includes(fillS("countUnchanged", { n: 1 }))); assert.ok(!p.includes(S.importDone)); }
+  { const st = new Store(); const slow = gate(); const small = exportOf(1);
+    const readText = (file) => (file.slow ? slow.p.then(() => file.text) : Promise.resolve(file.text));
+    const m = mk(st, { readText }); const inp = input(m.io); inp.files = [{ text: j(exportOf(5)), slow: true }]; const first = fire(inp, "change"); await settle();
+    inp.files = [{ text: j(small) }]; await fire(inp, "change"); await settle(); slow.go(); await first; await settle();
+    assert.ok(ptexts(status(m.io)).includes(fillS("countAdded", { n: 1 })), ptexts(status(m.io)).join("|")); await fire(cls(status(m.io), "notes-confirm")[0], "click"); await settle(); assert.equal(noteKeys(st).length, 1); }
+});
+
+test("N19 the Saved and Not saved headings show only when their list is not empty", async () => {
+  const g = exportOf(2, true); const st = new Store(); st.failAfter = 2; const m = mk(st); await choose(m.io, j(g)); await fire(cls(status(m.io), "notes-confirm")[0], "click"); await settle();
+  const t = textOf(status(m.io)); assert.ok(t.includes(S.stoppedListSaved) && !t.includes(S.stoppedListNotSaved));
+  const f = exportOf(3); const st2 = new Store(); st2.failAfter = 0; const m2 = mk(st2); await choose(m2.io, j(f)); await fire(cls(status(m2.io), "notes-confirm")[0], "click"); await settle();
+  const u = textOf(status(m2.io)); assert.ok(u.includes(S.stoppedListNotSaved) && !u.includes(S.stoppedListSaved));
+});
