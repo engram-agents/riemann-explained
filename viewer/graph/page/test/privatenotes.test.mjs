@@ -704,6 +704,12 @@ test("E12 any record failing the note shape refuses the whole file as bad-shape,
   await refuse((f) => { f.notes[2] = null; }, "bad-shape", ["3"]);
   await refuse((f) => { f.notes.push({ ...f.notes[0] }); }, "bad-shape", ["4", "id"]); /* a duplicate id inside the file */
   await refuse((f) => { f.notes[1].copy_of = 5; }, "bad-shape", ["2", "copy_of"]);
+  await refuse((f) => { f.notes[1].copy_of = ID(1).toUpperCase().replace(/0/g, "A"); }, "bad-shape", ["2", "copy_of"]);   /* v1.4 E3: exactly 32 lowercase hex */
+  await refuse((f) => { f.notes[1].copy_of = "0".repeat(31); }, "bad-shape", ["2", "copy_of"]);
+  await refuse((f) => { f.notes[1].copy_of = "0".repeat(33); }, "bad-shape", ["2", "copy_of"]);
+  await refuse((f) => { f.notes[1].id = "A".repeat(32); }, "bad-shape", ["2", "id"]);
+  await refuse((f) => { f.notes[1].id = "0".repeat(31) + "g"; }, "bad-shape", ["2", "id"]);
+  await refuse((f) => { f.notes[1].id = "0".repeat(33); }, "bad-shape", ["2", "id"]);
   await refuse((f) => { f.notes[1].anchor.step.placed = { key: "2" }; }, "bad-shape", ["2"]);
   await refuse((f) => { f.notes[0].anchor.step = { lang: "en", key: "1", text_sha256: H("a"), first_words: "w", placed: "x" }; }, "bad-shape", ["1"]);
   await refuse((f) => { f.recent = "x"; }, "bad-shape", "recent"); await refuse((f) => { f.recent = [{ statement: 5 }]; }, "bad-shape", "recent");
@@ -781,4 +787,24 @@ test("E16 an import that is refused leaves the export unchanged, and the import 
   const a = seeded(); const before = a.desk.exportAll().file;
   try { await a.desk.importFile("{not json", { confirm: () => true }); } catch (e) { /* named in E10 */ }
   assert.equal(JSON.parse(a.desk.exportAll().file).notes.length, JSON.parse(before).notes.length);
+});
+test("E17 (v1.4 C3) an imported record is built field by field from the whitelist: a record carrying __proto__, constructor and an unknown key leaves the stored record with only the note's own fields, and Object.prototype is unchanged", async () => {
+  const f = goodFile();
+  const text = JSON.stringify(f).replace('"id":"' + ID(1) + '"', '"id":"' + ID(1) + '","__proto__":{"polluted":"yes","text":"EVIL"},"constructor":{"prototype":{"polluted":"yes"}},"unknownKey":1');
+  assert.ok(text.includes('"__proto__"'), "the planted key is in the file text");
+  const b = mk();
+  await b.desk.importFile(text, { confirm: () => true });
+  const stored = JSON.parse(b.storage.getItem(NOTE_PREFIX + ID(1)));
+  assert.deepEqual(Object.keys(stored).sort(), ["anchor", "created", "id", "text", "updated", "v"]);
+  assert.ok(!Object.prototype.hasOwnProperty.call(stored, "__proto__"));
+  assert.equal(stored.text, f.notes[0].text);
+  assert.equal({}.polluted, undefined); assert.equal(Object.prototype.polluted, undefined);
+  const got = b.desk.getNote(ID(1)); assert.equal(got.polluted, undefined); assert.equal(Object.getPrototypeOf(got), Object.prototype);
+  assert.equal(b.desk.listNotes().notes.every((n) => Object.getPrototypeOf(n) === Object.prototype && Object.keys(n).every((k) => ["v", "id", "created", "updated", "anchor", "text", "copy_of"].includes(k))), true);
+});
+test("E18 an import that changes nothing does not rewrite the recent list either (the unchanged stored value is left alone)", async () => {
+  const a = seeded(); const file = a.desk.exportAll().file;
+  a.storage.setKeys.length = 0;
+  await a.desk.importFile(file, { confirm: () => true });
+  assert.deepEqual(a.storage.setKeys, []);
 });
