@@ -1,0 +1,41 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "aefe7dad11cb32d2bcd9bbf034d20407428e122367096df19debcab1a7a6224c",
+  "steps": [
+    "ad90881a49e92755d12560acf016f949d25ce01f1a52333e8531fc3bc91c09c6",
+    "93cc100b530585068adaf59109ae40c73ac60e2796521283a5ef7da38aa432b8",
+    "4ec6ea464f6cd481ed7810443457f4905a71c012672644f7cced38ce51c359b3",
+    "535e4fbd021ffb6d31124d83c76412134389f03018d75edf2e94b303ce807b3f"
+  ],
+  "uses": [
+    "407e7aaf09f9c2dfe34a306c34359bdf841aa850d58985ddc4946dda3ca2ac91",
+    "e3d5c88a88af3a2ec8a642cdefaad2f079e4d02b5c9087a608cd015b2a6a2f1f",
+    "c1d80ce02aa730baa9c5acff7af7f1397fd4746ada82cb051d3746a9b9ae2d35",
+    "bbcb7a837a61833d4aca1097551a36a9f46f8c3df9ff5cd82fdfdff126aa9ef8",
+    "497aefeeae7e7fcdc549f2ee5867f29bfde7f16d9fba8a6d42d3624b3de2b692",
+    "b807269ec614dc8817a5d91769e2223eb0f9e120d3be09559960205b8f55270f",
+    "29f11da3f89bc407fc9edf070bb58a653083af377812cc8e462423e2e059ddd4",
+    "0f3cab8df77dc0aecadeb875a6ede9a98fcc6a5f528abf8e5cbc3b72e77a258c",
+    "158b666ec79e6354bf56ea72ecb9b3aad4b4aa0cf1771dd9b7e3dee0f0302418",
+    "e085d9b08076bcd330c47ab07dc357cb16ab3d3d56d317218471c4804d3f1b59",
+    "0af16a0b05a43735c1e66ae1d7225b4db295d6625a935d2294fd687d43a42fb6",
+    "aeae4484c3961a6d3d548253363957373604cbc0e661818723a89c3e58e9c416",
+    "4a641c0e50fbdf2a17ebebae1024219f8cda4a3cea2e28d5db00b6a89db0ca7b",
+    "0ff9093a1145f0e0615a93647a4f862528b2cdba6e9a174b3b5ace942f91413f",
+    "cfadbc9f5ccfb12021a67ace47f123e07920c0d474675ccf3ac669aeddcde5c1",
+    "b538e3ac6224fe885fe93c5dd8d6ce9ee0752c05df169d1967af37da946073e7"
+  ],
+  "not_opened": [
+    "bdbf6b4fefa69ba5bbdea4efa4289fafa5ffcbff1e5fb99307cf85908cc48012",
+    "2e0f0ea946ad6b17796d8d3febdacf0488505e86560fed780af987f9e55d4604"
+  ],
+  "about": "1b5f14ca1c4a7473c01658637d45e0177d082d419b81cfed4f392d43fcd8ee32",
+  "statement": "Let l and k be doubled Harish-Chandra parameters for unitary groups U(ε) and U(η), with weights μ, μ′ of their lowest K-types, and let (v, i₀) be a stationary position of U(η) in U(ε) for them, i₀ the identity on the common coordinates X. Let l be steep for a real B ≥ 1; on X let η = +1 and μ′ = 0; let μ′ ≥ 0, and μ′ ≤ 3B if η takes both signs. Let l and k have large gap h and entries bounded by L, with β ≥ 10¹², β ≥ |n| + |m| + L and h ≥ 10³⁰((|n| + |m|)² log β)³. Then for every right invariant measure ν on the group R of the position, finite on compact sets, the period integrand θ, of the discrete series coefficients at g and i₀† g i₀, is ν-integrable, and the volume of the g in R with ‖g‖ ≤ β + 1 and ‖i₀† g i₀‖ ≤ β + 1 is at most β^(20(|n| + |m|)²) times |∫_R θ dν|.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-11-30",
+    "sha256": "c2e5f457d9151d9da1f0a536b6afc704481e6fdf7fe951b2f3e0ddb0777a7a19"
+  }
+}
