@@ -89,13 +89,13 @@ test("SB1a toModel: marks (unsure is 'not sure', a step address splits at '~'), 
   const r = await TM(s); const m = r.model.sections;
   assert.deepEqual(m.marks.items.map((x) => [x.star, x.step, x.mark, x.updated]).sort(), [["Name.a", null, "followed", T1], ["Name.b", H12, "objected", T3], ["Name.b", null, "not sure", T2]].sort());
   assert.deepEqual(m.bookmarks.items, [bm("Name.a", T0)]); assert.deepEqual(m.notes.items, [note(5, "n5")]);
-  assert.equal(writeProfile(r.model, { saved: T3 }).ok, true); assert.deepEqual(r.report.unreadable, { marks: 0, bookmarks: 0, notes: 0, kept: 0 });
+  assert.equal(writeProfile(r.model, { saved: T3 }).ok, true); assert.deepEqual(r.report.unreadable, { marks: 0, bookmarks: 0, notes: 0, kept: 0, unplacedSkyMarks: 0 });
 });
 
 test("SB1b toModel counts unreadable stored records and never lists or changes them", async () => {
   const s = mk(); s.marks.putMark("Name.a", "followed", T1); s.storage.m.set(MARK_PREFIX + "Name.bad", "{nope"); s.storage.m.set(BM_PREFIX + "Name.bad", "{nope"); s.storage.m.set(NOTE_PREFIX + ID(9), "{nope");
   const before = s.storage.snapshot(); const r = await TM(s);
-  assert.deepEqual(r.report.unreadable, { marks: 1, bookmarks: 1, notes: 1, kept: 0 }); assert.equal(r.model.sections.marks.items.length, 1); assert.equal(s.storage.snapshot(), before);
+  assert.deepEqual(r.report.unreadable, { marks: 1, bookmarks: 1, notes: 1, kept: 0, unplacedSkyMarks: 0 }); assert.equal(r.model.sections.marks.items.length, 1); assert.equal(s.storage.snapshot(), before);
 });
 
 test("SB1c opened and stopped go through the page's maps; an item the map does not know is COUNTED, not thrown and not dropped silently (and stays in the store)", async () => {
@@ -126,7 +126,7 @@ test("SB2a apply writes marks and bookmarks with the GIVEN times ('not sure' bec
   assert.deepEqual(s.marks.listMarks().marks.map((x) => [x.address, x.state, x.updated]).sort(), [["Name.a", "unsure", T2], ["Name.a~" + H12, "objected", T3], ["Name.keep", "followed", T0]].sort());
   assert.deepEqual(s.marks.listBookmarks().bookmarks.map((x) => [x.address, x.created]), [["Name.a", T1]]);
   assert.equal(s.desk.getNote(ID(5)).text, "from the file"); assert.equal(s.desk.getNote(ID(5)).updated, T2); assert.equal(s.desk.getNote(ID(1)).text, "only in the store");
-  assert.deepEqual(r.written, { marks: 2, bookmarks: 1, notes: 1, opened: 0, stopped: 0, kept: 0 }); assert.deepEqual(r.notPlaced, { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 });
+  assert.deepEqual(r.written, { marks: 2, bookmarks: 1, notes: 1, opened: 0, stopped: 0, kept: 0, unplacedSkyMarks: 0 }); assert.deepEqual(r.notPlaced, { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 });
 });
 
 test("SB2b apply opened and stopped through the maps: a mapped item is stored (newest first, at most 20), the stored entries nothing maps to are kept, an unknown name is counted and not written, a null stopped leaves the stored place", async () => {
@@ -209,7 +209,7 @@ test("SB2f a stored record that cannot be read, at a key the model wants to writ
   const s = mk(); s.storage.m.set(MARK_PREFIX + "Name.a", "{nope"); s.storage.m.set(BM_PREFIX + "Name.a", "{nope"); s.storage.m.set(NOTE_PREFIX + ID(5), "{nope");
   const model = M({ marks: [mark("Name.a"), mark("Name.b")], bookmarks: [bm("Name.a"), bm("Name.b")], notes: [note(5), note(6)] });
   const r = s.store.apply(model); assert.equal(r.ok, true, r.ok ? "" : r.code);
-  assert.deepEqual(r.skipped, { marks: 1, bookmarks: 1, notes: 1 }); assert.deepEqual(r.written, { marks: 1, bookmarks: 1, notes: 1, opened: 0, stopped: 0, kept: 0 });
+  assert.deepEqual(r.skipped, { marks: 1, bookmarks: 1, notes: 1 }); assert.deepEqual(r.written, { marks: 1, bookmarks: 1, notes: 1, opened: 0, stopped: 0, kept: 0, unplacedSkyMarks: 0 });
   for (const k of [MARK_PREFIX + "Name.a", BM_PREFIX + "Name.a", NOTE_PREFIX + ID(5)]) assert.equal(s.storage.getItem(k), "{nope", k);
   assert.ok(s.storage.m.has(MARK_PREFIX + "Name.b") && s.storage.m.has(BM_PREFIX + "Name.b") && s.storage.m.has(NOTE_PREFIX + ID(6)));
   const clean = AP(mk(), M({ marks: [mark("Name.a")] })); assert.deepEqual(clean.skipped, { marks: 0, bookmarks: 0, notes: 0 });
@@ -219,7 +219,7 @@ test("SB3 apply twice with the same model: the second time writes nothing at all
   const s = mk(); const model = M({ marks: [mark("Name.a", "followed", T1), mark("Name.a", "objected", T2, H12)], bookmarks: [bm("Name.a")], notes: [note(5)], opened: [op("Name.a", T2)], stopped: { v: 1, star: "Name.a", step: null, at: T1 }, kept: { zz_k: [1] }, proof: { repo: "r", commit: "c" } });
   const first = AP(s, model); assert.ok(first.written.marks === 2 && first.written.kept === 1 && first.written.opened === 1 && first.written.stopped === 1);
   const w = s.storage.writes, snap = s.storage.snapshot(); const second = AP(s, model);
-  assert.equal(s.storage.writes, w, "no write"); assert.equal(s.storage.snapshot(), snap); assert.deepEqual(second.written, { marks: 0, bookmarks: 0, notes: 0, opened: 0, stopped: 0, kept: 0 });
+  assert.equal(s.storage.writes, w, "no write"); assert.equal(s.storage.snapshot(), snap); assert.deepEqual(second.written, { marks: 0, bookmarks: 0, notes: 0, opened: 0, stopped: 0, kept: 0, unplacedSkyMarks: 0 });
 });
 
 test("SB4 a bad model (one writeProfile refuses) is bad-model before anything is touched, and so is a non-object", async () => {

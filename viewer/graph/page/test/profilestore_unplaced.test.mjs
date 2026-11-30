@@ -58,7 +58,8 @@ test("B1 toModel reads the stored record as it is; an absent key is null", () =>
 
 test("B2 a stored record that cannot be used reads as null, counts as unreadable and is left as it is; an empty one is null and NOT unreadable", () => {
   const big = {}; for (let i = 0; i < 12001; i++) big[i] = "a";
-  const bad = ["{nope", "[]", "5", "null", JSON.stringify(rec({ abc: "a" })), JSON.stringify(rec({ 1: 5 })), JSON.stringify(rec({ 1: "x".repeat(33) })), JSON.stringify(rec({ 1: "a" }, "ABC")), JSON.stringify({ v: 2, node_order_sha256: null, marks: { 1: "a" } }), JSON.stringify({ v: 1, marks: { 1: "a" } }), JSON.stringify(rec([])), JSON.stringify(rec(big))];
+  const bad = ["{nope", "[]", "5", "null", JSON.stringify(rec({ abc: "a" })), JSON.stringify(rec({ 1: 5 })), JSON.stringify(rec({ 1: "x".repeat(33) })), JSON.stringify(rec({ 1: "a" }, "ABC")), JSON.stringify({ v: 2, node_order_sha256: null, marks: { 1: "a" } }), JSON.stringify({ v: 1, marks: { 1: "a" } }), JSON.stringify(rec([])), JSON.stringify(rec(big)),
+    '{"v":1,"node_order_sha256":null,"marks":{"1":"a"},"marks":{}}', '{"v":1,"node_order_sha256":null,"marks":{"__proto__":"a"}}', '{"v":1,"node_order_sha256":null,"marks":{"1":"a","1":"b"}}', JSON.stringify(rec({ 1: "a" })).slice(0, -1) + " ".repeat(262200) + "}"];
   for (const b of bad) {
     const s = mk(); s.storage.m.set(MARK_PREFIX + "Name.a", JSON.stringify({ v: 1, at: "Name.a", state: "followed", updated: T1 })); s.storage.m.set(UNPLACED_KEY, b);
     const r = TM(s); assert.equal(r.model.sections.unplaced_sky_marks, null, b.slice(0, 60)); assert.equal(r.report.unreadable.unplacedSkyMarks, 1, b.slice(0, 60)); assert.equal(s.storage.getItem(UNPLACED_KEY), b);
@@ -72,6 +73,14 @@ test("B3 apply writes the model's section when the store holds none: one verifie
   const r = s.store.apply(M(r0)); assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.written.unplacedSkyMarks, 1); assert.equal(s.storage.getItem(UNPLACED_KEY), text(r0)); assert.equal(r.unplacedSkyMarksSkipped, 0); assert.equal(r.unplacedUnreadable, false);
   assert.deepEqual(TM(s).model.sections.unplaced_sky_marks, r0);
   const w = s.storage.writes; const again = s.store.apply(M(r0)); assert.equal(again.ok, true); assert.equal(again.written.unplacedSkyMarks, 0); assert.equal(s.storage.writes, w); assert.equal(again.unplacedSkyMarksSkipped, 0, "the same record: nothing skipped");
+});
+
+test("B3b a stored record with NO marks carries nothing to protect: the model's section replaces it (verified, undo-able); a stored record WITH marks never is", () => {
+  for (const empty of [rec({}), rec({}, HEX)]) {
+    const s = mk(); s.storage.m.set(UNPLACED_KEY, text(empty)); const r0 = rec({ 4: "objected" });
+    const r = s.store.apply(M(r0)); assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.written.unplacedSkyMarks, 1); assert.equal(r.unplacedSkyMarksSkipped, 0); assert.equal(s.storage.getItem(UNPLACED_KEY), text(r0));
+    const u = mk(); u.storage.m.set(UNPLACED_KEY, text(empty)); u.storage.drop = UNPLACED_KEY; const f = u.store.apply(M(r0)); assert.equal(f.ok, false); assert.equal(u.storage.getItem(UNPLACED_KEY), text(empty), "an undo puts the empty record back");
+  }
 });
 
 test("B4 the STORE WINS: a readable stored record is never replaced by the model's section; skipped counts a difference", () => {
