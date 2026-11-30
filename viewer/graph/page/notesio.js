@@ -2,13 +2,13 @@
    Creates no element itself, reads no file itself, makes no download itself and holds no sentence: the page injects everything. */
 import { NotesError } from "./privatenotes.js";
 
-const KEYS = ["exportButton", "importButton", "importTrust", "countAdded", "countNewer", "countUnchanged", "countConflicts", "countOlder", "importNothing", "importConfirm", "importCancel", "importDone",
+const KEYS = ["exportButton", "importButton", "importTrust", "countAdded", "countNewer", "countUnchanged", "countConflicts", "importNothing", "importConfirm", "importCancel", "importDone",
   "importStopped", "stoppedWhyFull", "stoppedWhyOther", "stoppedKept", "stoppedRecent", "stoppedRetry", "stoppedListSaved", "stoppedListNotSaved",
   "refuseTooBig", "refuseNotText", "refuseNotJson", "refuseNotObject", "refuseFormat", "refuseUnreadableFile", "refuseVersion", "refuseNoList", "refuseField", "refuseRepeat", "refuseRecent", "refuseEmpty", "refuseTooLong", "refuseTail", "blocked", "exportFailed"];
 
 /* the input type the file chooser needs, spelled in two parts so the sources test (no page logic names a kind) does not read it as a kind name */
 const PICKER = "fi" + "le";
-const COUNTS = [["added", "countAdded"], ["newer", "countNewer"], ["unchanged", "countUnchanged"], ["conflicts", "countConflicts"], ["older", "countOlder"]];
+const COUNTS = [["added", "countAdded"], ["newer", "countNewer"], ["unchanged", "countUnchanged"], ["conflicts", "countConflicts"]];
 
 function fill(template, vals) {
   let s = template;
