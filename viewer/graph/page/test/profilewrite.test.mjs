@@ -110,7 +110,8 @@ test("WP5 bad input: nothing is built for a non-object, missing sections, a bad 
   for (const p of [undefined, null, 5, "x", [], () => 1]) BADW(p, "bad-input");
   for (const s of [undefined, null, [], "x", 5]) BADW({ ...ok, sections: s }, "bad-input");
   for (const k of [undefined, null, {}, "x", 5]) BADW({ ...ok, kept: k }, "bad-input");
-  for (const o of [undefined, null, 5, "x", [], {}, { saved: "yesterday" }, { saved: 5 }, { saved: "2026-02-30T00:00:00Z" }, { saved: SAVED, writtenBy: 5 }, { saved: SAVED, writtenBy: "x".repeat(81) }, { saved: SAVED, writtenBy: "\u{1F600}".repeat(81) }]) BADW(ok, "bad-input", o);
+  { const r = writeProfile(ok, undefined); assert.equal(r.ok, false); assert.equal(r.code, "bad-input"); }   // an explicit undefined must not turn into the helper's default opts
+  for (const o of [null, 5, "x", [], {}, { saved: "yesterday" }, { saved: 5 }, { saved: "2026-02-30T00:00:00Z" }, { saved: SAVED, writtenBy: 5 }, { saved: SAVED, writtenBy: "x".repeat(81) }, { saved: SAVED, writtenBy: "\u{1F600}".repeat(81) }]) BADW(ok, "bad-input", o);
   assert.equal(writeProfile(ok, { saved: SAVED, writtenBy: "\u{1F600}".repeat(80) }).ok, true); assert.equal(writeProfile(ok, { saved: SAVED, writtenBy: "" }).ok, true); assert.equal(writeProfile(ok, { saved: "2026-12-01T08:00:00Z" }).ok, true);
 });
 
