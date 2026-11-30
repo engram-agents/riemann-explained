@@ -299,13 +299,13 @@ test("RP13 the note validator is the store's: parseNoteRecord is exported by pri
   for (const bad of [null, 5, "x", [], { ...NOTE, v: 2 }, { ...NOTE, id: "x" }, { ...NOTE, created: "x" }, { ...NOTE, text: 5 }, { ...NOTE, anchor: null }]) assert.throws(() => parseNoteRecord(bad));
 });
 
-test("RP2f a note the store would refuse is listed as unreadable, not loaded: empty or blank text, more than 20,000 code points; exactly 20,000 loads (code points, not UTF-16 units); every note the reader loads is one putNote accepts", () => {
+test("RP2f a note the store would refuse is listed as unreadable, not loaded: empty or blank text, more than 20,000 code points; exactly 20,000 loads (code points, not UTF-16 units); every note the reader loads is one the notes import accepts", async () => {
   const items = (texts) => texts.map((text, i) => ({ ...NOTE, id: String(i + 1).padStart(32, "0"), text }));
   const bad = ["", " ", "   ", "\n", "\t \r\n ", "x".repeat(20001), "\u{1F600}".repeat(20001), "a".repeat(20000) + "\u{1F600}"];
   const good = ["x", " x ", "x".repeat(20000), "\u{1F600}".repeat(20000), "a\nb"];
   const r = OK(top({ notes: { v: 1, items: items([...bad, ...good]) } }));
   assert.deepEqual(r.profile.unreadable.map((u) => [u.section, u.index]), bad.map((_, i) => ["notes", i]));
   assert.deepEqual(r.profile.sections.notes.items.map((n) => n.text), good); assert.equal(r.report.unreadable, bad.length);
-  for (const n of r.profile.sections.notes.items) { const desk = createDesk({ storage: new FakeStore(), now: () => T }); assert.deepEqual(desk.putNote(n), n, "the store takes every note the reader loaded"); }
+  for (const n of r.profile.sections.notes.items) { const desk = createDesk({ storage: new FakeStore(), now: () => T }); const imp = await desk.importFile(JSON.stringify({ format: "rdesk-export", v: 1, exported: T, notes: [n], recent: [] }), { confirm: () => true }); assert.equal(imp.added, 1, "the notes import takes every note the reader loaded"); assert.deepEqual(desk.getNote(n.id), n); }
   const w = pr.writeProfile({ ...r.profile, sections: { ...r.profile.sections, notes: { v: 1, items: items(["   "]) } } }, { saved: T }); assert.equal(w.ok, false); assert.equal(w.code, "bad-model", "the writer's read-back refuses such a note too");
 });
