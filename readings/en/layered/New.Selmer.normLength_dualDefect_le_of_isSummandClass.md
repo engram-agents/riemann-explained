@@ -40,7 +40,7 @@
    2. The bound `y` holds by 7.5.62. {lean lines 619-620}
 
 ## About this proof
-This is the local defect bound for a summand class (7.5.68): the Tate dual of a summand at a place above `ℓ` has crystalline defect at most `[G_ℓ : Γ] · rank · defectBound_ℓ`, divided by `t_D` for a character. The proof splits on the type of the class. If it is tame, `ℓ` is a level prime and the whole Galois group acts through one embedding, so the tame lemma applies. If it is crystalline, and the work is to put the jumps into windows: the weights of a main summand sit low or near one lift weight, the Tate dual mirrors them as `−u − 1`, and the crystalline size lemma turns windows, few low jumps and the size conditions of the data into the bound. Its user (7.5.69) restates the summand class as separate hypotheses.
+This is the local defect bound for a summand class (7.5.68): the Tate dual of a summand at a place above `ℓ` has crystalline defect at most `[G_ℓ : Γ] · rank · defectBound_ℓ`, divided by `t_D` for a character. The proof splits on the type of the class. If it is tame, `ℓ` is a level prime and the whole Galois group acts through one embedding, so the tame lemma applies. If it is crystalline, the work is to put the jumps into windows: the weights of a main summand sit low or near one lift weight, the Tate dual mirrors them as `−u − 1`, and the crystalline size lemma turns windows, few low jumps and the size conditions of the data into the bound. Its user (7.5.69) restates the summand class as separate hypotheses.
 
 ## Not opened
 - The proofs of the tame lemma (7.5.67), the crystalline size lemma (7.5.50) and the chart (7.5.58).
