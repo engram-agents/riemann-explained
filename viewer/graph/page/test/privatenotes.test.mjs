@@ -1168,3 +1168,12 @@ test("P4 each put touches only its own key", () => {
   const added = [...storage.m.keys()].filter((k) => !before.has(k)).sort(); assert.deepEqual(added, [NOTE_PREFIX + ID(5), RECENT_KEY, STOPPED_KEY].sort());
   for (const [k, x] of before) assert.equal(storage.m.get(k), x, k);
 });
+test("P2b P3b putRecent and putStopped are verified writes: a refusing store is storage-unavailable, quota is storage-full, a write that does not stick is storage-unavailable", () => {
+  const rec = [{ statement: "s", step: null, at: T1 }], stop = { statement: "s", pin: "p", step: null, at: T1 };
+  for (const [name, call, key] of [["recent", (d) => d.putRecent(rec), RECENT_KEY], ["stopped", (d) => d.putStopped(stop), STOPPED_KEY]]) {
+    { const { storage, desk } = mk(noClock); storage.failWith = quota(); storage.failWriteAfter = 0; assert.equal(codeSync(() => call(desk)), "storage-full", name); }
+    { const { storage, desk } = mk(noClock); storage.failWith = new Error("denied"); storage.failWriteAfter = 0; assert.equal(codeSync(() => call(desk)), "storage-unavailable", name); }
+    { const { storage, desk } = mk(noClock); const set = storage.setItem.bind(storage); storage.setItem = (k, v) => set(k, String(v).slice(0, 5)); assert.equal(codeSync(() => call(desk)), "storage-unavailable", name); }
+    { const desk = createDesk({ storage: null, ...noClock }); assert.equal(codeSync(() => call(desk)), "storage-unavailable", name); }
+  }
+});
