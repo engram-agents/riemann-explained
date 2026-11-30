@@ -229,6 +229,18 @@ test("RP6 a duplicate keeps the one with the later time and lists the others as 
   const f = OK(top({ marks: { v: 1, items: [{ ...MARK, updated: "2026-01-01T00:00:00.5Z" }, { ...MARK, mark: "objected", updated: "2026-01-01T00:00:00.25Z" }] } })); assert.equal(f.profile.sections.marks.items[0].updated, "2026-01-01T00:00:00.5Z", ".5 is later than .25");
 });
 
+test("RP6c note times may carry ANY number of fraction digits (the store's validator takes them): equal and later are judged by value, not by text (Aleph's finding on 243)", () => {
+  const at = (f) => "2026-11-29T12:00:00." + f + "Z";
+  const pair = (a, b) => OK(top({ notes: { v: 1, items: [{ ...NOTE, updated: at(a), text: "A" }, { ...NOTE, updated: at(b), text: "B" }] } }));
+  let r = pair("123", "1231"); assert.deepEqual(r.profile.sections.notes.items.map((n) => n.text), ["B"], ".1231 is later than .123"); assert.deepEqual(r.profile.unreadable.map((u) => [u.index, u.reason]), [[0, "duplicate"]]);
+  r = pair("1231", "123"); assert.deepEqual(r.profile.sections.notes.items.map((n) => n.text), ["A"]);
+  r = pair("123", "1230"); assert.deepEqual(r.profile.sections.notes.items, [], ".1230 equals .123: neither loads"); assert.equal(r.report.unreadable, 2);
+  r = pair("1", "1000000"); assert.deepEqual(r.profile.sections.notes.items, [], "seven digits, equal value");
+  r = pair("12", "1200001"); assert.deepEqual(r.profile.sections.notes.items.map((n) => n.text), ["B"]);
+  r = pair("999", "9990000000001"); assert.deepEqual(r.profile.sections.notes.items.map((n) => n.text), ["B"], "a long fraction decides by its last digit");
+  const noFrac = OK(top({ notes: { v: 1, items: [{ ...NOTE, updated: "2026-11-29T12:00:00Z", text: "A" }, { ...NOTE, updated: "2026-11-29T12:00:00.000Z", text: "B" }] } })); assert.deepEqual(noFrac.profile.sections.notes.items, [], "no fraction equals .000");
+});
+
 test("RP7 an opened list over 20 keeps the first 20 and counts the rest", () => {
   const items = Array.from({ length: 23 }, (_, i) => ({ star: "S" + i, last: T }));
   const { profile: p, report } = OK(top({ opened: { v: 1, items } })); assert.deepEqual(p.sections.opened.items.map((x) => x.star), items.slice(0, 20).map((x) => x.star)); assert.equal(report.dropped.items, 3);
