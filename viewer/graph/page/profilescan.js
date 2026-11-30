@@ -144,32 +144,73 @@ function hasDuplicate(members) {
   return false;
 }
 
-/* ---- walks over the PARSED value. Explicit stacks, never recursion, so a very deep value cannot overflow. ---- */
-/* Depth counts from the top-level object as 1. A container deeper than MAX_DEPTH is refused; depth exactly MAX_DEPTH is accepted. Forbidden names are looked for in the same pass, on objects and inside arrays. */
-function walk(root) {
-  const stack = [root];
-  const depths = [1];
+/* ---- one pass over the RAW TOKENS of the whole text. Explicit stack, never recursion, so a very deep value cannot overflow.
+   WHY RAW TOKENS, NOT THE PARSED VALUE: JSON.parse keeps only the last of a repeated name, so a walk over its result never sees what the repeat discarded, yet that discarded text is still in the file we write back. Depth counts from the top-level object as 1; a container deeper than MAX_DEPTH is refused, depth exactly MAX_DEPTH is accepted.
+   It records the facts { names, containers, maxDepth, forbidden, duplicate }: names = the object member names visited, containers = the objects and arrays seen (the top object counts), maxDepth, forbidden (some decoded name is a FORBIDDEN_KEYS name), duplicate (some object repeats a decoded name). If a container is deeper than MAX_DEPTH the pass stops there with deep:true (the counts are then partial and never used). One Set per open object, dropped when the object closes, so the pass stays linear. ---- */
+function rawScan(t) {
+  const frames = [];   // per open container: a Set of the names seen (an object) or null (an array)
+  const wantKey = [];  // per open container: true while the next string is a member name
   let forbidden = false;
+  let dup = false;
+  let names = 0;
+  let containers = 0;
+  let maxDepth = 0;
+  let i = 0;
+  while (i < t.length) {
+    const c = t.charCodeAt(i);
+    if (c === 34) {
+      const top = frames.length - 1;
+      if (top >= 0 && frames[top] !== null && wantKey[top]) {
+        const end = skipString(t, i);
+        const name = decodeName(t, i + 1, end - 1);
+        names += 1;
+        if (FORBIDDEN_SET.has(name)) forbidden = true;
+        if (frames[top].has(name)) dup = true;
+        else frames[top].add(name);
+        wantKey[top] = false;
+        i = end;
+      } else {
+        i = skipString(t, i);
+      }
+      continue;
+    }
+    if (c === 123 || c === 91) {
+      frames.push(c === 123 ? new Set() : null);
+      wantKey.push(c === 123);
+      containers += 1;
+      if (frames.length > maxDepth) maxDepth = frames.length;
+      if (frames.length > MAX_DEPTH) return { deep: true, names, containers, maxDepth, forbidden, duplicate: dup };
+    } else if (c === 125 || c === 93) {
+      frames.pop();
+      wantKey.pop();
+    } else if (c === 44) {
+      const top = frames.length - 1;
+      if (top >= 0 && frames[top] !== null) wantKey[top] = true;
+    }
+    i += 1;
+  }
+  return { deep: false, names, containers, maxDepth, forbidden, duplicate: dup };
+}
+/* the parser's own totals, by an independent iterative walk of JSON.parse's result: names = every object's keys, containers = every object and array (the top included) */
+function parsedTotals(root) {
+  let names = 0;
+  let containers = 0;
+  const stack = [root];
   while (stack.length > 0) {
     const v = stack.pop();
-    const d = depths.pop();
-    if (d > MAX_DEPTH) return { deep: true, forbidden };
+    if (v === null || typeof v !== "object") continue;
+    containers += 1;
     if (Array.isArray(v)) {
-      for (let i = 0; i < v.length; i++) {
-        const c = v[i];
-        if (c !== null && typeof c === "object") { stack.push(c); depths.push(d + 1); }
-      }
+      for (let i = 0; i < v.length; i++) stack.push(v[i]);
     } else {
       const keys = Object.keys(v);
-      for (let i = 0; i < keys.length; i++) {
-        if (FORBIDDEN_SET.has(keys[i])) forbidden = true;
-        const c = v[keys[i]];
-        if (c !== null && typeof c === "object") { stack.push(c); depths.push(d + 1); }
-      }
+      names += keys.length;
+      for (let i = 0; i < keys.length; i++) stack.push(v[keys[i]]);
     }
   }
-  return { deep: false, forbidden };
+  return { names, containers };
 }
+const isCount = (x) => Number.isInteger(x) && x >= 0;
 function deepEqual(a, b) {
   const sa = [a];
   const sb = [b];
@@ -227,6 +268,7 @@ function scan(text, opts) {
   }
   const bl = opts ? opts.byteLength : undefined;
   const tk = opts ? opts.tokenizer : undefined;
+  const wk = opts ? opts.walker : undefined;
   // (2) size in bytes, before any parse; a given byteLength must be a whole, non-negative number
   let bytes;
   if (bl !== undefined) {
@@ -238,15 +280,16 @@ function scan(text, opts) {
   if (bytes > MAX_BYTES) return refuse("too-big");
   // (3) a leading BOM
   if (text.charCodeAt(0) === 0xfeff) return refuse("bom");
-  // (4) the parser, then (4b) the depth, walked iteratively
+  // (4) the parser, then (4b) the depth, from the raw tokens of the whole text
   let parsed;
   try { parsed = JSON.parse(text); } catch (_e) { return refuse("not-json"); }
-  const w = parsed !== null && typeof parsed === "object" ? walk(parsed) : { deep: false, forbidden: false };
+  const w = rawScan(text);
   if (w.deep) return refuse("too-deep");
   // (5) the shape
   if (!isPlain(parsed)) return refuse("not-object");
   if (!hasOwn(parsed, "sections") || !isPlain(parsed.sections)) return refuse("no-sections");
-  // (6) duplicate names, decoded: JSON.parse alone keeps the last of two equal names and says nothing
+  // (6) duplicate names, decoded, in ANY object of the file: JSON.parse alone keeps the last of two equal names and says nothing
+  if (w.duplicate) return refuse("duplicate-key");
   const top = readMembers(text, skipWs(text, 0));
   if (hasDuplicate(top.members)) return refuse("duplicate-key");
   let sectionsMember = null;
@@ -261,6 +304,14 @@ function scan(text, opts) {
   if (w.forbidden) return refuse("forbidden-key");
   // (8) section names
   for (const m of inner.members) if (m.name.length > 32 || !NAME_RE.test(m.name)) return refuse("bad-section-name");
+  // (9a) the whole-file walk must count what the parser counts: a walk that drops or invents a member name or a container is a refusal. opts.walker (TEST-ONLY) supplies the numbers compared; it never changes a refusal the built-in facts decided above.
+  const want0 = parsedTotals(parsed);
+  let counts = w;
+  if (typeof wk === "function") {
+    try { counts = wk(text); } catch (_e) { return refuse("scanner-disagree"); }
+    if (counts === null || typeof counts !== "object" || Array.isArray(counts) || !isCount(counts.names) || !isCount(counts.containers)) return refuse("scanner-disagree");
+  }
+  if (counts.names !== want0.names || counts.containers !== want0.containers) return refuse("scanner-disagree");
   // (9) the scanner and the parser must agree on the names, their order and each value. The raw text is cut by US from the offsets, never taken from a tokenizer.
   const entries = takeEntries(text, tk, inner.members, sectionsStart + 1, sectionsEnd - 1);
   if (entries === null) return refuse("scanner-disagree");
@@ -282,7 +333,7 @@ function scan(text, opts) {
   return { ok: true, parsed, members, sectionsStart, sectionsEnd };
 }
 
-/* opts.byteLength: the file's size in bytes (default: the UTF-8 length of text). opts.tokenizer: TEST-ONLY, replaces the built-in tokenizer for the sections members so a test can inject a faulty one. */
+/* opts.byteLength: the file's size in bytes (default: the UTF-8 length of text). opts.tokenizer: TEST-ONLY, replaces the built-in tokenizer for the sections members so a test can inject a faulty one. opts.walker: TEST-ONLY, a function (text) => facts that replaces the built-in whole-file walk for the COUNTS (names, containers) only; it can only add refusals, never remove one the built-in walk decided. */
 export function scanProfile(text, opts) {
   try {
     return scan(text, opts);
