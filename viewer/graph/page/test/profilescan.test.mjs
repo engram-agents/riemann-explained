@@ -133,6 +133,29 @@ test("SC1l each of the three agreement checks has a case only it can catch (so r
   BAD(same, "scanner-disagree", { tokenizer: () => [{ ...sg[0], name: "notes" }, { ...sg[1], name: "marks" }] });                            // NAMES only: equal values, so only the name comparison can see it
 });
 
+test("SC1m the test hook can only produce refusals: a padded span (valid JSON with whitespace around the value) is refused, the built-in spans are accepted", () => {
+  const t = '{"sections":{"a_one": 1 ,"b_two":2}}'; const g = scanProfile(t).members.map(({ name, valueStart, valueEnd }) => ({ name, valueStart, valueEnd }));
+  assert.equal(scanProfile(t, { tokenizer: () => g.map((m) => ({ ...m })) }).ok, true, "the exact built-in spans are accepted");
+  BAD(t, "scanner-disagree", { tokenizer: () => [{ ...g[0], valueStart: g[0].valueStart - 1 }, g[1]] });                  // one space in front of the 1
+  BAD(t, "scanner-disagree", { tokenizer: () => [{ ...g[0], valueEnd: g[0].valueEnd + 1 }, g[1]] });                      // one space after the 1
+  BAD(t, "scanner-disagree", { tokenizer: () => [{ ...g[0], valueStart: g[0].valueStart - 1, valueEnd: g[0].valueEnd + 1 }, g[1]] });
+  const r = scanProfile(t, { tokenizer: () => g }); for (const m of r.members) assert.equal(m.raw, m.raw.trim(), "an accepted raw slice has no surrounding whitespace");
+});
+
+test("SC1n opts is read once and only once per field: a byteLength getter that changes its answer cannot get a non-number past the check", () => {
+  let reads = 0; const opts = { get byteLength() { reads += 1; return reads === 1 ? 5 : "zzz"; } };
+  const r = scanProfile(file("{}"), opts); assert.equal(reads, 1, "byteLength is read exactly once"); assert.equal(r.ok, true);
+  let reads2 = 0; const huge = { get byteLength() { reads2 += 1; return reads2 === 1 ? MAX_BYTES + 1 : 5; } };
+  assert.equal(scanProfile(file("{}"), huge).code, "too-big"); assert.equal(reads2, 1);
+  let t = 0; const tk = { get tokenizer() { t += 1; return undefined; } }; assert.equal(scanProfile(file("{}"), tk).ok, true); assert.ok(t <= 1, "tokenizer is read at most once");
+});
+
+test("SC1o opts must be absent, null or a plain object; anything else (a function, an array, a string, a number) is bad-input", () => {
+  for (const o of [undefined, null, {}]) assert.equal(scanProfile(file("{}"), o).ok, true);
+  for (const o of [() => 1, [], "x", 5, true, Symbol("s")]) BAD(file("{}"), "bad-input", o);
+  const fnWith = Object.assign(() => 1, { byteLength: 2 ** 40 }); BAD(file("{}"), "bad-input", fnWith);
+});
+
 test("SC3 a very deep value is a refusal, not a stack overflow or a throw", () => {
   const deep = (n, open, close) => open.repeat(n) + close.repeat(n);
   for (const t of [file('{"future_thing":' + deep(200000, "[", "]") + "}"), file('{"future_thing":' + "{\"a\":".repeat(100000) + "1" + "}".repeat(100000) + "}")]) { const r = scanProfile(t); assert.equal(r.ok, false); assert.ok(["not-json", "too-deep"].includes(r.code), r.code); }
@@ -140,7 +163,7 @@ test("SC3 a very deep value is a refusal, not a stack overflow or a throw", () =
   assert.equal(scanProfile(at(MAX_DEPTH)).ok, true); const over = scanProfile(at(MAX_DEPTH + 1)); assert.equal(over.ok, false); assert.equal(over.code, "too-deep");
 });
 
-test("SC4 pure: the same text gives the same answer and JSON.parse is called once per call", () => {
+test("SC4 pure: the same text gives the same answer; JSON.parse is called once for the file and once per member", () => {
   const t = file('{"marks":{"v":1,"items":[]},"future_thing":{"a":1}}');
   const a = scanProfile(t), b = scanProfile(t); assert.deepEqual(a, b);
   assert.equal(spyParse(() => scanProfile(t)), 1 + 2, "once for the file, once per member");
