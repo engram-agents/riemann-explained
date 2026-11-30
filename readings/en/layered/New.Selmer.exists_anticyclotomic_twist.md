@@ -10,18 +10,19 @@
 - A small radius (7.4.296): for `s₀` and `η > 0` there is a rational `δ > 0` with `s₀ δ ≤ η`. {lean New.Selmer.exists_nnrat_mul_le}
 - Roots of unity (7.4.307): for `s₀`, `m ≥ 1`, `δ > 0`, finite bounds `b_i` and `η > 0` there is `h₀` such that integral polynomials `P i` in at most `s₀` variables, at points of valuation at least `δ` with `v(P i (z i)) ≤ b_i`, give roots of unity as on the next line. {lean New.Selmer.exists_rootsOfUnity_ellVal_eval_le}
 - Its roots: `ζ_u` of order dividing `ℓ^h₀`, with `v(ζ_u − 1) ≤ δ / m` and `v(P i ((ζ_u^j − 1)_u)) ≤ v(P i (z i)) + η` for `1 ≤ j ≤ m`. {lean New.Selmer.exists_rootsOfUnity_ellVal_eval_le}
+- Powers of a root: for `ζ` of `ℓ`-power order with `v(ζ − 1) ≤ δ / m` and `δ < 1`, `v(ζ^j − 1) ≤ δ` for every `1 ≤ j ≤ m`. {lean New.Selmer.ellVal_pow_sub_one_le}
 - The twist (7.4.297, 7.4.300): for `ℓ^L`-th roots of unity `ζ_𝔮`, `ψ = ∏ ζ_𝔮^(λ_𝔮)`; its `j`-th power is the twist of the `ζ_𝔮^j`. {lean New.Selmer.TwistPolynomials.twist} {lean New.Selmer.TwistPolynomials.twist_pow}
-- Small from the polynomials (7.4.306): if `S₀` contains the places above `ℓ`, all `v(ζ_𝔮 − 1) ≤ δ`, `s₀ δ ≤ ε < 1`, and the polynomials at `(ζ_𝔮 − 1)_𝔮` have valuation at most `β_T + ε` and `β_Y + ε`, then the twist of the `ζ_𝔮` is a small twist. {lean New.Selmer.TwistPolynomials.isSmallTwist_twist}
+- Small from the polynomials (7.4.306): for `ℓ^L`-th roots of unity `ζ_𝔮`, if `S₀` contains the places above `ℓ`, all `v(ζ_𝔮 − 1) ≤ δ`, `s₀ δ ≤ ε < 1`, and the polynomials at `(ζ_𝔮 − 1)_𝔮` have valuation at most `β_T + ε` and `β_Y + ε`, then the twist of the `ζ_𝔮` is a small twist. {lean New.Selmer.TwistPolynomials.isSmallTwist_twist}
 
 ## Proof
 1. It suffices to take `ε < 1`: otherwise the case `ε = 1/2` gives a small twist for `1/2`, hence for `ε` (7.4.291). {lean lines 400-402}
 2. Take `s₀` from the twist polynomials (7.4.261). {lean lines 404-406}
-3. Take a rational `δ > 0` with `s₀ δ ≤ ε / 2` (7.4.296); then `s₀ δ < 1`. {lean lines 407-409}
+3. Take a rational `δ > 0` with `s₀ δ ≤ ε / 2` (7.4.296); then `s₀ δ < 1`, since `ε < 1`. {lean lines 407-409}
 4. Take `h₀` from the roots of unity (7.4.307) for the finite bounds `β_s + 1`, which `v(P(z)) ≤ β_s + s₀ δ` stays under as `s₀ δ < 1`, and for `ε / 2`. {lean lines 410-414}
 5. Take a level `L ≥ h₀` with twist polynomials: primes `Q`, polynomials `P` and points `z`, one for each datum and system. {lean lines 415-418}
 6. The points have coordinates of valuation at least `δ`, `v(P(z)) ≤ β_s + s₀ δ ≤ β_s + 1`, and there are at most `s₀` primes; so the roots of unity give `ζ_𝔮` with `v(ζ_𝔮 − 1) ≤ δ / m` and `v(P((ζ_𝔮^j − 1)_𝔮)) ≤ v(P(z)) + ε / 2` for `1 ≤ j ≤ m`. {lean lines 419-432}
 7. As `L ≥ h₀`, the `ζ_𝔮` are `ℓ^L`-th roots of unity, and `v(P((ζ_𝔮^j − 1)_𝔮)) ≤ β_s + s₀ δ + ε / 2 ≤ β_s + ε`. {lean lines 433-445}
-8. Take `ψ` the twist of the `ζ_𝔮`; then `ψ^j` is the twist of the `ζ_𝔮^j` (7.4.300), with `v(ζ_𝔮^j − 1) ≤ δ`, so it is a small twist (7.4.306); and `Q` is auxiliary. {lean lines 446-452}
+8. Take `ψ` the twist of the `ζ_𝔮`; then `ψ^j` is the twist of the `ζ_𝔮^j` (7.4.300), with `v(ζ_𝔮^j − 1) ≤ δ` by the powers of a root, as `δ < 1`, so it is a small twist (7.4.306); and `Q` is auxiliary. {lean lines 446-452}
 
 ## About this proof
 This is the general twisting theorem: given finitely many Selmer data and Stickelberger systems, there is one anticyclotomic character `ψ` of tame level an auxiliary set `Q` whose first `m` powers all keep the Selmer lengths and the Stickelberger valuations within `ε` of their numbers `β_T` and `β_Y`, while ramifying only a little at `Q`. The arithmetic is in the twist polynomials (7.4.261): their values at the points `(ζ_𝔮 − 1)` control the Selmer lengths and are the values of the twist at `Θ_Q`. This proof only chooses the constants in order, `s₀`, then the radius `δ`, then `h₀`, then the level, and finds roots of unity close enough to the given points for all data, systems and powers at once (7.4.307). Its user is the twist for the `m`-fold Selmer bound (7.4.363).
