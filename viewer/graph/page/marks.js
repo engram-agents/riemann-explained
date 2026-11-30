@@ -160,6 +160,22 @@ export function createMarks(options) {
     writeVerified(key, JSON.stringify(rec), raw, (t) => parseMark(t, address) !== null);
     return rec;
   }
+  /* the caller has decided the state and the time: a stored different readable record is replaced exactly; an unreadable one is never touched */
+  function putMark(address, state, updated) {
+    checkAddress(address);
+    if (typeof state !== "string" || !MARK_STATES.includes(state)) throw fail("bad-state", "A mark must be followed, unsure or objected.");
+    if (!nonEmpty(updated)) throw fail("bad-time", "A mark needs a time, so nothing was saved.");
+    const key = MARK_PREFIX + address;
+    const raw = readItem(key);
+    if (raw !== null && raw !== undefined) {
+      const cur = parseMark(raw, address);
+      if (!cur) throw fail("unreadable", "The stored mark here cannot be read, so it was left as it is.");
+      if (cur.state === state && cur.updated === updated) return cur;
+    }
+    const rec = { v: 1, at: address, state, updated };
+    writeVerified(key, JSON.stringify(rec), raw, (t) => parseMark(t, address) !== null);
+    return rec;
+  }
   function clearMark(address) {
     checkAddress(address);
     const key = MARK_PREFIX + address;
@@ -204,6 +220,20 @@ export function createMarks(options) {
     writeVerified(key, JSON.stringify(rec), raw, (t) => parseBookmark(t, address) !== null);
     return rec;
   }
+  function putBookmark(address, created) {
+    checkStatement(address);
+    if (!nonEmpty(created)) throw fail("bad-time", "A bookmark needs a time, so nothing was saved.");
+    const key = BM_PREFIX + address;
+    const raw = readItem(key);
+    if (raw !== null && raw !== undefined) {
+      const cur = parseBookmark(raw, address);
+      if (!cur) throw fail("unreadable", "The stored bookmark here cannot be read, so it was left as it is.");
+      if (cur.created === created) return cur;
+    }
+    const rec = { v: 1, at: address, created };
+    writeVerified(key, JSON.stringify(rec), raw, (t) => parseBookmark(t, address) !== null);
+    return rec;
+  }
   function clearBookmark(address) {
     checkStatement(address);
     const key = BM_PREFIX + address;
@@ -228,7 +258,7 @@ export function createMarks(options) {
     return { bookmarks, unreadable };
   }
 
-  return { markState, setMark, clearMark, listMarks, bookmarkState, setBookmark, clearBookmark, listBookmarks };
+  return { markState, setMark, putMark, clearMark, listMarks, bookmarkState, setBookmark, putBookmark, clearBookmark, listBookmarks };
 }
 
 /* ---- the pure count: by state, by distance from the final theorem, and the marks whose distance is not known ---- */
