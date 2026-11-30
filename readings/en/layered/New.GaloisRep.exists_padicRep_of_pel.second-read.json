@@ -35,5 +35,5 @@
     "77987c84b52868e5af22daf33b63fe554985342a102a0755afd85d3419a8bd2f"
   ],
   "about": "455fa4824030546fb852cec8bbf81eb7356677fc8548619f795acc4b38a80164",
-  "statement": "For PEL data with neat level, `β = (1 + √−d)/2`, good at the places safe for the level, a safe place `v`, and nonnegative integers `J` each occurring in weight for a system `θ` with the parameter `ν + 1`, some continuous `ℓ`-adic representation is spherical above every safe place. The members of `J` occur among its jumps at the embedding of `E` in `ℂ`, and the Hecke polynomial of `ι θ(w)` kills its geometric Frobenius elements."
+  "statement": "Let `E` be a CM field with a primitive 5040th root of unity containing `ℚ(√−d)`, `d ≡ 3` modulo `4`. For PEL data of positive rank with neat level, `β = (1 + √−d)/2`, good at the places safe for the level, a safe place `v`, and nonnegative integers `J` each occurring in weight for a system `θ` with the parameter `ν + 1`, some continuous `ℓ`-adic representation is spherical above every safe place. The members of `J` occur among its jumps at the embedding of `E` in `ℂ`, and the Hecke polynomial of `ι θ(w)` kills its geometric Frobenius elements."
 }
