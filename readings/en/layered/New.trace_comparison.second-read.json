@@ -1,0 +1,40 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "f3b8b574bf766552dc001e149558a1ae73c50200ed355ee5c90f8d222c157d36",
+  "steps": [
+    "96b44b553a1e5d37f5634c7111a779ce8254e6ece739244036a9406bd77219d0",
+    "77bc727c9c105d890d363a2009749654cdd81861be0891abcc10972d8288a1f9",
+    "6a339ac9f765f327d348b5d5395300b40659c5f13d53996353b968835b684835",
+    "0bc2902471b13ea1164989849315ddbc12e460d2a6548b5121b9ce5e53150406",
+    "8614042498757bfd664b96cb0bf21e9fc8273e9b4364b45dadfff63a912ef471",
+    "ef4fbd891bb6a8685bb1605469d713118e1bc68524907789843d09de96294fbc"
+  ],
+  "uses": [
+    "c5da777437311ae8dc217c2686eae605499893e0ee2799e6401f69be6168faab",
+    "c07a184598061b2851973eab5e618611c317938836229f5453c3bb28ac946531",
+    "86ffff9d914b44f746ab6f8a4427bb4e650f88459d08a3f5da76abf38b3be7a3",
+    "bf193d12db788252c986656a4090e94ad8c1e470143baa93c24ff5ba8d6bd1d5",
+    "601a106fbc165084a3d3594688125d189b0996adb20e438439a6ee227b6b11aa",
+    "7046abfcd4fd3f21c2cbf154a26cff8430e7a987f6ac62c6561fb5223c319e2e",
+    "158aa020d138f78f9f77924b68b3e39861effa350f87788dfcc7ea826fe653a9",
+    "edeb5e97adb127a35d0d4ef23752dc973fc81ce2e92b804717cbe2c56fc3e707",
+    "7a36d6697b68f5e7920c1eb52d822e56a2ea813116dd9ff1e329b9d42aa73f9f",
+    "f77d638d433f0fd242cfdb5b6ffa7c97611ce4d561dc56db26b898e7f94b59df",
+    "dde1522f1623294014864f9838d36230262812df0beb09bf32a0ac0a11f49f52",
+    "43042f670247b54c5dc868ecf5548792738e0b91030937810decb50f2ee8aff7",
+    "fe5578941e4c032d050c4f240b9bfae0dd1a8c09e0b15f4135a86f8dcab40fc5"
+  ],
+  "not_opened": [
+    "a5e087729c56aa1237a44136e59fe0ba767d5430dea4a4cbafc7660d7d4c1a55",
+    "2be3566492e4ecec56cc627aa71901abebc2d4b83ad150c123e20f8e92aaa9be"
+  ],
+  "about": "d0f1321cae4bb5a89edba8f5b0868fdbe3a2d670a3cfb1207e5427309350b6a6",
+  "statement": "Let E be a CM field containing the 5040th roots of unity, with an even number of infinite places, and let V, V′ be hermitian spaces with a point over E of the same rank r ≥ 2, with signs s and s′. Let l be a family of doubled Harish-Chandra parameters, one per infinite place, with large gap 10 r⁵ for the signs s and for s′ (distinct entries of the parity of r − 1, halves of entries at opposite signs at least 500 r³ + 10 r⁵ apart). Let K be a level and F an element of the group algebra of the finite adelic group such that F ⋆ 1_K is cuspidal at a split place w, and every element of its support is integral at a place w′ with 0 a simple root of its characteristic polynomial modulo w′. Then operators T, T′ acting as F on the forms of parameter l and level K on V and on V′ have the same trace.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "f8bc7d40f7b5ac6f0a5b1230a12d81415bb8903f3599865a5f47db71a53346a8"
+  }
+}
