@@ -102,10 +102,10 @@ test("SB1c opened and stopped go through the page's maps; an item the map does n
   const s = mk(); s.desk.putRecent([{ statement: "st-a", step: null, at: T3 }, { statement: "zz-unknown", step: null, at: T2 }, { statement: "st-b", step: { lang: "en", key: "2" }, at: T1 }]);
   s.desk.putStopped({ statement: "st-a", pin: "pin1", step: { lang: "en", key: "2", text_sha256: H12 + "0".repeat(52), first_words: "w" }, at: T2 });
   const r = await TM(s); assert.deepEqual(r.model.sections.opened.items, [op("Name.a", T3), op("Name.b", T1)]);
-  assert.deepEqual(r.model.sections.stopped, { v: 1, star: "Name.a", step: H12, at: T2 }); assert.deepEqual(r.report.notPlaced, { opened: 1, stopped: 0 });
+  assert.deepEqual(r.model.sections.stopped, { v: 1, star: "Name.a", step: H12, at: T2 }); assert.deepEqual(r.report.notPlaced, { opened: 1, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 });
   assert.equal(s.desk.recent().length, 3, "the unmapped entry is still in the store");
   const s2 = mk(); s2.desk.putStopped({ statement: "zz-unknown", pin: "p", step: null, at: T1 }); const r2 = await TM(s2);
-  assert.equal(r2.model.sections.stopped, null); assert.deepEqual(r2.report.notPlaced, { opened: 0, stopped: 1 }); assert.notEqual(s2.storage.getItem(STOPPED_KEY), null);
+  assert.equal(r2.model.sections.stopped, null); assert.deepEqual(r2.report.notPlaced, { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 1 }); assert.notEqual(s2.storage.getItem(STOPPED_KEY), null);
   const throwing = mk({ maps: { ...maps, nameOf: () => { throw new Error("boom"); } } }); throwing.desk.putRecent([{ statement: "st-a", step: null, at: T1 }]);
   const r3 = throwing.store.toModel(); assert.equal(r3.ok, true, "a throwing map does not throw out of toModel"); assert.equal(r3.report.notPlaced.opened, 1);
 });
@@ -149,6 +149,37 @@ test("SB2c apply writes the kept sections and the proof pin as ONE record under 
   const back = await TM(s); assert.deepEqual(back.model.kept.map((k) => [k.name, k.raw]), [[model.kept[0].name, model.kept[0].raw]]); assert.deepEqual(back.model.proof, { repo: "lsernau/grh-lean", commit: "abc" });
   const t = mk(); t.storage.m.set(KEPT_KEY, "{nope"); const before = t.storage.snapshot(); const x = t.store.apply(model);
   assert.equal(x.ok, false); assert.equal(x.code, "unreadable-kept"); assert.equal(t.storage.snapshot(), before); assert.equal(t.storage.writes, 0);
+});
+
+/* Ariadne 43659 (PR 290 review): an unreadable stored kept key blocks only a plan that would WRITE kept; it is never overwritten; and it is said, not hidden. */
+test("SB12 an unreadable stored kept key does not block a profile that has no kept sections and no proof: it applies, the key's bytes are unchanged, and the result says the key was left as it is", async () => {
+  const s = mk(); s.storage.m.set(KEPT_KEY, "{nope");
+  const r = AP(s, M({ marks: [mark("Name.a")], notes: [note(5)] }));
+  assert.equal(r.written.marks, 1); assert.equal(r.written.notes, 1); assert.equal(s.storage.getItem(KEPT_KEY), "{nope"); assert.equal(r.keptUnreadable, true);
+  const clean = mk(); assert.equal(AP(clean, M({ marks: [mark("Name.a")] })).keptUnreadable, false);
+});
+
+test("SB13 an unreadable stored kept key with a profile that WOULD write kept (a kept section, or only the proof pin) refuses, writes nothing, and leaves the key's bytes as they were", async () => {
+  for (const model of [M({ marks: [mark("Name.a")], kept: { zz_new: [1] } }), M({ marks: [mark("Name.a")], proof: { repo: "r", commit: "c" } })]) {
+    const s = mk(); s.storage.m.set(KEPT_KEY, "{nope"); const before = s.storage.snapshot(); const r = s.store.apply(model);
+    assert.equal(r.ok, false); assert.equal(r.code, "unreadable-kept"); assert.equal(s.storage.snapshot(), before); assert.equal(s.storage.writes, 0);
+  }
+});
+
+test("SB14 the opened items nothing places are counted in three parts: unmatched, the same item twice, and past the 20 limit (Ariadne 43659): one of each gives 1/1/1, in toModel and in apply", async () => {
+  const names = Array.from({ length: 20 }, (_, i) => "Name.n" + i);
+  /* toModel: a stored list with one unmatched entry, one duplicate, 20 placed ones and one more (the 21st placed item) */
+  const s = mk(); const base = Date.UTC(2026, 10, 29, 8, 0, 0); const at = (i) => new Date(base - i * 1000).toISOString();
+  const raw = [{ statement: "zz-unknown", step: null, at: at(0) }, { statement: "st-n0", step: null, at: at(1) }, { statement: "st-n0", step: null, at: at(2) },
+    ...names.slice(1).map((n, i) => ({ statement: "st-" + n.slice(5), step: null, at: at(3 + i) })), { statement: "st-extra", step: null, at: at(40) }];
+  s.storage.m.set(RECENT_KEY, JSON.stringify(raw));
+  const r = s.store.toModel(); assert.equal(r.ok, true);
+  assert.deepEqual([r.report.notPlaced.opened, r.report.notPlaced.openedDuplicates, r.report.notPlaced.openedPastLimit], [1, 1, 1], JSON.stringify(r.report.notPlaced));
+  /* apply: a model with one unmatched star, one star twice is refused by the writer, so: unmatched + 21 distinct placed items on top of a clean store */
+  const a = mk(); const items = [...names, "Name.extra"].map((n, i) => op(n, at(i + 1)));
+  const m = M({ opened: items }); m.sections.opened.items.push(op("Nope.x", at(50)));
+  const x = a.store.apply(m); assert.equal(x.ok, true, JSON.stringify(x));
+  assert.deepEqual([x.notPlaced.opened, x.notPlaced.openedPastLimit], [1, 1]); assert.equal(x.notPlaced.openedDuplicates, 0);
 });
 
 test("SB2d the kept record is a verified write with an undo: a refusing store is storage-unavailable, quota is storage-full, a write that does not stick is not-saved and the OLD bytes come back (the key is dropped when there were none or the undo is damaged); the keys saved before it are named", async () => {
