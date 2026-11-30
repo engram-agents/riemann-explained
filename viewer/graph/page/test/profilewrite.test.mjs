@@ -154,3 +154,34 @@ test("WP9 never throws: 300 deterministic mutations of a rich model give an answ
     const r = writeProfile(p, { saved: SAVED }); assert.equal(typeof r.ok, "boolean"); if (r.ok) { oks += 1; assert.equal(readProfile(r.text).ok, true); } else { bads += 1; assert.ok(["bad-input", "bad-model", "too-big-to-save"].includes(r.code), r.code); } }
   assert.ok(oks > 3 && bads > 30, oks + " ok, " + bads + " refused");
 });
+
+/* ---- round 1 of the reviewer-fairy on 95934c9 (folded cells first) ---- */
+test("WP10a key order: a hand-built model with its keys in another order writes the SAME text as the reader-order model, and writing the read-back gives that text again (WP2, WP3)", () => {
+  const canon = W(read(RICH)).text;
+  const p = clone(read(RICH));
+  const flip = (o) => Object.fromEntries(Object.entries(o).reverse());
+  p.sections.marks = flip({ ...p.sections.marks, items: p.sections.marks.items.map(flip) });
+  p.sections.notes = flip({ ...p.sections.notes, items: p.sections.notes.items.map((n) => flip({ ...n, anchor: flip(n.anchor) })) });
+  p.sections.bookmarks = flip({ ...p.sections.bookmarks, items: p.sections.bookmarks.items.map(flip) });
+  assert.notEqual(JSON.stringify(p.sections.marks), JSON.stringify(read(RICH).sections.marks), "the fixture really is in another order");
+  const r = W(p); assert.equal(r.text, canon);
+  assert.equal(W(read(r.text)).text, r.text, "idempotent");
+});
+
+test("WP10b a lone surrogate written raw inside a kept raw is refused (a file write would turn it into U+FFFD); the escaped form and a real pair are written as given", () => {
+  const base = () => clone(read(RICH));
+  for (const ch of ["\ud800", "\udfff", "a\ud83dz"]) { const p = base(); const raw = '"' + ch + '"'; p.kept = [{ name: "aa_x", reason: "unknown", raw, bytes: raw.length }]; BADW(p, "bad-model"); }
+  for (const raw of ['"\\ud800"', '"\u{1F600}"']) { const p = base(); p.kept = [{ name: "aa_x", reason: "unknown", raw, bytes: raw.length }]; const r = W(p); assert.ok(r.text.includes('"aa_x":' + raw)); }
+  { const text = W(read(RICH)).text; assert.equal(new TextDecoder().decode(new TextEncoder().encode(text)), text, "every text written survives a real UTF-8 trip"); }
+});
+
+test("WP10c a writtenBy the reader would drop (a control character) is refused with bad-model, not written", () => {
+  for (const wb of ["a\u0001b", "\u0000", "a\u001fb"]) { const r = writeProfile(clone(read(RICH)), { saved: SAVED, writtenBy: wb }); assert.equal(r.ok, false, JSON.stringify(wb)); assert.equal(r.code, "bad-model", JSON.stringify(wb)); }
+  assert.equal(writeProfile(clone(read(RICH)), { saved: SAVED, writtenBy: "Riemann reader beta 1" }).ok, true);
+});
+
+test("WP10d a value that is not plain JSON data (a Map, Set, RegExp, class instance) cannot pass as the empty object it stringifies to", () => {
+  class Box {}
+  for (const v of [new Map([["a", 1]]), new Set([1]), /x/, new Box(), new Date(0)]) { const p = clone(read(RICH)); p.sections.settings.values = v; BADW(p, "bad-model"); }
+  { const p = clone(read(RICH)); p.sections.settings.values = Object.create(null); assert.equal(writeProfile(p, { saved: SAVED }).ok, true, "a null-prototype empty object is plain data"); }
+});
