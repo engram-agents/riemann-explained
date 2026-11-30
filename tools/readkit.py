@@ -1320,7 +1320,10 @@ def _t_repo(tmp):
                 "exits_when_called": ("import sys\ndef check_reading(path, statement_id=None):\n    sys.exit(0)\n", "crashed on"),
                 "returns_garbage": ("def check_reading(path, statement_id=None):\n    return 5\n", "wrong shape"),
                 "returns_triple": ("def check_reading(path, statement_id=None):\n    return ([], [], [])\n", "wrong shape"),
-                "part_not_iterable": ("def check_reading(path, statement_id=None):\n    return ([], 7)\n", "wrong shape")}
+                "part_not_iterable": ("def check_reading(path, statement_id=None):\n    return ([], 7)\n", "wrong shape"),
+                "returns_none": ("def check_reading(path, statement_id=None):\n    return None\n", "wrong shape"),
+                "returns_list": ("def check_reading(path, statement_id=None):\n    return [[], []]\n", "wrong shape"),
+                "part_is_str": ("def check_reading(path, statement_id=None):\n    return (\"a refusal\", [])\n", "wrong shape")}
     for name, (body, said) in variants.items():
         repo = os.path.join(tmp, "v_" + name)
         _write(os.path.join(repo, "tools", "check_layered_readings.py"), body)
