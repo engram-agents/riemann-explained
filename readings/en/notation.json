@@ -421,11 +421,6 @@
           "text": "Nm Q",
           "where": "New/Determinant/AuxiliaryForms/SpanningForms.lean:31",
           "note": "the module docstring of the spanning lemmas"
-        },
-        {
-          "text": "N(Q)",
-          "where": "readings/en/layered/New.Data.heightLe_inv_ratio.md:12",
-          "note": "our 6.4.155 reading; listed in reading_fixes"
         }
       ],
       "collisions": []
@@ -494,18 +489,7 @@
         "where": "New/Determinant/AuxiliaryForms/SpanningForms.lean:402",
         "note": "r is a binder of the lemma's statement"
       },
-      "synonyms": [
-        {
-          "text": "r",
-          "where": "readings/en/layered/New.Data.exists_lowerChain_integral_and_weylNormSq_le.md:3",
-          "note": "our 5.5.391 reading, as in the Lean; listed in reading_fixes"
-        },
-        {
-          "text": "r",
-          "where": "readings/en/layered/New.Data.exists_span_short_lifts_eq_top.md:4",
-          "note": "our 5.5.393 reading, as in the Lean; listed in reading_fixes"
-        }
-      ],
+      "synonyms": [],
       "collisions": []
     }
   ],
@@ -652,7 +636,8 @@
       "what": "N(Q) for the norm of the twist's modulus",
       "where": "readings/en/layered/New.Data.heightLe_inv_ratio.md (lines 12, 28, 29, 32)",
       "to": "N(ϑ)",
-      "status": "open"
+      "status": "fixed",
+      "note": "the readings now write the row's symbol (branch borges/reading-fixes-1)"
     },
     {
       "what": "κ for the pairs (ℓ, ι) of a prime and an isomorphism",
@@ -664,7 +649,8 @@
       "what": "r for the restriction map of 5.5.375",
       "where": "readings/en/layered/New.Data.exists_lowerChain_integral_and_weylNormSq_le.md (lines 3, 4, 6, 15, 16) and New.Data.exists_span_short_lifts_eq_top.md (lines 4, 5, 6, 11, 12, 16)",
       "to": "res",
-      "status": "open"
+      "status": "fixed",
+      "note": "the readings now write the row's symbol (branch borges/reading-fixes-1)"
     }
   ]
 }
