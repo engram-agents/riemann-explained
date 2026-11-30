@@ -1,0 +1,37 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "126cdbba1ab3ff56583255fff75abf24b005591e3b82ef6ac1b2fd9d8d9b7fb2",
+  "steps": [
+    "9d77a42c8934e1bbe2c037eb2c9e32f577a068a07eefac2bdd7c66ff335d0c9b",
+    "126035be0a3ac477777cb2a6134fbdc73d42756baef05332d903c57c860c7ad2",
+    "6249a5439ad46a0627a7c1543dc2a4566c09a5838c0d439bc3fc31475c15356c",
+    "9ba39e1457790ed35957200d1d1f8144a077ca9d469ba522db4bf0604c595885",
+    "b2d9dbf09f1db4423e019b49765c1c673a3ff5d648b1cb6d25593eaf97c2b387"
+  ],
+  "uses": [
+    "39bce617e0a4b7d17ea42f011d29f0090ebff2f136a82043f409910ce4d6ea26",
+    "d808d071e96010a1073a284f02d21db839b28154c25b6a4d6f02b2b7591e1e8d",
+    "d32bc02489d259762cc21409958f50d23d158ef7acbb4a0e9dd4e8b4e1f08744",
+    "5619032ebb6238ea56a74ebce8635697e8b8e3c02281cc61ca358464eb41fc02",
+    "0bdd87c879f16ab2e451c93172310ec0c81043c11f8cd8a2ec0ce132b5bd1e01",
+    "b6753af3d314ddf425fd3a3d6e8122454528e58ce95293bd8bad7414ae08de70",
+    "bebf8a69f0d6193c7c43719eb0ee2dc296f44974d4082d6d29ac9581485a72e4",
+    "dc297c2bc83909ec8bd5c00b2514d3585e79d360c0b6849e860699fd3fe194fb",
+    "5935a7868bf7d64907f8af84996549962b5e42ee40fc4a8c99a2a2c0ca9eb0bf",
+    "5d90cd2d79a7dcd922208525536b7621c57cbdeb5c92b3fbca39b526457960d6",
+    "f10f691b67a827e420c8078269865686db540daf4f8f150ec4814a5fd175085f"
+  ],
+  "not_opened": [
+    "7c1825cc2c20a35d0d7f962c4c337da05c70eb98a69d52dbdbeca3f8e51b0d0f",
+    "9c44f22330b3fa6543c367a805f5f52b342f0614359359ffc9579ce7599dc1c1"
+  ],
+  "about": "40eea2a0e96cfd7cf31d44ff31d059b3060c64448da1bbe3b90690a24c5f9d2a",
+  "statement": "For admissible data D with m lifts, f infinite places and size parameter b, and a lift index j, the operators U_ϑ = #GL(rt) hk² glue_ϑ glue_ϑ* on the forms on V_j, one for each twist ϑ, are a comparison operator for the theta lifts Θ_ϑ of the good forms on W_j: with ρ_ϑ = heckeValueProd j ϑ / heckeValueProd j 1, ρ_ϑ ≠ 0; some positive definite U° on the good forms, independent of ϑ, has ⟨Θ_ϑ y′, U_ϑ Θ_ϑ y⟩ = ρ_ϑ ⟨y′, U° y⟩ for all ϑ, y′, y; U_ϑ takes lifts to forms orthogonal to the false lifts; U_ϑ keeps forms integral at every ι : ℂ → ℂ_l, for every prime l prime to the norm N(ϑ) of the places of ϑ; and U_1 multiplies the squared norm at every automorphism σ of ℂ by at most exp(3 f m b log² b)².",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "e45a84ef77eb2aaa05cbbbd9a8ee6b5f059d15ff5ca31c883656df4b6cdfd4e6"
+  }
+}
