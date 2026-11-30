@@ -1,5 +1,5 @@
 /* skymigrate.js: migration "v0" of the sky page's own marks (key sky.marks, keyed by star INDEX) into the Reader's Desk marks store. A plain ES module: a leaf, its only import is marks.js; no timers.
-   What it touches: the storage object it is GIVEN, nothing else; no network door and no page access. It reads sky.marks and never changes or removes it. That is load-bearing: an entry that is not kept (a shape the sky never writes, an over-cap map, a record the store already holds) survives only in sky.marks, and the flag stops a retry, so nothing else may clear sky.marks.
+   What it touches: the storage object it is GIVEN, nothing else; no network door and no page access. A migration decides once, when it is made, whether it was given its data (an array of names and a 64-hex hash string): if not, run() waits (writes nothing, flag unset) and never re-reads its options, so a page that gets its data later makes a NEW migration (openMarks does, on every call). It reads sky.marks and never changes or removes it. That is load-bearing: an entry that is not kept (a shape the sky never writes, an over-cap map, a record the store already holds) survives only in sky.marks, and the flag stops a retry, so nothing else may clear sky.marks.
    It writes only marks (through marks.js), UNPLACED_KEY and MIGRATED_KEY. The flag MIGRATED_KEY is written LAST, only after every put landed, so a failed run is simply run again.
    It places marks only when the build's node_order_sha256 is beta 0's (BETA0_SHA) and names is an array: index -> names[index], understood -> followed, not sure -> unsure, objected -> objected, time SENTINEL (older than every real mark), step null.
    Everything it cannot place goes into UNPLACED_KEY exactly as read (raw key, raw value), and is never dropped. A sky mark never overwrites a mark the store already holds, except that a mark this migration placed earlier counts as its own work.
@@ -56,7 +56,10 @@ export function createSkyMigration(options) {
   const opts = options || {};
   const storage = opts.storage || null;
   const names = opts.names;
-  const hashOk = opts.nodeOrderSha256 === BETA0_SHA && Array.isArray(names);
+  /* a page that has not given its data yet (no names array, or no 64-hex hash string) is not evidence of a different build: it waits and retries on the next open; only a present 64-hex hash that differs from beta 0's is a mismatch (Ariadne 43855) */
+  const hash = opts.nodeOrderSha256; /* read once: the decision is made from one snapshot */
+  const dataGiven = Array.isArray(names) && typeof hash === "string" && HEX64.test(hash);
+  const hashOk = dataGiven && hash === BETA0_SHA;
 
   /* a write that does not read back as the same text is a failure: the raw marks must never be lost behind a flag that says they were kept */
   function writeChecked(key, text) {
@@ -67,7 +70,7 @@ export function createSkyMigration(options) {
   function run() {
     if (!storage) return failure(null);
     /* a caller that has not given the build's names or hash yet must not burn the one run: it waits, writing nothing */
-    if (names === undefined || opts.nodeOrderSha256 === undefined) return { ok: true, ran: false, waiting: true };
+    if (!dataGiven) return { ok: true, ran: false, waiting: true };
     try {
       if (storage.getItem(MIGRATED_KEY) != null) return { ok: true, ran: false };
       const rawText = storage.getItem(SKY_KEY);

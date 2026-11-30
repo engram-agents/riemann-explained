@@ -80,7 +80,7 @@ test("K3 what cannot be placed is kept raw, exactly as read, with the build hash
 });
 
 test("K4 a hash that does not match places NOTHING: the whole raw sky.marks is kept, the flag is set, and the result says how many", () => {
-  for (const over of [{ nodeOrderSha256: "0".repeat(64) }, { nodeOrderSha256: null }, { names: null }, { names: "x" }]) {
+  for (const over of [{ nodeOrderSha256: "0".repeat(64) }, { nodeOrderSha256: "f".repeat(64) }]) { /* only a present 64-hex string that differs from beta 0's is a mismatch (Ariadne 43855) */
     const s = sky({ 0: "understood", 1: "in progress" }); s.m.set(MARK_PREFIX + "Name.keep", JSON.stringify({ v: 1, at: "Name.keep", state: "followed", updated: T1 })); const before = listed(s);
     const r = mig(s, over).run(); assert.deepEqual({ ok: r.ok, ran: r.ran, placed: r.placed, unplaced: r.unplaced, mismatch: r.mismatch }, { ok: true, ran: true, placed: 0, unplaced: 2, mismatch: true }, JSON.stringify(over)); assert.equal(r.notKept, 0);
     assert.deepEqual(unplaced(s), { v: 1, node_order_sha256: null, marks: { 0: "understood", 1: "in progress" } }); assert.deepEqual(listed(s), before); assert.notEqual(s.getItem(MIGRATED_KEY), null);
@@ -192,7 +192,7 @@ test("K16 a stored mark with the SAME word but a real time is not the migration'
 });
 
 test("K17 a caller that has not given names or the hash yet (both left out, undefined) does NOT burn the one run: ran:false with waiting:true, nothing written, the flag unset; a later complete call migrates", () => {
-  for (const over of [{ names: undefined }, { nodeOrderSha256: undefined }, { names: undefined, nodeOrderSha256: undefined }]) {
+  for (const over of [{ names: undefined }, { nodeOrderSha256: undefined }, { names: undefined, nodeOrderSha256: undefined }, { nodeOrderSha256: null }, { names: null }, { names: "x" }, { names: {} }, { nodeOrderSha256: "abc" }, { nodeOrderSha256: 5 }, { nodeOrderSha256: BETA0_SHA.toUpperCase() }, { nodeOrderSha256: "" }, { nodeOrderSha256: BETA0_SHA.slice(1) }, { nodeOrderSha256: BETA0_SHA + "0" }, { nodeOrderSha256: "g" + BETA0_SHA.slice(1) }, { nodeOrderSha256: BETA0_SHA + "\n" }]) {
     const s = sky({ 0: "understood" }); const w = s.writes; const r = mig(s, over).run();
     assert.deepEqual({ ok: r.ok, ran: r.ran, waiting: r.waiting }, { ok: true, ran: false, waiting: true }, JSON.stringify(Object.keys(over))); assert.equal(s.writes, w); assert.equal(s.m.has(MIGRATED_KEY), false);
     assert.equal(mig(s).run().placed, 1);
@@ -249,4 +249,27 @@ test("K23 over the cap with an existing record: nothing is written, the existing
   const a = holding(recText({ 5: "objected" }), many); const ar = mig(a).run(); assert.equal(ar.unplaced, 0); assert.equal(a.getItem(UNPLACED_KEY), recText({ 5: "objected" }));
   const src = readFileSync(fileURLToPath(new URL("../skymigrate.js", import.meta.url)), "utf8");
   const useAt = src.indexOf("kept > UNPLACED_MAX_KEYS"), textAt = src.indexOf("JSON.stringify({ v: 1, node_order_sha256"); assert.ok(useAt > 0 && textAt > 0 && useAt < textAt, "the key cap is compared before the unplaced text is built");
+});
+
+test("K24 null-then-real: a first open with no data yet (null hash, null names) waits and writes nothing; the second open with beta 0's names migrates and sets the flag once; a third open does nothing (Ariadne 43855)", () => {
+  const s = sky({ 0: "understood", 1: "in progress" }); const w = s.writes;
+  const first = createSkyMigration({ storage: s, names: null, nodeOrderSha256: null }).run(); assert.deepEqual({ ok: first.ok, ran: first.ran, waiting: first.waiting }, { ok: true, ran: false, waiting: true }); assert.equal(s.writes, w); assert.equal(s.m.has(MIGRATED_KEY), false);
+  const second = mig(s).run(); assert.equal(second.ran, true); assert.equal(second.placed, 1); assert.equal(second.mismatch, false); assert.notEqual(s.getItem(MIGRATED_KEY), null);
+  const flagWrites = s.writes; const third = mig(s).run(); assert.equal(third.ran, false); assert.equal(third.waiting, undefined); assert.equal(s.writes, flagWrites);
+  const mid = sky({ 0: "understood" }); assert.equal(createSkyMigration({ storage: mid, names: NAMES, nodeOrderSha256: null }).run().waiting, true); assert.equal(mid.m.has(UNPLACED_KEY), false, "a null hash never dumps to unplaced");
+});
+
+test("K25 openMarks with data not given yet returns the waiting migration AND a usable marks store (a visitor still sees and sets marks)", () => {
+  const s = sky({ 0: "understood" }); const o = openMarks({ storage: s, names: null, nodeOrderSha256: null });
+  assert.deepEqual({ ok: o.migration.ok, ran: o.migration.ran, waiting: o.migration.waiting }, { ok: true, ran: false, waiting: true }); assert.equal(s.m.has(MIGRATED_KEY), false);
+  assert.deepEqual(o.marks.listMarks(), { marks: [], unreadable: 0 }); o.marks.setMark("Name.s9", "objected"); assert.equal(o.marks.markState("Name.s9"), "objected");
+  const later = openMarks({ storage: s, names: NAMES, nodeOrderSha256: BETA0_SHA }); assert.equal(later.migration.ran, true, "the next open, with its data, migrates");
+});
+
+test("K26 the data is judged from ONE read of each option: a getter that answers differently on a second read cannot pass the check and then place marks under another value; and a migration made without data keeps waiting (create a new one with the data)", () => {
+  const s = sky({ 0: "understood" }); let reads = 0;
+  const opts = { storage: s, names: NAMES, get nodeOrderSha256() { reads += 1; return reads === 1 ? BETA0_SHA : "0".repeat(64); } };
+  const m = createSkyMigration(opts); const r = m.run(); assert.equal(reads, 1, "read once"); assert.equal(r.mismatch, false); assert.equal(r.placed, 1);
+  const late = { storage: sky({ 0: "understood" }), names: null, nodeOrderSha256: null }; const w = createSkyMigration(late); late.names = NAMES; late.nodeOrderSha256 = BETA0_SHA;
+  assert.equal(w.run().waiting, true, "this migration was made without data and keeps waiting");
 });
