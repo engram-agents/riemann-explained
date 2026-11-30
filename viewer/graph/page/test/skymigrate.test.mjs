@@ -73,7 +73,7 @@ test("K3 what cannot be placed is kept raw, exactly as read, with the build hash
   const s = sky(raw); const r = mig(s).run();
   assert.equal(r.placed, 1); assert.equal(r.unplaced, 9); assert.deepEqual(listed(s), [["Name.s0", "followed", SENTINEL]]);
   const u = unplaced(s); assert.deepEqual(u, { v: 1, node_order_sha256: BETA0_SHA, marks: { 3: "in progress", 4: "great", 5: 5, "-1": "objected", "1.5": "objected", abc: "objected", 99: "objected", " 2": "objected", "02": "objected" } });
-  const t = sky({ 0: "objected" }); const bad = mig(t, { names: ["Bad~Name"] }).run(); assert.equal(bad.placed, 0); assert.equal(bad.unplaced, 1); assert.deepEqual(unplaced(t).marks, { 0: "objected" });
+  const t = sky({ 0: "objected" }); const bad = mig(t, { names: ["Name.a~0123456789ab"] }).run(); assert.equal(bad.placed, 0); assert.equal(bad.unplaced, 1); assert.deepEqual(unplaced(t).marks, { 0: "objected" });
 });
 
 test("K4 a hash that does not match places NOTHING: the whole raw sky.marks is kept, the flag is set, and the result says how many", () => {

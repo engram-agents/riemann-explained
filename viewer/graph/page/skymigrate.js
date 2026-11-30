@@ -33,6 +33,12 @@ export function createSkyMigration(options) {
   const names = opts.names;
   const hashOk = opts.nodeOrderSha256 === BETA0_SHA && Array.isArray(names);
 
+  /* a write that does not read back as the same text is a failure: the raw marks must never be lost behind a flag that says they were kept */
+  function writeChecked(key, text) {
+    storage.setItem(key, text);
+    if (storage.getItem(key) !== text) { const e = new Error("write did not stick"); e.code = "storage-unavailable"; throw e; }
+  }
+
   function run() {
     if (!storage) return failure(null);
     try {
@@ -54,7 +60,7 @@ export function createSkyMigration(options) {
         const held = new Map(marks.listMarks().marks.map((m) => [m.address, m]));
         const valid = [];
         for (const k of keys) {
-          if (INDEX_RE.test(k) && Number(k) < names.length && Object.hasOwn(WORDS, sky[k]) && isAddress(names[Number(k)]) && !names[Number(k)].includes("~")) valid.push(k);
+          if (INDEX_RE.test(k) && Number(k) < names.length && typeof sky[k] === "string" && Object.hasOwn(WORDS, sky[k]) && isAddress(names[Number(k)]) && !names[Number(k)].includes("~")) valid.push(k);
           else unplacedMap.set(k, sky[k]);
         }
         valid.sort((a, b) => Number(a) - Number(b));
@@ -73,10 +79,8 @@ export function createSkyMigration(options) {
           }
         }
       }
-      if (unplacedMap.size > 0) {
-        storage.setItem(UNPLACED_KEY, JSON.stringify({ v: 1, node_order_sha256: hashOk ? BETA0_SHA : null, marks: Object.fromEntries(unplacedMap) }));
-      }
-      storage.setItem(MIGRATED_KEY, JSON.stringify({ v: 1 }));
+      if (unplacedMap.size > 0) writeChecked(UNPLACED_KEY, JSON.stringify({ v: 1, node_order_sha256: hashOk ? BETA0_SHA : null, marks: Object.fromEntries(unplacedMap) }));
+      writeChecked(MIGRATED_KEY, JSON.stringify({ v: 1 }));
       return { ok: true, ran: true, placed, unplaced: unplacedMap.size, mismatch: !hashOk, skyUnreadable };
     } catch (e) {
       return failure(e);
