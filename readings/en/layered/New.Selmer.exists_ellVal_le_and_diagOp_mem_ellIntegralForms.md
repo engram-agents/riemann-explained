@@ -8,7 +8,7 @@
 - The diagonal operator: for a function `τ` on systems, the operator on forms that acts on each system `x` by the scalar `ιℓ⁻¹(τ(x))`. {lean New.Patching.BaseLevel.diagOp}
 - Integral forms: the forms whose values at all points integral above `ℓ` have coordinates that `ιℓ` sends to `ℓ`-adic integers. {lean New.Patching.BaseLevel.ellIntegralForms}
 - Weak lifts: a system `x` is a weak lift if, at every Galois element `g`, the characteristic polynomial of `ρ_x(g)` has the root `1`. {lean New.Selmer.IsWeakLift}
-- The valuation: `v_ℓ(a) = −log_ℓ |a|`, `∞` at `0`. {lean New.ellVal}
+- The valuation: `v_ℓ(a) = −log_ℓ |a|` in `[0, ∞]`, normalised by `v_ℓ(ℓ) = 1`: `∞` at `0`, and `0` when `|a| ≥ 1`. {lean New.ellVal}
 - Integral characteristic polynomials: a continuous representation of a compact group over `ℚ̄_ℓ` keeps a lattice, so its characteristic polynomials have integral coefficients. {lean New.Selmer.norm_charpoly_coeff_le_one_of_continuous}
 - Detecting the systems that are not weak lifts: for matrices `M(x, g)` over `ℚ̄_ℓ` with integral characteristic polynomials, `x` in a finite set, there are finitely many elements `g_k` and nonzero `ℓ`-adic integers `λ_k` such that `∏_k (λ_k − det(1 − M(x, g_k)))` vanishes at every `x` for which some `M(x, g)` does not have the eigenvalue `1`. {lean New.Selmer.exists_prod_sub_det_one_sub_eq_zero}
 - A cyclotomic generator: there are `h ≤ v_ℓ(N)`, zero unless `ℓ ≤ D.halfGap²` (`D.halfGap = D.r⁸` and `D.t = 5 D.r`, bounds fixed by the data), and an element `g₁` generating the Galois group modulo the kernel of the cyclotomic character `ε`, such that `ε(g₁)^i − 1` divides `ℓ^h` for `0 < i < D.t`. {lean New.Selmer.exists_cyclotomicChar_pow_sub_one_dvd}
