@@ -9,12 +9,12 @@
     "f6feae76ecac46b60d6a053d70711e69491720e65fe7f52cce5f715dd4e02f0a"
   ],
   "uses": [
-    "67697ed46ab819fe8d22e6e9a45b8914663e893a1809cb495b6dff4439015d6e",
+    "86f5a6f3bb3bf4994d8bc0056a61463b41cd808103c3a6694462372c6eb2bc7e",
     "1da0f575c6b6402c36e23c5a714000e82882cc86f3636edadd4eb15680b33bf9",
     "a0074d72eed587baff4b9556773b33ad8ac2bed6d52e3867cbd9c9b959d201a4",
     "6697bd03fc20f426f8caa525fff623dd8ac84d7c0bb91a64e19d02d2369bf96a",
-    "9838d973e924fbfc73330ef102d482870eef513c401320f4db00437b3b1627a0",
-    "04aedc529ac6a7b981363ee5b8c005255e9024bbe54f467299cd92f9c9223469",
+    "aeb653268763835cad2641afa069b64e74f59c5668597c2cf991e56b5d5b9cac",
+    "4d04704819130868e36af08455117f6a661b12e9ff7795fce2d777bccd6d9900",
     "4188cb9caa3bea8aeae19085d4bdd44e3b810f951cee5a4b4e9993a9ba30853b",
     "31e32166516c78f816d1164effd282ff8d3ab34994fe8b37ac52f55e31ac5b77"
   ],
@@ -23,5 +23,5 @@
     "db420eb6a71c43afc21982e43dc44ca014560b8dbd59f15f9f74d31146635ffc"
   ],
   "about": "e78936290da6e85d92f3649119354dbe7c0b3c8e731fdd7140592d33b02c6f67",
-  "statement": "For admissible data, field E, rank r, m lifts, f infinite places, level N, level primes p₀, p₁, a prime ℓ with ι : ℂ ≅ ℚ̄_ℓ, and finitely many ℓ-adic Galois representations of E of rank r or 1, each like a main summand, some m-fold twist τ makes each ϑ = τ^j, 1 ≤ j ≤ m, ψ the ℓ-adic avatar of ϑ⁻¹, have: its modulus auxiliary for the places dividing ℓ p₀ p₁ N, ψ anticyclotomic there with Σ v_ℓ(ψ(σ_w) − 1) ≤ e′ for some tame generators σ_w; each representation twisted by ψ with a lattice on which some γ is a scalar, its crystalline Selmer group over Frac(O)/O, zero at γ, of length ≤ e′ for large O; and for each critical pair (ν, z) ramified exactly at the chosen places and sign s, the inverse L-ratio of norm ≤ ℓ^e′ at ι. Here e′ = (4f + 3) r v_ℓ(#G) + 2^(−ℓ), #G the chosen group order."
+  "statement": "For admissible data, a prime ℓ, ι : ℂ ≅ ℚ̄_ℓ, and finitely many ℓ-adic representations of rank r or 1 like main summands, some m-fold twist τ makes each ϑ = τ^j, 1 ≤ j ≤ m (ψ the avatar of ϑ⁻¹) have: its modulus Q auxiliary for the places over ℓ, the level primes, the level, ψ anticyclotomic of modulus Q, Σ v_ℓ(ψ(σ_w) − 1) ≤ e′ for some tame generators σ_w; each ψ-twisted representation with, for large O, a lattice where some γ is a scalar and Selmer group in Frac(O)/O (crystalline, relaxed at the level primes, Q, Q̄, zero at γ) of length ≤ e′; for each critical pair (ν, z) ramified exactly at the chosen places and sign s, the partial |L(z, (νϑ^s)⁻¹)|/|L(z, ν⁻¹)| (no Euler factors at the chosen places, conjugates, nor above at Q, Q̄) with inverse of norm ≤ ℓ^e′ at ι. e′: twist allowance."
 }
