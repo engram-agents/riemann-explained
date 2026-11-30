@@ -1,0 +1,40 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "d85d6aece13eed73091c6a4277bfcaa83d58f80cc8d0bb104af63b910aa16b79",
+  "steps": [
+    "02b08c1da5021ea1272c6b606cb7620bf6a14ba0f3c6e4fd248dd46b7b124e87",
+    "973b589f9d4021b19df59aea524016cac6087844543d6b27d4983d8885d77edd",
+    "8d5c378b8ece5b8a527a587f76a1964ff59dbbc5e4c74a53f892d076ebe440e9",
+    "a8b32830b49314da6a86ab589c6554ea8c8fce0450fd2daa6b9904c4f2069e51",
+    "1e7bd9d340f1b386a44412ade8c701c5e8a28350694927ac8ba720622020b4a9",
+    "83680da1cbc821a1e53052c793ca11f360a4ca4ef24d295fad201ace22df6ae3",
+    "2394604fc4052c8bcd9b05516bc8da896edcadea4818b25b6a9d7aa7381a974e"
+  ],
+  "uses": [
+    "95acfb90e87e65432bd609e24f9851a2394a031067ace8996cac3ee024a3429d",
+    "f13502c17873e1c87b09c0303980f13cfe8f88604b92e07a95ae7ce894cfe565",
+    "856b4b2d01df4ff8e1ca0279908beb023328dd70aedea07dc05dd13964ce92f1",
+    "03b533913174895fe86906ae64d3e2fecfd5c1cd9a49722a581ec6face65c482",
+    "965eac73cd9da1cdeb8e0a1558ac6599a5438fc5456ccf8ae72a6ac7b0969487",
+    "66b3c51266329c78c481ed45778f05c99a6338a97d2eed788c61d1ab7e6ed9b8",
+    "4f17c92f0b4a7ecc366a78b06e082701d53cabb2b347a5c1eb957109eb931e43",
+    "6ec1d6381db976511d1a33b24f6e47c0cb4b3df3f7a524d8f1dd3423f6907ab7",
+    "4b22a82e1646e36d6e15e7840c6fce91f37245dff438fe9afef536fd3a7c39dc",
+    "3e0b87f5ef8d02fd3edba15d35bba7f6b495891223b285e001f7e59dd760f711",
+    "7a7909d4e9dea7e72bba50e4844919c3acb586749c32a623468246b77af68c4e",
+    "d82b15ad849bf75bbd20661deacbf2ffe1363c4b3d267c5bf5b432d6ab903bd4"
+  ],
+  "not_opened": [
+    "f4ded92d2ca13d9cbd5e7d3b6bcf50df4ce886c9f2b2078aa4055a48e6baee2f",
+    "932845612957d30127fdf7669da1530e22a3a952589a4a335d879e3feaab3186"
+  ],
+  "about": "6ddfc006e8b256d1525da1fbdfe73301dd8bfe03aed0b2341639e58ce083955a",
+  "statement": "E a CM field, ℓ a prime, v(ℓ) = 1, O the integers of a finite Galois ℚ_ℓ-extension, lengths scaled so O/ℓ has length 1, S₀ finite places, g₀ ∈ Gal(ℚ̄/E) inertial at a place of S₀ prime to ℓ, T_i, Y_k finitely many Selmer data, Stickelberger systems, ℓ^μ a torsion level. Some s₀ ≥ 1 has: for rational δ > 0, s₀δ < 1, large L there are auxiliary Q of ≤ s₀/2 primes; continuous λ_𝔮 to ℤ/ℓ^L, onto on inertia at 𝔮, from idele class characters of tame level 𝔮 trivial above ℓ via y/ȳ; per datum and system a P over ℤ̄_ℓ in the X_𝔮 and its own point of coordinate valuations ≥ δ with v(P) ≤ β + s₀δ (β = β_T, β_Y). For ζ_𝔮^(ℓ^L) = 1, ψ = ∏ ζ_𝔮^(λ_𝔮), z = (ζ_𝔮 − 1)_𝔮: a system's P(z) is ψ(Θ_Q); if v(P(z)) < β_T + 1, Sel_Q(T_i ψ), divisible coefficients, has length ≤ v(P(z)) over large rings O′ ⊇ O.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "8d9932a2dc86785d2295f3443b032027aae7caf5d77cee735bc290883e78400c"
+  }
+}
