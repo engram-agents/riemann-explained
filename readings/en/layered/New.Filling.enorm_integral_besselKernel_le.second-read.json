@@ -1,0 +1,36 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "c23630db6a6a349d9e7d70ddd26952734f91867be00675db070a7f06f1a9975a",
+  "steps": [
+    "f3a924d83920398fd6e4bb6f6216f466e320ab7219369289c0bb26143a70c410",
+    "da0ddd09ca4e75d7c8377befcd0c3f5eb4712f934e3f6ad6eefcca336e2553ae",
+    "699fc3627221e2c505f614e8cb0f5071e7db85126b1dc85476ca1f7505334392",
+    "10cc9a4ae8a5994baf9d08601b8f038732dd59cf66b593d9e99fd8c9e8355066",
+    "3f8cf80e3704046a0352ff7fdbb2f78f2175d786dff959f488396c73b736c0e9"
+  ],
+  "uses": [
+    "a0b2fb9240910b1e99bbfa91fa8d879e6ae0fbfe6e16b81cfa9e75b40ef7134a",
+    "08cff938e4ea2bb901ee57bdce87e884ea4330aa26a86910f8896e84762c6550",
+    "63dbe199e4ceb2175013e4026c1980b8b4f0f73cc1d3840af3291d995d7afe59",
+    "e0a60574075b7def8f6de2ef4e1b50f9b9e8a9abdba899002a2b436fd6850d30",
+    "d3867ec818c89ab41b391361310acc612a65e6153c2b2efbb2aea54a3b2e1a7b",
+    "fc811c962deada0acaff1d9b13990f748e41c180615b8cb1c2c7f4bc1bfb7eff",
+    "4d9450a02eacc4c1ddf62d420b8aee5098eac3dd5bafe13879b15ccf7a8a10cf",
+    "4474152948941b0149603c654a07a8075fd4cf3e02770a817eb39c7832257ab9",
+    "3cc54f8ae47cc88e7e151259c556c9890562038763ed984b26749c74c4aea58b",
+    "f97beb30861783d576455dbd0cf7c2a522ae26cbbc6407246e5c5c992ab54860"
+  ],
+  "not_opened": [
+    "05f823508d18b539407e7f7f1160e3ef46d7a18e6bbecdef52d602f7fb13e674",
+    "4f90573b89fe4f92e68cca6c997c2e55605acc780f9d0fac41b09add1219d4f0"
+  ],
+  "about": "a9ed1af43c8e7bc8fe20dd89dec453e76dc168a26bd8835b42720190eb3496b7",
+  "statement": "Let S be admissible filling data over a CM field E with a primitive 5040th root of unity, with size parameter b and box radius ρ_box, and let γ be a rational element that is near, with 𝗀(γ) = termDisc γ ≠ 0. Let the weight ω ≤ 1 be measurable, left invariant under the fixer of the frame at every place, and zero at points where some place is in the cut but not in the box. Let ε ≥ 0 with ε² bounding the product over the infinite places of the bounds for the squared local pairings of γ. Then the integral of ω times the cut Bessel kernel of γ has norm at most ε plus the integral of ω times the norm of the difference of the full and the cut kernel.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "e5504862198cb66900214d3d7e089b2ca78a76857fa5b9ef33330545698fd731"
+  }
+}
