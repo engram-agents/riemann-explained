@@ -229,12 +229,13 @@ export function createProfileStore(options) {
       /* an unreadable stored kept key is never overwritten: a plan that would write kept refuses; any other plan goes on and says the key was left as it is */
       if (kept0.state === "bad" && plan.some((p) => p.part === "kept")) return refuse("unreadable-kept", "The saved profile sections in this browser cannot be read, so nothing was loaded.");
 
-      /* ---- PROBE: one scratch key of the size the plan needs beyond what it frees ---- */
-      let need = 0;
+      /* ---- PROBE: one scratch key of the size the plan needs at its PEAK: the puts land one at a time in plan order, so the room is the highest running total, not the net ---- */
+      let need = 0, run = 0;
       for (const p of plan) {
-        need += p.key.length + p.text.length;
+        run += p.key.length + p.text.length;
         const had = readRaw(p.key);
-        if (had !== null) need -= p.key.length + had.length;
+        if (had !== null) run -= p.key.length + had.length;
+        if (run > need) need = run;
       }
       let probed = 0;
       if (need > 0) {
