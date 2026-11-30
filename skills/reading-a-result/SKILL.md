@@ -123,6 +123,29 @@ length. Name the file `<statement id>.md` (the full Lean name, for example
 `python3 tools/check_layered_readings.py DIR` (exit 0: no refusal). The finished
 readings in `readings/en/layered/` are the best examples.
 
+## 5a. Name the result, if it earns a name
+
+Many results on the site show only a number. A reading is the best moment to give
+one a name, because only the reader knows what it is for.
+
+- **Use the proof's own title first.** If the doc-string has a bold title, or opens
+  with a short title phrase, that is the name; do not invent another.
+- **Otherwise, name it only if it earns one**: it is important on its own (a step
+  people will look for, or a result used in several places) and self-sufficient (it
+  can be stated without the surrounding lemmas). Short, plain, about the
+  mathematics: "Collisions cost one loss", not a paraphrase of the Lean name.
+- **For a result from `Lib/`, look for its classical name.** A mathematician may
+  already know it under a name, and the name tells them at once that this is a
+  classical result in other symbols. The doc-string often says so itself ("Hensel's
+  lemma", "Hadamard's inequality"). Before writing the name, compare the statement
+  with the textbook statement, and note what differs: hypotheses, normalisation,
+  symbols, a one-sided form. A doc-string that *uses* a classical result ("by
+  Hensel's lemma") does not make the result that classical result.
+- **Write names as rows of a names table**: Lean name, where it is, the proposed
+  name, the statement in words, and the source of the name (the proof's own title,
+  or the reading). A name counts as read only when a second reader has compared it
+  with the Lean lines.
+
 ## 6. The re-read before you finish: claims you did not read
 
 This is the most useful habit in this document.
