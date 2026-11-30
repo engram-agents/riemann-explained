@@ -29,8 +29,9 @@ that is not found or cannot be loaded; 4 the self-test failed.
 is loaded by `kit` and `check`; the default is the file beside this one.
 
 CONTRACT (cases, prefix RK-; the cases were written before the code and are run by --selftest)
- RK-STMTEND   The atlas cuts a statement at its first `--` comment, so the statement's last line is read from the SOURCE, starting at the
-              atlas's `statement_last_line` and scanning forward: it is the first line L >= that line whose text, with a trailing `-- comment`
+ RK-STMTEND   The atlas's `statement_last_line` can end before the statement's closing `:=` / `:= by` (seen before an in-statement `--` comment,
+              and once a line early with no comment, New.eventually_abs_primeRemainder_exp_le), so the statement's last line is read from the
+              SOURCE, starting at the atlas's line and scanning forward: it is the first line L >= that line whose text, with a trailing `-- comment`
               removed and trailing whitespace stripped, ends with `:= by`, `:=` or `where`. An atlas line that already ends so is unchanged;
               so is one that holds the declaration's own top-level `:=` (a term-mode statement; a `:=` inside brackets, or of a `let`/`have`
               in the statement, is not it), so a scan never goes into a body. When no line ends it before the next declaration (a column-0
@@ -411,8 +412,8 @@ def _top_level_assign(code):
 
 
 def statement_end(lines, atlas_end):
-    """(last line of the statement, found), 1-based. The atlas cuts a statement at its first `--` comment, so the statement is
-    re-read from the source: it ends at the first line L >= atlas_end whose text, without a trailing `-- comment` and trailing
+    """(last line of the statement, found), 1-based. The atlas's last line can end before the statement's closing `:=` (before an
+    in-statement `--` comment, or one line early with none), so the statement is re-read from the source: it ends at the first line L >= atlas_end whose text, without a trailing `-- comment` and trailing
     whitespace, ends with `:= by`, `:=` or `where`. An atlas line that already carries the declaration's own `:=` (a term-mode
     statement, a one-line definition; not a `let c : T := e` of the statement) is the end as it is: the scan never goes into a body. When no such line comes before the next declaration
     (a column-0 doc-string, attribute, or declaration keyword), the answer is (atlas_end, False)."""
@@ -560,7 +561,7 @@ def _gather_kit(sky, pub, src, name):
     except (OSError, UnicodeDecodeError) as e:
         _err("readkit: cannot read the source file %s: %s" % (os.path.join(src, file), e))
         return 2
-    stmt_end, found = statement_end(lines, stmt_end)       # the atlas cuts a statement at its first `--` comment: re-read the end from the source
+    stmt_end, found = statement_end(lines, stmt_end)       # the atlas's last line can end before the statement's `:=`: re-read the end from the source
     if not found:
         _err("readkit: warning: no `:= by`, `:=` or `where` line ends the statement of %s before the next declaration; keeping the atlas line %d" % (sid, stmt_end))
     a, b = proof_window(lines, stmt_end)
@@ -1205,7 +1206,7 @@ def _t_window(tmp):
     _true(b < a, "no proof lines: an empty window")
 
 
-# A statement that holds `-- (a)` / `-- (b)` comment lines, as the real 7.3.404 and the exchange theorem do. The atlas cuts it at line 4
+# A statement that holds `-- (a)` / `-- (b)` comment lines, as the real 7.3.404 and the exchange theorem do. The atlas ends it at line 4
 # (between the two comments); the statement really ends at line 6, the line ending `:= by`.
 _CMT = ["/-- **Main result.** The main statement. -/",     # 1
         "theorem main_thm (x : Nat)",                       # 2
@@ -1259,6 +1260,7 @@ def _t_stmtend(tmp):
     _eq(statement_end(["theorem t : A := foo", "  (by", "    have h : B := by", "      simp)", ""], 1), (1, True), "a term-mode proof is not scanned into")
     # a `:=` inside a binder is not top level
     _eq(statement_end(["theorem t (n : Nat := 3)", "  : n = n := by", "  rfl"], 1), (2, True), "a `:=` inside parentheses is a default value, not the end")
+    _eq(statement_end(["lemma t (x : A) :", "    p x ∧", "    q x ∧", "    r x := by", "  simp"], 3), (4, True), "an atlas line one early, no comment involved")
     # a `let` of the statement itself (as in the exchange theorem) is not the declaration's `:=`
     _eq(statement_end(["theorem t (a : A) :", "  let c : A := a", "  -- (a) note", "  c = a := by", "  rfl"], 2), (4, True), "`let c : T := e` inside the statement")
     # end to end: the printed numbers, the statement block and the steps
