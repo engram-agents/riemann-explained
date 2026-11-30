@@ -48,10 +48,5 @@
     "806de216caa210fa4bd8c284a5f8c68eae8168a04739d150528b6350cfdb6362"
   ],
   "about": "db0e2fa33f947c937bd599aafb482b4a5246e2920d44a9a7d31ff75605916b4a",
-  "statement": "Let D be admissible data with rank bound r_D and t_D = 5 r_D, ℓ a prime with ℚ̄_ℓ ≅ ℂ, Γ a completion group for e from D's field E to ℚ̄_ℓ, and J σ main-summand weights of rank r and string length t. Over every large coefficient ring O, take a summand class for lattices L c (c empty or c < t): tame (ℓ a level prime, each K s on inertia holding for X^e′ − 1, e′ = lcm of ℓ^a − 1 over 1 ≤ a ≤ r_D, and for a monic polynomial over ℤ_ℓ of degree ≤ (r_D + t_D) r_D) or crystalline; each allowed jump one of some L c; L of the empty index of rank r with jumps J σ at g, σ its complex embedding; L c with single jump c. Then each L c in the class has Tate-dual defect, len(O/ℓ) = 1, at most [G_ℓ : Γ] · rank(L c) · defectBound_ℓ (the data's defect bound per unit of rank at ℓ), divided by t_D when c < t.",
-  "statement_compared": {
-    "by": "Borges",
-    "date": "2026-11-30",
-    "sha256": "76ceef099722979e2b06d9e9fedc5b57f56d62442c897069df95ec600be8b053"
-  }
+  "statement": "Let D be admissible data (rank bound r_D, t_D = 5 r_D), ℓ prime with ℚ̄_ℓ ≅ ℂ, Γ a completion group for e from D's field E to ℚ̄_ℓ, and J σ main-summand weights of rank 1 ≤ r ≤ r_D and string length t ≤ t_D. Over every large coefficient ring O, let F, K, U give a summand class for lattices L c (c empty or c < t): tame (ℓ a level prime; on inertia each K s holds for X^e′ − 1, e′ = lcm of ℓ^a − 1 over 1 ≤ a ≤ r_D, and for a monic polynomial over ℤ_ℓ of degree ≤ (r_D + t_D) r_D) or crystalline (F = ⊤, K = ⊥); each allowed jump one of some L c; L ∅ of rank r with jumps J σ at g, σ its complex embedding; L c with single jump c. Then each L c in the class has Tate-dual defect for it, len(O/ℓ) = 1, at most [G_ℓ : Γ] · rank(L c) · defectBound_ℓ (D's per-rank defect bound at ℓ), ÷ t_D if c < t."
 }
