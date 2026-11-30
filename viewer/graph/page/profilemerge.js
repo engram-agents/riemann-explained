@@ -53,7 +53,8 @@ function itemsOf(model, name) {
 }
 const hasContent = (model, name) => {
   const sec = model.sections[name];
-  if (name === "stopped" || name === "unplaced_sky_marks") return sec !== null && sec !== undefined;
+  if (name === "stopped") return sec !== null && sec !== undefined;
+  if (name === "unplaced_sky_marks") return sec !== null && sec !== undefined; /* held, even when empty: a section cannot be both known and kept */
   if (name === "settings") return false;
   return itemsOf(model, name).length > 0;
 };
@@ -76,7 +77,7 @@ function mergeKeyed(curItems, incItems, keyOf, decide, by, log) {
 }
 
 async function merge(current, incoming) {
-  const counts = { add: 0, update: 0, unchanged: 0, noteConflicts: 0, marksSameTime: 0, markValueChanges: 0, openedCut: 0, keptAdded: 0, keptSkipped: 0, unreadableLeft: 0, keptOverCap: 0, bySection: { marks: bucket(), notes: bucket(), bookmarks: bucket(), opened: bucket(), stopped: bucket() } };
+  const counts = { add: 0, update: 0, unchanged: 0, noteConflicts: 0, marksSameTime: 0, markValueChanges: 0, openedCut: 0, keptAdded: 0, keptSkipped: 0, unreadableLeft: 0, keptOverCap: 0, bySection: { marks: bucket(), notes: bucket(), bookmarks: bucket(), opened: bucket(), stopped: bucket(), unplaced_sky_marks: bucket() } };
   const sections = {};
 
   /* kept sections first: they decide which incoming known sections are loaded at all */
@@ -172,14 +173,19 @@ async function merge(current, incoming) {
   }
   sections.settings = copy(current.sections.settings);
 
-  /* unplaced_sky_marks: the current section wins when it has one, else the incoming one; never merged key by key */
+  /* unplaced_sky_marks: the current section wins when it has marks, else the incoming one; never merged key by key. A section with no marks has nothing to keep, so it does not beat one that has. */
   {
     const cu = current.sections.unplaced_sky_marks === undefined ? null : current.sections.unplaced_sky_marks;
     const iu = blocked.has("unplaced_sky_marks") || incoming.sections.unplaced_sky_marks === undefined ? null : incoming.sections.unplaced_sky_marks;
-    sections.unplaced_sky_marks = cu !== null ? copy(cu) : iu !== null ? copy(iu) : null;
+    const has = (x) => x !== null && Object.keys(x.marks).length > 0;
+    const by = counts.bySection.unplaced_sky_marks;
+    if (iu === null) sections.unplaced_sky_marks = cu === null ? null : copy(cu);
+    else if (has(cu)) { sections.unplaced_sky_marks = copy(cu); by.unchanged += 1; }
+    else if (has(iu)) { sections.unplaced_sky_marks = copy(iu); by.add += 1; }
+    else sections.unplaced_sky_marks = copy(cu !== null ? cu : iu);
   }
 
-  for (const n of ["marks", "notes", "bookmarks", "opened", "stopped"]) for (const k of ["add", "update", "unchanged"]) counts[k] += counts.bySection[n][k];
+  for (const n of ["marks", "notes", "bookmarks", "opened", "stopped", "unplaced_sky_marks"]) for (const k of ["add", "update", "unchanged"]) counts[k] += counts.bySection[n][k];
   counts.unreadableLeft = Array.isArray(incoming.unreadable) ? incoming.unreadable.length : 0;
   const model = { sections, kept, proof: current.proof === undefined ? null : copy(current.proof), unreadable: Array.isArray(current.unreadable) ? copy(current.unreadable) : [] };
   return { ok: true, model, counts };

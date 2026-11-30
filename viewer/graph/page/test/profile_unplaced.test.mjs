@@ -131,7 +131,7 @@ test("U7d merge counts: bySection.unplaced_sky_marks says add when the incoming 
 test("U7e an EMPTY current section (marks: {}) has nothing to keep: it does not beat an incoming section with marks; two empty ones stay empty; a non-empty current one still wins", async () => {
   const E = sec({}), B = sec({ 2: "understood" }, HEX), A = sec({ 1: "objected" });
   let r = await mergeProfile(model(E), model(B)); assert.deepEqual(r.model.sections.unplaced_sky_marks, B); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 1, update: 0, unchanged: 0 });
-  r = await mergeProfile(model(E), model(sec({}, HEX))); assert.deepEqual(r.model.sections.unplaced_sky_marks.marks, {});
+  r = await mergeProfile(model(E), model(sec({}, HEX))); assert.deepEqual(r.model.sections.unplaced_sky_marks.marks, {}); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 0, update: 0, unchanged: 0 }, "two empty sections count nothing");
   r = await mergeProfile(model(A), model(B)); assert.deepEqual(r.model.sections.unplaced_sky_marks, A);
   r = await mergeProfile(model(B), model(E)); assert.deepEqual(r.model.sections.unplaced_sky_marks, B);
 });
@@ -152,4 +152,9 @@ test("U5c the byte cap is measured on the member's raw TEXT in the file, not on 
   const ok = readProfile(file(compact)); assert.equal(ok.ok, true); assert.equal(ok.report.unplacedSkyMarks, 1);
   const padded = readProfile(file(compact.slice(0, -1) + " ".repeat(262200) + "}")); assert.equal(padded.ok, true); assert.equal(padded.profile.sections.unplaced_sky_marks, null); assert.equal(padded.report.unreadable, 1);
   const edge = readProfile(file(compact.slice(0, -1) + " ".repeat(262144 - compact.length) + "}")); assert.equal(Buffer.byteLength(compact.slice(0, -1) + " ".repeat(262144 - compact.length) + "}", "utf8"), 262144); assert.equal(edge.report.unreadable, 0, "exactly 262,144 raw bytes is allowed");
+});
+
+test("U7f a section the current model HOLDS, even an empty one, still counts as held for the kept decision: an incoming newer-version section is skipped (never both known and kept), and the merge does not refuse", async () => {
+  const r = await mergeProfile(model(sec({})), newer()); assert.equal(r.ok, true, r.code);
+  assert.deepEqual(r.model.sections.unplaced_sky_marks, sec({})); assert.equal(r.model.kept.length, 0); assert.equal(r.counts.keptSkipped, 1);
 });
