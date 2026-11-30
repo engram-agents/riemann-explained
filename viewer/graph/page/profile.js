@@ -42,6 +42,9 @@ const ISO = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(\.\d{1,3})?Z$/;
 const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const isPlain = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const isWhole = (x) => typeof x === "number" && Number.isInteger(x) && x >= 1;
+/* written_by and proof are shown to a person: a C0 or C1 control character (LF and TAB aside) makes the string unusable */
+const CONTROL_RE = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/;
+const shownText = (s, max) => typeof s === "string" && cpLen(s) <= max && !CONTROL_RE.test(s);
 const cpLen = (s) => { let n = 0; for (const _c of s) n += 1; return n; };
 const extraKeys = (o, allowed) => Object.keys(o).filter((k) => !allowed.includes(k)).length;
 
@@ -201,10 +204,10 @@ function readEnvelope(parsed, report) {
   report.dropped.fields += extraKeys(parsed, TOP_KEYS);
   let saved = null, writtenBy = "", proof = null;
   if (hasOwn(parsed, "saved")) { if (isTime(parsed.saved)) saved = parsed.saved; else report.dropped.fields += 1; }
-  if (hasOwn(parsed, "written_by")) { if (typeof parsed.written_by === "string" && cpLen(parsed.written_by) <= 80) writtenBy = parsed.written_by; else report.dropped.fields += 1; }
+  if (hasOwn(parsed, "written_by")) { if (shownText(parsed.written_by, 80)) writtenBy = parsed.written_by; else report.dropped.fields += 1; }
   if (hasOwn(parsed, "proof")) {
     const p = parsed.proof;
-    const good = isPlain(p) && typeof p.repo === "string" && typeof p.commit === "string" && cpLen(p.repo) <= 200 && cpLen(p.commit) <= 200;
+    const good = isPlain(p) && shownText(p.repo, 200) && shownText(p.commit, 200);
     if (good) { proof = { repo: p.repo, commit: p.commit }; report.dropped.fields += extraKeys(p, ["repo", "commit"]); } else report.dropped.fields += 1;
   }
   return { saved, writtenBy, proof };
