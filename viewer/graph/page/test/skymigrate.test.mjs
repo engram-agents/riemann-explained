@@ -77,7 +77,7 @@ test("K3 what cannot be placed is kept raw, exactly as read, with the build hash
 });
 
 test("K4 a hash that does not match places NOTHING: the whole raw sky.marks is kept, the flag is set, and the result says how many", () => {
-  for (const over of [{ nodeOrderSha256: "0".repeat(64) }, { nodeOrderSha256: null }, { nodeOrderSha256: undefined }, { names: null }, { names: "x" }]) {
+  for (const over of [{ nodeOrderSha256: "0".repeat(64) }, { nodeOrderSha256: null }, { names: null }, { names: "x" }]) {
     const s = sky({ 0: "understood", 1: "in progress" }); s.m.set(MARK_PREFIX + "Name.keep", JSON.stringify({ v: 1, at: "Name.keep", state: "followed", updated: T1 })); const before = listed(s);
     const r = mig(s, over).run(); assert.deepEqual({ ok: r.ok, ran: r.ran, placed: r.placed, unplaced: r.unplaced, mismatch: r.mismatch }, { ok: true, ran: true, placed: 0, unplaced: 2, mismatch: true }, JSON.stringify(over));
     assert.deepEqual(unplaced(s), { v: 1, node_order_sha256: null, marks: { 0: "understood", 1: "in progress" } }); assert.deepEqual(listed(s), before); assert.notEqual(s.getItem(MIGRATED_KEY), null);
@@ -154,7 +154,7 @@ test("K11 a visitor who never opens Home sees the migrated mark through the star
 
 test("K12 two indexes for one name: the lower index places; the higher differs in word and goes to unplaced, or has the same word and is a no-op", () => {
   const s = sky({ 0: "understood", 1: "objected", 2: "understood" }); const r = mig(s, { names: ["Name.d", "Name.d", "Name.d"] }).run();
-  assert.equal(r.placed, 2); assert.equal(r.unplaced, 1); assert.deepEqual(listed(s), [["Name.d", "followed", SENTINEL]]); assert.deepEqual(unplaced(s).marks, { 1: "objected" });
+  assert.equal(r.placed, 1); assert.equal(r.unplaced, 1); assert.deepEqual(listed(s), [["Name.d", "followed", SENTINEL]]); assert.deepEqual(unplaced(s).marks, { 1: "objected" });
 });
 
 test("K13 hygiene: only marks.js is imported; no markup, link, network or global door", () => {
@@ -179,4 +179,31 @@ test("K15 the unplaced record and the flag are READ BACK: a browser that silentl
     const r = mig(s).run(); assert.equal(r.ok, false, dropKey); assert.equal(typeof r.code, "string"); assert.equal(s.m.has(MIGRATED_KEY), false, dropKey);
     s.setItem = real; const again = mig(s).run(); assert.equal(again.ok, true); assert.deepEqual(unplaced(s).marks, { 1: "in progress" }); assert.deepEqual(listed(s), [["Name.s0", "followed", SENTINEL]]);
   }
+});
+
+/* round 1 of the reviewer-fairy (PR 295) */
+test("K16 a stored mark with the SAME word but a real time is not the migration's own work: the sky mark goes to unplaced and the stored time stays", () => {
+  const s = sky({ 0: "understood" }); marksOf(s).putMark("Name.s0", "followed", T1);
+  const r = mig(s).run(); assert.equal(r.placed, 0); assert.equal(r.unplaced, 1); assert.deepEqual(listed(s), [["Name.s0", "followed", T1]]); assert.deepEqual(unplaced(s).marks, { 0: "understood" });
+});
+
+test("K17 a caller that has not given names or the hash yet (both left out, undefined) does NOT burn the one run: ran:false with waiting:true, nothing written, the flag unset; a later complete call migrates", () => {
+  for (const over of [{ names: undefined }, { nodeOrderSha256: undefined }, { names: undefined, nodeOrderSha256: undefined }]) {
+    const s = sky({ 0: "understood" }); const w = s.writes; const r = mig(s, over).run();
+    assert.deepEqual({ ok: r.ok, ran: r.ran, waiting: r.waiting }, { ok: true, ran: false, waiting: true }, JSON.stringify(Object.keys(over))); assert.equal(s.writes, w); assert.equal(s.m.has(MIGRATED_KEY), false);
+    assert.equal(mig(s).run().placed, 1);
+  }
+  assert.equal(createSkyMigration({ storage: new Store() }).run().waiting, true);
+});
+
+test("K18 a store whose getItem answers undefined for a missing key (not null) still migrates: undefined is absent", () => {
+  const s = sky({ 0: "understood" }); const real = s.getItem.bind(s); s.getItem = (k) => { const v = real(k); return v === null ? undefined : v; };
+  const r = mig(s).run(); assert.equal(r.ok, true); assert.equal(r.ran, true); assert.equal(r.placed, 1);
+});
+
+test("K19 a sky.marks whose unplaced part cannot be written out (nested far too deep) answers its own code, too-complex, with a message that does not blame the browser's storage; the flag stays unset and nothing is lost", () => {
+  let deep = "0"; for (let i = 0; i < 30000; i++) deep = "[" + deep + "]";
+  const s = new Store(); s.m.set(SKY_KEY, '{"0":"understood","1":' + deep + "}");
+  const r = mig(s).run(); assert.equal(r.ok, false); assert.equal(r.code, "too-complex"); assert.ok(!/storage/i.test(r.message), r.message);
+  assert.equal(s.m.has(MIGRATED_KEY), false); assert.equal(s.m.has(UNPLACED_KEY), false); assert.notEqual(s.getItem(SKY_KEY), null);
 });
