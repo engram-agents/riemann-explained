@@ -5,6 +5,8 @@
    A name is 1 to 300 characters counted in code points, with no control character (U+0000-U+001F, U+007F-U+009F), no "~" and no lone surrogate. Everything else is allowed. isAddress checks this before any storage call.
    A stored name is data: this module returns plain strings and never builds markup or a link from one. A bookmark takes a name only (no step hash).
    Every write is read back and compared as exact text. A record that cannot be read is never changed and never called "none": it is counted.
+   listMarks and listBookmarks sort by address in UTF-16 code-unit order (upper-case names sort before lower-case ones; characters above U+FFFF sort before U+E000 to U+FFFF), not in code-point order.
+   The tally depthOf callback now receives the store key (a Lean name or name~hash12), so the page that wires it maps names to depths, and a name it cannot place counts as unplaced.
    Every failure is a thrown MarksError with a stable .code and a human .message. "In progress" is derived by the page, never stored here. */
 
 export const MARK_PREFIX = "rdesk.v1.mark.";
@@ -20,6 +22,7 @@ function isName(name) {
     n += 1;
     if (n > ADDRESS_MAX) return false;
     const c = ch.charCodeAt(0);
+    /* ch.length === 1 guards the checks: for...of yields a lone surrogate as a one-unit string, while a valid pair is one two-unit string. */
     if (ch.length === 1) {
       if (c <= 0x1f || (c >= 0x7f && c <= 0x9f) || c === 0x7e) return false;
       if (c >= 0xd800 && c <= 0xdfff) return false;
