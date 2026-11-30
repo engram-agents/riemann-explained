@@ -34,17 +34,18 @@ const KEPT_KEY = "rdesk.v1.profile.kept", PROBE_KEY = "rdesk.v1.profile.probe";
 const T0 = "2026-11-29T10:00:00.000Z", T1 = "2026-11-29T11:00:00.000Z", T2 = "2026-11-29T12:00:00.000Z", T3 = "2026-11-29T13:00:00.000Z";
 const H12 = "0123456789ab", H12b = "ba9876543210", ID = (n) => String(n).padStart(32, "0");
 class Store {
-  constructor(limit = Infinity) { this.m = new Map(); this.writes = 0; this.limit = limit; this.failWith = null; this.failWriteAfter = Infinity; this.storeThenThrow = null; }
+  constructor(limit = Infinity) { this.m = new Map(); this.writes = 0; this.limit = limit; this.failWith = null; this.failWriteAfter = Infinity; this.storeThenThrow = null; this.readFailOnce = false; this.lastSet = null; }
   get length() { return this.m.size; }
   key(i) { return [...this.m.keys()][i] ?? null; }
-  getItem(k) { return this.m.has(k) ? this.m.get(k) : null; }
+  getItem(k) { if (this.readFailOnce && this.writes >= 1 && k !== this.lastSet && k.startsWith(MARK_PREFIX)) { this.readFailOnce = false; throw Object.assign(new Error("denied"), { name: "SecurityError", code: 18 }); }
+    return this.m.has(k) ? this.m.get(k) : null; }
   size() { let n = 0; for (const [k, v] of this.m) n += k.length + v.length; return n; }
   setItem(k, v) {
     v = String(v);
     if (this.writes >= this.failWriteAfter) throw this.failWith || quota();
     const had = this.m.get(k); const next = this.size() - (had === undefined ? 0 : k.length + had.length) + k.length + v.length;
     if (next > this.limit) { if (this.storeThenThrow === k) this.m.set(k, v); throw quota(); }
-    this.writes += 1; this.m.set(k, v);
+    this.writes += 1; this.lastSet = k; this.m.set(k, v);
   }
   removeItem(k) { this.m.delete(k); }
   snapshot() { return JSON.stringify([...this.m.entries()]); }
@@ -234,4 +235,19 @@ test("SB8 hygiene: profilestore.js imports only marks.js, privatenotes.js and pr
   const src = readFileSync(fileURLToPath(new URL("../profilestore.js", import.meta.url)), "utf8");
   const imports = [...src.matchAll(/^import .* from "([^"]+)";?$/gm)].map((m) => m[1]); for (const i of imports) assert.ok(["./marks.js", "./privatenotes.js", "./profile.js"].includes(i), i);
   for (const bad of ["innerHTML", "outerHTML", "insertAdjacentHTML", "srcdoc", "createElement", "href", "fetch(", "XMLHttpRequest", "eval(", "Function(", "document.", "window.", "localStorage", "location", "sessionStorage"]) assert.ok(!src.includes(bad), bad);
+});
+
+/* SB10/SB11 come from the reviewer round (PR 290): a read that fails BETWEEN two writes, and a model only the guard refuses. */
+test("SB10 a read that fails between two writes is storage-unavailable and names what was saved and what was not, never bad-model", async () => {
+  const s = mk(); s.storage.readFailOnce = true;
+  const r = s.store.apply(M({ marks: [mark("Name.a", "followed", T1), mark("Name.b", "followed", T2)] }));
+  assert.equal(r.ok, false); assert.equal(r.code, "storage-unavailable");
+  assert.equal(r.saved.length, 1, "one key landed"); assert.equal(r.notSaved.length, 1, "one key did not"); assert.equal(s.storage.writes, 1);
+});
+
+test("SB11 a model the stores take item by item but writeProfile refuses (two marks at one address) is bad-model with NOTHING written, even when the bad item is last", async () => {
+  const s = mk(); const before = s.storage.snapshot();
+  const m = M({ marks: [mark("Name.a", "followed", T1)] }); m.sections.marks.items = [mark("Name.a", "followed", T1), mark("Name.a", "objected", T2)];
+  const r = s.store.apply(m); assert.equal(r.ok, false); assert.equal(r.code, "bad-model");
+  assert.equal(s.storage.writes, 0); assert.equal(s.storage.snapshot(), before);
 });
