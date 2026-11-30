@@ -8,12 +8,12 @@
 - Comparing magnitudes: `2 x^201 b² + x^99 b² ≤ x^202 b²`, from the logarithmic bounds the data carry. {lean New.Data.le_of_hasLogBound}
 
 ## Proof
-1. Take `c`, `r` and `s`. As `r` is onto and the short `φ` span the grid-level forms, it suffices that each `r φ`, for `φ` short, lies in the span of the forms with both properties. {lean lines 781-785}
+1. Take `c`, `r` and `s`; the constants `c` are the ones the statement gives. As `r` is onto and the short `φ` span the grid-level forms, it suffices that each `r φ`, for `φ` short, lies in the span of the forms with both properties. {lean lines 781-785}
 2. As `s ≠ 0`, it is enough that `s r φ` has both. Integrality: `A(φ)` is integral at every prime, so `(c(ϑ)/c(1)) ι_ϑ(s r φ)` is integral at every prime not dividing `N(ϑ)`. {lean lines 786-788}
 3. Size: with `B = exp(x^99 b²)`, the squared norms are at most `exp(2 x^201 b²) exp(x^99 b²) = exp(2 x^201 b² + x^99 b²) ≤ exp(x^202 b²)`. {lean lines 789-792}
 
 ## About this proof
-This says the forms of principal level on `Y₀` are spanned by forms whose lifts, scaled by `c(ϑ)/c(1)`, are integral away from the modulus of the twist and, at the trivial twist, of squared norm at most `exp(x^202 b²)`. The forms are built at the outer end of the last path, where short forms span (5.5.392), and carried to `Y₀` by the map `r` of 5.5.391, which keeps integrality and multiplies the size by at most `exp(2 x^201 b²)`; the comparison of magnitudes absorbs both factors. Its user (5.1.19) normalises the constants at the trivial twist and passes to the good part.
+This says that, for nonzero constants `c(ϑ)` of absolute value the product of the turn ratios up to a norm power, the forms of principal level on `Y₀` are spanned by forms whose lifts, scaled by `c(ϑ)/c(1)`, are integral away from the modulus of the twist and, at the trivial twist, of squared norm at most `exp(x^202 b²)`. The forms are built at the outer end of the last path, where short forms span (5.5.392), and carried to `Y₀` by the map `r` of 5.5.391, which keeps integrality and multiplies the size by at most `exp(2 x^201 b²)`; the comparison of magnitudes absorbs both factors. Its user (5.1.19) normalises the constants at the trivial twist and passes to the good part.
 
 ## Not opened
 - The proofs of 5.5.391 and 5.5.392, where the restriction map, the constants and the short forms are built.
