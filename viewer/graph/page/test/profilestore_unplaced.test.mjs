@@ -59,7 +59,7 @@ test("B1 toModel reads the stored record as it is; an absent key is null", () =>
 test("B2 a stored record that cannot be used reads as null, counts as unreadable and is left as it is; an empty one is null and NOT unreadable", () => {
   const big = {}; for (let i = 0; i < 12001; i++) big[i] = "a";
   const bad = ["{nope", "[]", "5", "null", JSON.stringify(rec({ abc: "a" })), JSON.stringify(rec({ 1: 5 })), JSON.stringify(rec({ 1: "x".repeat(33) })), JSON.stringify(rec({ 1: "a" }, "ABC")), JSON.stringify({ v: 2, node_order_sha256: null, marks: { 1: "a" } }), JSON.stringify({ v: 1, marks: { 1: "a" } }), JSON.stringify(rec([])), JSON.stringify(rec(big)),
-    '{"v":1,"node_order_sha256":null,"marks":{"1":"a"},"marks":{}}', '{"v":1,"node_order_sha256":null,"marks":{"__proto__":"a"}}', '{"v":1,"node_order_sha256":null,"marks":{"1":"a","1":"b"}}', JSON.stringify(rec({ 1: "a" })).slice(0, -1) + " ".repeat(262200) + "}"];
+    '{"v":1,"node_order_sha256":null,"marks":{"1":"a"},"marks":{}}', '{"v":1,"node_order_sha256":null,"marks":{"__proto__":"a"}}', '{"v":1,"node_order_sha256":null,"marks":{"1":"a","1":"b"}}', JSON.stringify(rec({ 1: "a" })).slice(0, -1) + " ".repeat(262200) + "}", JSON.stringify(rec({ 1: "a" })) + " ".repeat(262200), " ".repeat(262200) + JSON.stringify(rec({ 1: "a" }))];
   for (const b of bad) {
     const s = mk(); s.storage.m.set(MARK_PREFIX + "Name.a", JSON.stringify({ v: 1, at: "Name.a", state: "followed", updated: T1 })); s.storage.m.set(UNPLACED_KEY, b);
     const r = TM(s); assert.equal(r.model.sections.unplaced_sky_marks, null, b.slice(0, 60)); assert.equal(r.report.unreadable.unplacedSkyMarks, 1, b.slice(0, 60)); assert.equal(s.storage.getItem(UNPLACED_KEY), b);
@@ -119,6 +119,29 @@ test("B7 end to end: migrate on A, save, load and merge on B: B's key is byte-id
   const b = mk(); const merged = await mergeProfile(TM(b).model, file.profile); assert.equal(merged.ok, true);
   const r = b.store.apply(merged.model); assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.written.unplacedSkyMarks, 1);
   assert.equal(b.storage.getItem(UNPLACED_KEY), A.getItem(UNPLACED_KEY)); assert.equal(createMarks({ storage: b.storage }).markState("Name.s0"), "followed");
+});
+
+test("B4b a stored record that differs from the model's section only in member order or whitespace is the SAME record: skipped 0, nothing written, bytes unchanged", () => {
+  const r0 = rec({ 1: "objected", 2: "understood" }, HEX);
+  for (const raw of [JSON.stringify({ marks: r0.marks, v: 1, node_order_sha256: HEX }), "  " + text(r0) + "\n", JSON.stringify(r0, null, 2)]) {
+    const s = mk(); s.storage.m.set(UNPLACED_KEY, raw); const w = s.storage.writes; const r = s.store.apply(M(r0));
+    assert.equal(r.ok, true); assert.equal(r.unplacedSkyMarksSkipped, 0, raw.slice(0, 40)); assert.equal(r.written.unplacedSkyMarks, 0); assert.equal(s.storage.writes, w); assert.equal(s.storage.getItem(UNPLACED_KEY), raw);
+  }
+});
+
+test("B10 the caps agree with the migration: a migration at exactly 12,000 keys reads back as 12,000 marks; at 12,001 it stores nothing and toModel gives null, not unreadable", () => {
+  for (const [n, kept] of [[12000, 12000], [12001, 0]]) {
+    const S = new Store(); const sky = {}; for (let i = 0; i < n; i++) sky[i] = "a"; S.m.set(SKY_KEY, JSON.stringify(sky));
+    const run = createSkyMigration({ storage: S, names: [], nodeOrderSha256: BETA0_SHA }).run(); assert.equal(run.ok, true); assert.equal(run.unplaced, kept);
+    const r = TM(mk(S)); assert.equal(r.report.unreadable.unplacedSkyMarks, 0);
+    if (kept) assert.equal(Object.keys(r.model.sections.unplaced_sky_marks.marks).length, 12000); else assert.equal(r.model.sections.unplaced_sky_marks, null);
+  }
+});
+
+test("B5b an unreadable stored record stays untouched even when ANOTHER plan entry fails and the undo runs", () => {
+  const s = mk(); s.storage.m.set(UNPLACED_KEY, "{nope"); s.storage.failKey = MARK_PREFIX + "Name.a";
+  const r = s.store.apply(M(rec({ 2: "understood" }), [{ star: "Name.a", step: null, mark: "followed", updated: T1 }]));
+  assert.equal(r.ok, false); assert.equal(r.code, "storage-full"); assert.equal(s.storage.getItem(UNPLACED_KEY), "{nope");
 });
 
 test("B8 a null model section never touches the key; nothing is deleted", () => {
