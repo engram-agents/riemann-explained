@@ -5,6 +5,8 @@ import { MESSAGES, KEPT_MAX_TOTAL } from "./profile.js";
 
 const OPENED_MAX = 20;
 const DEPTH_MAX = 64;
+/* marks from least to most doubtful */
+const DOUBT = ["followed", "not sure", "objected"];
 const KNOWN = ["marks", "notes", "bookmarks", "opened", "stopped", "settings"];
 
 const isPlain = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
@@ -97,10 +99,15 @@ async function merge(current, incoming) {
   /* marks: key = star + step */
   const markKey = (m) => m.star + "\u0000" + (m.step === null ? "" : m.step);
   sections.marks = { v: v("marks"), items: mergeKeyed(itemsOf(current, "marks"), incItems("marks"), markKey, (slot, it) => {
-    if (slot.rec.mark === it.mark) return "unchanged";
+    /* the newer time wins whatever the word; at equal time the more doubtful word wins */
     const c = cmpTime(it.updated, slot.rec.updated);
-    if (c > 0) { slot.rec = copy(it); counts.markValueChanges += 1; return "update"; }
-    if (c === 0) { counts.marksSameTime += 1; return null; }
+    const same = slot.rec.mark === it.mark;
+    if (c > 0) { slot.rec = copy(it); if (same) return "unchanged"; counts.markValueChanges += 1; return "update"; }
+    if (c === 0 && !same) {
+      counts.marksSameTime += 1;
+      if (DOUBT.indexOf(it.mark) > DOUBT.indexOf(slot.rec.mark)) slot.rec = copy(it);
+      return null;
+    }
     return "unchanged";
   }, counts.bySection.marks) };
 
