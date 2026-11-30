@@ -1,0 +1,48 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "cb29b110d319df9ef9d22f999da61c575770b60a380d8e951140b09cb2fa9f3f",
+  "steps": [
+    "bd1cfe4ec4af8efe01c07ff0b24dd44c6616fb91322ecccb9589223185da8669",
+    "dae6bf9896ac1b7d85f93d69b0067571e921b46fb66300a1998954e960cf4054",
+    "fefc71afd08f1899a70d4408148ad3fa7162e49a16facc0b8f6fe995d16c47ed",
+    "040daf866eef95db57f4748d5cce4a9ae9aa536a07cd1dbf4d219d1bdeb6ff9f",
+    "22a8306abacff067f6137f6fcde794b6c9ae5bc6615be8d3cf1d0a95e0059769",
+    "cec0e8f1046ed6a63a0de58f5f39a503e862b3ac1729d9a25bcce23ad465d2fa",
+    "af3a062ebddd165e5c7f8fa9dc35b68b01bdcea88c644a7be143dac352e37c99"
+  ],
+  "uses": [
+    "923b0fb224dcf0e76879111171ddf1e50783e903427ffd8eac8247a3ab1826a3",
+    "a257c0f068c5047ad5a0da922079afceb50dca8917663d503583f38a859aac3b",
+    "490ef53e19f365e5b17958fbf87232c2a402338d97d6c706482b9dbb94e2fdc3",
+    "43db6d80de9ce797b5af3218aacd078fa834523241b206d132173095075a7fd0",
+    "3b2039f26816a7f750348fb3c5636a6c8c6d3973d7ea174607e5301be7c337a5",
+    "da8b95b3a7a9af5ce4f1df68399d1e9de55e71cee98516097f37ff9b79e73feb",
+    "4c02387b4c0d8c95de009dac6625ba6bea3dff31afeabc6fccc0d50c56942632",
+    "039639f03c9bf94657ac752204792d4a7fc3b12b85e314c1396373c797559a66",
+    "cc61dd4ffe8fd4ab92d2642e52d5fbfecbc3694787f07cec34082e5039fb0971",
+    "63c394093771c23a112f1a583cc427729058d81f8ca7b2650b920d0a3e055d43",
+    "b7a56aa95f36c7bcdb06fd3a94545fa4d243c5c73e8f6ef2eb2879c051509ebe",
+    "79ff0b32880c4d1326e1b4b0356bcb6146a57f6ed200c8147dad435a3a196d80",
+    "79c93f3dbfdaa9a80b1c013813302bf682faf2919a76137de3dc1a7c58b6ae7d",
+    "0d57074c9c0f71f3d8641234c1e347e0910eb4d0512de844d74b5307369265d1",
+    "b4f28f0556735ae9961c093a430cd659055e6aee246fd605f45b9a3a88e5b21a",
+    "0855a19a93da28e6093c138944a55bcf7104f107aaca659946534959fe509d3b",
+    "e21b2afb298c94e8faa18dce5ea81b0eddc5a749f2c8bc8f5a2e45fca6869af0",
+    "50b1af642a865bdc71590d8ef94836521c6b70d1213c013de19ce295c3fcc84f",
+    "3539ed780f014648d7cb032c2836487d0faed3cf00375c6a24737f9c5c2969d7",
+    "c12c29b42c19d09a10f6499aad69da2339ae7baaea74b5b3cb841fc3f8933008",
+    "4a96d597610827d3397b156b72a6e8dbbb14d898c1f780c54b4bb3ba1ed3b128",
+    "5a1e6acc02cd31b691b6b1ca736b533a43caa0d4d0d92ba7c5a93c5f708c0690",
+    "e6854f0f7c5065af91f57050b8d424976a1e39c13f4d17bc25df58e9d65e1615",
+    "6df98c6293a793964166b07dc7d5f5f78462011829d1deb1748170d01a3af236"
+  ],
+  "not_opened": [
+    "50a853a151275fed502bf4fa62b12d0df68c11b9d5bdf0b8006ed252931bf19d",
+    "d4cac21a38d98f9e16f5ab4155095622885b453b9408dfbf860d195fe049f648"
+  ],
+  "about": "a718b0682e8e3b23b93b29606048470d0c86f40fb818494f9d22ec337a377c40",
+  "statement": "For admissible data D and an infinite place v of its CM field, there is a Bessel system on G₁, the unitary group of D's hermitian space Y₀, with size parameter b and decay rate f, the number of infinite places: a Bessel function W and its cut, of irreducible unitary type, with positive degree, the cut-pair and local bounds of a Bessel system and Schur bounds for P ≥ b⁵. Its type is (paramW v, columnCount v): the degree is Weyl's dimension polynomial at the doubled parameter paramW v; after a change of basis the type is the transposed Schur matrices of the weight on X₀ with columnCount v h columns of height h; W is fixed by right convolution with paramW v's kernel and is a real multiple of the Bessel average of that parameter at some point and vector, the integral converging absolutely.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "2ec472eb16fa4e5d3fd2adb2dd9999cda7bb34ff20ed6a7dc63d45a27bbc26ba"}
+}
