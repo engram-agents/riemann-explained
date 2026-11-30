@@ -4,7 +4,7 @@
      B1  toModel reads the stored record (same shape as the profile section: {v:1, node_order_sha256: hex64|null, marks:{1-6 digit key: string of at most 32 code points}}) into model.sections.unplaced_sky_marks, as it is; report.unreadable.unplacedSkyMarks is 0. An absent key is null.
      B2  a stored record that cannot be used (bad JSON, a wrong shape, over a cap) reads as null, counts report.unreadable.unplacedSkyMarks = 1, and its bytes are left as they are. A record with no marks reads as null and is NOT unreadable. The rest of the model is unaffected.
      B3  apply writes the model's section to the key when the store holds none: one verified write, written.unplacedSkyMarks 1, the text is JSON.stringify of {v, node_order_sha256, marks} in that order (the order D3 writes), so a second apply writes nothing and toModel gives the same record back.
-     B4  the STORE WINS (Ariadne 43694 A): when the store holds a readable record the model's section is never loaded, the key's bytes do not change, written is 0, and result.unplacedSkyMarksSkipped is 1 when the two differ and 0 when they are the same.
+     B4  the STORE WINS (Ariadne 43694 A): when the store holds a readable record the model's section is never loaded, the key's bytes do not change, written is 0, and result.unplacedSkyMarksSkipped is the NUMBER of marks in the model's section that were not loaded (Ariadne 43829: Home says '{m} sky marks ... were not loaded') when the two differ, and 0 when they are the same.
      B5  a stored record that cannot be read is NEVER overwritten: the key's bytes do not change, the rest of the plan still applies, result.unplacedUnreadable is true (false otherwise), and a model section meeting it counts as skipped.
      B6  the write is verified with an undo like the kept record: a store that drops it is not-saved with the key absent (the keys saved before it are named); quota is storage-full; the probe counts it (a store with room for everything but this record refuses with too-big-for-this-browser before anything is written).
      B7  end to end: a sky migration on computer A, toModel, writeProfile, readProfile, mergeProfile into computer B's model, apply on B leaves B's key byte-identical to A's.
@@ -91,18 +91,18 @@ test("B3b a stored record with NO marks carries nothing to protect: the model's 
   }
 });
 
-test("B4 the STORE WINS: a readable stored record is never replaced by the model's section; skipped counts a difference", () => {
-  const stored = rec({ 1: "objected" }), other = rec({ 2: "understood" }, HEX);
+test("B4 the STORE WINS: a readable stored record is never replaced by the model's section; skipped is the NUMBER of the file's marks not loaded", () => {
+  const stored = rec({ 1: "objected" }), other = rec({ 2: "understood", 3: "in progress", 4: "objected" }, HEX);
   const s = mk(); s.storage.m.set(UNPLACED_KEY, text(stored)); const before = s.storage.snapshot();
-  const r = s.store.apply(M(other)); assert.equal(r.ok, true); assert.equal(r.written.unplacedSkyMarks, 0); assert.equal(r.unplacedSkyMarksSkipped, 1); assert.equal(s.storage.getItem(UNPLACED_KEY), text(stored)); assert.equal(s.storage.snapshot(), before, "nothing else changed either");
+  const r = s.store.apply(M(other)); assert.equal(r.ok, true); assert.equal(r.written.unplacedSkyMarks, 0); assert.equal(r.unplacedSkyMarksSkipped, 3, "the NUMBER of marks in the file that were not loaded (Ariadne 43829)"); assert.equal(s.storage.getItem(UNPLACED_KEY), text(stored)); assert.equal(s.storage.snapshot(), before, "nothing else changed either");
   const same = mk(); same.storage.m.set(UNPLACED_KEY, text(stored)); const rs = same.store.apply(M(stored)); assert.equal(rs.unplacedSkyMarksSkipped, 0); assert.equal(rs.written.unplacedSkyMarks, 0);
 });
 
 test("B5 a stored record that cannot be read is NEVER overwritten: bytes unchanged, the rest of the plan still applies, the result says so", () => {
   for (const bad of ["{nope", JSON.stringify(rec({ abc: "a" }))]) {
     const s = mk(); s.storage.m.set(UNPLACED_KEY, bad);
-    const withSection = s.store.apply(M(rec({ 2: "understood" }), [{ star: "Name.a", step: null, mark: "followed", updated: T1 }]));
-    assert.equal(withSection.ok, true, JSON.stringify(withSection)); assert.equal(withSection.written.marks, 1); assert.equal(withSection.written.unplacedSkyMarks, 0); assert.equal(withSection.unplacedUnreadable, true); assert.equal(withSection.unplacedSkyMarksSkipped, 1); assert.equal(s.storage.getItem(UNPLACED_KEY), bad);
+    const withSection = s.store.apply(M(rec({ 2: "understood", 3: "in progress" }), [{ star: "Name.a", step: null, mark: "followed", updated: T1 }]));
+    assert.equal(withSection.ok, true, JSON.stringify(withSection)); assert.equal(withSection.written.marks, 1); assert.equal(withSection.written.unplacedSkyMarks, 0); assert.equal(withSection.unplacedUnreadable, true); assert.equal(withSection.unplacedSkyMarksSkipped, 2, "two marks of the file were not loaded"); assert.equal(s.storage.getItem(UNPLACED_KEY), bad);
     const noSection = s.store.apply(M(undefined)); assert.equal(noSection.ok, true); assert.equal(noSection.unplacedUnreadable, true); assert.equal(noSection.unplacedSkyMarksSkipped, 0); assert.equal(s.storage.getItem(UNPLACED_KEY), bad);
   }
   const clean = mk().store.apply(M(undefined)); assert.equal(clean.unplacedUnreadable, false);
