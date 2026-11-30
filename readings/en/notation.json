@@ -13,7 +13,8 @@
     "source_inconsistencies is report-only: we record, we do not edit the Lean.",
     "A concept with no Lean name of its own takes the id '<declaration>#<binder>'.",
     "A bare β names nothing in the readings that use this index's β-bounds (β_ℓ, β_T, β_Y, β_D, B_ℓ). Other readings still use β for concepts with no row yet; they are listed in reading_fixes.",
-    "For a '<declaration>#<binder>' id, 'where' is the binder's own line, even when the binder sits in a section's variable block; for a quantity with no name (an expression), 'where' is the line holding the expression."
+    "For a '<declaration>#<binder>' id, 'where' is the binder's own line, even when the binder sits in a section's variable block; for a quantity with no name (an expression), 'where' is the line holding the expression.",
+    "A definition with no name of its own on its line (an expression) gives the text that line must hold in defined_at.text."
   ],
   "concepts": [
     {
@@ -182,8 +183,9 @@
       },
       "synonyms": [
         {
-          "text": "t_D (our readings, when a local t is also in scope)",
-          "where": "readings/en/layered/New.Selmer.summand_defect_le_at_place.md:2"
+          "text": "t_D",
+          "where": "readings/en/layered/New.Selmer.summand_defect_le_at_place.md:2",
+          "note": "our readings, when a local t is also in scope"
         }
       ],
       "collisions": [
@@ -269,7 +271,8 @@
         "lean": "New.Lift.IsTameType",
         "site": "7.6.388",
         "where": "New/Congruences/Lifting/CupOrthogonalityBounds.lean:75",
-        "note": "the exponent of X^e′ − 1 in IsTameType (declared at 74); it has no Lean name, so where is the line holding the expression"
+        "note": "the exponent of X^e′ − 1 in IsTameType (declared at 74); it has no Lean name, so where is the line holding the expression",
+        "text": "(Icc 1 r).lcm fun i ↦ p ^ i - 1"
       },
       "synonyms": [
         {
