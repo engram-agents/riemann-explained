@@ -165,6 +165,7 @@ export function createProfileStore(options) {
       if (kept0.state === "bad") return refuse("unreadable-kept", "The saved profile sections in this browser cannot be read, so nothing was loaded.");
       const sec = model.sections;
       const notPlaced = { opened: 0, stopped: 0 };
+      const skipped = { marks: 0, bookmarks: 0, notes: 0 };   /* stored records that cannot be read: left as they are, counted */
 
       /* ---- PLAN: for each part the puts that would change storage, in apply order ---- */
       const plan = [];   // { part, key, text, run }
@@ -173,15 +174,18 @@ export function createProfileStore(options) {
         const state = m.mark === "not sure" ? "unsure" : m.mark;
         const rec = { v: 1, at: address, state, updated: m.updated };
         const key = MARK_PREFIX + address;
+        if (marks.markState(address) === "unreadable") { skipped.marks += 1; continue; }
         if (!sameData(readRaw(key), rec)) plan.push({ part: "marks", key, text: JSON.stringify(rec), run: () => marks.putMark(address, state, m.updated) });
       }
       for (const b of sec.bookmarks.items) {
         const rec = { v: 1, at: b.star, created: b.added };
         const key = BM_PREFIX + b.star;
+        if (marks.bookmarkState(b.star) === "unreadable") { skipped.bookmarks += 1; continue; }
         if (!sameData(readRaw(key), rec)) plan.push({ part: "bookmarks", key, text: JSON.stringify(rec), run: () => marks.putBookmark(b.star, b.added) });
       }
       for (const n of sec.notes.items) {
         const key = NOTE_PREFIX + n.id;
+        if (desk.noteState(n.id).state === "unreadable") { skipped.notes += 1; continue; }
         if (!sameData(readRaw(key), n)) plan.push({ part: "notes", key, text: JSON.stringify(n), run: () => desk.putNote(n) });
       }
       /* opened: the model's mapped items, then the stored entries nothing maps to; newest first, cut to the limit */
@@ -249,7 +253,7 @@ export function createProfileStore(options) {
         }
         if (readRaw(p.key) !== before) { written[p.part] += 1; saved.push(p.key); }
       }
-      return { ok: true, written, notPlaced, probed };
+      return { ok: true, written, notPlaced, skipped, probed };
     } catch (e) {
       const c = codeOf(e, "bad-model");
       return refuse(c === "storage-unavailable" ? c : "bad-model", messageOf(e) || undefined);
