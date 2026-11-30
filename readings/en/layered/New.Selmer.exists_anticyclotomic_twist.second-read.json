@@ -1,0 +1,43 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "f0704830e07dfdf36a2ee7c3fda078e7438e8fd2fba64aed1154238b79a6efd1",
+  "steps": [
+    "ec51269571f749299e06863c8ba3b6666e153ae6c0a59efd83c3f8c97ba9f952",
+    "2b0a31cae8fc42fa8a8e2f539e845285924fdf099d7df0acffb26984760f2f86",
+    "6116dfc345691211d6b416902ecc7329926e555e9ee0ffd5ae61459acd351c4f",
+    "161643e0b0a85903a0b8d0ddccbea1dee4c3ffcba70894f9797de68c9f6515a5",
+    "f188ec3701f6ce1906db3bcaee8d57370a3fb120f83a34cdc89233383c2d35ae",
+    "373e95af3e85f4e76b30e00652e6c40c56314c1a56af304a45b726bd8a6f05c5",
+    "2b8d7bf83401dc7276b25070e9b7028c36de262b373f7d295a8a82974357d912",
+    "9883e8a6a034275d8698cc4556e071501f94fde09b9720750bb7ec7f113e9bf6"
+  ],
+  "uses": [
+    "99880c4ddf680480860e3a1225f9ed7a25c28596a34463dabc4b2acd7243f834",
+    "a6371626858072d2144fafc316d10e34570d98363b3a7150926f95b88534effa",
+    "b0205ea6c2b165a08da0797c5597e8afa6fbcaf8fc5cf4dbd49cda0009bc4d7f",
+    "ca8d4eba169644db66b300cadf78c5224020851549bd79c64e0b06a0ce4b7147",
+    "c2a3251e8104c47906a87758d62e1ad66b47a8fa099c26a13a0eb0d7ce9d5445",
+    "f4346b94558ca66450657b6d6ec04a27e2b4aca3a39d24f60fe94c4084b39f99",
+    "c0636d50adcf67e7b5529db057a3fd86d808555d39a68c9dd75d7966d12b6e75",
+    "c1b129e4f22cb44ba91b282fc62f3662e90ec791d5f8615aeea00e9273c52539",
+    "54e390071e462a0aa85a94aa6e9a0e5c6e9856cff0a037b8aa3630108e75bad8",
+    "4dda014b65b961cc6b5364a400af6e07146f012df343d98b1c9bea7df2e91613",
+    "e3a0d90792f7277847098d8746f6b48c302f511bff5a3461f99ab5b68af748ff",
+    "1680abdd9d3fbafbd965b285a58a743739b97406a808712d424847f3c0342e3a",
+    "d3186e83eae185fcb3176298e91f9f2d20738478e738a06528891ab0992105cd",
+    "018446fd31c45a8bcff352d7a6be21ef444897c67e28cddaee855db2ef7657d0"
+  ],
+  "not_opened": [
+    "61025eced8c751238b9ff50f38e8e7d0256dc634166b32c6a2b2b2a80c627886",
+    "4e3220daec178d0bcc349b29282b520225e9e1632a513078f53bd9facae132e1"
+  ],
+  "about": "1a53a51ecf02aed60c9da6b5113774b17e7749d934a7835cd34bd2ba435252e1",
+  "statement": "Let E be a CM field, ℓ a prime, v the valuation with v(ℓ) = 1, O the integers of a finite Galois extension of ℚ_ℓ with lengths scaled so that O/ℓ has length 1, S₀ a finite set of places of E containing those above ℓ, and g₀ inertial at a place of S₀ prime to ℓ. Given finitely many Selmer data T_i and Stickelberger systems Y_k, with the torsion level of O large for the data, and m ≥ 1 and ε > 0, there are an auxiliary set Q of primes and a character ψ of Gal(ℚ̄/E) such that each ψ^j, 1 ≤ j ≤ m, comes by y ↦ y/ȳ from an idele class character of tame level Q trivial above ℓ, has ℓ-power order, is ramified at every prime of Q, has each Selmer length at most β_T + ε and each v(ψ^j(Θ_Q)) at most β_Y + ε, and has Σ v(ψ^j(γ_w) − 1) ≤ ε over Q and its conjugates, for any tame generators γ_w.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "3cf1e8c163f04c9cf83aa64f96fcd3bbd3407f5113ae7bf077cf599184928d71"
+  }
+}
