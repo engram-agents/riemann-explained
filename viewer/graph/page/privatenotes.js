@@ -552,3 +552,4 @@ export function createDesk(opts = {}) {
 
   return { addNote, updateNote, getNote, noteState, deleteNote, listNotes, attachNote, markOpened, recent, setStopped, stopped, exportAll, exportUnreadable, previewImport, importFile };
 }
+export { parseNote as parseNoteRecord };
