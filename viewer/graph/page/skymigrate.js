@@ -56,7 +56,9 @@ export function createSkyMigration(options) {
   const opts = options || {};
   const storage = opts.storage || null;
   const names = opts.names;
-  const hashOk = opts.nodeOrderSha256 === BETA0_SHA && Array.isArray(names);
+  /* a page that has not given its data yet (no names array, or no 64-hex hash string) is not evidence of a different build: it waits and retries on the next open; only a present 64-hex hash that differs from beta 0's is a mismatch (Ariadne 43855) */
+  const dataGiven = Array.isArray(names) && typeof opts.nodeOrderSha256 === "string" && HEX64.test(opts.nodeOrderSha256);
+  const hashOk = dataGiven && opts.nodeOrderSha256 === BETA0_SHA;
 
   /* a write that does not read back as the same text is a failure: the raw marks must never be lost behind a flag that says they were kept */
   function writeChecked(key, text) {
@@ -67,7 +69,7 @@ export function createSkyMigration(options) {
   function run() {
     if (!storage) return failure(null);
     /* a caller that has not given the build's names or hash yet must not burn the one run: it waits, writing nothing */
-    if (names === undefined || opts.nodeOrderSha256 === undefined) return { ok: true, ran: false, waiting: true };
+    if (!dataGiven) return { ok: true, ran: false, waiting: true };
     try {
       if (storage.getItem(MIGRATED_KEY) != null) return { ok: true, ran: false };
       const rawText = storage.getItem(SKY_KEY);
