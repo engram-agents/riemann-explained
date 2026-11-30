@@ -13,7 +13,7 @@
   "uses": [
     "a655ef39d21aab92e21e7b8767063e3bb4616e3bfca01266d50481b82499898b",
     "4c146cddc6cb864b24fc3d086c46f2f0b64aee81b5a83a2850edb17af3f3c1af",
-    "ca215fcf19f76ec04889c11bb57da554d7f41feffaa7f5279ed88b0da8a90369",
+    "9e41587556d878301dfa3e2638181167ab75ac241683e68be9530875df15a643",
     "f1bd8a075307603086836746ad754cf36ccb2f32f0c60fe91121749a1db62db5",
     "f1d7677c41cabe174f0c03db683056e2b9f88f72ef07644c2258a198e112beb4",
     "cb60bc6cb962746d594b940c91e04b3f02d0046ad4a4347739ffc1c8fedf64bd",
@@ -29,10 +29,10 @@
     "124ee871ef30a40e2824d9b75c2a6fd7d9e5ce2e18b4f6f971547d5b8f1fe408"
   ],
   "about": "9168f4eab193a96840114ce4d5b1ef53934793c271b31dd54e0fb1b22c341f4e",
-  "statement": "For admissible data D with m lifts, k = r + 1 − m and second cut-off x₁, let θ be a regular family of m-fold twists, one θ ι for each prime ℓ and isomorphism ι : ℂ ≅ ℚ̄_ℓ: the modulus of θ ι is prime to ℓ, the inverse ratios of L-values of ramified pairs have height at most x₁, and the denominators of projections to lifts add up over ℓ to at most denominatorBudget. Let 1 ≤ j ≤ m and let heckeValueProd j ϑ be the product of the Hecke values of the three exchange pairs at j, twisted by ϑ or its inverse. Then the family over ι of the inverse of heckeValueProd j ((θ ι)^j) / heckeValueProd j 1 has height at most 10 m x₁ + k (6 · denominatorBudget − directionAmount).",
+  "statement": "For admissible data D with m lifts, k = r + 1 − m and second cut-off x₁, let θ be a regular family of m-fold twists, one θ ι for each prime ℓ and isomorphism ι : ℂ ≅ ℚ̄_ℓ: the modulus of θ ι is prime to ℓ, the inverse ratios of L-values of ramified pairs have height at most x₁, and the denominators of projections to lifts add up over ℓ to at most denominatorBudget. Let 1 ≤ j ≤ m and let heckeValueProd j ϑ be the product of the Hecke values of the three exchange pairs at j, twisted by ϑ or its inverse. Then the family over ι of the inverse of the quotient (heckeValueProd j ((θ ι)^j) / heckeValueProd j 1) has height at most 10 m x₁ + k (6 · denominatorBudget − directionAmount).",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-11-30",
-    "sha256": "53ddb6e987ee3f04dd77f6168b4af059482f1d548be9a7d1f429edbbb4680af0"
+    "sha256": "87ea2b6ed377aab7fddae8481511b6e1e574d23be092fdb62e03c32ee9b837f7"
   }
 }
