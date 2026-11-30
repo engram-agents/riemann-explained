@@ -1,0 +1,35 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "72260c4af4f985cdc11ebac44fa66612e92f1cac466ccc6e091d7e18ae4ad300",
+  "steps": [
+    "55520b174da2ed8d56d78ceef18fa67feda4abdaf2760111e6fdae87d1f2fd20",
+    "df6bff5af8a983d33c9316316cc28f891d0e793bd7484c1d777553937788d41d",
+    "201f1b6865daba9b4d52016974ef088e2e0b715ac79d106a1f09fab8e24baa3e",
+    "4e8fca701e516813e3c46bce489cf64c97d68c5ee5299128a6c8ef16e8f7800d"
+  ],
+  "uses": [
+    "d7ca881ee1a957a6b59ee1964586a3d67bb711e274ba58c127b9e55c9c573d64",
+    "8708ea16dcfbad08439757328b99a7a487f4d2db9812f7e64948925fe82fe96e",
+    "9d2a2080b10b78609b094a3d7552867d37c204eabfd986b31d4596d6e8c05028",
+    "0ba4e3903ac3712cad6e27d2610c6706a0094cb52afb65e8e0a816dcfd605cd0",
+    "e43688010960ae62d79b2b8dd1983e0f36f405f398748827a152078cbddce4e8",
+    "56e7c00a3815c6b51ce5c8c2c1aa21a855c69f78ef2b40c5f348f1ef36e6f0d2",
+    "c5e3f4d8adcae88760b93f7bb225098ac7caf76155b111dbaa0b367ad1eefd70",
+    "d20924f769eeef8f531191e3721114a355e7a7fb40522ddbee5bc818f361c956",
+    "630a5bdf2bcf43094881c103585b9561e0a1cfeff97cdaf9d47012504800647e",
+    "f60f4f15f98816efa81d517b735f5d7f68fd51282eda1f947f135404b09c8d39",
+    "d950e4f0d40e1c76f09948eac6f31a2c5cdc0fc20ac0735208ba0acc99f62870",
+    "f9144be8d29134894cf263b79ed4cbc89eace97ab1045f270c277ad55791868e",
+    "adb6ba80fceeca9ff7efdc20d684a2d38c3a56ddda12745715b41d0bc49b0f83",
+    "6d45322ac04602446fef4b0284c1d39f8003847f3d7db7fa3fde404cf64177e5"
+  ],
+  "not_opened": [
+    "9bc09957ea0ae6f1d62e243b067ff018c14bc7cc1566d5d716adc4f02864ade6",
+    "cdf17fdc517ef4eb07061d0482c5c7bf2af72425e9ea603241f8500bc810fda1"
+  ],
+  "about": "2b68918e2f6890d120b51b77808578091f16d6f6dde550bdf5e2fa475f873757",
+  "statement": "For admissible data D with m lifts there are numbers c ϑ ≠ 0, one for each m-fold twist ϑ, with ‖c ϑ‖² equal to f(ϑ)² times a real constant and a fixed integer power of N(ϑ), the product of the norms of the places of the modulus of ϑ, where f is the product over i, j < m of the turn ratios turnRatio i j; path data Ψ ϑ on the last path of the grid, with values sums of at most lastPathBound ϑ roots of unity; and a number η and a linear map res from the forms of level 𝔟 at Ỹ^m_0 onto the forms of principal level on Y₀, such that for every ϑ, conjugate form y′ on Y_m and form φ of level 𝔟, the index of levelY ϑ m times ∫ y′ · lowerChainUpTo ϑ m (res φ), over the adelic group of Y_m modulo its rational points, equals η · lastPathPeriod (Ψ ϑ) (y′, φ) / c ϑ.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "9265a8c0c1b744300a77cb6b4257f2af8fe20087eeaa5940fca54656a0bb01f3"}
+}
