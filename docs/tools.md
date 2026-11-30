@@ -600,6 +600,7 @@ edge flag is a bit field: 2 = used in the proof) with their doc-strings, the not
 it writes `DIR/NAME.md` (default `drafts`) by exclusive create, never over an existing file and never inside `--pub` or `--src`, and only if
 the skeleton passes `check_layered_readings`. Every free text of the skeleton is `TODO`.
 `--repo DIR` (or the environment variable `READKIT_REPO`; the option wins) names the repository root whose `tools/check_layered_readings.py` `kit` and `check` load; the default is the `tools/` folder holding `readkit.py`. A checker that is missing, cannot be loaded (including one that exits at import), has no `check_reading`, or crashes when called is refused in one line, exit 2 (never a traceback, and never exit 1, which means the checker refused the reading); a missing or unloadable one is refused before any output.
+A term-mode proof, whose whole proof is a term after the top-level `:=` on the statement's own last line, gets a kit: that one line is the PROOF and the skeleton's single step; a statement with neither proof lines nor such a term is still refused.
 A star whose record in the atlas is `null` (one star of the release, 1323) has no source record: as a use it is listed `(no source
 record)`, and whether it is a definition is decided from its display name alone; as the NAME of `kit` it is refused with one line.
 `check FILE.md --pub DIR [--repo DIR]` runs the repository checker, refuses a reading with a `TODO` left and a reading whose statement id is not a star,

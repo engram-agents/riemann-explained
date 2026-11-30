@@ -63,6 +63,15 @@ CONTRACT (cases, prefix RK-; the cases were written before the code and are run 
               folder before and after.
  RK-FLOOR     The version guard of `check_python_floor.py` is the first statement of this file after the docstring, and
               `check_python_floor.py` passes with this file present.
+ RK-TERM      A star whose whole proof is a term on the statement's own last line (`theorem t : P := foo x`, no indented lines after it)
+              gets a kit: when no proof lines follow `statement_last_line` and that line holds a top-level `:=` with non-empty text after it,
+              the proof window is that one line. PROOF prints the WHOLE line with its number (not only the text after `:=`), the single
+              skeleton step cites `{lean lines N-N}` with that line, USES is computed from the edges as for any star, and the kit exits 0.
+              A statement with no proof lines and no such `:=` (a `:=` at the end of the line, only a comment after it, an axiom) is still
+              refused in one line, exit 1, no skeleton. The `:=` is the FIRST one at bracket depth 0 ( ) [ ] { } ⟨ ⟩, outside a `--` comment
+              and a string, whose text before it (since the previous `:=`) holds no `let`. LIMIT: this is a one-line reimplementation, not
+              the atlas builder's rule (`build_lean.py` is not read), so `have`/`fun`/`match` forms and a `:=` inside a multi-line bracket
+              opened on an earlier line are not modelled; a bare `by`/`do` after `:=` counts as text.
 LIMIT. A reading of the skeleton is the reader's: every line of it must be rewritten. The tool does not know whether a Lean name or a line
 range of a reading is right beyond the checks above; the host build decides names, and a human reads the mathematics.
 """
@@ -390,6 +399,35 @@ def proof_window(lines, stmt_end):
     return a, b
 
 
+def term_proof(line):
+    """The text after the top-level `:=` of one source line, or None when there is none or nothing but a comment follows (RK-TERM).
+    Top level = bracket depth 0, outside a `--` comment and a string, and no `let` since the previous `:=` (the `:=` of a `let` is not
+    the proof's). The first such `:=` decides; a one-line approximation of the atlas's rule, not a port of it."""
+    depth, seg, i, n = 0, 0, 0, len(line)
+    while i < n:
+        c = line[i]
+        if line.startswith("--", i):
+            return None
+        if c == '"':
+            i += 1
+            while i < n and line[i] != '"':
+                i += 2 if line[i] == "\\" else 1
+        elif c in "([{\u27e8":
+            depth += 1
+        elif c in ")]}\u27e9":
+            depth = max(0, depth - 1)
+        elif line.startswith(":=", i):
+            if depth == 0 and not re.search(r"\blet\b", line[seg:i]):
+                text = line[i + 2:]
+                cut = text.find("--")
+                text = (text if cut < 0 else text[:cut]).strip()
+                return text or None
+            seg = i + 2
+            i += 1
+        i += 1
+    return None
+
+
 def _indent(line):
     return len(line) - len(line.lstrip())
 
@@ -517,6 +555,8 @@ def _gather_kit(sky, pub, src, name):
         _err("readkit: cannot read the source file %s: %s" % (os.path.join(src, file), e))
         return 2
     a, b = proof_window(lines, stmt_end)
+    if b < a and 1 <= stmt_end <= len(lines) and term_proof(lines[stmt_end - 1]):
+        a = b = stmt_end                  # term-mode (RK-TERM): the proof is the term on the statement's last line
     if b < a:
         _err("readkit: no proof lines follow line %d of %s (a statement with no indented proof): no kit for %s" % (stmt_end, file, sid))
         return 1
@@ -854,7 +894,11 @@ _MAIN = ["/-- **Main result.** The main statement. -/",
          "  rfl",
          "",
          "theorem next : True := trivial",
-         ""]
+         "",
+         "theorem term_ok : True := trivial",
+         "theorem dangling : True :=",
+         "theorem dflt (x : Nat := 3) : True :=",
+         "axiom ax : True"]
 
 
 def _make_world(root):
@@ -864,7 +908,10 @@ def _make_world(root):
     _write(os.path.join(pub, "stars.json"), json.dumps({"names": _NAMES, "display": _DISPLAY}))
     recs = [["Main.lean", 1, 2, _TEXT[i], 0] for i in range(12)]
     recs[3][0] = "Missing.lean"            # star 3: its source file does not exist
-    recs[9][1:3] = [11, 11]                # star 9: the statement ends on the last line with text, so the proof window is empty
+    recs[5][2] = 13                        # star 5: the whole proof is a term on the statement's last line (term-mode)
+    recs[9][1:3] = [14, 14]                # star 9: the statement ends on a line ending in `:=`, nothing follows: refused
+    recs[8][2] = 15                        # star 8: the only `:=` on the last line is a default argument inside brackets: refused
+    recs[4][2] = 16                        # star 4: no `:=` on the last line at all (an axiom): refused
     _write(os.path.join(pub, "lean", "000.json"), json.dumps(recs))
     _make_edges(pub, 5, out_rows, in_rows)
     _write(os.path.join(src, "Main.lean"), "\n".join(_MAIN))
@@ -1149,6 +1196,37 @@ def _t_window(tmp):
     _eq(proof_window(L, 1), (2, 3), "the window starts at statement_last_line + 1 even when that line is blank")
     a, b = proof_window(["thm := foo", "next"], 1)
     _true(b < a, "no proof lines: an empty window")
+
+
+@_case("RK-TERM")
+def _t_term(tmp):
+    T = "New.zeta_zeros_on_line New.grh"
+    _eq(term_proof("theorem riemannHypothesis : RiemannHypothesis := " + T), T, "the text after the top-level :=")
+    _eq(term_proof("theorem t (x : Nat := 3) : P := foo x"), "foo x", "a := inside brackets is not the proof's")
+    _eq(term_proof("theorem t (x : Nat := 3) : P :="), None, "only a default argument, nothing after the real :=")
+    _eq(term_proof("theorem t : let n := 1; P n := foo"), "foo", "a := of a let is not the proof's")
+    _eq(term_proof("theorem t : P := foo -- why := not"), "foo", "a trailing comment is not the proof")
+    _eq(term_proof("theorem t : P :=   -- the proof follows"), None, "a comment after := is no proof")
+    _eq(term_proof("axiom ax : True"), None, "no := at all")
+    _eq(term_proof("theorem t : P :="), None, "nothing after :=")
+    pub, src, _o = _make_world(os.path.join(tmp, "w"))
+    out = os.path.join(tmp, "drafts")
+    code, so, err = _run(["kit", "New.D.Wrap", "--pub", pub, "--src", src, "--out", out])
+    _eq(code, 0, "term-mode kit exits 0 (stderr %r)" % err)
+    _true("proof 13-13" in so, "FILE line: proof 13-13 (got %r)" % so)
+    proof = so.split("\nPROOF\n")[1].split("\n\nSTEPS")[0]
+    _eq(proof, "   13  theorem term_ok : True := trivial", "PROOF prints the statement line with its number")
+    t = _read(os.path.join(out, "New.D.Wrap.md"))
+    _eq([ln for ln in t.split("\n") if re.match(r"\d+\. ", ln)], ["1. TODO {lean lines 13-13}"], "the single step cites the statement line")
+    _eq([ln for ln in t.split("\n") if ln.startswith("- TODO") and "{lean " in ln], ["- TODO lastlemma: TODO {lean New.L.lastlemma}"],
+        "USES computed from the edges as for any star")
+    refusals, _rep = _load_checker().check_reading(os.path.join(out, "New.D.Wrap.md"), statement_id="New.D.Wrap")
+    _eq(refusals, [], "the checker refuses nothing")
+    for name in ("New.L.lastlemma", "New.L.def_word", "New.L.both"):
+        o2 = os.path.join(tmp, "d2")
+        code, _so, e = _run(["kit", name, "--pub", pub, "--src", src, "--out", o2])
+        _true(code == 1 and len(e.strip().split("\n")) == 1 and "no proof lines follow line" in e, "%s: refused in one line (got %r)" % (name, e))
+        _true(not os.path.exists(o2), "%s: no skeleton written" % name)
 
 
 @_case("RK-REPO")
