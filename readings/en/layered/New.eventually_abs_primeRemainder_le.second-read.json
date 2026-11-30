@@ -28,5 +28,5 @@
     "95902bd8b27d80981075123008e6523bae26d8ef5a4bb52fe64d974077b4bf5b"
   ],
   "about": "c05de858ecdc549495b533071a0f30f561c8209a6c55538a42aa2b9015edf839",
-  "statement": "For `d` an odd prime and `q ≥ 1` prime to `d`: for every natural number `B`, `|R_q(y)| ≤ (log y)^{-B}` for all large `y`."
+  "statement": "For `d` an odd prime and `q ≥ 1` prime to `d`: for every natural number `B`, the remainder `R_q(y)`, the error of a weighted sum over prime powers `n ≡ 1` modulo `q` from its expected size `log y / φ(q)`, satisfies `|R_q(y)| ≤ (log y)^{-B}` for all large `y`."
 }
