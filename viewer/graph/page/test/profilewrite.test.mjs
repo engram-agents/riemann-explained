@@ -185,3 +185,21 @@ test("WP10d a value that is not plain JSON data (a Map, Set, RegExp, class insta
   for (const v of [new Map([["a", 1]]), new Set([1]), /x/, new Box(), new Date(0)]) { const p = clone(read(RICH)); p.sections.settings.values = v; BADW(p, "bad-model"); }
   { const p = clone(read(RICH)); p.sections.settings.values = Object.create(null); assert.equal(writeProfile(p, { saved: SAVED }).ok, true, "a null-prototype empty object is plain data"); }
 });
+
+/* ---- follow-up from Aleph's colleague read of PR 254: a key in profile.sections that is not one of the six known names was dropped and the write said ok (WP4: a model that differs from its read-back is bad-model) ---- */
+test("WP11 a key in profile.sections that is not a known section name is refused with bad-model (it would be silently dropped); the six known names and an absent stopped still write", () => {
+  const base = () => clone(read(RICH));
+  for (const key of ["extra", "future_thing", "Marks", "marks ", "constructor", "toString"]) { const p = base(); p.sections[key] = { v: 1, items: [] }; BADW(p, "bad-model"); }
+  { const p = base(); Object.defineProperty(p.sections, "__proto__", { value: { v: 1 }, enumerable: true, configurable: true, writable: true }); BADW(p, "bad-model"); }
+  { const p = base(); Object.defineProperty(p.sections, "hidden", { value: 1, enumerable: false }); assert.equal(writeProfile(p, { saved: SAVED }).ok, true, "a non-enumerable property is not a section of the model"); }
+  { const p = base(); delete p.sections.stopped; assert.equal(writeProfile(p, { saved: SAVED }).ok, true); }
+  { const p = base(); p.sections.stopped = null; assert.equal(writeProfile(p, { saved: SAVED }).ok, true); }
+});
+
+test("WP11b (reviewer round 1 on PR 258) a symbol key or an inherited enumerable key in profile.sections is refused too; an explicit stopped: undefined writes the same text as an absent one", () => {
+  const base = () => clone(read(RICH));
+  { const p = base(); p.sections[Symbol("x")] = { v: 1 }; BADW(p, "bad-model"); }
+  { const p = base(); p.sections = Object.assign(Object.create({ extra: { v: 1 } }), p.sections); BADW(p, "bad-model"); }
+  { const a = base(); a.sections.stopped = undefined; const b = base(); delete b.sections.stopped; assert.equal(W(a).text, W(b).text); assert.ok(!W(a).text.includes('"stopped"')); }
+  { const p = base(); Object.defineProperty(p.sections, Symbol("hid"), { value: 1, enumerable: false }); assert.equal(writeProfile(p, { saved: SAVED }).ok, true, "a non-enumerable symbol is not a section of the model either"); }
+});
