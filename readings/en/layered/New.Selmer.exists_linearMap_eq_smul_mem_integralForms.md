@@ -41,5 +41,5 @@ This is the operator for one lift generator: a map `G` on forms that has every l
 
 ## Not opened
 - The proof of the operator at a base system (7.3.404), where the Selmer length, the ramification and the local defect enter the bound.
-- The proofs of the base data, the stable spans, the agreement off the weak lifts and the two diagonal-operator lemmas.
+- The proofs of the base data, the stable spans, the agreement at the weak lifts and the two diagonal-operator lemmas.
 - The definitions of the type projection, the normalised representation, the Hecke polynomial at the lift's root and the twisted lattice.
