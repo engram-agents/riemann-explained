@@ -2,31 +2,32 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-11-30",
-  "order": "e0a577481a618922384cd5530e77b1727e8d33a2d3c057d61be426f3f6546979",
+  "order": "14217bc600805fa3d44ec75c637d198db94b6ac13fa529fd1530fb23a9777ae9",
   "steps": [
-    "4407f9857a771917ead5d7bfa1a61eb9c50050dbc59c637fbd8fe340a76ebd6b",
-    "758d88cffaa09259c4cfc8de947e3edef30bcac176b288ad8742554f162a9eac",
+    "18ba4622ce9ecf9044717720720c2b7c6b841a9e6bd6bf96ac52bafd9e6ec765",
+    "096d71a73efd4773356b5856bcdc6bc0ae42d297a4ffc44614b382899076b086",
     "2a02ed7ca7a2ef87a9633dc1e31cc71824d62191727e24b1f2febc0b79e23e94",
-    "767a6bb2127336275f8d2c87b18c71c31c568fe160436f51b8a082e7464dcf97"
+    "93df0e867687b341046b92aaff505f32f969bbf67626f08cf5c14e825d71030c"
   ],
   "uses": [
-    "c4b1622d36cba52931c7e19a1e6452439567814ba51a35db4f77b27a7b57096d",
+    "90be2b178114708d8c5ba9d5dc07fe96cca2d71e06e9a22c7333424c08b74315",
+    "9a1bd382d7f6febecc01b1904590edddeee470bb848ac27312cec87b770e94d5",
     "87ea8065f7baeb60619c0b55fa82bc1abd13d7a0e0b7463c8de9abc4dfdff4ef",
-    "ebf7d0efc74572392d71c0199d6493d207b139ced2ac0e525819cc43e24440bd",
+    "dd8d98d1be95b765b20745e321f4e041eeddf83638e36a3138dbff89f2b5e322",
     "79e8b291dc9136a708549aa5fae624d316c122f502ca1e26304d0134076eef3b",
     "3f0e81b3710b480fdece9d6ee101ad6055ae1b7175a6b0ccc10a7819a38a18bc",
-    "a29c0cb39fca81b689e5307c8cf99625a55d4312464efc74898a136ee13c29a9",
-    "aeeb51e5157641e30c02df0538e42f1a0b36c056b1415e9715c9e2a114bf559f",
+    "2658d829a064c652264cec243bd115c43d778cc20efbe0a1fdebc9deeadcb558",
+    "66b2c24baf9360f681a018f8fe3e9afe9c872d2b7ff21e030ce111883b299938",
     "abd89aa77163d92ce8c74f54d1f12383863b4113e768c70a093a43936019c1af",
-    "409c1f5674f60f8f2c26c5e3cc4dded0d3934946faaf6d81923cc9986a11b7e6",
-    "43d5e71bf0416cda6e8a91a864a7342d5e46a947faaf6787d8b64c1acc5c31fe",
-    "88f9e22a8b2aee91212fc75db7fc71a6a81ac7a626ccfcc9d00cd3afd8232ea1",
+    "8fdbcafc3a4ac5a4627c0b05ebc3f54295f2fb9dcefd3f4bd888d9f0d0a18498",
+    "f1747d0105c2edac045cb706e0587f4f9d0c09a25a6cebc377fab0ba7b347939",
+    "bb57d08967e13dd8f490bfee5e77fd90e1b4da6859ed0f9983dd9935846d2e36",
     "eacbe43ce1af60c6a86e839d812eb7eccc566d1e6abaaa803dc0f97630763448"
   ],
   "not_opened": [
     "cbc288af99fb801367bcd40b25fe577c29ee7bc1cce5b8f827b4d80408bc24ce",
     "e4c1c3f5aa11e4949932ecf2bae26f5635856163be78db2b7907f16feb1e5ba0"
   ],
-  "about": "11b4af1b9c1a27360c08b7049202484d44cf41c01a8a8ce5e3ea12621be4a620",
-  "statement": "An operator that the edge Hecke operator descends to is onto its lattice modulo p^m, up to a colength of at most (3 c_div + θm) times the number of coordinates."
+  "about": "99fa6ec5308e6b3d069438d799e57a7cb19a1377ee3bf918952abe3f7508c437",
+  "statement": "Let p be a non-unit of a valuation domain of characteristic 0, and let the degree of the forms be large for the block size and the share θ of exceptional elementary divisors. If an operator Y satisfies Y ∘ f = f ∘ A, where A is the edge Hecke operator of a Frobenius cycle, then Y keeps the image L of f, and for every m the module Y L + p^m L has colength in L dividing p^l for some l at most (3 times the divisor constant plus θ m) times the number of coordinates."
 }
