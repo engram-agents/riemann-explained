@@ -600,9 +600,9 @@ synonyms and collisions, the source inconsistencies and the reading fixes. It wr
 `readings/` is read under `--repo`, any other under `--src` (the Lean source root, `.../grh-lean/grh/src`); `--stars` is the atlas `stars.json`
 (parallel lists `names` and `numbers`). It checks the schema (a list of rows, such as the site build's `--maths-notation` draft table, is refused,
 not misread), the closed key sets of every row, unique ids and symbols, the shape of an id (`New.Data.t` or `<name>#<binder>`), that each locator
-names a file and a line that exist, that a synonym's or collision's `text` is on its line, that a collision with a `status` starting `fixed` no
-longer has its `text` on its line (it would have regressed), that the defining line holds `defined_at.text` or else the id's last part as a token
-(not next to a letter, digit, `_`, `'`, `′` or `.`), that `defined_at.site` is the star's number (null for a name that is not a star), and the
+names a file and a line that exist, that a synonym's or collision's `text` is on its line as a token, that a collision with a `status` starting `fixed` no
+longer has its `text` on its line as a token (it would have regressed), that the defining line holds `defined_at.text` or else the id's last part as a token
+(a token is not preceded or followed by a Unicode letter or digit, `_`, a subscript digit `₀`-`₉`, `'`, `′` or `.`: `t` is not in `t_D`, `t₀` or `x.t`, `e` not in `e′`, and `t'` is in `t' ≤ D.t`; the same rule for the text of a synonym, a collision and a regression), that `defined_at.site` is the star's number (null for a name that is not a star), and the
 inconsistencies and fixes (a fix's `where` is free prose and is not resolved). Unless `--no-pin-check`, `git rev-parse HEAD` in `--src` must equal
 `source.commit`; if git cannot answer, the run is exit 2 and the line names `--no-pin-check`. Refusals are one line each,
 `NOTATION-<CODE> <row or entry id> <field>: <why>`, with the codes `SCHEMA`, `ROW`, `UNIQUE`, `ID`, `WHERE`, `TEXT`, `REGRESSED`, `DEF`, `SITE`,

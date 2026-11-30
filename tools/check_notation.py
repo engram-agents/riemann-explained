@@ -24,9 +24,12 @@ CONTRACT (cases are named by these tags; the self-test plants small fixtures, on
              matches `[^\\s:]+:[1-9][0-9]*` as a whole; the file exists under the root its prefix picks; the line number is at most the
              file's line count (lines are split on LF, a final LF adds none). A path with a `..` part or a leading `/` fails the format.
              Else `NOTATION-WHERE` naming the locator and which of `format`, `no file`, `no line` failed. A file that is not UTF-8 is `no file`.
- NOT-TEXT    A synonym or a collision WITHOUT `status`: its `text` occurs on the cited line (a substring of the exact code points, no
-             normalisation), else `NOTATION-TEXT`. A collision WITH a `status` that starts `fixed` records a clash already fixed: its
-             `text` must NOT occur on the cited line, else `NOTATION-REGRESSED`. Any other `status` is `NOTATION-ROW`.
+ NOT-TEXT    A synonym or a collision WITHOUT `status`: its `text` occurs on the cited line AS A TOKEN (the exact code points, no
+             normalisation; the token rule of NOT-DEF: the occurrence is not preceded or followed by a word character, that is a Unicode letter
+             or digit, `_` or a subscript digit ₀-₉, nor by `'`, `′` or `.`), else `NOTATION-TEXT`. So `t` is not found in `t_D`, `t′` or `x.t`,
+             `e` not in `e′`, and `t'` is found in `t' ≤ D.t`. A collision WITH a `status` that starts `fixed` records a clash already fixed:
+             its `text` must NOT occur on the cited line as a token (the same rule), else `NOTATION-REGRESSED`; a text that is only part of a
+             longer token there is no regression. Any other `status` is `NOTATION-ROW`.
  NOT-DEF     The `defined_at.where` line holds the defining text: `defined_at.text` when present (a substring), else the id's last part (after
              the last `#` if there is one, else after the last `.`) as a TOKEN: not preceded or followed by a word character (a Unicode letter or
              digit, `_`, a subscript digit), `'`, `′` or `.`. Else `NOTATION-DEF`.
@@ -373,12 +376,12 @@ def check(data, repo, src, stars, head=None):
                 line = locate(rid, field + ".where", e["where"])
                 if line is None:
                     continue
-                on_line = e["text"] in line
+                on_line = has_token(line, e["text"])
                 if "status" in e:
                     if on_line:
-                        refuse("REGRESSED", rid, field + ".text", "recorded as %r but %r is still on %s" % (e["status"], e["text"], e["where"]))
+                        refuse("REGRESSED", rid, field + ".text", "recorded as %r but %r is still on %s as a token" % (e["status"], e["text"], e["where"]))
                 elif not on_line:
-                    refuse("TEXT", rid, field + ".text", "%r is not on %s" % (e["text"], e["where"]))
+                    refuse("TEXT", rid, field + ".text", "%r is not on %s as a token" % (e["text"], e["where"]))
     ids = set(seen_id)
     seen_inc = set()
     for i, e in enumerate(data["source_inconsistencies"]):
@@ -883,14 +886,31 @@ def _selftest_cases():
                    sorted([("WHERE", "A.foo", "defined_at.where"), ("WHERE", "A.foo", "synonyms[0].where"), ("WHERE", "A.foo", "collisions[0].where"),
                            ("WHERE", "inc-001", "where[1]")]))
 
-    @case("NOT-TEXT", "[NOT-TEXT] a synonym or collision without status: the text is a SUBSTRING of the cited line (`t` is on the `t_D` line); a text not on the line is NOTATION-TEXT; exact code points: é composed is not on a line with e + U+0301")
+    @case("NOT-TEXT", "[NOT-TEXT] a synonym or collision without status: the text is a TOKEN of the cited line (`t` is NOT on the `t_D` line); a text not on the line is NOTATION-TEXT; exact code points: é composed is not on a line with e + U+0301")
     def _():
         t_sub = _mut(lambda t: t["concepts"][1]["synonyms"].append({"text": "t", "where": "A/B.lean:4"}))
         t_miss = _mut(lambda t: t["concepts"][0]["synonyms"][0].update(text="u"))
         t_coll = _mut(lambda t: t["concepts"][0]["collisions"][0].update(text="u"))
         t_norm = _mut(lambda t: t["concepts"][0]["synonyms"][0].update(text="é"))
         return _eq(([c for c in _codes(t_sub) if c == "TEXT"], _refs(t_miss), _refs(t_coll), _refs(t_norm, lean={"A/B.lean": LEAN_B.replace("def foo", "é def foo")})),
-                   ([], [("TEXT", "A.foo", "synonyms[0].text")], [("TEXT", "A.foo", "collisions[0].text")], [("TEXT", "A.foo", "synonyms[0].text")]))
+                   (["TEXT"], [("TEXT", "A.foo", "synonyms[0].text")], [("TEXT", "A.foo", "collisions[0].text")], [("TEXT", "A.foo", "synonyms[0].text")]))
+
+    @case("NOT-TEXT-EDGE", "[NOT-TEXT] the token edge: `t` is NOT on a line holding only `t_D` or `t′`, nor `t₀`, `xt`, `x.t`; `e` is NOT on `e′`; `t'` (ASCII apostrophe) IS on `t' ≤ D.t`; `t` IS on `(t, s)`, at the start and at the end of a line; the same text on the same line without the longer token passes")
+    def _():
+        def on(text, line):
+            t = _mut(lambda t: t["concepts"][0]["synonyms"].__setitem__(0, {"text": text, "where": "D.lean:1"}))
+            return [c for c in _codes(t, lean={"D.lean": line + "\n"}) if c == "TEXT"]
+        no = [("t", "t_D"), ("t", "t′"), ("t", "t₀"), ("t", "xt"), ("t", "x.t"), ("t", "t.x"), ("t", "t'"), ("e", "e′"), ("e", "e′_ℓ"), ("t'", "t'_ℓ"), ("t'", "t''")]
+        yes = [("t'", "t' ≤ D.t"), ("t", "(t, s)"), ("t", "t"), ("t", "a t"), ("t", "t + 1"), ("e", "e = e′"), ("t", "t_D and t"), ("e′", "e′ = 1")]
+        return _eq(([on(a, b) for a, b in no], [on(a, b) for a, b in yes]), ([["TEXT"]] * len(no), [[]] * len(yes)))
+
+    @case("NOT-REGRESSED-EDGE", "[NOT-REGRESSED] a fixed collision whose text is only part of a longer token on the cited line is not a regression (`t` on `t_D`, `e` on `e′`, `t` on `t₀`); the same text as a token there is one")
+    def _():
+        def fixed(text, line):
+            t = _mut(lambda t: t["concepts"][0]["collisions"][0].update(text=text, where="D.lean:1", status="fixed on main by PR 1"))
+            return [c for c in _codes(t, lean={"D.lean": line + "\n"}) if c in ("REGRESSED", "TEXT")]
+        return _eq(([fixed("t", "t_D"), fixed("e", "e′"), fixed("t", "t₀"), fixed("t", "x.t")], [fixed("t", "(t, s)"), fixed("e", "e′ = e")]),
+                   ([[]] * 4, [["REGRESSED"]] * 2))
 
     @case("NOT-REGRESSED", "[NOT-REGRESSED] a collision with a `fixed...` status: its text must NOT be on the cited line; absent is clean (no TEXT either), present is NOTATION-REGRESSED; a status that starts otherwise is NOTATION-ROW; a status does not make a synonym's text optional (a synonym has no status key)")
     def _():
