@@ -37,7 +37,8 @@ test("U2 a good section is read as it is, is not also kept as unknown, and is co
     assert.deepEqual(r.profile.sections.unplaced_sky_marks, { v: 1, node_order_sha256: hash, marks: { 3: "in progress", 12: "understood", "000": "objected" } });
     assert.equal(r.report.unplacedSkyMarks, 3); assert.equal(r.profile.kept.length, 0); assert.equal(r.report.unreadable, 0);
   }
-  const empty = rd(sec({})); assert.equal(empty.ok, true); assert.equal(empty.report.unplacedSkyMarks, 0); assert.deepEqual(empty.profile.sections.unplaced_sky_marks.marks, {});
+  const empty = rd(sec({})); assert.equal(empty.ok, true); assert.equal(empty.report.unplacedSkyMarks, 0); assert.equal(empty.profile.sections.unplaced_sky_marks, null, "a valid section with no marks reads as null (Ariadne: nothing to keep)"); assert.equal(empty.report.unreadable, 0, "readable, not unreadable"); assert.equal(empty.profile.kept.length, 0);
+  assert.equal(rd(sec({}, HEX)).profile.sections.unplaced_sky_marks, null); assert.equal(rd({ v: 1, node_order_sha256: "ABC", marks: {} }).report.unreadable, 1, "an empty section of the wrong shape is still unreadable");
   const w = "x".repeat(32); assert.equal(rd(sec({ 1: w })).report.unplacedSkyMarks, 1, "32 code points is allowed"); assert.equal(rd(sec({ 1: "\u{1F600}".repeat(32) })).report.unplacedSkyMarks, 1, "32 code points of 4 bytes each is allowed");
 });
 
@@ -80,6 +81,8 @@ test("U6 the writer writes what reads back exactly and refuses the rest as bad-m
   }
   const badValues = [sec({ abc: "a" }), sec({ 1234567: "a" }), sec({ 1: 5 }), sec({ 1: "x".repeat(33) }), sec({ 1: "a" }, "ABC"), { v: 1, marks: { 1: "a" } }, sec([]), { v: 2, node_order_sha256: null, marks: {} }, sec({ 1: "a" }, null, { more: 1 })];
   for (const b of badValues) { const m = model(undefined); m.sections.unplaced_sky_marks = b; const r = wr(m); assert.equal(r.ok, false, JSON.stringify(b)); assert.equal(r.code, "bad-model", JSON.stringify(b)); }
+  for (const e of [sec({}), sec({}, HEX)]) { const m = model(undefined); m.sections.unplaced_sky_marks = e; const w = wr(m); assert.equal(w.ok, true, "an empty section is not an error"); assert.ok(!w.text.includes("unplaced_sky_marks"), "and it is never written"); }
+  for (const e of [{ v: 1, node_order_sha256: "ABC", marks: {} }, { v: 1, marks: {} }, { v: 2, node_order_sha256: null, marks: {} }, { v: 1, node_order_sha256: null, marks: {}, more: 1 }]) { const m = model(undefined); m.sections.unplaced_sky_marks = e; const w = wr(m); assert.equal(w.ok, false, "a malformed empty section is refused, not silently omitted: " + JSON.stringify(e)); assert.equal(w.code, "bad-model"); }
   const keys = {}; for (let i = 0; i < 12001; i++) keys[i] = "a"; const big = model(undefined); big.sections.unplaced_sky_marks = sec(keys); assert.equal(wr(big).code, "bad-model");
   const bytes = model(undefined); bytes.sections.unplaced_sky_marks = sec(sectionOfBytes(262145)); assert.equal(wr(bytes).code, "bad-model");
   const edge = model(undefined); edge.sections.unplaced_sky_marks = sec(sectionOfBytes(262144)); assert.equal(wr(edge).ok, true);
@@ -121,17 +124,17 @@ test("U7c an incoming newer-version unplaced_sky_marks is skipped when the curre
 /* reviewer-fairy round 1 on PR 298 */
 test("U7d merge counts: bySection.unplaced_sky_marks says add when the incoming section was taken, unchanged when the current one stayed, and nothing otherwise; the totals include it", async () => {
   const A = sec({ 1: "objected" }), B = sec({ 2: "understood" });
-  let r = await mergeProfile(model(undefined), model(B)); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 1, update: 0, unchanged: 0 }); const totalAdd = r.counts.add; assert.ok(totalAdd >= 1);
-  r = await mergeProfile(model(A), model(B)); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 0, update: 0, unchanged: 1 });
-  r = await mergeProfile(model(A), model(undefined)); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 0, update: 0, unchanged: 0 });
+  let r = await mergeProfile(model(undefined), model(B)); assert.equal(r.counts.unplacedSkyMarksSkipped, 0); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 1, update: 0, unchanged: 0 }); const totalAdd = r.counts.add; assert.ok(totalAdd >= 1);
+  r = await mergeProfile(model(A), model(B)); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 0, update: 0, unchanged: 1 }); assert.equal(r.counts.unplacedSkyMarksSkipped, 1, "the incoming marks were not loaded, and the counts say so");
+  r = await mergeProfile(model(A), model(undefined)); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 0, update: 0, unchanged: 0 }); assert.equal(r.counts.unplacedSkyMarksSkipped, 0, "nothing incoming, nothing skipped");
   r = await mergeProfile(model(undefined), model(undefined)); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 0, update: 0, unchanged: 0 });
   const base = await mergeProfile(model(undefined), model(undefined)); const withB = await mergeProfile(model(undefined), model(B)); assert.equal(withB.counts.add, base.counts.add + 1, "the total add count includes the section");
 });
 
-test("U7e an EMPTY current section (marks: {}) has nothing to keep: it does not beat an incoming section with marks; two empty ones stay empty; a non-empty current one still wins", async () => {
+test("U7e an empty section reads as null, so by construction it never beats one with marks: current-empty vs incoming-with-marks takes the incoming; two empties are null and count nothing; a non-empty current one still wins", async () => {
   const E = sec({}), B = sec({ 2: "understood" }, HEX), A = sec({ 1: "objected" });
   let r = await mergeProfile(model(E), model(B)); assert.deepEqual(r.model.sections.unplaced_sky_marks, B); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 1, update: 0, unchanged: 0 });
-  r = await mergeProfile(model(E), model(sec({}, HEX))); assert.deepEqual(r.model.sections.unplaced_sky_marks.marks, {}); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 0, update: 0, unchanged: 0 }, "two empty sections count nothing");
+  r = await mergeProfile(model(E), model(sec({}, HEX))); assert.equal(r.model.sections.unplaced_sky_marks, null); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 0, update: 0, unchanged: 0 }, "two empty sections count nothing");
   r = await mergeProfile(model(A), model(B)); assert.deepEqual(r.model.sections.unplaced_sky_marks, A);
   r = await mergeProfile(model(B), model(E)); assert.deepEqual(r.model.sections.unplaced_sky_marks, B);
 });
@@ -154,7 +157,7 @@ test("U5c the byte cap is measured on the member's raw TEXT in the file, not on 
   const edge = readProfile(file(compact.slice(0, -1) + " ".repeat(262144 - compact.length) + "}")); assert.equal(Buffer.byteLength(compact.slice(0, -1) + " ".repeat(262144 - compact.length) + "}", "utf8"), 262144); assert.equal(edge.report.unreadable, 0, "exactly 262,144 raw bytes is allowed");
 });
 
-test("U7f a section the current model HOLDS, even an empty one, still counts as held for the kept decision: an incoming newer-version section is skipped (never both known and kept), and the merge does not refuse", async () => {
+test("U7f an EMPTY current section reads as null, so it does not block an incoming newer-version section: that one is added as kept (and the merge does not refuse)", async () => {
   const r = await mergeProfile(model(sec({})), newer()); assert.equal(r.ok, true, r.code);
-  assert.deepEqual(r.model.sections.unplaced_sky_marks, sec({})); assert.equal(r.model.kept.length, 0); assert.equal(r.counts.keptSkipped, 1);
+  assert.equal(r.model.sections.unplaced_sky_marks, null); assert.deepEqual(r.model.kept.map((k) => k.name), ["unplaced_sky_marks"]); assert.equal(r.counts.keptSkipped, 0); assert.equal(r.counts.keptAdded, 1);
 });

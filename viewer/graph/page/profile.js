@@ -199,6 +199,8 @@ const BUILDERS = {
       if (!SKY_KEY.test(k) || typeof marks[k] !== "string" || cpLen(marks[k]) > SKY_MAX_WORD) return unreadable();
       out[k] = marks[k];
     }
+    /* a section with no marks has nothing to keep: it reads as null (readable, counted 0), so an empty section never exists in a model */
+    if (keys.length === 0) return null;
     report.dropped.fields += extraKeys(value, ["v", "node_order_sha256", "marks"]);
     return { v: cur, node_order_sha256: hash, marks: out };
   },
@@ -303,6 +305,8 @@ export function readProfile(text, opts) {
 const KNOWN_ORDER = ["marks", "notes", "bookmarks", "opened", "stopped", "settings", "unplaced_sky_marks"];
 /* single-value sections: null or absent writes no member */
 const SINGLE = ["stopped", "unplaced_sky_marks"];
+/* a well-formed unplaced_sky_marks with no marks is never written (it reads back as null): the writer treats it as absent */
+const isEmptyUnplaced = (v) => isPlain(v) && v.v === 1 && hasOwn(v, "marks") && isPlain(v.marks) && Object.keys(v.marks).length === 0 && hasOwn(v, "node_order_sha256") && (v.node_order_sha256 === null || (typeof v.node_order_sha256 === "string" && HEX64.test(v.node_order_sha256))) && extraKeys(v, ["v", "node_order_sha256", "marks"]) === 0;
 
 const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
 /* plain data: an object or array with the ordinary prototype (or none); a Map, Set, RegExp, Date or class instance is not */
@@ -352,7 +356,7 @@ function write(profile, opts) {
     for (const n of KNOWN_ORDER) {
       if (keptNames.has(n)) continue;
       const v = hasOwn(src, n) ? src[n] : undefined;
-      if (SINGLE.includes(n) && (v === null || v === undefined)) continue;
+      if (SINGLE.includes(n) && (v === null || v === undefined || (n === "unplaced_sky_marks" && isEmptyUnplaced(v)))) continue;
       const t = JSON.stringify(v);
       if (typeof t !== "string") return null;
       members.push(JSON.stringify(n) + ":" + t);
@@ -376,7 +380,8 @@ function write(profile, opts) {
   for (const n of KNOWN_ORDER) {
     const given = hasOwn(sections, n) ? sections[n] : undefined;
     /* an absent single-value section means none, like null */
-    if (!sameValue(SINGLE.includes(n) && given === undefined ? null : given, bp.sections[n])) return refuseWrite("bad-model");
+    const asRead = SINGLE.includes(n) && (given === undefined || (n === "unplaced_sky_marks" && isEmptyUnplaced(given))) ? null : given;
+    if (!sameValue(asRead, bp.sections[n])) return refuseWrite("bad-model");
   }
   if (!sameValue(proof === undefined ? null : proof, bp.proof)) return refuseWrite("bad-model");
   /* the final text is what writing the read-back gives: known sections in the reader's key order (idempotent) */
