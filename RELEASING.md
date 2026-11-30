@@ -12,7 +12,7 @@ Owners: the Galaxy website lane. The lane lead (Ariadne) decides what goes in a 
 
 **So every release records, in its release PR:**
 - the commit of every repository the build reads or runs from (this repository, the website repository);
-- the sha256 of the manifest of every input that is in no repository (today: the atlas source folder's `MANIFEST.sha256` and `PUB-MANIFEST.sha256`);
+- the sha256 of **every file or input folder the build runs or reads that is in no repository**, by manifest where one exists. Today that is the atlas source folder (`MANIFEST.sha256`, `PUB-MANIFEST.sha256`) and the loader and packer the build takes as its third argument (`loader.js`, `pack_data.py`), which no manifest covers yet. The release builder checks this list against the build command actually run, and every manifest must verify (`sha256sum -c`) before the release is recorded;
 - the zip's sha256.
 
 The footer's `build {commit7}` is this repository's commit; the release PR holds the rest.
