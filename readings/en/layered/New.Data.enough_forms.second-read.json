@@ -2,12 +2,14 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-11-30",
-  "order": "8be347071ac6bb9207d29ddb1be542f0ee0701640e84b400a3f73a629267bc10",
+  "order": "b1d2eb01fb45349cd8a4370e3aff2320063b2e813ec791f7477025b27f73d2d4",
   "steps": [
     "e0dc738fd5473d63470088ea40a70136ed6fb9a5bbcfd46121ef41e5b8e74171",
     "1d72439ba5cca54a32b09fde8eb59ddde555148d310115e312574e65d4ee96de",
+    "8eb312022eb853100ab12884659e8ef87511a7a0aa33aae8c70168d4a3776cb8",
     "3a88adcbd8e5f5b054cd61f612363a397051e1b87189b5bad568c0c520dbfa14",
     "00a8b096e111d876d2b644094b6953037a9bc5ad51c6910e44901e1a7e983ff8",
+    "b9d73c39dd4cd5e5ecaa2c814021bb353a4afba4af45d58b55f48ce5cba08039",
     "2bc1684f7c0efc0308558af3af1e131fc5c823baf8c823d96a7ec7674c634182"
   ],
   "uses": [
@@ -31,5 +33,9 @@
   ],
   "about": "2fc93f6e0764b4e4c3f26b43ed7daeb8e6e255c41a2f7aa640a323266509d0b5",
   "statement": "The target has dimension `d ≥ 1`, and there is a set `t` of translates with `#t · dim src ≤ 5 d log(1 + 2 b^2)` such that the spaces `s𝔭 src`, for `s` in `t`, span at least `(1 - 4/b^2) d` dimensions.",
-  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "0bf9da632389511745d7877e4f8be1fe839fc39a50dd0170d75f63e9564a074e"}
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-11-30",
+    "sha256": "0bf9da632389511745d7877e4f8be1fe839fc39a50dd0170d75f63e9564a074e"
+  }
 }
