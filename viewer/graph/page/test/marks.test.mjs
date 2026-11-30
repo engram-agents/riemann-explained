@@ -39,7 +39,7 @@ let tick = 0;
 const now = () => new Date(Date.UTC(2026, 10, 29, 12, 0, 0) + 1000 * ++tick).toISOString();
 const mk = (st = new Store()) => ({ st, m: createMarks({ storage: st, now }) });
 const H12 = "0123456789ab";
-const BAD = [undefined, null, 5, {}, ["a"], "", "~", "a~", "~" + H12, "a~b", "a~0123456789a", "a~0123456789ABC", "a~0123456789AB", "a~0123456789abc", "a~0123456789ab~0123456789ab", "a~~0123456789ab", "a\nb", "a\tb", "a\u0000b", "a\u007fb", "a\u0085b", "a\u009fb", "\r", "a".repeat(301), "\u{1F600}".repeat(301), "a\ud800b", "\udc00", "x~" + H12 + "~" + H12];
+const BAD = [undefined, null, 5, {}, ["a"], "", "~", "a~", "~" + H12, "a~b", "a~0123456789a", "a~0123456789ABC", "a~0123456789AB", "a~0123456789abc", "a~0123456789ab~0123456789ab", "a~~0123456789ab", "a\nb", "a\tb", "a\u0000b", "a\u007fb", "a\u0085b", "a\u009fb", "\r", "a".repeat(301), "\u{1F600}".repeat(301), "a\ud800b", "\udc00", "x~" + H12 + "~" + H12, "a".repeat(300) + "~0123456789AB", "a".repeat(300) + "~", "a".repeat(301) + "~" + H12];
 const GOOD = ["st-a", "1.2", "a", "lean-000123", "New.grh", "Nat.Prime.two_le", "Foo.bar'", "\u03b1.\u03b2", "Real.\u00abweird name\u00bb", "A", "St-A", "a/b", "a#b", "a?b", "a b", " ", "..", ".a", "-a", "javascript:x", "a%7eb", "a".repeat(300), "\u{1F600}".repeat(300), "\u00e9\u00e9", "a\u2028b", "st-a~" + H12, "New.grh~" + H12, "\u03b1~" + H12];
 const quota = () => { const e = new Error("quota"); e.name = "QuotaExceededError"; return e; };
 const raw = (st, k) => st.m.get(k);
