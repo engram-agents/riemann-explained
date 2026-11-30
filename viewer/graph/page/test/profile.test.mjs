@@ -22,6 +22,10 @@
      RP5  A MALFORMED ITEM in a known section (not an object; a star that is not a valid name, e.g. a number; a step that is not null or 12 lower-case hex; a mark word other than followed / not sure / objected / (in progress, RP3); a time that is not an ISO time; a note the store's validator refuses) makes THAT ITEM unreadable and nothing else: it is not loaded, the rest of the file loads, and it is listed in profile.unreadable as { section, index, reason:"bad-item", text } in file order, with index = its position in its section's items array and text = JSON.stringify(item) (the item's data, spelled canonically; the original spacing is not kept for an item; unknown SECTIONS keep their exact raw text, RP4). report.unreadable = the count. A malformed stopped record is { section:"stopped", index:-1, reason:"bad-item", text }, and the model's stopped is null.
           STRUCTURE faults still refuse the file with "bad-section": a known section that is not an object, whose items is missing or not an array (settings: values missing or not an object), or whose v is bad.
      RP6  A DUPLICATE inside one section (same star+step in marks, same note id in notes, same star in bookmarks or in opened) keeps the one with the LATER time (marks and notes: updated; bookmarks: added; opened: last) and lists each other as unreadable with reason "duplicate"; when the times are EQUAL both go to unreadable (reason "duplicate") and neither is loaded. The kept item holds its own place in file order among the loaded items.
+     RP5c (reviewer round 1) UNREADABLE ORDER: profile.unreadable lists sections in file order and, inside a section, items by INDEX (bad items and duplicate losers interleaved by position), never "bad items, then duplicates".
+     RP6b (reviewer round 1) A GROUP of three or more with the same key: if ONE entry has the strictly latest time it loads and every other entry of the group is listed (reason "duplicate"); if the latest time is SHARED, the whole group is listed and none loads, older entries included.
+     RP2e (reviewer round 1) A marks item and a stopped record must carry the key `step` (null or 12 lower-case hex): an absent `step` is a malformed item, not null. Notes are not checked for text length or blankness here: the store's own validator (which accepts any string) is the rule, as for the store's import.
+     RP3d (reviewer round 1) report.dropped.fields counts the unknown fields that were DROPPED FROM THE MODEL: those of LOADED items, of sections beside v/items, of settings.values, of the top level. An item that is listed as unreadable (bad, duplicate loser) or cut by the opened cap keeps ALL its data in the list or is gone as a whole item, so its fields are not counted.
      RP7  An opened list longer than 20 keeps the first 20 and counts the rest in report.dropped.items. Nothing else drops whole items except RP3 and RP7.
      RP8  BOUNDS ON KEPT SECTIONS: each kept section's raw text may be at most 256 KiB (262144 bytes) and all kept sections together at most 1 MiB (1048576 bytes); above either the file is refused: code "kept-too-big", never truncated. Exactly at the limit is accepted.
      RP9  Versions. A known section with v BELOW its current version is migrated step by step through opts.migrations[section][from] (each a pure function value -> value at from+1), then validated at the current shape; a missing step is "missing-migration"; report.migrated lists { section, from, to }. A migration that throws, or returns a non-object, is "missing-migration" too (never a throw). With the default tables nothing is older than v1, so a v:0 known section is "bad-section".
@@ -116,6 +120,40 @@ test("RP3c written_by, proof and saved: kept only when well-formed, else emptied
   const b = OK(top({}, { written_by: long, proof: { repo: "r", commit: "c", extra: 1 }, saved: "yesterday" })); assert.equal(b.profile.written_by, ""); assert.equal(b.profile.saved, null); assert.deepEqual(b.profile.proof, { repo: "r", commit: "c" }); assert.equal(b.report.dropped.fields, 3);
   const c = OK(top({}, { written_by: 5, proof: "x" })); assert.equal(c.profile.written_by, ""); assert.equal(c.profile.proof, null); assert.equal(c.report.dropped.fields, 2);
   const d = OK(rawFile("{}").replace('"saved":"' + T + '",', "")); assert.equal(d.profile.saved, null);
+});
+
+test("RP5c unreadable items come in file order: sections in file order, items by index inside a section, bad items and duplicate losers interleaved", () => {
+  const E = "2027-01-01T00:00:00.000Z";
+  const r = OK(top({ bookmarks: { v: 1, items: [{ star: "B", added: 5 }] }, marks: { v: 1, items: [{ ...MARK, updated: T }, { ...MARK, mark: "objected", updated: E }, 5, { ...MARK, star: "B" }, null, { ...MARK, star: "C", mark: "nope" }] } }));
+  assert.deepEqual(r.profile.unreadable.map((u) => [u.section, u.index, u.reason]), [["bookmarks", 0, "bad-item"], ["marks", 0, "duplicate"], ["marks", 2, "bad-item"], ["marks", 4, "bad-item"], ["marks", 5, "bad-item"]], "bookmarks come first in the file");
+  const r2 = OK(top({ marks: { v: 1, items: [{ ...MARK, star: "Z", mark: "x" }, MARK, { ...MARK, mark: "objected", updated: "2027-01-01T00:00:00Z" }, { ...MARK, star: "Y", step: "bad" }] } }));
+  assert.deepEqual(r2.profile.unreadable.map((u) => u.index), [0, 1, 3]);
+});
+
+test("RP6b a group of three or more: the strictly latest loads and all others are listed; a shared latest time lists the whole group", () => {
+  const t = (d) => "2026-0" + d + "-01T00:00:00Z";
+  let r = OK(top({ marks: { v: 1, items: [{ ...MARK, updated: t(1) }, { ...MARK, mark: "objected", updated: t(2) }, { ...MARK, mark: "not sure", updated: t(3) }] } }));
+  assert.deepEqual(r.profile.sections.marks.items.map((m) => m.mark), ["not sure"]); assert.deepEqual(r.profile.unreadable.map((u) => [u.index, u.reason]), [[0, "duplicate"], [1, "duplicate"]]);
+  r = OK(top({ marks: { v: 1, items: [{ ...MARK, updated: t(1) }, { ...MARK, mark: "objected", updated: t(2) }, { ...MARK, mark: "not sure", updated: t(2) }] } }));
+  assert.deepEqual(r.profile.sections.marks.items, []); assert.deepEqual(r.profile.unreadable.map((u) => u.index), [0, 1, 2]);
+  r = OK(top({ marks: { v: 1, items: [{ ...MARK, updated: t(3) }, { ...MARK, mark: "objected", updated: t(2) }, { ...MARK, mark: "not sure", updated: t(1) }, { ...MARK, star: "Other" }] } }));
+  assert.deepEqual(r.profile.sections.marks.items.map((m) => m.star), ["New.grh", "Other"]); assert.deepEqual(r.profile.unreadable.map((u) => u.index), [1, 2]);
+});
+
+test("RP2e a marks item or a stopped record without the key `step` is a malformed item (not null); a note is not length-checked here", () => {
+  const noStep = { star: "A", mark: "followed", updated: T };
+  let r = OK(top({ marks: { v: 1, items: [noStep, MARK] } })); assert.equal(r.profile.sections.marks.items.length, 1); assert.deepEqual(r.profile.unreadable.map((u) => [u.section, u.index]), [["marks", 0]]);
+  r = OK(top({ stopped: { v: 1, star: "A", at: T } })); assert.equal(r.profile.sections.stopped, null); assert.deepEqual(r.profile.unreadable.map((u) => [u.section, u.index]), [["stopped", -1]]);
+  const blank = OK(top({ notes: { v: 1, items: [{ ...NOTE, text: "   " }] } })); assert.equal(blank.profile.sections.notes.items.length, 1, "the store's validator takes any string");
+});
+
+test("RP3d unknown fields are counted only for items that LOAD: a duplicate loser, a bad item and an item cut by the opened cap add nothing", () => {
+  const E = "2027-01-01T00:00:00.000Z";
+  let r = OK(top({ bookmarks: { v: 1, items: [{ star: "A", added: T, x: 1 }, { star: "A", added: E, y: 2 }, { star: "B", added: 7, z: 3 }] } }));
+  assert.equal(r.profile.sections.bookmarks.items.length, 1); assert.equal(r.report.dropped.fields, 1, "only the survivor's y; the loser's x and the bad item's z are not counted");
+  const items = Array.from({ length: 22 }, (_, i) => ({ star: "S" + i, last: T, extra: i }));
+  r = OK(top({ opened: { v: 1, items } })); assert.equal(r.report.dropped.items, 2); assert.equal(r.report.dropped.fields, 20, "the 2 cut items add no fields");
+  r = OK(top({ marks: { v: 1, items: [{ ...MARK, junk: 1 }, { ...MARK, mark: "objected", junk: 2, junk2: 3 }] } })); assert.equal(r.report.dropped.fields, 0, "equal times: both listed, none loaded, none counted");
 });
 
 test("RP4a unknown sections are kept as RAW text, byte for byte, odd spacing and key order included, and listed", () => {
