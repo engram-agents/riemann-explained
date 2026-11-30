@@ -181,6 +181,19 @@ appeared at least five times, and the re-read caught each of those. The format
 checker cannot catch them, since they are well-formed text; there, the re-read
 caught them as a fixed step done before finishing a reading.
 
+**What the re-read does not catch: scope.** A source-checking review of those
+seventeen readings, extended to twenty-one, found five false sentences that the
+re-read had passed, all of the same kind: a general sentence false in one of the
+cases the theorem covers (a formula right at an inert prime but not at `p = d`;
+constants said to be independent of something they depend on; a lemma's
+logarithmic loss or exceptional case dropped), and a claim that the development
+does *not* state something it does state. Two checks would have caught them:
+
+- For every general sentence, run through the cases the theorem covers (each kind
+  of prime, each range of each hypothesis) and confirm the sentence in each.
+- Before writing "this is not stated in the development" or "my own algebra",
+  search the development for it.
+
 **Then check every citation.** For each Lean name written next to a claim, open
 its doc-string and confirm that it states that claim. A re-read of your own prose
 cannot catch a citation to the wrong lemma, because the sentence still reads well.
