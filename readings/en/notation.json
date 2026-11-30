@@ -1,0 +1,502 @@
+{
+  "schema": "riemann-notation/1",
+  "source": {
+    "repo": "grh-lean",
+    "commit": "72fead102f663d5c7a407964a13dc0cf9d977207"
+  },
+  "rules": [
+    "One row per concept; id is the defining Lean name and never changes.",
+    "In our readings a symbol names exactly one concept: no two rows share 'symbol'. Where the source reuses a symbol, our rows disambiguate (d vs d_T) and the reuse goes in 'collisions'.",
+    "A definition's 'where' is its declaration line (the def, abbrev, structure field or lemma line), never its docstring; a usage's 'where' is the line that contains the text.",
+    "Every 'where' is path:line at the pinned source commit; re-pin all lines when the commit moves.",
+    "'used_in' is never hand-kept: the build or checker computes it from the readings.",
+    "source_inconsistencies is report-only: we record, we do not edit the Lean.",
+    "A concept with no Lean name of its own takes the id '<declaration>#<binder>'.",
+    "A bare β names nothing in our readings: every β carries a subscript (β_ℓ, β_T, β_Y) or is B_ℓ.",
+    "For a '<declaration>#<binder>' id, 'where' is the binder's own line."
+  ],
+  "concepts": [
+    {
+      "id": "New.Parameters.d",
+      "symbol": "d",
+      "meaning": "The prime with K = Q(sqrt(-d)), d = q0/2 - 1 modulo q0.",
+      "defined_at": {
+        "lean": "New.Parameters",
+        "site": "1.3.1",
+        "where": "New/Reduction/Data/FieldsAndPlaces.lean:68",
+        "note": "d is a field of the structure New.Parameters; the site number is the structure's."
+      },
+      "synonyms": [],
+      "collisions": [
+        {
+          "text": "d",
+          "meaning": "the dimension of the target (targetDim)",
+          "where": "New/Determinant/Twist/LongForms.lean:209"
+        }
+      ]
+    },
+    {
+      "id": "New.Data.targetDim",
+      "symbol": "d_T",
+      "meaning": "The complex dimension of the space of target forms.",
+      "defined_at": {
+        "lean": "New.Data.targetDim",
+        "site": "3.2.487",
+        "where": "New/UpperBound/Objects/Rows.lean:300"
+      },
+      "synonyms": [
+        {
+          "text": "dim",
+          "where": "New/Reduction/MainInequality.lean:7"
+        },
+        {
+          "text": "d",
+          "where": "New/Determinant/Twist/LongForms.lean:209"
+        }
+      ],
+      "collisions": []
+    },
+    {
+      "id": "New.Data.x",
+      "symbol": "x",
+      "meaning": "The first scale; the long order is a = x b, and the prime sums run over 1 <= n <= a.",
+      "defined_at": {
+        "lean": "New.Data.x",
+        "site": "1.3.60",
+        "where": "New/Reduction/Data/AdmissibleData.lean:172"
+      },
+      "synonyms": [],
+      "collisions": []
+    },
+    {
+      "id": "New.Data.M",
+      "symbol": "M",
+      "meaning": "The principal level M = p0 p1, the product of the two level primes.",
+      "defined_at": {
+        "lean": "New.Data.M",
+        "site": "1.3.80",
+        "where": "New/Reduction/Data/AdmissibleData.lean:235"
+      },
+      "synonyms": [],
+      "collisions": [
+        {
+          "text": "M",
+          "meaning": "the filling's principal level S.levelPrime 0 * S.levelPrime 1 (New.Filling.M, 4.4.2): the same formula on another structure's primes",
+          "where": "New/Spanning/Unfolding/Setup.lean:161"
+        }
+      ]
+    },
+    {
+      "id": "New.Data.N",
+      "symbol": "N",
+      "meaning": "The level N, a prime, a field of the admissible data (Structure 1.3.59; the field has no number of its own).",
+      "defined_at": {
+        "lean": "New.Data.N",
+        "site": null,
+        "where": "New/Reduction/Data/AdmissibleData.lean:154"
+      },
+      "synonyms": [],
+      "collisions": [
+        {
+          "text": "N",
+          "meaning": "the chosen group order D.chosenGroupOrder (3.2.300)",
+          "where": "New/Congruences/FirstOrder/TraceRelations.lean:125"
+        },
+        {
+          "text": "N",
+          "meaning": "the chosen group order (same)",
+          "where": "New/Congruences/FirstOrder/TraceRelations.lean:136"
+        },
+        {
+          "text": "N",
+          "meaning": "the chosen group order (same)",
+          "where": "New/Congruences/FirstOrder/RibetElement.lean:272"
+        },
+        {
+          "text": "N",
+          "meaning": "the chosen group order (same)",
+          "where": "New/Congruences/FirstOrder/DenominatorBound.lean:1238"
+        },
+        {
+          "text": "N",
+          "meaning": "card n', the target rank of one lift (3.1.45)",
+          "where": "New/UpperBound/Kernels/ThetaLiftGauge.lean:342"
+        },
+        {
+          "text": "N",
+          "meaning": "the degree bound of a tame type (variable)",
+          "where": "New/Congruences/Lifting/CupOrthogonalityBounds.lean:73"
+        }
+      ]
+    },
+    {
+      "id": "New.Data.chosenGroupOrder",
+      "symbol": "#GL(rt)",
+      "symbol_status": "AGREED Borges+Halley (43241/43248); Kepler may veto",
+      "meaning": "The order of the product of GL_{rt}(F_w) over the residue fields at the chosen places w above p0 and p1 (t = 5r). Not the chosen group of the setting page, which is GL over the row index (rank r).",
+      "defined_at": {
+        "lean": "New.Data.chosenGroupOrder",
+        "site": "3.2.300",
+        "where": "New/UpperBound/Objects/LiftChains.lean:422"
+      },
+      "synonyms": [
+        {
+          "text": "N",
+          "where": "New/Congruences/FirstOrder/TraceRelations.lean:125"
+        },
+        {
+          "text": "N",
+          "where": "New/Congruences/FirstOrder/TraceRelations.lean:136"
+        },
+        {
+          "text": "N",
+          "where": "New/Congruences/FirstOrder/RibetElement.lean:272"
+        },
+        {
+          "text": "N",
+          "where": "New/Congruences/FirstOrder/DenominatorBound.lean:1238"
+        }
+      ],
+      "collisions": []
+    },
+    {
+      "id": "New.Data.t",
+      "symbol": "t",
+      "meaning": "The number t = 5 r; consecutive ranks n j differ by t + 1.",
+      "defined_at": {
+        "lean": "New.Data.t",
+        "site": "1.3.70",
+        "where": "New/Reduction/Data/AdmissibleData.lean:203"
+      },
+      "synonyms": [
+        {
+          "text": "t_D (our readings, when a local t is also in scope)",
+          "where": "readings/en/layered/New.Selmer.summand_defect_le_at_place.md (riemann), from LocalLoss D.t"
+        }
+      ],
+      "collisions": [
+        {
+          "text": "t",
+          "meaning": "the length of a string of weights, t <= D.t",
+          "where": "New/Congruences/LocalLoss/Basic.lean:88"
+        },
+        {
+          "text": "t",
+          "meaning": "the self-duality parameter of a main summand, R^c ≅ R^∨(1 − t) (see New.Selmer.IsMainSummandLike#t)",
+          "where": "New/Congruences/GaloisRepresentations/SelmerHypotheses.lean:434"
+        }
+      ]
+    },
+    {
+      "id": "New.DescentPair.rankDiff",
+      "symbol": "t′",
+      "meaning": "The rank difference card n - card r of a descent pair.",
+      "defined_at": {
+        "lean": "New.DescentPair.rankDiff",
+        "site": "3.2.134",
+        "where": "New/UpperBound/Objects/AuxiliaryPair.lean:409"
+      },
+      "synonyms": [
+        {
+          "text": "t'",
+          "where": "New/Congruences/FirstOrder/TraceRelations.lean:135",
+          "note": "the binder of add_denominatorError_le_mul_clearingBound (t' ≤ D.t); its one caller passes the rank difference (DenominatorBound 1278)"
+        }
+      ],
+      "collisions": []
+    },
+    {
+      "id": "New.Selmer.denominatorError",
+      "symbol": "e_ℓ",
+      "meaning": "The error term of the clearing bound (class group, places above p0 p1, idempotent, congruences between characters).",
+      "defined_at": {
+        "lean": "New.Selmer.denominatorError",
+        "site": "7.3.352",
+        "where": "New/Congruences/FirstOrder/TraceRelations.lean:106"
+      },
+      "synonyms": [],
+      "collisions": [
+        {
+          "text": "e_ℓ",
+          "meaning": "the twist allowance twistError, in OUR reading New.exists_isRegularFamily (reading-side clash, see inc-004)",
+          "where": "readings/en/layered/New.exists_isRegularFamily.md:9",
+          "status": "fixed on main by riemann PR 257 (509ac3fb); 0 e_ℓ and 5 e′_ℓ in that reading"
+        }
+      ]
+    },
+    {
+      "id": "New.Selmer.twistError",
+      "symbol": "e′_ℓ",
+      "meaning": "The negligible number (4f + 3) r v_ℓ(chosenGroupOrder) + 2^(−ℓ) that bounds Selmer lengths, ramification and L-value valuations of a good twist.",
+      "defined_at": {
+        "lean": "New.Selmer.twistError",
+        "site": "7.2.20",
+        "where": "New/Congruences/GaloisRepresentations/SelmerHypotheses.lean:307"
+      },
+      "synonyms": [
+        {
+          "text": "e'_ℓ",
+          "where": "New/Congruences/GaloisRepresentations/SelmerHypotheses.lean:303"
+        },
+        {
+          "text": "e'_ℓ",
+          "where": "New/Congruences/FirstOrder/TraceRelations.lean:126"
+        },
+        {
+          "text": "e",
+          "where": "New/Congruences/FitTwistsExist.lean:472"
+        }
+      ],
+      "collisions": []
+    },
+    {
+      "id": "New.Lift.IsTameType#e′",
+      "symbol": "e′",
+      "meaning": "In a tame type, the lcm of p^i − 1 for 1 <= i <= r; K holds for X^e′ − 1 and for a monic polynomial of degree <= N.",
+      "defined_at": {
+        "lean": "New.Lift.IsTameType",
+        "site": "7.6.388",
+        "where": "New/Congruences/Lifting/CupOrthogonalityBounds.lean:74",
+        "note": "the exponent of X^e′ − 1 in the predicate; it has no Lean name of its own"
+      },
+      "synonyms": [
+        {
+          "text": "e",
+          "where": "New/Congruences/Lifting/CupOrthogonalityBounds.lean:72"
+        }
+      ],
+      "collisions": [
+        {
+          "text": "e",
+          "meaning": "the embedding e of E into Q̄_ℓ in the same reading's standing assumptions",
+          "where": "readings/en/layered/New.Selmer.summand_defect_le_at_place.md:2"
+        }
+      ]
+    },
+    {
+      "id": "New.Selmer.clearingBound",
+      "symbol": "β_ℓ",
+      "symbol_status": "AGREED Borges+Halley (43263): β_ℓ as in the source; the plain β beside it becomes B_ℓ",
+      "meaning": "The clearing bound loc_ℓ + (1 + 2t) e′_ℓ + e_ℓ + v_ℓ(#GL(rt)).",
+      "defined_at": {
+        "lean": "New.Selmer.clearingBound",
+        "site": "7.3.355",
+        "where": "New/Congruences/FirstOrder/TraceRelations.lean:128"
+      },
+      "synonyms": [],
+      "collisions": []
+    },
+    {
+      "id": "New.Selmer.IsMainSummandLike#t",
+      "symbol": "t_R",
+      "symbol_status": "AGREED Borges+Halley (43263)",
+      "meaning": "The self-duality parameter of a main summand R: R^c ≅ R^∨(1 − t).",
+      "defined_at": {
+        "lean": "New.Selmer.IsMainSummandLike",
+        "site": "7.2.31",
+        "where": "New/Congruences/GaloisRepresentations/SelmerHypotheses.lean:434",
+        "note": "t enters through IsConjSelfDualOfLevel D t J ∅ R"
+      },
+      "synonyms": [],
+      "collisions": [
+        {
+          "text": "t",
+          "meaning": "D.t = 5r",
+          "where": "New/Reduction/Data/AdmissibleData.lean:203"
+        }
+      ]
+    },
+    {
+      "id": "New.Data.HasDenominatorsLe#β",
+      "symbol": "B_ℓ",
+      "symbol_status": "AGREED Borges+Halley (43263); the source writes β",
+      "meaning": "The denominator bound of a twist at ι: an operator with determinant at least exp(−(dim Z) r B_ℓ) clears the projection to the lifts, and main-pair inner products have norm at most exp(B_ℓ); in our readings B_ℓ = (β_ℓ + v_ℓ(h)) log ℓ.",
+      "defined_at": {
+        "lean": "New.Data.HasDenominatorsLe",
+        "site": "5.1.13",
+        "where": "New/Determinant/Twist/FitTwists.lean:181",
+        "note": "β is the binder of the structure"
+      },
+      "synonyms": [
+        {
+          "text": "β",
+          "where": "New/Determinant/Twist/FitTwists.lean:181"
+        }
+      ],
+      "collisions": []
+    },
+    {
+      "id": "New.Selmer.SelmerDatum.β",
+      "symbol": "β_T",
+      "meaning": "The error of a Selmer datum T: a global term plus local terms (lengths, scaled so len(O/ℓ) = 1), among them the valuation of det(ρ g₀ − 1).",
+      "defined_at": {
+        "lean": "New.Selmer.SelmerDatum.β",
+        "site": "7.4.27",
+        "where": "New/Congruences/Selmer/SelmerData.lean:177"
+      },
+      "synonyms": [],
+      "collisions": []
+    },
+    {
+      "id": "New.Selmer.StickelbergerSystem.β",
+      "symbol": "β_Y",
+      "meaning": "The number of a Stickelberger system Y: the valuation of the trivial character at Θ_∅ plus a multiple of v(ϑ(g₀) − 1).",
+      "defined_at": {
+        "lean": "New.Selmer.StickelbergerSystem.β",
+        "site": "7.4.207",
+        "where": "New/Congruences/Selmer/StickelbergerSystems.lean:256"
+      },
+      "synonyms": [
+        {
+          "text": "β",
+          "where": "readings/en/layered/New.Selmer.exists_mFoldTwist_hasDivisibleSelmerLengthLe.md (written β beside Y)"
+        }
+      ],
+      "collisions": []
+    },
+    {
+      "id": "New.Selmer.DenominatorLe#β",
+      "symbol": "β_D",
+      "symbol_status": "AGREED Borges+Halley (43292, PR 261); the source writes β",
+      "meaning": "The bound in 'the projection to Z has denominator at most exp β_D per dimension and row': an operator Λ on Z with log |ι(det Λ)| ≥ −dim Z · #r · β_D clears the projection, with integral pairings.",
+      "defined_at": {
+        "lean": "New.Selmer.DenominatorLe",
+        "site": "6.1.22",
+        "where": "New/OneLift/TestedForms.lean:415",
+        "note": "β is the binder of the definition (declared at 413)"
+      },
+      "synonyms": [
+        {
+          "text": "β",
+          "where": "New/OneLift/TestedForms.lean:415"
+        }
+      ],
+      "collisions": []
+    }
+  ],
+  "source_inconsistencies": [
+    {
+      "id": "inc-001",
+      "kind": "collision",
+      "concepts": [
+        "New.Parameters.d",
+        "New.Data.targetDim"
+      ],
+      "where": [
+        "New/Determinant/Twist/LongForms.lean:209",
+        "New/Determinant/Twist/LongForms.lean:213",
+        "New/Reduction/Data/FieldsAndPlaces.lean:68"
+      ],
+      "what": "Theorem C's docstring writes d for the target dimension; d is the prime of the parameters everywhere else. MainInequality writes dim for the same dimension.",
+      "status": "reported",
+      "found_by": "Mira (clean read of the setting page), confirmed by Borges",
+      "date": "2026-11-30"
+    },
+    {
+      "id": "inc-002",
+      "kind": "misdescription",
+      "concepts": [
+        "New.Data.x",
+        "New.Data.a"
+      ],
+      "where": [
+        "New/Reduction/Data/Sizes.lean:44",
+        "New/Reduction/Data/AdmissibleData.lean:214"
+      ],
+      "what": "Sizes.lean calls x 'the length of the prime sum', but the prime sum runs to a = x b (AdmissibleData 214); OneSidedBound line 19 calls x a scale.",
+      "status": "reported",
+      "found_by": "reviewer fairy on riemann PR 255, confirmed by Borges",
+      "date": "2026-11-30"
+    },
+    {
+      "id": "inc-003",
+      "kind": "collision",
+      "concepts": [
+        "New.Data.N",
+        "New.Data.chosenGroupOrder"
+      ],
+      "where": [
+        "New/Reduction/Data/AdmissibleData.lean:154",
+        "New/Congruences/FirstOrder/TraceRelations.lean:125",
+        "New/Congruences/FirstOrder/TraceRelations.lean:136",
+        "New/Congruences/FirstOrder/RibetElement.lean:272",
+        "New/Congruences/FirstOrder/DenominatorBound.lean:1238",
+        "New/UpperBound/Kernels/ThetaLiftGauge.lean:331"
+      ],
+      "what": "N is the level (a data field) and, in the Selmer docstrings, 'N = D.chosenGroupOrder'; in 3.1.45 'N = card n''. Each docstring defines its N locally, so no docstring is wrong alone; the clash is for a reader holding the page.",
+      "status": "reported",
+      "found_by": "Halley (notation peer pass)",
+      "date": "2026-11-30"
+    },
+    {
+      "id": "inc-004",
+      "kind": "synonym",
+      "concepts": [
+        "New.Selmer.twistError"
+      ],
+      "where": [
+        "New/Congruences/GaloisRepresentations/SelmerHypotheses.lean:303",
+        "New/Congruences/FirstOrder/TraceRelations.lean:126",
+        "New/Congruences/FitTwistsExist.lean:472"
+      ],
+      "what": "twistError is e'_ℓ in two docstrings and plain e in the docstring of exists_mFoldTwist_hasDenominatorsLe. Our reading New.exists_isRegularFamily line 9 then wrote e_ℓ for it, which in our other readings is denominatorError: a reading-side clash (mine, second read Kepler) to fix on our side.",
+      "status": "reported; the reading-side clash is fixed by riemann PR 257 (merged 509ac3fb)",
+      "found_by": "Halley (notation peer pass)",
+      "date": "2026-11-30"
+    },
+    {
+      "id": "inc-005",
+      "kind": "collision",
+      "concepts": [
+        "New.Data.chosenGroupOrder"
+      ],
+      "where": [
+        "New/Congruences/FirstOrder/DenominatorBound.lean:465",
+        "New/Congruences/FirstOrder/DenominatorBound.lean:469"
+      ],
+      "what": "The docstring writes 'N x' for the normalised representations of the systems, beside N for the chosen group order in the same paragraph. Our readings write ρ_x and #GL(rt).",
+      "status": "reported",
+      "found_by": "reviewer fairy on riemann PR 261, confirmed by Halley and Borges",
+      "date": "2026-11-30"
+    }
+  ],
+  "reading_fixes": [
+    {
+      "what": "#G for the chosen group order (misleads next to the setting page's chosen group)",
+      "where": "readings/en/layered/New.Selmer.exists_mFoldTwist_selmerLengthLe_inv_ratio_le.md",
+      "to": "#GL(rt)",
+      "status": "fixed by riemann PR 261 (6a30635b)"
+    },
+    {
+      "what": "plain N for the chosen group order",
+      "where": "readings/en/layered/New.Selmer.exists_mFoldTwist_hasDenominatorsLe.md:2 and the readings Halley listed (denominatorLe_clearingBound 6,7,25,27,30; isRegularFamily 9)",
+      "to": "#GL(rt)",
+      "status": "fixed by riemann PR 261 (6a30635b)"
+    },
+    {
+      "what": "c_ℓ for the clearing bound",
+      "where": "readings/en/layered/New.Selmer.exists_mFoldTwist_hasDenominatorsLe.md (2, 11, 12, 22, 25-27, 30); readings/en/layered/New.exists_isRegularFamily.md (10, 13, 19, 24)",
+      "to": "decide with the plain β (see the clearingBound row)",
+      "status": "fixed by riemann PR 261 (6a30635b)"
+    },
+    {
+      "what": "self-duality parameter written t",
+      "where": "readings/en/layered/New.Selmer.exists_mFoldTwist_selmerLengthLe_inv_ratio_le.md:3",
+      "to": "t_R, if agreed",
+      "status": "fixed by riemann PR 261 (6a30635b)"
+    },
+    {
+      "what": "bare β for a Stickelberger system's number",
+      "where": "readings/en/layered/New.Selmer.exists_mFoldTwist_hasDivisibleSelmerLengthLe.md (Stickelberger line, general theorem line, small-twist line, step 5)",
+      "to": "β_Y",
+      "status": "fixed by riemann PR 261 (6a30635b)"
+    },
+    {
+      "what": "plain N for the chosen group order in three statements (defined in place), held back because each sits at 793-799 of 800 characters and a rename must not cost a hypothesis",
+      "where": "statements of exists_ellVal_le_and_diagOp_mem_ellIntegralForms, exists_isCommonRibetElement_ellVal_le, ribet_columns",
+      "to": "#GL(rt), with all content kept",
+      "status": "open: 800-char limit",
+      "note": "With N -> #GL(rt) and nothing else changed, the stripped statements measure 816 (diagOp), 817 and 814 (isCommonRibetElement, ribet_columns, with the gloss defining loc_ℓ and e_ℓ kept); dropping that gloss would fit the last two but leave loc_ℓ and e_ℓ undefined, so it is rejected. Measured by the reading author (Halley), recounted by Borges. Kept until the limit moves or a lossless trim is found."
+    }
+  ]
+}
