@@ -56,7 +56,7 @@ await cell("W5 export, clear, import round trip through real storage; second imp
   wipe(); eq(d.listNotes().notes.length, 0);
   const r = await d.importFile(file, { confirm: () => true });
   eq([r.written, r.added, r.verified], [true, 2, true]); eq(d.listNotes().notes, before);
-  const r2 = await d.importFile(file, { confirm: () => true }); eq([r2.added, r2.newer, r2.unchanged, r2.conflicts, r2.older], [0, 0, 2, 0, 0]);
+  const r2 = await d.importFile(file, { confirm: () => true }); eq([r2.added, r2.newer, r2.unchanged, r2.conflicts], [0, 0, 2, 0]);
   wipe();
 });
 await cell("W6 REAL quota: fill localStorage until the browser refuses, then a 20,000-character note is refused as storage-full and the earlier notes are intact", async () => {

@@ -225,8 +225,8 @@ export function placeNotes(notes, view) {
 function isQuota(e) {
   return !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || e.code === 1014);
 }
-const counts0 = () => ({ added: 0, newer: 0, unchanged: 0, conflicts: 0, older: 0 });
-const COUNT_KEYS = ["added", "newer", "unchanged", "conflicts", "older"];
+const counts0 = () => ({ added: 0, newer: 0, unchanged: 0, conflicts: 0 });
+const COUNT_KEYS = ["added", "newer", "unchanged", "conflicts"];
 
 export function createDesk(opts = {}) {
   const storage = opts.storage || null;
@@ -459,8 +459,8 @@ export function createDesk(opts = {}) {
     if (s.state === "ok") {
       const d = Date.parse(rec.updated) - Date.parse(s.rec.updated);
       if (d > 0) return { kind: "newer", write: rec };
-      if (d < 0) return { kind: "older" };
-      if (rec.text === s.rec.text) return { kind: "unchanged" };
+      /* an older note with the same text is already here; an older one with other text is kept as a copy, like an equal-time conflict */
+      if (d <= 0 && rec.text === s.rec.text) return { kind: "unchanged" };
     }
     const cid = await copyIdFor(rec);
     if (readItem(noteKey(cid)) !== null) return { kind: "unchanged" };
