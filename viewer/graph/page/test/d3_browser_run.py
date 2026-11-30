@@ -24,6 +24,7 @@ then fails). --app is passed to macOS `open -a`; without it the URL is only prin
 """
 import argparse, http.server, json, os, subprocess, sys, threading
 
+EXPECTED_CELLS = 6
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 M1_OLD = "body.one details.desk { display:none; }"
@@ -114,10 +115,14 @@ def main():
         print(("PASS " if c["ok"] else "FAIL ") + c["name"] + ("" if c["ok"] else "\n     " + str(c.get("error"))))
         if c["ok"] and c.get("detail"):
             print("     detail:", json.dumps(c["detail"]))
-    print("passed %d of %d" % (r["passed"], r["total"]))
+    cells = r["cells"]
+    ok_n = sum(1 for c in cells if c.get("ok") is True)
+    print("passed %d of %d" % (ok_n, len(cells)))
     for m in build_failures:
         print("FAIL " + m)
-    return 0 if r["passed"] == r["total"] and not build_failures else 1
+    if len(cells) != EXPECTED_CELLS:
+        print("FAIL expected %d cells, got %d" % (EXPECTED_CELLS, len(cells)))
+    return 0 if len(cells) == EXPECTED_CELLS and ok_n == len(cells) and not build_failures else 1
 
 
 if __name__ == "__main__":

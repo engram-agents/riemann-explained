@@ -17,6 +17,14 @@
   mutants; only the final fresh load runs the page under test. A mutant must not touch the setup: under mutant 2
   the s5000 editor already shows the first stored note (B), so writing A through it overwrites B and leaves one note.
 
+  WHY THE CELLS CHECK MORE THAN PASS/FAIL: "M2 fails c" requires the exact signature of "the first stored note"
+  (one visible slot holding NOTE-B on s2); "M2 leaves a and b passing" requires the desk card hidden and a cell that
+  ran to its end; "M1 fails b" requires the card shown with count 2. Setup also asserts 1 stored note after B and
+  2 after A, and a failed setup fails every cell of that page with the message.
+
+  KNOWN BLIND SPOT: vis() in d3cell.js uses offsetParent, which is also null for position:fixed elements, so a
+  fixed element carrying the text would be read as invisible.
+
   WHY THE PAGE IS LOADED FRESH BEFORE d3cell: a note slot left open by d3setup is closed by the cell's click on
   the Note button, which gives a false red. Every load goes through about:blank, since a hash-only change does
   not reload.
@@ -55,9 +63,11 @@
     await check(page);
     localStorage.clear();                                   // a. fresh profile on the shared origin
     await load("/read.html#s2"); await inject();            // b. note B first, always via the clean page
-    await f.contentWindow.d3setup("s2", "NOTE-B on s2");
+    const nB = await f.contentWindow.d3setup("s2", "NOTE-B on s2");
+    if (nB !== 1) throw new Error("setup failed: expected 1 stored note after writing B, found " + nB);
     await load("/read.html#s5000"); await inject();         // c. then note A, always via the clean page
-    await f.contentWindow.d3setup("s5000", "NOTE-A on s5000");
+    const nA = await f.contentWindow.d3setup("s5000", "NOTE-A on s5000");
+    if (nA !== 2) throw new Error("setup failed: expected 2 stored notes after writing A, found " + nA);
     await load("/" + page + "#s5000"); await inject();      // d. fresh load, then the cell
     return await f.contentWindow.d3cell();
   };
@@ -75,10 +85,10 @@
     const cells = [
       cell("D3 control: the shipped page passes a, b and c", "control", (r) => r.pass === true),
       cell("D3 mutant 1 (desk card shown on a star page) fails a", "m1", (r) => r.a_pass === false),
-      cell("D3 mutant 1 fails b", "m1", (r) => r.b_pass === false),
+      cell("D3 mutant 1 fails b", "m1", (r) => r.b_pass === false && r.deskSumVisible === true && r.b_count === 2),
       cell("D3 mutant 1 leaves c passing (it breaks only a and b)", "m1", (r) => r.c_pass === true),
-      cell("D3 mutant 2 (slot filled from the first stored note) fails c", "m2", (r) => r.c_pass === false),
-      cell("D3 mutant 2 leaves a and b passing", "m2", (r) => r.a_pass === true && r.b_pass === true),
+      cell("D3 mutant 2 (slot filled from the first stored note) fails c", "m2", (r) => r.c_pass === false && r.c_why === undefined && Array.isArray(r.c_texts) && r.c_texts.length === 1 && r.c_texts[0] === "NOTE-B on s2"),
+      cell("D3 mutant 2 leaves a and b passing", "m2", (r) => r.a_pass === true && r.b_pass === true && r.deskSumVisible === false && Array.isArray(r.c_texts)),
     ];
     const passed = cells.filter((c) => c.ok).length;
     try {
