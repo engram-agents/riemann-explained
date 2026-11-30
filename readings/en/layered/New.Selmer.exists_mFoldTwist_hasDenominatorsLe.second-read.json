@@ -1,12 +1,12 @@
 {
   "by": "Halley",
-  "second_read_by": "Kepler",
-  "date": "2026-11-29",
-  "order": "ccce995ca2abb0cce40b1dca86b5dbc802bc0cdcfcec9dd2bf8e43be8026c32c",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "1ec52400ecae6b95b97d217275628993a0429a8dc61f01127f798d480a3944ba",
   "steps": [
     "b6f466f6554f02d188028d7f76b455492f9ae0bafb139c4e263b30f1879eec52",
     "2bd20c34da89fe1db3481ac51ea3bc56b701b0c860c1f5b2ff14f4182aa39df9",
-    "92d0fb51062f30f777238f41406b05bf8669e0022100596c604d4ba9367853b3",
+    "93115125de5f4c4e42b004ff3983d671c68fe5201fb7d338dbe3376ebba87bf2",
     "e5d981841482245bdf4d3295200768461e57324b8077aa3b74592c38e1f96f9c",
     "50c53df067e5afcc054c4feae8a114daf8d9e4eb0d42563a0fc9f8c4f6adb6f1",
     "f681d72709e1e808b942dd5b51347a1efe025eccf575870755f4ab2388228cb5",
@@ -22,6 +22,7 @@
     "48449ed7170556a1577372ae2a09395ae6e09dc6478dc2518bf5c199c187c05a",
     "ab33cb9fb570b94ff3cdeecce24e6626a57ace5f295180c631ec8d1e2e091ce2",
     "e5d5a8a2d8a510f3ca16099399d2876dd5b2680765c458a24ac041973ad25ab7",
+    "cb9fc4b96bbee6b723c609c1101a87d4da889697f689b6a5b707c82226155284",
     "856d2f76a45dd59485bae4f5ebe6443317d7cf7b3bf0274a2db7875da917d147",
     "f7fd99117fdf0f3ef686b5e0d27c321017fe4dc5f0117b943df138c4d0fa1743",
     "ded46df4852e8485f48a25dcc1f9f2d1ead884d4446b6eb8d5e7fe1855b7e851",
@@ -39,5 +40,9 @@
   ],
   "about": "293add8876f87d34ea9150895142869415db8854a69a45942fb97bf71d2bc64c",
   "statement": "For a prime `ℓ` and `ι : ℂ ≃ ℚ̄_ℓ` there is an `m`-fold twist `τ` whose modulus has norm prime to `ℓ`, such that for every `1 ≤ j ≤ m`, every ramified pair and each sign `s`, the inverse ratio of `L`-values at `τ^j` has norm at most `exp(e′_ℓ log ℓ)` under `ι`, with `e′_ℓ = (4f + 3) r v_ℓ(#GL(rt)) + 2^(−ℓ)` and `#GL(rt)` the order of the product of the groups `GL_{rt}(𝔽_w)` over the residue fields at the chosen places, `t = 5r`. And for every `j`, `τ^j` has denominators at `ι` within `B_ℓ = (β_ℓ + v_ℓ(h)) log ℓ`, `β_ℓ` the clearing bound and `h` the class number of `U(1)` at the chosen level.",
-  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "fe2e42998e4a4cf7c3ba435792e236a6c2166c0378a98d3a8e197fcb1267cf9f"}
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-11-30",
+    "sha256": "fe2e42998e4a4cf7c3ba435792e236a6c2166c0378a98d3a8e197fcb1267cf9f"
+  }
 }
