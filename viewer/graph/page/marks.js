@@ -78,7 +78,14 @@ export function createMarks(options) {
     const back = readItem(key);
     if (back === text) return;
     if (!(typeof back === "string" && isReadable(back))) {
-      try { if (prev === null || prev === undefined) storage.removeItem(key); else storage.setItem(key, prev); } catch (_e) { /* best effort */ }
+      try {
+        if (prev === null || prev === undefined) storage.removeItem(key);
+        else {
+          storage.setItem(key, prev);
+          /* a store that keeps damaging writes damages the undo too: if the previous text did not come back, drop the key, so the reader is never left with bytes this module refuses to touch (the old record is lost in that case, which is better than a lockout) */
+          if (storage.getItem(key) !== prev) storage.removeItem(key);
+        }
+      } catch (_e) { /* best effort */ }
     }
     throw fail("not-saved", "The browser did not keep what was written, so the mark was not saved.");
   }

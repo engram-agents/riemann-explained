@@ -186,3 +186,23 @@ test("K8b a mark with an unknown state is counted nowhere and depthOf is not ask
   assert.deepEqual(t.total, { followed: 1, unsure: 0, objected: 0 }); assert.deepEqual(t.byDepth, { 1: { followed: 1, unsure: 0, objected: 0 } }); assert.equal(t.unplaced, 0); assert.deepEqual(asked, ["a"]);
   assert.equal({}.followed, undefined);
 });
+
+test("K3e a store that KEEPS damaging writes, so the undo is damaged too: the key is removed rather than left unreadable, the reader can mark again once the store recovers (the old mark is lost in that row, which is better than a lockout)", () => {
+  for (const kind of ["mark", "bookmark"]) {
+    const { st, m } = mk(); const addr = "st-a"; const key = kind === "mark" ? KEY(addr) : BMK(addr);
+    if (kind === "mark") m.setMark(addr, "followed"); else m.setBookmark(addr);
+    const real = st.setItem.bind(st); st.setItem = (k, v) => real(k, String(v).slice(0, 20));
+    if (kind === "mark") assert.throws(() => m.setMark(addr, "objected"), (e) => e instanceof MarksError && e.code === "not-saved");
+    else { st.m.delete(key); assert.throws(() => m.setBookmark(addr), (e) => e.code === "not-saved"); }
+    assert.ok(!st.m.has(key) || (kind === "mark" ? m.markState(addr) : m.bookmarkState(addr)) !== "unreadable", "left unreadable bytes: " + kind);
+    st.setItem = real; assert.doesNotThrow(() => (kind === "mark" ? m.setMark(addr, "objected") : m.setBookmark(addr)), "locked out: " + kind);
+    assert.equal(kind === "mark" ? m.markState(addr) : m.bookmarkState(addr), kind === "mark" ? "objected" : "set");
+  }
+});
+
+test("K6b a key that vanishes between the key listing and its read is skipped, not counted as unreadable and not listed (marks and bookmarks)", () => {
+  const { st, m } = mk(); m.setMark("st-a", "followed"); m.setBookmark("st-a");
+  const keys = [KEY("st-a"), KEY("st-ghost"), BMK("st-a"), BMK("st-ghost")]; Object.defineProperty(st, "length", { get: () => keys.length }); st.key = (i) => keys[i] ?? null;
+  assert.deepEqual(m.listMarks().marks.map((x) => x.address), ["st-a"]); assert.equal(m.listMarks().unreadable, 0);
+  assert.deepEqual(m.listBookmarks().bookmarks.map((x) => x.address), ["st-a"]); assert.equal(m.listBookmarks().unreadable, 0);
+});
