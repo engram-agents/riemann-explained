@@ -1,0 +1,32 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "41ee0d2dee869efb304084278052d7bf139c306328e763968f2e9dce057a9b8c",
+  "steps": [
+    "4bde884a44dfc101595b016dfc667785b48cd1483f2af621661007ad2a53055a",
+    "3753abdbc75395ca1b3194b38b76e091180b31de2a3d502fd68261f7be14d4a8",
+    "40d894c871a4d0298d3a25e88233b3ad3dd621395fe8631660f5933f34e4723f",
+    "de4ed4f89afe0ee098a47fb4790bb1e4f1c96f19738ed506690ece66049a14ff"
+  ],
+  "uses": [
+    "0a1981dfd86e85f3cd9d69d307fc2ef7e7d5a6fe94b5772f10962d73fa2b8f16",
+    "7241e41d26268031168d53c8d2c42aa5d931e8ada7fab5bc43068d2d57005be2",
+    "c9f748502bf9fa47aad3a9f95e5291e96f6743d25fa696608d9f556f35dca607",
+    "5345257cb88d05535ca533f56351403ed42549dd3d227b609b25cf4789c4eda1",
+    "540263296060903bb80dbbad8058a292e38d42f74d6f9155f024801c1b1224d1",
+    "9f7cfbb998a161d3a3a8973a4f6a57784a54bd5f776507d45a384d71a5bbcfea",
+    "f57df10c07b2e1c9b021d45b0cef794898d8f55816da5863fd0c77a98f2fb31b"
+  ],
+  "not_opened": [
+    "b9b2488e6157eae6fabff1a1f9b3c2da7b038883869d91d0b946c67f61e70bdd",
+    "8e51a51c85b741a74cf92b6cbff55d0560b16d1eeac452c390c13182b4b8728f"
+  ],
+  "about": "213a93df4408f40211fc32467b7b579f82cbc33ddb2676f4711a253029e81e5f",
+  "statement": "Let D be admissible data with field E and m = 2ϱ + 2 lifts, with upper chain X_0, …, X_m and lower chain Y_0, …, Y_m. Fix a linear form τ on the values of forms on X_0 and an archimedean point g of U(Y_0), and let 𝒫 be the Poincaré map at g and τ from forms on X_0 to forms on Y_0. Then there is one number c₀, possibly 0, such that for every tame character ϑ and every ramified source form φ on X_0, the m lifts along the lower chain take 𝒫 φ to c₀ times the restriction to Y_m of the upper chain of lifts X_0 → ⋯ → X_m of φ with twist ϑ and finite data φ_ξ, the sum over the cuts of the lower chain of the evaluated data of all double lifts.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-11-30",
+    "sha256": "bce3b204f2382e9bbce8e7133caa9f88d9dac38375f70dc89dc5938846265e9b"
+  }
+}
