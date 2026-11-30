@@ -1,0 +1,38 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "fe3a587ca30b4dbb1689b281a8fb9d7780bd041b1e1fdf41c4d12ebced4646fc",
+  "steps": [
+    "9d866b37a3a2e2ecb857023568251be06475b957322e70fbfe8ec934b17b5d36",
+    "83cdbdd7f4be0ed8dbafc11b3fdc04c7dd203eeedbc60bb0b5e063849dee23d1",
+    "b7906d15d0d9cc8c6eac2a20d7d8e10d250e0615cb3a8a1513c6c9efcbd0dc40",
+    "3565a73d3fe01edae0f7e0e444c515686ef56a807ccfe18d5a2e7fb9d186d2fe",
+    "fcd3488ee60bf68a1b78963a55febcf993f15f6fd8a1a4ae65351d86e3cec6fd"
+  ],
+  "uses": [
+    "60266c3077792af9ace823ab5dadf1df580da3db9c96c8040cd04d3d7ab441f2",
+    "05fea07b905066858b91fd1c383a871a136136e0de127fdc757d9293c497db6c",
+    "a7dfb5c7875e30c3996d08012f9e738a2b6bb92a169b1ef15e49af930df28bac",
+    "f0601865a247357e12f4c49c5dd82b005761396f069900b70420664a1b38614a",
+    "d1180ee9d7ffdfe3eccb3864acad72c18aa9bf539d7e33215f88059f970ba7bc",
+    "524751dd40729d18cb29736391a85167e901685cb36450c6ce5af337f0c3f117",
+    "bc53dedd53caea9a8be8a418f512f5ac5d25a4cc0bd076a016dfad1eb7cfd7a2",
+    "0f3cab8df77dc0aecadeb875a6ede9a98fcc6a5f528abf8e5cbc3b72e77a258c",
+    "de9cfb42912fb9cce300aa60354868f5c35633695ac96d4e0de8c25ee551b8b8",
+    "8f1331099f31ececf112d214fc205ca9aaccc13b609fec1109c22f225adf2337",
+    "11848ffd726b98773259dc938eaf93751514fed0d31cca30d092a6152dbf89fc",
+    "0ee4708b976edf19ca861400a19c01301ed4ea28205c2509e0a1901d08ffdeb5"
+  ],
+  "not_opened": [
+    "0476398cab7126d51fb6039f8b036c22c8223477a655e931c3ab3c3eb61dbe76",
+    "6affd2016a41b6635e7f8b6f6988c21f6f0108da7cee71bda944ffee5bb3d60d"
+  ],
+  "about": "f2aa21f4ebdd0d60290691773cc913f270154a0eaff8bc2ead805fe0cad0f298",
+  "statement": "Let l and k be doubled Harish-Chandra parameters for unitary groups U(ε) and U(η) on nonempty index sets n and m, with large gap h and entries bounded by L. Let π: S → U(ε) × U(η), π(s) = (g, g′), on a group S, and φ: S → ℂ form a Laplace datum for B ≥ 1 and placements of a finite set X in n and m. Let |n| + |m| + L ≤ β, log β ≥ 1 and h ≥ 10³⁰(q log β)³, q = (|n| + |m|)². Then for every s Laplace's integrand θ(s) = c_l(g) conj(c_k(g′)) exp(−φ(s)), c_l and c_k the discrete series coefficients of l and k, has ‖θ(s)‖ ≤ 2 Re θ(s) + 6 β^(−50q) (2/‖g ⊕ g′‖)^(9q), with g ⊕ g′ the block sum in U(ε ⊕ η) and the operator norm.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-11-30",
+    "sha256": "17408f52920ee7b27b516dd1414cf942c9fd5ff278d27545df9a096575919024"
+  }
+}
