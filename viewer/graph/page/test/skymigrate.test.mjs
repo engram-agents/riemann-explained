@@ -1,0 +1,165 @@
+/* skymigrate.js: migration "v0" of the sky page's own marks (key sky.marks, keyed by star INDEX) into the Reader's Desk marks store. Written BEFORE the code (contract-first).
+   Rulings: Ariadne 43694 (D3), on profile-v1.md section 4 (CHANGED rows: the sentinel time and the hash-mismatch outcome).
+   CONTRACT
+     K1  exports SKY_KEY "sky.marks", UNPLACED_KEY "rdesk.v1.unplaced_sky_marks", MIGRATED_KEY "rdesk.v1.migrated", SENTINEL "1970-01-01T00:00:00Z", BETA0_SHA (beta 0's node_order_sha256), createSkyMigration, openMarks.
+     K2  createSkyMigration({ storage, names, nodeOrderSha256 }).run(): when nodeOrderSha256 === BETA0_SHA and names is an array, each sky entry "<index>": word is mapped index -> names[index], understood -> followed, not sure -> unsure, objected -> objected; step null (the store address is the name);
+         every migrated mark is stamped updated = SENTINEL (older than every real mark). sky.marks is left byte for byte as it was. The flag MIGRATED_KEY is written LAST, only after every put landed.
+     K3  an entry that cannot be placed goes, exactly as read (raw index key, raw value), into UNPLACED_KEY = {"v":1,"node_order_sha256":<BETA0_SHA when the hash matched, else null>,"marks":{...}}: the word "in progress", an unknown word or a non-string value, an index that is not a plain non-negative integer or is out of range, a name the marks store refuses as an address.
+     K4  when the hash does not match (a different hash, null, or names not an array) NOTHING is placed: the whole raw sky.marks goes into UNPLACED_KEY (node_order_sha256 null), the flag IS set, and the result says mismatch with the count.
+     K5  a sky mark never overwrites a mark the store already holds for that star (any word, any time, readable or not): it goes to UNPLACED_KEY and the stored mark is unchanged. A mark this migration itself placed earlier (same word, SENTINEL time) counts as ITS OWN work, so a retry does not move it to unplaced.
+     K6  once: when MIGRATED_KEY exists run() writes nothing and answers ran:false, even if sky.marks changed since.
+     K7  a failing put (quota, or a store that refuses) answers { ok:false, code, message } (never throws), leaves the flag UNSET and writes no UNPLACED_KEY; marks already placed stay; the next run with room finishes the job and ends in the same state as one clean run.
+     K8  nothing to migrate: sky.marks absent or an empty object -> ran:true, placed 0, unplaced 0, flag set, no UNPLACED_KEY. sky.marks that is not a JSON object (bad JSON, an array, a number) -> flag set, skyUnreadable:true, nothing placed, no UNPLACED_KEY, sky.marks untouched.
+     K9  counter-case (Ariadne): a real mark made later or earlier on ANOTHER computer beats the migrated one in the merge (real objected at 10:00 vs migrated understood); with the migration-moment stamp it would not.
+     K10 two computers that migrated different words for one star merge to the more doubtful word in BOTH load orders.
+     K11 openMarks({storage, names, nodeOrderSha256}) runs the migration (once) and returns { marks, migration }: a visitor who never opens Home sees the migrated mark through the star page's own marks store.
+     K12 duplicates: two indexes that map to one name: the lower index places, the higher goes to unplaced (it meets the mark just placed with a different word) - and with the same word the second is a no-op that is ALSO unplaced only if the word differs.
+     K13 hygiene: imports only ./marks.js; no innerHTML, outerHTML, document, window, fetch, eval, Function(, location, href; the keys it writes are marks, UNPLACED_KEY and MIGRATED_KEY only. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import * as sm from "../skymigrate.js";
+import { createMarks, MARK_PREFIX } from "../marks.js";
+import { createProfileStore } from "../profilestore.js";
+import { mergeProfile } from "../profilemerge.js";
+import { readProfile } from "../profile.js";
+
+const { SKY_KEY, UNPLACED_KEY, MIGRATED_KEY, SENTINEL, BETA0_SHA, createSkyMigration, openMarks } = sm;
+const T1 = "2026-11-29T10:00:00.000Z", T2 = "2026-11-29T11:00:00.000Z";
+const NAMES = Array.from({ length: 8 }, (_, i) => "Name.s" + i);
+const quota = () => Object.assign(new Error("quota"), { name: "QuotaExceededError" });
+class Store {
+  constructor(limit = Infinity) { this.m = new Map(); this.limit = limit; this.failKey = null; this.writes = 0; }
+  get length() { return this.m.size; }
+  key(i) { return [...this.m.keys()][i] ?? null; }
+  getItem(k) { return this.m.has(k) ? this.m.get(k) : null; }
+  size() { let n = 0; for (const [k, v] of this.m) n += k.length + v.length; return n; }
+  setItem(k, v) {
+    v = String(v);
+    if (this.failKey !== null && k.startsWith(this.failKey)) throw quota();
+    const had = this.m.get(k); const next = this.size() - (had === undefined ? 0 : k.length + had.length) + k.length + v.length;
+    if (next > this.limit) throw quota();
+    this.writes += 1; this.m.set(k, v);
+  }
+  removeItem(k) { this.m.delete(k); }
+  snapshot() { return JSON.stringify([...this.m.entries()]); }
+}
+const sky = (obj) => { const s = new Store(); s.m.set(SKY_KEY, JSON.stringify(obj)); return s; };
+const mig = (storage, over = {}) => createSkyMigration({ storage, names: NAMES, nodeOrderSha256: BETA0_SHA, ...over });
+const marksOf = (storage) => createMarks({ storage });
+const stateOf = (storage, name) => marksOf(storage).markState(name);
+const listed = (storage) => marksOf(storage).listMarks().marks.map((m) => [m.address, m.state, m.updated]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+const unplaced = (storage) => JSON.parse(storage.getItem(UNPLACED_KEY));
+
+test("K1 the constants", () => {
+  assert.equal(SKY_KEY, "sky.marks"); assert.equal(UNPLACED_KEY, "rdesk.v1.unplaced_sky_marks"); assert.equal(MIGRATED_KEY, "rdesk.v1.migrated"); assert.equal(SENTINEL, "1970-01-01T00:00:00Z");
+  assert.equal(BETA0_SHA, "35b218050b12f188b0b9f582d292e35dffaa8f32244e90d8f107a8e6a83b4795"); assert.equal(typeof createSkyMigration, "function"); assert.equal(typeof openMarks, "function");
+});
+
+test("K2 each sky word goes to the store's word at the star's Lean name with the SENTINEL time; sky.marks is untouched; the flag is set last", () => {
+  const s = sky({ 0: "understood", 1: "not sure", 2: "objected" }); const skyBefore = s.getItem(SKY_KEY);
+  const order = []; const real = s.setItem.bind(s); s.setItem = (k, v) => { order.push(k); return real(k, v); };
+  const r = mig(s).run();
+  assert.deepEqual({ ok: r.ok, ran: r.ran, placed: r.placed, unplaced: r.unplaced, mismatch: r.mismatch }, { ok: true, ran: true, placed: 3, unplaced: 0, mismatch: false });
+  assert.deepEqual(listed(s), [["Name.s0", "followed", SENTINEL], ["Name.s1", "unsure", SENTINEL], ["Name.s2", "objected", SENTINEL]]);
+  assert.equal(s.getItem(SKY_KEY), skyBefore); assert.equal(s.m.has(UNPLACED_KEY), false); assert.notEqual(s.getItem(MIGRATED_KEY), null);
+  assert.equal(order[order.length - 1], MIGRATED_KEY, "the flag is the LAST write"); assert.equal(order.filter((k) => k === MIGRATED_KEY).length, 1);
+  assert.deepEqual([...s.m.keys()].filter((k) => !k.startsWith(MARK_PREFIX)).sort(), [MIGRATED_KEY, SKY_KEY].sort());
+});
+
+test("K3 what cannot be placed is kept raw, exactly as read, with the build hash when it matched", () => {
+  const raw = { 0: "understood", 3: "in progress", 4: "great", 5: 5, "-1": "objected", "1.5": "objected", abc: "objected", 99: "objected", " 2": "objected", "02": "objected" };
+  const s = sky(raw); const r = mig(s).run();
+  assert.equal(r.placed, 1); assert.equal(r.unplaced, 9); assert.deepEqual(listed(s), [["Name.s0", "followed", SENTINEL]]);
+  const u = unplaced(s); assert.deepEqual(u, { v: 1, node_order_sha256: BETA0_SHA, marks: { 3: "in progress", 4: "great", 5: 5, "-1": "objected", "1.5": "objected", abc: "objected", 99: "objected", " 2": "objected", "02": "objected" } });
+  const t = sky({ 0: "objected" }); const bad = mig(t, { names: ["Bad~Name"] }).run(); assert.equal(bad.placed, 0); assert.equal(bad.unplaced, 1); assert.deepEqual(unplaced(t).marks, { 0: "objected" });
+});
+
+test("K4 a hash that does not match places NOTHING: the whole raw sky.marks is kept, the flag is set, and the result says how many", () => {
+  for (const over of [{ nodeOrderSha256: "0".repeat(64) }, { nodeOrderSha256: null }, { nodeOrderSha256: undefined }, { names: null }, { names: "x" }]) {
+    const s = sky({ 0: "understood", 1: "in progress" }); s.m.set(MARK_PREFIX + "Name.keep", JSON.stringify({ v: 1, at: "Name.keep", state: "followed", updated: T1 })); const before = listed(s);
+    const r = mig(s, over).run(); assert.deepEqual({ ok: r.ok, ran: r.ran, placed: r.placed, unplaced: r.unplaced, mismatch: r.mismatch }, { ok: true, ran: true, placed: 0, unplaced: 2, mismatch: true }, JSON.stringify(over));
+    assert.deepEqual(unplaced(s), { v: 1, node_order_sha256: null, marks: { 0: "understood", 1: "in progress" } }); assert.deepEqual(listed(s), before); assert.notEqual(s.getItem(MIGRATED_KEY), null);
+  }
+});
+
+test("K5 a sky mark never overwrites a stored mark: it goes to unplaced and the stored mark is unchanged; a mark this migration placed earlier is its own work", () => {
+  const s = sky({ 0: "understood", 1: "objected" }); marksOf(s).putMark("Name.s0", "objected", T1);
+  const r = mig(s).run(); assert.equal(r.placed, 1); assert.equal(r.unplaced, 1);
+  assert.deepEqual(listed(s), [["Name.s0", "objected", T1], ["Name.s1", "objected", SENTINEL]]); assert.deepEqual(unplaced(s).marks, { 0: "understood" });
+  const u = sky({ 0: "understood" }); u.m.set(MARK_PREFIX + "Name.s0", "{not a mark"); const before = u.getItem(MARK_PREFIX + "Name.s0");
+  const ur = mig(u).run(); assert.equal(ur.unplaced, 1); assert.equal(u.getItem(MARK_PREFIX + "Name.s0"), before); assert.deepEqual(unplaced(u).marks, { 0: "understood" });
+});
+
+test("K6 once: a second run writes nothing and says so, even when sky.marks changed since", () => {
+  const s = sky({ 0: "understood" }); mig(s).run(); const snap = s.snapshot(); const w = s.writes;
+  s.m.set(SKY_KEY, JSON.stringify({ 0: "understood", 1: "objected" }));
+  const again = mig(s).run(); assert.equal(again.ok, true); assert.equal(again.ran, false); assert.equal(s.writes, w); assert.equal(stateOf(s, "Name.s1"), "none");
+  assert.notEqual(s.snapshot(), snap, "only my own edit of sky.marks differs");
+});
+
+test("K7 a failing put answers ok:false, never throws, leaves the flag unset; the retry with room ends where one clean run ends", () => {
+  const clean = sky({ 0: "understood", 1: "objected", 2: "in progress" }); mig(clean).run();
+  const s = sky({ 0: "understood", 1: "objected", 2: "in progress" }); s.failKey = MARK_PREFIX + "Name.s1";
+  const r = mig(s).run(); assert.equal(r.ok, false); assert.equal(r.code, "storage-full"); assert.equal(typeof r.message, "string");
+  assert.equal(s.m.has(MIGRATED_KEY), false); assert.equal(s.m.has(UNPLACED_KEY), false); assert.equal(stateOf(s, "Name.s0"), "followed");
+  s.failKey = null; const again = mig(s).run(); assert.equal(again.ok, true); assert.equal(again.ran, true);
+  assert.deepEqual(listed(s), listed(clean)); assert.deepEqual(unplaced(s), unplaced(clean)); assert.notEqual(s.getItem(MIGRATED_KEY), null);
+  const u = sky({ 0: "in progress" }); u.failKey = UNPLACED_KEY; const ur = mig(u).run(); assert.equal(ur.ok, false); assert.equal(u.m.has(MIGRATED_KEY), false);
+  const f = sky({ 0: "understood" }); f.failKey = MIGRATED_KEY; const fr = mig(f).run(); assert.equal(fr.ok, false); assert.equal(f.m.has(MIGRATED_KEY), false);
+  assert.equal(createSkyMigration({ storage: null, names: NAMES, nodeOrderSha256: BETA0_SHA }).run().ok, false);
+});
+
+test("K8 nothing to migrate: absent or empty sky.marks is a clean run; an unreadable sky.marks is flagged, left as it is, and places nothing", () => {
+  for (const raw of [null, "{}"]) {
+    const s = new Store(); if (raw !== null) s.m.set(SKY_KEY, raw); const r = mig(s).run();
+    assert.deepEqual({ ok: r.ok, ran: r.ran, placed: r.placed, unplaced: r.unplaced, skyUnreadable: !!r.skyUnreadable }, { ok: true, ran: true, placed: 0, unplaced: 0, skyUnreadable: false });
+    assert.notEqual(s.getItem(MIGRATED_KEY), null); assert.equal(s.m.has(UNPLACED_KEY), false);
+  }
+  for (const raw of ["{nope", "[1,2]", "5", "null", "\"x\""]) {
+    const s = new Store(); s.m.set(SKY_KEY, raw); const r = mig(s).run();
+    assert.equal(r.ok, true); assert.equal(r.skyUnreadable, true, raw); assert.equal(r.placed, 0); assert.notEqual(s.getItem(MIGRATED_KEY), null); assert.equal(s.m.has(UNPLACED_KEY), false); assert.equal(s.getItem(SKY_KEY), raw);
+  }
+});
+
+/* ---- the merge counter-cases (Ariadne 43694) ---- */
+const maps = { nameOf: (id) => (id.startsWith("st-") ? "Name." + id.slice(3) : null), idOf: (n) => (n.startsWith("Name.") ? "st-" + n.slice(5) : null), hashOf: () => null, refOf: () => null, anchorOf: () => null };
+const modelOf = (storage) => { const r = createProfileStore({ storage, maps }).toModel(); assert.equal(r.ok, true); return r.model; };
+const fileModel = (marks) => { const r = readProfile(JSON.stringify({ format: "rdesk-profile", v: 1, saved: T2, sections: { marks: { v: 1, items: marks }, notes: { v: 1, items: [] }, bookmarks: { v: 1, items: [] }, opened: { v: 1, items: [] }, settings: { v: 1, values: {} } } })); assert.equal(r.ok, true); return r.profile; };
+const wordOf = (m, star) => m.sections.marks.items.find((x) => x.star === star).mark;
+
+test("K9 a real mark made on another computer beats the migrated one, whichever is older by the clock", async () => {
+  for (const realTime of ["2026-11-29T10:00:00.000Z", "2026-11-29T23:59:00.000Z"]) {
+    const a = sky({ 0: "understood" }); mig(a).run();
+    const merged = await mergeProfile(modelOf(a), fileModel([{ star: "Name.s0", step: null, mark: "objected", updated: realTime }]));
+    assert.equal(merged.ok, true); assert.equal(wordOf(merged.model, "Name.s0"), "objected", realTime);
+  }
+});
+
+test("K10 two computers that migrated different words for one star merge to the more doubtful word in BOTH load orders", async () => {
+  const a = sky({ 0: "understood" }); mig(a).run(); const b = sky({ 0: "objected" }); mig(b).run();
+  const ab = await mergeProfile(modelOf(a), modelOf(b)); const ba = await mergeProfile(modelOf(b), modelOf(a));
+  assert.equal(ab.ok && ba.ok, true); assert.equal(wordOf(ab.model, "Name.s0"), "objected"); assert.equal(wordOf(ba.model, "Name.s0"), "objected");
+  const c = sky({ 0: "not sure" }); mig(c).run(); const ac = await mergeProfile(modelOf(a), modelOf(c)); const ca = await mergeProfile(modelOf(c), modelOf(a));
+  assert.equal(wordOf(ac.model, "Name.s0"), "not sure"); assert.equal(wordOf(ca.model, "Name.s0"), "not sure");
+});
+
+test("K11 a visitor who never opens Home sees the migrated mark through the star page's own marks store, and the migration runs once", () => {
+  const s = sky({ 2: "objected" }); const o = openMarks({ storage: s, names: NAMES, nodeOrderSha256: BETA0_SHA });
+  assert.equal(o.migration.ran, true); assert.equal(o.marks.markState("Name.s2"), "objected");
+  const w = s.writes; const o2 = openMarks({ storage: s, names: NAMES, nodeOrderSha256: BETA0_SHA }); assert.equal(o2.migration.ran, false); assert.equal(s.writes, w); assert.equal(o2.marks.markState("Name.s2"), "objected");
+  const bad = openMarks({ storage: new Store(0), names: NAMES, nodeOrderSha256: BETA0_SHA }); assert.equal(typeof bad.marks.markState, "function", "a failed migration still hands back the marks store");
+});
+
+test("K12 two indexes for one name: the lower index places; the higher differs in word and goes to unplaced, or has the same word and is a no-op", () => {
+  const s = sky({ 0: "understood", 1: "objected", 2: "understood" }); const r = mig(s, { names: ["Name.d", "Name.d", "Name.d"] }).run();
+  assert.equal(r.placed, 2); assert.equal(r.unplaced, 1); assert.deepEqual(listed(s), [["Name.d", "followed", SENTINEL]]); assert.deepEqual(unplaced(s).marks, { 1: "objected" });
+});
+
+test("K13 hygiene: only marks.js is imported; no markup, link, network or global door", () => {
+  const src = readFileSync(fileURLToPath(new URL("../skymigrate.js", import.meta.url)), "utf8");
+  const imports = [...src.matchAll(/^import .* from "([^"]+)";/gm)].map((m) => m[1]); assert.deepEqual(imports, ["./marks.js"]);
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const bad of ["innerHTML", "outerHTML", "document", "window", "fetch", "eval(", "Function(", "location", "href", "localStorage", "sessionStorage", "XMLHttpRequest"]) assert.ok(!code.includes(bad), bad);
+});
