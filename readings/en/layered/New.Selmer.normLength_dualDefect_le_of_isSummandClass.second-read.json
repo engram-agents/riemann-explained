@@ -1,0 +1,58 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "e64c3fa9b590ceddf88367fc760366564301e5b95055366cb8879899bcba6ea1",
+  "steps": [
+    "24770a1558b6078fa51094b8913c27a49e837a35e93684d018f8194eef55599d",
+    "aadd453e8f90fa210474b32ca440227d4cbf53adfb6bb0d3aece11f473b3b6e2",
+    "0773d1130bf837ca8eab50a78733730f3b637b48417959e5dcac3db793821c6b",
+    "20b9354730b09d54e77a326673d935af48159588a5f2469a353065f75384321f",
+    "f47f7e41c79e44c8cd8b6bec31779d32d40805b1dee7c3191c1cebc0aa9eef68",
+    "4e2636985546cd269cb099ae45fbc1db9b7a52ca5be0ec28cf5be3232c8b1176",
+    "9109056a7774270bbde28fb5dfc2730c894d5bcdeb8264819f437ccaf1edbb90",
+    "6c75630ffd067e7bccd722cf074b581e5ebe052ec5bab2e98d4fc4404683b36e",
+    "c43052a658372f5dc2673af25010a8649c4cf28b557f6dcf230ff49b577acdc8",
+    "dbe801385a13513f65d12f486e88155fbd4d80a8b96307f1a738da9271e78d90"
+  ],
+  "uses": [
+    "d9b6f25baf79ae3efbb02916d53f247ab70cb6b2b8226f3c87398ee3d5edb93f",
+    "91b76fe47439440ffc1fb92a1047cda314901858b20e6cbafef3c22db55d83aa",
+    "649d42f65357f0b1e0b74209cbb0143d724e07c2d1ad1326486770cd44944e10",
+    "5e295b7d6167fd0e3208f17c270f4ce5095b34feacfdd0a6bac3f410bd7baf0c",
+    "cd193e5cd252ce6a64261894bba6d781ff0904145006f8e64ccff52f3f36b3a6",
+    "763284d7992921eb675a42790c10be71ffec9870ade05184ffff3afed72b3c7a",
+    "c5cbe78d5222c2e11b5e5153ba158b8e9d46a6fc95ba3135485ff8a6ff55d091",
+    "7da2d97ed36528f94483d908d0dffef6dbb043d276019e61110146417481f62f",
+    "3022f45ca6eb73cd2703ef53bf2857e18fb36ffafb9203ef772439c8a3873cdf",
+    "f5a981894f99bf08847e85eeccfbb6716ba37ab0cb8ae09475a197a69ae710b8",
+    "e8d820e3722652a7c345ccc7cd901e87d8252528c44afb361bb38e5058cf3e98",
+    "3a1b5e54de3feb494835fe0445926955a98c71c31da3500097b2b9ed602cfea5",
+    "6ab77f41dca1a14ad51a06196b5f782e4dbc08bc44a3790df89a468a0eb3fd62",
+    "c7d143b98dcbc46a0b85b7aff59438426540c96aa23458bbd5289b14fac780ea",
+    "003323a003d1e146025faece2fc49e05a2f2e33fc3191d6e24b9b1738c57f500",
+    "f849e5ae14b40e097cf1b4065fdcd8fc9c6a090360e2b0564a375193b52805fc",
+    "dc9299303c690d6af66f1df9f5bef167e375ec06805e6dd75743cb6aafd05ef8",
+    "7f9439e6d8823c4022fda6ad211726273b68498f77f8b1f884ac5a35a1578ec5",
+    "ca3fd6e80b4f76ed64854ad0debc93c5a3cd7e4b9234a015305c6f8cea75a620",
+    "023ddac116596d8c366ff2e2f1ef2134a275be454a26e1dd222a8c9a8594185c",
+    "28944becf1113a3d2ba902aac60a02fc2b266cee251eb38905dcb2f58c7fa8af",
+    "49da02b1fda5165376d34da4051f8b3c46eabc85f54ca82697720230fe945992",
+    "29f673082f88fca3a9cdbb84ee101e2dfce12318d9ddf35ca68f5c273d9d56b7",
+    "a48bae2543760b61c55128ea0155ff41a15b87d45a0c55916e284b5be5ff5f43",
+    "dd08c74046aa1c159815ab05bfdca4a3955062c0d8e57994468678913cd74420",
+    "e82106352fd461cf91d61f689c6015b9d5372cd600698c276dd28c0d93b81ca5",
+    "75c428e358d6cda1d25c23c7979c327fa16595e953b539e891261bce74077218"
+  ],
+  "not_opened": [
+    "9e8742a08d426a408f870c2b37f778c0c24b7d192db5b0ff314281890382f0ae",
+    "806de216caa210fa4bd8c284a5f8c68eae8168a04739d150528b6350cfdb6362"
+  ],
+  "about": "d4f6d0bd20edc6c2745ba954b2b88c50355f47c699dfe7bfdeaa9ad7c9cec0e0",
+  "statement": "Let D be admissible data (rank bound r_D, t_D = 5 r_D), ℓ prime with ℚ̄_ℓ ≅ ℂ, Γ a completion group for e from D's field E to ℚ̄_ℓ, and J σ main-summand weights of rank 1 ≤ r ≤ r_D and string length t ≤ t_D. Over every large coefficient ring O, let F, K, U give a summand class for lattices L c (c empty or c < t): tame (ℓ a level prime; on inertia each K s holds for X^e′ − 1, e′ = lcm of ℓ^a − 1 over 1 ≤ a ≤ r_D, and for a monic polynomial over ℤ_ℓ of degree ≤ (r_D + t_D) r_D) or crystalline (F = ⊤, K = ⊥); each allowed jump one of some L c; L ∅ of rank r with jumps J σ at g, σ its complex embedding; L c with single jump c. Then each L c in the class has Tate-dual defect for it, len(O/ℓ) = 1, at most [G_ℓ : Γ] · rank(L c) · defectBound_ℓ (D's per-rank defect bound at ℓ), ÷ t_D if c < t.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "622b089d3f87f20dcf1399c18fc625dadb28de164810aaee08011b7b4d405e6a"
+  }
+}
