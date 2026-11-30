@@ -45,5 +45,6 @@
     "6c1e89e07803670de24868becefac8b80fae0e6cf1cd7d5235ccd228f2a3ca11",
     "0fd7f38a53030c0abe6efd0beedc2f9608d4aa666121f3b187b5df4b165d1a32"
   ],
-  "about": "2b09844267bbdb5c37b6da9e2304dbcd0db2fb6ed65410910d3cade5dff05455"
+  "about": "2b09844267bbdb5c37b6da9e2304dbcd0db2fb6ed65410910d3cade5dff05455",
+  "statement": "For a prime ℓ with ι : ℂ ≅ ℚ̄_ℓ, let ϑ be a twist whose modulus is auxiliary for the bad places with ramification at most ram, sel finite, Z spanned by lift generators (with no Selmer bound), and v₀ ≠ 0 a lift generator whose divisible Selmer length is at most sel. Then some linear map G from the forms to their algebraic forms has every lift generator as an eigenvector, its eigenvalue at v₀ has ℓ-adic valuation at most sel + 2 t′ ram + r′ loc_ℓ + e_ℓ, and for every form y integral at ι and orthogonal to the false lifts, every form whose algebraic form is G of the projection of y to Z is integral at ι."
 }

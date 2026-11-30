@@ -27,5 +27,6 @@
     "dff46c02465a2f6d2c76c811713ca46e92e25542202cd513b78fa7d1bb3f4980",
     "44276ba43734f12e4665dd9a5c3a442f89541bd741c2e7df53bd089d6b2197cc"
   ],
-  "about": "01db648ad3699172350894564248304a395350abf9d2a70a1f00c5bed977b98c"
+  "about": "01db648ad3699172350894564248304a395350abf9d2a70a1f00c5bed977b98c",
+  "statement": "For a prime ℓ with ι : ℂ ≅ ℚ̄_ℓ, let a descent pair (rank difference t′) with types be a lift setting for a twist ϑ with ramification at most ram, ψ the avatar of ϑ⁻¹, and new places w_j a triangle of primes of depth h ≤ v_ℓ(N), N the chosen group order. Let finitely many systems have normalised representations of the weights wt and the setting's type with t′ eigenvalues 1, of level the modulus, the w_j and conjugates, with (g − ψ(g))(g − 1) = 0 on inertia above the modulus and its conjugate. Let the systems in 𝓧 lift a row with a twisted lattice, of divisible Selmer length at most sel < ∞ at x₀, and 𝒥 be a trace ideal of the tied relations (e_j(1) = 1). Then there is a common Ribet element at x₀ for the det(1 − N_x(g)) whose coefficient d has v_ℓ(N² d) ≤ sel + 2 t′ ram + r′ loc_ℓ + e_ℓ."
 }

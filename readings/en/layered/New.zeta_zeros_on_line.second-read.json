@@ -24,5 +24,6 @@
     "546cde6b6055fc7792b4d22fab8da99505749483e9c91c969c05fb392e881ec2",
     "7a9e23f1aa6490d95f8b1b8076b1287b965a80310346e8f90731027159bc9665"
   ],
-  "about": "0dff433a200d1ca7a839847cf4e86a2c547292aba15d903fe60158a7ac50eee1"
+  "about": "0dff433a200d1ca7a839847cf4e86a2c547292aba15d903fe60158a7ac50eee1",
+  "statement": "Assume that for every modulus N ≥ 1, every Dirichlet character χ modulo N and every s with real part above 1/2, L(s, χ) ≠ 0 unless χ is principal and s = 1. Then every zero s of the Riemann zeta function that is not 1 and not one of −2, −4, −6, … has Re s = 1/2."
 }
