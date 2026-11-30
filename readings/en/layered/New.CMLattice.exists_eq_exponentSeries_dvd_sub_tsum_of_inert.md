@@ -1,7 +1,8 @@
 ## What this proof uses
 - Standing assumptions: a CM curve `C` for `K = ℚ(√−d)`; a prime `p` inert in `K` (`χ_K(p) = −1`); `ϖ` in `ℂ_p` with `‖ϖ‖ = p^{−ρ_p}`; a series `Y` over the integers of `ℂ_p` with the formal parameter rescaled by `ϖ` equal to `ϖ Y`, and the coefficient of `X^n` in `Y` congruent modulo `π_p` to `1` if `n` is a power of `q_p`, else to `0`.
+- The norm `q_p` of a prime of `K` above `p`: `p²` when `p` is inert, else `p`. {lean New.primeNorm}
 - A non-split prime is odd, since `2` splits. {lean New.ne_two_of_chiK_ne_one}
-- The exponent at an inert prime is `λ Y^{p+1}` modulo `p`: `Ξ₁` comes from an integral series `Ξ` with `Ξ ≡ λ Y^{p+1}` modulo `π_p`. {lean New.CMLattice.exists_seriesToCp_eq_exponentSeries_of_inert}
+- The exponent at an inert prime is `λ Y^{p+1}` modulo `p`: the exponent `Ξ₁ = −g^♭(ϖ z)/c_ϖ`, with `g^♭` the part of `−log θ` in degrees `≡ p + 1` mod `q_p − 1` and `c_ϖ = ϖ^{p+1}/p`, is the image in `ℂ_p` of a series `Ξ` with integral coefficients, and `Ξ ≡ λ Y^{p+1}` modulo `π_p`. {lean New.CMLattice.exists_seriesToCp_eq_exponentSeries_of_inert}
 - Frobenius splits `Y^p Y`: if `Y ≡ Σ_j z^{p^{2j}}` modulo `π_p`, then `Y^p Y ≡ (Σ_{i odd} z^{p^i})(Σ_{i even} z^{p^i})`. {lean New.C_dvd_pow_sub_primePowerSeries_odd_mul_even}
 - Congruences combine: if `F ≡ l G` and `G ≡ H` modulo `D`, then `F ≡ l H`. {lean New.dvd_sub_smul_of_dvd_sub}
 - The product as couplings: for odd `p`, `l (Σ_{i odd} z^{p^i})(Σ_{i even} z^{p^i}) = Σ_{e odd} Σ_j l (z^{p^e} z)^{p^j}`. {lean New.hasSum_primePowerSeries_odd_mul_even}
@@ -12,8 +13,8 @@
 - A number of norm `p^r` is not zero. {lean New.ne_zero_of_norm_eq_rpow}
 
 ## Proof
-1. `p` is odd, and `Ξ₁` comes from an integral `Ξ` with `Ξ ≡ λ Y^{p+1}` modulo `p`. {lean lines 633-637}
-2. Since `q_p = p²`, `Y^{p+1} = Y^p Y` is congruent to the product of the odd-power and even-power series, so `Ξ ≡ λ` times that product. {lean lines 638-643}
+1. `p` is odd, and the exponent `Ξ₁` of the theta function is the image of `Ξ`, its version with integral coefficients, with `Ξ ≡ λ Y^{p+1}` modulo `p`. {lean lines 633-637}
+2. The coefficients of `Y` are `1` modulo `p` exactly at the powers of `q_p`, and `q_p = p²` (`p` is inert), so `Y ≡ Σ_j z^{p^{2j}}`; hence `Y^{p+1} = Y^p Y` is congruent to the product of the odd-power and even-power series, so `Ξ ≡ λ` times that product. {lean lines 638-643}
 3. That product is the sum of the couplings `(z^{p^e} z)^{p^j}` over odd `e` and all `j`, which gives the congruence of the statement. {lean lines 644-645}
 4. `λ` is a unit: modulo `p` it is the coefficient of `z^{p+1}` in `Ξ`, which has norm one. {lean lines 646-654}
 
