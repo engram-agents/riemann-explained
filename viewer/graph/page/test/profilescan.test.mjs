@@ -156,6 +156,39 @@ test("SC1o opts must be absent, null or a plain object; anything else (a functio
   const fnWith = Object.assign(() => 1, { byteLength: 2 ** 40 }); BAD(file("{}"), "bad-input", fnWith);
 });
 
+test("SC1p a repeated name is refused at EVERY depth, kept sections and extra top-level members included (Sol's blocker, Ariadne 42935): nothing the parser would discard can hide forbidden names or depth", () => {
+  const rows = [
+    file('{"kept":{"a":{"__proto__":{"x":1}},"a":0}}'),                                  // forbidden name under a repeat
+    file('{"kept":[{"k":[{"prototype":1}],"k":2}]}'),                                   // inside an array of objects
+    file("{}", ',"extra":{"a":{"constructor":1},"a":0}'),                                // an extra top-level member
+    file('{"kept":{"k":' + "[".repeat(600) + "]".repeat(600) + ',"k":0}}'),              // 600 deep under a repeat (refused: the depth check fires first)
+    file('{"kept":{"a":1,"a":2}}'),                                                      // plain repeat
+    file('{"kept":{"a":1,"\\u0061":2}}'),                                              // the same name spelled with an escape
+    file('{"marks":{"v":1,"items":[{"star":"A","star":"B"}]}}'),                         // inside a known section's item
+    file('{"kept":{"x":[{"a":1},{"b":{"c":1,"c":2}}]}}'),                                // deep in an array of objects
+    file('{"kept":{"a":{"a":{"a":{"b":1,"b":2}}}}}'),                                    // four levels down
+  ];
+  for (const t of rows) { JSON.parse(t); const r = scanProfile(t); assert.equal(r.ok, false, t.slice(0, 80)); assert.ok(["duplicate-key", "too-deep"].includes(r.code), r.code + " for " + t.slice(0, 80)); }
+  assert.equal(scanProfile(rows[0]).code, "duplicate-key", "a repeat is refused before a forbidden name is looked at");
+  assert.equal(scanProfile(rows[3]).code, "too-deep", "depth is decided before repeats");
+  assert.equal(scanProfile(rows[4]).code, "duplicate-key");
+});
+
+test("SC1q the same name in DIFFERENT objects, or at different depths, is fine; forbidden names and depth are still found without any repeat", () => {
+  OK(file('{"kept":{"a":{"k":1},"b":{"k":2},"c":[{"k":1},{"k":2}],"k":{"k":{"k":0}}}}'));
+  OK(file('{"marks":{"v":1,"items":[{"star":"A","mark":"followed"},{"star":"B","mark":"objected"}]},"notes":{"v":1,"items":[]}}'));
+  BAD(file('{"kept":{"a":{"__proto__":1}}}'), "forbidden-key"); BAD(file('{"kept":[[{"constructor":1}]]}'), "forbidden-key"); BAD(file('{"kept":{"prototype":[1]}}'), "forbidden-key");
+  BAD(file('{"kept":' + "[".repeat(600) + "]".repeat(600) + "}"), "too-deep");
+  BAD(file("{}", ',"x":{"__proto__":0}'), "forbidden-key");
+});
+
+test("SC1r a 50,000-member object is walked to its end: a repeated name or a forbidden name at the very end is still found", () => {
+  const wide = "{" + Array.from({ length: 50000 }, (_, i) => '"k' + i + '":' + i).join(",");
+  OK(file('{"kept":' + wide + "}}"));
+  BAD(file('{"kept":' + wide + ',"k0":1}}'), "duplicate-key");
+  BAD(file('{"kept":' + wide + ',"__proto__":1}}'), "forbidden-key");
+});
+
 test("SC3 a very deep value is a refusal, not a stack overflow or a throw", () => {
   const deep = (n, open, close) => open.repeat(n) + close.repeat(n);
   for (const t of [file('{"future_thing":' + deep(200000, "[", "]") + "}"), file('{"future_thing":' + "{\"a\":".repeat(100000) + "1" + "}".repeat(100000) + "}")]) { const r = scanProfile(t); assert.equal(r.ok, false); assert.ok(["not-json", "too-deep"].includes(r.code), r.code); }
