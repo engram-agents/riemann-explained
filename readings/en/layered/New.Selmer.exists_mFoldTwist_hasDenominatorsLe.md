@@ -5,6 +5,7 @@
 - Its second clause: for each main pair for `j` and two test forms (integral above `ℓ`, orthogonal to the false lifts), the inner product of their projections to the line of the lift of the constant function has norm at most `exp B_ℓ` at `ι`. {lean New.Data.HasDenominatorsLe}
 - Main summands for the lifts: for every Hecke eigensystem `q` of nonzero good forms on `W_m` and every lift `1 ≤ j ≤ m`, some `r`-dimensional `ℓ`-adic Galois representation of the field is a main summand for the `j`-th descent pair of the trivial twist and `q`. {lean New.Selmer.exists_isMainSummand_descentPair}
 - Main summands for the main pairs: for each main pair `(p, j)`, some rank-one `ℓ`-adic representation is a main summand for the untwisted lift of `p` and the constant eigensystem `1`. {lean New.Selmer.exists_isMainSummand_mainPair}
+- Finitely many critical pairs (2.2.147): there are only finitely many critical pairs; a main pair is a critical pair with a lift index `1 ≤ j ≤ m`, so the main pairs are finitely many too. {lean New.Data.finite_criticalPair}
 - The twisting theorem: for finitely many representations, each like a main summand, there is an `m`-fold twist `τ` such that every power `ϑ = τ^j`, `1 ≤ j ≤ m`, has three properties at `ι` and `e′_ℓ`. {lean New.Selmer.exists_mFoldTwist_selmerLengthLe_inv_ratio_le}
 - Its three properties: the modulus of `ϑ` is auxiliary for the bad places with ramification at most `e′_ℓ`; each given representation twisted by `ϑ⁻¹` has a Selmer group with divisible coefficients of length at most `e′_ℓ`; and for each ramified pair and sign `s`, `|ι(ratio(ϑ, s)⁻¹)| ≤ exp(e′_ℓ log ℓ)`. Order: ∃ τ ∀ j. {lean New.Selmer.exists_mFoldTwist_selmerLengthLe_inv_ratio_le}
 - An auxiliary modulus avoids `ℓ`: `ℓ` is prime to the norm of the modulus. {lean New.Selmer.coprime_prod_q_of_isAuxiliary}
@@ -17,7 +18,7 @@
 ## Proof
 1. The Hecke eigensystems of nonzero good forms on `W_m` form a finite set. {lean lines 485-487}
 2. For each lift `j` and each such eigensystem, choose a main summand of rank `r`; for each main pair, choose a rank-one main summand. {lean lines 488-492}
-3. The twisting theorem, for these finitely many representations, gives an `m`-fold twist `τ` with the three properties for every power `τ^j`. {lean lines 493-496}
+3. These representations are finitely many: `m` lifts times finitely many eigensystems, and one for each main pair, finitely many as critical pairs are (2.2.147). The twisting theorem, for them, gives an `m`-fold twist `τ` with the three properties for every power `τ^j`. {lean lines 493-496}
 4. The modulus of `τ` is auxiliary, so it avoids `ℓ`: `ℓ` is prime to the norm of the modulus. {lean lines 497-499}
 5. For each `j`, the short Selmer groups of the main summands for the lifts give the denominator for the space of lifts for `τ^j`: at most `ℓ^(β_ℓ)` per dimension and row. {lean lines 500-503}
 6. The stabilisers of `U(1)` at the chosen level are trivial. {lean lines 504-506}
