@@ -1,6 +1,6 @@
 /* profilestore.js, PART D2: the bridge between the browser store (marks, bookmarks, notes, recent, stopped) and the profile model of profile.js.
    A plain ES module: no page, no network, no clock. It touches only the storage object it is GIVEN, and only the keys of the marks, bookmarks, notes, recent, stopped, one kept-sections key, one unplaced-sky-marks key and one scratch probe key.
-   The unplaced-sky-marks record (rdesk.v1.unplaced_sky_marks) is judged by the profile reader's own rules and written only when the store holds no key at all: the STORE WINS, and a record that cannot be read is never overwritten.
+   The unplaced-sky-marks record (rdesk.v1.unplaced_sky_marks) is judged by the profile reader's own rules and written only when the store holds no record with marks (an empty record carries nothing to protect and is replaced): the STORE WINS, and a record that cannot be read is never overwritten.
    createProfileStore({ storage, maps }) -> { toModel(), apply(model) }. The page's own maps (nameOf, idOf, hashOf, refOf, anchorOf) are passed in; this module never builds them.
    A call to a map that throws, or answers something unusable, means "unknown": the item is counted in notPlaced, never thrown and never dropped from the store.
    apply plans first, then probes for room with one scratch key (always removed), then writes through the put-APIs. No key is ever removed (recent and stopped are replaced whole; recent is cut to 20). The contract and its cells live in test/profilestore.test.mjs. */
@@ -253,8 +253,8 @@ export function createProfileStore(options) {
       let unplacedSkipped = 0;
       if (uSec !== null) {
         const text = unplacedText(uSec);
-        if (u0.state === "none") plan.push({ part: "unplaced", key: UNPLACED_KEY, text, run: () => verifiedWrite(UNPLACED_KEY, text) });
-        else if (u0.state === "bad" || u0.sec === null || unplacedText(u0.sec) !== text) unplacedSkipped = 1;
+        if (u0.state === "none" || (u0.state === "ok" && u0.sec === null)) plan.push({ part: "unplaced", key: UNPLACED_KEY, text, run: () => verifiedWrite(UNPLACED_KEY, text) });
+        else if (u0.state === "bad" || unplacedText(u0.sec) !== text) unplacedSkipped = 1;
       }
 
       /* an unreadable stored kept key is never overwritten: a plan that would write kept refuses; any other plan goes on and says the key was left as it is */
