@@ -613,6 +613,12 @@ test("E5f an older note whose text differs only in case or in a trailing space i
     assert.deepEqual([r.unchanged, r.conflicts], [0, 1], JSON.stringify([mine, theirs])); assert.equal(b.desk.listNotes().notes.length, 2);
   }
 });
+test("E5g (not changed by this PR) a NEWER incoming note with the same text replaces the stored one's time and is counted as newer: no copy is made", async () => {
+  const b = mk({ now: clock(T1), randomId: ids(ID(1)) }); b.desk.addNote(A("s"), "same text");
+  const a = mk({ now: clock(T3), randomId: ids(ID(1)) }); a.desk.addNote(A("s"), "same text");
+  const r = await b.desk.importFile(a.desk.exportAll().file, { confirm: () => true });
+  assert.deepEqual([r.newer, r.conflicts, r.unchanged], [1, 0, 0]); assert.equal(b.desk.listNotes().notes.length, 1); assert.equal(b.desk.getNote(ID(1)).updated, T3);
+});
 test("E5c (Ariadne 43347) an OLDER incoming note with a DIFFERENT text is kept as a copy: stored under the deterministic copy id with copy_of = the original id and its own text and time, counted under conflicts; the stored note is untouched; loading it twice adds ONE copy, not two; the preview counts agree", async () => {
   const b = mk({ now: clock(T3), randomId: ids(ID(1)) }); b.desk.addNote(A("s"), "mine, newer");
   const a = mk({ now: clock(T1), randomId: ids(ID(1)) }); a.desk.addNote(A("s"), "theirs, older\nwith two lines");
