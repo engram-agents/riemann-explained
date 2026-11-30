@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: data `D`; an exceptional prime `p < x₁`.
 - An exceptional prime is inert in `K`. {lean New.Data.IsExceptional.chiK_eq_neg_one}
 - For an exceptional prime the order `o₀` of `−p` modulo `q₀` is odd. {lean New.Data.IsExceptional.odd_o₀}
 - For an exceptional prime, no prime of `E` above `p` equals its complex conjugate. {lean New.Data.IsExceptional.star_ne}

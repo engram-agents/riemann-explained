@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: parameters `P`, a tower exponent `s`; standard spaces of ranks `n`, `n'` and a level; characters `a`, `b` with weights; a lift weight `κ`; a prime `p` with an embedding of `ℂ` in `ℂ_p`; standard data `Ψ` of level `δ`; points `x`, `y` integral above `p` and `d` diagonal with entries `u`; a bound `B` on weighted jets of standard data of level `δ`.
 - The kernel through Schur jets: for points `x`, `y` integral above `p` and `d` acting as `diag(u τ)` at each place `τ`, if every entry of the jet matrix of every standard `f`, times the diagonal weight (which depends on `u`), has norm at most `B`, then the translate of a standard datum by `(1, x d y)` multiplies `p`-adic gauges by at most `max B 0`. {lean New.Parameters.omega_mem_raises_of_schurJet_le}
 - Minors dominate Schur entries: when `κ` has no column of height strictly between the two ranks, an entry of the Schur jet matrix of `F` has norm at most the jet of `F` along some product of minors `P_y`, with `y` integral. {lean New.exists_norm_schurJet_le_norm_jet_minorProd}
 - Schur jets commute with mapping coefficients to `ℂ_p`. {lean New.map_schurJet}

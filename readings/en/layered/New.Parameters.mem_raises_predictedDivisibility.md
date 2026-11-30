@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: parameters `P`, a tower exponent `s`; standard spaces of ranks `n` and `n'` over `E_s` and a level; characters `a`, `b` of `[U(1)]` with weights and tame parts; a lift weight `κ`; a prime `p` with an embedding of `ℂ` in `ℂ_p`, not split in `K`; `c` with `|ιₚ(c)| ≤ 1`; standard data `Φ` of level one on the space of homomorphisms.
 - Divisibility at non-split primes: for standard data `f` of level one and `p`-integral `c`, the jet of the Taylor series of the theta function of `f` at `c · jetScale · z`, along a product of minors of `z_τ y_τ` for integral `y`, has valuation at least the predicted divisibility less `f₀ N³ (1 + log_p max(B, 1))`. {lean New.Parameters.norm_jet_minorProd_jetSeries_le}
 - From jets to the kernel: if every such jet, times a diagonal weight, has norm at most `B₀`, then the theta kernel's translate of a standard datum multiplies the `p`-adic gauge by at most `max B₀ 0`. {lean New.Parameters.omega_mem_raises_of_jet_minorProd_le}
 - The diagonal weight is `1` at the identity. {lean New.diagonalWeight_one}

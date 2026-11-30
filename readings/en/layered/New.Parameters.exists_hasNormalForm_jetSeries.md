@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: parameters `P`, a tower exponent `s`; a standard hermitian space `V` over `E_s`; a prime `p` with an embedding of `ℂ` in `ℂ_p`, not split in `K`; standard data `f` of level one on `V`; a complex number `c` with `|ιₚ(c)| ≤ 1`.
 - Primes dividing `q₁` split in `K`, so a non-split `p` does not divide `q₁`. {lean New.Parameters.chiK_eq_one_of_dvd}
 - The normal form of theta products: for every resolution of the identity by vectors integral above `p` and every `H` in the ring of integral series in the `y(u_j† z)`, the product of theta functions times `H` has the normal form, with `ϖ` and `λ_{ej}` independent of the resolution. {lean New.Parameters.exists_hasNormalForm}
 - Standard data as theta products: for standard data at level one, the theta series at the scale `areaScale/cmPeriod`, read in `ℂ_p`, is a theta product over a resolution of the identity, with multiplicities, times an integral series; the finite images of the vectors are integral above `p`. {lean New.Parameters.exists_jetSeries_map_eq_thetaProd_pow_mul}

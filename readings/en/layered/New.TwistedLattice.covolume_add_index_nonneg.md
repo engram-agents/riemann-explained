@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: a twisted lattice `L` with injective lifts; vectors `y` (`n` of them) and `z` (`n'`) forming a basis of `V`; an allowed twist `θ(ι)` for each prime and isomorphism `ι`; covolume and index bounds `c`, `δ` for `y`; scalars `γ(ξ) ≠ 0` making the lifts of `z` integral; shortness and height bounds `b_short`, `b_denom`, `b_volume`.
 - Gram determinant of a composite: for a linear map `u` and `dim W` vectors `x` of `W`, `Gram(u ∘ x) = (normDet u)² · Gram(x)`. {lean New.det_gram_comp}
 - Index gives a height: if `y` has index at most `δ` and each `γ_ι Θ_{ξ_ι} z_i` is integral at `ι` and at its conjugate `ῑ`, the family `|γ_ι|^{2n'} Gram(ξ_ι)` has height at most `2δ`. {lean New.TwistedLattice.heightLe_pow_mul_det_gram}
 - Adjoining vectors (Fischer and Hadamard): if `y` has covolume at most `c` and `⟨σ Θ₁ z_i, σ Θ₁ z_i⟩ ≤ e^h` for all `i` and `σ`, then `y` with the `z_i` has covolume at most `c + n' h`. {lean New.TwistedLattice.CovolumeLe.sumElim}

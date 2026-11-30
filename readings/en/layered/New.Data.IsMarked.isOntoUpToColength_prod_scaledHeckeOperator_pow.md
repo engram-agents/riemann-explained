@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: data `D`; a prime `p` with an embedding of `ℂ` in `ℂ_p`; a marked set `Λ` of primes above `p`.
 - One scaled Hecke operator: for `l` in a marked set, the Hecke operator at `l` scaled by `p^{A_l}` keeps the integral source forms and is onto modulo `p^{j₀}` up to an index dividing `p^i` with `i ≤ (12 A_l/(m p) + j₀/(m² f)) · dim`. {lean New.Data.IsMarked.isOntoUpToColength_scaledHeckeOperator}
 - Exponents add under products: if each factor of a product keeps `M` and is onto modulo `z^s` up to an index of exponent at most `c_i`, the product does so with exponent at most `Σ c_i`. {lean New.IsOntoUpToColength.prod}
 - The marked primes cost at most one loss: `m · Σ_{l ∈ Λ} (12 A_l/(m p) + j_p/(m² f)) ≤ loss p`. {lean New.Data.IsMarked.mul_sum_heckeScalingExponent_le_loss}

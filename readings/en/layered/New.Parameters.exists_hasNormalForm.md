@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: parameters `P` and a tower exponent `s` (the field is `E_s`); a prime `p` with an embedding of `ℂ` in `ℂ_p`, not split in `K` (`χ_K(p) ≠ 1`).
 - The exponent on one curve: some `ϖ` of valuation `ρ_p` gives `θ(ϖ z) = W exp(c_ϖ Ξ)` with `W`, `Ξ` integral, `Ξ(0) = 0` and `Ξ ≡ ∑ λ_{e j} (z^{p^e} z)^{p^j}` modulo `π_p` over `e ∈ I_p°`; for inert `p` the `λ_{e 0}` with odd `e` are units. {lean New.CMLattice.exists_exponent_tsum}
 - Integral linear forms: for vectors `u_j` integral above `p`, the forms `u_j† z` have integral coefficients. {lean New.Parameters.norm_daggerForms_le_one}
 - Integral series stay integral: a series in the `y(μ_i z)` with integral coefficients is integral at `ϖ z` when `v(ϖ) ≥ ρ_p`. {lean New.CMLattice.rescale_mem_range_of_mem_multiSeriesRing}

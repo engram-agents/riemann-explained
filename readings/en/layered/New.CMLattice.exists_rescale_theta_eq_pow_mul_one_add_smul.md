@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: a CM curve `C` for `K = ℚ(√−d)` and a prime `p` that does not split in `K` (`χ_K(p) ≠ 1`).
 - `θ` under multiplication by `π_p`: `θ(π_p z) = θ(z)^{q_p} R(x(z))` as series over `ℂ_p`, for a polynomial `R` of degree less than `q_p/2`. {lean New.CMLattice.exists_rescale_theta_eq_pow_mul_aeval}
 - The logarithm of the quotient: if `θ(δ z) = θ(z)^n u`, then `exp(n g(z) − g(δ z)) = u` for `g = −log θ`. {lean New.CMLattice.expSubst_smul_negLogTheta_sub_rescale_eq}
 - Low coefficients of the exponent: for `n < q_p`, the coefficient `(q_p − π_p^n) g_n` of `q_p g(z) − g(π_p z)` has norm at most `|π_p|`. {lean New.CMLattice.norm_coeff_smul_negLogTheta_sub_rescale_le}

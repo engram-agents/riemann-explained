@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: data `D` for parameters `P`; a prime `p` with an embedding of `ℂ` in `ℂ_p`.
 - Expanding a chain datum: every chain datum `Ψ` has a weak chain datum `Ψ'` with the same composite lift, `compositeLift ϑ Ψ φ = restrictedChain ϑ Ψ' φ` on every source form. {lean New.Data.IsChainDatum.exists_isWeakChainDatum_compositeLift_eq}
 - Integrality away from `N` and `d`: for `p` prime to the level of `ϑ`, `p ≠ N` and `p ≠ d`, the restricted chain sends an integral source form to an integral form. {lean New.Data.IsWeakChainDatum.gaugeLe_restrictedChain_one}
 - No gain at split or large primes: `gain p = 0` if `χ_K(p) = 1` or `p ≥ x₁`. {lean New.Data.gain_eq_zero}

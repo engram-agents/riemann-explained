@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: parameters `P`, a tower exponent `s`; a prime `p` with an embedding of `ℂ` in `ℂ_p`; a partner exponent `e`; an infinite place `τ` of `E_s`; an integer `α` of `E_s`.
 - Galois elements as Frobenius powers: for `p ∤ q₁`, a ring map `φ` from `𝓞 E` to characteristic `p` and `(c, s)` the identity with sign `1` or conjugation with sign `−1`, `φ(σ_v x) = φ(c x)^{p^n}` for all `x` exactly when `φ(σ_v ζ) = φ(σ_u ζ)` for the root of unity `ζ` and `u` the place of the class of `s p^n`, and `(p/d)^n s φ(√−d) = φ(√−d)`. {lean New.Parameters.forall_map_galOfPlaceInt_eq_pow_iff}
 - Primes dividing `q₁` split in `K`: for a prime `p ∣ q₁`, `(p/d) = 1`. {lean New.Parameters.chiK_eq_one_of_dvd}
 - Places multiply: `Φ(v v') x = Φ(v)(σ_{v'} x)`, the embedding at a product of places is the embedding at `v` after the Galois element of `v'`. {lean New.Parameters.phi_mul}

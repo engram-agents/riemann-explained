@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: a CM curve `C` for `K = ℚ(√−d)` and a prime `p` that does not split in `K` (`χ_K(p) ≠ 1`).
 - Scaling the formal parameter: some `ϖ` of valuation `ρ_p` makes `Y = T(ϖ z)/ϖ` integral, with `Y − Y^{q_p} ≡ z` and `Y ≡ ∑_j z^{q_p^j}` modulo `π_p`. The proof writes `T(π_p z) = π_p T + b₁ T^{q_p} + ⋯` with a unit `b₁` and takes `ϖ^{q_p − 1} = −π_p/b₁`. {lean New.CMLattice.exists_scaled_formalParam}
 - Splitting off the exponential: for `ϖ ≠ 0` of valuation at least `ρ_p`, `θ(ϖ z) = W exp(c_ϖ Ξ₁)` with `W` integral and `c_ϖ = ϖ^{p+1}/p`. {lean New.CMLattice.exists_rescale_theta_eq_mul_expSubst}
 - No low terms: `Ξ₁` has no terms below the least positive degree `≡ p + 1` modulo `q_p − 1`. {lean New.CMLattice.coeff_exponentSeries_eq_zero_of_lt}

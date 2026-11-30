@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: data `D`; a prime `p` with an embedding of `ℂ` in `ℂ_p`; a marked set `Λ` of primes above `p`, a prime `l ∈ Λ`, and a natural number `j₀`.
 - An exceptional prime is inert in `K`, has the exceptional-orbit properties (`o₀` odd, `o₀ ≤ r`, `m` divides the order of the place named by `−p`), and, being non-split, is at least `13`. {lean New.Data.IsExceptional.chiK_eq_neg_one} {lean New.Data.IsExceptional.hasExceptionalOrbits} {lean New.Parameters.thirteen_le_of_chiK_ne_one}
 - The orbit: for an a-place `τ`, an injective family `t i`, indexed modulo `N`, of a-places, with `t (i+1)` the place named by `−p^{o₀}` times `t i`, runs through exactly the a-places inducing `l` or its conjugate. {lean New.Data.exists_orbit_of_mem_aPlaces}
 - The orbit is a Frobenius cycle: the embeddings of the valuation ring of `l` along the orbit are each congruent modulo `p` to the `p^{o₀}`-th power of the one before, even exactly where `t i` induces `l`, so parities alternate. {lean New.Data.IsMarked.exists_frobeniusCycle}

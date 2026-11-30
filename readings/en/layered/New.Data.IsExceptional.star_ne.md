@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: data `D`; an exceptional prime `p`; a finite place `w` of `E` above `p`.
 - An exceptional prime is inert in `K`. {lean New.Data.IsExceptional.chiK_eq_neg_one}
 - Which elements fix a prime above `p`: for `p` inert and `w` above `p`, an infinite place, read as an element of `Gal(E/K)`, fixes `w` exactly when it is an even power of the place named by `−p`. {lean New.Parameters.smul_eq_self_iff_of_inert}
 - Which elements conjugate it: it sends `w` to its conjugate exactly when it is an odd power of that place. {lean New.Parameters.smul_eq_star_iff_of_inert}

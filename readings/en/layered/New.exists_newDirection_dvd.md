@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: a prime `p`; `π` in the integers of `ℂ_p` dividing `p`; finite sets `Φ` of places and `n` of directions, a map `pr e : Φ → Φ` for each `e`, a finite set `S` of exponents, `N`, exponents `κ`, a set of marked places, and points `y` with integral coordinates.
 - Roots of `π`: the integers of `ℂ_p` are absolutely integrally closed, so `π` has a `p^e`-th root for every `e`. {lean New.Variety.IsAbsIntegrallyClosed.exists_pow_eq}
 - A choice of congruences: for a place `σ`, its partner `σ'` and `e`, the rows of each height get congruences on their pairing with direction `0` at the other place, on each entry, or both, so that every non-exempt pair of heights is covered. Its cost, counting congruences at `σ` with weight `1/p^e`, is the deduction term. {lean New.exists_congruenceChoice_cost_eq_and_covers}
 - Imposing congruences on one matrix: for finitely many linear forms with moduli `α_i`, some square `g` has determinant dividing `∏ α_i` and each `α_i` dividing its form on every row of `g`. {lean New.exists_det_dvd_prod_and_dvd_mulVec}

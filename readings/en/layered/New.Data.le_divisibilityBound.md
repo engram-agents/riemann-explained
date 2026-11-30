@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: data `D`; a small non-split prime `p`; an index `j < m`; a set `S` of infinite places.
 - The gain at `p`: `gain p / m = ∑_τ s_p(a, τ) + k ∑_σ s_p(w(σ), σ)`, over a-places `τ` and all places `σ`, where `s_p(y, τ) = v(π_p) ∑_{e ∈ I_p} (y/p^e − w((−p^e) τ))₊`. {lean New.Data.gain}
 - The share of one place: the share of `τ` in `gain p / m`, plus `v a/x₁` for an a-place in `S`, is at most `v` times its partner, collision and error series, plus `γ_p` times its low columns and `a` if `τ` is an a-place in `S`. {lean New.Data.localPrimeSum_add_le_mul_tsum_partnerTerm_add}
 - Low columns are cheap: `γ_p` times the number of columns at `τ` of height below `n_{j+1}` other than `1` is at most `a/(p m)`. {lean New.Data.gammaPrime_mul_lowColumns_le}

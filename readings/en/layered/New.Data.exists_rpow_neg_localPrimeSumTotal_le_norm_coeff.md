@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: data `D` for parameters `P`; degrees `l(τ)` at the infinite places with `κ(τ) ≤ l(τ) ≤ κ(τ) + x^42`, `κ` the weights.
 - A nonzero vacuum value: for a standard space `V`, some finite adelic vector `x` has `intVacuum V (finVec x) ≠ 0`. {lean New.Parameters.exists_intVacuum_ne_zero}
 - A tight frame: there is a tight frame `w` of length `M` with multiplicities at least `6 f b`, and at every prime a member whose form has unit coefficients. {lean New.Data.exists_isTightFrame}
 - Small conjugates: for degrees `l ≤ κ + x^42`, every conjugate of `t = M^{12f} c₀ ∏_τ B_τ²` is at most `exp(f m b/k)`. {lean New.Data.norm_map_mul_intVacuum_le}

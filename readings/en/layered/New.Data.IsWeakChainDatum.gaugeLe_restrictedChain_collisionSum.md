@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: data `D`; a twist `ϑ` with a weak chain datum `Ψ`; a small non-split prime `p` (non-split in `K` and below `x₁`) prime to the norm of the twist's level; an integral source form `v`.
 - Small non-split primes are away from the levels: a non-split `p < x₁` divides neither `M` nor `M N`, and differs from `N`. {lean New.Data.IsSmallNonsplit.not_dvd_M_mul_N}
 - Standard data: for a weak chain datum and `p ≠ N` prime to the norm of the twist's level, the datum of each tuple at each stage is standard for `δ = π̄_M`, where `M = π_M π̄_M`, and for every `δ` if `p ∤ M`. {lean New.Data.IsWeakChainDatum.translateDatum_mem_standardData}
 - One lift raises valuations by its divisibility bound: at a non-split `p`, a standard datum of the kernel of the lift from `X_j` to `X_{j+1}` raises `p`-adic valuations by `divisibilityBound p j ∅`. {lean New.Data.mem_raises_neg_divisibilityBound}

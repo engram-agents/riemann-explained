@@ -1,4 +1,5 @@
 ## What this proof uses
+- Standing assumptions: data `D`; a small non-split prime `p` that is not exceptional.
 - A comparison of logarithmic bounds, used for the instance `2 ≤ (log b)²`. {lean New.Data.le_of_hasLogBound}
 - Collisions far out cost little: if every collision at `p` has exponent `e ≥ o`, then `collisionSum p ∅ ≤ 2 f a / p^o`. {lean New.Data.collisionSum_le}
 - The partner exponents `I_p` are positive. {lean New.mem_positivePartnerExponents}
