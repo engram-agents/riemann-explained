@@ -7,7 +7,7 @@
 1. The zeros of zeta on the line, applied to the main theorem, is the statement. {lean lines 5-5}
 
 ## About this proof
-This is the Riemann hypothesis, in the form Mathlib states it, as the last line of the development proves it. The proof is one application: the main theorem (1.4.69) says that no Dirichlet `L`-function vanishes to the right of `Re s = 1/2`, and the lemma on the zeros of zeta (whose reading shows the step) turns that, for the character modulo `1`, into: every nontrivial zero of `ζ` lies on the line. All the depth is in the main theorem. The same file also derives, from the main theorem, the half-plane form for all Dirichlet `L`-functions, and the form with zeros on the line in the strip, through the companion lemma for `L`-functions.
+This is the Riemann hypothesis, in the form Mathlib states it, as the final file proves it. The proof is one application: the main theorem (1.4.69) says that no Dirichlet `L`-function vanishes to the right of `Re s = 1/2`, and the lemma on the zeros of zeta (whose reading shows the step) turns that, for the character modulo `1`, into: every nontrivial zero of `ζ` lies on the line. All the depth is in the main theorem. The same file also derives, from the main theorem, the half-plane form for all Dirichlet `L`-functions, and the form with zeros on the line in the strip, through the companion lemma for `L`-functions.
 
 ## Not opened
 - The proof of the main theorem (1.4.69): its reading starts there.
