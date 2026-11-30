@@ -29,7 +29,7 @@
     "54bf0a52dc07fd5d12159700cd1a9ae45e159e83dc76219dd2b1f4358af91262",
     "720d37416ab1d9559e2af40e658436f7c9d54f1f55a3a7f7b196aa8ccad04ed8"
   ],
-  "about": "143aa6a9ccd3bbea2dafab364d6339c6742b39fd04417f41fe2477394fb0facb",
+  "about": "4a521d7307e7ef9fae185db47e9100f64864d6da6bca9b94ea530a428e9d4744",
   "statement": "Let E be a CM field with a primitive root of unity of order 5040 and f infinite places, S admissible filling data of shape 𝔰 over E with prime N, j ≤ ϱ + 1 a rank, c, c′ classes and s a reduction. Let T be a set of rational points that is stable on both sides under the rational Bessel unipotent group, all of cell rank j, with no element over (c, s, c′) of cell rank 0. Then the norm of the cut amplitude sum of T over (c, s, c′) is at most the sum, over the γ ∈ T over (c, s, c′) that are near and the chosen element of their double coset (none unless s agrees), of vol · orbitBound j (maxGauge j c c′ γ). Here vol is the unipotent covolume, and the maximal gauge is the larger of |𝗀(γ)| and N^f · minorNorm j γ, divided by two lattice indices.",
   "statement_compared": {
     "by": "Borges",
