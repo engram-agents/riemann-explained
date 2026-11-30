@@ -1,0 +1,103 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>D3 notes guard harness</title>
+<!--
+  D3 notes guard harness. Test-only; never shipped. Driven by d3_browser_run.py (serves this page and /d3cell.js
+  on the same origin as the reader page read.html).
+
+  WHAT IT GUARDS: a star's page shows that star's OWN notes in its slots and never the all-notes count
+  (Ariadne's design: the whole list lives on Home). It runs the shipped page (control, must pass) and two
+  mutants built by the runner (M1: desk card unhidden on a star's page; M2: slot filled from the first stored
+  note), and checks that each mutant is caught by exactly the sub-check it should break.
+
+  WHY NOTE B IS WRITTEN FIRST: note B (on s2) is stored before note A (on s5000). With A written first, a
+  notesFor that returns the first stored note would still show A on s5000 and the cell would pass (verified).
+
+  WHY SETUP ALWAYS USES THE CLEAN PAGE: notes B and A are written through /read.html for the control and for both
+  mutants; only the final fresh load runs the page under test. A mutant must not touch the setup: under mutant 2
+  the s5000 editor already shows the first stored note (B), so writing A through it overwrites B and leaves one note.
+
+  WHY THE CELLS CHECK MORE THAN PASS/FAIL: "M2 fails c" requires the exact signature of "the first stored note"
+  (one visible slot holding NOTE-B on s2); "M2 leaves a and b passing" requires the desk card hidden and a cell that
+  ran to its end; "M1 fails b" requires the card shown with count 2. Setup also asserts 1 stored note after B and
+  2 after A, and a failed setup fails every cell of that page with the message.
+
+  KNOWN BLIND SPOT: vis() in d3cell.js uses offsetParent, which is also null for position:fixed elements, so a
+  fixed element carrying the text would be read as invisible.
+
+  WHY THE PAGE IS LOADED FRESH BEFORE d3cell: a note slot left open by d3setup is closed by the cell's click on
+  the Note button, which gives a false red. Every load goes through about:blank, since a hash-only change does
+  not reload.
+
+  CHROME ONLY, and it needs a real visible browser window: the cell reads visibility through offsetParent, so
+  the iframe is visible (1000x800), never display:none.
+-->
+<iframe id="f" width="1000" height="800" style="border:1px solid #888"></iframe>
+<pre id="log"></pre>
+<script>
+(function () {
+  const f = document.getElementById("f"), logEl = document.getElementById("log");
+  const log = (s) => { logEl.textContent += s + "\n"; };
+  const once = (fn) => new Promise((res) => { f.onload = () => res(); fn(); });
+  const load = async (url) => {
+    await once(() => { f.src = "about:blank"; });
+    await once(() => { f.src = url; });
+  };
+  let cellSrc = null;
+  const inject = async () => {
+    if (cellSrc === null) {
+      const r = await fetch("/d3cell.js", { cache: "no-store" });
+      if (!r.ok) throw new Error("d3cell.js: HTTP " + r.status);
+      cellSrc = await r.text();
+    }
+    const d = f.contentDocument, s = d.createElement("script");
+    s.textContent = cellSrc;
+    d.head.appendChild(s);
+    if (typeof f.contentWindow.d3cell !== "function") throw new Error("d3cell.js did not define d3cell");
+  };
+  const check = async (page) => {
+    const r = await fetch("/" + page, { cache: "no-store" });
+    if (!r.ok) throw new Error(page + ": HTTP " + r.status + " " + (await r.text()).slice(0, 200));
+  };
+  const runPage = async (page) => {
+    await check(page);
+    localStorage.clear();                                   // a. fresh profile on the shared origin
+    await load("/read.html#s2"); await inject();            // b. note B first, always via the clean page
+    const nB = await f.contentWindow.d3setup("s2", "NOTE-B on s2");
+    if (nB !== 1) throw new Error("setup failed: expected 1 stored note after writing B, found " + nB);
+    await load("/read.html#s5000"); await inject();         // c. then note A, always via the clean page
+    const nA = await f.contentWindow.d3setup("s5000", "NOTE-A on s5000");
+    if (nA !== 2) throw new Error("setup failed: expected 2 stored notes after writing A, found " + nA);
+    await load("/" + page + "#s5000"); await inject();      // d. fresh load, then the cell
+    return await f.contentWindow.d3cell();
+  };
+  (async () => {
+    const res = {}, errs = {};
+    for (const [k, page] of [["control", "read.html"], ["m1", "read_m1.html"], ["m2", "read_m2.html"]]) {
+      try { res[k] = await runPage(page); log(k + ": " + JSON.stringify(res[k])); }
+      catch (e) { errs[k] = String((e && e.message) || e); log(k + " ERROR: " + errs[k]); }
+    }
+    const cell = (name, k, fn) => {
+      if (errs[k] !== undefined || !res[k]) return { name, ok: false, error: errs[k] || "no result" };
+      let ok = false; try { ok = fn(res[k]) === true; } catch (e) { ok = false; }
+      return ok ? { name, ok: true, detail: res[k] } : { name, ok: false, error: "unexpected result: " + JSON.stringify(res[k]) };
+    };
+    const cells = [
+      cell("D3 control: the shipped page passes a, b and c", "control", (r) => r.pass === true),
+      cell("D3 mutant 1 (desk card shown on a star page) fails a", "m1", (r) => r.a_pass === false),
+      cell("D3 mutant 1 fails b", "m1", (r) => r.b_pass === false && r.deskSumVisible === true && r.b_count === 2),
+      cell("D3 mutant 1 leaves c passing (it breaks only a and b)", "m1", (r) => r.c_pass === true),
+      cell("D3 mutant 2 (slot filled from the first stored note) fails c", "m2", (r) => r.c_pass === false && r.c_why === undefined && Array.isArray(r.c_texts) && r.c_texts.length === 1 && r.c_texts[0] === "NOTE-B on s2"),
+      cell("D3 mutant 2 leaves a and b passing", "m2", (r) => r.a_pass === true && r.b_pass === true && r.deskSumVisible === false && Array.isArray(r.c_texts)),
+    ];
+    const passed = cells.filter((c) => c.ok).length;
+    try {
+      await fetch("/report", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ agent: navigator.userAgent, cells, passed, total: cells.length }) });
+    } catch (e) { log("report POST failed: " + e); }
+  })().catch(async (e) => {
+    try { await fetch("/report", { method: "POST", body: JSON.stringify({ agent: navigator.userAgent,
+      cells: [{ name: "D3 harness", ok: false, error: String(e) }], passed: 0, total: 1 }) }); } catch (_) {}
+  });
+})();
+</script>
