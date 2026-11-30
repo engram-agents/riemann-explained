@@ -2,7 +2,7 @@ This reading says what the Lean text states and how its proof runs; it does not 
 
 ## What it rests on
 
-- Standing assumptions: those of the statement; the notation `λ`, `R_{q₀}`, `E_χ` and the twist `χ (·/d)` is that of the file's card.
+- Standing assumptions: those of the statement; `R_{q₀}(x) = Σ_{n ≤ x} λ(n) (1/n − 1/x) − log x / φ(q₀) − c_{q₀}`, with `λ(n) = Λ(n) (1 − (n/d))` for `n ≡ 1` mod `q₀` and `0` otherwise; `E_χ` is `L(s, χ)`, times `s − 1` for principal `χ`, and `χ (·/d)` is `χ` times the Legendre symbol `(·/d)`.
 - Poles of the remainder's transform: for a prime `d ≡ 7` mod 8 and `q` prime to `d`, the transform of `v ↦ R_q(e ^ v)` continues to a meromorphic function on the plane with at most simple poles in `Re s > 0`, and at each `s ≠ 1` with `Re s > 0` its residue is the number of zeros at `s` of the `E_ψ`, minus that of the twisted `E_{ψ (·/d)}`, counted with order and summed over the characters `ψ` mod `q`, divided by `φ(q) s (1 - s)`.
 - Landau's lemma (one-sided form): for a function whose transform has such poles, if it is at most `e ^ ((β - 1) v)` for all large `v`, with `β > 0`, and the residues at real points right of `β` have real part `≥ 0`, then the transform has no pole in `Re s > β`.
 - Choice of the prime: for `β > 1/2`, a height `H` and an invertible class mod `N` whose primes are all `≡ 7` mod 8 and prime to `N`, some prime `d` of the class has no `E_{χ (·/d)}`, `χ` mod `N`, vanishing in `β ≤ Re s`, `|Im s| ≤ H` (a twist is not principal, so this is `L(s, χ (·/d))` itself).
