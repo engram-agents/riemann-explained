@@ -5,7 +5,7 @@
        current, incoming = the models readProfile gives (sections, kept, proof, unreadable). model = { sections, kept, proof, unreadable }: what writeProfile takes. current and incoming are never changed.
        Codes: "bad-input" (either argument is not a plain object with plain sections and a kept array), "bad-model" (anything else that goes wrong inside). Both with a sentence in MESSAGES (exported by profile.js).
      WM1  EXPORTS: profilemerge.js exports exactly mergeProfile.
-     WM2  MARKS. Key = star + step (step may be null). Incoming key absent: ADDED. Present with the same mark word: unchanged (current's record stays). Different word: the newer `updated` wins (incoming newer: UPDATED and counted in markValueChanges; current newer: unchanged); EQUAL time and different word: current is kept and the item is counted in marksSameTime (not in unchanged).
+     WM2  MARKS (Ariadne, 43315: the result is the same in ANY order of loading). Key = star + step (step may be null). Incoming key absent: ADDED. Present: the newer `updated` wins whatever the word. The same word with a newer time only moves the time and counts as unchanged; a different word that is newer is UPDATED and counted in markValueChanges; a different word that is older is unchanged. EQUAL time and different word: the more doubtful mark wins, objected > not sure > followed, whichever side it is on, and the item is counted in marksSameTime (not in unchanged, not in update).
      WM3  BOOKMARKS. Key = star. Absent: added. Present: the EARLIER `added` is kept (incoming earlier: updated; otherwise unchanged).
      WM4  NOTES. Key = id. Absent: added. Same id and same text and same anchor: unchanged when incoming is not newer, UPDATED (current takes the newer `updated`) when incoming is newer. Same id and a different text or anchor: a CONFLICT, nothing is dropped: the record with the newer `updated` stays under the id (equal time: current stays), and the other record is added as a copy: { ...other, id: copyId, copy_of: other.id }, copyId = the first 32 hex of sha256("conflict:" + other.id + ":" + other.updated + ":" + sha256(other.text)), the SAME id the notes import (privatenotes.js copyIdFor) gives, so one conflict loaded through both paths is one copy. If a note with that copy id is already in the result, nothing is added and the item counts as unchanged (loading twice adds nothing). A conflict counts in noteConflicts, not in add.
      WM5  OPENED. Key = star; the newer `last` wins; the list is newest first (equal time: star ascending), cut to 20 after merging; counts.openedCut = how many the cut dropped.
@@ -54,14 +54,14 @@ test("WM1 exports exactly mergeProfile; the new codes have sentences", () => {
   for (const c of ["bad-input", "bad-model"]) assert.ok(typeof MESSAGES[c] === "string" && MESSAGES[c].length > 10, c);
 });
 
-test("WM2 marks: added, same word unchanged, newer word wins, current's word stays when it is newer, equal time keeps current and is counted apart", async () => {
+test("WM2 marks: added, the newer time wins (same word: only the time moves, unchanged), an older word is ignored, equal time takes the more doubtful word and is counted apart", async () => {
   const cur = M({ marks: [mark("A", "followed", T1), mark("B", "followed", T1), mark("C", "followed", T1), mark("D", "followed", T1), mark("E", "followed", T1, H12)] });
   const inc = M({ marks: [mark("A", "objected", T2), mark("B", "objected", T0), mark("C", "objected", T1), mark("D", "followed", T2), mark("F", "not sure", T0), mark("E", "objected", T2, H12b)] });
   const r = await MG(cur, inc), by = r.counts.bySection.marks;
   const get = (s, st = null) => items(r, "marks").find((m) => m.star === s && m.step === st);
   assert.equal(get("A").mark, "objected"); assert.equal(get("A").updated, T2);
-  assert.equal(get("B").mark, "followed"); assert.equal(get("C").mark, "followed");
-  assert.equal(get("D").updated, T1, "same word: current's record stays, even though incoming is newer");
+  assert.equal(get("B").mark, "followed"); assert.equal(get("C").mark, "objected", "equal time: the more doubtful word wins");
+  assert.equal(get("D").updated, T2, "same word: the newer time is taken, the word did not change");
   assert.equal(get("F").mark, "not sure"); assert.equal(get("E", H12).mark, "followed", "the step is part of the key"); assert.equal(get("E", H12b).mark, "objected");
   assert.deepEqual(by, { add: 2, update: 1, unchanged: 2 });
   assert.equal(r.counts.markValueChanges, 1); assert.equal(r.counts.marksSameTime, 1);
@@ -226,7 +226,7 @@ test("WM15 for models with no equal times the merge does not depend on the order
     bookmarks: Array.from({ length: rnd(4) }, () => bm("S" + rnd(5), time(++tick))).filter((m, i, a) => a.findIndex((x) => x.star === m.star) === i),
     opened: Array.from({ length: rnd(5) }, () => op("S" + rnd(6), time(++tick))).filter((m, i, a) => a.findIndex((x) => x.star === m.star) === i),
   });
-  const key = (r) => JSON.stringify({ m: items(r, "marks").map((x) => [x.star, x.mark]).sort(),   /* the time is left out on purpose: with the same word on both sides WM2 keeps current's record, so its time depends on the order */ b: items(r, "bookmarks").map((x) => [x.star, x.added]).sort(), o: items(r, "opened").map((x) => [x.star, x.last]) });
+  const key = (r) => JSON.stringify({ m: items(r, "marks").map((x) => [x.star, x.mark, x.updated]).sort(), b: items(r, "bookmarks").map((x) => [x.star, x.added]).sort(), o: items(r, "opened").map((x) => [x.star, x.last]) });
   for (let i = 0; i < 200; i++) { const a = M(side()), b = M(side()); assert.equal(key(await MG(a, b)), key(await MG(b, a)), "case " + i); }
 });
 
@@ -246,11 +246,26 @@ test("WM4e a conflict whose copy is ALREADY in current adds nothing and counts a
 
 test("WM2b times compare as times, not as text: the same instant with and without fraction digits is equal, and 0.5 s is later than 0.25 s", async () => {
   const same = await MG(M({ marks: [mark("A", "followed", "2026-11-29T11:00:00.000Z")] }), M({ marks: [mark("A", "objected", "2026-11-29T11:00:00Z")] }));
-  assert.equal(same.counts.marksSameTime, 1); assert.equal(items(same, "marks")[0].mark, "followed");
+  assert.equal(same.counts.marksSameTime, 1); assert.equal(items(same, "marks")[0].mark, "objected", "the same instant: the more doubtful word wins");
   const later = await MG(M({ marks: [mark("A", "followed", "2026-11-29T11:00:00.25Z")] }), M({ marks: [mark("A", "objected", "2026-11-29T11:00:00.5Z")] }));
   assert.equal(items(later, "marks")[0].mark, "objected");
   const earlier = await MG(M({ marks: [mark("A", "followed", "2026-11-29T11:00:00.5Z")] }), M({ marks: [mark("A", "objected", "2026-11-29T11:00:00.25Z")] }));
   assert.equal(items(earlier, "marks")[0].mark, "followed");
+});
+
+test("WM2c ANY order of loading gives the same marks: the three-computer case in all 6 orders, the three-word tie, and loading twice", async () => {
+  const mk = (word, t) => M({ marks: [mark("A", word, t)] });
+  const T15 = "2026-11-29T11:30:00.000Z";
+  const files = [mk("followed", T1), mk("followed", T2), mk("objected", T15)];
+  const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+  const seen = new Set();
+  for (const [x, y, z] of perms) { const r1 = await MG(files[x], files[y]); const r2 = await MG(r1.model, files[z]); seen.add(JSON.stringify(items(r2, "marks"))); }
+  assert.equal(seen.size, 1, [...seen].join(" | ")); assert.deepEqual(JSON.parse([...seen][0]), [mark("A", "followed", T2)], "the newest mark wins, whatever the word");
+  const tie = [mk("followed", T1), mk("not sure", T1), mk("objected", T1)]; const seen2 = new Set();
+  for (const [x, y, z] of perms) { const r1 = await MG(tie[x], tie[y]); const r2 = await MG(r1.model, tie[z]); seen2.add(JSON.stringify(items(r2, "marks"))); }
+  assert.equal(seen2.size, 1); assert.equal(JSON.parse([...seen2][0])[0].mark, "objected");
+  const ab = await MG(tie[0], tie[1]), ba = await MG(tie[1], tie[0]); assert.equal(items(ab, "marks")[0].mark, "not sure"); assert.deepEqual(items(ab, "marks"), items(ba, "marks"));
+  const once = await MG(files[0], files[2]), twice = await MG(once.model, files[2]); assert.deepEqual(items(twice, "marks"), items(once, "marks")); assert.equal(twice.counts.update + twice.counts.add + twice.counts.marksSameTime, 0);
 });
 
 /* ---- reviewer-fairy round 1 on b446aa6 (folded cells first) ---- */
