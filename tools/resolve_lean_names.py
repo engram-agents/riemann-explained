@@ -22,10 +22,12 @@ Limits: a name declared in two files counts as resolved here (the host build cal
 is not among an index file's `decls`, so a field cited by its full name reports as unresolved. The repo check
 (check_layered_readings.py) cannot know whether a name exists; this tool is the step that does, given an index.
 """
+import sys
+if sys.version_info[:2] < (3, 12):
+    raise SystemExit("resolve_lean_names.py: needs Python 3.12 or newer (tested with 3.12); this is %d.%d.%d at %s" % (sys.version_info[0], sys.version_info[1], sys.version_info[2], sys.executable))
 import json
 import os
 import re
-import sys
 import tempfile
 
 MARK = re.compile(r"\{lean ([^}]+)\}")
