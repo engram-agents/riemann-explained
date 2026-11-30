@@ -216,3 +216,37 @@ test("K19 over the cap (more than 12,000 keys, or more than 256 KiB of unplaced 
   const edge = {}; for (let i = 0; i < 12000; i++) edge[i] = "a"; const e = sky(edge); const er = mig(e, { names: [] }).run();
   assert.equal(er.unplaced, 12000, "exactly 12,000 keys is allowed when the text fits"); assert.equal(er.notKept, 0);
 });
+
+/* follow-up (Aleph's cross-part finding on PR 304; Zephyr's notes on PR 295): the migration never overwrites a record the store already holds. */
+const holding = (existing, skyObj) => { const s = sky(skyObj); s.m.set(UNPLACED_KEY, existing); return s; };
+const recText = (marks, hash = null) => JSON.stringify({ v: 1, node_order_sha256: hash, marks });
+
+test("K20 a readable record that Load already put in the store (the other browser's unplaced marks) is NEVER overwritten by this browser's first migration: its bytes stay, this browser's own unplaced marks stay in sky.marks and are counted in notKept, the flag is set", () => {
+  const loaded = recText({ 7: "in progress", 8: "objected" }, BETA0_SHA);
+  const s = holding(loaded, { 0: "understood", 1: "in progress", 2: "not great" });
+  const r = mig(s).run(); assert.equal(r.ok, true); assert.equal(s.getItem(UNPLACED_KEY), loaded, "the loaded record is byte for byte as it was");
+  assert.equal(r.placed, 1); assert.equal(r.unplaced, 0); assert.equal(r.notKept, 2); assert.notEqual(s.getItem(MIGRATED_KEY), null); assert.equal(s.getItem(SKY_KEY), JSON.stringify({ 0: "understood", 1: "in progress", 2: "not great" }));
+});
+
+test("K21 a record this migration wrote in an earlier run that failed at the flag is its own work: the retry leaves it, reports the marks as unplaced (not notKept), and ends where one clean run ends", () => {
+  const clean = sky({ 0: "understood", 1: "in progress", 2: "objected" }); mig(clean).run();
+  const s = sky({ 0: "understood", 1: "in progress", 2: "objected" }); s.failKey = MIGRATED_KEY; assert.equal(mig(s).run().ok, false); assert.notEqual(s.getItem(UNPLACED_KEY), null);
+  s.failKey = null; const again = mig(s).run(); assert.equal(again.ok, true); assert.equal(again.unplaced, 1); assert.equal(again.notKept, 0);
+  assert.deepEqual(listed(s), listed(clean)); assert.equal(s.getItem(UNPLACED_KEY), clean.getItem(UNPLACED_KEY));
+});
+
+test("K22 a stored record that cannot be read is never overwritten either; a record with NO marks carries nothing to protect and is replaced", () => {
+  for (const bad of ["{nope", "[]", recText({ abc: "a" })]) {
+    const s = holding(bad, { 1: "in progress" }); const r = mig(s).run(); assert.equal(r.ok, true); assert.equal(s.getItem(UNPLACED_KEY), bad, bad); assert.equal(r.unplaced, 0); assert.equal(r.notKept, 1);
+  }
+  for (const empty of [recText({}), recText({}, BETA0_SHA)]) {
+    const s = holding(empty, { 1: "in progress" }); const r = mig(s).run(); assert.equal(r.ok, true); assert.equal(r.unplaced, 1); assert.equal(r.notKept, 0); assert.deepEqual(unplaced(s).marks, { 1: "in progress" });
+  }
+});
+
+test("K23 over the cap with an existing record: nothing is written, the existing record stays; and the key count is tested BEFORE the text is built (a map over the key cap never gets serialised)", () => {
+  const many = {}; for (let i = 0; i <= 12001; i++) many[i] = "a"; many[0] = "understood";
+  const a = holding(recText({ 5: "objected" }), many); const ar = mig(a).run(); assert.equal(ar.unplaced, 0); assert.equal(a.getItem(UNPLACED_KEY), recText({ 5: "objected" }));
+  const src = readFileSync(fileURLToPath(new URL("../skymigrate.js", import.meta.url)), "utf8");
+  const useAt = src.indexOf("kept > UNPLACED_MAX_KEYS"), textAt = src.indexOf("JSON.stringify({ v: 1, node_order_sha256"); assert.ok(useAt > 0 && textAt > 0 && useAt < textAt, "the key cap is compared before the unplaced text is built");
+});
