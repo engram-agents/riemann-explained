@@ -1,0 +1,174 @@
+/* profilemerge.js, PART C: the merge plan of loading a profile file (profile design v1.5, sections 1 and 2). A plain ES module: a leaf, no storage, no page, no clock, no module state.
+   mergeProfile(current, incoming) is a pure function of two reader models. It never throws: a refusal is { ok:false, code, message }, a success { ok:true, model, counts }.
+   Nothing is keyed by a star or an id in a plain object: every lookup table is a Map. The contract and its cells live in test/profilemerge.test.mjs. */
+import { MESSAGES } from "./profile.js";
+
+const OPENED_MAX = 20;
+const DEPTH_MAX = 64;
+const KNOWN = ["marks", "notes", "bookmarks", "opened", "stopped", "settings"];
+
+const isPlain = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+const refuse = (code) => ({ ok: false, code, message: MESSAGES[code] });
+
+/* a time as a comparable text, for any number of fraction digits (the same rule the reader uses) */
+const timeKey = (t) => String(t).replace(/(?:\.(\d+))?Z$/, (_m, f) => "." + (f || "").replace(/0+$/, ""));
+const cmpTime = (a, b) => { const x = timeKey(a), y = timeKey(b); return x < y ? -1 : x > y ? 1 : 0; };
+
+/* a deep copy of plain data, depth-limited; anything else is an error (caught in mergeProfile as bad-model) */
+function copy(v, depth = 0) {
+  if (depth > DEPTH_MAX) throw new Error("too deep");
+  if (v === null || typeof v !== "object") return v;
+  if (Array.isArray(v)) return v.map((x) => copy(x, depth + 1));
+  const out = {};
+  for (const k of Object.keys(v)) Object.defineProperty(out, k, { value: copy(v[k], depth + 1), enumerable: true, writable: true, configurable: true });
+  return out;
+}
+/* equality of two plain data values, key order ignored, depth-limited */
+function same(a, b, depth = 0) {
+  if (depth > DEPTH_MAX) throw new Error("too deep");
+  if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return Object.is(a, b);
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a);
+  if (ka.length !== Object.keys(b).length) return false;
+  for (const k of ka) if (!Object.prototype.hasOwnProperty.call(b, k) || !same(a[k], b[k], depth + 1)) return false;
+  return true;
+}
+
+async function sha256Hex(s) {
+  const buf = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+/* the id the notes import gives the copy of a conflicting note */
+async function copyIdFor(rec) {
+  return (await sha256Hex(`conflict:${rec.id}:${rec.updated}:${await sha256Hex(rec.text)}`)).slice(0, 32);
+}
+
+/* a section's item list; anything else is a bad model */
+function itemsOf(model, name) {
+  const sec = model.sections[name];
+  if (!isPlain(sec) || !Array.isArray(sec.items)) throw new Error("bad section " + name);
+  return sec.items;
+}
+const hasContent = (model, name) => {
+  const sec = model.sections[name];
+  if (name === "stopped") return sec !== null && sec !== undefined;
+  if (name === "settings") return false;
+  return itemsOf(model, name).length > 0;
+};
+
+const bucket = () => ({ add: 0, update: 0, unchanged: 0 });
+
+/* a merge of one keyed list: absent keys are added, present ones go through decide(slot, incomingItem) which returns "update", "unchanged" or null (counted by the caller) */
+function mergeKeyed(curItems, incItems, keyOf, decide, by) {
+  const slots = [];
+  const table = new Map();
+  for (const rec of curItems) { const slot = { rec: copy(rec) }; slots.push(slot); table.set(keyOf(rec), slot); }
+  for (const it of incItems) {
+    const k = keyOf(it);
+    const slot = table.get(k);
+    if (slot === undefined) { const s = { rec: copy(it) }; slots.push(s); table.set(k, s); by.add += 1; continue; }
+    const verdict = decide(slot, it);
+    if (verdict === "update" || verdict === "unchanged") by[verdict] += 1;
+  }
+  return slots.map((s) => s.rec);
+}
+
+async function merge(current, incoming) {
+  const counts = { add: 0, update: 0, unchanged: 0, noteConflicts: 0, marksSameTime: 0, markValueChanges: 0, openedCut: 0, keptAdded: 0, keptSkipped: 0, unreadableLeft: 0, bySection: { marks: bucket(), notes: bucket(), bookmarks: bucket(), opened: bucket(), stopped: bucket() } };
+  const sections = {};
+
+  /* kept sections first: they decide which incoming known sections are loaded at all */
+  const keptNames = new Set();
+  const kept = [];
+  for (const k of current.kept) { kept.push(copy(k)); keptNames.add(k.name); }
+  const blocked = new Set();
+  for (const n of KNOWN) if (keptNames.has(n) && hasContent(incoming, n)) { blocked.add(n); counts.keptSkipped += 1; }
+  for (const k of incoming.kept) {
+    if (keptNames.has(k.name) || (KNOWN.includes(k.name) && hasContent(current, k.name))) { counts.keptSkipped += 1; continue; }
+    kept.push(copy(k)); keptNames.add(k.name); counts.keptAdded += 1;
+  }
+  const incItems = (n) => (blocked.has(n) ? [] : itemsOf(incoming, n));
+  const v = (n) => current.sections[n].v;
+
+  /* marks: key = star + step */
+  const markKey = (m) => m.star + "\u0000" + (m.step === null ? "" : m.step);
+  sections.marks = { v: v("marks"), items: mergeKeyed(itemsOf(current, "marks"), incItems("marks"), markKey, (slot, it) => {
+    if (slot.rec.mark === it.mark) return "unchanged";
+    const c = cmpTime(it.updated, slot.rec.updated);
+    if (c > 0) { slot.rec = copy(it); counts.markValueChanges += 1; return "update"; }
+    if (c === 0) { counts.marksSameTime += 1; return null; }
+    return "unchanged";
+  }, counts.bySection.marks) };
+
+  /* bookmarks: the earlier added stays */
+  sections.bookmarks = { v: v("bookmarks"), items: mergeKeyed(itemsOf(current, "bookmarks"), incItems("bookmarks"), (b) => b.star, (slot, it) => {
+    if (cmpTime(it.added, slot.rec.added) < 0) { slot.rec = copy(it); return "update"; }
+    return "unchanged";
+  }, counts.bySection.bookmarks) };
+
+  /* notes: key = id; a different text or anchor is a conflict and nothing is dropped */
+  {
+    const by = counts.bySection.notes;
+    const slots = [];
+    const table = new Map();
+    const copies = [];
+    for (const rec of itemsOf(current, "notes")) { const slot = { rec: copy(rec) }; slots.push(slot); table.set(rec.id, slot); }
+    for (const it of incItems("notes")) {
+      const slot = table.get(it.id);
+      if (slot === undefined) { const s = { rec: copy(it) }; slots.push(s); table.set(it.id, s); by.add += 1; continue; }
+      const cur = slot.rec;
+      if (cur.text === it.text && same(cur.anchor, it.anchor)) {
+        if (cmpTime(it.updated, cur.updated) > 0) { slot.rec = { ...cur, updated: it.updated }; by.update += 1; } else by.unchanged += 1;
+        continue;
+      }
+      const incomingWins = cmpTime(it.updated, cur.updated) > 0;
+      const other = incomingWins ? cur : it;
+      const copyId = await copyIdFor(other);
+      if (incomingWins) slot.rec = copy(it);
+      if (table.has(copyId)) { by.unchanged += 1; continue; }
+      const c = { ...copy(other), id: copyId, copy_of: other.id };
+      const s = { rec: c };
+      copies.push(s); table.set(copyId, s); counts.noteConflicts += 1;
+    }
+    sections.notes = { v: v("notes"), items: slots.concat(copies).map((s) => s.rec) };
+  }
+
+  /* opened: the newer last wins, newest first, cut to 20 */
+  {
+    const list = mergeKeyed(itemsOf(current, "opened"), incItems("opened"), (o) => o.star, (slot, it) => {
+      if (cmpTime(it.last, slot.rec.last) > 0) { slot.rec = copy(it); return "update"; }
+      return "unchanged";
+    }, counts.bySection.opened);
+    list.sort((a, b) => cmpTime(b.last, a.last) || (a.star < b.star ? -1 : a.star > b.star ? 1 : 0));
+    if (list.length > OPENED_MAX) { counts.openedCut = list.length - OPENED_MAX; list.length = OPENED_MAX; }
+    sections.opened = { v: v("opened"), items: list };
+  }
+
+  /* stopped: the newer at wins; settings: current's */
+  {
+    const cs = current.sections.stopped === undefined ? null : current.sections.stopped;
+    const is = blocked.has("stopped") || incoming.sections.stopped === undefined ? null : incoming.sections.stopped;
+    const by = counts.bySection.stopped;
+    if (is === null) sections.stopped = cs === null ? null : copy(cs);
+    else if (cs === null) { sections.stopped = copy(is); by.add += 1; }
+    else if (cmpTime(is.at, cs.at) > 0) { sections.stopped = copy(is); by.update += 1; }
+    else { sections.stopped = copy(cs); by.unchanged += 1; }
+  }
+  sections.settings = copy(current.sections.settings);
+
+  for (const n of ["marks", "notes", "bookmarks", "opened", "stopped"]) for (const k of ["add", "update", "unchanged"]) counts[k] += counts.bySection[n][k];
+  counts.unreadableLeft = Array.isArray(incoming.unreadable) ? incoming.unreadable.length : 0;
+  const model = { sections, kept, proof: current.proof === undefined ? null : copy(current.proof), unreadable: Array.isArray(current.unreadable) ? copy(current.unreadable) : [] };
+  return { ok: true, model, counts };
+}
+
+const isModel = (m) => isPlain(m) && isPlain(m.sections) && Array.isArray(m.kept);
+
+export async function mergeProfile(current, incoming) {
+  try {
+    if (!isModel(current) || !isModel(incoming)) return refuse("bad-input");
+    return await merge(current, incoming);
+  } catch (_e) {
+    return refuse("bad-model");
+  }
+}
