@@ -31,11 +31,11 @@
     "bdbf6b4fefa69ba5bbdea4efa4289fafa5ffcbff1e5fb99307cf85908cc48012",
     "2e0f0ea946ad6b17796d8d3febdacf0488505e86560fed780af987f9e55d4604"
   ],
-  "about": "1b5f14ca1c4a7473c01658637d45e0177d082d419b81cfed4f392d43fcd8ee32",
-  "statement": "Let l and k be doubled Harish-Chandra parameters for unitary groups U(ε) and U(η), with weights μ, μ′ of their lowest K-types, and let (v, i₀) be a stationary position of U(η) in U(ε) for them, i₀ the identity on the common coordinates X. Let l be steep for a real B ≥ 1; on X let η = +1 and μ′ = 0; let μ′ ≥ 0, and μ′ ≤ 3B if η takes both signs. Let l and k have large gap h and entries bounded by L, with β ≥ 10¹², β ≥ |n| + |m| + L and h ≥ 10³⁰((|n| + |m|)² log β)³. Then for every right invariant measure ν on the group R of the position, finite on compact sets, the period integrand θ, of the discrete series coefficients at g and i₀† g i₀, is ν-integrable, and the volume of the g in R with ‖g‖ ≤ β + 1 and ‖i₀† g i₀‖ ≤ β + 1 is at most β^(20(|n| + |m|)²) times |∫_R θ dν|.",
+  "about": "3c9f3a2ad36690feb53b2c946a1ecdf4802d8e7424eb2d0b7f19d4b7f63b3954",
+  "statement": "Let l and k be doubled Harish-Chandra parameters for unitary groups U(ε) and U(η) on index sets n and nonempty m, with weights μ, μ′ of their lowest K-types, and let (v, i₀) be a stationary position of U(η) in U(ε) for them, i₀ the identity on common coordinates X. Let l be steep for B ≥ 1; on X let η = +1 and μ′ = 0; let μ′ ≥ 0, and μ′ ≤ 3B if η takes both signs. Let l and k have large gap h and entries bounded by L, with β ≥ 10¹², β ≥ |n| + |m| + L and h ≥ 10³⁰((|n| + |m|)² log β)³. Then for every right invariant measure ν on the group R of the position, finite on compact sets, the period integrand θ, of the discrete series coefficients at g and i₀† g i₀, is ν-integrable, and the volume of the g in R with ‖g‖ ≤ β + 1 and ‖i₀† g i₀‖ ≤ β + 1 is at most β^(20(|n| + |m|)²) times |∫_R θ dν|.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-11-30",
-    "sha256": "c2e5f457d9151d9da1f0a536b6afc704481e6fdf7fe951b2f3e0ddb0777a7a19"
+    "sha256": "40888f46a3097690bb5ffc9e1ad1f72cf3b7063f61e6d6236ea11bf327890e9c"
   }
 }
