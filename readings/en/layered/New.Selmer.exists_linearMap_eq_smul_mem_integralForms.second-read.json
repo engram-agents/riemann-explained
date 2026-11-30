@@ -2,18 +2,18 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-11-30",
-  "order": "54bd74d88e3936a561dbcc73cc5e549105a3be07a11207f032b97dff7a44ff7a",
+  "order": "a98065077792011f37c92caa50ac52c0e5a16cd3a8c0ce0fc5f9d6678da26f5c",
   "steps": [
     "fb382df24ab23bc812ba4fc512a118ee92d4bb92eeee3d87067a9c71ee83f4b3",
     "114e8009c2a6a0b23e6c322844cc7fe2234a1476ae8fad6046aeb91e64a182ff",
     "8426bdc1b0538a98bab415dd60895c5c48d250bc0705317b791c3f5b38b10543",
     "baeb0829cea90df38aea61d2b57f7ef6c52f5f9dc6ab77fe38ddeba23afc7703",
     "f6f5a52f3ea904c1290581b4dced50d57ede2904e403f278971675e9b0b22908",
-    "70d5620fba65be6d37a2ad270dc3ddc1a32ace2c7663a457ca7609cad134dafb",
-    "e27b41a90a6473f78b601fd202ff2063dacfb0f9cc7292bf30accbd671ece350",
+    "58f77f1f0d7d2f2e663ffdc4836f6aaaef27534a3529b5e5314d4106c8513319",
+    "ed319e7f83260047c0da2c02d22442461bf41c3319a5d00795ef06b017843106",
     "6c5eb1841f4ed62e410b407db02016508de94a56b1c92451addcb6ffaa9e5575",
     "474bb45fd0ecc13c959616690bf96b8a5556c84ea27b54a28d809f1cddc11172",
-    "6dfe0911730179598d6d857ea03baccbeeec89e480bdd6aa4e40d70f3e4df3a8"
+    "8d7039e901e5b92b7d23951a31e59045bd41a5e51b76fd35facc5e417ab8915d"
   ],
   "uses": [
     "51d9ef3450a9436628486d1910893979042e8b344c3c48b6217fa5bb2425eecb",
@@ -33,7 +33,7 @@
     "76dcaaa5132942c894786c9ed265a39526e98d5db2a5473f2ac1209b5958381a",
     "0961736fa55b499d99ecf787f65e52f91ee388458a4d085145ebd8c04383cfd6",
     "c1cce57cdc3624f9ffb32225a0a327364317f5d46a5feb887a25ab15b1212bb2",
-    "fad3b1ed1ab8bff51eef3a983a4cb4d1c91576c22688ff5057e33b25fbc9ae04",
+    "55de8798461fb6004fffc4a46e7140e09ea31787352206dae384d009b9133c8b",
     "7214602cc0220962059ec15bed5dc98f772767e005c5c377c4951701a00a2638",
     "2926067638eb856d919e06ae89924389ee23542eaa05d0f193e58ff919eb4ea2",
     "a93cb5a3f9fbdd32d06b7f3fde4124af9be7d2e5bc340ee50a1af66f705646de",
@@ -45,7 +45,7 @@
     "6c1e89e07803670de24868becefac8b80fae0e6cf1cd7d5235ccd228f2a3ca11",
     "0fd7f38a53030c0abe6efd0beedc2f9608d4aa666121f3b187b5df4b165d1a32"
   ],
-  "about": "a8e39fabd9c40002e37d06139bc5eed0871a680cdda9093e49f84f1cb33b5433",
+  "about": "d1f8f9795f22d5e59f9addc49f42fe361408014d2c2c2170e1ce04d27c98e77b",
   "statement": "For ℓ prime and ι : ℂ ≅ ℚ̄_ℓ, let ϑ be an auxiliary twist for the bad places with ramification ≤ ram, sel finite, Z a space of forms of a descent pair spanned by lift generators for an element of its group algebra (no Selmer bound), and v₀ ≠ 0 a lift generator of divisible Selmer length ≤ sel. Then some linear map G from the forms to their algebraic forms has every lift generator as an eigenvector, its eigenvalue at v₀ of ℓ-adic valuation ≤ sel + 2 t′ ram + r′ loc_ℓ + e_ℓ (r′, t′ the pair's smaller rank and rank difference; local defect bound, denominator error), and for every form y integral at ι and orthogonal to the false lifts, every form whose algebraic form is G of the projection of y to Z is integral at ι.",
   "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "744764e76f1c4d166cc36c8edc8e7a20019e3cb073b8a66bbdc3ac374c58054e"}
 }

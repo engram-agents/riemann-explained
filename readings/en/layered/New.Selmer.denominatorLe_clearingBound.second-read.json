@@ -40,7 +40,6 @@
     "5986bfa82a751a7d63801c3045c880143744b267e73be8e63b4c6a2d4bb9f3e2"
   ],
   "about": "1c06d1330252373bccb2aa1c724b1b8190ffc956e40d1f5f74fa7ed893881667",
-  "final_read": "Kepler, for understandability; the comparison with the Lean is the second reader's (Borges)",
-  "statement": "Let ℓ be a prime with ι : ℂ ≅ ℚ̄_ℓ, ϑ an auxiliary twist for the bad places, the ramification of ψ, the ℓ-adic avatar of ϑ⁻¹, at most the twist error e′_ℓ, and Z a space of forms of a descent pair (smaller rank r′), inside the image of an element of its group algebra, spanned by lift generators whose twisted main summands have divisible Selmer length at most e′_ℓ. Then Z has denominators at most β log ℓ, β the clearing bound: some operator on Z, with determinant of ℓ-adic norm at least exp(−dim Z · r′ β log ℓ), takes the projection to Z of each form integral at ι and orthogonal to the false lifts to a form integral at ι with integral pairings against the forms integral at all places above ℓ.",
-  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "137eb098a54ba5c46294b32233efac45271bb9bba4a38c606d4ed7ff4e699089"}
+  "statement": "Let ℓ be a prime with ι : ℂ ≅ ℚ̄_ℓ, ϑ an auxiliary twist for the bad places, the ramification of ψ, the ℓ-adic avatar of ϑ⁻¹, at most the twist error e′_ℓ, and Z a space of forms of a descent pair (smaller rank r′), inside the image of an element of its group algebra, spanned by lift generators whose twisted main summands have divisible Selmer length at most e′_ℓ. Then Z has denominators at most β_ℓ log ℓ, β_ℓ the clearing bound: some operator on Z, with determinant of ℓ-adic norm at least exp(−dim Z · r′ β_ℓ log ℓ), takes the projection to Z of each form integral at ι and orthogonal to the false lifts to a form integral at ι with integral pairings against the forms integral at all places above ℓ.",
+  "final_read": "Kepler, for understandability; the comparison with the Lean is the second reader's (Borges)"
 }

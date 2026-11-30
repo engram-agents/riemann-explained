@@ -2,17 +2,17 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-11-30",
-  "order": "194eaf3166753567621bafb7eb76db02b52a82027c141da4dabfa8b1f185e378",
+  "order": "3b2eb4b548bb0761f81366cfb79bf9cddbff6b3b56050ed9450f0e74470cfcbf",
   "steps": [
     "a0e8faffb8f0ab58f73745db686152490e6ef9a3fa3389fdd1b3e1ab8039cc0c",
     "4067d8c765234236620d26d3a30d06b692c3d510ae295138b6c8e5e56877334d",
     "2b483c0dbbd9678e780e319fefcb4f38deaf2c301aa18ee4438d4f41c91ff486",
-    "ce771a0f85b83b2a4ef77b07891ba707205d0683cbdc9a9e45a2efa78ccc6ec7",
+    "020145d2fb33e07fbf5aaf116b6d9d1a9a7bfc586033cc8ef704e0c4c7aea504",
     "bcb21e54e0bda7cba068da56491d1abd72f0b93c6485125aae3c80af76bbd19b",
     "85e7662c252f767d0e57aa9f63d710ee65470f2ff2f290f4ee6677f0b5732bc5",
     "d62d69a75cd74fe7055169d56e5ad34b5a7b54b0eccb799922f21bec2360ead1",
-    "38130632684ec6f978d63903897dbd80caa31226197f0c9902b24014d17fc109",
-    "8a762b3a4ca54b72531410feb674e96bc3f045dba81c5fd759365c0963407855",
+    "44579ce892581da073f3dd79ba36189ee2a8d72e557b9f379347478f469b06f1",
+    "68c3914f6921bd54de5c9e6402a881b5e812cd7ded7d1f9b7e637befa2831f97",
     "125eeb2fb9ea1d67c0895a1698793c5cd67aca562a8b72b9f53139d717dfbfd4"
   ],
   "uses": [
@@ -40,9 +40,9 @@
     "8779a7d8e3a59b94b01713000d0029f1ad797b78e58db973a30fdafca2434807",
     "032c599c13299615eb4348021391a2d375801ac92755599e70d74aca51f32509",
     "086f7854cac767b4adb30081b8658132e54ab41e7ad07ea5f7387e6b097ba058",
-    "d643139ea7f2d22d6a6d383e8272ce16061818416f854306ad9bf5a6fba103fa",
+    "22b01b6588a592dabf86d8c989fb9867d215e28ede663d3fb79c023dc14211cb",
     "86d8e3f107fb0ad235157516728cacb848a8a11a7de9bc22bc92dc5af9f68dd9",
-    "d74891dd3b29fab221c26ef923d92d5ad905c5cea506d5c8b13775435abe3686",
+    "e42c9c3955fff8cae787ea15a7341cb41439213bf87e02f20330eb9916e05201",
     "4220a30476d189b2fb65c1146dafd5028f714edb478acda994617beab95de4fa",
     "e78dfcf0a386bf25760bdd887dead58f64e0d6645ca96fa0e211372e472e77fd"
   ],
@@ -51,6 +51,7 @@
     "acc3bc1d037b2b32ff3b3b2cf0f61db20b2c5fba27849fb22d584178272dae30",
     "851898583aad1c35657aaf727eee1702202f19b70eed83bc30fe4c157dae2c34"
   ],
-  "about": "f6f83cdddd776391785499954ac15764b87d0a105921c81ce83770a7a87b770a",
-  "statement": "For ℓ prime, ι : ℂ ≅ ℚ̄_ℓ, let a descent pair be a lift setting for ϑ, an auxiliary twist for the bad places with ramification ≤ ram, ψ the avatar of ϑ⁻¹; let the systems in 𝓧 lift a row with a twisted lattice, of divisible Selmer length ≤ sel < ∞ at x₀ ∈ 𝓧; let base data have x₀ as a base system, its systems at every level off the bad places having representations of the setting's type, with (g − ψ(g))(g − 1) = 0 on inertia above the modulus and conjugate. Then at a finite level, eigenvalues s give (a) v_ℓ(#GL(rt)² s) ≤ sel + 2 t′ ram + r′ loc_ℓ + e_ℓ at x₀, #GL(rt) the order of ∏ GL_{rt}(𝔽_w); (b) for base forms l, y with #GL(rt) l integral, y supported on 𝓧 and equal to l off the base systems that are not weak lifts, #GL(rt) #GL(rt) times y scaled by s is integral."
+  "about": "08a36fd77af0af1082d4ef3f8d5f33d96c20be8dacb955399a8884e6cdf5b99f",
+  "statement": "For ℓ prime, ι : ℂ ≅ ℚ̄_ℓ, let a descent pair of positive larger rank be a lift setting for ϑ, an auxiliary twist for the bad places with ramification ≤ ram, ψ the avatar of ϑ⁻¹; let the systems in 𝓧 lift a row with a twisted lattice, of divisible Selmer length ≤ sel < ∞ at x₀ ∈ 𝓧; let base data have x₀ as a base system, its systems at every level off the bad places having normalised representations of weights wt and the setting's type, with (g − ψ(g))(g − 1) = 0 on inertia above the modulus and conjugate. Then at a finite level, eigenvalues s give (a) v_ℓ(N² s) ≤ sel + 2 t′ ram + r′ loc_ℓ + e_ℓ at x₀, N the chosen group order; (b) for base forms l, y with N l integral, y supported on 𝓧 and equal to l off the base systems that are not weak lifts, N N times y scaled by s is integral.",
+  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "9d0c028f59ef2b6190dac18f9bf6a48276900040479bc0bd795ae1595202c195"}
 }
