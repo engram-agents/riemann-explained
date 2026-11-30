@@ -1,0 +1,29 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "8dae9401c2c20f87640152536c1e1a958a55112745390513b3f071c6324e33cb",
+  "steps": [
+    "4f7c3805c0ca2883d0ee6a942eb5dd88bc19fb1ea63ad40ef9e2ecab9fc7fa07",
+    "a2531bc274fa91f548431ed754116ba1ed03ccb5d407735eec950becc5a50d68",
+    "bb964223c708fae350924c64f0ece2a13ab1fd51e705642dcc96b3829320f32e"
+  ],
+  "uses": [
+    "b49955498e09d2001d9b0d91dc2ad60cd42d78db7a5f366a6b59b52ee4d56ce3",
+    "8708ea16dcfbad08439757328b99a7a487f4d2db9812f7e64948925fe82fe96e",
+    "9d2a2080b10b78609b094a3d7552867d37c204eabfd986b31d4596d6e8c05028",
+    "c65f4dd06379309f54982d634d4f2fcc36dbe0b7f240cc98f404a5bced4ae72f",
+    "0bbefe0432a17567931e0f105296e553f0cdbe030cb97754a42d8f3b97648e6e",
+    "adaaf35458a9fd14683c5d997a986685ba3cb1c486bdc342d1fb1acc634f71dd",
+    "52f5dc92887f9d9e6d326acb430a67597cf80cf82837a50deef9b805eed22698",
+    "de94d61df993115d9e6a78334111af92595f39604724e7aad86eeb23c6393023",
+    "5097fb7f7bafa66ffdddbcffc6de5309aeb70d4fa84fd1855fb4be9f0594c0ca"
+  ],
+  "not_opened": [
+    "1193ee909a1b3307f44555107664517fc830c49bd7e8e5167b1506375f01e127",
+    "4d423b418d322c1bd56986cca694afb906d418f38367d9f43d51cd901dcd1dad"
+  ],
+  "about": "76012c5058a05ddee54cafc86a026a688d67ed27d2fc0bb1933c5fd8907e7a91",
+  "statement": "For admissible data D with m lifts there are numbers c ϑ ≠ 0, one for each m-fold twist ϑ, with ‖c ϑ‖² equal to f(ϑ)² times a real constant and a fixed integer power of N(ϑ), the product of the norms of the places of the modulus of ϑ, where f is the product over i, j < m of the turn ratios turnRatio i j; path data Ψ ϑ on the last path, with values sums of at most lastPathBound ϑ roots of unity; and a number η′ and a linear map res from the forms of level 𝔟 at Ỹ^m_0 onto the forms of principal level on Y₀, such that for every ϑ, form φ of level 𝔟, finite point g of Y_m and vector v of the dual weight, the pairing of v with the value at g of (c ϑ / c 1) · lowerChain ϑ (res φ) is η′ · lastPathPeriod (Ψ ϑ) (δ_g(v), φ), δ_g(v) the delta form with value v on the class of g.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "a22c7d8862f68eab6776725caa8b4e0232d2fcdcfae3cb1b1112ec6651fb2ef7"}
+}
