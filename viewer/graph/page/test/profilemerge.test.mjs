@@ -305,15 +305,14 @@ test("WM14b a model that did not come from the reader is refused as bad-input: a
 });
 
 /* ---- Aleph's colleague read on b1322bb ---- */
-test("WM7c the kept size is measured from the raw text, not trusted from a `bytes` field: entries that claim bytes: 1 cannot get past the 1 MiB cap", async () => {
-  const big = (n) => Object.fromEntries(["a", "b", "c", "d", "e"].map((c) => ["zz_" + n + c, { p: "x".repeat(250000) }]));
-  const inc = M({ kept: big("i") }); for (const k of inc.kept) k.bytes = 1;
-  const cur = M({}); const r = await MG(cur, inc);
+test("WM7c the kept size is measured from the raw text, not trusted from a `bytes` field: hand-built entries that claim bytes: 1 cannot get past the 1 MiB cap", async () => {
+  /* the reader would refuse these models (they are over its own cap), so they are built small and made big afterwards, as a hand-built model with a stale `bytes` would be */
+  const handBuilt = (n, count) => { const m = M({ kept: Object.fromEntries(Array.from({ length: count }, (_, i) => ["zz_" + n + String.fromCharCode(97 + i), [1]])) }); for (const k of m.kept) { k.raw = '{"p":"' + "x".repeat(250000) + '"}'; k.bytes = 1; } return m; };
+  const r = await MG(M({}), handBuilt("i", 5));
   const real = r.model.kept.reduce((n, k) => n + new TextEncoder().encode(k.raw).length, 0);
   assert.ok(real <= 1048576, "real kept bytes " + real); assert.equal(r.counts.keptAdded, 4); assert.equal(r.counts.keptOverCap, 1);
   const w = writeProfile(r.model, { saved: SAVED }); assert.equal(w.ok, true, w.ok ? "" : w.code);
-  const stale = M({ kept: { zz_a: { p: "x".repeat(250000) } } }); for (const k of stale.kept) k.bytes = 1;
-  const r2 = await MG(stale, M({ kept: big("j") })); assert.equal(r2.counts.keptAdded, 3, "current's stale bytes do not count as 1 either");
+  const r2 = await MG(handBuilt("c", 1), handBuilt("j", 5)); assert.equal(r2.counts.keptAdded, 3, "current's stale bytes do not count as 1 either");
 });
 
 test("WM17 (Ariadne 43324, A: refuse) two profiles that each fit the 10 MiB limit but merge over it give too-big-to-save, with no model and the inputs untouched; the check is the writer's own, so a pair that fits merges as before", async () => {
