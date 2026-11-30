@@ -1,7 +1,7 @@
 /* profilemerge.js, PART C: the merge plan of loading a profile file (profile design v1.5, sections 1 and 2). A plain ES module: a leaf, no storage, no page, no clock, no module state.
    mergeProfile(current, incoming) is a pure function of two reader models. It never throws: a refusal is { ok:false, code, message }, a success { ok:true, model, counts }.
    Nothing is keyed by a star or an id in a plain object: every lookup table is a Map. The contract and its cells live in test/profilemerge.test.mjs. */
-import { MESSAGES, KEPT_MAX_TOTAL } from "./profile.js";
+import { MESSAGES, KEPT_MAX_TOTAL, writeProfile } from "./profile.js";
 
 const OPENED_MAX = 20;
 const DEPTH_MAX = 64;
@@ -82,7 +82,7 @@ async function merge(current, incoming) {
   /* kept sections first: they decide which incoming known sections are loaded at all */
   const keptNames = new Set();
   const kept = [];
-  const keptBytes = (k) => (Number.isInteger(k.bytes) && k.bytes >= 0 ? k.bytes : new TextEncoder().encode(k.raw).length);
+  const keptBytes = (k) => new TextEncoder().encode(k.raw).length;
   let keptTotal = 0;
   for (const k of current.kept) { kept.push(copy(k)); keptNames.add(k.name); keptTotal += keptBytes(k); }
   const blocked = new Set();
@@ -184,7 +184,11 @@ const isModel = (m) => isPlain(m) && isPlain(m.sections) && Array.isArray(m.kept
 export async function mergeProfile(current, incoming) {
   try {
     if (!isModel(current) || !isModel(incoming)) return refuse("bad-input");
-    return await merge(current, incoming);
+    const r = await merge(current, incoming);
+    /* a dry write with the real writer and the longest header Save can write: the same limit as Save, no separate estimate; the text is thrown away */
+    const w = writeProfile(r.model, { saved: "2026-01-01T00:00:00.000Z", writtenBy: "x".repeat(80) });
+    if (!w.ok) return refuse(w.code === "too-big-to-save" ? "too-big-to-save" : "bad-model");
+    return r;
   } catch (_e) {
     return refuse("bad-model");
   }
