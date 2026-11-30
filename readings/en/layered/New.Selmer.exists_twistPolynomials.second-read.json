@@ -2,39 +2,39 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-11-30",
-  "order": "fbf6dbc5715d00cb188e99764277cde81e69d7ce444bdda879c6a3ef9d2d9670",
+  "order": "d85d6aece13eed73091c6a4277bfcaa83d58f80cc8d0bb104af63b910aa16b79",
   "steps": [
     "02b08c1da5021ea1272c6b606cb7620bf6a14ba0f3c6e4fd248dd46b7b124e87",
-    "61cf0ced4f9328d258d32aae521231d128f6130da71d4f5c1617f8fd6f73b1f5",
-    "4cdbd7a6fe0574d777e66ed5b08bf1a69fb254554100d18025f4252e6e5ebc39",
+    "973b589f9d4021b19df59aea524016cac6087844543d6b27d4983d8885d77edd",
+    "8d5c378b8ece5b8a527a587f76a1964ff59dbbc5e4c74a53f892d076ebe440e9",
     "a8b32830b49314da6a86ab589c6554ea8c8fce0450fd2daa6b9904c4f2069e51",
     "1e7bd9d340f1b386a44412ade8c701c5e8a28350694927ac8ba720622020b4a9",
     "83680da1cbc821a1e53052c793ca11f360a4ca4ef24d295fad201ace22df6ae3",
     "2394604fc4052c8bcd9b05516bc8da896edcadea4818b25b6a9d7aa7381a974e"
   ],
   "uses": [
-    "773efa3ad0f1d4a23fd391135083c3b6d2186539f074636685d7ca7b66a81b57",
+    "95acfb90e87e65432bd609e24f9851a2394a031067ace8996cac3ee024a3429d",
     "f13502c17873e1c87b09c0303980f13cfe8f88604b92e07a95ae7ce894cfe565",
     "856b4b2d01df4ff8e1ca0279908beb023328dd70aedea07dc05dd13964ce92f1",
     "03b533913174895fe86906ae64d3e2fecfd5c1cd9a49722a581ec6face65c482",
-    "3d15dd1d4f5c044344c1d528e7a08fc598f9ddaeffb4b5ac52922749ada0430b",
-    "8aa503e69a6c1d7655db06a740ee4b078cdbed0312d9c7d99088e043ce7220d5",
-    "9685590e08f8cdeba345c650bcc42d9d876f3ea2b035c1fae236fea531e24cca",
+    "965eac73cd9da1cdeb8e0a1558ac6599a5438fc5456ccf8ae72a6ac7b0969487",
+    "66b3c51266329c78c481ed45778f05c99a6338a97d2eed788c61d1ab7e6ed9b8",
+    "4f17c92f0b4a7ecc366a78b06e082701d53cabb2b347a5c1eb957109eb931e43",
     "6ec1d6381db976511d1a33b24f6e47c0cb4b3df3f7a524d8f1dd3423f6907ab7",
-    "ce9e03c1c3489a346d14f73e77f3f062fba1e569846f390581acafcecb721a6a",
-    "1fae314837c888d8ca04a86233c088a031513c267bcf74751819bfed26f42bea",
-    "873e833b35f3ed2d258ecf97c5c10e458942a2095fb43f28d955998b3d4dac24",
+    "4b22a82e1646e36d6e15e7840c6fce91f37245dff438fe9afef536fd3a7c39dc",
+    "3e0b87f5ef8d02fd3edba15d35bba7f6b495891223b285e001f7e59dd760f711",
+    "653ac0259ed3089039317e5ced7a24fe78571919b8e31d0b058666b5c83cd65a",
     "d82b15ad849bf75bbd20661deacbf2ffe1363c4b3d267c5bf5b432d6ab903bd4"
   ],
   "not_opened": [
     "f4ded92d2ca13d9cbd5e7d3b6bcf50df4ce886c9f2b2078aa4055a48e6baee2f",
     "932845612957d30127fdf7669da1530e22a3a952589a4a335d879e3feaab3186"
   ],
-  "about": "1de94b620ab64a62cb2f3abfc43cbd37b858607bfd1691d69717acc3e9affd84",
-  "statement": "Let E be a CM field, ℓ a prime, O the integers of a finite extension of Q_ℓ, with v(ℓ) = 1 and O/ℓ of length 1, and S₀ a finite set of places of E. Let T_i and Y_k be finitely many Selmer data and Stickelberger systems for S₀ and g₀, with g₀ inertial at a place of S₀ prime to ℓ, and let ℓ^μ be a torsion level for the T_i. Then there is s₀ ≥ 1 such that for every rational δ > 0 with s₀ δ < 1 and every large L there are twist polynomials: an auxiliary set Q of at most s₀/2 primes, maps λ_𝔮 to Z/ℓ^L onto on inertia at 𝔮 and coming from idele class characters of tame level 𝔮 trivial above ℓ, and for each datum and system a polynomial P in variables X_𝔮 with a point of coordinates of valuation at least δ where v(P) ≤ β + s₀ δ, β its β_T or β_Y, controlling the twists by ψ = ∏ ζ_𝔮^(λ_𝔮).",
+  "about": "6ddfc006e8b256d1525da1fbdfe73301dd8bfe03aed0b2341639e58ce083955a",
+  "statement": "Let E be a CM field, ℓ a prime, O the integers of a finite Galois extension of ℚ_ℓ (v(ℓ) = 1, O/ℓ of length 1), S₀ a finite set of finite places, g₀ ∈ Gal(ℚ̄/E) inertial at a place of S₀ prime to ℓ, T_i and Y_k finitely many Selmer data and Stickelberger systems, and ℓ^μ a torsion level for the T_i. Then some s₀ ≥ 1 has: for rational δ > 0 with s₀ δ < 1 and all large L, there are an auxiliary set Q of at most s₀/2 primes, maps λ_𝔮 to ℤ/ℓ^L onto on inertia at 𝔮, from idele class characters of tame level 𝔮 trivial above ℓ, and polynomials P with points of valuation ≥ δ where v(P) ≤ β + s₀ δ (β = β_T or β_Y). For ℓ^L-th roots of unity ζ_𝔮, ψ = ∏ ζ_𝔮^(λ_𝔮) and z = (ζ_𝔮 − 1)_𝔮: a system's P(z) is ψ(Θ_Q), and if v(P(z)) < β_T + 1, Sel_Q(T_i ψ) with divisible coefficients has length ≤ v(P(z)).",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-11-30",
-    "sha256": "8b31f1093a797fb900b68463608c94c33acb80aa3d9b8cf4236824eda59d6c9b"
+    "sha256": "f526e55a2875e2dba1dea1a3738b90fc2843209720f39dba91a303b36e8523ea"
   }
 }
