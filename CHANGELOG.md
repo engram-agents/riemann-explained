@@ -14,7 +14,7 @@ All changes to the Riemann Proof Reader that a visitor would notice, newest firs
 
 ### Fixed
 
-- The Lean text of some results was cut off before its conclusion; it is now shown in full.
+- The Lean text of some results was cut off before its conclusion; it now reaches the conclusion. Some definitions still show only their type or the start of their body, and structures do not yet list their fields.
 
 ## [0.1.0] - 2026-11-30
 
