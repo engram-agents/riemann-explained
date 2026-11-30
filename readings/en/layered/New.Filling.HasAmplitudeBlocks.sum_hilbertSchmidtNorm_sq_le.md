@@ -6,7 +6,7 @@
 - Norms are second moments (4.4.635): with amplitude blocks, the squared Hilbert–Schmidt norm of `P_s` is the second moment at `{s}` of the amplitude sums of the uncut Bessel function over all rational terms. {lean New.Filling.HasAmplitudeBlocks.hilbertSchmidtNorm_sq_eq_secondMoment}
 - Translates have positive type (4.1.33): for a unitary `ρ` and a map `B`, the Hilbert–Schmidt vectors of `(ρ(s)B)(ρ(s)B)*` and `(ρ(t)B)(ρ(t)B)*` have inner product `‖B* ρ(s⁻¹t) B‖²`. {lean New.inner_hilbertSchmidtVector_translate}
 - At the identity (4.4.653): with amplitude blocks, over a field with a primitive `5040`-th root of unity, `‖P* P‖² ≤ 2 D_X` in Hilbert–Schmidt norm, with `D_X` the dimension of the source. {lean New.Filling.HasAmplitudeBlocks.hilbertSchmidtNorm_adjoint_comp_sq_le}
-- The bound from positive type (4.4.631): for admissible `S` with Weil data, if the second moment at `{a⁻¹ b}` is `⟨u(a), u(b)⟩` for vectors `u` of an inner product space, and at `{1}` it is at most `2 D_X`, then its sum over `Ḡ` is at most `(1 + 9 b⁻⁴) 𝒟_main`. {lean New.Filling.sum_secondMoment_le}
+- The bound from positive type (4.4.631): for admissible `S` with Weil data, if the second moment at `{a⁻¹ b}` is `⟨u(a), u(b)⟩` for vectors `u` of a complex inner product space, and at `{1}` it is at most `2 D_X`, then its sum over `Ḡ` is at most `(1 + 9 b⁻⁴) 𝒟_main`. {lean New.Filling.sum_secondMoment_le}
 - The main second moment: `𝒟_main = D_X² / (deg · mass)`, with `deg` the product of the degrees of the local Bessel systems and `mass` the mass of the genus of the standard lattice. {lean New.Filling.mainSecondMoment}
 
 ## Proof
