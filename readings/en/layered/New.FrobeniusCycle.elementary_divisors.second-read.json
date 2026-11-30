@@ -1,0 +1,33 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "14217bc600805fa3d44ec75c637d198db94b6ac13fa529fd1530fb23a9777ae9",
+  "steps": [
+    "18ba4622ce9ecf9044717720720c2b7c6b841a9e6bd6bf96ac52bafd9e6ec765",
+    "096d71a73efd4773356b5856bcdc6bc0ae42d297a4ffc44614b382899076b086",
+    "2a02ed7ca7a2ef87a9633dc1e31cc71824d62191727e24b1f2febc0b79e23e94",
+    "93df0e867687b341046b92aaff505f32f969bbf67626f08cf5c14e825d71030c"
+  ],
+  "uses": [
+    "90be2b178114708d8c5ba9d5dc07fe96cca2d71e06e9a22c7333424c08b74315",
+    "9a1bd382d7f6febecc01b1904590edddeee470bb848ac27312cec87b770e94d5",
+    "87ea8065f7baeb60619c0b55fa82bc1abd13d7a0e0b7463c8de9abc4dfdff4ef",
+    "dd8d98d1be95b765b20745e321f4e041eeddf83638e36a3138dbff89f2b5e322",
+    "79e8b291dc9136a708549aa5fae624d316c122f502ca1e26304d0134076eef3b",
+    "3f0e81b3710b480fdece9d6ee101ad6055ae1b7175a6b0ccc10a7819a38a18bc",
+    "2658d829a064c652264cec243bd115c43d778cc20efbe0a1fdebc9deeadcb558",
+    "66b2c24baf9360f681a018f8fe3e9afe9c872d2b7ff21e030ce111883b299938",
+    "abd89aa77163d92ce8c74f54d1f12383863b4113e768c70a093a43936019c1af",
+    "8fdbcafc3a4ac5a4627c0b05ebc3f54295f2fb9dcefd3f4bd888d9f0d0a18498",
+    "f1747d0105c2edac045cb706e0587f4f9d0c09a25a6cebc377fab0ba7b347939",
+    "bb57d08967e13dd8f490bfee5e77fd90e1b4da6859ed0f9983dd9935846d2e36",
+    "eacbe43ce1af60c6a86e839d812eb7eccc566d1e6abaaa803dc0f97630763448"
+  ],
+  "not_opened": [
+    "cbc288af99fb801367bcd40b25fe577c29ee7bc1cce5b8f827b4d80408bc24ce",
+    "e4c1c3f5aa11e4949932ecf2bae26f5635856163be78db2b7907f16feb1e5ba0"
+  ],
+  "about": "99fa6ec5308e6b3d069438d799e57a7cb19a1377ee3bf918952abe3f7508c437",
+  "statement": "Let p be a non-unit of a valuation domain of characteristic 0, and let the degree of the forms be large for the block size and the share θ of exceptional elementary divisors. If an operator Y satisfies Y ∘ f = f ∘ A, where A is the edge Hecke operator of a Frobenius cycle, then Y keeps the image L of f, and for every m the module Y L + p^m L has colength in L dividing p^l for some l at most (3 times the divisor constant plus θ m) times the number of coordinates."
+}
