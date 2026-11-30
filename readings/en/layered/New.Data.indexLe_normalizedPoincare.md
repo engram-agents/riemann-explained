@@ -1,13 +1,15 @@
 ## What this proof uses
 - Standing assumptions: those of the statement for the data `D`; notation as on the file's card, with `s𝔭 = c_B c_ss⁻¹ #Ḡ e₀ s 𝒫`, `g_l = ⌊gain_l − err_l⌋` and `E₃ = f a log³ b`.
-- The errors: the numbers `err_l ≥ 0`, a choice from the divisibility of the composite lift, have `Σ_l err_l log l ≤ E₃` over every finite set of primes. {lean New.Data.sum_divisibilityError_mul_log_le}
-- The local divisibility: at each place over `l`, `j ≤ err_l D_X` and ONE module `S`, receiving the integral ramified forms with determinant dividing `l^j`, on which the composite lift has valuation `≥ gain_l − err_l` for every twist of level prime to `l` and every chain datum. {lean New.Data.exists_colengthDvd_gaugeLe_divisibilityError}
-- The seesaw identity: for each twist there is one chain datum `Ψ` such that, for every ramified `φ`, the lower chain of `c_ss⁻¹ 𝒫 φ` is the composite lift of `φ` by `Ψ`. {lean New.Data.exists_lowerChain_poincare_eq}
-- The valuation of `c_B`: at a prime `l`, `|c_B|_l = |l^(−g_l)|_l`. {lean New.Data.norm_invGainFactor}
-- The good part keeps integrality: for a twist, if `c` times its lower chain of `z` is integral at a place, so is `c` times its lower chain of `#Ḡ e₀ s z`. {lean New.Data.goodProjTranslate_mem_integralForms}
-- Index from colength: if `e_l ≥ 0`, `Σ_l e_l log l ≤ δ`, and at every place over `l` the family lies in a module carried into the integral vectors with determinant dividing `l^j`, `j ≤ e_l`, the index is at most `δ`. {lean New.TwistedLattice.indexLe_of_colengthDvd}
+- The one-translate lemma: for one `s`, a finite family of images `s𝔭 φ` of integral ramified forms `φ` has index at most `dim src · 2E₃`; steps 2-4 read its proof. {lean New.Data.indexLe_of_mem_image_normalizedPoincare}
+- Through the one-translate lemma, the errors: the numbers `err_l ≥ 0`, a choice from the divisibility of the composite lift, have `Σ_l err_l log l ≤ E₃` over every finite set of primes. {lean New.Data.sum_divisibilityError_mul_log_le}
+- Through the one-translate lemma, the local divisibility: at each place over `l`, `j ≤ err_l D_X` and ONE module `S`, receiving the integral ramified forms with determinant dividing `l^j`, on which the composite lift has valuation `≥ gain_l − err_l` for every twist of level prime to `l` and every chain datum. {lean New.Data.exists_colengthDvd_gaugeLe_divisibilityError}
+- Through the one-translate lemma, index from colength: if `e_l ≥ 0`, `Σ_l e_l log l ≤ δ`, and at every place over `l` the family lies in a module carried into the integral vectors with determinant dividing `l^j`, `j ≤ e_l`, the index is at most `δ`. {lean New.TwistedLattice.indexLe_of_colengthDvd}
+- Through the one-translate lemma, half the dimension: `D_X ≤ 2 dim src`, where `D_X` is the dimension of all source forms. {lean New.Data.finrank_sourceForm_le_two_mul}
+- Through the one-translate lemma, the integrality lemma: at a place `ι` over `l`, if for every twist of level prime to `l` and every chain datum the composite lift of `φ` has valuation `≥ gain_l − err_l`, then `s𝔭 φ` is integral at `ι`; step 3 reads its proof. {lean New.Data.normalizedPoincare_mem_integralVectors}
+- Through the integrality lemma, the seesaw identity: for each twist there is one chain datum `Ψ` such that, for every ramified `φ`, the lower chain of `c_ss⁻¹ 𝒫 φ` is the composite lift of `φ` by `Ψ`. {lean New.Data.exists_lowerChain_poincare_eq}
+- Through the integrality lemma, the valuation of `c_B`: at a prime `l`, `|c_B|_l = |l^(−g_l)|_l`. {lean New.Data.norm_invGainFactor}
+- Through the integrality lemma, the good part keeps integrality: for a twist, if `c` times its lower chain of `z` is integral at a place, so is `c` times its lower chain of `#Ḡ e₀ s z`. {lean New.Data.goodProjTranslate_mem_integralForms}
 - Indices add over translates: a family whose members lie in sets `A_s`, `s ∈ t`, all of whose finite families have index at most `δ`, has index at most `#t δ`. {lean New.TwistedLattice.indexLe_card_mul}
-- Half the dimension: `D_X ≤ 2 dim src`, where `D_X` is the dimension of all source forms. {lean New.Data.finrank_sourceForm_le_two_mul}
 
 ## Proof
 1. Since indices add over translates, it suffices to show, for one translate `s`, that images `s𝔭 φ` of integral `φ` have index at most `dim src · 2E₃`. {lean lines 376-379}
