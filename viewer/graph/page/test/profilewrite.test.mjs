@@ -105,6 +105,21 @@ test("WP4 a model the reader would not take back clean is refused with bad-model
   for (const [name, mutate] of Object.entries(cases)) { const p = base(); mutate(p); BADW(p, "bad-model"); }
 });
 
+test("WP4b cases only one check can catch (found by my mutants): a kept raw padded with whitespace, a note with copy_of null, an empty writtenBy, a getter that throws", () => {
+  const base = () => clone(read(RICH));
+  // a kept raw is written EXACTLY as given, and the reader hands back the member's value text without surrounding whitespace: a padded raw cannot come back equal, so it is refused
+  for (const raw of [' {"a":1}', '{"a":1} ', "\n[1]", "[1]\t", " 1 "]) { const p = base(); p.kept = [{ name: "aa_x", reason: "unknown", raw, bytes: raw.length }]; BADW(p, "bad-model"); }
+  { const p = base(); p.kept = [{ name: "aa_x", reason: "unknown", raw: '{"a":1}', bytes: 7 }]; assert.equal(writeProfile(p, { saved: SAVED }).ok, true, "the same raw, not padded"); }
+  // the reader's note record has no copy_of key when there is none: a model carrying copy_of:null would not come back equal
+  { const p = base(); p.sections.notes.items[0].copy_of = null; BADW(p, "bad-model"); const q = base(); q.sections.notes.items[0].copy_of = "fedcba9876543210fedcba9876543210"; assert.equal(writeProfile(q, { saved: SAVED }).ok, true, "a real copy_of is a field of the record"); }
+  // an empty writtenBy writes no written_by member, exactly like an absent one
+  assert.equal(W(read(RICH), { saved: SAVED, writtenBy: "" }).text, W(read(RICH), { saved: SAVED }).text); assert.ok(!W(read(RICH), { saved: SAVED, writtenBy: "" }).text.includes("written_by"));
+  // an internal error is a bad-model answer, never a throw
+  { const p = base(); Object.defineProperty(p, "sections", { get() { throw new Error("boom"); } }); const r = writeProfile(p, { saved: SAVED }); assert.equal(r.ok, false); assert.equal(r.code, "bad-model"); }
+  { const p = base(); p.kept = [{ get name() { throw new Error("boom"); }, raw: "1" }]; const r = writeProfile(p, { saved: SAVED }); assert.equal(r.ok, false); assert.equal(r.code, "bad-model"); }
+  { const p = base(); Object.defineProperty(p.sections.marks, "items", { get() { throw new Error("boom"); } }); assert.equal(writeProfile(p, { saved: SAVED }).code, "bad-model"); }
+});
+
 test("WP5 bad input: nothing is built for a non-object, missing sections, a bad kept list, bad opts", () => {
   const ok = read(RICH);
   for (const p of [undefined, null, 5, "x", [], () => 1]) BADW(p, "bad-input");
