@@ -16,6 +16,7 @@
      SC3  It is iterative: a value nested 200000 deep does not overflow the stack; the answer is a refusal ("not-json" if JSON.parse itself throws, else "too-deep"), never a throw and never ok. Exports also MAX_DEPTH = 512.
      SC4  Pure: no module state, no I/O, no globals touched; the same text gives the same answer. JSON.parse is called ZERO times for a bad-input, too-big or bom refusal, ONCE for a file that does not parse, and for an accepted file once for the whole file plus once per member (the agreement check of step 9 re-parses each raw slice); never more.
      SC5  Hygiene of the source: it contains none of ".indexOf(", ".lastIndexOf(", ".match(", ".matchAll(", ".search(", ".split(", ".replace(", ".replaceAll(", ".includes(", "new RegExp" applied to the file text, no "eval(", "Function(", "innerHTML", "document", "window", "localStorage", "fetch(", "import(" , "require(". (The one regex NAME_RE is tested on short names only, never on the file text; a regex LITERAL for NAME_RE is allowed, so ".test(" is allowed.)
+     SC7  WHOLE-FILE WALK (Sol's blocker, Ariadne 42935, Zephyr's rule 4a): one iterative tokenizer pass visits EVERY object member name and EVERY bracket of the whole text and reports { names, containers, maxDepth, forbidden, duplicate } (a repeated name in ANY object, compared after decoding escapes; forbidden = any decoded name in FORBIDDEN_KEYS; containers = objects and arrays counted, the top object included). too-deep, duplicate-key and forbidden-key come from THESE facts, not from JSON.parse's result (where a repeat hides the first value). The scanner then counts the same two totals on the parsed value (names = every object's keys; containers = every object and array) and the walk's numbers must EQUAL them, else "scanner-disagree". opts.walker (test-only, like opts.tokenizer) replaces the built-in walk; a walker that throws, returns a non-object or non-whole-number counts, or counts that differ from the parser's is "scanner-disagree"; it can NOT change a refusal the built-in facts decide.
      SC6  Exports exactly: scanProfile, MAX_BYTES, NAME_RE, FORBIDDEN_KEYS (frozen array of the three names). opts.tokenizer (a function (text) -> {name,valueStart,valueEnd}[] | throws) replaces the built-in tokenizer ONLY so a test can inject a faulty one (SC1 check 9); it is documented as test-only. */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -187,6 +188,26 @@ test("SC1r a 50,000-member object is walked to its end: a repeated name or a for
   OK(file('{"kept":' + wide + "}}"));
   BAD(file('{"kept":' + wide + ',"k0":1}}'), "duplicate-key");
   BAD(file('{"kept":' + wide + ',"__proto__":1}}'), "forbidden-key");
+});
+
+test("SC1s the whole-file walk must AGREE with the parser (profile v1.5 rule 4a, Zephyr): its count of names and of containers equals the parser's totals; a planted walker that drops or invents one nested member is refused", () => {
+  // the parser's totals, counted here by an independent iterative walk of JSON.parse's result: names = every object's keys, containers = every object and array (the top object included)
+  const totals = (v) => { let names = 0, containers = 0; const st = [v]; while (st.length) { const x = st.pop(); if (x !== null && typeof x === "object") { containers += 1; if (Array.isArray(x)) { for (const y of x) st.push(y); } else { for (const k of Object.keys(x)) { names += 1; st.push(x[k]); } } } } return { names, containers }; };
+  const t = file('{"marks":{"v":1,"items":[{"star":"A","step":null},{"star":"B","step":null}]},"future_thing":{"a":[1,{"b":2}],"c":{"d":{}}}}', ',"written_by":"x"');
+  const real = scanProfile(t); assert.equal(real.ok, true); const want = totals(real.parsed); assert.ok(want.names > 10 && want.containers > 6);
+  const honest = { names: want.names, containers: want.containers, maxDepth: 6, forbidden: false, duplicate: false };
+  const withWalker = (w) => scanProfile(t, { walker: () => w });
+  assert.equal(withWalker(honest).ok, true, "the built-in numbers are what an honest walker reports");
+  BAD(t, "scanner-disagree", { walker: () => ({ ...honest, names: want.names - 1 }) });            // drops one nested member name
+  BAD(t, "scanner-disagree", { walker: () => ({ ...honest, names: want.names + 1 }) });            // invents one
+  BAD(t, "scanner-disagree", { walker: () => ({ ...honest, containers: want.containers - 1 }) });  // misses one container
+  BAD(t, "scanner-disagree", { walker: () => ({ ...honest, containers: want.containers + 1 }) });
+  for (const bad of [null, "x", 5, [], {}, { names: "3", containers: 1 }, { ...honest, names: -1 }, { ...honest, names: 1.5 }, { ...honest, containers: NaN }]) BAD(t, "scanner-disagree", { walker: () => bad });
+  BAD(t, "scanner-disagree", { walker: () => { throw new Error("boom"); } });
+  // a walker may not talk the scanner out of a refusal either: a hidden repeat, with a walker that reports the PARSER's (smaller) totals, is still a duplicate-key because the built-in facts decide that
+  const hidden = file('{"kept":{"a":{"__proto__":1},"a":0}}'); assert.equal(scanProfile(hidden).code, "duplicate-key");
+  // totals of the built-in walk equal the parser's on a spread of files (no planted anything)
+  for (const f of [file("{}"), file('{"a_b":[]}'), file('{"a_b":[[],[[]],{}],"c":{"d":[{"e":[1,2,{"f":null}]}]}}'), t]) { const r = scanProfile(f); assert.equal(r.ok, true); const w = totals(r.parsed); assert.equal(scanProfile(f, { walker: () => ({ names: w.names, containers: w.containers, maxDepth: 1, forbidden: false, duplicate: false }) }).ok, true); }
 });
 
 test("SC3 a very deep value is a refusal, not a stack overflow or a throw", () => {
