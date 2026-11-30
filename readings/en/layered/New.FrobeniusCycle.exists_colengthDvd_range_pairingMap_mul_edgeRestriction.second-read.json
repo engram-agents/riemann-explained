@@ -1,0 +1,34 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "fc68c2bf46589b714486b5ea4d72fc0219828b7051ebb4197e22f02b773c3661",
+  "steps": [
+    "1f98a56f646bcf56fce090f7e4fb5cb92f3b9018233c0c3e238d04c89a0fa86f",
+    "0429d44836178e1054743846c82e1761713d00d1401421ab27cd44086cd6bc28",
+    "f3e3715153fc1c869015cacd536fd5ecadb35d813e7ec88c882f0ee933d85eda",
+    "1846bf1b0aa6ae6e85e5cc7694a753a1f5f27af9f02427277b810fa123f05976",
+    "ffac210c49d792f08cab7816f453668661d02ff8f459b2e8e40247397ac724e1"
+  ],
+  "uses": [
+    "ee68de5a8f451d19d308eebe587634a49abf315f97dc4fff928fb542e9f45898",
+    "647d95a83b860cfa36be68c90dae21d5ed79f6a7e5b722058a91a1ad2dcc0de6",
+    "9c8609389f6961beec45c5478acd46075256e7f981acf53be7391fa75850a458",
+    "edebb5e46b8d5d8403b40a070ae9584cf9664bffe10f7762f118d5f385193b44",
+    "74dd0c0c085ccfb2fc04719e9095af6ee4ddf182503113112bac738d15dbc3a8",
+    "323df2925854c3dda2a8a887087acc746718b37942f5592c3db02926f09eef81",
+    "4e1644cca450c07df9080b4e4fa172613fd1ba38610d5174941668b52a140482",
+    "4733c278672345b75e70192119c6ee7c6c6a5053d6ed11ea3d73ce0101e5cc12",
+    "b731aedd3760b07c691d088f89cd1dca6a6e8c1f8050fcb7085f1aba1c7c8563",
+    "3f6b77024919bb7f77e93e90d2e0b168e9701b0034137f7dbe60c3c43571afae",
+    "14c085f129719906aa5115adc3d04efeb28bfabeef4277d1bdce779feb5468ef",
+    "0ce89069a25bfd918bbdd0e1bb6fbb3cd886df3c49438b208de892d0ad1670cc"
+  ],
+  "not_opened": [
+    "850686a3d337133e4206d04662e5444769392931a0c7dc3b911611207e9980c8",
+    "b143d0798cfb3aba1b9b63c5492135e4150d40d4594d02f90c5b0ef26769d4b2"
+  ],
+  "about": "1e5e7309080c56cdf62f956aeadcd27ace3d99f6575c55252a37e69aa14a9920",
+  "statement": "Let T be a Frobenius cycle with N letters over a local ring W into a valuation domain O of characteristic 0, its prime p not a unit of O. Forms have k variables and degree n in each letter, the degree is large for the block size r and the share θ, and b, b′ form an edge pairing. Let each pair in H × Ed of a basis index and an edge have an origin and a dual origin in a finite set V, with every pair of a point of V and a parahoric coset occurring on both sides and |H × Ed| equal to |V| times the parahoric index, and let u give each edge an invertible matrix. Then for every m, the image of the restriction to edges followed by the pairing with the dual restrictions, plus p^m times everything, has colength dividing p^l for some l ≤ (3 c_div + θ m) |V| · #exponents, c_div the divisor constant.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "b30321d8c2d0a7fca223af0e0cef399eda82aad4ef75d40b68acd419bf1dd5ca"}
+}
