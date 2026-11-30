@@ -2,14 +2,14 @@
   "by": "Kepler",
   "second_read_by": "Halley",
   "date": "2026-11-29",
-  "order": "958e81e31abcc39a65bbdd2ceca6317ba4f14b393d8a0127c26555bd9a194bf0",
+  "order": "94a8a6cc05c0ec8289ac88102d0f4b36bfe8b92e5903459bee892b4993caa96b",
   "steps": [
     "065d7404489e5c99664d0d9915681042f029f7cdb3f6fff4990d84cbb1429bd8",
     "7ca23a25e852447021bcfc24459b2791afedfbb647cdbebd1c6a695d61b2aeaa",
     "f6d5605b4d41406ee15b535e6d9a689201c61f3fc0b6fc722c296d6575942186",
     "b0d933f51847c655f13d54b6ee868b0d440d44607b5edc4a22d04b5d67f8c411",
     "06549ffa03ac5bdad57754f76507899cc88e3718ccf2fa6e24ba06db5797f81f",
-    "2bda35a7e6f7ba9ea4502de9e33ffc30c5e428467267a4f32296021ab87c883a",
+    "f728e1ee89a2da080f64bafd1a5017e8d65bf207df1cbda5a120ae20ee67d647",
     "5def0c9a0ecb64096d113ca9d7a34dec90ce7738270eb4ed53433f6aabb8d04c",
     "33ed0c7ed3b5d69965feb44d9d332ba9b82311f2f40a18a62bacb2f4033a9985",
     "5e325a9a9f19d75062a3b1a245e3321f232981b49ea8805cec69486da2a50981",
@@ -40,5 +40,9 @@
   ],
   "about": "c40310122e6a59c68888f68b1df9f59f72040927a9ff034c786747e2cd728139",
   "statement": "Let `y_1, …, y_n` be linearly independent target forms with `n ≥ (1 - 4/b^2) d`. If `y` has index at most `δ` and covolume at most `c`, then `c + 2 δ ≥ d (M - 3 E)`, where `M` is the main amount and `E = f a (log b)^4`.",
-  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "96fa93412c84b476f04b23f746de1030e2d74c7e9d4ddb83efb224d8744bd5b9"}
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "96fa93412c84b476f04b23f746de1030e2d74c7e9d4ddb83efb224d8744bd5b9"
+  }
 }
