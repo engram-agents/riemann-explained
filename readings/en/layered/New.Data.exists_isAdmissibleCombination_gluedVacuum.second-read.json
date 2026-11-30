@@ -1,0 +1,35 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "18a9eb742567c4288b5639f2229befbad68001067e86303c2e370c01c0c9bff4",
+  "steps": [
+    "7a79f61fe63601c61390bdf8e1fb193679c29a34a1af440390ab0fdff903f33b",
+    "76fa55cb7e21326f933bb28ab9b89c2605bf8092a0881e631acb3905cd5dfbb3",
+    "5255d3c1e2e0f008fbc16835052b21b2b425d721629b7c59ada5bb7962a5ef8c",
+    "5c1ae23c5f1f4f0be79df210290811b073267b6cabf00ae0304db6963c39d70b"
+  ],
+  "uses": [
+    "24598dd8c528802206fa68d5f80071006b95aba9d1e49db7a8e7f8a40c0b5d84",
+    "92ecf530610f949abb6f27de7b23e24594b3a06a1dd0857ec9cdc51849372da9",
+    "cfa3a684e8ad660688bbce872088cbb97e1082a0908682f468facc782756ca39",
+    "34efa57bd87f62f3631c555312d0d970829dadcb98a7ac1165499cce306bf92c",
+    "6565478dacf994ba4d2023065b1f98db4fa51e0ce97791fe1daa7643121f2aaa",
+    "533906bc518e354665deedba86c21df3de846cc0c7bd4c566d58a2ece1a6eb75",
+    "401aafcef79e800241eb297291132d2598fd352e1ff7e28f61d3ca6965d7fdc4",
+    "d754b5ec698a6b9c633e7f00c86fd6a867042be0a691fb122bb96df3865714b9",
+    "c601e954a2c30ac1f5e634d335f5a0ab023f51404097cc900393abb14ba1163c",
+    "bbcd0ee46f29dcd660b12a905a047e6577b217b498439c6fe575e4f312f4ce44"
+  ],
+  "not_opened": [
+    "dfe632d6ab3a7a6adceb8fd9b7ed31d78bf65c91da4fb11a4cc891eb234f0b06",
+    "f72495a400582e11875cdebb215888a00e021d204d145a2d6c314a7171ced305"
+  ],
+  "about": "bdd6e90e1cd85040d0a169377c94386e697dceb2f8cb5c9fe03968a3c4b815e2",
+  "statement": "Let D be admissible data with m = 2ϱ + 2 lifts and B its residue matrix count. There is one number C such that for every tame character ϑ, with q the product of the norms of the places of its modulus, and every tuple y of points of the unitary groups of the spaces Y_k of the lower chain integral away from q, the pure tensor of the evaluated data at y for i ≤ ϱ is a finite sum Σ r u · C · gluedVacuum u over translations u admissible for q, where gluedVacuum u glues the integral vacua translated by u in each double lift, each B^(2m) r u is integral at the primes not dividing q, and, if the modulus of ϑ is empty, Σ |σ(r u)| ≤ 1 for every automorphism σ of ℂ.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "918a08b317cd0f68d36370c48061bdbcc753a03d0d861764fd85e2082e756fca"
+  }
+}
