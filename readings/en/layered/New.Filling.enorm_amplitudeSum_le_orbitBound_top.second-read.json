@@ -1,0 +1,40 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "2b80807feb4319c7b49d5e9f1d24bdd17f602fdff7c280556cd9ae6434366c62",
+  "steps": [
+    "a2ae8f22d5d8465a74a2a50884d316e279273e4bce019d5e210ce2ff324b1b70",
+    "cd6995a4c74f7a5035c0b70618140d5ab3ca56b94411d8400d5d95d845dc8c1c",
+    "ed1d415a659de157dad62b4a69c34503f97b0d34d839367108dc831e5ec9afdf",
+    "3a0c210f2798f83cf5473e7c7d7e99f49597b767fb90eb2f39962ec2ec4db528",
+    "dc27eb7f96fe53b022f401f04e19b8e26fb91b8f995df823a560eefeb0bb1dcf",
+    "53d4fbe4dfce076d164e5e2bac3205f021ac8ef7ce58c60d6affa018c19a51ab"
+  ],
+  "uses": [
+    "dbf4744dcdd7bf8b4e11410ddef1eb38e8db772275fc8d9adbe41f508a1c9fb3",
+    "839dd997eb495501bd99357b487efb3eb759395c9def7f354ad06cb47a58526e",
+    "1da3292dff12a3e6573256eaa64c938b6dacbc515f94c97282604f07f7419f88",
+    "d12beb5a4dfdf57a367de53d58669d07a1b05dbb0e089ca6da5a7fd22ee5e9c1",
+    "5618e0a3064e14cb6997a63897fbcb7dacef21f0fb496ecb31acaae87c0e4e7c",
+    "0367a264f1214014e0bd7a3ea45e144ca9b9f0eb3235e0c26e5e89fd8ddac521",
+    "83cb305136047ca1459a480d10d152564797fce206af056c01a19f23b19b343b",
+    "aabc26a8a609be7c76cac704b9cb7458345a77797e8d79cdcb416beabe4775e0",
+    "615403800640ca87a14f4054c3aacf5979e0f44a2318d8b01398c972b282b966",
+    "a2da0cd61f7d9f1b43bc7803a0bfd7fb5f696373dabb7f56c01996d71a95843c",
+    "120f4d4c92c21dd6310733c8b8553dde4b517e9b1d8bf7b39f07fbea2b03e7be",
+    "66c6bb77e5e8887d7f05097e4ff8422891af235c98252d0c1e163fc8c35800f1",
+    "a43a15873e51243dbf8531027291327117c38af15afec43e5f813520f6c44d1a"
+  ],
+  "not_opened": [
+    "eee0688a9bc8974867a28dc1373e0add9de16cb49a04a8f2adb0527315b9def0",
+    "bb43b9cfd883be3cb864209b093a963d080c3f4988f315b0474a2033c893b9c4"
+  ],
+  "about": "72d5723e677d8e9db7f1905e50c4fae7278cbfbbe58f1dc0894eaa854f76089e",
+  "statement": "Let S be admissible filling data of shape 𝔰 (top cell rank ϱ + 1) over a CM field E with a primitive 5040th root of unity, T a set of rational elements stable under the rational unipotent group on both sides with 𝗀(γ) ≠ 0 for every γ ∈ T, where 𝗀 = termDisc, and c, c′ classes and s a reduction. Then the norm of the cut amplitude sum of T over (c, s, c′) is at most the sum, over the γ ∈ T over (c, s, c′) that are near and the chosen element of their double coset U⁰_c γ U⁰_c′, of ν · orbitBound(ϱ + 1, |𝗀(γ)|), where ν is the unipotent covolume and |𝗀(γ)| is the product of the |𝗀(γ)|_v over the infinite places.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "9bbc2c7b726732f144292e484a62ef94562f7fbace1da3ae011ab4e5ef0177a5"
+  }
+}
