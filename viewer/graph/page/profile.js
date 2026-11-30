@@ -313,13 +313,15 @@ function write(profile, opts) {
     top.push('"proof":{"repo":' + JSON.stringify(proof.repo) + ',"commit":' + JSON.stringify(proof.commit) + "}");
   }
   for (const k of kept) if (!isPlain(k) || typeof k.name !== "string" || typeof k.raw !== "string") return refuseWrite("bad-model");
+  /* a section name the writer does not know would be dropped silently: refuse it */
+  for (const n of Object.keys(sections)) if (!KNOWN_ORDER.includes(n)) return refuseWrite("bad-model");
   /* the text for a given source of known sections; null when a known section cannot be written */
   const build = (src) => {
     const members = [];
     for (const n of KNOWN_ORDER) {
       if (keptNames.has(n)) continue;
       const v = hasOwn(src, n) ? src[n] : undefined;
-      if (n === "stopped" && v === null) continue;
+      if (n === "stopped" && (v === null || v === undefined)) continue;
       const t = JSON.stringify(v);
       if (typeof t !== "string") return null;
       members.push(JSON.stringify(n) + ":" + t);
@@ -340,7 +342,11 @@ function write(profile, opts) {
   const bp = back.profile;
   if (bp.kept.length !== kept.length) return refuseWrite("bad-model");
   for (let i = 0; i < kept.length; i++) if (bp.kept[i].name !== kept[i].name || bp.kept[i].raw !== kept[i].raw) return refuseWrite("bad-model");
-  for (const n of KNOWN_ORDER) if (!sameValue(hasOwn(sections, n) ? sections[n] : undefined, bp.sections[n])) return refuseWrite("bad-model");
+  for (const n of KNOWN_ORDER) {
+    const given = hasOwn(sections, n) ? sections[n] : undefined;
+    /* an absent stopped means none, like null */
+    if (!sameValue(n === "stopped" && given === undefined ? null : given, bp.sections[n])) return refuseWrite("bad-model");
+  }
   if (!sameValue(proof === undefined ? null : proof, bp.proof)) return refuseWrite("bad-model");
   /* the final text is what writing the read-back gives: known sections in the reader's key order (idempotent) */
   const text = build(bp.sections);
