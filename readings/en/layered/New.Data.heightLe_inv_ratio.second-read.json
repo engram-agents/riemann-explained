@@ -1,0 +1,42 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "f1014985fd93c2f01c3f5168218a856a2a87c480f4bf2b9312447a67e870012f",
+  "steps": [
+    "e9156372d320ce3558af770c2fcf0fdaf245dd5b53f896725d47f926865dcab1",
+    "159c562f34daf462fd027d7dba82f5b12fae76e7bb3adb6a29e4b2d4d946c31c",
+    "2a21536d00e2e12970c8066abee14d3bf21ad13bdaee7a08e560052b731775f0",
+    "47008ade335647d63b6d0bb10b962f4dac49135cab9788c32612d3081eecdc95",
+    "d8d63858614481c91c4741ad04561beb63028003e7509da012d8f87bbb87c9ef",
+    "fbf3028d1abe7aa25e64651300f0f0eb25e3b0324170747f4823b7d0cbba6423",
+    "7ed17b8fd2fcc99b6ce9e1aa58965ff654ccfe510353bb508d8b79f649ea9bff"
+  ],
+  "uses": [
+    "07b3905c066d45d2ec44867e0f5e24119bef87a0be785fdd2276e05be9e125ac",
+    "40023fe7fca4ab970c3d004a7f62d3f7723a28061a543a39cdc66bf9d89f28bd",
+    "b6305d8336a429f8b7673812d727cf7c46dd5913b658677dac62b6fbdefe6cab",
+    "901cbe740a53a30052fba24d66964b6ecb1c642a21472e3d213112bd9bec13a1",
+    "c17137fd898397adbb510eef5f9777b74ac2a81b9da161961556171edcfa0273",
+    "cce263e00bd495d083a2c98b270b285461e56a8258169a1cb23d096b76714d3a",
+    "3ca625f9a8b26568a7aa1f7ee19a82ba0e1383862445d606bf0def4b5ec47f28",
+    "a4184f5c68aad22f9603c137db1f5239410e5e074fab8373b1f16abf3ebd45e1",
+    "75cecd10bfec0cef542bf217fe5b4bd5dd6af3832558c5474a7746e99b9e9d6c",
+    "759b614d9320ed711a269fffd586cea08416a5f5601787b5eb4546caa36d130e",
+    "7a6f8c5278a401145b306be579d6dcf20f7f2ada950dd16478edbd8d872fd3c0",
+    "ce7cbf322c495e6799ccefdf68818899a6981645ca049ca99667f7d5e62d02c7",
+    "0c6fd05aacebb4e277813ecabd1128c9c1f312c9f4153cec6ec8ff00e3db61a8",
+    "bb4d95f8d3e3749e1a16509f5c4a661600790c5b92a1b47fb16e85287ee0b053",
+    "9854617b8310f05ee9b4a5a39e5ee0842c65d5fbc9c86c7c5c3c7505197e9e04",
+    "0704339a007c4e157debcfa2f626c0a1df69856f325ff041a496fa638427d3d5",
+    "558dfbd84e4c399d807b5fdfdcdff40d649fb186879e7622287554ddea244e4e",
+    "77699fc3426add02b56128f62a70e2beee928b4f606ba372e6b3f3522d056b6b"
+  ],
+  "not_opened": [
+    "8c39e479987d2f8a9164fc04c6a8a2a4032ead952c2a26c283b34bd9da72cc7b",
+    "dae07a5820ddd1037504836f5687541b0cbf06b13a1245dd669a92870259b7f6"
+  ],
+  "about": "ce125bfe496e64e303174a70de6b49b7ca3bcd7a1aba715b9e90ee8267f5e61e",
+  "statement": "For admissible data D (m lifts, k = r + 1 − m, f infinite places, sizes a, b and second cut-off x₁), let θ be a regular family of m-fold twists, one for each prime ℓ and isomorphism ι : ℂ ≅ ℚ̄_ℓ: the modulus of θ ι is prime to ℓ, for ramified pairs the inverse ratios of L-values at the powers of θ ι have height at most x₁, and the denominators of the projections to lifts are bounded by reals whose sum over ℓ is at most denominatorBudget = f a log³ b / (m k). Let 1 ≤ j ≤ m and p = (ν, z) a main pair for j. Then the family over ι of 1 / p.ratio((θ ι)^j), where p.ratio ϑ = |L(z, (ν ϑ)⁻¹)| / |L(z, ν⁻¹)| without the Euler factors at the chosen places (and at those of ϑ in the numerator), has height at most 6 · denominatorBudget − directionAmount.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "4dd61c8a6c2767ce1bf5fbc679f385b2c91b7de7d2cc7b3215f8049b219b7271"}
+}
