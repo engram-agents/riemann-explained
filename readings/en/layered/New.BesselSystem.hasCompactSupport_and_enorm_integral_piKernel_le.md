@@ -17,9 +17,9 @@
 2. The full bound on a compact set gives `C` and `u`. {lean lines 182-183}
 3. The cut integrand translated by `u` vanishes off `C`. Where it is not zero, the condition on the weight puts every `u_v z_v` in its box, hence every `z_v`, as `u_v` fixes the frame; and the cut gives `γ_v u_v z_v` Bessel length at most `b^(6n + 2) ≤ ρ_v`. {lean lines 184-192}
 4. The full and the cut integrand, translated by `u`, are integrable on `C`. {lean lines 193-194}
-5. The norm of the integral over `C` of their difference is at most the integral of `|φ|` times the norm of the difference of the full and the cut π-kernel, the measure being invariant under left translation by `u`. {lean lines 195-199}
+5. The norm of the integral over `C` of their difference is at most the integral of `|φ|` times the norm of the difference of the full and the cut π-kernel, enlarging the domain from `C` to the whole group, the measure being invariant under left translation by `u`. {lean lines 195-199}
 6. The cut integrand vanishes off the image of `C` under `z ↦ u z`, a compact set, so it has compact support. {lean lines 200-201}
-7. By step 3 the integral of the cut integrand is its integral over `C` after translating by `u`; this is the integral of the full one minus that of the difference, so its norm is at most the bound of step 2 plus that of step 5. {lean lines 202-208}
+7. By step 3 the integral of the cut integrand is its integral over `C` after translating by `u`; by step 4 this is the integral of the full one minus that of the difference, so its norm is at most the bound of step 2 plus that of step 5. {lean lines 202-208}
 
 ## About this proof
 This bounds one pairing of Bessel functions through the open cell, for the kernel `W♭(γ z) ⊗ W♭(z)^*` of the cut Bessel functions. The work is in the full bound on a compact set (4.3.240), which bounds the full kernel on a compact set after a shift by the fixer of the frame. This proof only checks that the cut integrand, shifted the same way, lives on that compact set (the weight confines the point to the boxes, the cut bounds the Bessel length), and then compares cut with full there, the difference giving the error term. Its user is the same bound for the pair kernel `W♭(y) ⊗ W♭(γ⁻¹ y)^*` (4.3.244), its adjoint at `γ⁻¹`.
