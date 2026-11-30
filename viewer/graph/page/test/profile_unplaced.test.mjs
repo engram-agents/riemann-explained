@@ -117,3 +117,39 @@ test("U7c an incoming newer-version unplaced_sky_marks is skipped when the curre
   const A = sec({ 1: "objected" }); const r = await mergeProfile(model(A), newer()); assert.equal(r.ok, true);
   assert.deepEqual(r.model.sections.unplaced_sky_marks, A); assert.equal(r.model.kept.length, 0); assert.equal(r.counts.keptSkipped, 1);
 });
+
+/* reviewer-fairy round 1 on PR 298 */
+test("U7d merge counts: bySection.unplaced_sky_marks says add when the incoming section was taken, unchanged when the current one stayed, and nothing otherwise; the totals include it", async () => {
+  const A = sec({ 1: "objected" }), B = sec({ 2: "understood" });
+  let r = await mergeProfile(model(undefined), model(B)); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 1, update: 0, unchanged: 0 }); const totalAdd = r.counts.add; assert.ok(totalAdd >= 1);
+  r = await mergeProfile(model(A), model(B)); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 0, update: 0, unchanged: 1 });
+  r = await mergeProfile(model(A), model(undefined)); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 0, update: 0, unchanged: 0 });
+  r = await mergeProfile(model(undefined), model(undefined)); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 0, update: 0, unchanged: 0 });
+  const base = await mergeProfile(model(undefined), model(undefined)); const withB = await mergeProfile(model(undefined), model(B)); assert.equal(withB.counts.add, base.counts.add + 1, "the total add count includes the section");
+});
+
+test("U7e an EMPTY current section (marks: {}) has nothing to keep: it does not beat an incoming section with marks; two empty ones stay empty; a non-empty current one still wins", async () => {
+  const E = sec({}), B = sec({ 2: "understood" }, HEX), A = sec({ 1: "objected" });
+  let r = await mergeProfile(model(E), model(B)); assert.deepEqual(r.model.sections.unplaced_sky_marks, B); assert.deepEqual(r.counts.bySection.unplaced_sky_marks, { add: 1, update: 0, unchanged: 0 });
+  r = await mergeProfile(model(E), model(sec({}, HEX))); assert.deepEqual(r.model.sections.unplaced_sky_marks.marks, {});
+  r = await mergeProfile(model(A), model(B)); assert.deepEqual(r.model.sections.unplaced_sky_marks, A);
+  r = await mergeProfile(model(B), model(E)); assert.deepEqual(r.model.sections.unplaced_sky_marks, B);
+});
+
+test("U8 three shapes are refused for the WHOLE file by the scanner, as for every section (not only this section): a __proto__ or constructor key in marks, a repeated key in marks, a null member", () => {
+  const raw = (member) => '{"format":"rdesk-profile","v":1,"saved":"' + T0 + '","sections":{"marks":{"v":1,"items":[]},"notes":{"v":1,"items":[]},"bookmarks":{"v":1,"items":[]},"opened":{"v":1,"items":[]},"settings":{"v":1,"values":{}},"unplaced_sky_marks":' + member + "}}";
+  const refusal = (text) => { const r = readProfile(text); assert.equal(r.ok, false, text); return r.code; };
+  assert.equal(refusal(raw('{"v":1,"node_order_sha256":null,"marks":{"__proto__":"a"}}')), "forbidden-key");
+  assert.equal(refusal(raw('{"v":1,"node_order_sha256":null,"marks":{"constructor":"a"}}')), "forbidden-key");
+  assert.equal(refusal(raw('{"v":1,"node_order_sha256":null,"marks":{"1":"a","1":"b"}}')), "duplicate-key");
+  assert.equal(refusal(raw('{"v":1,"node_order_sha256":null,"marks":{},"marks":{}}')), "duplicate-key");
+  assert.equal(refusal(raw("null")), "bad-section");
+});
+
+test("U5c the byte cap is measured on the member's raw TEXT in the file, not on the value: a small section padded with whitespace past 262,144 bytes is unreadable, and the same section without the padding is read", () => {
+  const compact = '{"v":1,"node_order_sha256":null,"marks":{"1":"a"}}';
+  const file = (member) => '{"format":"rdesk-profile","v":1,"saved":"' + T0 + '","sections":{"marks":{"v":1,"items":[]},"notes":{"v":1,"items":[]},"bookmarks":{"v":1,"items":[]},"opened":{"v":1,"items":[]},"settings":{"v":1,"values":{}},"unplaced_sky_marks":' + member + "}}";
+  const ok = readProfile(file(compact)); assert.equal(ok.ok, true); assert.equal(ok.report.unplacedSkyMarks, 1);
+  const padded = readProfile(file(compact.slice(0, -1) + " ".repeat(262200) + "}")); assert.equal(padded.ok, true); assert.equal(padded.profile.sections.unplaced_sky_marks, null); assert.equal(padded.report.unreadable, 1);
+  const edge = readProfile(file(compact.slice(0, -1) + " ".repeat(262144 - compact.length) + "}")); assert.equal(Buffer.byteLength(compact.slice(0, -1) + " ".repeat(262144 - compact.length) + "}", "utf8"), 262144); assert.equal(edge.report.unreadable, 0, "exactly 262,144 raw bytes is allowed");
+});
