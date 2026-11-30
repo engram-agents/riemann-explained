@@ -140,7 +140,10 @@ one a name, because only the reader knows what it is for.
   lemma", "Hadamard's inequality"). Before writing the name, compare the statement
   with the textbook statement, and note what differs: hypotheses, normalisation,
   symbols, a one-sided form. A doc-string that *uses* a classical result ("by
-  Hensel's lemma") does not make the result that classical result.
+  Hensel's lemma") does not make the result that classical result, and even a
+  doc-string that names the result after a classic can stretch the name: one Lib
+  lemma called "Nakayama's lemma in tangent form" is a tangent-space criterion, not
+  the textbook lemma. Read the statement before you take the name.
 - **Write names as rows of a names table**: Lean name, where it is, the proposed
   name, the statement in words, and the source of the name (the proof's own title,
   or the reading). A name counts as read only when a second reader has compared it
