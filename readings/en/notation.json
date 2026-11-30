@@ -67,7 +67,14 @@
         "where": "New/Reduction/Data/AdmissibleData.lean:172"
       },
       "synonyms": [],
-      "collisions": []
+      "collisions": [
+        {
+          "text": "x",
+          "meaning": "a finite point of Y_m in the 5.5.391 reading",
+          "where": "readings/en/layered/New.Data.exists_lowerChain_integral_and_weylNormSq_le.md:9",
+          "status": "fixed by riemann PR 277 (f1de96f7): the point is g"
+        }
+      ]
     },
     {
       "id": "New.Data.a",
@@ -198,6 +205,16 @@
           "text": "t",
           "meaning": "the self-duality parameter of a main summand, R^c ≅ R^∨(1 − t) (see New.Selmer.IsMainSummandLike#t)",
           "where": "New/Congruences/GaloisRepresentations/SelmerHypotheses.lean:286"
+        },
+        {
+          "text": "t",
+          "meaning": "in the Filling readings, the last diagonal entry t of the frame products of a link's element (the label's t_i in the 4.6.220 reading), the Lean binder t",
+          "where": "readings/en/layered/New.Filling.linkSecondMoment_isOpenElement_le.md:9"
+        },
+        {
+          "text": "t",
+          "meaning": "the same last entry, in the 4.6.220 reading",
+          "where": "readings/en/layered/New.Filling.sum_norm_sum_cosetAmplitude_sq_le.md:7"
         }
       ]
     },
@@ -217,7 +234,13 @@
           "note": "the binder of add_denominatorError_le_mul_clearingBound (t' ≤ D.t); its one caller passes the rank difference (New/Congruences/FirstOrder/DenominatorBound.lean:1278)"
         }
       ],
-      "collisions": []
+      "collisions": [
+        {
+          "text": "t′",
+          "meaning": "a last entry in the top sum of the 4.6.220 reading",
+          "where": "readings/en/layered/New.Filling.sum_norm_sum_cosetAmplitude_sq_le.md:14"
+        }
+      ]
     },
     {
       "id": "New.Selmer.denominatorError",
@@ -382,6 +405,108 @@
         }
       ],
       "collisions": []
+    },
+    {
+      "id": "New.Data.TameChar.normQ",
+      "symbol": "N(ϑ)",
+      "meaning": "The norm of a twist's modulus: the product of the norms of the places of its finite set Q.",
+      "defined_at": {
+        "lean": "New.Data.TameChar.normQ",
+        "site": "1.3.243",
+        "where": "New/Reduction/Data/LevelAndTwists.lean:277",
+        "text": "TameChar.normQ"
+      },
+      "synonyms": [
+        {
+          "text": "Nm Q",
+          "where": "New/Determinant/AuxiliaryForms/SpanningForms.lean:31",
+          "note": "the module docstring of the spanning lemmas"
+        },
+        {
+          "text": "N(Q)",
+          "where": "readings/en/layered/New.Data.heightLe_inv_ratio.md:12",
+          "note": "our 6.4.155 reading; listed in reading_fixes"
+        }
+      ],
+      "collisions": []
+    },
+    {
+      "id": "New.Data.weight",
+      "symbol": "κ",
+      "meaning": "The weight of the admissible data at the infinite places (a field of the data); its jet sizes and prime sums enter the direction amount and the main amount.",
+      "defined_at": {
+        "lean": "New.Data.weight",
+        "site": null,
+        "where": "New/Reduction/Data/AdmissibleData.lean:136",
+        "note": "weight is a field of the structure New.Data; the field has no number of its own"
+      },
+      "synonyms": [],
+      "collisions": [
+        {
+          "text": "κ",
+          "meaning": "the weight of an automorphic form f in the Galois-representation readings (a weight of a form, not of the data)",
+          "where": "readings/en/layered/New.GaloisRep.exists_rep_of_cuspidal_type.md:3"
+        },
+        {
+          "text": "κ",
+          "meaning": "a lift weight in the Parameters readings",
+          "where": "readings/en/layered/New.Parameters.mem_raises_predictedDivisibility.md:2"
+        },
+        {
+          "text": "κ",
+          "meaning": "a diagram: the numbers of columns of each height",
+          "where": "readings/en/layered/New.Parameters.norm_jet_minorProd_jetSeries_le.md:4"
+        },
+        {
+          "text": "κ",
+          "meaning": "the pairs of a prime ℓ and an isomorphism ℂ ≅ ℚ̄_ℓ, which the 6.4.155 and 6.4.160 readings write ι; listed in reading_fixes",
+          "where": "readings/en/layered/New.exists_isRegularFamily.md:4"
+        },
+        {
+          "text": "κ",
+          "meaning": "exponents",
+          "where": "readings/en/layered/New.exists_newDirection_dvd.md:2"
+        },
+        {
+          "text": "κ",
+          "meaning": "a lift of a reduction s (to the lattice stabiliser, as the Lean's NamesLink takes it); the 4.6.220 reading writes κ_i",
+          "where": "readings/en/layered/New.Filling.linkSecondMoment_isOpenElement_le.md:9"
+        },
+        {
+          "text": "κ",
+          "meaning": "a scalar in a product of theta functions, θ(ϖ z) = W exp(κ Ξ)",
+          "where": "readings/en/layered/New.Parameters.exists_hasNormalForm.md:6"
+        },
+        {
+          "text": "κ_v",
+          "meaning": "S.realM v at an infinite place v, in the sieve's docstring",
+          "where": "New/Spanning/MainTerm/GlobalSieve.lean:520"
+        }
+      ]
+    },
+    {
+      "id": "New.Data.exists_integral_lowerChainUpTo_eq_lastPathPeriod#r",
+      "symbol": "res",
+      "meaning": "The linear map from the grid-level forms (level 𝔟 at Ỹ^m_0) onto the forms of principal level on Y₀ that 5.5.375 provides and 5.5.390, 5.5.391 and 5.5.393 pass on.",
+      "defined_at": {
+        "lean": "New.Data.exists_integral_lowerChainUpTo_eq_lastPathPeriod",
+        "site": "5.5.375",
+        "where": "New/Determinant/AuxiliaryForms/SpanningForms.lean:402",
+        "note": "r is a binder of the lemma's statement"
+      },
+      "synonyms": [
+        {
+          "text": "r",
+          "where": "readings/en/layered/New.Data.exists_lowerChain_integral_and_weylNormSq_le.md:3",
+          "note": "our 5.5.391 reading, as in the Lean; listed in reading_fixes"
+        },
+        {
+          "text": "r",
+          "where": "readings/en/layered/New.Data.exists_span_short_lifts_eq_top.md:4",
+          "note": "our 5.5.393 reading, as in the Lean; listed in reading_fixes"
+        }
+      ],
+      "collisions": []
     }
   ],
   "source_inconsistencies": [
@@ -521,6 +646,24 @@
       "what": "bare β for concepts with no row yet (the budget f a log³ b / (m k), and β in the PEL, filling, lower-chain, span_short and GRH-exponent readings)",
       "where": "readings/en/layered (a regex over bare β lists them)",
       "to": "rows first, then symbols",
+      "status": "open"
+    },
+    {
+      "what": "N(Q) for the norm of the twist's modulus",
+      "where": "readings/en/layered/New.Data.heightLe_inv_ratio.md (lines 12, 28, 29, 32)",
+      "to": "N(ϑ)",
+      "status": "open"
+    },
+    {
+      "what": "κ for the pairs (ℓ, ι) of a prime and an isomorphism",
+      "where": "readings/en/layered/New.exists_isRegularFamily.md",
+      "to": "ι, as in the 6.4.155 and 6.4.160 readings",
+      "status": "open"
+    },
+    {
+      "what": "r for the restriction map of 5.5.375",
+      "where": "readings/en/layered/New.Data.exists_lowerChain_integral_and_weylNormSq_le.md (lines 3, 4, 6, 15, 16) and New.Data.exists_span_short_lifts_eq_top.md (lines 4, 5, 6, 11, 12, 16)",
+      "to": "res",
       "status": "open"
     }
   ]
