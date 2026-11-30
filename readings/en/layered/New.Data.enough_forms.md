@@ -16,8 +16,10 @@
 1. The target has dimension `d ≥ 1`. {lean lines 403-403}
 2. With `ε = 1/(8b²) < 1/16`, the spreading theorem and few maps give translates `t` with `#t · D_X ≤ (5/2)(1 + log(1/(16ε))) d` whose images of all source forms span at least `(1 − 2/b²) d`. {lean lines 414-422} {ai}
    This is where the depth lies. When a share `α` of the target is already covered, the spreading theorem bounds the preimage of what is covered, so a well-chosen translate adds at least `((1 − α)/2 − 3ε₀/2) D_X` new dimensions, by an identity proved beside the few-maps lemma. Choosing greedily, each step multiplies the missing share by at most `1 − rate`, and about `log(1/(16ε))/rate` steps do, as the Lean comment in its proof says. The spreading is a Petersson-type second moment of Poincaré series; the repository's reading guide calls it filling.
+   1. Both spaces are nonzero, as few maps needs: the target by step 1, and all source forms because they are isomorphic to a nonzero coordinate space on classes and Bessel coordinates (4.4.786). {lean lines 414-414}
 3. As `(5/2)(1 + log(1/(16ε))) ≤ 5 log(1 + 2b²)` and `dim src ≤ D_X`, `#t · dim src ≤ 5 d log(1 + 2b²)`. {lean lines 423-425}
 4. The codimension of `src`, times `#t`, is small: `#t · (D_X − dim src) ≤ #t · b⁻⁸ D_X ≤ (2/b²) d`. {lean lines 426-436}
+   1. The last inequality holds as `b` is large: the Lean compares `b⁻⁸ · 5 log(1 + 2b²)` with `2/b²` through the data's scale inequalities; as a check by hand, it already holds for `b ≥ 2`. {lean lines 429-429}
 5. Since restriction loses codimension, the images of `src` under `t`, which are the ranges of the `s𝔭`, span at least `(1 − 2/b² − 2/b²) d = (1 − 4/b²) d`. {lean lines 437-441}
 
 ## About this proof
