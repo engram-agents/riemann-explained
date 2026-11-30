@@ -13,8 +13,8 @@
     "bef92f1899bf41f053220795daa8b333b2e943fbc351c54591ebd0ccc2531d25"
   ],
   "uses": [
-    "95277d5937548c6109a84e56affb258807e9767201141310f4d36fea128f13ec",
-    "e97fcd85f2727c16e2d7338efac7c797c6f63cf28bd3c0a9f0ee0a2dabb1c007",
+    "b6bb34ee764f02d705c6de381dc621172660d1f552f43113636fe9e2eabacb4b",
+    "8f590e425e9082d538f6016f3a5682238cb8c256e2efc77764932a3c82a6602a",
     "c9021e02151be1e9cb9573ef6801dfbbf1eb8df54d4c4b2aa4f8ca908e9f3f8a",
     "4c8d8f9546ab6fb9475fc2fc33f48eab93e96ceff58774870c0197f28ed72595",
     "aa4bfd5189785dc3532dba2f2370ebc3c5e652b085c4bbe5d0caa7833b81e890",
@@ -22,25 +22,24 @@
     "7e61636ee0285af947b322ceba99bdb4e403bfff540fbc041b64c4603e6796d0",
     "f421e1cf6d2b4249bdb600b965a74c6e91db49051a75a78b46d12e4e6f64ee4d",
     "eb83adb6ccac3b3e673f724a1cdfa5dcd2c52d33860d63b28949f1b04e7ec0b0",
-    "935e2f47078e1193430a550adeee4d671ce8f179db6c1c4dcd23405d631e6a2e",
+    "a6b7a20bc0ec1db8630ee74a48ed4ffba6452189f5848b1fe5c97ee16a0dd383",
     "c1c18017233e1ce9c5910895e01a524e5eb6b6c816b0d6b8f0b114afa4981a5e",
     "6c5d56d119b773b6a422006cb968e7029d622da508d5df755c61cc269699dd1f",
     "c2eea90965e35cafa6f9a7cafd3b10f0c831b5a74c4e273eb3ee9020724e42fd",
     "7e57555c9fc6947fe388995f64b476e8f38427c71a4f224f50f37d04d2d726c6",
     "276b1151c2a897d3167f8faff9827327eb3cb571531e1ed272a21e2958ace280",
     "7b75805e35b8697a3ff73ba18bc4c93afd9c40a133be3a6bfc36d65f2bbb6e54",
-    "b8c0b538caa263eab8eb1df4a97afda01baabf3e506377a56b8fb4ff6f185438",
+    "6b59ff391d3c0c4c14de2f6cbf418a1b0b0bce951df66f8a142ce751c6b59bbd",
     "b079821ded236c47154aa1d340f1a682c0091950edad9e693ac299f6a4398d75",
     "afece7430bd747f607f2ea3d7953eb132af0e44846d8ff511dfef4cc347b6c06",
     "412e798bbff9048a67ce3243ebaa882e6d7b58d7bd09ae8adaf205841881b283",
-    "e4d0be9e9bcc83cedb57d3ec83a205aa5a4244a6c241aa5d5f3072d17a9c309b",
+    "8ef18d6a6ed419ac76b1975adce6b4790bd22d41d1c499d29423b54d3f206bfa",
     "b30965c1ff59919bde858f567c1bc16ccc1c0e52921a759c6466e8262d40fa1c"
   ],
   "not_opened": [
     "d7a76a3c60614cd77e6616b7d4a972bb7f0da4489c4f466915c0035909bdce52",
     "739680abba10347fbd64ae970c6f3d1e61029f27e1f256109b3e0771aec81608"
   ],
-  "about": "7de81a1c5771debfa82e4f29aa84ff4a77be268f789272170a3bee31e1c1252d",
-  "statement": "For ℓ prime, ι : ℂ ≅ ℚ̄_ℓ, let a descent pair (ranks r′, r′ + t′) be a lift setting for a twist, ψ an auxiliary twist of modulus Q with ramification ≤ ram, new places w_j a triangle of primes of depth h ≤ v_ℓ(N), N the chosen group order. Let finitely many u_x have the setting's type, level Q, w_j and conjugates, with (g − ψ(g))(g − 1) = 0 on inertia above Q, Q̄; on a set 𝓧 let u_x have the trace of ψ R_x plus O(−e), e < t′, R_x like a main summand, ψ R_x with a lattice where some element is a scalar. Let 𝒥 be a trace ideal of the tied relations (H_j(1) = 1), and at one π ∈ 𝓧 the divisible Selmer length be ≤ sel < ∞. Then some common Ribet element at π for the det(1 − u_x(g)) has coefficient d, v_ℓ(d) + 2 v_ℓ(N) ≤ sel + 2 t′ ram + r′ loc_ℓ + e_ℓ (local defect bound, denominator error).",
-  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "e72fa9b4217a1d4ea969de260403d7e1c207009954f8c96a2ee3e06bc9bacd8f"}
+  "about": "6a6e6223deaf6b88bc208aaeb2b29ccfe0a910902892798475de6fd272d96e1b",
+  "statement": "For ℓ prime, ι : ℂ ≅ ℚ̄_ℓ, let a descent pair (ranks r′, r′ + t′) be a lift setting for a twist, ψ an auxiliary twist of modulus Q with ramification ≤ ram, new places w_j a triangle of primes of depth h ≤ v_ℓ(#GL(rt)), #GL(rt) the order of ∏ GL_{rt}(𝔽_w). Let finitely many u_x have the setting's type, level Q, w_j and conjugates, with (g − ψ(g))(g − 1) = 0 on inertia above Q, Q̄; on a set 𝓧 let u_x have the trace of ψ R_x plus O(−e), e < t′, R_x like a main summand, ψ R_x with a lattice where some element is a scalar. Let 𝒥 be a trace ideal of the tied relations (H_j(1) = 1), and at one π ∈ 𝓧 the divisible Selmer length be ≤ sel < ∞. Then some common Ribet element at π for the det(1 − u_x(g)) has coefficient d, v_ℓ(d) + 2 v_ℓ(#GL(rt)) ≤ sel + 2 t′ ram + r′ loc_ℓ + e_ℓ."
 }

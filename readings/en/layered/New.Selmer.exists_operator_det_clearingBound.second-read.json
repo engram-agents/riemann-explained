@@ -2,26 +2,26 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-11-30",
-  "order": "a66fd5118e3e3f0480a5d984ac055fce2a8f9fc01804505169a11aba05ca9262",
+  "order": "61d7057090d308335d3b9f10b7a3302bfcb7f622ef81eea72ad82c3ccb14461a",
   "steps": [
     "3666b91f3667032da960514d210cd6d8857b57e3066d127af91ecd13edc6ac73",
-    "01b52b3d3d226dcf32c20578d6029e20bfebd461ed7dd0b87653488d1b894270",
-    "2202815965fb85410ddbc80adce7d141610adea4c4041cc4147111b03d80e3ad",
-    "0feaeee3bff7bb8aec24d1c5502e66f17ac4d240239f9b57ec10813982ec38ec",
-    "3edfab7cc31663c68666e47f25d7d2eba2b4153795f72d7379e065208c7254c7",
-    "46ff8688cfcac30a3d3d83c28c2497ae0d49d337b15eaa9fef2315a8976c07b3"
+    "bfe96ccc2c9a3e4e6de29f25c3b2fecd45df547da11a2ec2a82755d05853f52c",
+    "94a40483b65e9b3db26a8bda3ce55801bd3e49d5c93e9316a631014493bedacd",
+    "7e668c5c6471bb4e22eea7f78502ef8e2960a612b0552fc1c78d15bf91504b3f",
+    "01169afde75ff878a8c84db6d33c95338d3300dbd6c5af5af8d88d546527758c",
+    "2ab3549aa14e187552cf321287a8094c7da2a281ec7597e208f8472059f44309"
   ],
   "uses": [
-    "20682684f794ef99ce3841856b8502d64cc7cfa1c1878a44054debda22b99c02",
-    "58917a72adf42ad145d87733449662cb5369cc716c755c661987aeb4e38c26c6",
-    "9bfaefbc1c83c07357456f2a0948f358a021116290dad7e5ec5e1a23f4a37e91",
+    "28f5b6842dc52b7511c489c9a13fdd6e800c5a1afcac7860276d9cf972e7e6f6",
+    "5f71e061a77dcfeb7e0d8cbf4856e84df458b4b1de03c952c4536cc5de6aa970",
+    "ca0f79d0a151b097c898cbf771e1cecafbe1defcc91aacea3e5c9fb48d56a4c7",
     "095125d8fc40162dfd3a0b5cb2e0535b3ee39b4f2b96a0e8ae6bcf9ca343a0aa",
     "a0a293b732d6920848eaff51e8905d19b1cd67c388210dda590e43a9870d99ba",
     "9e4f6e2110e6f2fb375a8d71beeaf1180e885a3f101bd97c9b2b94f738953e4f",
-    "c640d4543ae8c9dddc0bf8ff282d3c50f6185029678b2eb949428fc9864c8ab5",
-    "a736ac50436cfdde3445f12128a09ed7b4bbccae36eb0ca9e32e02fb4866738d",
+    "8a50f426e2352a75982a62526a0aa9bfef98419b6e162c8f591d28a9f3018bb2",
+    "dc397f09f227fc2302266795c7cd4a61ab2bbdb8a2017bf0a439d23e2b94fe8b",
     "a600bf08cdd6c4e362998d35535460ea5e8d11d04c8c8087d5d112389e545984",
-    "cc381edc93ac585036bd7c65736599d416c8310d50838a0e3992f5e128c49928",
+    "4a18bba5be5ddeddc9dbae13e3fd0a2f47374f6a2dfcee421e509a13af43da17",
     "488eb5de7c7fe86dcf907c80850c894e2d3167da17f4a4e2b5d225bfa6fdb218",
     "652fa52fb9c886589a31f738cfb326d5708649471cecd6c10641554cc05a8a5a"
   ],
@@ -30,6 +30,6 @@
     "59d7dfba57e48dedeaf5bfcced55ae899215185c4b382c5938803871a67613b0",
     "9324f9aabc73beb522acb78fc53272cd8250a63f619d12313fc360893ce4a0a5"
   ],
-  "about": "833e88cf13cfbb058feed5bd6d1cf0cca854ea21afeb1596f06edbe30c76c48d",
+  "about": "55350d8ee8c4d19143c7bbdc1a90021664304ae672fd4b94050606dc4e4ec921",
   "statement": "For a prime ℓ with a fixed isomorphism ιℓ of ℂ with ℚ̄_ℓ, a twist ϑ and a descent pair whose space of forms contains Z, let the ℓ-adic avatar of ϑ⁻¹ be an auxiliary twist for the bad places with ramification at most the allowance e′_ℓ, and let Z be spanned by lift generators with Selmer length at most e′_ℓ. Then some operator Λ on Z has a determinant of ℓ-adic norm at least exp(−dim Z · #r β_ℓ log ℓ), with β_ℓ the clearing bound, takes the projection to Z of every form integral at ιℓ and orthogonal to the false lifts to a form integral at ιℓ, and makes the pairing of that image with any form integral at every ℓ-adic place integral."
 }
