@@ -1,0 +1,40 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "6bc10363cdcdbb25d9590c80eea001630f67ce03a5df0c8be2e53d0a25f0edbb",
+  "steps": [
+    "766bdac1ed6dc4d1a55c75644c8a96d78d092c0dfa1fcf5ad82956549e9000a4",
+    "b97839da22b22940f7dd62df0ee2f8b1f59d06e05d68280a373e1be5606705b4",
+    "8c0c726ab9305c4a1cf182e4fe7b300965a3e8c1d01929eec29c10773a02b8ff",
+    "09ffac2d9ece19daf8c642fc0f4198aa60f98fe1ccea48b247d99dd66625e162",
+    "0433aef190bc20fff40fdc0c7c5cb59e22800ab529f0675ed7b5a0c9a2721b15",
+    "0d184b87b6a9d6f2de03733d222cca364b1ce6430e7f9e1962d4d6e1a9313927"
+  ],
+  "uses": [
+    "1b7444707daeed4ca96056595fa0d00f8ea8c3aca91644f52730ab67a89b068e",
+    "f1e264d6a1591bf4293369f643d02e63898535d9985936dfef84a6667b9c9806",
+    "28b21038affd293323e5ac2f70d18dde70f9229a171a5211c25a198e6c93cd7f",
+    "46dbcc055e4cd14a4c3cb4505acf69b85b8da0c30cf0ab80b1129817388769f3",
+    "9cbb958121616bf809e5c5c67afec4bd7bc6e064b3361255f320dae210658ef4",
+    "70c624b25b087351dfee6957ad6510d2123a7769b0a7ad7f623239b51b04ea93",
+    "b7f159dd6824742a81ffefa64e8fdc5375ee11bea9c7ea0d83ae503544e62839",
+    "fa7c8461156cef0da80ab74f98692a2bf233208798ae4be2d0e1221c9e243e23",
+    "f11afb4992c5c4f3fc7eabbad82d2f91f1811a44436a9e674417ebd275262f48",
+    "2d6a99af9e725f93e86c155d106816fea2167db1c97b455b34b9010c9ff3bcbf",
+    "d05f9ada12d3921804db2a00bc0332721a299247274677adec1f2f75926fd179",
+    "95b729ce7f65cf8fa16f5f5076fe53f514f80ff21ad9d64e875ebaaf8f2ba055",
+    "db8c8edf2ca340f5e6b3bd2674bae68685b1827c8b25360182883651f12ca8f7"
+  ],
+  "not_opened": [
+    "b65e525b2861ec9fc223d4768dccc4d7ec6805fcfffd1c2800c2584a9aad96a6",
+    "5473539f4b7db8affdfa7c7de98ad7fc6e0a0d1873c3f3375bec317994f9d4c3"
+  ],
+  "about": "de02ea60efa726317bbd66ad358841c92421e2b9ad6b768c8af14a89db0cfa6c",
+  "statement": "Let X be a Bessel system with size parameter b and decay parameter f for a shape, and let γ be an element of its unitary group G₁ whose frame Gram matrix has positive Gram discriminant. Suppose some y has y and γ⁻¹ y in the box of radius ρ ≥ b. Then there are a compact set C, a finite measure ν of mass at most the squared pairing bound of X at (γ, ρ), a probability measure P on the fixer factors and a measurable map g from them into the fixer of the frame, such that for every bounded measurable φ the mean over P of the squared Hilbert–Schmidt norm of ∫_C φ(z) W(γ g(p) z) ⊗ W(g(p) z)^* is at most ∫ |φ|² dν, and for almost every p, C contains every z in the box of radius ρ with Bessel length of γ g(p) z at most ρ.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "43490de1a1ddd8386fb0a7f83b8b84786fcb9e4643cedd4301ac7fd60e76f274"
+  }
+}
