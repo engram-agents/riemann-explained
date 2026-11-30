@@ -5,14 +5,15 @@ usage: resolve_lean_names.py --index DIR [--index DIR ...] READING.md [READING.m
        resolve_lean_names.py --selftest
 
 Each DIR is a build's lib/lean folder; every `*.ilean` under it is read as JSON {"decls": {name: [...]}}. Give the
-project's folder and, for Mathlib names, Mathlib's (in a Lake checkout: .lake/packages/mathlib/.lake/build/lib/lean).
+project's folder, Mathlib's for Mathlib names (in a Lake checkout: .lake/packages/mathlib/.lake/build/lib/lean),
+and the toolchain's lib/lean for core Lean names.
 Nothing is written, and no process runs inside any DIR. For each reading the tool prints one summary line, then one
 line per cited name that the index does not declare, with up to 3 index names ending in `.<last part>` as hints (a hint
 is never taken). A private declaration is keyed `_private.<Module>.0.<Name>` in the index; a marker that spells it
 `<Name>` resolves when exactly one private key has that source name, and the summary counts it.
 `{lean lines a-b}` markers are skipped; `{lean Name in File}` is checked by its name only.
 
-Exit 0: every name resolves. 1: some name is unresolved. 2: usage error, or no declarations under the DIRs.
+Exit 0: every name resolves. 1: some name is unresolved. 2: usage error, no declarations under the DIRs, or a reading that cannot be read (one line, no report).
 4: the self-test failed.
 
 An index file that cannot be read is counted on the last line, and its names then count as unresolved.
@@ -100,6 +101,13 @@ def run(argv, out, err):
     if not names:
         err.write(f"no declarations under {', '.join(dirs)}\n")
         return 2
+    for path in readings:
+        try:
+            with open(path, encoding="utf-8") as f:
+                f.read()
+        except (OSError, UnicodeDecodeError):
+            err.write(f"cannot read reading: {path}\n")
+            return 2
     priv = source_names(names)
     bad = sum(check(names, priv, path, out) for path in readings)
     out.write(f"index: {len(names)} declarations" +
@@ -146,6 +154,11 @@ def selftest():
         ok = run(["--index", empty, p], out, err) == 2 and run([p], out, err) == 2
         failed += not ok
         print(f"CASE empty_index {'PASS' if ok else 'FAIL'}")
+        out, err = io.StringIO(), io.StringIO()
+        code = run(["--index", os.path.join(d, "lib"), os.path.join(d, "missing.md")], out, err)
+        ok = code == 2 and err.getvalue().startswith("cannot read reading:") and out.getvalue() == ""
+        failed += not ok
+        print(f"CASE missing_reading {'PASS' if ok else 'FAIL'}")
     return 4 if failed else 0
 
 
