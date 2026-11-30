@@ -9,7 +9,7 @@ import { scanProfile, MAX_BYTES } from "./profilescan.js";
 export const ENVELOPE_V = 1;
 export const KEPT_MAX_EACH = 262144;
 export const KEPT_MAX_TOTAL = 1048576;
-export const SECTION_VERSIONS = Object.freeze({ marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1 });
+export const SECTION_VERSIONS = Object.freeze({ marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1, unplaced_sky_marks: 1 });
 /* one source for every refusal sentence; none holds file text, a path or a stack */
 export const MESSAGES = Object.freeze({
   "bad-input": "The profile input is not in the expected form: reading needs the text as a string and a whole number of bytes; saving needs a profile object, a list of kept sections, and a valid save time.",
@@ -33,12 +33,17 @@ export const MESSAGES = Object.freeze({
   "internal": "The profile file could not be read because of an internal error."
 });
 
-const SECTION_NAMES = ["marks", "notes", "bookmarks", "opened", "stopped", "settings"];
+const SECTION_NAMES = ["marks", "notes", "bookmarks", "opened", "stopped", "settings", "unplaced_sky_marks"];
 const OPENED_MAX = 20;
 const NOTE_KEYS = ["v", "id", "created", "updated", "anchor", "text", "copy_of"];
 const TOP_KEYS = ["format", "v", "saved", "written_by", "proof", "sections"];
 const MARK_WORDS = ["followed", "not sure", "objected"];
 const HEX12 = /^[0-9a-f]{12}$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+const SKY_KEY = /^[0-9]{1,6}$/;
+const SKY_MAX_KEYS = 12000;
+const SKY_MAX_BYTES = 262144;
+const SKY_MAX_WORD = 32;
 const ISO = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(\.\d{1,3})?Z$/;
 
 const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -180,6 +185,23 @@ const BUILDERS = {
     report.dropped.fields += extraKeys(value, ["v", "star", "step", "at"]);
     return { v: cur, star: value.star, step: value.step, at: value.at };
   },
+  /* a single value like stopped; raw is the member's own text, so the byte cap is measured on the text as it stands in the file. Any fault makes only this section unreadable (null, listed). */
+  unplaced_sky_marks(value, report, cur, un, raw) {
+    const unreadable = () => { un.push(unreadableItem("unplaced_sky_marks", -1, "bad-item", value)); return null; };
+    const marks = value.marks, hash = value.node_order_sha256;
+    if (utf8Length(raw) > SKY_MAX_BYTES) return unreadable();
+    if (!hasOwn(value, "marks") || !isPlain(marks) || !hasOwn(value, "node_order_sha256")) return unreadable();
+    if (hash !== null && !(typeof hash === "string" && HEX64.test(hash))) return unreadable();
+    const keys = Object.keys(marks);
+    if (keys.length > SKY_MAX_KEYS) return unreadable();
+    const out = {};
+    for (const k of keys) {
+      if (!SKY_KEY.test(k) || typeof marks[k] !== "string" || cpLen(marks[k]) > SKY_MAX_WORD) return unreadable();
+      out[k] = marks[k];
+    }
+    report.dropped.fields += extraKeys(value, ["v", "node_order_sha256", "marks"]);
+    return { v: cur, node_order_sha256: hash, marks: out };
+  },
   settings(value, report, cur) {
     if (!hasOwn(value, "values") || !isPlain(value.values)) throw refuseAt("bad-section", "settings");
     // no setting exists yet: every key inside values is an unknown field
@@ -187,7 +209,7 @@ const BUILDERS = {
     return { v: cur, values: {} };
   }
 };
-const emptySection = (name, cur) => (name === "stopped" ? null : name === "settings" ? { v: cur, values: {} } : { v: cur, items: [] });
+const emptySection = (name, cur) => (name === "stopped" || name === "unplaced_sky_marks" ? null : name === "settings" ? { v: cur, values: {} } : { v: cur, items: [] });
 
 /* an older section goes up one version at a time through pure steps; a missing, throwing or non-object step leaves no way up */
 function migrate(value, name, from, to, migrations, report) {
@@ -251,12 +273,13 @@ function read(text, opts) {
       if (value.v > cur) { report.newerSections.push(m.name); keep(m.name, "newer", m.raw); continue; }
       if (value.v < cur) value = migrate(value, m.name, value.v, cur, migrations, report);
       const un = [];
-      sections[m.name] = BUILDERS[m.name](value, report, cur, un);
+      sections[m.name] = BUILDERS[m.name](value, report, cur, un, m.raw);
       // file order: this section's entries by position (bad items and duplicate losers interleave); sort is stable
       un.sort((x, y) => x.index - y.index);
       unreadable.push(...un);
     }
     report.unreadable = unreadable.length;
+    report.unplacedSkyMarks = sections.unplaced_sky_marks === null ? 0 : Object.keys(sections.unplaced_sky_marks.marks).length;
     return { ok: true, profile: { v: ENVELOPE_V, saved: env.saved, written_by: env.writtenBy, proof: env.proof, sections, kept, order, unreadable }, report };
   } catch (e) {
     if (e instanceof Refuse) {
@@ -277,7 +300,9 @@ export function readProfile(text, opts) {
 }
 
 /* ---- PART B: writing a profile file. The text is built, then read back with readProfile; anything that does not come back exactly is refused. ---- */
-const KNOWN_ORDER = ["marks", "notes", "bookmarks", "opened", "stopped", "settings"];
+const KNOWN_ORDER = ["marks", "notes", "bookmarks", "opened", "stopped", "settings", "unplaced_sky_marks"];
+/* single-value sections: null or absent writes no member */
+const SINGLE = ["stopped", "unplaced_sky_marks"];
 
 const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
 /* plain data: an object or array with the ordinary prototype (or none); a Map, Set, RegExp, Date or class instance is not */
@@ -327,7 +352,7 @@ function write(profile, opts) {
     for (const n of KNOWN_ORDER) {
       if (keptNames.has(n)) continue;
       const v = hasOwn(src, n) ? src[n] : undefined;
-      if (n === "stopped" && (v === null || v === undefined)) continue;
+      if (SINGLE.includes(n) && (v === null || v === undefined)) continue;
       const t = JSON.stringify(v);
       if (typeof t !== "string") return null;
       members.push(JSON.stringify(n) + ":" + t);
@@ -350,8 +375,8 @@ function write(profile, opts) {
   for (let i = 0; i < kept.length; i++) if (bp.kept[i].name !== kept[i].name || bp.kept[i].raw !== kept[i].raw) return refuseWrite("bad-model");
   for (const n of KNOWN_ORDER) {
     const given = hasOwn(sections, n) ? sections[n] : undefined;
-    /* an absent stopped means none, like null */
-    if (!sameValue(n === "stopped" && given === undefined ? null : given, bp.sections[n])) return refuseWrite("bad-model");
+    /* an absent single-value section means none, like null */
+    if (!sameValue(SINGLE.includes(n) && given === undefined ? null : given, bp.sections[n])) return refuseWrite("bad-model");
   }
   if (!sameValue(proof === undefined ? null : proof, bp.proof)) return refuseWrite("bad-model");
   /* the final text is what writing the read-back gives: known sections in the reader's key order (idempotent) */
