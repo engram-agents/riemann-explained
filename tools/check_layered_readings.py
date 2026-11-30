@@ -2447,6 +2447,75 @@ def _selftest_cases():
         line = ["LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day"]
         return _eq((ok, [side(date=d) for d in bad]), ([[], []], [line] * len(bad)))
 
+    # ---- X again: the optional `statement`
+    def said(value):
+        return side(top={"statement": value})
+
+    def st_line(what):
+        return "LREAD-SIDECAR toy#statement key `statement` " + what
+
+    ST_STRING, ST_BREAK, ST_CTRL = st_line("must be a non-empty string"), st_line("holds a line break (it is one paragraph)"), st_line("holds a control or format character")
+    BREAKS = ["\n", "\r", "\x0b", "\x0c", "\u0085", "\u2028", "\u2029"]
+
+    def st_long(n):
+        return st_line("has %d characters (limit 800)" % n)
+
+    @case("STM1", "[X] `statement` is optional: with no such key, and with a good one, a sidecar gives no refusal and the same report. Catches: the key required, an absent key judged like an empty one, a status that depends on it")
+    def _():
+        return _eq((_rd(BASE_MD, GOOD_SC), _rd(BASE_MD, _js(_sc(top={"statement": "Every sum is bounded."})))), (([], FULL_READ), ([], FULL_READ)))
+
+    @case("STM2", "[X] a `statement` that is present and not a string (null, a number, a bool, a list, an object, the falsy ones too) is exactly one LREAD-SIDECAR at `toy#statement`. "
+                  "Catches: a truthiness or `.get` test that takes null for absent, a falsy value let through, a value turned into text with `str`")
+    def _():
+        bad = [None, 0, 5, 1.5, True, False, [], ["Every sum is bounded."], {}, {"en": "Every sum is bounded."}]
+        return _eq([said(v) for v in bad], [[ST_STRING]] * len(bad))
+
+    @case("STM3", "[X] a `statement` that is blank after `str.strip()` (empty, spaces, U+3000 and other non-ASCII white space; line breaks and tabs only too) is exactly one LREAD-SIDECAR, the blank one and no other. "
+                  "Catches: a test for the empty string only, a strip of ASCII spaces only, an empty string taken for an absent key")
+    def _():
+        bad = ["", " ", "     ", "\u3000", "\u3000\u3000", "\u00a0\u2003 \u3000", " \t\n ", "\u2028"]
+        return _eq([said(v) for v in bad], [[ST_STRING]] * len(bad))
+
+    @case("STM4", "[X] a `statement` is at most 800 code points of the value as written: 800 pass, 801 is `has 801 characters (limit 800)`; 800 of U+1D4AB (1600 UTF-16 units, 3200 UTF-8 bytes) and 800 of U+00E9 pass; "
+                  "spaces at the end count. Catches: a limit of 799 or 801, UTF-16 units or UTF-8 bytes counted, a length taken after strip, a message with no count")
+    def _():
+        wide = "\U0001d4ab"
+        assert len(wide * 800) == 800 and len((wide * 800).encode("utf-16-le")) // 2 == 1600
+        good = ["a" * 800, wide * 800, "\u00e9" * 800]
+        bad = ["a" * 801, wide * 801, "a" * 799 + "  ", "a" * 1234]
+        return _eq(([said(v) for v in good], [said(v) for v in bad]), ([[]] * len(good), [[st_long(801)], [st_long(801)], [st_long(801)], [st_long(1234)]]))
+
+    @case("STM5", "[X] a `statement` is one paragraph: LF, CR, VT, FF, U+0085, U+2028 and U+2029, each inside, at the end and at the start, and CR LF, are exactly one LREAD-SIDECAR saying `holds a line break`, with no second line for the same character. "
+                  "Catches: the check made after strip, `splitlines()` giving more than one line as the whole test (one trailing break passes), LF and CR only, a break also reported as a control character")
+    def _():
+        bad = [v for c in BREAKS for v in ("One" + c + "two.", "One two." + c, c + "One two.")] + ["One\r\ntwo.", "One two.\r\n"]
+        return _eq([said(v) for v in bad], [[ST_BREAK]] * len(bad))
+
+    @case("STM6", "[X] any other character of category Cc or Cf in a `statement`, inside, at the end and at the start, is exactly one LREAD-SIDECAR saying `holds a control or format character`: TAB, NUL, ESC, U+001C to U+001F (`splitlines` and `strip` take some of them "
+                  "for breaks and space; this rule calls them controls), U+007F, U+0080, U+009F, U+00AD, U+200B, U+200E, U+202E, U+2066, U+2069, U+FEFF. Catches: Cc without Cf, Cf without Cc, TAB allowed, the check made after strip")
+    def _():
+        chars = ["\t", "\x00", "\x1b", "\x1c", "\x1d", "\x1e", "\x1f", "\x7f", "\u0080", "\u009f", "\u00ad", "\u200b", "\u200e", "\u202e", "\u2066", "\u2069", "\ufeff"]
+        bad = [v for c in chars for v in ("One" + c + "two.", "One two." + c, c + "One two.")]
+        return _eq([said(v) for v in bad], [[ST_CTRL]] * len(bad))
+
+    @case("STM6b", "[X,R] the faults of one `statement` are all listed: over the limit, a line break and a TAB are three lines. Catches: a chain that stops at the first fault")
+    def _():
+        return _eq(said("a" * 798 + "\n\t!"), [st_long(801), ST_BREAK, ST_CTRL])
+
+    @case("STM7", "[X] a repeated `statement` key is exactly one LREAD-SIDECAR from the duplicate-key rule, though each value is good. Catches: the last value taken silently")
+    def _():
+        text = _js(_sc(top={"statement": "Second."})).replace('{"by": "Ada",', '{"statement": "First.", "by": "Ada",', 1)
+        assert text.count('"statement"') == 2
+        return _eq(_rd(BASE_MD, text)[0], ["LREAD-SIDECAR toy#sidecar duplicate key `statement`"])
+
+    @case("STM8", "[X] ordinary maths text passes as a `statement`: backticks, U+2264, U+2260, U+1D4AB, U+03C7, quotes, backslashes, markdown-looking text, many sentences, no-break and ideographic spaces, a combining mark, a private-use character. "
+                  "Catches: a markup, sentence-count, marker or wording rule, an over-strict character rule (Zs, Mn, every category C*)")
+    def _():
+        good = ["For every `\u03c7` and `\U0001d4ab`: `a \u2264 b` and `b \u2260 0`.", "He said \"bounded\", or 'small' \u201chere\u201d.", r"A backslash: \chi, \\ and a literal \n are text.",
+                "# Not a heading **bold** [link](x) <b>tag</b> ```code``` $x$ {lean Toy.x} {ai} - item, line 12 of Toy.lean", "One. Two. Three. Four? Five!",
+                "a\u00a0b\u3000c x\u0301 \ue000", "  Spaces at both ends.  "]
+        return _eq([said(v) for v in good], [[]] * len(good))
+
     # bounded, contained input
     MIB = 1048576
 
