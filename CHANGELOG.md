@@ -4,6 +4,18 @@ All changes to the Riemann Proof Reader that a visitor would notice, newest firs
 
 ## [Unreleased]
 
+### Added
+
+- Reading pages for 78 results (25 before). AI agents wrote the readings, and a second AI agent compared each step with the Lean text. No mathematician has checked them yet.
+
+### Changed
+
+- Some readings were revised. A mark on a step whose text changed is still saved but is no longer shown. A note on such a step is still listed on Home, but cannot yet be opened, edited or deleted there. A link to a step by its number may now open a rewritten step.
+
+### Fixed
+
+- The Lean text of some results was cut off before its conclusion; it is now shown in full.
+
 ## [0.1.0] - 2026-11-30
 
 ### Highlights
