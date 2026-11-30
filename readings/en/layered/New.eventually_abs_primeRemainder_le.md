@@ -1,11 +1,14 @@
 ## What this proof uses
 
-- Standing assumptions: `d` is a prime and `q ≥ 1`, with the notation `λ`, `G_q`, `c_q`, `R_q` of the file's card.
+- Standing assumptions: `d` is a prime and `q ≥ 1`.
+- The remainder: for `q ≥ 1` and a prime `d`, `R_q(x) = Σ_{1 ≤ n ≤ x} λ(n) (1/n − 1/x) − log x / φ(q) − c_q`, with `c_q = Re G_q(1)` (next lines). In words, the error of a weighted sum over prime powers `n ≡ 1` modulo `q` from its expected size `log x / φ(q)`. {lean New.primeRemainder}
+- The weight: `λ(n) = Λ(n) (1 − (n/d))` for `n ≡ 1` modulo `q` and `0` otherwise, with `Λ` the von Mangoldt function and `(n/d)` the Legendre symbol. {lean New.lambdaKResidueClass}
+- The constant's function `G_q`: `G_q(s) = (Σ_ψ (E'/E(s, ψ (·/d)) − E'/E(s, ψ)) − 1) / φ(q)`, over the characters `ψ` modulo `q`, where `E'/E` is the logarithmic derivative, `E(s, ψ)` is `L(s, ψ)` (times `s − 1` when `ψ` is principal) and `ψ (·/d)` is `ψ` multiplied by the Legendre symbol `(·/d)`. {lean New.logDerivMean} {lean New.entireL}
 - The transform of the remainder: for `d` odd, `q` prime to `d` and `Re s > 2`, `∫_0^∞ R_q(e^v) e^{(1 - s) v} dv = (G_q(s)/s - c_q)/(s - 1)`. {lean New.integral_primeRemainder}
 - The value at 1 is real: `G_q(1)` is real, so `c_q = G_q(1)`. {lean New.ofReal_re_logDerivMean_one}
 - The remainder is Lipschitz in log y: `|R_q(e^v) - R_q(e^u)| ≤ 26 (v - u)` for `0 ≤ u ≤ v ≤ u + 1`. {lean New.abs_primeRemainder_exp_sub_le}
 - The mean logarithmic derivative over s, near Re s = 1: for all large `l`, at every `s` with `Re s ≥ 1 - l^{-26}` and `|s| ≤ e^l`, `G_q(s)/s` is complex differentiable and `|G_q(s)/s| ≤ l^{26}`. {lean New.eventually_norm_logDerivMean_div_le}
-- A Tauberian theorem: if `R` is measurable and Lipschitz on `v ≥ 0`, its transform is `(F(s) - F(1))/(s - 1)` for `Re s > 2`, and for all large `l`, at every `s` with `Re s ≥ 1 - l^{-A}` and `|s| ≤ e^l`, `F` is complex differentiable and `|F(s)| ≤ l^A`, then `|R(v)| ≤ v^{-B}` for every `B` and all large `v`. {lean eventually_abs_le_inv_pow_of_transform}
+- A Tauberian theorem: if `R` is measurable and Lipschitz on `v ≥ 0`, its transform is `(F(s) - F(1))/(s - 1)` for `Re s > 2`, and for all large `l`, at every `s` with `Re s ≥ 1 - l^{-A}` and `|s| ≤ e^l`, `F` is complex differentiable and `|F(s)| ≤ l^A`, then `|R(v)| ≤ v^{-B}` for every `B` and all large `v`. {lean New.eventually_abs_le_inv_pow_of_transform}
 
 ## Proof
 
