@@ -208,7 +208,7 @@
         },
         {
           "text": "t",
-          "meaning": "in the Filling readings, the last entry t_i of a label (the last frame product), the Lean binder t i",
+          "meaning": "in the Filling readings, the last diagonal entry t of the frame products of a link's element (the label's t_i in the 4.6.220 reading), the Lean binder t",
           "where": "readings/en/layered/New.Filling.linkSecondMoment_isOpenElement_le.md:9"
         },
         {
@@ -469,7 +469,7 @@
         },
         {
           "text": "κ",
-          "meaning": "a lift to the lattice stabiliser of a reduction s (κ_i in the 4.6.220 reading)",
+          "meaning": "a lift of a reduction s (to the lattice stabiliser, as the Lean's NamesLink takes it); the 4.6.220 reading writes κ_i",
           "where": "readings/en/layered/New.Filling.linkSecondMoment_isOpenElement_le.md:9"
         },
         {
@@ -487,7 +487,7 @@
     {
       "id": "New.Data.exists_integral_lowerChainUpTo_eq_lastPathPeriod#r",
       "symbol": "res",
-      "meaning": "The linear map from the grid-level forms (level 𝔟 at Ỹ^m_0) onto the forms of principal level on Y₀ that 5.5.375 provides and 5.5.390 and 5.5.391 pass on.",
+      "meaning": "The linear map from the grid-level forms (level 𝔟 at Ỹ^m_0) onto the forms of principal level on Y₀ that 5.5.375 provides and 5.5.390, 5.5.391 and 5.5.393 pass on.",
       "defined_at": {
         "lean": "New.Data.exists_integral_lowerChainUpTo_eq_lastPathPeriod",
         "site": "5.5.375",
@@ -499,6 +499,11 @@
           "text": "r",
           "where": "readings/en/layered/New.Data.exists_lowerChain_integral_and_weylNormSq_le.md:3",
           "note": "our 5.5.391 reading, as in the Lean; listed in reading_fixes"
+        },
+        {
+          "text": "r",
+          "where": "readings/en/layered/New.Data.exists_span_short_lifts_eq_top.md:4",
+          "note": "our 5.5.393 reading, as in the Lean; listed in reading_fixes"
         }
       ],
       "collisions": []
@@ -657,7 +662,7 @@
     },
     {
       "what": "r for the restriction map of 5.5.375",
-      "where": "readings/en/layered/New.Data.exists_lowerChain_integral_and_weylNormSq_le.md (lines 3, 4, 6, 15, 16)",
+      "where": "readings/en/layered/New.Data.exists_lowerChain_integral_and_weylNormSq_le.md (lines 3, 4, 6, 15, 16) and New.Data.exists_span_short_lifts_eq_top.md (lines 4, 5, 6, 11, 12, 16)",
       "to": "res",
       "status": "open"
     }
