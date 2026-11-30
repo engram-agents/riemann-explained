@@ -11,7 +11,7 @@
 3. The order of that place divides the odd number `i`, but the even number `m` divides the order, a contradiction. {lean lines 191-192}
 
 ## About this proof
-For a prime above an inert `p` in `E = K(ζ_{q₁})`, the elements of `Gal(E/K)` that fix it are the even powers of the place named by `−p`, and those that send it to its conjugate are the odd powers. So a prime could equal its conjugate only if the identity were an odd power, that is, only if the order of `−p` were odd. At an exceptional prime that order is a multiple of the even number `m`, so it is even and every prime above `p` comes in a genuine conjugate pair. This is what lets a full mark keep exactly one prime of each pair.
+For a prime above an inert `p` in `E = K(ζ_{q₁})`, the elements of `Gal(E/K)` that fix it are the even powers of the place named by `−p`, and those that send it to its conjugate are the odd powers. So a prime could equal its conjugate only if the identity were an odd power, that is, only if the order of `−p` were odd. At an exceptional prime that order is a multiple of the even number `m`, so it is even and no prime above `p` equals its conjugate. This is what lets a full mark keep exactly one prime of each pair.
 
 ## Not opened
 - The description of the decomposition group at an inert prime by powers of `−p`.

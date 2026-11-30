@@ -13,7 +13,7 @@
 4. That prime differs from its conjugate, so one of the two is smaller and lies in `Λ`. {lean lines 246-248}
 
 ## About this proof
-A full mark is what the divisibility at an exceptional prime needs: a set `Λ` of primes above `p`, induced by a-places, containing exactly one of each conjugate pair met by an a-place. The Hecke operators at `Λ` then cut out the module of small index. The construction is to order the primes and keep the smaller of each pair. Two facts make this possible. Primes above an exceptional `p` come in genuine conjugate pairs, since none equals its conjugate. And the pair is reachable from inside the a-places: because `o₀` is odd, moving an a-place by `−p^{o₀}` gives another a-place, and it induces the conjugate prime. So both members of each pair are induced by a-places, and the smaller one is in `Λ`.
+A full mark is what the divisibility at an exceptional prime needs: a set `Λ` of primes above `p`, induced by a-places, containing exactly one of each conjugate pair met by an a-place. The construction is to order the primes and keep the smaller of each pair. Two facts make this possible. No prime above an exceptional `p` equals its conjugate. And the pair is reachable from inside the a-places: because `o₀` is odd, moving an a-place by `−p^{o₀}` gives another a-place, and it induces the conjugate prime. So both members of each pair are induced by a-places, and the smaller one is in `Λ`.
 
 ## Not opened
 - Why no prime above an exceptional `p` equals its conjugate.

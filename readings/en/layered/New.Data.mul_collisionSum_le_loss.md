@@ -1,5 +1,5 @@
 ## What this proof uses
-- The log bound gives `2 ≤ (log b)²`. {lean New.Data.le_of_hasLogBound}
+- A comparison of logarithmic bounds, used for the instance `2 ≤ (log b)²`. {lean New.Data.le_of_hasLogBound}
 - Collisions far out cost little: if every collision at `p` has exponent `e ≥ o`, then `collisionSum p ∅ ≤ 2 f a / p^o`. {lean New.Data.collisionSum_le}
 - The partner exponents `I_p` are positive. {lean New.mem_positivePartnerExponents}
 - What a collision forces: a collision `(τ, e)` has `p ≠ d`, `e` odd, and `e` divisible by the order `o₀` of `−p` modulo `q₀`. {lean New.Data.IsCollision.ne_and_odd_and_dvd}
@@ -13,7 +13,7 @@
 4. Then `m · collisionSum ≤ m · 2 f a / p^{𝔯+1} ≤ 2 f a / p`, using `m ≤ p^𝔯`, and this is at most the loss `f (log b)² a / p`. {lean lines 181-183}
 
 ## About this proof
-This bounds the price of the collisions, the pairs of places that the change of directions cannot separate, at a small non-split prime that is not exceptional. It is the second case of the divisibility at one prime: there the collisions are paid inside the valuation, at the cost of one more loss. A collision at `p` needs an exponent `e` that is odd and a multiple of the order `o₀` of `−p` modulo `q₀`, and each collision costs `a/p^e`. When `p ≡ ±1` modulo `m`, the loss was given a factor `m` in advance, so it pays for `m` copies of the collisions with `e ≥ 1`. Otherwise the definition of 'exceptional' is exactly what is left over: when `o₀` is odd and small (at most `𝔯`), a collision can occur with small `e`, and its `m` copies cost more than one loss. Those primes are handled by Hecke operators at a full mark instead. For every other prime the first possible collision is so far out (`e > 𝔯`, `p^𝔯 ≥ m`) that its factor `p^{−e}` absorbs the `m`.
+This bounds the price of the collisions at a small non-split prime that is not exceptional. It is the second case of the divisibility at one prime: there the collisions are paid inside the valuation, at the cost of one more loss. A collision at `p` needs an exponent `e` that is odd and a multiple of the order `o₀` of `−p` modulo `q₀`, and each collision costs `a/p^e`. When `p ≡ ±1` modulo `m`, the loss was given a factor `m` in advance, so it pays for `m` copies of the collisions with `e ≥ 1`. Otherwise, at a prime that is not exceptional, either `o₀` is even and there is no collision, or `o₀` is odd and larger than `𝔯`, so the first possible collision is so far out (`e > 𝔯`, `p^𝔯 ≥ m`) that its factor `p^{−e}` absorbs the `m`. At an exceptional prime this argument no longer gives the bound, and the development handles those primes by Hecke operators at a full mark instead; nothing read here shows that the bound fails there.
 
 ## Not opened
 - Why a collision's exponent is an odd multiple of `o₀`: the a-places and the order of `−p` modulo `q₀`.
