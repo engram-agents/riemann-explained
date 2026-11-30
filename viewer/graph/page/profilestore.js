@@ -10,6 +10,7 @@ import { writeProfile, readProfile, MESSAGES } from "./profile.js";
 
 const KEPT_KEY = "rdesk.v1.profile.kept";
 const UNPLACED_KEY = "rdesk.v1.unplaced_sky_marks";
+const UNPLACED_MAX_BYTES = 262144;
 const PROBE_KEY = "rdesk.v1.profile.probe";
 const MAP_NAMES = ["nameOf", "idOf", "hashOf", "refOf", "anchorOf"];
 const DRY_SAVED = "2026-01-01T00:00:00.000Z";
@@ -89,6 +90,8 @@ export function createProfileStore(options) {
     try {
       const o = JSON.parse(raw);
       if (!isObj(o) || o.v !== 1) return bad;
+      /* the byte cap counts the whole stored text, whitespace around the record included (the reader would measure only the member) */
+      if (new TextEncoder().encode(raw).length > UNPLACED_MAX_BYTES) return bad;
       const empty = '{"v":1,"items":[]}';
       const r = readProfile('{"format":"rdesk-profile","v":1,"saved":"2026-01-01T00:00:00.000Z","sections":{"marks":' + empty + ',"notes":' + empty + ',"bookmarks":' + empty + ',"opened":' + empty + ',"settings":{"v":1,"values":{}},"unplaced_sky_marks":' + raw + "}}");
       if (!r.ok || r.profile.unreadable.length > 0) return bad;

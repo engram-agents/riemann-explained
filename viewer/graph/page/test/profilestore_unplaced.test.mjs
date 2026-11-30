@@ -68,6 +68,14 @@ test("B2 a stored record that cannot be used reads as null, counts as unreadable
   for (const e of [rec({}), rec({}, HEX)]) { const s = mk(); s.storage.m.set(UNPLACED_KEY, text(e)); const r = TM(s); assert.equal(r.model.sections.unplaced_sky_marks, null); assert.equal(r.report.unreadable.unplacedSkyMarks, 0); }
 });
 
+test("B2b the byte cap counts BYTES of the whole stored text: a record of 4-byte words plus outer padding that is under 262,144 characters but over 262,144 bytes is unreadable; the same record without the padding is read", () => {
+  const word = "\u{1F600}".repeat(8); const marks = {}; for (let i = 0; i < 2500; i++) marks[100000 + i] = word;
+  const body = JSON.stringify(rec(marks)); const padded = body + " ".repeat(160000);
+  assert.ok(padded.length < 262144 && Buffer.byteLength(padded, "utf8") > 262144, "fixture: under in characters, over in bytes");
+  const s = mk(); s.storage.m.set(UNPLACED_KEY, padded); const r = TM(s); assert.equal(r.report.unreadable.unplacedSkyMarks, 1); assert.equal(r.model.sections.unplaced_sky_marks, null);
+  const ok = mk(); ok.storage.m.set(UNPLACED_KEY, body); const g = TM(ok); assert.equal(g.report.unreadable.unplacedSkyMarks, 0); assert.equal(Object.keys(g.model.sections.unplaced_sky_marks.marks).length, 2500);
+});
+
 test("B3 apply writes the model's section when the store holds none: one verified write, in D3's member order; a second apply writes nothing", () => {
   const s = mk(); const r0 = rec({ 3: "in progress", 12: "understood" }, HEX);
   const r = s.store.apply(M(r0)); assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.written.unplacedSkyMarks, 1); assert.equal(s.storage.getItem(UNPLACED_KEY), text(r0)); assert.equal(r.unplacedSkyMarksSkipped, 0); assert.equal(r.unplacedUnreadable, false);
