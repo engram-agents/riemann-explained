@@ -303,3 +303,15 @@ test("WM14b a model that did not come from the reader is refused as bad-input: a
   }
   for (const s of [undefined, null, 5, "x", []]) { const bad = clone(good); bad.sections.settings = s; const r = await mergeProfile(bad, good); assert.equal(r.ok, false, JSON.stringify(s)); assert.equal(r.code, "bad-input"); }
 });
+
+/* ---- Aleph's colleague read on b1322bb ---- */
+test("WM7c the kept size is measured from the raw text, not trusted from a `bytes` field: entries that claim bytes: 1 cannot get past the 1 MiB cap", async () => {
+  const big = (n) => Object.fromEntries(["a", "b", "c", "d", "e"].map((c) => ["zz_" + n + c, { p: "x".repeat(250000) }]));
+  const inc = M({ kept: big("i") }); for (const k of inc.kept) k.bytes = 1;
+  const cur = M({}); const r = await MG(cur, inc);
+  const real = r.model.kept.reduce((n, k) => n + new TextEncoder().encode(k.raw).length, 0);
+  assert.ok(real <= 1048576, "real kept bytes " + real); assert.equal(r.counts.keptAdded, 4); assert.equal(r.counts.keptOverCap, 1);
+  const w = writeProfile(r.model, { saved: SAVED }); assert.equal(w.ok, true, w.ok ? "" : w.code);
+  const stale = M({ kept: { zz_a: { p: "x".repeat(250000) } } }); for (const k of stale.kept) k.bytes = 1;
+  const r2 = await MG(stale, M({ kept: big("j") })); assert.equal(r2.counts.keptAdded, 3, "current's stale bytes do not count as 1 either");
+});
