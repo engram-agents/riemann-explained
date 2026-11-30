@@ -314,7 +314,8 @@ function write(profile, opts) {
   }
   for (const k of kept) if (!isPlain(k) || typeof k.name !== "string" || typeof k.raw !== "string") return refuseWrite("bad-model");
   /* a section name the writer does not know would be dropped silently: refuse it */
-  for (const n of Object.keys(sections)) if (!KNOWN_ORDER.includes(n)) return refuseWrite("bad-model");
+  for (const n in sections) if (!KNOWN_ORDER.includes(n)) return refuseWrite("bad-model");
+  for (const s of Object.getOwnPropertySymbols(sections)) if (Object.prototype.propertyIsEnumerable.call(sections, s)) return refuseWrite("bad-model");
   /* the text for a given source of known sections; null when a known section cannot be written */
   const build = (src) => {
     const members = [];
