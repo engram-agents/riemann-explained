@@ -24,5 +24,6 @@
     "f6dfbd4a8025ddfe8c744258386905bf1c4d21f34871c41fe760629ed6d069e9",
     "fcb43521f771cd8a5e206f7edc3c4c27ac66cba3b8add912610f7f2b4f59a073"
   ],
-  "about": "605364dfcfbd22b5ebfac41021fcd9a75be0412522b44487ed309d8c200e40f1"
+  "about": "605364dfcfbd22b5ebfac41021fcd9a75be0412522b44487ed309d8c200e40f1",
+  "statement": "At a prime `p` that does not split in `ℚ(√−d)`, for standard data `f` of level one and a `p`-integral number `c`: the derivative, along a product of minors, of the Taylor series of the theta function of `f` has valuation at least the predicted divisibility `D(κ)` less `f₀ N³ (1 + log_p max(B, 1))`."
 }

@@ -22,5 +22,6 @@
     "75583838c3f170c68e67f31cd9c2924221a96059fb3e7e594c28183d2a7d951c",
     "a262c806dd2a84a207b9e974e8efe59ed1c7768150c42f21ee341a77ff35169c"
   ],
-  "about": "bc38c25cc0bb206f4f826edbd7bf1ebdc8884f0c8c8f6f7788b3f2e9120a257d"
+  "about": "bc38c25cc0bb206f4f826edbd7bf1ebdc8884f0c8c8f6f7788b3f2e9120a257d",
+  "statement": "There is a family of `m`-fold twists `θ ι`, one for each prime `l` and isomorphism `ι : ℂ ≃ ℚ̄_l`, with small ratios, such that for every lift `1 ≤ j ≤ m` the ratios `Z_j(1) / Z_j(θ ι)` of Gram determinants have height at most `d (f a log⁴ b / m − k A)`."
 }

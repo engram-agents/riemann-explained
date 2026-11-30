@@ -40,5 +40,6 @@
     "29447122d60a3a4f6738b67dfe7a2d4ea9320802ed4d37fe60ee7f468de43a52",
     "db7c4f3123a5f6ad83b22527acbd83ff1bb0f4ea834f20843be00fc61824a15a"
   ],
-  "about": "787de08ac08b84b3a0e3edcb8a935d10262d56c8dbb3b0deb485dc2f0f62ce0a"
+  "about": "787de08ac08b84b3a0e3edcb8a935d10262d56c8dbb3b0deb485dc2f0f62ce0a",
+  "statement": "Let `a` be odd, `E` a CM field containing a primitive 5040th root of unity, and `w` any finite place of `E`. Every eigenform of any weight on the standard definite unitary group of rank `a` has an attached `ℓ`-adic Galois representation. If the form is spherical at `w`, every representation attached to its Hecke polynomials is good at the places over `w`, has the jumps of the weight and, at a split `w`, is killed by the Hecke polynomial on geometric Frobenius."
 }

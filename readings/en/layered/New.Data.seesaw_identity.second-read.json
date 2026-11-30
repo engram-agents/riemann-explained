@@ -31,5 +31,6 @@
     "b5353adf7b906b1d5ee400433c4ddb069116423b2764a3b40d01276043edb755",
     "ff944ba3bc65f82fbc0691e96c5b116614f7fe79235c3ca25e7f27d27b743513"
   ],
-  "about": "95731f343b576ee5958af7ec7b4e22c4bf735337aeae849ace45626351bd51d6"
+  "about": "95731f343b576ee5958af7ec7b4e22c4bf735337aeae849ace45626351bd51d6",
+  "statement": "For a linear form `t` on the values of forms on `X_0` and an archimedean point `g` of `U(Y_0)`, there is a number `c ≠ 0` such that every twist `ϑ` has a chain datum `Ψ` with `lowerChain ϑ (𝒫 φ) = c · compositeLift ϑ Ψ φ` for every ramified source form `φ`, where `𝒫` is the Poincaré map at `g` and `t`."
 }

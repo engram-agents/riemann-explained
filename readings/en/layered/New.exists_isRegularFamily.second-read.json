@@ -31,5 +31,6 @@
     "524fa0689cdb6f6536fe03dcb85252f75b77c7015601778a185c4c5037362b2d",
     "f2b6cef24ab5b1e8563d212d28eb701d8ea460bba1ac65f77f1af36c3e89e97d"
   ],
-  "about": "f40f5c8833077b841a6b79ff334d2cdb7b698cffa1a236eaf59b3b532fd67888"
+  "about": "f40f5c8833077b841a6b79ff334d2cdb7b698cffa1a236eaf59b3b532fd67888",
+  "statement": "All data `D` have a regular family of `m`-fold twists `θ κ`, one for each pair `κ` of a prime `ℓ` and an isomorphism `ℂ ≃ ℚ̄_ℓ`. The modulus of `θ κ` is prime to `ℓ`."
 }
