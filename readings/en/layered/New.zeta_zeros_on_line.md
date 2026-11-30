@@ -10,8 +10,8 @@
 
 ## Proof
 1. Take a zero `s` of `ζ` that is not a trivial zero and not `1`; it is not `0` either, since `ζ(0) = −1/2`. {lean lines 48-49}
-2. `Γ_ℝ(s) ≠ 0`: the points where Mathlib's `Γ_ℝ` is `0` are `0, −2, −4, …`, and all of them are excluded. {lean lines 50-53}
-3. So `s` is a zero of `Λ`, and by `Λ(1 − s) = Λ(s)` also `1 − s` is a zero of `ζ`. {lean lines 54-59}
+2. `Γ_ℝ(s) ≠ 0`, where `ζ(s) = Λ(s)/Γ_ℝ(s)` with `Λ` the completed zeta function. Mathlib's `Γ_ℝ` is `0` only at `0, −2, −4, …`, and all of them are excluded. {lean lines 50-53}
+3. So `Λ(s) = 0`, as `ζ(s) = Λ(s)/Γ_ℝ(s) = 0` with `Γ_ℝ(s) ≠ 0`. By the functional equation `Λ(1 − s) = Λ(s) = 0`, and as `s ≠ 1`, so `1 − s ≠ 0`, `ζ(1 − s) = Λ(1 − s)/Γ_ℝ(1 − s)`, which is `0` as its numerator is: the zero `s` of `ζ` gives the zero `1 − s`. {lean lines 54-59}
 4. `ζ` is the `L`-function of the character modulo `1`, so the hypothesis gives `Re z ≤ 1/2` for every zero `z ≠ 1` of `ζ`. {lean lines 60-62}
 5. Applied to `s` and to `1 − s`: `Re s ≤ 1/2` and `1 − Re s ≤ 1/2`, so `Re s = 1/2`. {lean lines 63-65}
 

@@ -2,9 +2,9 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-11-30",
-  "order": "ed533cb4f838b34c69417c9aa939260058ea42b7d1517ad73f3fa5533a6cef86",
+  "order": "47b0f8386f21149ad440e441b2e3bbac7654dc0f9bbe130a5c89cf0c44a9148b",
   "steps": [
-    "3359d2a7131501bd45507d48e5bc64996e34cb569cb1469286421e678ffae266"
+    "c160c3ab920e10a75066c0c5387ca959d47b33ff71b8bc3411e29146c5550da3"
   ],
   "uses": [
     "f8986378b31e67371c62805d788ce50c44778f410f3f462c69732f049750d3e9",
@@ -16,5 +16,9 @@
   ],
   "about": "6c53f4ea9b1092dbe132299010762e52fef22d3afbe39aeb20746017de55236d",
   "statement": "The Riemann hypothesis, as Mathlib states it: every zero s of the Riemann zeta function that is not 1 and not one of −2, −4, −6, … has real part 1/2. Proved here with no hypothesis.",
-  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "dc9728ea3b27ceaac7a4f86ab482a0925383a94903f1d637a0692d165492c6b5"}
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "dc9728ea3b27ceaac7a4f86ab482a0925383a94903f1d637a0692d165492c6b5"
+  }
 }
