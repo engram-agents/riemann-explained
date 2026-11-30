@@ -257,7 +257,7 @@ export function createProfileStore(options) {
       if (uSec !== null) {
         const text = unplacedText(uSec);
         if (u0.state === "none" || (u0.state === "ok" && u0.sec === null)) plan.push({ part: "unplaced", key: UNPLACED_KEY, text, run: () => verifiedWrite(UNPLACED_KEY, text) });
-        else if (u0.state === "bad" || unplacedText(u0.sec) !== text) unplacedSkipped = 1;
+        else if (u0.state === "bad" || unplacedText(u0.sec) !== text) unplacedSkipped = Object.keys(uSec.marks).length; /* the number of the file's marks that were not loaded */
       }
 
       /* an unreadable stored kept key is never overwritten: a plan that would write kept refuses; any other plan goes on and says the key was left as it is */
