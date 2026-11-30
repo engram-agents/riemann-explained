@@ -57,7 +57,7 @@ test("K1 a bad address THROWS bad-address before any storage call, for marks and
   }
   for (const bad of [...BAD, "st-a~" + H12, "a~" + H12]) { const { st, m } = mk(); for (const f of [() => m.setBookmark(bad), () => m.bookmarkState(bad), () => m.clearBookmark(bad)]) assert.throws(f, (e) => e.code === "bad-address", JSON.stringify(bad)); assert.equal(st.calls, 0); }
   const { m } = mk(); for (const ok of GOOD) assert.equal(m.markState(ok), "none", JSON.stringify(ok).slice(0, 40)); for (const ok of GOOD.filter((g) => !g.includes("~"))) assert.equal(m.bookmarkState(ok), "none");
-  for (const bad of BAD) assert.equal(isAddress(bad), false, JSON.stringify(bad).slice(0, 40)); for (const ok of GOOD) assert.equal(isAddress(ok), true);
+  for (const bad of BAD) assert.equal(isAddress(bad), false, String(JSON.stringify(bad)).slice(0, 40)); for (const ok of GOOD) assert.equal(isAddress(ok), true);
 });
 
 test("K2 setMark writes exactly one key with exactly this JSON; the same state again writes nothing; a new state rewrites with a new updated", () => {
