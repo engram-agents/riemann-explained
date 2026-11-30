@@ -31,7 +31,8 @@ is loaded by `kit` and `check`; the default is the file beside this one.
 CONTRACT (cases, prefix RK-; the cases were written before the code and are run by --selftest)
  RK-REPO      `--repo DIR` / `READKIT_REPO` name the repository root whose `tools/check_layered_readings.py` `kit` and `check` load (default: the
               file beside this one). A checker that is missing is refused BEFORE anything is read or printed: one line on stderr naming the path
-              tried, exit 2, never a traceback; a checker that cannot be loaded is the same one line.
+              tried, exit 2, never a traceback; a checker that cannot be loaded, crashes, or returns anything but a 2-tuple `(refusals, report)` of two
+              iterables is the same one line (exit 2, no skeleton written). An empty `--repo`, or one naming a file, is one line, exit 2.
  RK-EDGE      The decoder returns, for a star, exactly the `rests` and `usedBy` lists that the atlas decoder `rests.js` returns, flags
               included; an error is one of `range` (the index is not an integer in [0, star_file_nodes)), `load` (a file is missing or
               unreadable) and `format` (the header or a block does not match the format), never a partial list, never an exception.
@@ -50,7 +51,8 @@ CONTRACT (cases, prefix RK-; the cases were written before the code and are run 
               (label = the bold title of the doc-string if any, else the last name component), one step per range with `{lean lines a-b}`,
               TODO in About and Not opened; it passes `check_layered_readings.check_reading` with NO refusal. It is never written over an
               existing file (refuse, exit 1, file untouched).
- RK-CHECK     `check` runs `check_layered_readings.check_reading` on the one file (its refusals keep exit 1), then refuses (exit 1, one line)
+ RK-CHECK     `check` reads the reading first (missing or not UTF-8: `readkit: cannot read: ...`, exit 2, the checker not called), runs
+              `check_layered_readings.check_reading` on the one file (its refusals keep exit 1), then refuses (exit 1, one line)
               if any line contains TODO. Name resolution is ADVISORY, never a refusal, because the authority is the host build
               (`build_layered_readings.py`, rule N: every `{lean Name}` a full qualified name of the compiled index, which includes names
               outside this development such as Mathlib's): one line per `{lean NAME}` (not `{lean lines ...}`) that is not a star of PUB, in two
@@ -71,7 +73,9 @@ CONTRACT (cases, prefix RK-; the cases were written before the code and are run 
               refused in one line, exit 1, no skeleton. The `:=` is the FIRST one at bracket depth 0 ( ) [ ] { } ⟨ ⟩, outside a `--` comment
               and a string, whose text before it (since the previous `:=`) holds no `let`. LIMIT: this is a one-line reimplementation, not
               the atlas builder's rule (`build_lean.py` is not read), so `have`/`fun`/`match` forms and a `:=` inside a multi-line bracket
-              opened on an earlier line are not modelled; a bare `by`/`do` after `:=` counts as text.
+              opened on an earlier line are not modelled; a bare `by`/`do` after `:=` with no indented lines counts as a one-line term.
+              A `:=` followed only by a block comment `/- ... -/` (or `--` comment) is empty; a `:=` or `--` inside a string is not one (the
+              escape `\\"` is honoured); a block comment that starts before the `:=`, or spans lines, is not modelled.
 LIMIT. A reading of the skeleton is the reader's: every line of it must be rewritten. The tool does not know whether a Lean name or a line
 range of a reading is right beyond the checks above; the host build decides names, and a human reads the mathematics.
 """
@@ -399,6 +403,20 @@ def proof_window(lines, stmt_end):
     return a, b
 
 
+def _cut_line_comment(text):
+    """`text` up to a `--` that is outside a string (the same string rule as `term_proof`'s scan)."""
+    i, n = 0, len(text)
+    while i < n:
+        if text.startswith("--", i):
+            return text[:i]
+        if text[i] == '"':
+            i += 1
+            while i < n and text[i] != '"':
+                i += 2 if text[i] == "\\" else 1
+        i += 1
+    return text
+
+
 def term_proof(line):
     """The text after the top-level `:=` of one source line, or None when there is none or nothing but a comment follows (RK-TERM).
     Top level = bracket depth 0, outside a `--` comment and a string, and no `let` since the previous `:=` (the `:=` of a `let` is not
@@ -418,10 +436,8 @@ def term_proof(line):
             depth = max(0, depth - 1)
         elif line.startswith(":=", i):
             if depth == 0 and not re.search(r"\blet\b", line[seg:i]):
-                text = line[i + 2:]
-                cut = text.find("--")
-                text = (text if cut < 0 else text[:cut]).strip()
-                return text or None
+                text = _cut_line_comment(line[i + 2:]).strip()
+                return text if re.sub(r"/-.*?(-/|$)", "", text).strip() else None      # only block comments after := is empty
             seg = i + 2
             i += 1
         i += 1
@@ -479,6 +495,8 @@ def _checker_path(repo=None):
 
 
 def _load_checker(repo=None):
+    if repo and os.path.exists(repo) and not os.path.isdir(repo):
+        raise CheckerError("readkit: --repo (or READKIT_REPO) must name a directory, the repository root: %s is not one" % repo)
     path = _checker_path(repo)
     if not os.path.isfile(path):
         raise CheckerError("readkit: the repository checker is not there: %s (name the repository root with --repo DIR or READKIT_REPO)" % path)
@@ -494,12 +512,22 @@ def _load_checker(repo=None):
 
 
 def _check(ck, path, sid, what):
-    """`ck.check_reading` on `path`: (refusals, report). A crash of the checker is a CheckerError (exit 2), never exit 1, which means
-    the checker REFUSED the reading."""
+    """`ck.check_reading` on `path`: (refusals, report), two lists. A crash of the checker, or a return that is not a 2-tuple of two
+    iterables, is a CheckerError (exit 2), never exit 1, which means the checker REFUSED the reading."""
+    shaped = False
     try:
-        return ck.check_reading(path, statement_id=sid)
+        res = ck.check_reading(path, statement_id=sid)
+        if isinstance(res, tuple) and len(res) == 2 and not any(isinstance(x, (str, bytes)) for x in res):
+            try:
+                refusals, report = list(res[0]), list(res[1])
+                shaped = True
+            except TypeError:             # a part that cannot be iterated
+                pass
     except (Exception, SystemExit) as e:
         raise CheckerError("readkit: the repository checker crashed on %s: %s: %s" % (what, type(e).__name__, str(e).replace("\n", " ")[:200]))
+    if not shaped:
+        raise CheckerError("readkit: the repository checker returned the wrong shape on %s: expected (refusals, report), got %s" % (what, type(res).__name__))
+    return refusals, report
 
 
 def _inside(path, root):
@@ -660,14 +688,14 @@ def cmd_kit(name, pub, src, out, ck):
 def cmd_check(path, pub, ck):
     base = os.path.basename(path)
     stem = base[:-3] if base.endswith(".md") else base
-    try:
-        refusals, report = _check(ck, path, stem, path)
+    try:                                  # the user's inputs first: an unreadable reading is never "the checker crashed"
         with open(path, encoding="utf-8") as f:
             text = f.read()
         sky = Sky(pub)
     except (OSError, UnicodeDecodeError, SkyError) as e:
         _err("readkit: cannot read: %s" % e)
         return 2
+    refusals, report = _check(ck, path, stem, path)
     if refusals:
         for r in refusals:
             print(r)
@@ -733,6 +761,9 @@ def main(argv):
         elif "--pub" not in opts or "--src" in opts or "--out" in opts or (cmd == "check" and len(pos) != 1) \
                 or (cmd == "doc" and (not pos or "--repo" in opts)):
             _err(USAGE)
+            return 2
+        if opts.get("--repo") == "":
+            _err("readkit: --repo needs a directory, the repository root, not an empty string")
             return 2
         ck = None
         if cmd in ("kit", "check"):         # the checker is found, or refused in one line, before anything is read or printed
@@ -1209,6 +1240,12 @@ def _t_term(tmp):
     _eq(term_proof("theorem t : P :=   -- the proof follows"), None, "a comment after := is no proof")
     _eq(term_proof("axiom ax : True"), None, "no := at all")
     _eq(term_proof("theorem t : P :="), None, "nothing after :=")
+    _eq(term_proof('theorem t : "a:=b" = s := foo'), "foo", "a := inside a string before the real one is skipped")
+    _eq(term_proof('theorem t : "a\\"b:=c" = s := foo'), "foo", "an escaped quote does not end the string before the real :=")
+    _eq(term_proof("axiom a : P -- x := y"), None, "a -- comment before any := hides the := after it")
+    _eq(term_proof("theorem t : P := /- c -/"), None, "a := followed only by a block comment is empty")
+    _eq(term_proof('theorem t : P := f "a--b"'), 'f "a--b"', "a -- inside a string after := is not a comment")
+    _eq(term_proof('theorem t : P := f "a--b" -- why'), 'f "a--b"', "the trailing comment is cut after the string")
     pub, src, _o = _make_world(os.path.join(tmp, "w"))
     out = os.path.join(tmp, "drafts")
     code, so, err = _run(["kit", "New.D.Wrap", "--pub", pub, "--src", src, "--out", out])
@@ -1264,13 +1301,26 @@ def _t_repo(tmp):
     _write(os.path.join(bad, "tools", "check_layered_readings.py"), "raise RuntimeError('boom')\n")
     code, so, err = _run(["check", f, "--pub", pub, "--repo", bad])
     _true(code == 2 and "Traceback" not in err and len(err.strip().split("\n")) == 1, "an unloadable checker: exit 2, one line (got %r, %r)" % (code, err))
+    # an empty --repo is a usage error, never a fall-through to the default; a --repo that is a file names that path once
+    for argv in (["check", f, "--pub", pub, "--repo", ""], ["kit", "New.Top.main_thm", "--pub", pub, "--src", src, "--out", os.path.join(tmp, "oe"), "--repo", ""]):
+        code, so, err = _run(argv)
+        _true(code == 2 and so == "" and len(err.strip().split("\n")) == 1 and "Traceback" not in err and "--repo" in err,
+              "an empty --repo is one line, exit 2 (%s, got %r, %r)" % (argv[0], code, err))
+    for argv in (["check", f, "--pub", pub, "--repo", f], ["kit", "New.Top.main_thm", "--pub", pub, "--src", src, "--out", os.path.join(tmp, "oe"), "--repo", f]):
+        code, so, err = _run(argv)
+        _true(code == 2 and so == "" and len(err.strip().split("\n")) == 1 and err.count(f) == 1 and "Traceback" not in err,
+              "a --repo that is a file: one line naming it once, exit 2 (%s, got %r, %r)" % (argv[0], code, err))
+    _true(not os.path.exists(os.path.join(tmp, "oe")), "a refused kit wrote nothing")
     # every way a checker can fail is one line and exit 2, never a traceback and never exit 1 (1 means the checker REFUSED the reading)
     variants = {"no_check_reading": ("x = 1\n", "has no check_reading"),
                 "exits_at_import": ("import sys\nsys.exit(0)\n", "cannot be loaded"),
                 "raises_at_import": ("raise RuntimeError('boom')\n", "RuntimeError"),
                 "not_callable": ("check_reading = 5\n", "has no check_reading"),
                 "raises_when_called": ("def check_reading(path, statement_id=None):\n    raise RuntimeError('boom')\n", "crashed on"),
-                "exits_when_called": ("import sys\ndef check_reading(path, statement_id=None):\n    sys.exit(0)\n", "crashed on")}
+                "exits_when_called": ("import sys\ndef check_reading(path, statement_id=None):\n    sys.exit(0)\n", "crashed on"),
+                "returns_garbage": ("def check_reading(path, statement_id=None):\n    return 5\n", "wrong shape"),
+                "returns_triple": ("def check_reading(path, statement_id=None):\n    return ([], [], [])\n", "wrong shape"),
+                "part_not_iterable": ("def check_reading(path, statement_id=None):\n    return ([], 7)\n", "wrong shape")}
     for name, (body, said) in variants.items():
         repo = os.path.join(tmp, "v_" + name)
         _write(os.path.join(repo, "tools", "check_layered_readings.py"), body)
@@ -1428,9 +1478,16 @@ def _t_check(tmp):
     code, out, err = _run(["check", g, "--pub", pub])
     _eq(code, 1, "a reading of a non-star cannot be placed")
     _true("not a star" in (out + err), "and says why")
-    # unreadable file: usage-class error
-    code, _o, _e = _run(["check", os.path.join(d, "missing.md"), "--pub", pub])
-    _eq(code, 2, "a file that cannot be read")
+    # an unreadable reading is the user's input, not a checker crash: exit 2, the 'cannot read' line, never the word crashed
+    bad = os.path.join(d, "New.Top.bad.md")
+    with open(bad, "wb") as fh:
+        fh.write(b"\xff\xfe not utf-8\n")
+    for p, what in ((os.path.join(d, "missing.md"), "a missing reading"), (bad, "a reading that is not UTF-8")):
+        code, out, err = _run(["check", p, "--pub", pub])
+        _eq(code, 2, what + ": exit 2")
+        _true(err.startswith("readkit: cannot read") and "crashed" not in err and "Traceback" not in err and len(err.strip().split("\n")) == 1,
+              "%s: one 'cannot read' line, not 'crashed' (got %r)" % (what, err))
+        _eq(out, "", what + ": nothing on stdout")
     # did-you-mean: at most three, sorted
     pub2 = os.path.join(tmp, "w2")
     names = ["New.Z.dupx", "New.A.dupx", "New.M.dupx", "New.B.dupx", "New.Top.main_thm"]
