@@ -5,7 +5,10 @@
      'In progress' is derived, never stored. Kepler 42103: the home shows counts BY DISTANCE FROM THE FINAL THEOREM, the depth taken from meta.json, never typed.
    CONTRACT
      createMarks({ storage, now }) -> { markState, setMark, clearMark, listMarks, bookmarkState, setBookmark, clearBookmark, listBookmarks }; storage is a Storage-like object (getItem, setItem, removeItem, key, length); now() -> an ISO string.
-     K1  ADDRESS RULE (one closed rule, Ariadne's fragment rule): /^[a-z0-9][a-z0-9._-]*(~[0-9a-f]{12})?$/ . Any other address THROWS MarksError code "bad-address" BEFORE any storage call (non-strings, empty, upper case, '/', '#', '?', a second '~', a short or upper-case hash, a space, a newline, non-ASCII). Bookmarks take STATEMENT addresses only (no '~').
+     K1  KEY RULE (Ariadne 42875, replacing the link-fragment rule: the store key is the LEAN NAME, durable across a rebuild; the page keeps route ids for links only): an address is  <name>  or, for a step,  <name>~<hash12>  with hash12 = exactly 12 lower-case hex.
+         A NAME is 1 to ADDRESS_MAX (300) characters, counted in code points; it holds no control character (U+0000-U+001F, U+007F-U+009F), no '~', and no lone surrogate (it must be well-formed Unicode: a profile file is UTF-8). Dots, apostrophes, capitals, non-ASCII letters, '/', '#', '?', spaces and '%' are all allowed in a name (it is a KEY, never markup).
+         Any other address (non-string, empty name, a name over 300, a control character, '~' inside the name, a second '~', a short, long or upper-case hash, a lone surrogate) THROWS MarksError code "bad-address" BEFORE any storage call. Bookmarks take a NAME only (no '~').
+         Zephyr's condition: a stored key is never used to build markup, an href or a src by this module (it returns plain strings; K10 pins that the module builds none).
      K2  setMark(address, state) writes exactly one key MARK_PREFIX + address with the JSON text of {v:1, at:address, state, updated:now()} (key order v, at, state, updated). state must be followed | unsure | objected, else MarksError "bad-state" before any write.
          It returns the record. Setting the SAME state again writes nothing and returns the stored record (updated unchanged); a different state rewrites with a new updated.
      K3  VERIFIED WRITE: after setItem the record is read back; a write that did not store or stored other text THROWS MarksError "not-saved". WHAT IS LEFT BEHIND (reviewer round 1): when the bytes now stored are NOT a readable record for this address (a store that truncated or damaged the write), the module best-effort restores the previous text (removes the key when there was none) and swallows any error from the restore, so a failed write never leaves an unreadable record that K5 would then refuse to touch forever; when the bytes now stored ARE a readable record for this address (another tab won a race) they are left alone, never clobbered. A quota error is "storage-full"; any other storage failure or a missing storage is "storage-unavailable".
@@ -22,7 +25,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createMarks, tally, MarksError, MARK_PREFIX, BM_PREFIX, MARK_STATES, ADDRESS_RE } from "../marks.js";
+import { createMarks, tally, MarksError, MARK_PREFIX, BM_PREFIX, MARK_STATES, isAddress, ADDRESS_MAX } from "../marks.js";
 
 class Store {
   constructor() { this.m = new Map(); this.failGet = null; this.failSet = null; this.calls = 0; }
@@ -36,13 +39,14 @@ let tick = 0;
 const now = () => new Date(Date.UTC(2026, 10, 29, 12, 0, 0) + 1000 * ++tick).toISOString();
 const mk = (st = new Store()) => ({ st, m: createMarks({ storage: st, now }) });
 const H12 = "0123456789ab";
-const BAD = [undefined, null, 5, {}, ["a"], "", " ", "A", "St-A", "a/b", "a#b", "a?b", "a b", "a\nb", "é", "..", ".a", "-a", "a~", "~", "a~b", "a~0123456789a", "a~0123456789ABC", "a~0123456789AB", "a~0123456789abc", "a~0123456789ab~0123456789ab", "a~~0123456789ab", "javascript:x", "a%7eb"];
+const BAD = [undefined, null, 5, {}, ["a"], "", "~", "a~", "~" + H12, "a~b", "a~0123456789a", "a~0123456789ABC", "a~0123456789AB", "a~0123456789abc", "a~0123456789ab~0123456789ab", "a~~0123456789ab", "a\nb", "a\tb", "a\u0000b", "a\u007fb", "a\u0085b", "a\u009fb", "\r", "a".repeat(301), "\u{1F600}".repeat(301), "a\ud800b", "\udc00", "x~" + H12 + "~" + H12];
+const GOOD = ["st-a", "1.2", "a", "lean-000123", "New.grh", "Nat.Prime.two_le", "Foo.bar'", "\u03b1.\u03b2", "Real.\u00abweird name\u00bb", "A", "St-A", "a/b", "a#b", "a?b", "a b", " ", "..", ".a", "-a", "javascript:x", "a%7eb", "a".repeat(300), "\u{1F600}".repeat(300), "\u00e9\u00e9", "a\u2028b", "st-a~" + H12, "New.grh~" + H12, "\u03b1~" + H12];
 const quota = () => { const e = new Error("quota"); e.name = "QuotaExceededError"; return e; };
 const raw = (st, k) => st.m.get(k);
 
 test("K0 exports and constants", () => {
   assert.equal(MARK_PREFIX, "rdesk.v1.mark."); assert.equal(BM_PREFIX, "rdesk.v1.bm."); assert.deepEqual([...MARK_STATES], ["followed", "unsure", "objected"]); assert.ok(Object.isFrozen(MARK_STATES));
-  assert.ok(ADDRESS_RE instanceof RegExp); assert.ok(typeof tally === "function"); assert.ok(new MarksError("x", "y") instanceof Error);
+  assert.equal(typeof isAddress, "function"); assert.equal(ADDRESS_MAX, 300); assert.ok(typeof tally === "function"); assert.ok(new MarksError("x", "y") instanceof Error);
 });
 
 test("K1 a bad address THROWS bad-address before any storage call, for marks and bookmarks; good addresses are accepted", () => {
@@ -52,7 +56,8 @@ test("K1 a bad address THROWS bad-address before any storage call, for marks and
     assert.equal(st.calls, 0, "storage touched for " + JSON.stringify(bad));
   }
   for (const bad of [...BAD, "st-a~" + H12, "a~" + H12]) { const { st, m } = mk(); for (const f of [() => m.setBookmark(bad), () => m.bookmarkState(bad), () => m.clearBookmark(bad)]) assert.throws(f, (e) => e.code === "bad-address", JSON.stringify(bad)); assert.equal(st.calls, 0); }
-  const { m } = mk(); for (const ok of ["st-a", "1.2", "a", "lean-000123", "st-a~" + H12]) assert.equal(m.markState(ok), "none");
+  const { m } = mk(); for (const ok of GOOD) assert.equal(m.markState(ok), "none", JSON.stringify(ok).slice(0, 40)); for (const ok of GOOD.filter((g) => !g.includes("~"))) assert.equal(m.bookmarkState(ok), "none");
+  for (const bad of BAD) assert.equal(isAddress(bad), false, JSON.stringify(bad).slice(0, 40)); for (const ok of GOOD) assert.equal(isAddress(ok), true);
 });
 
 test("K2 setMark writes exactly one key with exactly this JSON; the same state again writes nothing; a new state rewrites with a new updated", () => {
@@ -99,8 +104,8 @@ test("K5 an unreadable record is never changed: set and clear THROW unreadable a
 
 test("K6 listMarks: readable marks sorted by address, unreadable counted and never listed, foreign keys ignored", () => {
   const { st, m } = mk(); m.setMark("st-b", "unsure"); m.setMark("st-a~" + H12, "objected"); m.setMark("st-a", "followed");
-  st.m.set(MARK_PREFIX + "st-c", "junk"); st.m.set(MARK_PREFIX + "ST-D", JSON.stringify({ v: 1, at: "ST-D", state: "followed", updated: "x" })); st.m.set("rdesk.v1.note." + "a".repeat(32), "{}"); st.m.set(BM_PREFIX + "st-a", "{}"); st.m.set("rdesk.v1.recent", "[]"); st.m.set("other", "x");
-  const r = m.listMarks(); assert.deepEqual(r.marks.map((x) => [x.address, x.state]), [["st-a", "followed"], ["st-a~" + H12, "objected"], ["st-b", "unsure"]]); assert.equal(r.unreadable, 2); assert.ok(r.marks.every((x) => typeof x.updated === "string"));
+  st.m.set(MARK_PREFIX + "st-c", "junk"); st.m.set(MARK_PREFIX + "ST-D", JSON.stringify({ v: 1, at: "ST-D", state: "followed", updated: "x" })); st.m.set(MARK_PREFIX + "bad\nname", JSON.stringify({ v: 1, at: "bad\nname", state: "followed", updated: "x" })); st.m.set("rdesk.v1.note." + "a".repeat(32), "{}"); st.m.set(BM_PREFIX + "st-a", "{}"); st.m.set("rdesk.v1.recent", "[]"); st.m.set("other", "x");
+  const r = m.listMarks(); assert.deepEqual(r.marks.map((x) => [x.address, x.state]), [["ST-D", "followed"], ["st-a", "followed"], ["st-a~" + H12, "objected"], ["st-b", "unsure"]]); assert.equal(r.unreadable, 2, "st-c junk and the key whose name holds a control character"); assert.ok(r.marks.every((x) => typeof x.updated === "string"));
   assert.deepEqual(Object.keys(r.marks[0]).sort(), ["address", "state", "updated"]);
   assert.deepEqual(mk().m.listMarks(), { marks: [], unreadable: 0 });
 });
@@ -136,7 +141,7 @@ test("K9 only its own two prefixes are written or removed: notes, recent, stoppe
 
 test("K10 the module is a leaf with no door to the page or the network", () => {
   const src = readFileSync(fileURLToPath(new URL("../marks.js", import.meta.url)), "utf8");
-  for (const bad of ["innerHTML", "outerHTML", "document", "window", "eval(", "Function(", "fetch", "XMLHttpRequest", "localStorage", "sessionStorage", "import ", "textContent"]) assert.ok(!src.includes(bad), bad);
+  for (const bad of ["innerHTML", "outerHTML", "document", "window", "eval(", "Function(", "fetch", "XMLHttpRequest", "localStorage", "sessionStorage", "import ", "textContent", "href", "createElement", "setAttribute", "insertAdjacent", "<a ", "<img", "src="]) assert.ok(!src.includes(bad), bad);   // a stored name is data: this module builds no markup and no link (Zephyr, 42875)
 });
 
 
@@ -205,4 +210,27 @@ test("K6b a key that vanishes between the key listing and its read is skipped, n
   const keys = [KEY("st-a"), KEY("st-ghost"), BMK("st-a"), BMK("st-ghost")]; Object.defineProperty(st, "length", { get: () => keys.length }); st.key = (i) => keys[i] ?? null;
   assert.deepEqual(m.listMarks().marks.map((x) => x.address), ["st-a"]); assert.equal(m.listMarks().unreadable, 0);
   assert.deepEqual(m.listBookmarks().bookmarks.map((x) => x.address), ["st-a"]); assert.equal(m.listBookmarks().unreadable, 0);
+});
+
+test("K1b a Lean name is a key: dots, an apostrophe, a non-ASCII letter, capitals and 300 characters round-trip exactly (mark, step mark, bookmark); '~' or a control character is refused", () => {
+  const names = ["Nat.Prime.two_le", "Foo.bar'", "\u03b1", "New.\u03b1.\u03b2", "Real.\u00abweird name\u00bb", "A.B.C", "a".repeat(300), "\u{1F600}".repeat(300), "x#y?z/w%20"];
+  const { st, m } = mk();
+  for (const n of names) {
+    const rec = m.setMark(n, "followed"); assert.deepEqual(rec, { v: 1, at: n, state: "followed", updated: rec.updated }); assert.equal(raw(st, MARK_PREFIX + n), JSON.stringify(rec)); assert.equal(m.markState(n), "followed");
+    const srec = m.setMark(n + "~" + H12, "unsure"); assert.equal(srec.at, n + "~" + H12); assert.equal(m.markState(n + "~" + H12), "unsure");
+    const b = m.setBookmark(n); assert.equal(b.at, n); assert.equal(raw(st, BM_PREFIX + n), JSON.stringify(b)); assert.equal(m.bookmarkState(n), "set");
+  }
+  const l = m.listMarks(); assert.equal(l.unreadable, 0); assert.deepEqual(l.marks.map((x) => x.address).sort(), [...names, ...names.map((n) => n + "~" + H12)].sort()); assert.deepEqual(m.listBookmarks().bookmarks.map((x) => x.address).sort(), [...names].sort());
+  for (const n of names) { assert.equal(m.clearMark(n + "~" + H12), true); assert.equal(m.clearMark(n), true); assert.equal(m.clearBookmark(n), true); } assert.deepEqual([...st.m.keys()], []);
+  for (const bad of ["a~b", "a\u0000", "a\u001fb", "a\u007f", "a\u0080", "a".repeat(301), "\u{1F600}".repeat(301), "a\ud800", "\udfff"]) { const t = mk(); assert.throws(() => t.m.setMark(bad, "followed"), (e) => e.code === "bad-address"); assert.throws(() => t.m.setBookmark(bad), (e) => e.code === "bad-address"); assert.equal(t.st.calls, 0); }
+});
+
+test("K1c a stored key whose name is not a valid name is counted unreadable and never listed, for marks and bookmarks; a name that looks like another prefix stays inside its own", () => {
+  const { st, m } = mk(); const rec = (k, extra = {}) => JSON.stringify({ v: 1, at: k, state: "followed", updated: "x", ...extra });
+  st.m.set(MARK_PREFIX + "ctl\u0000", rec("ctl\u0000")); st.m.set(MARK_PREFIX + "", rec("")); st.m.set(MARK_PREFIX + "a".repeat(301), rec("a".repeat(301))); st.m.set(MARK_PREFIX + "x~short", rec("x~short"));
+  st.m.set(BM_PREFIX + "ctl\u0000", JSON.stringify({ v: 1, at: "ctl\u0000", created: "x" })); st.m.set(BM_PREFIX + "a~" + H12, JSON.stringify({ v: 1, at: "a~" + H12, created: "x" }));
+  m.setMark("rdesk.v1.note.aaaa", "followed"); m.setMark("rdesk.v1.bm.x", "objected"); m.setBookmark("rdesk.v1.mark.x");
+  const l = m.listMarks(); assert.deepEqual(l.marks.map((x) => x.address).sort(), ["rdesk.v1.bm.x", "rdesk.v1.note.aaaa"]); assert.equal(l.unreadable, 4);
+  const b = m.listBookmarks(); assert.deepEqual(b.bookmarks.map((x) => x.address), ["rdesk.v1.mark.x"]); assert.equal(b.unreadable, 2);
+  assert.equal(raw(st, MARK_PREFIX + "ctl\u0000"), rec("ctl\u0000"));
 });
