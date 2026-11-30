@@ -20,5 +20,7 @@
     "67f848147477471df2407bd607bcd690ba6c59ed333d88dd136d165ee8d7d9bd",
     "e1c99fe290c79eb20f859a8b3bf92c60d7bd0a69bfbbbf8644815f686c652aa0"
   ],
-  "about": "1645d1c24b3e2e39f66fc2ce23f0f27a9baf935121a06dfab4bda0dd3e8250c6"
+  "about": "1645d1c24b3e2e39f66fc2ce23f0f27a9baf935121a06dfab4bda0dd3e8250c6",
+  "statement": "For ℓ prime, ι : ℂ ≅ ℚ̄_ℓ and e : E → ℚ̄_ℓ, let Γ, a group with a topology, embed openly onto the elements of Gal(ℚ̄_ℓ/ℚ_ℓ) that fix every element of e(E), and J be the weights of a main summand of rank 1 ≤ r ≤ r_D with a string of length t ≤ t_D. Over every large coefficient ring O, take lattices L_c (c empty or c < t) and a class: crystalline with no condition on inertia, or tame at a level prime ℓ (on inertia its conditions hold for X^M − 1, M the lcm of the ℓ^a − 1 for a ≤ r_D, and some monic polynomial of degree at most (r_D + t_D) r_D). If each allowed jump is a jump of some L_c, L_∅ has rank r and the jumps J, and each L_c, c < t, the single jump c, then every L_c in the class has normalised Tate-dual defect ≤ [G_ℓ : Γ] · rank(L_c) · defectBound_ℓ, divided by t_D when c < t.",
+  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "c9a96e67164d72207becf9f9e8d073d4a9f0c1b577a03b5efd3d58acd2d71826"}
 }

@@ -70,5 +70,7 @@
     "84809ed72bbb31fa8e333c1b9e27698afdae39e36d08ba0587230150b0d6edc5"
   ],
   "about": "420e35ee69863cae7a63a17bcd4194fc58681e5acbb1bfcb0180296009f99ea3",
-  "final_read": "Kepler, for understandability; the comparison with the Lean is the second reader's (Borges)"
+  "final_read": "Kepler, for understandability; the comparison with the Lean is the second reader's (Borges)",
+  "statement": "Let E be a CM field with a chosen CM type, containing ℚ(√−d₀) with d₀ ≡ 3 mod 4, X a model over E of a nonempty rank with neat level, and R the localisation of the integers of E at a monoid prime to every safe place. Let θ be a system of Hecke eigenvalues at the safe places and J a multiset of weights h ≥ 0 in each of which θ occurs. Then, for a prime ℓ with ι : ℂ ≅ ℚ̄_ℓ, some continuous ℓ-adic representation ρ of the Galois group of E is spherical above every safe place w: unramified or crystalline above w, with each h ∈ J a jump at the given embedding of E in ℂ, and with the Hecke polynomial of θ at w killing geometric Frobenius.",
+  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "abafa4e0f79bda9ca8340c245241ed806b2876e71fc22bda6309060bb1e9f717"}
 }

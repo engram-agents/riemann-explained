@@ -22,5 +22,7 @@
     "a5676744e00d8e14c3fc345fd55dfa2f04c1b5667fd1a6a39cdd8d8fbc146b4e",
     "7a9e23f1aa6490d95f8b1b8076b1287b965a80310346e8f90731027159bc9665"
   ],
-  "about": "dd96e995590f9e11592550e649239e960143df3c6a8325c42e192b91ef2a017f"
+  "about": "dd96e995590f9e11592550e649239e960143df3c6a8325c42e192b91ef2a017f",
+  "statement": "Assume that for every modulus N ≥ 1, every Dirichlet character χ modulo N and every s with real part above 1/2, L(s, χ) ≠ 0 unless χ is principal and s = 1. Then for every modulus N ≥ 1 and every Dirichlet character χ modulo N, every zero s of L(s, χ) with 0 < Re s < 1 has Re s = 1/2.",
+  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "8add9a7a594b4dd956e930a364f6de6287e7bfe9dcb869d463ec939224cbb98a"}
 }
