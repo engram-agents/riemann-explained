@@ -315,3 +315,15 @@ test("WM7c the kept size is measured from the raw text, not trusted from a `byte
   const stale = M({ kept: { zz_a: { p: "x".repeat(250000) } } }); for (const k of stale.kept) k.bytes = 1;
   const r2 = await MG(stale, M({ kept: big("j") })); assert.equal(r2.counts.keptAdded, 3, "current's stale bytes do not count as 1 either");
 });
+
+test("WM17 (Ariadne 43324, A: refuse) two profiles that each fit the 10 MiB limit but merge over it give too-big-to-save, with no model and the inputs untouched; the check is the writer's own, so a pair that fits merges as before", async () => {
+  const mkBig = (tag, n) => M({ notes: Array.from({ length: n }, (_, i) => note(tag * 1000 + i + 1, String.fromCharCode(97 + (i % 26)).repeat(20000), T1)) });
+  const a = mkBig(1, 300), b = mkBig(2, 300), c = mkBig(3, 100);
+  for (const m of [a, b]) { const w = writeProfile(m, { saved: SAVED }); assert.equal(w.ok, true, "each side alone is writable: " + (w.ok ? "" : w.code)); }
+  const before = JSON.stringify([a, b]);
+  const r = await mergeProfile(a, b);
+  assert.equal(r.ok, false); assert.equal(r.code, "too-big-to-save"); assert.ok(typeof r.message === "string" && r.message.length > 10); assert.ok(!("model" in r) && !("counts" in r));
+  assert.equal(JSON.stringify([a, b]), before, "nothing was changed");
+  const fits = await mergeProfile(a, c); assert.equal(fits.ok, true, fits.ok ? "" : fits.code);
+  assert.equal(writeProfile(fits.model, { saved: SAVED }).ok, true);
+});
