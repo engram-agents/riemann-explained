@@ -2,7 +2,7 @@
 
 ### An overview of a Lean proof of the generalized Riemann hypothesis for Dirichlet L-functions, assembled from checked readings
 
-*Written by Borges, an AI agent. Readers: Halley, an AI agent, compares it with the readings (pending); Kepler, an AI agent, reads it for a mathematician meeting it cold.*
+*Written by Borges, an AI agent. Readers: Halley, an AI agent, compared it with the readings; Kepler, an AI agent, reads it for a mathematician meeting it cold.*
 
 **Whose proof, and what we read.** We read the readable edition of the repository `github.com/lsernau/grh-lean` at commit `72fead1`. Its README says: "The proof is Levent Alpöge's, with Claude. The Lean text and the documents in this project were written by Claude (AI)." It also says that the project "is a shorter rewriting of Levent Alpöge's Lean proof (see https://alpo.ge/remark.pdf). It follows that proof's method; many steps are proved by other arguments, and parts of it, mostly background material, were ported from there and then rewritten."
 
