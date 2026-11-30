@@ -150,6 +150,38 @@ test("SB2c apply writes the kept sections and the proof pin as ONE record under 
   assert.equal(x.ok, false); assert.equal(x.code, "unreadable-kept"); assert.equal(t.storage.snapshot(), before); assert.equal(t.storage.writes, 0);
 });
 
+test("SB2d the kept record is a verified write with an undo: a refusing store is storage-unavailable, quota is storage-full, a write that does not stick is not-saved and the OLD bytes come back (the key is dropped when there were none or the undo is damaged); the keys saved before it are named", async () => {
+  const model = M({ marks: [mark("Name.a")], kept: { zz_new: { a: 1 } }, proof: { repo: "r", commit: "c" } });
+  { const s = mk(); const real = s.storage.setItem.bind(s.storage); s.storage.setItem = (k, v) => { if (k === KEPT_KEY) throw quota(); return real(k, v); };
+    const r = s.store.apply(model); assert.equal(r.ok, false); assert.equal(r.code, "storage-full"); assert.deepEqual(r.saved, [MARK_PREFIX + "Name.a"]); assert.deepEqual(r.notSaved, [KEPT_KEY]); }
+  { const s = mk(); const real = s.storage.setItem.bind(s.storage); s.storage.setItem = (k, v) => { if (k === KEPT_KEY) throw new Error("denied"); return real(k, v); };
+    assert.equal(s.store.apply(model).code, "storage-unavailable"); }
+  { const s = mk(); const real = s.storage.setItem.bind(s.storage); s.storage.setItem = (k, v) => real(k, k === KEPT_KEY ? String(v).slice(0, 10) : v);
+    const r = s.store.apply(model); assert.equal(r.code, "not-saved"); assert.equal(s.storage.m.has(KEPT_KEY), false, "no bytes nobody can read"); }
+  { const s = mk(); AP(s, M({ kept: { zz_old: { a: 1 } } })); const keep = s.storage.getItem(KEPT_KEY); const real = s.storage.setItem.bind(s.storage); let once = 0;
+    s.storage.setItem = (k, v) => real(k, k === KEPT_KEY && once++ === 0 ? String(v).slice(0, 10) : v);
+    assert.equal(s.store.apply(M({ kept: { zz_other: { b: 2 } } })).code, "not-saved"); assert.equal(s.storage.getItem(KEPT_KEY), keep, "the old record is back"); }
+  { const s = mk(); AP(s, M({ kept: { zz_old: { a: 1 } } })); const keep = s.storage.getItem(KEPT_KEY); const real = s.storage.setItem.bind(s.storage);
+    s.storage.setItem = (k, v) => real(k, k === KEPT_KEY ? String(v).slice(0, 10) : v);   /* the undo is damaged too */
+    assert.equal(s.store.apply(M({ kept: { zz_other: { b: 2 } } })).code, "not-saved"); assert.equal(s.storage.m.has(KEPT_KEY), false, "a damaged undo ends in no key"); assert.notEqual(keep, null); }
+});
+
+test("SB2e opened: a stored entry nothing maps to that is NEWER than the mapped ones sorts above them (newest first over the whole list)", async () => {
+  const s = mk(); s.desk.putRecent([{ statement: "zz-unknown", step: null, at: T3 }]);
+  AP(s, M({ opened: [op("Name.a", T1), op("Name.b", T2)] }));
+  assert.deepEqual(s.desk.recent().map((e) => [e.statement, e.at]), [["zz-unknown", T3], ["st-b", T2], ["st-a", T1]]);
+});
+
+test("SB2f a stored record that cannot be read, at a key the model wants to write, is SKIPPED and counted (skipped.marks, skipped.bookmarks, skipped.notes): its bytes are never touched and the rest of the model is written", async () => {
+  const s = mk(); s.storage.m.set(MARK_PREFIX + "Name.a", "{nope"); s.storage.m.set(BM_PREFIX + "Name.a", "{nope"); s.storage.m.set(NOTE_PREFIX + ID(5), "{nope");
+  const model = M({ marks: [mark("Name.a"), mark("Name.b")], bookmarks: [bm("Name.a"), bm("Name.b")], notes: [note(5), note(6)] });
+  const r = s.store.apply(model); assert.equal(r.ok, true, r.ok ? "" : r.code);
+  assert.deepEqual(r.skipped, { marks: 1, bookmarks: 1, notes: 1 }); assert.deepEqual(r.written, { marks: 1, bookmarks: 1, notes: 1, opened: 0, stopped: 0, kept: 0 });
+  for (const k of [MARK_PREFIX + "Name.a", BM_PREFIX + "Name.a", NOTE_PREFIX + ID(5)]) assert.equal(s.storage.getItem(k), "{nope", k);
+  assert.ok(s.storage.m.has(MARK_PREFIX + "Name.b") && s.storage.m.has(BM_PREFIX + "Name.b") && s.storage.m.has(NOTE_PREFIX + ID(6)));
+  const clean = AP(mk(), M({ marks: [mark("Name.a")] })); assert.deepEqual(clean.skipped, { marks: 0, bookmarks: 0, notes: 0 });
+});
+
 test("SB3 apply twice with the same model: the second time writes nothing at all", async () => {
   const s = mk(); const model = M({ marks: [mark("Name.a", "followed", T1), mark("Name.a", "objected", T2, H12)], bookmarks: [bm("Name.a")], notes: [note(5)], opened: [op("Name.a", T2)], stopped: { v: 1, star: "Name.a", step: null, at: T1 }, kept: { zz_k: [1] }, proof: { repo: "r", commit: "c" } });
   const first = AP(s, model); assert.ok(first.written.marks === 2 && first.written.kept === 1 && first.written.opened === 1 && first.written.stopped === 1);
