@@ -1137,7 +1137,7 @@ test("P1d write failures: quota is storage-full, a refusing store is storage-una
   { const { storage, desk } = mk(noClock); storage.failWith = new Error("denied"); storage.failWriteAfter = 0; assert.equal(codeSync(() => desk.putNote(NOTE_REC())), "storage-unavailable"); }
   { const desk = createDesk({ storage: null, ...noClock }); assert.equal(codeSync(() => desk.putNote(NOTE_REC())), "storage-unavailable"); }
   const KEY5 = NOTE_PREFIX + ID(5);
-  { const { storage, desk } = mk(noClock); desk.putNote(NOTE_REC(5)); const keep = storage.getItem(KEY5); const set = storage.setItem.bind(storage); storage.setItem = (k, v) => set(k, String(v).slice(0, 10));
+  { const { storage, desk } = mk(noClock); desk.putNote(NOTE_REC(5)); const keep = storage.getItem(KEY5); const set = storage.setItem.bind(storage); let once = 0; storage.setItem = (k, v) => set(k, once++ === 0 ? String(v).slice(0, 10) : v);   /* only the first write is damaged: the undo works */
     assert.equal(codeSync(() => desk.putNote(NOTE_REC(5, { text: "other" }))), "not-saved"); assert.equal(storage.getItem(KEY5), keep, "the old bytes are back"); }
   { const { storage, desk } = mk(noClock); const set = storage.setItem.bind(storage); storage.setItem = (k, v) => set(k, String(v).slice(0, 10)); assert.equal(codeSync(() => desk.putNote(NOTE_REC(5))), "not-saved"); assert.equal(storage.m.has(KEY5), false, "no bytes nobody can read"); }
   { const { storage, desk } = mk(noClock); desk.putNote(NOTE_REC(5)); const set = storage.setItem.bind(storage); storage.setItem = (k, v) => set(k, String(v).slice(0, 10));    /* the undo is damaged too */
