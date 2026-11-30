@@ -2,7 +2,7 @@
    A plain ES module: no page, no network, no clock. It touches only the storage object it is GIVEN, and only the keys of the marks, bookmarks, notes, recent, stopped, one kept-sections key and one scratch probe key.
    createProfileStore({ storage, maps }) -> { toModel(), apply(model) }. The page's own maps (nameOf, idOf, hashOf, refOf, anchorOf) are passed in; this module never builds them.
    A call to a map that throws, or answers something unusable, means "unknown": the item is counted in notPlaced, never thrown and never dropped from the store.
-   apply plans first, then probes for room with one scratch key (always removed), then writes through the put-APIs. Nothing in the store is ever deleted. The contract and its cells live in test/profilestore.test.mjs. */
+   apply plans first, then probes for room with one scratch key (always removed), then writes through the put-APIs. No key is ever removed (recent and stopped are replaced whole; recent is cut to 20). The contract and its cells live in test/profilestore.test.mjs. */
 import { createMarks, isAddress, MARK_PREFIX, BM_PREFIX } from "./marks.js";
 import { createDesk, NOTE_PREFIX, RECENT_KEY, STOPPED_KEY, RECENT_MAX } from "./privatenotes.js";
 import { writeProfile, MESSAGES } from "./profile.js";
@@ -247,11 +247,13 @@ export function createProfileStore(options) {
       const saved = [];
       for (let i = 0; i < plan.length; i++) {
         const p = plan[i];
-        const before = readRaw(p.key);
-        try { p.run(); } catch (e) {
+        try {
+          const before = readRaw(p.key);
+          p.run();
+          if (readRaw(p.key) !== before) { written[p.part] += 1; saved.push(p.key); }
+        } catch (e) {
           return { ok: false, code: codeOf(e, "storage-unavailable"), message: messageOf(e) || NOT_SAVED, saved, notSaved: plan.slice(i).map((x) => x.key) };
         }
-        if (readRaw(p.key) !== before) { written[p.part] += 1; saved.push(p.key); }
       }
       return { ok: true, written, notPlaced, skipped, probed };
     } catch (e) {

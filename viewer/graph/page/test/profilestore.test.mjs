@@ -37,7 +37,7 @@ class Store {
   constructor(limit = Infinity) { this.m = new Map(); this.writes = 0; this.limit = limit; this.failWith = null; this.failWriteAfter = Infinity; this.storeThenThrow = null; this.readFailOnce = false; this.lastSet = null; }
   get length() { return this.m.size; }
   key(i) { return [...this.m.keys()][i] ?? null; }
-  getItem(k) { if (this.readFailOnce && this.writes >= 1 && k !== this.lastSet && k.startsWith(MARK_PREFIX)) { this.readFailOnce = false; throw Object.assign(new Error("denied"), { name: "SecurityError", code: 18 }); }
+  getItem(k) { if (this.readFailOnce && this.writes >= 1 && k === MARK_PREFIX + "Name.b") { this.readFailOnce = false; throw Object.assign(new Error("denied"), { name: "SecurityError", code: 18 }); }
     return this.m.has(k) ? this.m.get(k) : null; }
   size() { let n = 0; for (const [k, v] of this.m) n += k.length + v.length; return n; }
   setItem(k, v) {
@@ -242,7 +242,7 @@ test("SB10 a read that fails between two writes is storage-unavailable and names
   const s = mk(); s.storage.readFailOnce = true;
   const r = s.store.apply(M({ marks: [mark("Name.a", "followed", T1), mark("Name.b", "followed", T2)] }));
   assert.equal(r.ok, false); assert.equal(r.code, "storage-unavailable");
-  assert.equal(r.saved.length, 1, "one key landed"); assert.equal(r.notSaved.length, 1, "one key did not"); assert.equal(s.storage.writes, 1);
+  assert.equal(r.saved.length, 1, "one key landed"); assert.equal(r.notSaved.length, 1, "one key did not"); assert.ok(s.storage.getItem(r.saved[0]) !== null, "the saved key is really there"); assert.equal(s.storage.getItem(r.notSaved[0]), null);
 });
 
 test("SB11 a model the stores take item by item but writeProfile refuses (two marks at one address) is bad-model with NOTHING written, even when the bad item is last", async () => {
