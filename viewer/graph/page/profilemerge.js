@@ -1,7 +1,7 @@
 /* profilemerge.js, PART C: the merge plan of loading a profile file (profile design v1.5, sections 1 and 2). A plain ES module: a leaf, no storage, no page, no clock, no module state.
    mergeProfile(current, incoming) is a pure function of two reader models. It never throws: a refusal is { ok:false, code, message }, a success { ok:true, model, counts }.
    Nothing is keyed by a star or an id in a plain object: every lookup table is a Map. The contract and its cells live in test/profilemerge.test.mjs. */
-import { MESSAGES } from "./profile.js";
+import { MESSAGES, KEPT_MAX_TOTAL } from "./profile.js";
 
 const OPENED_MAX = 20;
 const DEPTH_MAX = 64;
@@ -59,33 +59,37 @@ const hasContent = (model, name) => {
 const bucket = () => ({ add: 0, update: 0, unchanged: 0 });
 
 /* a merge of one keyed list: absent keys are added, present ones go through decide(slot, incomingItem) which returns "update", "unchanged" or null (counted by the caller) */
-function mergeKeyed(curItems, incItems, keyOf, decide, by) {
+function mergeKeyed(curItems, incItems, keyOf, decide, by, log) {
   const slots = [];
   const table = new Map();
   for (const rec of curItems) { const slot = { rec: copy(rec) }; slots.push(slot); table.set(keyOf(rec), slot); }
   for (const it of incItems) {
     const k = keyOf(it);
     const slot = table.get(k);
-    if (slot === undefined) { const s = { rec: copy(it) }; slots.push(s); table.set(k, s); by.add += 1; continue; }
+    if (slot === undefined) { const s = { rec: copy(it) }; slots.push(s); table.set(k, s); by.add += 1; if (log) log.push({ key: k, kind: "add" }); continue; }
     const verdict = decide(slot, it);
-    if (verdict === "update" || verdict === "unchanged") by[verdict] += 1;
+    if (verdict === "update" || verdict === "unchanged") { by[verdict] += 1; if (log) log.push({ key: k, kind: verdict }); }
   }
   return slots.map((s) => s.rec);
 }
 
 async function merge(current, incoming) {
-  const counts = { add: 0, update: 0, unchanged: 0, noteConflicts: 0, marksSameTime: 0, markValueChanges: 0, openedCut: 0, keptAdded: 0, keptSkipped: 0, unreadableLeft: 0, bySection: { marks: bucket(), notes: bucket(), bookmarks: bucket(), opened: bucket(), stopped: bucket() } };
+  const counts = { add: 0, update: 0, unchanged: 0, noteConflicts: 0, marksSameTime: 0, markValueChanges: 0, openedCut: 0, keptAdded: 0, keptSkipped: 0, unreadableLeft: 0, keptOverCap: 0, bySection: { marks: bucket(), notes: bucket(), bookmarks: bucket(), opened: bucket(), stopped: bucket() } };
   const sections = {};
 
   /* kept sections first: they decide which incoming known sections are loaded at all */
   const keptNames = new Set();
   const kept = [];
-  for (const k of current.kept) { kept.push(copy(k)); keptNames.add(k.name); }
+  const keptBytes = (k) => (Number.isInteger(k.bytes) && k.bytes >= 0 ? k.bytes : new TextEncoder().encode(k.raw).length);
+  let keptTotal = 0;
+  for (const k of current.kept) { kept.push(copy(k)); keptNames.add(k.name); keptTotal += keptBytes(k); }
   const blocked = new Set();
   for (const n of KNOWN) if (keptNames.has(n) && hasContent(incoming, n)) { blocked.add(n); counts.keptSkipped += 1; }
   for (const k of incoming.kept) {
     if (keptNames.has(k.name) || (KNOWN.includes(k.name) && hasContent(current, k.name))) { counts.keptSkipped += 1; continue; }
-    kept.push(copy(k)); keptNames.add(k.name); counts.keptAdded += 1;
+    const b = keptBytes(k);
+    if (keptTotal + b > KEPT_MAX_TOTAL) { counts.keptOverCap += 1; continue; }
+    kept.push(copy(k)); keptNames.add(k.name); keptTotal += b; counts.keptAdded += 1;
   }
   const incItems = (n) => (blocked.has(n) ? [] : itemsOf(incoming, n));
   const v = (n) => current.sections[n].v;
@@ -125,7 +129,7 @@ async function merge(current, incoming) {
       const other = incomingWins ? cur : it;
       const copyId = await copyIdFor(other);
       if (incomingWins) slot.rec = copy(it);
-      if (table.has(copyId)) { by.unchanged += 1; continue; }
+      if (table.has(copyId)) { by[incomingWins ? "update" : "unchanged"] += 1; continue; }
       const c = { ...copy(other), id: copyId, copy_of: other.id };
       const s = { rec: c };
       copies.push(s); table.set(copyId, s); counts.noteConflicts += 1;
@@ -135,12 +139,17 @@ async function merge(current, incoming) {
 
   /* opened: the newer last wins, newest first, cut to 20 */
   {
+    const log = [];
+    const by = counts.bySection.opened;
     const list = mergeKeyed(itemsOf(current, "opened"), incItems("opened"), (o) => o.star, (slot, it) => {
       if (cmpTime(it.last, slot.rec.last) > 0) { slot.rec = copy(it); return "update"; }
       return "unchanged";
-    }, counts.bySection.opened);
+    }, { add: 0, update: 0, unchanged: 0 }, log);
     list.sort((a, b) => cmpTime(b.last, a.last) || (a.star < b.star ? -1 : a.star > b.star ? 1 : 0));
     if (list.length > OPENED_MAX) { counts.openedCut = list.length - OPENED_MAX; list.length = OPENED_MAX; }
+    /* only an incoming item whose star survived the cut is counted */
+    const left = new Set(list.map((o) => o.star));
+    for (const e of log) if (left.has(e.key)) by[e.kind] += 1;
     sections.opened = { v: v("opened"), items: list };
   }
 
@@ -162,7 +171,8 @@ async function merge(current, incoming) {
   return { ok: true, model, counts };
 }
 
-const isModel = (m) => isPlain(m) && isPlain(m.sections) && Array.isArray(m.kept);
+const isKeptEntry = (k) => isPlain(k) && typeof k.name === "string" && typeof k.raw === "string";
+const isModel = (m) => isPlain(m) && isPlain(m.sections) && Array.isArray(m.kept) && m.kept.every(isKeptEntry) && isPlain(m.sections.settings);
 
 export async function mergeProfile(current, incoming) {
   try {
