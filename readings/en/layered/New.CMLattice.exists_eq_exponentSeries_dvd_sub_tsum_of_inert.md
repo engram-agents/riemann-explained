@@ -1,0 +1,25 @@
+## What this proof uses
+- A non-split prime is odd, since `2` splits. {lean New.ne_two_of_chiK_ne_one}
+- The exponent at an inert prime is `λ Y^{p+1}` modulo `p`: `Ξ₁` comes from an integral series `Ξ` with `Ξ ≡ λ Y^{p+1}` modulo `π_p`. {lean New.CMLattice.exists_seriesToCp_eq_exponentSeries_of_inert}
+- Frobenius splits `Y^p Y`: if `Y ≡ Σ_j z^{p^{2j}}` modulo `π_p`, then `Y^p Y ≡ (Σ_{i odd} z^{p^i})(Σ_{i even} z^{p^i})`. {lean New.CMLattice.C_dvd_pow_sub_primePowerSeries_odd_mul_even}
+- Congruences combine: if `F ≡ l G` and `G ≡ H` modulo `D`, then `F ≡ l H`. {lean New.dvd_sub_smul_of_dvd_sub}
+- The product as couplings: for odd `p`, `l (Σ_{i odd} z^{p^i})(Σ_{i even} z^{p^i}) = Σ_{e odd} Σ_j l (z^{p^e} z)^{p^j}`. {lean New.hasSum_primePowerSeries_odd_mul_even}
+- Its coefficient in degree `p + 1` is `1`. {lean New.coeff_primePowerSeries_odd_mul_even}
+- The coefficient of `z^{p+1}` in `Ξ₁` has norm one at an inert prime. {lean New.CMLattice.norm_coeff_exponentSeries_eq_one}
+- Units and norms: an integer of `ℂ_p` is a unit exactly when its norm is one, and a number congruent to a unit modulo `π_p` is a unit. {lean New.isUnit_integer_iff_norm_eq_one} {lean New.isUnit_of_piPrimeInt_dvd_sub}
+- Coefficients: of the image in `ℂ_p`, and of a series divisible by a constant. {lean New.coeff_seriesToCp} {lean New.C_dvd_iff_dvd_coeff}
+- A number of norm `p^r` is not zero. {lean New.ne_zero_of_norm_eq_rpow}
+
+## Proof
+1. `p` is odd, and `Ξ₁` comes from an integral `Ξ` with `Ξ ≡ λ Y^{p+1}` modulo `p`. {lean lines 633-637}
+2. Since `q_p = p²`, `Y^{p+1} = Y^p Y` is congruent to the product of the odd-power and even-power series, so `Ξ ≡ λ` times that product. {lean lines 638-643}
+3. That product is the sum of the couplings `(z^{p^e} z)^{p^j}` over odd `e` and all `j`, which gives the congruence of the statement. {lean lines 644-645}
+4. `λ` is a unit: modulo `p` it is the coefficient of `z^{p+1}` in `Ξ`, which has norm one. {lean lines 646-654}
+
+## About this proof
+This is where the odd exponents appear. Modulo `p` the scaled formal parameter is a Frobenius orbit, `Y ≡ Σ_j z^{p^{2j}}`, because the norm of a prime above an inert `p` is `p²`. Raising to the power `p` is additive modulo `p`, so `Y^p ≡ Σ_j z^{p^{2j+1}}`: the odd powers. Modulo `p`, the exponent of the one-curve theta function is `λ Y^{p+1} = λ Y^p Y`, a product of the odd-power series and the even-power series, and a lemma of its own rewrites that product as the sum of the couplings `(z^{p^e} z)^{p^j}` with `e` odd. And `λ` is a unit, because the coefficient of `z^{p+1}` has norm one. These odd `e` are the partner exponents at an inert prime, the exponents the prime sum counts with weight `1 − χ_K(p^e) = 2`.
+
+## Not opened
+- Why the exponent is `λ Y^{p+1}` modulo `p` (the functional equation from the Frobenius congruence).
+- Why the coefficient of `z^{p+1}` has norm one.
+- The rearrangement of the product into couplings.
