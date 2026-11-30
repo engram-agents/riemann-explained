@@ -82,7 +82,7 @@ export function createProfileStore(options) {
     if (!storage) return refuse("storage-unavailable", "This browser is not letting the page keep marks or notes, so nothing could be read.");
     try {
       const unreadable = { marks: 0, bookmarks: 0, notes: 0, kept: 0 };
-      const notPlaced = { opened: 0, stopped: 0 };
+      const notPlaced = { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 };
       const lm = marks.listMarks();
       unreadable.marks = lm.unreadable;
       const markItems = [];
@@ -102,7 +102,9 @@ export function createProfileStore(options) {
       const seen = new Set();
       for (const e of stored) {
         const name = nameOf(e.statement);
-        if (name === null || seen.has(name) || openedItems.length >= RECENT_MAX) { notPlaced.opened += 1; continue; }
+        if (name === null) { notPlaced.opened += 1; continue; }
+        if (seen.has(name)) { notPlaced.openedDuplicates += 1; continue; }
+        if (openedItems.length >= RECENT_MAX) { notPlaced.openedPastLimit += 1; continue; }
         seen.add(name);
         openedItems.push({ star: name, last: e.at });
       }
@@ -162,9 +164,8 @@ export function createProfileStore(options) {
     try {
       if (!isObj(model) || !writeProfile(model, { saved: DRY_SAVED, writtenBy: "x".repeat(80) }).ok) return refuse("bad-model");
       const kept0 = readKept();
-      if (kept0.state === "bad") return refuse("unreadable-kept", "The saved profile sections in this browser cannot be read, so nothing was loaded.");
       const sec = model.sections;
-      const notPlaced = { opened: 0, stopped: 0 };
+      const notPlaced = { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 };
       const skipped = { marks: 0, bookmarks: 0, notes: 0 };   /* stored records that cannot be read: left as they are, counted */
 
       /* ---- PLAN: for each part the puts that would change storage, in apply order ---- */
@@ -196,7 +197,8 @@ export function createProfileStore(options) {
         const used = new Set();
         for (const o of sec.opened.items) {
           const id = idOf(o.star);
-          if (id === null || used.has(id)) { notPlaced.opened += 1; continue; }
+          if (id === null) { notPlaced.opened += 1; continue; }
+          if (used.has(id)) { notPlaced.openedDuplicates += 1; continue; }
           used.add(id);
           const had = byStatement.get(id);
           entries.push({ statement: id, step: had && had.at === o.last && had.step ? { lang: had.step.lang, key: had.step.key } : null, at: o.last });
@@ -205,6 +207,7 @@ export function createProfileStore(options) {
           for (const e of stored) if (!used.has(e.statement)) entries.push({ statement: e.statement, step: e.step ? { lang: e.step.lang, key: e.step.key } : null, at: e.at });
           entries.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
           const list = entries.slice(0, RECENT_MAX);
+          notPlaced.openedPastLimit = entries.length - list.length;
           if (!sameData(readRaw(RECENT_KEY), list)) plan.push({ part: "opened", key: RECENT_KEY, text: JSON.stringify(list), run: () => desk.putRecent(list) });
         }
       }
@@ -222,6 +225,9 @@ export function createProfileStore(options) {
         const text = JSON.stringify(rec);
         if (readRaw(KEPT_KEY) !== text) plan.push({ part: "kept", key: KEPT_KEY, text, run: () => verifiedWrite(KEPT_KEY, text) });
       }
+
+      /* an unreadable stored kept key is never overwritten: a plan that would write kept refuses; any other plan goes on and says the key was left as it is */
+      if (kept0.state === "bad" && plan.some((p) => p.part === "kept")) return refuse("unreadable-kept", "The saved profile sections in this browser cannot be read, so nothing was loaded.");
 
       /* ---- PROBE: one scratch key of the size the plan needs beyond what it frees ---- */
       let need = 0;
@@ -255,7 +261,7 @@ export function createProfileStore(options) {
           return { ok: false, code: codeOf(e, "storage-unavailable"), message: messageOf(e) || NOT_SAVED, saved, notSaved: plan.slice(i).map((x) => x.key) };
         }
       }
-      return { ok: true, written, notPlaced, skipped, probed };
+      return { ok: true, written, notPlaced, skipped, probed, keptUnreadable: kept0.state === "bad" };
     } catch (e) {
       const c = codeOf(e, "bad-model");
       return refuse(c === "storage-unavailable" ? c : "bad-model", messageOf(e) || undefined);

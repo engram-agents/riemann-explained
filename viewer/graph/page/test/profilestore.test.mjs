@@ -126,7 +126,7 @@ test("SB2a apply writes marks and bookmarks with the GIVEN times ('not sure' bec
   assert.deepEqual(s.marks.listMarks().marks.map((x) => [x.address, x.state, x.updated]).sort(), [["Name.a", "unsure", T2], ["Name.a~" + H12, "objected", T3], ["Name.keep", "followed", T0]].sort());
   assert.deepEqual(s.marks.listBookmarks().bookmarks.map((x) => [x.address, x.created]), [["Name.a", T1]]);
   assert.equal(s.desk.getNote(ID(5)).text, "from the file"); assert.equal(s.desk.getNote(ID(5)).updated, T2); assert.equal(s.desk.getNote(ID(1)).text, "only in the store");
-  assert.deepEqual(r.written, { marks: 2, bookmarks: 1, notes: 1, opened: 0, stopped: 0, kept: 0 }); assert.deepEqual(r.notPlaced, { opened: 0, stopped: 0 });
+  assert.deepEqual(r.written, { marks: 2, bookmarks: 1, notes: 1, opened: 0, stopped: 0, kept: 0 }); assert.deepEqual(r.notPlaced, { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 });
 });
 
 test("SB2b apply opened and stopped through the maps: a mapped item is stored (newest first, at most 20), the stored entries nothing maps to are kept, an unknown name is counted and not written, a null stopped leaves the stored place", async () => {
@@ -135,7 +135,7 @@ test("SB2b apply opened and stopped through the maps: a mapped item is stored (n
   const r = AP(s, model);
   assert.deepEqual(s.desk.recent().map((e) => [e.statement, e.at]), [["st-a", T3], ["st-b", T2], ["zz-unknown", T1]]);
   assert.deepEqual(s.desk.recent().find((e) => e.statement === "st-b").step, { lang: "en", key: "4" }, "the stored step is kept when the time is the same");
-  assert.deepEqual(r.notPlaced, { opened: 1, stopped: 0 }); assert.equal(s.desk.stopped().statement, "st-b", "a null stopped leaves the stored place");
+  assert.deepEqual(r.notPlaced, { opened: 1, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 }); assert.equal(s.desk.stopped().statement, "st-b", "a null stopped leaves the stored place");
   const many = M({ opened: Array.from({ length: 20 }, (_, i) => op("Name.n" + String(i).padStart(2, "0"), new Date(Date.parse(T0) + i * 1000).toISOString())) });
   const t = mk(); t.desk.putRecent([{ statement: "zz-old", step: null, at: "2020-01-01T00:00:00.000Z" }]); AP(t, many); assert.equal(t.desk.recent().length, 20); assert.ok(!t.desk.recent().some((e) => e.statement === "zz-old"), "the oldest falls off the cut");
   const u = mk(); AP(u, M({ stopped: { v: 1, star: "Name.a", step: H12, at: T2 } })); assert.deepEqual([u.desk.stopped().statement, u.desk.stopped().at, u.desk.stopped().step.key], ["st-a", T2, "2"]);
@@ -175,11 +175,12 @@ test("SB14 the opened items nothing places are counted in three parts: unmatched
   s.storage.m.set(RECENT_KEY, JSON.stringify(raw));
   const r = s.store.toModel(); assert.equal(r.ok, true);
   assert.deepEqual([r.report.notPlaced.opened, r.report.notPlaced.openedDuplicates, r.report.notPlaced.openedPastLimit], [1, 1, 1], JSON.stringify(r.report.notPlaced));
-  /* apply: a model with one unmatched star, one star twice is refused by the writer, so: unmatched + 21 distinct placed items on top of a clean store */
-  const a = mk(); const items = [...names, "Name.extra"].map((n, i) => op(n, at(i + 1)));
-  const m = M({ opened: items }); m.sections.opened.items.push(op("Nope.x", at(50)));
-  const x = a.store.apply(m); assert.equal(x.ok, true, JSON.stringify(x));
-  assert.deepEqual([x.notPlaced.opened, x.notPlaced.openedPastLimit], [1, 1]); assert.equal(x.notPlaced.openedDuplicates, 0);
+  /* apply: 18 distinct placed items, one that maps to the same statement as n0 (a duplicate), one the map does not know, and 3 stored entries the model does not hold: 21 entries, 20 kept */
+  const dupMaps = { ...maps, idOf: (n) => (n === "Name.dup" ? "st-n0" : maps.idOf(n)) };
+  const a = mk({ maps: dupMaps }); a.desk.putRecent([{ statement: "st-o1", step: null, at: at(60) }, { statement: "st-o2", step: null, at: at(61) }, { statement: "st-o3", step: null, at: at(62) }]);
+  const items = [...names.slice(0, 18).map((n, i) => op(n, at(i + 1))), op("Name.dup", at(30)), op("Nope.x", at(31))];
+  const x = a.store.apply(M({ opened: items })); assert.equal(x.ok, true, JSON.stringify(x));
+  assert.deepEqual([x.notPlaced.opened, x.notPlaced.openedDuplicates, x.notPlaced.openedPastLimit], [1, 1, 1], JSON.stringify(x.notPlaced));
 });
 
 test("SB2d the kept record is a verified write with an undo: a refusing store is storage-unavailable, quota is storage-full, a write that does not stick is not-saved and the OLD bytes come back (the key is dropped when there were none or the undo is damaged); the keys saved before it are named", async () => {
