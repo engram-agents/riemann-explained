@@ -199,10 +199,10 @@ function deepEqual(a, b) {
 }
 
 /* The members to check in step 9: the built-in scan, or (test-only) the injected tokenizer's answer. null means the answer is unusable, which is a disagreement. */
-function takeEntries(text, opts, builtIn, lo, hi) {
-  if (!opts || typeof opts.tokenizer !== "function") return builtIn;
+function takeEntries(text, tk, builtIn, lo, hi) {
+  if (typeof tk !== "function") return builtIn;
   let got;
-  try { got = opts.tokenizer(text); } catch (_e) { return null; }
+  try { got = tk(text); } catch (_e) { return null; }
   if (!Array.isArray(got)) return null;
   const out = [];
   let prev = lo;
@@ -219,11 +219,19 @@ function takeEntries(text, opts, builtIn, lo, hi) {
 function scan(text, opts) {
   // (1) the text must be a string
   if (typeof text !== "string") return refuse("bad-input");
+  // opts must be absent, null or a plain object; each field is read ONCE, so a getter cannot answer differently the second time
+  if (opts !== undefined && opts !== null) {
+    if (typeof opts !== "object" || Array.isArray(opts)) return refuse("bad-input");
+    const proto = Object.getPrototypeOf(opts);
+    if (proto !== Object.prototype && proto !== null) return refuse("bad-input");
+  }
+  const bl = opts ? opts.byteLength : undefined;
+  const tk = opts ? opts.tokenizer : undefined;
   // (2) size in bytes, before any parse; a given byteLength must be a whole, non-negative number
   let bytes;
-  if (opts !== null && typeof opts === "object" && opts.byteLength !== undefined) {
-    if (!Number.isInteger(opts.byteLength) || opts.byteLength < 0) return refuse("bad-input");
-    bytes = opts.byteLength;
+  if (bl !== undefined) {
+    if (!Number.isInteger(bl) || bl < 0) return refuse("bad-input");
+    bytes = bl;
   } else {
     bytes = utf8Length(text);
   }
@@ -254,13 +262,17 @@ function scan(text, opts) {
   // (8) section names
   for (const m of inner.members) if (m.name.length > 32 || !NAME_RE.test(m.name)) return refuse("bad-section-name");
   // (9) the scanner and the parser must agree on the names, their order and each value. The raw text is cut by US from the offsets, never taken from a tokenizer.
-  const entries = takeEntries(text, opts, inner.members, sectionsStart + 1, sectionsEnd - 1);
+  const entries = takeEntries(text, tk, inner.members, sectionsStart + 1, sectionsEnd - 1);
   if (entries === null) return refuse("scanner-disagree");
   const want = Object.keys(parsed.sections);
   if (entries.length !== want.length) return refuse("scanner-disagree");
   for (let i = 0; i < want.length; i++) if (entries[i].name !== want[i]) return refuse("scanner-disagree");
   const members = [];
-  for (const e of entries) {
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    // the hook may only refuse: JSON.parse ignores whitespace around a value, so an injected span must equal the built-in one exactly
+    const b = inner.members[i];
+    if (e.name !== b.name || e.valueStart !== b.valueStart || e.valueEnd !== b.valueEnd) return refuse("scanner-disagree");
     const raw = text.slice(e.valueStart, e.valueEnd);
     let again;
     try { again = JSON.parse(raw); } catch (_e) { return refuse("scanner-disagree"); }
