@@ -104,7 +104,7 @@ Markers tie the text to the Lean: `{lean Name}` cites a declaration,
 `{lean lines a-b}` cites lines of the result's own file, `{cite X}` cites another
 reading, and `{ai}` opens an AI comment under a step. Visible text may not contain
 `.lean`, `line <digits>` or a code fence. A step of the Proof section looks like
-this, written at the start of its line, not indented:
+this, written at the start of its line, not indented (copy it without the `> `):
 
 > 2. Each factor keeps the integral source forms, so the product does too, up to the sum of the costs. {lean lines 339-342}
 
@@ -137,7 +137,7 @@ The sentences that slip through are predictable:
 In the seventeen draft readings this method was written from, such clauses
 appeared at least five times, and the re-read caught each of those. The format
 checker cannot catch them, since they are well-formed text; there, the re-read
-caught them as a fixed step done before finishing each reading.
+caught them as a fixed step done before finishing a reading.
 
 ## 7. Keep the scope of each claim attached to it
 
@@ -174,19 +174,23 @@ As read at commit `72fead10`; verify against the current pin.
   it against the results). At a prime that does not split in `K = ℚ(√−d)`, the
   proof bounds the `p`-adic valuation of Taylor coefficients ("jets") of theta
   functions of a CM curve from below, along products of minors whose columns form
-  a diagram of *boxes*. The gain per box is `v(π_p) Σ p^{−e}`, summed over the
-  positive *partner exponents* `e` (the odd `e ≥ 1` at an inert prime;
-  `Data.localPrimeSum_add_le_mul_tsum_partnerTerm_add`). The local prime sum is
+  a diagram of *boxes*. Each box gains about `γ_p` (the header of the file of the
+  count), and `γ_p = Σ_e v(π_p) p^{−e}` over the positive *partner exponents* `e`,
+  the odd `e ≥ 1` at an inert prime (`hasSum_gammaPrime`). For a real `y`, a place
+  `σ` and the weight `κ` on places, the local prime sum is
   `s_p(y, σ) = Σ_{e≥1} (1 − χ_K(p^e))/2 · (y/p^e − κ(−p^e σ))₊`
-  (`Data.localPrimeSum_eq_tsum`), and `(1 − χ_K(p^e))/2` is `v(π_p)` exactly at the
-  positive partner exponents and `0` at the others.
+  (`Data.localPrimeSum_eq_tsum`), and `(1 − χ_K(p^e))/2` is `v(π_p)` at the
+  positive partner exponents and `0` at the others (`one_sub_chiK_pow_div_two`).
 - **Recurring words** (each a paraphrase of a doc-string; read the doc-string):
   *non-split* (inert or `p = d`); *partner* of a place `τ` (the place `−p^e τ`);
   *couplings* `Γ_e` (sums of `z^{p^e}` times the partner variable); *normal form*
-  (`F(ϖz) = W·exp(c_ϖ Σ_e Σ_j λ_{ej} Γ_e^{p^j})` with `W` integral, where `ϖ` is a
-  fixed number of valuation `v(π_p)/(q_p − 1)`, `c_ϖ = ϖ^{p+1}/p` and the `λ_{ej}`
-  are integral constants); *collision* (a pair `(τ, e)`, `e` a positive partner
-  exponent, with `τ` and its partner both a-places outside the given set); *exceptional prime* (`χ_K(p) = −1`, `p ≢ ±1` modulo `m`,
+  (`F(ϖz) = W·exp(c_ϖ Σ_e Σ_j λ_{ej} Γ_e^{p^j})` with `W` integral,
+  `c_ϖ = ϖ^{p+1}/p` and integral `λ_{ej}`; in the count, `ϖ` has valuation
+  `v(π_p)/(q_p − 1)`, where `q_p` is `p²` at an inert prime and `p` at `p = d`,
+  a hypothesis of `Parameters.norm_pow_succ_div_mul_piPrimeInt`); *collision* (a
+  pair `(τ, e)`, `e` a positive partner exponent, with `τ` and its partner both
+  a-places outside the given set); *exceptional prime* (`χ_K(p) = −1`, `p ≢ ±1`
+  modulo `m`,
   and the order of `−p` modulo `q₀` odd and at most the least `r` with `m ≤ p^r`;
   in the divisibility of the composite lift, such primes are handled by Hecke
   operators and an index).
