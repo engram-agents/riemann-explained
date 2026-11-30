@@ -72,6 +72,14 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      `order` or `about` that is not 64 lowercase hex, `steps`, `uses` or `not_opened` that is not a list (an object keyed by
      path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex, a key
      repeated in any object, JSON nested too deep to read.
+     Also for the OPTIONAL key `statement` (at `<id>#statement`). Absent, nothing changes: it is not required. Present, it must
+     be a JSON string (null, a number, a bool, a list and an object are refused) that is not blank after `str.strip()`, non-ASCII
+     white space such as U+3000 included; a value that fails this gets that one line (`must be a non-empty string`) and no other
+     `statement` line. The rest is judged on the value as written, never stripped, one line for each rule broken: at most 800
+     code points (Python `len`, so a character outside the basic plane counts 1; the message gives the count and the limit); it
+     is one paragraph, so it holds no LF, CR, VT, FF, U+0085, U+2028 or U+2029, at the end or anywhere else (`holds a line
+     break`); and it holds no OTHER character of Unicode category Cc or Cf, such as TAB, U+001C-001F, U+200B, a bidi control or
+     U+FEFF (`holds a control or format character`). There is no other rule on its content.
  I   The id of a reading (its file stem; a Lean qualified name such as `New.Foo.bar'`) must be a safe file name on Linux, macOS and Windows,
      and is refused, never escaped: only ASCII letters, digits, `_`, `.` and `'`, not empty, not starting or ending with `.`, the part
      before its first dot not a Windows device name (CON PRN AUX NUL COM1 to COM9 LPT1 to LPT9, any letter case), at most 200 characters
@@ -477,6 +485,8 @@ def _read_file(path):
 
 
 MAX_NAME = 80
+MAX_STATEMENT = 800                                        # code points of a sidecar's optional `statement`
+LINE_BREAKS = "\n\r\x0b\x0c\x85\u2028\u2029"               # what a `statement`, one paragraph, may not hold
 
 
 def _real_day(text):
@@ -555,7 +565,22 @@ def _sidecar(out, path):
                     out.add("LREAD-SIDECAR", k, f"entry {i} of `{k}` is not 64 lowercase hex digits")
     if "about" in data and not (isinstance(data["about"], str) and HEX64.fullmatch(data["about"])):
         out.add("LREAD-SIDECAR", "about", "`about` must be one sha256 hex string (64 lowercase hex digits)")
+    if "statement" in data:
+        _statement_checks(out, data["statement"])
     return data
+
+
+def _statement_checks(out, v):
+    """The optional `statement`, looked at as written (never after strip, which would hide a break or a tab at either end)."""
+    if not (isinstance(v, str) and v.strip()):
+        out.add("LREAD-SIDECAR", "statement", "key `statement` must be a non-empty string")
+        return
+    if len(v) > MAX_STATEMENT:
+        out.add("LREAD-SIDECAR", "statement", f"key `statement` has {len(v)} characters (limit {MAX_STATEMENT})")
+    if any(c in LINE_BREAKS for c in v):
+        out.add("LREAD-SIDECAR", "statement", "key `statement` holds a line break (it is one paragraph)")
+    if any(c not in LINE_BREAKS and unicodedata.category(c) in ("Cc", "Cf") for c in v):
+        out.add("LREAD-SIDECAR", "statement", "key `statement` holds a control or format character")
 
 
 SAFE_ID = re.compile(r"[A-Za-z0-9_.']+")
