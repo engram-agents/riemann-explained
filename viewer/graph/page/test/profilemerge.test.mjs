@@ -252,3 +252,39 @@ test("WM2b times compare as times, not as text: the same instant with and withou
   const earlier = await MG(M({ marks: [mark("A", "followed", "2026-11-29T11:00:00.5Z")] }), M({ marks: [mark("A", "objected", "2026-11-29T11:00:00.25Z")] }));
   assert.equal(items(earlier, "marks")[0].mark, "followed");
 });
+
+/* ---- reviewer-fairy round 1 on b446aa6 (folded cells first) ---- */
+test("WM7b the kept total cap: an incoming kept entry that would pass the reader's 1 MiB total is not added, is counted in keptOverCap, and the result is still writable", async () => {
+  const big = (n) => Object.fromEntries(["a", "b", "c"].map((c) => ["zz_" + n + c, { p: "x".repeat(200000) }]));
+  const cur = M({ kept: big("c") }), inc = M({ kept: big("i") });
+  const r = await MG(cur, inc);
+  const total = r.model.kept.reduce((n, k) => n + k.bytes, 0);
+  assert.ok(total <= 1048576, "kept total " + total);
+  assert.equal(r.counts.keptAdded, 2); assert.equal(r.counts.keptOverCap, 1); assert.equal(r.model.kept.length, 5);
+  const w = writeProfile(r.model, { saved: SAVED }); assert.equal(w.ok, true, w.ok ? "" : w.code);
+  const small = await MG(M({ kept: { zz_a: [1] } }), M({ kept: { zz_b: [2] } })); assert.equal(small.counts.keptOverCap, 0); assert.equal(small.counts.keptAdded, 1);
+});
+
+test("WM10b loading twice with an opened list that was cut: the model is unchanged and the second load counts no add and no update (only the items that survive the cut are counted)", async () => {
+  const t = (i) => new Date(Date.parse(T0) + i * 1000).toISOString();
+  const A = M({ opened: Array.from({ length: 15 }, (_, i) => op("A" + String(i).padStart(2, "0"), t(100 + i))) });
+  const B = M({ opened: Array.from({ length: 15 }, (_, i) => op("B" + String(i).padStart(2, "0"), t(i))) });
+  const once = await MG(A, B);
+  assert.equal(items(once, "opened").length, 20); assert.equal(once.counts.openedCut, 10); assert.deepEqual(once.counts.bySection.opened, { add: 5, update: 0, unchanged: 0 });
+  const twice = await MG(once.model, B);
+  assert.deepEqual(items(twice, "opened"), items(once, "opened")); assert.deepEqual(twice.counts.bySection.opened, { add: 0, update: 0, unchanged: 5 });
+});
+
+test("WM4f a conflict whose copy is already present, with the INCOMING note newer: it takes the id (counted as an update, not a conflict) and the copy stays", async () => {
+  const curNote = note(1, "CUR", T1), copyOfCur = { ...curNote, id: copyId(curNote), copy_of: id(1) };
+  const r = await MG(M({ notes: [curNote, copyOfCur] }), M({ notes: [note(1, "INC", T2)] }));
+  assert.deepEqual(items(r, "notes").map((n) => n.text), ["INC", "CUR"]); assert.equal(r.counts.noteConflicts, 0); assert.deepEqual(r.counts.bySection.notes, { add: 0, update: 1, unchanged: 0 });
+});
+
+test("WM14b a model that did not come from the reader is refused as bad-input: a kept entry without a string name and raw, settings that is not an object", async () => {
+  const good = M({});
+  for (const k of [[5], [null], [{ name: "zz_a" }], [{ raw: "1" }], [{ name: 5, raw: "1" }], [{ name: "zz_a", raw: 5 }]]) {
+    for (const side of ["cur", "inc"]) { const bad = clone(good); bad.kept = k; const r = side === "cur" ? await mergeProfile(bad, good) : await mergeProfile(good, bad); assert.equal(r.ok, false, JSON.stringify(k) + side); assert.equal(r.code, "bad-input", JSON.stringify(k) + side); }
+  }
+  for (const s of [undefined, null, 5, "x", []]) { const bad = clone(good); bad.sections.settings = s; const r = await mergeProfile(bad, good); assert.equal(r.ok, false, JSON.stringify(s)); assert.equal(r.code, "bad-input"); }
+});
