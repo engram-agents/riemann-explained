@@ -123,6 +123,16 @@ test("SC1k scanner and parser must agree: a faulty tokenizer (wrong names, order
   BAD(t, "scanner-disagree", { tokenizer: () => "not a list" });
 });
 
+test("SC1l each of the three agreement checks has a case only it can catch (so removing any ONE of them turns a cell red)", () => {
+  // names/order/length/value are checked separately; a faulty tokenizer is built so exactly one of them is wrong
+  const t = file('{"marks":{"a":{"b":1}},"notes":{"v":2}}'); const g = scanProfile(t).members.map(({ name, valueStart, valueEnd }) => ({ name, valueStart, valueEnd }));
+  BAD(t, "scanner-disagree", { tokenizer: () => [g[0]] });                                              // LENGTH only: the first member right, the last one missing
+  const inner = t.slice(g[0].valueStart, g[0].valueEnd); const innerStart = g[0].valueStart + inner.indexOf('{"b"');
+  BAD(t, "scanner-disagree", { tokenizer: () => [{ ...g[0], valueStart: innerStart, valueEnd: innerStart + '{"b":1}'.length }, g[1]] });   // VALUE only: right names, order, count; a span that is valid JSON but the wrong value
+  const same = file('{"marks":{"v":1},"notes":{"v":1}}'); const sg = scanProfile(same).members.map(({ name, valueStart, valueEnd }) => ({ name, valueStart, valueEnd }));
+  BAD(same, "scanner-disagree", { tokenizer: () => [{ ...sg[0], name: "notes" }, { ...sg[1], name: "marks" }] });                            // NAMES only: equal values, so only the name comparison can see it
+});
+
 test("SC3 a very deep value is a refusal, not a stack overflow or a throw", () => {
   const deep = (n, open, close) => open.repeat(n) + close.repeat(n);
   for (const t of [file('{"future_thing":' + deep(200000, "[", "]") + "}"), file('{"future_thing":' + "{\"a\":".repeat(100000) + "1" + "}".repeat(100000) + "}")]) { const r = scanProfile(t); assert.equal(r.ok, false); assert.ok(["not-json", "too-deep"].includes(r.code), r.code); }
