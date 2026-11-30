@@ -1,0 +1,39 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "2893ab090f547d8be8836eb35b93348c4455721f8e9c86351faf543c91444837",
+  "steps": [
+    "d5b71da2d4636073210b2b8f3066613889a81c250391e7f6475cec89f56be8e6",
+    "290f46bcf69c1912064839a7b4be46cc29c436981a9006095e4019c240c8487a",
+    "3956f6be40ba9b1a069ddbcd9ae7c45c7690bebce4138e4175b6869d011244d5",
+    "bc4bae8bba8c92cf0f9b08c28f94293c74e83c3d29f74e88898dbee7e8d905e5",
+    "ccf857207d1fb7636bf43798807f97db76f45c9649fe626b82cd847265af823b",
+    "68357aa9b3509d9b8a2aba81c469ae0b8a9f5b62b6adbfbcc2d4903098c98603",
+    "0f08088991ca1a12f30b43ee4c77542805829c0c68212f1e5675c754143d87bd"
+  ],
+  "uses": [
+    "1c327f9bef3636bb73b8e05abea2e074db3abdbcb323d39079ef16aafb7f8a36",
+    "b8c7b8afa286d4692701c87cbc4626b79b22129cc12094c64360a3473dd17441",
+    "ca4883bb4f4f68ea3183673cb24cf359add8b1300f589812bc1ed01a73af3c33",
+    "30a096d3594dc06dde6348733bc9cffaaeef1ffc67ba258cb6d6a583e1e74fdc",
+    "13756c2a3ba14946b98cc0c7cb5f1ca71ad55b910fdd723e522db2a2228c0656",
+    "e33cd92712c1c7e3dd0581ce9b92a0d76efa3f88d5e91315101aa1d28287ead3",
+    "f913cc3ee9254460f2bdec37374d92c03bf4aa4fab219a651e4c3310725e020a",
+    "857f8fa85dfc6ddd64ced3f42a04a66ddd4c1208c383f3979bc139e7c512f21a",
+    "0d5ef8212eaf7e96ff7769602904adf5021ff51731563d5088c6cb93a6104862",
+    "fb5d338fe2d531a171a8321667a2fd7b798c3a3bb4859a5d050e02b6e988dac8",
+    "8617ebb31984638ee663f95a0e865b47113d81d8853bf01628710c4fcbcfe0e8"
+  ],
+  "not_opened": [
+    "54bf0a52dc07fd5d12159700cd1a9ae45e159e83dc76219dd2b1f4358af91262",
+    "720d37416ab1d9559e2af40e658436f7c9d54f1f55a3a7f7b196aa8ccad04ed8"
+  ],
+  "about": "143aa6a9ccd3bbea2dafab364d6339c6742b39fd04417f41fe2477394fb0facb",
+  "statement": "Let E be a CM field with a primitive root of unity of order 5040 and f infinite places, S admissible filling data of shape 𝔰 over E with prime N, j ≤ ϱ + 1 a rank, c, c′ classes and s a reduction. Let T be a set of rational points that is stable on both sides under the rational Bessel unipotent group, all of cell rank j, with no element over (c, s, c′) of cell rank 0. Then the norm of the cut amplitude sum of T over (c, s, c′) is at most the sum, over the γ ∈ T over (c, s, c′) that are near and the chosen element of their double coset (none unless s agrees), of vol · orbitBound j (maxGauge j c c′ γ). Here vol is the unipotent covolume, and the maximal gauge is the larger of |𝗀(γ)| and N^f · minorNorm j γ, divided by two lattice indices.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "b109791192051c6cef2f57a6986770638b13d04b6f5890ba5908176a29b0f80d"
+  }
+}
