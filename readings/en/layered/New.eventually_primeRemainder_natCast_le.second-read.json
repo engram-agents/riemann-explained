@@ -28,5 +28,6 @@
     "696149509aa1464b784a5632346cc19d4a15c9ef0bfffa0a03afc1d8a05e12e0",
     "e37df92b4b7a6b52d00aae1360284ea08830627a8a49b4846801685ef582566e"
   ],
-  "about": "2d98a9de4c918623348da8fe62e4a47547b26dd4c70112855533e645d8533404"
+  "about": "2d98a9de4c918623348da8fe62e4a47547b26dd4c70112855533e645d8533404",
+  "statement": "For parameters `P` (a modulus `q₀` divisible by `18480` and a prime `d ≡ q₀/2 − 1` modulo `q₀`) and every `ε` with `0 < ε < 1/100`: `R(x) ≤ (64 φ(q₀) + 3) x^(−1/2 + 6ε)` for all large integers `x`."
 }

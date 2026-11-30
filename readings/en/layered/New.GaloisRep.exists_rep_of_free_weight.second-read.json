@@ -29,5 +29,6 @@
     "c180af1780f930ac608c2761bdda8300aeed8cf5a15b01aa0fc660900e24205a",
     "4f45204f76ae1025375b68d61190d2f223b376824484095351122889d814315e"
   ],
-  "about": "862bd2fb791a05791a226ba8c41d83912b23d0c473c79c88d07209f971d78b96"
+  "about": "862bd2fb791a05791a226ba8c41d83912b23d0c473c79c88d07209f971d78b96",
+  "statement": "In the split case, let a form have a cuspidal type at a place `v` above `ℓ`, be spherical off a finite set `U` with Hecke polynomials `Q`, and have weight equal to `κ` at the infinite places of `u` and free at the others. Then a continuous representation has characteristic polynomials `Q` at most Frobenius elements, and it is spherical above `u` with the jumps of `κ` when `u` and its conjugate are off `U`."
 }

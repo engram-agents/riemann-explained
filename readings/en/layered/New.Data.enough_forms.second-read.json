@@ -29,5 +29,6 @@
     "b72e2af2f5e2a4c6201492d30f4ecbe3c81194a2dd16e1ea1bb509679e572ba2",
     "6813b58fda8660c384de30ba97475e66266e53e6511f1b32c3e871eb284c50f3"
   ],
-  "about": "2fc93f6e0764b4e4c3f26b43ed7daeb8e6e255c41a2f7aa640a323266509d0b5"
+  "about": "2fc93f6e0764b4e4c3f26b43ed7daeb8e6e255c41a2f7aa640a323266509d0b5",
+  "statement": "The target has dimension `d ≥ 1`, and there is a set `t` of translates with `#t · dim src ≤ 5 d log(1 + 2 b^2)` such that the spaces `s𝔭 src`, for `s` in `t`, span at least `(1 - 4/b^2) d` dimensions."
 }

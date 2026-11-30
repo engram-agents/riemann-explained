@@ -28,5 +28,6 @@
     "14cc548cd12d5fd574b75a9c820d042e1964168861de9b6156ea098da971a986",
     "a28a821a811a088155bf3036183bb2c9f4e2ef009fe30a0e0e5ef37942212610"
   ],
-  "about": "7b5e4058c6f865a0179e622a8841467f66d6557f72b814265e5b7137a74f8d2d"
+  "about": "7b5e4058c6f865a0179e622a8841467f66d6557f72b814265e5b7137a74f8d2d",
+  "statement": "The ramified source forms are spanned by the forms `φ` that are integral at every prime `l` and `l`-adic place and satisfy `‖Θ₁ s𝔭 φ‖_σ^2 ≤ exp(M - m rem + f a (log b)^4)` for every translate `s` and every automorphism `σ` of `ℂ`, where `M` is the main amount and `rem` the total remainder."
 }

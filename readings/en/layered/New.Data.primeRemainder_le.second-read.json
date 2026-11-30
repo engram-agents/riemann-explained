@@ -29,5 +29,6 @@
     "0cc6de93c9296046f5c701ea8344d841f0dc06d1cc4f2e568cbf7f6dba6fa99a",
     "bf8ec21965f50b252f6719d4b99339b7e32350ad2f121c7e94018f4a243ec327"
   ],
-  "about": "212a3a5e5c2f9fbc3a1f58bfb6ef2702ba6e945df96972b74d1ecf73f6068693"
+  "about": "212a3a5e5c2f9fbc3a1f58bfb6ef2702ba6e945df96972b74d1ecf73f6068693",
+  "statement": "For parameters `P` and admissible data `D` with scales `x`, `x₁`, `b` and `m` lifts: `R(x) ≤ φ(q₀) log⁶ b / m + |R(x₁)| + log b · |R₁(x₁)|`, where `R` is the remainder modulo `q₀` and `R₁` the one modulo `1`."
 }

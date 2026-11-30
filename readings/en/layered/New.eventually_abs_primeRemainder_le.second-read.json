@@ -27,5 +27,6 @@
     "9f874b66084b90612d8394721e1cd3e634beee83cd7ac44f85b631f8c4001a97",
     "95902bd8b27d80981075123008e6523bae26d8ef5a4bb52fe64d974077b4bf5b"
   ],
-  "about": "c05de858ecdc549495b533071a0f30f561c8209a6c55538a42aa2b9015edf839"
+  "about": "c05de858ecdc549495b533071a0f30f561c8209a6c55538a42aa2b9015edf839",
+  "statement": "For `d` odd and `q ≥ 1` prime to `d`: for every natural number `B`, `|R_q(y)| ≤ (log y)^{-B}` for all large `y`."
 }

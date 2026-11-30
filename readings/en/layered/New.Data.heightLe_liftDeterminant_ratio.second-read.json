@@ -35,5 +35,6 @@
     "2ad9fbaefc19e1d63a45b9f53aa086375bfe3f0b9897647cdc6fc73dd3649d34",
     "a78529f4102a781717ddc212bb860941780bc00774fed99accdc4d3875425dba"
   ],
-  "about": "54dacc007a19abcd865c359757856986b29b3a86781682df486ea8a97cc86d17"
+  "about": "54dacc007a19abcd865c359757856986b29b3a86781682df486ea8a97cc86d17",
+  "statement": "For a regular family of twists `ξ_ι` and a lift `j`, the ratio `Z_j(1)/Z_j(ξ_ι^j)` of the Gram determinants of the untwisted and the twisted `j`-th lift has height at most `d k (log b · denominatorBudget − directionAmount)`."
 }

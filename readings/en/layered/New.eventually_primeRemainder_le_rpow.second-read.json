@@ -31,5 +31,6 @@
     "2bed1ce7fbe8d1cc10db934e7147a89aa36743224f2ae410433a0152fbfd811e",
     "a88f385aae82d60992d810704933deebad90157d7fa019da35a0360db91d5904"
   ],
-  "about": "2eaf05f76413498d345945445bfa5225f5a83db1f83bc7ed4d4ad532fa9fbd67"
+  "about": "2eaf05f76413498d345945445bfa5225f5a83db1f83bc7ed4d4ad532fa9fbd67",
+  "statement": "For every `q₀ ≥ 1` divisible by `18480`, every prime `d` with `d ≡ q₀/2 − 1` modulo `q₀`, and every `ε > 0`: `R(y) ≤ y^(−1/2 + ε)` for all large real `y`, where `R` is the remainder modulo `q₀` built from `d`."
 }
