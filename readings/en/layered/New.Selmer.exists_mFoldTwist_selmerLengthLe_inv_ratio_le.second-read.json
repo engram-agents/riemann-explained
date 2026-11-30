@@ -1,0 +1,27 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "4f00b94654709273c6e8ab9588bd73b3ac3cf2dd6ed642dc98406f9b00374a4d",
+  "steps": [
+    "595725fd0f603a88c9a1680836edd79f487e966ecd8f94fc4f5cdca42c63e133",
+    "2f1d13dffe12b8a9d0ffa5f65afa9406ec7bc85fe4aadeec199b4610effccd6c",
+    "f6feae76ecac46b60d6a053d70711e69491720e65fe7f52cce5f715dd4e02f0a"
+  ],
+  "uses": [
+    "67697ed46ab819fe8d22e6e9a45b8914663e893a1809cb495b6dff4439015d6e",
+    "1da0f575c6b6402c36e23c5a714000e82882cc86f3636edadd4eb15680b33bf9",
+    "a0074d72eed587baff4b9556773b33ad8ac2bed6d52e3867cbd9c9b959d201a4",
+    "6697bd03fc20f426f8caa525fff623dd8ac84d7c0bb91a64e19d02d2369bf96a",
+    "9838d973e924fbfc73330ef102d482870eef513c401320f4db00437b3b1627a0",
+    "04aedc529ac6a7b981363ee5b8c005255e9024bbe54f467299cd92f9c9223469",
+    "4188cb9caa3bea8aeae19085d4bdd44e3b810f951cee5a4b4e9993a9ba30853b",
+    "31e32166516c78f816d1164effd282ff8d3ab34994fe8b37ac52f55e31ac5b77"
+  ],
+  "not_opened": [
+    "654e5572a4ae1bf5bd85cb431bd7c2fc46ec623e8e4f65b78de91b5e93db0d31",
+    "db420eb6a71c43afc21982e43dc44ca014560b8dbd59f15f9f74d31146635ffc"
+  ],
+  "about": "e78936290da6e85d92f3649119354dbe7c0b3c8e731fdd7140592d33b02c6f67",
+  "statement": "For admissible data, field E, rank r, m lifts, f infinite places, level N, level primes p₀, p₁, a prime ℓ with ι : ℂ ≅ ℚ̄_ℓ, and finitely many ℓ-adic Galois representations of E of rank r or 1, each like a main summand, some m-fold twist τ makes each ϑ = τ^j, 1 ≤ j ≤ m, ψ the ℓ-adic avatar of ϑ⁻¹, have: its modulus auxiliary for the places dividing ℓ p₀ p₁ N, ψ anticyclotomic there with Σ v_ℓ(ψ(σ_w) − 1) ≤ e′ for some tame generators σ_w; each representation twisted by ψ with a lattice on which some γ is a scalar, its crystalline Selmer group over Frac(O)/O, zero at γ, of length ≤ e′ for large O; and for each critical pair (ν, z) ramified exactly at the chosen places and sign s, the inverse L-ratio of norm ≤ ℓ^e′ at ι. Here e′ = (4f + 3) r v_ℓ(#G) + 2^(−ℓ), #G the chosen group order."
+}
