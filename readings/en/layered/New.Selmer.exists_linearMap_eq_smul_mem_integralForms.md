@@ -21,7 +21,7 @@
 - The diagonal operator on a type: `diagOp(s′)` after the type projection multiplies a form of a system `x` in that range by `ιℓ⁻¹(s′(x))`. {lean New.Selmer.diagOp_toSmoothForm_typeProjection}
 - Killing what is not lifted: if `s′` vanishes at every system that contains a nonzero lift generator, `diagOp(s′)` kills the type component of every form in the span of the lift generators. {lean New.Selmer.diagOp_typeProjection_eq_zero_of_mem_span}
 - Agreement at the weak lifts: for `y` orthogonal to the false lifts, if every nonzero system form of type `c` outside a module `M` is a weak lift, the type component of `y` minus its projection to `Z` lies in `M`. {lean New.Selmer.typeProjection_sub_starProjection_mem_of_isOrthogonalToFalseLifts}
-- The valuation: `v_ℓ(a) = −log_ℓ |a|`, `∞` at `0`. {lean New.ellVal}
+- The valuation: `v_ℓ(a) = −log_ℓ |a|` in `[0, ∞]`, normalised by `v_ℓ(ℓ) = 1`: `∞` at `0`, and `0` when `|a| ≥ 1`. {lean New.ellVal}
 
 ## Proof
 1. The span of the lift generators with no bound is `Z`, since they lie in `Z` and span it. {lean lines 1047-1048}
