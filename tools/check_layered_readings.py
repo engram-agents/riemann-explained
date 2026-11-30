@@ -71,8 +71,8 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      page's own limits), an
      `order` or `about` that is not 64 lowercase hex, `steps`, `uses` or `not_opened` that is not a list (an object keyed by
      path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex, a key
-     repeated in any object, JSON nested too deep to read.
-     Also for the OPTIONAL key `statement` (at `<id>#statement`). Absent, nothing changes: it is not required. Present, it must
+     repeated in any object, JSON nested too deep to read, or a bad value of the OPTIONAL key `statement`, as follows.
+     `statement` (reported at `<id>#statement`): absent, nothing changes, for it is not required. Present, it must
      be a JSON string (null, a number, a bool, a list and an object are refused) that is not blank after `str.strip()`, non-ASCII
      white space such as U+3000 included; a value that fails this gets that one line (`must be a non-empty string`) and no other
      `statement` line. The rest is judged on the value as written, never stripped, one line for each rule broken: at most 800
@@ -2502,13 +2502,15 @@ def _selftest_cases():
         return _eq([said(v) for v in bad], [[ST_STRING]] * len(bad))
 
     @case("STM4", "[X] a `statement` is at most 800 code points of the value as written: 800 pass, 801 is `has 801 characters (limit 800)`; 800 of U+1D4AB (1600 UTF-16 units, 3200 UTF-8 bytes) and 800 of U+00E9 pass; "
-                  "spaces at the end count. Catches: a limit of 799 or 801, UTF-16 units or UTF-8 bytes counted, a length taken after strip, a message with no count")
+                  "spaces at the end count. Nothing is normalised and a combining mark counts: 400 of `e` + U+0301 pass, 401 are 802. "
+                  "Catches: a limit of 799 or 801, UTF-16 units or UTF-8 bytes counted, a length taken after strip or after NFC, combining marks skipped, a message with no count")
     def _():
         wide = "\U0001d4ab"
         assert len(wide * 800) == 800 and len((wide * 800).encode("utf-16-le")) // 2 == 1600
-        good = ["a" * 800, wide * 800, "\u00e9" * 800]
-        bad = ["a" * 801, wide * 801, "a" * 799 + "  ", "a" * 1234]
-        return _eq(([said(v) for v in good], [said(v) for v in bad]), ([[]] * len(good), [[st_long(801)], [st_long(801)], [st_long(801)], [st_long(1234)]]))
+        decomposed = "e\u0301"
+        good = ["a" * 800, wide * 800, "\u00e9" * 800, decomposed * 400]
+        bad = ["a" * 801, wide * 801, "a" * 799 + "  ", "a" * 1234, decomposed * 401]
+        return _eq(([said(v) for v in good], [said(v) for v in bad]), ([[]] * len(good), [[st_long(n)] for n in (801, 801, 801, 1234, 802)]))
 
     @case("STM5", "[X] a `statement` is one paragraph: LF, CR, VT, FF, U+0085, U+2028 and U+2029, each inside, at the end and at the start, and CR LF, are exactly one LREAD-SIDECAR saying `holds a line break`, with no second line for the same character. "
                   "Catches: the check made after strip, `splitlines()` giving more than one line as the whole test (one trailing break passes), LF and CR only, a break also reported as a control character")
@@ -2523,9 +2525,11 @@ def _selftest_cases():
         bad = [v for c in chars for v in ("One" + c + "two.", "One two." + c, c + "One two.")]
         return _eq([said(v) for v in bad], [[ST_CTRL]] * len(bad))
 
-    @case("STM6b", "[X,R] the faults of one `statement` are all listed: over the limit, a line break and a TAB are three lines. Catches: a chain that stops at the first fault")
+    @case("STM6b", "[X,R] the faults of one `statement` are all listed: over the limit, a line break and a TAB are three lines; and a bad `date` beside a bad `statement` is both lines. "
+                   "Catches: a chain that stops at the first fault, `statement` judged only when the sidecar has no earlier fault")
     def _():
-        return _eq(said("a" * 798 + "\n\t!"), [st_long(801), ST_BREAK, ST_CTRL])
+        both = side(date="2026-02-30", top={"statement": "One\ttwo."})
+        return _eq((said("a" * 798 + "\n\t!"), both), ([st_long(801), ST_BREAK, ST_CTRL], ["LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day", ST_CTRL]))
 
     @case("STM7", "[X] a repeated `statement` key is exactly one LREAD-SIDECAR from the duplicate-key rule, though each value is good. Catches: the last value taken silently")
     def _():
