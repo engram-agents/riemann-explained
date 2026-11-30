@@ -71,7 +71,15 @@ CONTRACT (cases are named by these tags; the self-test plants one small reading 
      page's own limits), an
      `order` or `about` that is not 64 lowercase hex, `steps`, `uses` or `not_opened` that is not a list (an object keyed by
      path is the old shape and the message says the new one) or that holds an entry that is not 64 lowercase hex, a key
-     repeated in any object, JSON nested too deep to read.
+     repeated in any object, JSON nested too deep to read, or a bad value of the OPTIONAL key `statement`, as follows.
+     `statement` (reported at `<id>#statement`): absent, nothing changes, for it is not required. Present, it must
+     be a JSON string (null, a number, a bool, a list and an object are refused) that is not blank after `str.strip()`, non-ASCII
+     white space such as U+3000 included; a value that fails this gets that one line (`must be a non-empty string`) and no other
+     `statement` line. The rest is judged on the value as written, never stripped, one line for each rule broken: at most 800
+     code points (Python `len`, so a character outside the basic plane counts 1; the message gives the count and the limit); it
+     is one paragraph, so it holds no LF, CR, VT, FF, U+0085, U+2028 or U+2029, at the end or anywhere else (`holds a line
+     break`); and it holds no OTHER character of Unicode category Cc or Cf, such as TAB, U+001C-001F, U+200B, a bidi control or
+     U+FEFF (`holds a control or format character`). There is no other rule on its content.
  I   The id of a reading (its file stem; a Lean qualified name such as `New.Foo.bar'`) must be a safe file name on Linux, macOS and Windows,
      and is refused, never escaped: only ASCII letters, digits, `_`, `.` and `'`, not empty, not starting or ending with `.`, the part
      before its first dot not a Windows device name (CON PRN AUX NUL COM1 to COM9 LPT1 to LPT9, any letter case), at most 200 characters
@@ -477,6 +485,8 @@ def _read_file(path):
 
 
 MAX_NAME = 80
+MAX_STATEMENT = 800                                        # code points of a sidecar's optional `statement`
+LINE_BREAKS = "\n\r\x0b\x0c\x85\u2028\u2029"               # what a `statement`, one paragraph, may not hold
 
 
 def _real_day(text):
@@ -555,7 +565,22 @@ def _sidecar(out, path):
                     out.add("LREAD-SIDECAR", k, f"entry {i} of `{k}` is not 64 lowercase hex digits")
     if "about" in data and not (isinstance(data["about"], str) and HEX64.fullmatch(data["about"])):
         out.add("LREAD-SIDECAR", "about", "`about` must be one sha256 hex string (64 lowercase hex digits)")
+    if "statement" in data:
+        _statement_checks(out, data["statement"])
     return data
+
+
+def _statement_checks(out, v):
+    """The optional `statement`, looked at as written (never after strip, which would hide a break or a tab at either end)."""
+    if not (isinstance(v, str) and v.strip()):
+        out.add("LREAD-SIDECAR", "statement", "key `statement` must be a non-empty string")
+        return
+    if len(v) > MAX_STATEMENT:
+        out.add("LREAD-SIDECAR", "statement", f"key `statement` has {len(v)} characters (limit {MAX_STATEMENT})")
+    if any(c in LINE_BREAKS for c in v):
+        out.add("LREAD-SIDECAR", "statement", "key `statement` holds a line break (it is one paragraph)")
+    if any(c not in LINE_BREAKS and unicodedata.category(c) in ("Cc", "Cf") for c in v):
+        out.add("LREAD-SIDECAR", "statement", "key `statement` holds a control or format character")
 
 
 SAFE_ID = re.compile(r"[A-Za-z0-9_.']+")
@@ -2446,6 +2471,79 @@ def _selftest_cases():
         bad = ["2026-02-30", "2023-02-29", "2026-2-3", "2026-02-3", "20261128", "2026-11-28T00:00", " 2026-11-28", "2026-11-28 ", "2026-11-28\n", "2026-11-28\t", "0000-01-01", "\u0662\u0660\u0662\u0666-11-28"]
         line = ["LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day"]
         return _eq((ok, [side(date=d) for d in bad]), ([[], []], [line] * len(bad)))
+
+    # ---- X again: the optional `statement`
+    def said(value):
+        return side(top={"statement": value})
+
+    def st_line(what):
+        return "LREAD-SIDECAR toy#statement key `statement` " + what
+
+    ST_STRING, ST_BREAK, ST_CTRL = st_line("must be a non-empty string"), st_line("holds a line break (it is one paragraph)"), st_line("holds a control or format character")
+    BREAKS = ["\n", "\r", "\x0b", "\x0c", "\u0085", "\u2028", "\u2029"]
+
+    def st_long(n):
+        return st_line("has %d characters (limit 800)" % n)
+
+    @case("STM1", "[X] `statement` is optional: with no such key, and with a good one, a sidecar gives no refusal and the same report. Catches: the key required, an absent key judged like an empty one, a status that depends on it")
+    def _():
+        return _eq((_rd(BASE_MD, GOOD_SC), _rd(BASE_MD, _js(_sc(top={"statement": "Every sum is bounded."})))), (([], FULL_READ), ([], FULL_READ)))
+
+    @case("STM2", "[X] a `statement` that is present and not a string (null, a number, a bool, a list, an object, the falsy ones too) is exactly one LREAD-SIDECAR at `toy#statement`. "
+                  "Catches: a truthiness or `.get` test that takes null for absent, a falsy value let through, a value turned into text with `str`")
+    def _():
+        bad = [None, 0, 5, 1.5, True, False, [], ["Every sum is bounded."], {}, {"en": "Every sum is bounded."}]
+        return _eq([said(v) for v in bad], [[ST_STRING]] * len(bad))
+
+    @case("STM3", "[X] a `statement` that is blank after `str.strip()` (empty, spaces, U+3000 and other non-ASCII white space; line breaks and tabs only too) is exactly one LREAD-SIDECAR, the blank one and no other. "
+                  "Catches: a test for the empty string only, a strip of ASCII spaces only, an empty string taken for an absent key")
+    def _():
+        bad = ["", " ", "     ", "\u3000", "\u3000\u3000", "\u00a0\u2003 \u3000", " \t\n ", "\u2028"]
+        return _eq([said(v) for v in bad], [[ST_STRING]] * len(bad))
+
+    @case("STM4", "[X] a `statement` is at most 800 code points of the value as written: 800 pass, 801 is `has 801 characters (limit 800)`; 800 of U+1D4AB (1600 UTF-16 units, 3200 UTF-8 bytes) and 800 of U+00E9 pass; "
+                  "spaces at the end count. Nothing is normalised and a combining mark counts: 400 of `e` + U+0301 pass, 401 are 802. "
+                  "Catches: a limit of 799 or 801, UTF-16 units or UTF-8 bytes counted, a length taken after strip or after NFC, combining marks skipped, a message with no count")
+    def _():
+        wide = "\U0001d4ab"
+        assert len(wide * 800) == 800 and len((wide * 800).encode("utf-16-le")) // 2 == 1600
+        decomposed = "e\u0301"
+        good = ["a" * 800, wide * 800, "\u00e9" * 800, decomposed * 400]
+        bad = ["a" * 801, wide * 801, "a" * 799 + "  ", "a" * 1234, decomposed * 401]
+        return _eq(([said(v) for v in good], [said(v) for v in bad]), ([[]] * len(good), [[st_long(n)] for n in (801, 801, 801, 1234, 802)]))
+
+    @case("STM5", "[X] a `statement` is one paragraph: LF, CR, VT, FF, U+0085, U+2028 and U+2029, each inside, at the end and at the start, and CR LF, are exactly one LREAD-SIDECAR saying `holds a line break`, with no second line for the same character. "
+                  "Catches: the check made after strip, `splitlines()` giving more than one line as the whole test (one trailing break passes), LF and CR only, a break also reported as a control character")
+    def _():
+        bad = [v for c in BREAKS for v in ("One" + c + "two.", "One two." + c, c + "One two.")] + ["One\r\ntwo.", "One two.\r\n"]
+        return _eq([said(v) for v in bad], [[ST_BREAK]] * len(bad))
+
+    @case("STM6", "[X] any other character of category Cc or Cf in a `statement`, inside, at the end and at the start, is exactly one LREAD-SIDECAR saying `holds a control or format character`: TAB, NUL, ESC, U+001C to U+001F (`splitlines` and `strip` take some of them "
+                  "for breaks and space; this rule calls them controls), U+007F, U+0080, U+009F, U+00AD, U+200B, U+200E, U+202E, U+2066, U+2069, U+FEFF. Catches: Cc without Cf, Cf without Cc, TAB allowed, the check made after strip")
+    def _():
+        chars = ["\t", "\x00", "\x1b", "\x1c", "\x1d", "\x1e", "\x1f", "\x7f", "\u0080", "\u009f", "\u00ad", "\u200b", "\u200e", "\u202e", "\u2066", "\u2069", "\ufeff"]
+        bad = [v for c in chars for v in ("One" + c + "two.", "One two." + c, c + "One two.")]
+        return _eq([said(v) for v in bad], [[ST_CTRL]] * len(bad))
+
+    @case("STM6b", "[X,R] the faults of one `statement` are all listed: over the limit, a line break and a TAB are three lines; and a bad `date` beside a bad `statement` is both lines. "
+                   "Catches: a chain that stops at the first fault, `statement` judged only when the sidecar has no earlier fault")
+    def _():
+        both = side(date="2026-02-30", top={"statement": "One\ttwo."})
+        return _eq((said("a" * 798 + "\n\t!"), both), ([st_long(801), ST_BREAK, ST_CTRL], ["LREAD-SIDECAR toy#sidecar key `date` is not a real YYYY-MM-DD day", ST_CTRL]))
+
+    @case("STM7", "[X] a repeated `statement` key is exactly one LREAD-SIDECAR from the duplicate-key rule, though each value is good. Catches: the last value taken silently")
+    def _():
+        text = _js(_sc(top={"statement": "Second."})).replace('{"by": "Ada",', '{"statement": "First.", "by": "Ada",', 1)
+        assert text.count('"statement"') == 2
+        return _eq(_rd(BASE_MD, text)[0], ["LREAD-SIDECAR toy#sidecar duplicate key `statement`"])
+
+    @case("STM8", "[X] ordinary maths text passes as a `statement`: backticks, U+2264, U+2260, U+1D4AB, U+03C7, quotes, backslashes, markdown-looking text, many sentences, no-break and ideographic spaces, a combining mark, a private-use character. "
+                  "Catches: a markup, sentence-count, marker or wording rule, an over-strict character rule (Zs, Mn, every category C*)")
+    def _():
+        good = ["For every `\u03c7` and `\U0001d4ab`: `a \u2264 b` and `b \u2260 0`.", "He said \"bounded\", or 'small' \u201chere\u201d.", r"A backslash: \chi, \\ and a literal \n are text.",
+                "# Not a heading **bold** [link](x) <b>tag</b> ```code``` $x$ {lean Toy.x} {ai} - item, line 12 of Toy.lean", "One. Two. Three. Four? Five!",
+                "a\u00a0b\u3000c x\u0301 \ue000", "  Spaces at both ends.  "]
+        return _eq([said(v) for v in good], [[]] * len(good))
 
     # bounded, contained input
     MIB = 1048576

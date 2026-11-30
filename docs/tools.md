@@ -576,6 +576,11 @@ The module is importable:
 `check_reading(md_path, sidecar_path=None, statement_id=None)` returns `(refusals, report)`. A run writes nothing in the folder it reads; its self-test uses, and removes, folders in the system's temporary directory. `misnamed` refusals are of exactly two kinds: a reading whose extension is `.md` in another letter case, and a sidecar whose name differs from `<id>.second-read.json` only by letter case or by `_` for `-`. A file named exactly `.md` or `.second-read.json` is refused for having no statement id. Other near-misses (`.bak`, a trailing `~`, `.markdown`, a trailing dot) are not read and not reported.
 `python3 tools/check_layered_readings.py DIR` and `python3 tools/check_layered_readings.py --selftest`
 
+For that check, a sidecar may also carry `statement`; it is not required. When present it is one paragraph of text: a string,
+not blank, at most 800 code points, with no line break (LF, CR, VT, FF, U+0085, U+2028, U+2029) and no other control or format
+character (Unicode category Cc or Cf), judged on the value as written, else `LREAD-SIDECAR <id>#statement`. There is no other
+rule on its content: the sentence and length limits of the reading's text do not apply to it.
+
 **`tools/check_layered_readings.py --items PATH`** prints the hashes the tool itself derives, so a second reader signs a sidecar over the
 tool's own view and not over a private model of the hash rule. PATH is a reading's `.md` file or a folder of readings; `--items` is given once,
 with no value (twice, with `=value`, with no PATH, with two PATHs, or with `--selftest` is a usage error, exit 2). For each reading with no refusal
