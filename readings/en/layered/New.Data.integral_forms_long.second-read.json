@@ -39,5 +39,6 @@
     "c07e1bffe39afa254dfaf5d4a7dc039cde1fe2b262bf3ab948390bc04197b57f"
   ],
   "about": "c40310122e6a59c68888f68b1df9f59f72040927a9ff034c786747e2cd728139",
-  "statement": "Let `y_1, …, y_n` be linearly independent target forms with `n ≥ (1 - 4/b^2) d`. If `y` has index at most `δ` and covolume at most `c`, then `c + 2 δ ≥ d (M - 3 E)`, where `M` is the main amount and `E = f a (log b)^4`."
+  "statement": "Let `y_1, …, y_n` be linearly independent target forms with `n ≥ (1 - 4/b^2) d`. If `y` has index at most `δ` and covolume at most `c`, then `c + 2 δ ≥ d (M - 3 E)`, where `M` is the main amount and `E = f a (log b)^4`.",
+  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "96fa93412c84b476f04b23f746de1030e2d74c7e9d4ddb83efb224d8744bd5b9"}
 }

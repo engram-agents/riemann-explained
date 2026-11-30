@@ -39,5 +39,6 @@
     "9323690de499f53a981975b53ef91ec8f99b9ff50f5bfebb825a0a35e1fb556b"
   ],
   "about": "c5552691357ad0290ae41dc20a4a7c75b7aa9887895cc72324a4955a09e3975e",
-  "statement": "For a stationary position of `U(η)` in `U(ε)`, a group `S` that maps properly onto the group `R` of the position, and a right invariant measure `ν` on `S` that is finite on compact sets: the `ν`-volume of the set where `‖g‖, ‖g'‖ ≤ β + 1` is at most `β^(20 N²)` times the absolute value of the integral over `S` of `c_l(g) · conj(c_k(g')) · exp(conj(σ) − σ)`."
+  "statement": "Let `(v, i₀)` be a stationary position of `U(η)` in `U(ε)`, both of positive rank, for `l`, `k`: `l` steep for some `B ≥ 1`; `k`'s weights zero on the common coordinates (where `η` is `+1`), `≥ 0`, and `≤ 3B` unless `U(η)` is compact; `l`, `k` with gap margin `h` and entries `|·| ≤ L`; `N` the sum of the ranks, `β ≥ 10^12`, `β ≥ N + L`, `h ≥ 10^30 (N² log β)³`. Let `s ↦ (g, g′)` be a homomorphism to `U(ε) × U(η)` from a group `S` with a Borel topology and measurable product, `s ↦ g` proper onto the group of the position, `g − 1` lowering the flag of `v` with coefficient sum `σ(s)`, `g` acting by `g′` on the image of `i₀` modulo `v₁, …, v_d`. For right invariant `ν` finite on compacts, the volume where `‖g‖, ‖g′‖ ≤ β + 1` is at most `β^(20 N²) |∫_S c_l(g) conj(c_k(g′)) exp(conj σ − σ) dν|`.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "316d4aa8c673a02e9eedebf69c8a857703696b3ae3ea9f090fc1e50af8b60f4c"}
 }

@@ -50,5 +50,6 @@
     "c180af1780f930ac608c2761bdda8300aeed8cf5a15b01aa0fc660900e24205a"
   ],
   "about": "7cc2deb5c8b3172d4122f6e9e574838b8d9ffa40ef1dfa5e0729cd6c885d02bd",
-  "statement": "Let `E` be a CM field with a primitive 5040th root of unity that contains `ℚ(√−D)`, `D ≡ 3` modulo `4`, and let `a` be odd. If `u` and every place above `ℓ` lie over split primes of `ℚ(√−D)` prime to `D`, then every eigenform of any weight on the standard definite unitary group of rank `a` has an attached `ℓ`-adic Galois representation. If the form is spherical at `u`, every attached representation is good at the places over `u`, has the jumps of the weight and, at a split `u`, is killed by the Hecke polynomial on geometric Frobenius."
+  "statement": "Let `E` be a CM field with a primitive 5040th root of unity that contains `ℚ(√−D)`, `D ≡ 3` modulo `4`, and let `a` be odd. If `u` and every place above `ℓ` lie over split primes of `ℚ(√−D)` prime to `D`, then every eigenform of any weight on the standard definite unitary group of rank `a` has an attached `ℓ`-adic Galois representation. If the form is spherical at `u`, every attached representation is good at the places over `u`, has the jumps of the weight and, at a split `u`, is killed by the Hecke polynomial on geometric Frobenius.",
+  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "fe505724f7ca6ba49d0fd6432565f171af11a455faf8f72d2de5cab1686c783b"}
 }

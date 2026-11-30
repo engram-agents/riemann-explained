@@ -79,5 +79,6 @@
     "c180af1780f930ac608c2761bdda8300aeed8cf5a15b01aa0fc660900e24205a"
   ],
   "about": "5a12d9bfcbd4dd3afa910d42ced27fd63a631816f4dde9b0d53cdb8340fc2640",
-  "statement": "Under the hypotheses of the representations of a cuspidal type other than the free jumps, for each complex embedding `τ₀` of `E` some continuous `ℓ`-adic representation is spherical above the places of most Frobenius data, above `v`, and above `w'` when `w'` and its conjugate are off `S`. There the jumps of `κ` at `τ₀` occur among its jumps, with no condition at the other embeddings, and `ι P` kills its geometric Frobenius elements."
+  "statement": "Under the hypotheses of the representations of a cuspidal type other than the free jumps, for each complex embedding `τ₀` of `E` some continuous `ℓ`-adic representation is spherical above the places of most Frobenius data, above `v`, and above `w'` when `w'` and its conjugate are off `S`. There the jumps of `κ` at `τ₀` occur among its jumps, with no condition at the other embeddings, and `ι P` kills its geometric Frobenius elements.",
+  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "9f0c1394330d4c3b0085402fd29fab32adab8f5914e456468f0f1e12e0a1ec50"}
 }
