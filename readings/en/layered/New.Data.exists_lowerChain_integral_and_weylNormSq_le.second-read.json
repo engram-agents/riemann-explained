@@ -1,0 +1,32 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "c9d75fbf4c31bb42d45f81d4a417018a97685bfa5edbe75e3ead80865f9e8b2e",
+  "steps": [
+    "0bd95db1866b82771b754b16f11936a18a9a5521bd0331386413aea87b564fd6",
+    "2eafbbd0ab3ec32fc6c89cd28999537faf37069075237b10abab749b33a09dd9",
+    "5b38487c9ab1b50c88013987ebcae617a2da8c26d6fdb752a9dcdeacde46f01e",
+    "ceae6041aec90b99ae403a5b446fccc73541d1680a619a931abfcb5fe958fee2"
+  ],
+  "uses": [
+    "7fc26eaf2b58a838c8a9a61bfdbe0de7f63810afec6af31e038c10bd339bd82d",
+    "ac951099e0818e72b3ed9921a1000df713706386337de15b8016feb657cb1024",
+    "f6c31d23ad4fe6a6075e9cc26a734c5f798c66df480e947f9797a7fa85271052",
+    "da5640cefc4842e839a8974a071da3393b590ab75b6d5a63a10d2f139c7a5fa6",
+    "6e643aedf7a63280ac4b0fe7d9ac01b6ca338143453abb7baf8017696eed7583",
+    "81eeeb237d09eebc2d08085e4cbe42ac6929f95cfddc103e8688e03e906af2cf",
+    "78c5c6ec3a573a0054f12a6d23beb3ddc69aeaeed3991bb5b0c1a7d1b267f3ed",
+    "0950feaa7616d21d4649213a8a489ff53f6e9024ae72539f7b080e085278dfd6",
+    "b6b336f0ca7a1e16cf139948ad378794e981a924e68fb7fa7a4036fed6f802d4",
+    "6060c06036eb0ff2db6c20fb551de3db46a9f9168734dbfb4264ccd454b29054",
+    "8dde430cea86320c72448f860566e26affb68440c9054e50e942129c078d513d"
+  ],
+  "not_opened": [
+    "cf3eeca4885d3b11bdcd53c424e2532c7c771fba0756470b76e1ec3fc59e9579",
+    "a2f04468415a80495e48b485cc3ae8c678dcfd4408dcb5a1226f8d6dcf7cf25d"
+  ],
+  "about": "356ea57a830882e076f79f0ca0c605d8fd673e768386e7051181e1c73f43fd0f",
+  "statement": "For admissible data with sizes x, b and m lifts, there are nonzero constants c(ϑ), one for each m-fold twist ϑ, of size the product of the m² turn ratios up to a constant and a power of the norm N(ϑ) of its places, a ℂ-linear map r from the grid-level forms onto the forms of principal level on Y₀, and s ≠ 0, such that for every grid-level form φ: (a) for every twist ϑ, prime p prime to N(ϑ) and place above p, if the algebraic form of φ has gauge at most 1 at every point, then (c(ϑ)/c(1)) times the chain of lifts of s r φ for ϑ is integral there; (b) for each automorphism σ of ℂ and real B, if the σ-conjugates of the values of the algebraic form of φ have squared norm at most B, those of the chain of lifts of s r φ at the trivial twist have squared norm at most exp(2 x^201 b²) B.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "3450ec031f14f5364779d4bdfe5e2d207a8a590e72e04979b5edff49c3388919"}
+}
