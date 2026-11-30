@@ -4,7 +4,7 @@
    The text is parsed once, by scanProfile (profilescan.js). This module works on that parsed value and on each member's raw slice, and parses nothing itself. */
 import { isAddress } from "./marks.js";
 import { parseNoteRecord } from "./privatenotes.js";
-import { scanProfile } from "./profilescan.js";
+import { scanProfile, MAX_BYTES } from "./profilescan.js";
 
 export const ENVELOPE_V = 1;
 export const KEPT_MAX_EACH = 262144;
@@ -12,7 +12,9 @@ export const KEPT_MAX_TOTAL = 1048576;
 export const SECTION_VERSIONS = Object.freeze({ marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1 });
 /* one source for every refusal sentence; none holds file text, a path or a stack */
 export const MESSAGES = Object.freeze({
-  "bad-input": "The profile text must be a string, and a given size must be a whole number of bytes.",
+  "bad-input": "The profile input is not in the expected form: reading needs the text as a string and a whole number of bytes; saving needs a profile object, a list of kept sections, and a valid save time.",
+  "bad-model": "This profile cannot be saved because it would not read back exactly as it is, so nothing was written.",
+  "too-big-to-save": "The profile is larger than the 10 MiB limit, so it was not saved.",
   "too-big": "The profile file is larger than the 10 MiB limit, so it was not read.",
   "bom": "The profile file starts with a byte-order mark, which is not allowed.",
   "not-json": "The profile file is not valid JSON.",
@@ -266,5 +268,77 @@ export function readProfile(text, opts) {
     return read(text, opts);
   } catch (_e) {
     return { ok: false, code: "internal", message: MESSAGES.internal };
+  }
+}
+
+/* ---- PART B: writing a profile file. The text is built, then read back with readProfile; anything that does not come back exactly is refused. ---- */
+const KNOWN_ORDER = ["marks", "notes", "bookmarks", "opened", "stopped", "settings"];
+
+/* structural equality of two JSON-like values, iterative (no recursion on depth) */
+function sameValue(a, b) {
+  const stack = [[a, b]];
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    if (x === null || y === null || typeof x !== "object" || typeof y !== "object") { if (!Object.is(x, y)) return false; continue; }
+    if (Array.isArray(x) !== Array.isArray(y)) return false;
+    const kx = Object.keys(x);
+    if (kx.length !== Object.keys(y).length) return false;
+    for (const k of kx) {
+      if (!hasOwn(y, k)) return false;
+      stack.push([x[k], y[k]]);
+    }
+  }
+  return true;
+}
+
+const refuseWrite = (code) => ({ ok: false, code, message: MESSAGES[code] });
+
+function write(profile, opts) {
+  if (!isPlain(profile) || !isPlain(profile.sections) || !Array.isArray(profile.kept) || !isPlain(opts)) return refuseWrite("bad-input");
+  const saved = opts.saved, writtenBy = opts.writtenBy;
+  if (!isTime(saved)) return refuseWrite("bad-input");
+  if (writtenBy !== undefined && (typeof writtenBy !== "string" || cpLen(writtenBy) > 80)) return refuseWrite("bad-input");
+  const sections = profile.sections, kept = profile.kept, proof = profile.proof;
+  const keptNames = new Set();
+  for (const k of kept) if (isPlain(k) && typeof k.name === "string") keptNames.add(k.name);
+  const top = ['"format":"rdesk-profile"', '"v":' + ENVELOPE_V, '"saved":' + JSON.stringify(saved)];
+  if (writtenBy !== undefined && writtenBy !== "") top.push('"written_by":' + JSON.stringify(writtenBy));
+  if (proof !== null && proof !== undefined) {
+    if (!isPlain(proof)) return refuseWrite("bad-model");
+    top.push('"proof":{"repo":' + JSON.stringify(proof.repo) + ',"commit":' + JSON.stringify(proof.commit) + "}");
+  }
+  const members = [];
+  for (const n of KNOWN_ORDER) {
+    if (keptNames.has(n)) continue;
+    const v = hasOwn(sections, n) ? sections[n] : undefined;
+    if (n === "stopped" && v === null) continue;
+    const t = JSON.stringify(v);
+    if (typeof t !== "string") return refuseWrite("bad-model");
+    members.push(JSON.stringify(n) + ":" + t);
+  }
+  for (const k of kept) {
+    if (!isPlain(k) || typeof k.name !== "string" || typeof k.raw !== "string") return refuseWrite("bad-model");
+    members.push(JSON.stringify(k.name) + ":" + k.raw);
+  }
+  const text = "{\n" + top.join(",\n") + ',\n"sections":{\n' + members.join(",\n") + "\n}\n}\n";
+  const bytes = utf8Length(text);
+  if (bytes > MAX_BYTES) return refuseWrite("too-big-to-save");
+  const back = readProfile(text);
+  if (!back.ok) return refuseWrite("bad-model");
+  const d = back.report.dropped;
+  if (d.fields !== 0 || d.items !== 0 || d.inProgress !== 0 || back.report.unreadable !== 0 || back.profile.unreadable.length !== 0) return refuseWrite("bad-model");
+  const bp = back.profile;
+  if (bp.kept.length !== kept.length) return refuseWrite("bad-model");
+  for (let i = 0; i < kept.length; i++) if (bp.kept[i].name !== kept[i].name || bp.kept[i].raw !== kept[i].raw) return refuseWrite("bad-model");
+  for (const n of KNOWN_ORDER) if (!sameValue(hasOwn(sections, n) ? sections[n] : undefined, bp.sections[n])) return refuseWrite("bad-model");
+  if (!sameValue(proof === undefined ? null : proof, bp.proof)) return refuseWrite("bad-model");
+  return { ok: true, text, bytes };
+}
+
+export function writeProfile(profile, opts) {
+  try {
+    return write(profile, opts);
+  } catch (_e) {
+    return refuseWrite("bad-model");
   }
 }
