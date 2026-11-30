@@ -28,5 +28,5 @@
     "9de9f89183bb18c3fbcded95087c83dad8eef1c6a6ed7628638f7325959457af"
   ],
   "about": "86d1cf57c5bb5b759c815453c758f54007f4a6fad71a9728094f907f21af22a7",
-  "statement": "Let p be a prime inert in ℚ(√−d), and ϖ a number of norm p^(−1/(p²−1)) such that the scaled formal parameter of the CM curve is T(ϖz) = ϖY, with Y an integral series congruent modulo p to the Frobenius orbit Σ_j z^(p^(2j)). Then the exponent series of the curve at ϖ comes from an integral series Ξ, and Ξ is congruent modulo p to λ times the sum, over odd e and all j, of the couplings (z^(p^e) z)^(p^j), for a unit λ."
+  "statement": "Let d ≡ 7 mod 8 be prime, C a lattice with complex multiplication by the integers of ℚ(√−d), p a prime inert there, and ϖ a number of norm p^(−1/(p²−1)) such that the scaled formal parameter of the curve of C is T(ϖz) = ϖY, with Y an integral series congruent modulo p to the Frobenius orbit Σ_j z^(p^(2j)). Then the exponent series of the curve at ϖ comes from an integral series Ξ, and Ξ is congruent modulo p to λ times the sum, over odd e and all j, of the couplings (z^(p^e) z)^(p^j), for a unit λ."
 }

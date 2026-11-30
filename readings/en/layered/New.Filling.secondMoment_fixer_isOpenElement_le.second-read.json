@@ -25,5 +25,5 @@
     "ea354459175b874a46fa8a9b71dcef59572d7512bf2e81fc614f15d2917fc476"
   ],
   "about": "9dd43c78bef36d2662634c00fadc3f10cf307d58dc00fbe818c8c68b16b6fd32",
-  "statement": "For admissible filling data over a CM field with Weil data, and nonzero vectors of the span of the frame given at a set of a chosen places above p₀, the sum of the second moments ‖P_s‖² of the full amplitude sum over the open elements s of their fixer is at most (1 + 4b⁻⁴) b^(−6ka) times the main second moment; s is open if at some chosen place above p₀ its proper leading minors of frame products are all nonzero."
+  "statement": "For admissible filling data over a CM field with Weil data, and nonzero vectors of the span of the frame given at a set of n chosen places above p₀, the sum of the second moments ‖P_s‖² of the full amplitude sum over the open elements s of their fixer is at most (1 + 4b⁻⁴) b^(−6kn) times the main second moment, with k the rank of X₀; s is open if at some chosen place above p₀ its proper leading minors of frame products are all nonzero."
 }

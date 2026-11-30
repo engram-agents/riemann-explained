@@ -22,5 +22,5 @@
     "ec27ce08c9179bfc0f7666e7bba476d6bf4e08ff44a8ac293050f4ba840832e0"
   ],
   "about": "a49f5f5de79bf0a303e3426e9c1567f7e4c0aad4eb94cb5ed349fc3f91e25738",
-  "statement": "Let Ψ be a weak chain datum for a twist ϑ, and p < x₁ a non-split prime that is prime to the norm of the level of ϑ. For every integral source form v, the image of v under the combination of chains of m theta lifts given by Ψ has p-adic valuation at least gain(p) − loss(p) − m times the collision sum at p."
+  "statement": "Let Ψ be a weak chain datum for a twist ϑ, and p < x₁ a non-split prime that is prime to the norm of the level of ϑ. For every integral source form v, the image of v under the combination of chains of m theta lifts given by Ψ, restricted to Y_m, has p-adic valuation at least gain(p) − loss(p) − m times the collision sum at p."
 }

@@ -31,5 +31,5 @@
     "9324f9aabc73beb522acb78fc53272cd8250a63f619d12313fc360893ce4a0a5"
   ],
   "about": "833e88cf13cfbb058feed5bd6d1cf0cca854ea21afeb1596f06edbe30c76c48d",
-  "statement": "Let the ℓ-adic avatar of ϑ⁻¹ be an auxiliary twist for the bad places with ramification at most the allowance e′_ℓ, and let Z be spanned by lift generators with Selmer length at most e′_ℓ. Then some operator Λ on Z has a determinant of ℓ-adic norm at least exp(−dim Z · #r β_ℓ log ℓ), with β_ℓ the clearing bound, takes the projection to Z of every form integral at ιℓ and orthogonal to the false lifts to a form integral at ιℓ, and makes the pairing of that image with any form integral at every ℓ-adic place integral."
+  "statement": "For a prime ℓ with a fixed isomorphism ιℓ of ℂ with ℚ̄_ℓ, a twist ϑ and a descent pair whose space of forms contains Z, let the ℓ-adic avatar of ϑ⁻¹ be an auxiliary twist for the bad places with ramification at most the allowance e′_ℓ, and let Z be spanned by lift generators with Selmer length at most e′_ℓ. Then some operator Λ on Z has a determinant of ℓ-adic norm at least exp(−dim Z · #r β_ℓ log ℓ), with β_ℓ the clearing bound, takes the projection to Z of every form integral at ιℓ and orthogonal to the false lifts to a form integral at ιℓ, and makes the pairing of that image with any form integral at every ℓ-adic place integral."
 }

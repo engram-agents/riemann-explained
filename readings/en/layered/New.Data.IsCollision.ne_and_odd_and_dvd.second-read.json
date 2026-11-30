@@ -17,5 +17,5 @@
     "fa67bffc4222006a4f03c66a46f7740bff918d4e87a16439ce8b4d2452a9a670"
   ],
   "about": "4fce571792df74e9f579a47a682c13b1092821ce93180e7729df2db645fe9e07",
-  "statement": "If (τ, e) is a collision at p outside a set S, meaning that τ and τ moved by the class of −p^e are both a-places outside S and e is a partner exponent, then p ≠ d, e is odd, and e is divisible by the order of −p modulo q₀."
+  "statement": "If (τ, e) is a collision at p outside a set S, meaning that τ and τ moved by the class of −p^e are both a-places outside S and e is a positive partner exponent, then p ≠ d, e is odd, and e is divisible by the order of −p modulo q₀."
 }

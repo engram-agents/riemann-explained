@@ -35,5 +35,5 @@
     "c038bc9844eaf48daebbfdbb339f176799bb8a2d915dc7ead3691d317c182b55"
   ],
   "about": "595742112a57eff185488bf8dca9691b6392649997c646eb06cf6ea2d2f69048",
-  "statement": "For admissible filling data over a CM field with Weil data, if s ↦ ‖P_s‖², the second moment at s of the amplitude sums of the uncut Bessel function, has positive type, that is ‖P_(x⁻¹y)‖² = ⟨u_x, u_y⟩ for vectors of an inner product space, and ‖P_1‖² ≤ 2 D_X, with D_X the dimension of the source, then the sum of ‖P_s‖² over the finite group of the filling is at most (1 + 9b⁻⁴) times the main second moment."
+  "statement": "For admissible filling data over a CM field with Weil data, if s ↦ ‖P_s‖², the second moment at s of the amplitude sums of the uncut Bessel function, has positive type, that is ‖P_(x⁻¹y)‖² = ⟨u_x, u_y⟩ for vectors of a complex inner product space, and ‖P_1‖² ≤ 2 D_X, with D_X the dimension of the source, then the sum of ‖P_s‖² over the finite group of the filling is at most (1 + 9b⁻⁴) times the main second moment."
 }

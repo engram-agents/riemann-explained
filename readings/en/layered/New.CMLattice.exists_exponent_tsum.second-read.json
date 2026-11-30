@@ -25,5 +25,5 @@
     "3abdea03aa3eaf64b9621e89b2060444eb29792583514c7efd3aaa763714ac7b"
   ],
   "about": "0013c026490e58a3393d18e0c619bbe9c78c07fa893b39442361870242319d87",
-  "statement": "Let d ≡ 7 mod 8 be prime, C a lattice with complex multiplication by the integers of ℚ(√−d), and p a prime not split there. There are ϖ in ℂ_p of valuation ρ_p, integral series Ξ and W with Ξ(0) = 0, and integral numbers λ_{e,j} such that θ(ϖz) = W·exp(ϖ^(p+1)/p · Ξ), with θ the theta function of C, and Ξ is congruent modulo π_p to the sum of λ_{e,j} (z^(p^e) z)^(p^j) over the partner exponents e (the odd numbers, or all when p = d) and all j. If p is inert, the λ_{e,0} with e odd are units."
+  "statement": "Let d ≡ 7 mod 8 be prime, C a lattice with complex multiplication by the integers of ℚ(√−d), and p a prime not split there. Let π_p generate the prime above p, and ρ_p = 1/(p²−1) if p is inert, 1/(2p−2) if p = d. There are ϖ in ℂ_p of valuation ρ_p, integral series Ξ and W with Ξ(0) = 0, and integral numbers λ_{e,j} such that θ(ϖz) = W·exp(ϖ^(p+1)/p · Ξ), with θ the theta function of C, and Ξ is congruent modulo π_p to the sum of λ_{e,j} (z^(p^e) z)^(p^j) over the partner exponents e (the odd numbers, or all when p = d) and all j. If p is inert, the λ_{e,0} with e odd are units."
 }
