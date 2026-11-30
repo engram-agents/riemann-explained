@@ -41,8 +41,10 @@ export function createSkyMigration(options) {
 
   function run() {
     if (!storage) return failure(null);
+    /* a caller that has not given the build's names or hash yet must not burn the one run: it waits, writing nothing */
+    if (names === undefined || opts.nodeOrderSha256 === undefined) return { ok: true, ran: false, waiting: true };
     try {
-      if (storage.getItem(MIGRATED_KEY) !== null) return { ok: true, ran: false };
+      if (storage.getItem(MIGRATED_KEY) != null) return { ok: true, ran: false };
       const rawText = storage.getItem(SKY_KEY);
       let sky = null;
       let skyUnreadable = false;
@@ -53,6 +55,7 @@ export function createSkyMigration(options) {
       const keys = sky ? Object.keys(sky) : [];
       const unplacedMap = new Map();
       let placed = 0;
+      const counted = new Set();
       if (!hashOk) {
         for (const k of keys) unplacedMap.set(k, sky[k]);
       } else {
@@ -69,17 +72,24 @@ export function createSkyMigration(options) {
           const state = WORDS[sky[k]];
           const cur = held.get(address);
           if (cur) {
-            if (cur.state === state && cur.updated === SENTINEL) placed += 1; else unplacedMap.set(k, sky[k]);
+            if (cur.state === state && cur.updated === SENTINEL) { if (!counted.has(address)) { counted.add(address); placed += 1; } } else unplacedMap.set(k, sky[k]);
           } else if (marks.markState(address) !== "none") {
             unplacedMap.set(k, sky[k]); /* a stored mark that cannot be read is never touched */
           } else {
             marks.putMark(address, state, SENTINEL);
             held.set(address, { address, state, updated: SENTINEL });
+            counted.add(address);
             placed += 1;
           }
         }
       }
-      if (unplacedMap.size > 0) writeChecked(UNPLACED_KEY, JSON.stringify({ v: 1, node_order_sha256: hashOk ? BETA0_SHA : null, marks: Object.fromEntries(unplacedMap) }));
+      if (unplacedMap.size > 0) {
+        let text;
+        try { text = JSON.stringify({ v: 1, node_order_sha256: hashOk ? BETA0_SHA : null, marks: Object.fromEntries(unplacedMap) }); } catch (_e) {
+          return { ok: false, code: "too-complex", message: "The earlier marks on the sky page are too tangled to move, so they were left where they are." };
+        }
+        writeChecked(UNPLACED_KEY, text);
+      }
       writeChecked(MIGRATED_KEY, JSON.stringify({ v: 1 }));
       return { ok: true, ran: true, placed, unplaced: unplacedMap.size, mismatch: !hashOk, skyUnreadable };
     } catch (e) {
