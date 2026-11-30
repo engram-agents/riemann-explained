@@ -15,5 +15,6 @@
     "b3fb03e3a94e75a26126b2c10cc75401b5f9424a46577c60c4091d5ccc2498ae"
   ],
   "about": "6c53f4ea9b1092dbe132299010762e52fef22d3afbe39aeb20746017de55236d",
-  "statement": "The Riemann hypothesis, as Mathlib states it: every zero s of the Riemann zeta function that is not 1 and not one of −2, −4, −6, … has real part 1/2. Proved here with no hypothesis."
+  "statement": "The Riemann hypothesis, as Mathlib states it: every zero s of the Riemann zeta function that is not 1 and not one of −2, −4, −6, … has real part 1/2. Proved here with no hypothesis.",
+  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "dc9728ea3b27ceaac7a4f86ab482a0925383a94903f1d637a0692d165492c6b5"}
 }
