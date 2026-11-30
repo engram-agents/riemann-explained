@@ -21,18 +21,21 @@ CONTRACT (cases are named by these tags; the self-test plants small fixtures, on
  NOT-ID      `id` is a dotted Lean name (`New.Data.t`; one or more parts, a part starts with a letter or `_` and goes on with word characters,
              `'` and `′`) or `<dotted name>#<binder>` (rule 7; the binder is one such part): else `NOTATION-ID`.
  NOT-WHERE   Every locator (`defined_at.where`, each synonym and collision `where`, each item of every `source_inconsistencies[].where`)
-             matches `[^\\s:]+:[1-9][0-9]*` as a whole; the file exists under the root its prefix picks; the line number is at most the
-             file's line count (lines are split on LF, a final LF adds none). A path with a `..` part or a leading `/` fails the format.
-             Else `NOTATION-WHERE` naming the locator and which of `format`, `no file`, `no line` failed. A file that is not UTF-8 is `no file`.
+             matches `[^\\s:]+:[1-9][0-9]*` as a whole; the file exists under the root its prefix picks (a locator whose FIRST path
+             component is `readings`, and has more than one, is read under --repo; `readingsX/...` and a file named `readings` are under --src); the
+             line number is at most the file's line count (lines are split on LF, a final LF adds none). A path with a `..` part or a leading `/`
+             fails the format. Every component under the root is looked at with lstat and a symlink (a file or a folder, dangling or not) is
+             refused, never followed; only a regular file is read. Else `NOTATION-WHERE` naming the locator and which of `format`, `no file`,
+             `is a symlink: not read`, `no line` failed. A file that is not UTF-8 is `no file`.
  NOT-TEXT    A synonym or a collision WITHOUT `status`: its `text` occurs on the cited line AS A TOKEN (the exact code points, no
              normalisation; the token rule of NOT-DEF: the occurrence is not preceded or followed by a word character, that is a Unicode letter
-             or digit, `_` or a subscript digit ₀-₉, nor by `'`, `′` or `.`), else `NOTATION-TEXT`. So `t` is not found in `t_D`, `t′` or `x.t`,
+             or digit (subscript digits ₀-₉ included), `_`, a combining mark U+0300-U+036F, `!`, `?` or `″` U+2033, nor by `'`, `′` or `.`), else `NOTATION-TEXT`. So `t` is not found in `t_D`, `t′` or `x.t`,
              `e` not in `e′`, and `t'` is found in `t' ≤ D.t`. A collision WITH a `status` that starts `fixed` records a clash already fixed:
              its `text` must NOT occur on the cited line as a token (the same rule), else `NOTATION-REGRESSED`; a text that is only part of a
              longer token there is no regression. Any other `status` is `NOTATION-ROW`.
  NOT-DEF     The `defined_at.where` line holds the defining text: `defined_at.text` when present (a substring), else the id's last part (after
              the last `#` if there is one, else after the last `.`) as a TOKEN: not preceded or followed by a word character (a Unicode letter or
-             digit, `_`, a subscript digit), `'`, `′` or `.`. Else `NOTATION-DEF`.
+             digit, `_`, a combining mark U+0300-U+036F, `!`, `?`, `″`), `'`, `′` or `.`. Else `NOTATION-DEF`.
  NOT-SITE    With the stars loaded: if `defined_at.lean` is in `names`, `defined_at.site` equals the parallel `numbers` entry as a string (a
              star with no number, null there, has no site); if it is not in `names`, `site` is null. Else `NOTATION-SITE`.
  NOT-PIN     Unless `--no-pin-check`: `git -c safe.directory=* -C SRC rev-parse HEAD` equals `source.commit`, else `NOTATION-PIN`. If git cannot
@@ -48,11 +51,12 @@ CONTRACT (cases are named by these tags; the self-test plants small fixtures, on
              `{concept id: [reading file names, sorted]}` (every concept, an empty list for a symbol no reading uses), over
              `readings/en/layered/*.md` under --repo. A reading uses a symbol when the symbol occurs inside a backtick code span as a TOKEN,
              with the boundaries of NOT-DEF: so `t` is not found in `t_D` or `t₀`, `e′` not in `e′_ℓ`, `e` not in `e′`. A symbol outside a code span
-             does not count. It needs only --repo, runs no check and exits 0.
+             does not count. It needs only --repo, runs no check and exits 0. A symlinked
+             reading, or a symlinked folder on its way, is not followed: it is skipped and one stderr line `<name> is a symlink: not read` says so.
  NOT-NOTHING Zero concepts (and a valid table): `CHECKED NOTHING` on stdout, exit 1.
  NOT-CLI     The report is one line per refusal, `NOTATION-<CODE> <row or entry id> <field>: <why>`, then a last line
              `notation: <n> concepts, <m> locators checked, <k> refusals`. Exit codes: 0 no refusal; 1 a refusal (`REFUSED: nothing written`
-             on stderr) or CHECKED NOTHING; 2 usage error or an input that cannot be read (the table, the stars, a duplicate key in either,
+             on stderr) or CHECKED NOTHING; 2 usage error or an input that cannot be read (the table, the stars, a duplicate key in either, a JSON nested too deeply to parse,
              a pin git cannot read), nothing on stdout; 4 the self-test failed (`REFUSED: selftest failed; no result reported` on stderr,
              nothing on stdout). A run changes nothing under any folder it reads.
  NOT-SF      A normal run runs the self-test first (`main` has `selftest_first=True` by default, the `__main__` entry does not override it).
@@ -65,16 +69,21 @@ DECISIONS the contract above makes where the table's own rules are silent (each 
  5. An inconsistency's `date` must be a real calendar day.
  6. A locator with a `..` part or a leading `/` fails the format; a cited file that is not UTF-8 is `no file`.
  7. A star whose number is null (the stars file has many) has no site: `site` must be null.
- 8. A word character, in NOT-DEF and NOT-USED alike, is a Unicode letter or digit, `_` or a subscript digit.
+ 8. A word character, in NOT-TEXT, NOT-DEF and NOT-USED alike, is a Unicode letter or digit (subscript digits included), `_`, a combining mark
+    U+0300-U+036F, `!`, `?` or `″` U+2033; `'`, `′` and `.` also block a token. There is no separate test for subscript digits: they are digits.
  9. `--used-in` needs only --repo, runs no check, exits 0 and lists every concept (an empty list for a symbol no reading uses). A code span
     follows Markdown: a run of N backticks is closed by the next run of exactly N, within one paragraph.
-10. A repeated JSON key in the table or the stars, or a JSON file over 64 MiB, is exit 2 (an input that cannot be read).
+10. A repeated JSON key in the table or the stars, a JSON nested too deeply to parse (RecursionError), or a JSON file over 64 MiB, is exit 2 (an input that cannot be read).
 11. A refusal is one line: a locator is written with `%r`, and an id with a blank or a control character is replaced by its position
     (`concepts[3]`). A refused run prints `REFUSED: nothing written` on stderr.
 12. "Locators checked" counts every locator examined, the failed ones too.
-13. The self-test runs real `git init` and `git commit` in temporary folders (NOT-PIN-1), so it needs git installed.
+13. The self-test runs real `git init` and `git commit` in temporary folders (NOT-PIN-1, NOT-PIN-3), so it needs git installed, and so does every
+    normal run and every `--used-in` run, because the self-test gates them. A failing self-test says which cases failed on its REFUSED line.
+14. A symlink is refused, not followed (NOT-WHERE; `--used-in` skips and reports it). The root prefix is the path component `readings`.
 
-LIMIT. The tool cannot know that a line is the RIGHT line for a concept, only that the line holds the text the row says it holds. A short
+LIMIT. A token is refused next to a trailing `.`: `t` is not found in `t.`, so a line that ends a sentence with the symbol is refused, loudly
+(a NOTATION-TEXT or NOTATION-DEF the author then reads), never accepted silently.
+The tool cannot know that a line is the RIGHT line for a concept, only that the line holds the text the row says it holds. A short
 name (a single letter) is a token of many lines, so NOT-DEF passes some lines that are not the definition; the check is a tripwire for a
 moved line, not a proof of the row.
 
@@ -94,6 +103,7 @@ import io
 import json
 import os
 import re
+import stat
 import subprocess
 import tempfile
 
@@ -108,7 +118,6 @@ DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 COMMIT_RE = re.compile(r"[0-9a-f]{40}")
 _PART = r"[^\W\d][\w'′]*"
 ID_RE = re.compile(_PART + r"(\." + _PART + r")*(#" + _PART + r")?")
-SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉"
 EDGE_EXTRA = "'′."
 
 
@@ -117,7 +126,9 @@ class Exit2(Exception):
 
 
 def wordch(c):
-    return c.isalnum() or c == "_" or c in SUBSCRIPTS
+    """A word character: a Unicode letter or digit (the subscript digits ₀-₉ are digits, so no separate test for them), `_`, a combining
+    mark U+0300-U+036F (it belongs to the letter before it), and `!`, `?` and `″` (U+2033), which Lean writes as part of a name."""
+    return c.isalnum() or c == "_" or "\u0300" <= c <= "\u036f" or c in "!?\u2033"
 
 
 def blocked(c):
@@ -158,6 +169,8 @@ def load_json(path, what):
             raise ValueError("over %d MiB" % (MAX_JSON >> 20))
         with open(path, encoding="utf-8") as f:
             return json.loads(f.read(), object_pairs_hook=pairs, parse_constant=bad_const)
+    except RecursionError:
+        raise Exit2("cannot read input: %s %s: nested too deeply" % (what, path))
     except (OSError, ValueError) as e:
         raise Exit2("cannot read input: %s %s: %s" % (what, path, e))
 
@@ -165,6 +178,7 @@ def load_json(path, what):
 def git_head(src):
     """(sha, None) of the work tree that holds src, or (None, why git cannot say)."""
     env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")}
+    # safe.directory=* is acceptable here because the only thing run under it is `rev-parse HEAD`: it reads a ref and executes nothing from the tree.
     try:
         r = subprocess.run(["git", "-c", "safe.directory=*", "-C", src, "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30,
                            env=env, stdin=subprocess.DEVNULL)
@@ -239,6 +253,46 @@ def concept_problems(c):
     return out
 
 
+def inc_problems(e, concept_ids, seen_ids):
+    """[(field, why)] of a source inconsistency; seen_ids (the ids of the earlier ones) is added to, to find a repeat."""
+    if not isinstance(e, dict):
+        return [("-", "an inconsistency is an object")]
+    probs = [("-", w) for w in _keys(e, ("id", "kind", "concepts", "where", "what", "status", "found_by", "date"))]
+    for k in ("id", "kind", "what", "status", "found_by", "date"):
+        if k in e and not _is_str(e[k]):
+            probs.append((k, "a string"))
+    if _is_str(e.get("id")):
+        if not INC_ID_RE.fullmatch(e["id"]):
+            probs.append(("id", "not inc- and 3 digits"))
+        elif e["id"] in seen_ids:
+            probs.append(("id", "repeated"))
+        seen_ids.add(e["id"])
+    if _is_str(e.get("date")):
+        try:
+            if not DATE_RE.fullmatch(e["date"]):
+                raise ValueError(e["date"])
+            datetime.date(int(e["date"][:4]), int(e["date"][5:7]), int(e["date"][8:]))
+        except ValueError:
+            probs.append(("date", "not a real day written YYYY-MM-DD"))
+    if "concepts" in e:
+        cs = e["concepts"]
+        if not (_is_strlist(cs) and cs):
+            probs.append(("concepts", "a non-empty list of concept ids"))
+        else:
+            probs += [("concepts", "%r is not a concept id" % x) for x in cs if x not in concept_ids]
+    if "where" in e and not _is_strlist(e["where"]):
+        probs.append(("where", "a list of strings"))
+    return probs
+
+
+def fix_problems(e):
+    """[(field, why)] of a reading fix."""
+    if not isinstance(e, dict):
+        return [("-", "a fix is an object")]
+    probs = [("-", w) for w in _keys(e, ("what", "where", "status"), ("to", "note"))]
+    return probs + [(k, "a string") for k in ("what", "where", "status", "to", "note") if k in e and not _is_str(e[k])]
+
+
 def schema_problems(data):
     if not isinstance(data, dict):
         return ["the top level is not an object"]
@@ -276,7 +330,7 @@ class Roots:
         self.repo, self.src, self.cache, self.n = repo, src, {}, 0
 
     def lines(self, loc):
-        """(lines, None) or (None, the failed part: 'format', 'no file' or 'no line (...)')."""
+        """(line text, None) or (None, the failed part: 'format', 'no file', 'is a symlink: not read' or 'no line (...)')."""
         self.n += 1
         m = WHERE_RE.fullmatch(loc)
         if not m:
@@ -285,27 +339,41 @@ class Roots:
         parts = path.split("/")
         if path.startswith("/") or ".." in parts:
             return None, "format"
-        root = self.repo if parts[0] == "readings" else self.src
+        root = self.repo if len(parts) > 1 and parts[0] == "readings" else self.src
         key = (root, path)
         if key not in self.cache:
-            full = os.path.join(root, *parts)
-            ls = None
-            if os.path.isfile(full):
-                try:
-                    with open(full, encoding="utf-8", newline="") as f:
-                        text = f.read()
-                    ls = [] if text == "" else text.split("\n")
-                    if text.endswith("\n"):
-                        ls.pop()
-                except (OSError, UnicodeDecodeError):
-                    ls = None
-            self.cache[key] = ls
-        ls = self.cache[key]
-        if ls is None:
-            return None, "no file"
+            self.cache[key] = read_lines(root, parts)
+        ls, why = self.cache[key]
+        if why:
+            return None, why
         if line > len(ls):
             return None, "no line (the file has %d)" % len(ls)
         return ls[line - 1], None
+
+
+def read_lines(root, parts):
+    """([lines], None) of the regular file root/parts, or (None, why). Every component under the root is looked at with lstat first: a symlink
+    (a file or a folder, dangling or not) is refused and never followed, and only a regular file is opened."""
+    cur = root
+    for k, part in enumerate(parts):
+        cur = os.path.join(cur, part)
+        try:
+            mode = os.lstat(cur).st_mode
+        except OSError:
+            return None, "no file"
+        if stat.S_ISLNK(mode):
+            return None, "is a symlink: not read"
+        if not (stat.S_ISREG(mode) if k == len(parts) - 1 else stat.S_ISDIR(mode)):
+            return None, "no file"
+    try:
+        with open(cur, encoding="utf-8", newline="") as f:
+            text = f.read()
+    except (OSError, UnicodeDecodeError):
+        return None, "no file"
+    ls = [] if text == "" else text.split("\n")
+    if text.endswith("\n"):
+        ls.pop()
+    return ls, None
 
 
 def check(data, repo, src, stars, head=None):
@@ -382,62 +450,52 @@ def check(data, repo, src, stars, head=None):
                         refuse("REGRESSED", rid, field + ".text", "recorded as %r but %r is still on %s as a token" % (e["status"], e["text"], e["where"]))
                 elif not on_line:
                     refuse("TEXT", rid, field + ".text", "%r is not on %s as a token" % (e["text"], e["where"]))
-    ids = set(seen_id)
-    seen_inc = set()
+    ids, seen_inc = set(seen_id), set()
     for i, e in enumerate(data["source_inconsistencies"]):
         rid = _rid(e, "source_inconsistencies[%d]" % i)
-        if not isinstance(e, dict):
-            refuse("INC", rid, "-", "an inconsistency is an object")
-            continue
-        probs = [("-", w) for w in _keys(e, ("id", "kind", "concepts", "where", "what", "status", "found_by", "date"))]
-        for k in ("id", "kind", "what", "status", "found_by", "date"):
-            if k in e and not _is_str(e[k]):
-                probs.append((k, "a string"))
-        if _is_str(e.get("id")):
-            if not INC_ID_RE.fullmatch(e["id"]):
-                probs.append(("id", "not inc- and 3 digits"))
-            elif e["id"] in seen_inc:
-                probs.append(("id", "repeated"))
-            seen_inc.add(e["id"])
-        if _is_str(e.get("date")):
-            try:
-                if not DATE_RE.fullmatch(e["date"]):
-                    raise ValueError(e["date"])
-                datetime.date(int(e["date"][:4]), int(e["date"][5:7]), int(e["date"][8:]))
-            except ValueError:
-                probs.append(("date", "not a real day written YYYY-MM-DD"))
-        if "concepts" in e:
-            cs = e["concepts"]
-            if not (_is_strlist(cs) and cs):
-                probs.append(("concepts", "a non-empty list of concept ids"))
-            else:
-                probs += [("concepts", "%r is not a concept id" % x) for x in cs if x not in ids]
-        wh = e.get("where")
-        if "where" in e and not _is_strlist(wh):
-            probs.append(("where", "a list of strings"))
-        for field, why in probs:
+        for field, why in inc_problems(e, ids, seen_inc):
             refuse("INC", rid, field, why)
-        if "where" in e and _is_strlist(wh):
-            for j, loc in enumerate(wh):
+        if isinstance(e, dict) and _is_strlist(e.get("where")):
+            for j, loc in enumerate(e["where"]):
                 locate(rid, "where[%d]" % j, loc)
     for i, e in enumerate(data["reading_fixes"]):
-        rid = "reading_fixes[%d]" % i
-        if not isinstance(e, dict):
-            refuse("FIX", rid, "-", "a fix is an object")
-            continue
-        probs = [("-", w) for w in _keys(e, ("what", "where", "status"), ("to", "note"))]
-        probs += [(k, "a string") for k in ("what", "where", "status", "to", "note") if k in e and not _is_str(e[k])]
-        for field, why in probs:
-            refuse("FIX", rid, field, why)
+        for field, why in fix_problems(e):
+            refuse("FIX", "reading_fixes[%d]" % i, field, why)
     return out, len(concepts), roots.n
 
 
-def reading_names(repo):
-    d = os.path.join(repo, "readings", "en", "layered")
+def reading_names(repo, notes):
+    """The names of the regular `.md` files of readings/en/layered under repo, sorted. A symlink (a reading, or a folder on the way) is not
+    followed: it is skipped and one line is added to notes."""
+    cur, rel = repo, ""
+    for part in ("readings", "en", "layered"):
+        cur, rel = os.path.join(cur, part), (rel + "/" + part) if rel else part
+        try:
+            mode = os.lstat(cur).st_mode
+        except OSError:
+            return []
+        if stat.S_ISLNK(mode):
+            notes.append("%s is a symlink: not read" % rel)
+            return []
+        if not stat.S_ISDIR(mode):
+            return []
+    out = []
     try:
-        return sorted(n for n in os.listdir(d) if n.endswith(".md") and os.path.isfile(os.path.join(d, n)))
+        names = sorted(os.listdir(cur))
     except OSError:
         return []
+    for n in names:
+        if not n.endswith(".md"):
+            continue
+        try:
+            mode = os.lstat(os.path.join(cur, n)).st_mode
+        except OSError:
+            continue
+        if stat.S_ISLNK(mode):
+            notes.append("%s is a symlink: not read" % n)
+        elif stat.S_ISREG(mode):
+            out.append(n)
+    return out
 
 
 def code_spans(text):
@@ -474,15 +532,12 @@ def code_spans(text):
     return out
 
 
-def used_in(data, repo):
-    """{concept id: [reading file names]}."""
+def used_in(data, repo, notes=None):
+    """{concept id: [reading file names]}; a skipped symlink is added to notes."""
     spans = {}
-    for name in reading_names(repo):
-        try:
-            with open(os.path.join(repo, "readings", "en", "layered", name), encoding="utf-8") as f:
-                spans[name] = code_spans(f.read())
-        except (OSError, UnicodeDecodeError):
-            spans[name] = []
+    for name in reading_names(repo, [] if notes is None else notes):
+        ls, why = read_lines(repo, ["readings", "en", "layered", name])
+        spans[name] = code_spans("\n".join(ls)) if not why else []
     return {c["id"]: sorted(n for n, ss in spans.items() if any(has_token(sp, c["symbol"]) for sp in ss)) for c in data["concepts"]}
 
 
@@ -534,7 +589,11 @@ def run(a):
         if not (isinstance(data, dict) and isinstance(data.get("concepts"), list)
                 and all(isinstance(c, dict) and isinstance(c.get("id"), str) and isinstance(c.get("symbol"), str) for c in data["concepts"])):
             raise Exit2("cannot read input: notation %s: no concepts with an id and a symbol to look for" % path)
-        return 0, json.dumps(used_in(data, opts["--repo"]), ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+        notes = []
+        result = used_in(data, opts["--repo"], notes)
+        for n in notes:
+            print(n, file=sys.stderr)
+        return 0, json.dumps(result, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     stars = load_stars(opts["--stars"])
     head = None
     if "--no-pin-check" not in opts:
@@ -558,8 +617,9 @@ def main(a, selftest_first=True):
     except Exit2 as e:
         print(e, file=sys.stderr)
         return 2
-    if selftest_first and selftest_quiet() != 0:
-        print("REFUSED: selftest failed; no result reported", file=sys.stderr)
+    failed = selftest_quiet() if selftest_first else []
+    if failed:
+        print("REFUSED: selftest failed (cases %s); no result reported" % ", ".join(failed), file=sys.stderr)
         return 4
     try:
         rc, text = run(a)
@@ -623,7 +683,7 @@ def _plant(d, table, stars=None, lean=None, readings=None, repo_files=None):
         _put(d, "repo/" + rel, text)
     for rel, text in ({"r1.md": READING_1} if readings is None else readings).items():
         _put(d, "repo/readings/en/layered/" + rel, text)
-    _put(d, "stars.json", json.dumps(stars or {"names": ["A.foo", "A.S.t_D", "Other"], "numbers": ["1.1", "1.2", None]}))
+    _put(d, "stars.json", stars if isinstance(stars, str) else json.dumps(stars or {"names": ["A.foo", "A.S.t_D", "Other"], "numbers": ["1.1", "1.2", None]}))
     _put(d, "notation.json", json.dumps(table, ensure_ascii=False) if not isinstance(table, str) else table)
     return [os.path.join(d, "notation.json"), "--repo", os.path.join(d, "repo"), "--src", os.path.join(d, "src"),
             "--stars", os.path.join(d, "stars.json"), "--no-pin-check"]
@@ -639,8 +699,11 @@ def _cli(args, selftest_first=False):
 def _try(table, **kw):
     """(rc, stdout lines, stderr) of a check run on a planted tree."""
     with tempfile.TemporaryDirectory() as d:
-        extra = kw.pop("extra", [])
-        rc, out, err = _cli(_plant(d, table, **kw) + extra)
+        extra, post = kw.pop("extra", []), kw.pop("post", None)
+        args = _plant(d, table, **kw)
+        if post:
+            post(d)
+        rc, out, err = _cli(args + extra)
     return rc, out.split("\n")[:-1], err
 
 
@@ -726,23 +789,22 @@ def _selftest_cases():
         return _eq([(x[0], x[1], x[2] != "") for x in (r1, r2, r3)] + [(r[0], r[1] != "") for r in res],
                    [(2, "", True)] * 3 + [(2, True)] * len(res))
 
-    @case("NOT-SF1", "[NOT-SF] a normal run runs the self-test first: a failing one exits 4, nothing on stdout, `REFUSED: selftest failed`; a passing one lets the run go on; with selftest_first False it is not asked")
+    @case("NOT-SF1", "[NOT-SF] a normal run runs the self-test first: a failing one exits 4, nothing on stdout, and the REFUSED line on stderr NAMES the failing case ids; a passing one lets the run go on; with selftest_first False it is not asked")
     def _():
         g, real, calls, res = globals(), globals()["selftest_quiet"], [], []
         with tempfile.TemporaryDirectory() as d:
             args = _plant(d, _base())
-            for stub_rc, first in [(4, True), (0, True), (4, False)]:
-                def stub(rc=stub_rc):
-                    calls.append(rc)
-                    return rc
+            for stub_ids, first in [(["NOT-ID", "NOT-FIX"], True), ([], True), (["NOT-ID"], False)]:
+                def stub(ids=stub_ids):
+                    calls.append(ids)
+                    return ids
                 g["selftest_quiet"] = stub
                 try:
-                    rc, out, err = _cli(args, selftest_first=first)
+                    res.append(_cli(args, selftest_first=first))
                 finally:
                     g["selftest_quiet"] = real
-                res.append((rc, out, "REFUSED: selftest failed" in err))
         ok = "notation: 2 concepts, 6 locators checked, 0 refusals\n"
-        return _eq((res, calls), ([(4, "", True), (0, ok, False), (0, ok, False)], [4, 0]))
+        return _eq((res, calls), ([(4, "", "REFUSED: selftest failed (cases NOT-ID, NOT-FIX); no result reported\n"), (0, ok, ""), (0, ok, "")], [["NOT-ID", "NOT-FIX"], []]))
 
     @case("NOT-SF2", "[NOT-SF] the NORMAL run asks for the self-test: `main` has `selftest_first` defaulting to True and the `__main__` entry calls `main(...)` without overriding it")
     def _():
@@ -1061,7 +1123,7 @@ def _selftest_cases():
             rc2, out2, err2 = _cli(a + ["--used-in"])
         return _eq((rc, err, res, out.endswith("\n"), json.loads(out2)), (0, "", {"X.c0": ["a.md", "m.md", "z.md"], "X.c1": []}, True, {"A.foo": ["r1.md"], "A.S.t_D": ["r1.md"]}))
 
-    @case("NOT-USED-3", "[NOT-USED] a report, never a gate or a write: a table with a refusable row still exits 0 and prints the JSON; no file under --repo or --src changes (names, sizes, mtimes); it needs only --repo (no --src, no --stars, no git)")
+    @case("NOT-USED-3", "[NOT-USED] a report, never a gate or a write: a table with a refusable row still exits 0 and prints the JSON; no file under --repo or --src changes (names, sizes, mtimes); it needs only --repo (no --src, no --stars; the run itself asks git nothing, the self-test that gates a normal run does)")
     def _():
         t = _mut(lambda t: t["concepts"][0]["collisions"][0].update(text="zzz", where="A/B.lean:99"))
         with tempfile.TemporaryDirectory() as d:
@@ -1073,30 +1135,127 @@ def _selftest_cases():
             after = snap()
         return _eq((rc, sorted(json.loads(out)), err, rc2, before == after), (0, ["A.S.t_D", "A.foo"], "", 1, True))
 
+    @case("NOT-CLI-4B", "[NOT-CLI] a deeply nested JSON (200000 nested lists) in the table, and again in the stars file, is exit 2 with nothing on stdout and ONE stderr line, not a traceback")
+    def _():
+        deep = "[" * 200000 + "]" * 200000
+        r1 = _try(deep)
+        r2 = _try(_base(), stars=deep)
+        return _eq([(r[0], r[1], r[2].count("\n"), r[2].startswith("cannot read input: ")) for r in (r1, r2)], [(2, [], 1, True)] * 2)
+
+    def sym(d, target, link):
+        os.symlink(os.path.join(d, *target.split("/")), os.path.join(d, *link.split("/")))
+
+    def where_lines(locs, post):
+        t = _mut(lambda t: t["concepts"][1]["synonyms"].extend({"text": "t", "where": x} for x in locs))
+        rc, lines, err = _try(t, post=post)
+        return rc, [ln for ln in lines if ln.startswith("NOTATION-")]
+
+    @case("NOT-WHERE-5", "[NOT-WHERE] a symlinked FILE is refused, never read: one under --src pointing inside it, one pointing outside it, a dangling one, and one under --repo (`readings/...`): each one NOTATION-WHERE saying `is a symlink: not read`; the real file next to them is still read")
+    def _():
+        def post(d):
+            sym(d, "src/A/B.lean", "src/A/L.lean")
+            sym(d, "stars.json", "src/O.lean")
+            sym(d, "src/nothing.lean", "src/dang.lean")
+            sym(d, "repo/readings/en/layered/r1.md", "repo/readings/en/layered/lnk.md")
+        locs = ["A/L.lean:2", "O.lean:1", "dang.lean:1", "readings/en/layered/lnk.md:1", "A/B.lean:2"]
+        rc, lines = where_lines(locs, post)
+        return _eq((rc, [(ln.split(" ")[0], ln.split(" ")[2].rstrip(":"), ln.endswith(": is a symlink: not read")) for ln in lines]),
+                   (1, [("NOTATION-WHERE", "synonyms[%d].where" % i, True) for i in range(4)]))
+
+    @case("NOT-WHERE-6", "[NOT-WHERE] a symlinked DIRECTORY on the locator's path is refused, whichever component it is (`LD/B.lean` under --src, `readings/en2/layered/...` under --repo, and the first component), saying `is a symlink: not read`")
+    def _():
+        def post(d):
+            sym(d, "src/A", "src/LD")
+            sym(d, "repo/readings/en", "repo/readings/en2")
+            sym(d, "repo/readings", "repo/rd2")
+        locs = ["LD/B.lean:2", "readings/en2/layered/r1.md:1", "A/B.lean:2"]
+        rc, lines = where_lines(locs, post)
+        return _eq((rc, [(ln.split(" ")[2].rstrip(":"), ln.endswith(": is a symlink: not read")) for ln in lines]), (1, [("synonyms[0].where", True), ("synonyms[1].where", True)]))
+
+    @case("NOT-WHERE-7", "[NOT-WHERE] the root prefix is the path component `readings`, not a string prefix: `readingsX/f.lean` and a file named `readings` resolve under --src (they pass there), and `readingsX/g.lean` that exists only under --repo is `no file`")
+    def _():
+        t = _mut(lambda t: t["concepts"][1]["synonyms"].extend({"text": "t", "where": x} for x in ("readingsX/f.lean:1", "readings:1", "readingsX/g.lean:1")))
+        rc, lines, err = _try(t, lean={"readingsX/f.lean": "t\n", "readings": "t\n"}, repo_files={"readingsX/g.lean": "t\n"})
+        return _eq((rc, [(ln.split(" ")[2].rstrip(":"), ln.endswith(": no file")) for ln in lines if ln.startswith("NOTATION-")]), (1, [("synonyms[2].where", True)]))
+
+    @case("NOT-PIN-3", "[NOT-PIN] the pin compares all 40 hex characters: a commit that differs from HEAD only in its LAST character is one NOTATION-PIN")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            wt, head = git_repo(d, "wt")
+            sub = os.path.join(wt, "grh", "src")
+            _put(wt, "grh/src/A/B.lean", LEAN_B)
+            _put(wt, "grh/src/C.lean", LEAN_C)
+            commit = head[:-1] + ("0" if head[-1] != "0" else "1")
+            args = _plant(d, _mut(lambda t: t["source"].update(commit=commit)))[:-1]
+            args[4] = sub
+            rc, out, err = _cli(args)
+        return _eq((rc, [ln.split(" ")[0] for ln in out.split("\n") if ln.startswith("NOTATION-")]), (1, ["NOTATION-PIN"]))
+
+    @case("NOT-USED-5", "[NOT-USED] a code span closes only on a backtick run of exactly the length that opened it: a double-backtick span that holds a single backtick (``q`z``) holds z; a single-backtick span that holds a double run (`a``z`) holds z; z after a closed span is prose")
+    def _():
+        rc, err, res, _o = used(["z"], {"a.md": "``q`z``\n", "b.md": "`a``z`\n", "c.md": "``q`` z`\n"})
+        return _eq((rc, err, res), (0, "", {"X.c0": ["a.md", "b.md"]}))
+
+    TOKEN_NO = [("x", "x̄"), ("e", "é"), ("foo", "foo!"), ("foo", "foo?"), ("t", "t″"), ("t", "!t"), ("t", "a?t"), ("t", "t̀")]
+    TOKEN_YES = [("foo", "foo ! bar"), ("foo", "(foo)"), ("x", "x ̄"), ("foo!", "foo! = 1"), ("t", "t + 1")]
+
+    @case("NOT-TOKEN-EDGE", "[NOT-TEXT,NOT-DEF,NOT-USED] a combining mark (U+0300-U+036F), `!`, `?` and `″` (U+2033) are word characters, in every use of the token rule: x is not in `x̄` (x + U+0304), e not in `é` (e + U+0301), foo not in `foo!` or `foo?`, t not in `t″`; a text, a name and a symbol, each")
+    def _():
+        def text_on(text, line):
+            t = _mut(lambda t: t["concepts"][0]["synonyms"].__setitem__(0, {"text": text, "where": "D.lean:1"}))
+            return [c for c in _codes(t, lean={"D.lean": line + "\n"}) if c == "TEXT"]
+        def def_on(name, line):
+            t = _mut(lambda t: (t["concepts"][0].update(id="A." + name), t["concepts"][0]["defined_at"].update(where="D.lean:1"), t["concepts"][0]["synonyms"].clear(),
+                                t["concepts"][0]["collisions"].clear(), t["source_inconsistencies"].clear()))
+            return [c for c in _codes(t, lean={"D.lean": line + "\n"}) if c == "DEF"]
+        rc, err, res, _o = used(["x", "e", "foo", "t"], {"a.md": "`x̄` `é` `foo!` `foo?` `t″`\n", "b.md": "`x` `e` `foo` `t`\n"})
+        return _eq(([text_on(a, b) for a, b in TOKEN_NO], [text_on(a, b) for a, b in TOKEN_YES], [def_on(a, b) for a, b in TOKEN_NO],
+                    [def_on(a, b) for a, b in TOKEN_YES if a != "foo!"], res),
+                   ([["TEXT"]] * len(TOKEN_NO), [[]] * len(TOKEN_YES), [["DEF"]] * len(TOKEN_NO), [[]] * 4, {"X.c0": ["b.md"], "X.c1": ["b.md"], "X.c2": ["b.md"], "X.c3": ["b.md"]}))
+
+    @case("NOT-USED-4", "[NOT-USED] a symlinked reading under readings/en/layered is skipped and reported (one stderr line `lnk.md is a symlink: not read`, exit 0, the real reading still counted); a symlinked folder on the way (`readings` itself) gives no readings and one stderr line `readings is a symlink: not read`")
+    def _():
+        with tempfile.TemporaryDirectory() as d:
+            a = _plant(d, _base())[:5]
+            sym(d, "repo/readings/en/layered/r1.md", "repo/readings/en/layered/lnk.md")
+            rc, out, err = _cli(a + ["--used-in"])
+            os.makedirs(os.path.join(d, "repo2"))
+            sym(d, "repo/readings", "repo2/readings")
+            rc2, out2, err2 = _cli(a[:1] + ["--repo", os.path.join(d, "repo2"), "--used-in"])
+        return _eq((rc, json.loads(out)["A.S.t_D"], err, rc2, json.loads(out2)["A.S.t_D"], err2),
+                   (0, ["r1.md"], "lnk.md is a symlink: not read\n", 0, [], "readings is a symlink: not read\n"))
+
     return cases
 
 
-def selftest(verbose=True):
-    ok, n = True, 0
+def run_cases(verbose):
+    """The ids of the cases that failed (a crash is a failure), in order; prints a line per case when verbose."""
+    failed, n = [], 0
     for cid, desc, fn in _selftest_cases():
         n += 1
         try:
             good, detail = fn()
         except Exception as e:  # a crash is a failed case, not a skipped one
             good, detail = False, "%s: %s" % (type(e).__name__, e)
-        ok = ok and bool(good)
+        if not good:
+            failed.append(cid)
         if verbose:
             print("CASE %s %s %s" % (cid, "PASS" if good else "FAIL", desc))
             if not good:
                 print("  detail: %s" % detail)
     if verbose:
-        print("SELFTEST " + ("PASS" if ok else "FAIL") + " (%d cases)" % n)
-    return 0 if ok else 4
+        print("SELFTEST " + ("FAIL" if failed else "PASS") + " (%d cases)" % n)
+    return failed
+
+
+def selftest():
+    return 4 if run_cases(True) else 0
 
 
 def selftest_quiet():
+    """The ids of the failing cases, none printed; an empty list means the self-test passed."""
     with contextlib.redirect_stdout(io.StringIO()):
-        return selftest(verbose=False)
+        return run_cases(False)
 
 
 if __name__ == "__main__":
