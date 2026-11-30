@@ -306,3 +306,19 @@ test("SB16 the freed bytes are credited: in a store with almost no headroom, a p
   assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.written.notes, 1); assert.equal(r.probed, 0); assert.equal(s.storage.m.has(PROBE_KEY), false);
   assert.equal(s.desk.listNotes().notes.length, 1);
 });
+
+/* Zephyr's non-blocking notes on PR 290 (merge read): a map answer that is unusable is "unknown" everywhere, including nameOf and anchorOf. */
+test("SB17 a nameOf answer that is not a valid star name (Bad~Name, a number, an empty string) is unknown: the entry is counted, toModel stays ok, and the item never enters the model", async () => {
+  for (const bad of ["Bad~Name", 5, "", null, undefined, {}]) {
+    const s = mk({ maps: { ...maps, nameOf: () => bad } }); s.desk.putRecent([{ statement: "st-a", step: null, at: T1 }]);
+    const r = s.store.toModel(); assert.equal(r.ok, true, JSON.stringify(bad)); assert.deepEqual(r.model.sections.opened.items, []); assert.equal(r.report.notPlaced.opened, 1, JSON.stringify(bad));
+  }
+});
+
+test("SB18 an anchorOf answer that is an object but not an anchor ({statement: 5}, no pin) is unknown: the stopped place is counted in notPlaced.stopped, nothing for it is written, and the rest of the plan still applies", async () => {
+  for (const bad of [{ statement: 5, pin: "p", step: null }, { statement: "st-a", pin: 7, step: null }, { statement: "", pin: "p", step: null }, {}]) {
+    const s = mk({ maps: { ...maps, anchorOf: () => bad } });
+    const r = s.store.apply(M({ marks: [mark("Name.a")], stopped: { v: 1, star: "Name.a", step: null, at: T1 } }));
+    assert.equal(r.ok, true, JSON.stringify(bad) + JSON.stringify(r)); assert.equal(r.notPlaced.stopped, 1); assert.equal(r.written.stopped, 0); assert.equal(r.written.marks, 1); assert.equal(s.storage.getItem(STOPPED_KEY), null);
+  }
+});
