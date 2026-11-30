@@ -195,3 +195,11 @@ test("WP11 a key in profile.sections that is not a known section name is refused
   { const p = base(); delete p.sections.stopped; assert.equal(writeProfile(p, { saved: SAVED }).ok, true); }
   { const p = base(); p.sections.stopped = null; assert.equal(writeProfile(p, { saved: SAVED }).ok, true); }
 });
+
+test("WP11b (reviewer round 1 on PR 258) a symbol key or an inherited enumerable key in profile.sections is refused too; an explicit stopped: undefined writes the same text as an absent one", () => {
+  const base = () => clone(read(RICH));
+  { const p = base(); p.sections[Symbol("x")] = { v: 1 }; BADW(p, "bad-model"); }
+  { const p = base(); p.sections = Object.assign(Object.create({ extra: { v: 1 } }), p.sections); BADW(p, "bad-model"); }
+  { const a = base(); a.sections.stopped = undefined; const b = base(); delete b.sections.stopped; assert.equal(W(a).text, W(b).text); assert.ok(!W(a).text.includes('"stopped"')); }
+  { const p = base(); Object.defineProperty(p.sections, Symbol("hid"), { value: 1, enumerable: false }); assert.equal(writeProfile(p, { saved: SAVED }).ok, true, "a non-enumerable symbol is not a section of the model either"); }
+});
