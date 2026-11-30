@@ -23,5 +23,5 @@
     "a262c806dd2a84a207b9e974e8efe59ed1c7768150c42f21ee341a77ff35169c"
   ],
   "about": "bc38c25cc0bb206f4f826edbd7bf1ebdc8884f0c8c8f6f7788b3f2e9120a257d",
-  "statement": "There is a family of `m`-fold twists `ξ_ι = θ ι`, one for each prime `l` and isomorphism `ι : ℂ ≃ ℚ̄_l`, with small ratios, such that for every lift `1 ≤ j ≤ m` the ratios `Z_j(1) / Z_j(ξ_ι^j)` of the Gram determinants of the untwisted and the twisted `j`-th lift have height at most `d (f a log⁴ b / m − k A)`, with `A` the direction amount: the size of the derivatives less the prime sums that measure their divisibility."
+  "statement": "There is a family of `m`-fold twists `ξ_ι = θ ι`, one for each prime `l` and isomorphism `ι : ℂ ≃ ℚ̄_l`, with small ratios, such that for every lift `1 ≤ j ≤ m` the ratios `Z_j(1) / Z_j(ξ_ι^j)` of the Gram determinants of the untwisted and the twisted `j`-th lift have height at most `d_T (f a log⁴ b / m − k A)`, with `d_T` the target dimension and `A` the direction amount: the size of the derivatives less the prime sums that measure their divisibility."
 }
