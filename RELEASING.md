@@ -120,6 +120,7 @@ This repository has no CI yet. Until it does, the reviewer of each PR runs `tool
 
 **On the release PR:**
 - The check fails when `Unreleased` is not empty.
+- The check fails when any reading in the build has no one-line statement in words (its `statement` field). Between releases a reading may ship without one, and its page then says `No plain-words statement yet.`; a release may not.
 - The check fails when the new top version does not follow the previous one by exactly one step: one MAJOR, one MINOR or one PATCH, with the lower parts reset to 0 (`0.4.2` may become `0.4.3`, `0.5.0` or `1.0.0`, nothing else). When there is no previous version, the only version allowed is `0.1.0`.
 
 **After tagging:**
