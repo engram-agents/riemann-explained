@@ -8,13 +8,13 @@
 - Splitting into fibres (4.5.523): for any function `f` on rational points, the norm of the cut block of `T` is at most the sum over `i` of the norms of the cut blocks of `T ∩ f⁻¹{i}`. {lean New.Filling.enorm_amplitudeSum_le_tsum_fibre}
 - Cells are stable (4.4.217): for `u`, `u′` in the rational Bessel unipotent group, `u⁻¹ γ u′` has cell rank `i` exactly when `γ` does. {lean New.Filling.isStable_hasCellRank}
 - A cell rank for every remaining term (4.5.524): each `γ ∈ Γ*` has the cell rank `S.cellRank γ`. {lean New.Filling.hasCellRank_cellRank_of_mem}
-- Rank zero is excluded (4.4.576): an element of cell rank `0` has a norm-one pair, and such an element is not a remaining term. {lean New.NormOnePairOccursFrom.notMem_remainingTerms}
+- Rank zero is excluded (4.4.576): an element with a norm-one pair from index `0` (the flags of the frame and of its image share, at every index, a vector with leading coefficients `ζ`, `1`, `ζ ζ̄ = 1`) is not a remaining term. {lean New.NormOnePairOccursFrom.notMem_remainingTerms}
 - The orbit bound (4.5.521): if `T` is stable, all its elements have cell rank `j`, and none over `(c, s, c′)` has cell rank `0`, then the cut block of `T` is at most the sum, over the near `γ ∈ T` over `(c, s, c′)` that are chosen in their double coset (none unless `s` agrees), of `vol · orbitBound j (maxGauge j c c′ γ)`. {lean New.Filling.enorm_amplitudeSum_le_orbitBound}
 
 ## Proof
 1. Split the block of `T` by cell rank (4.5.523), and sort the right-hand sum by cell rank too, so it suffices to compare the two sides for each `j`. {lean lines 751-755}
-2. The part `T_j` of `T` of cell rank `j` is stable, as cell ranks are (4.4.217). {lean lines 756-763}
-3. Each element of `T_j` has cell rank `j` (4.5.524), and none has cell rank `0`, because rank-0 elements are not remaining terms (4.4.576). {lean lines 764-769}
+2. `T` is stable and cell rank is unchanged by `γ ↦ u⁻¹ γ u′` (4.4.217), so the part `T_j` of `T` of cell rank `j` is stable. {lean lines 756-763}
+3. Each element of `T_j` has cell rank `j` (4.5.524), and none over `(c, s, c′)` has cell rank `0`, because a rank-0 element has a norm-one pair from index `0` and so is not a remaining term (4.4.576). {lean lines 764-769}
 4. The orbit bound (4.5.521) bounds the block of `T_j` by its sum over the near chosen terms. {lean lines 770-770}
 5. Those terms are near representatives of `T` of cell rank `j`, and their summand is `vol · size(γ)`; they enter the `j`-th part of the right side at most once, so the sum is at most that part. {lean lines 771-785}
 
