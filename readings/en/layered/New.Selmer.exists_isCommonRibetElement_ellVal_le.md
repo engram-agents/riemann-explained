@@ -1,5 +1,6 @@
 ## What this proof uses
 - Standing assumptions: data `D`; a prime `ℓ`; a descent pair `O` of rank `#r` and rank difference `t′`; a twist `ϑ`, with `ψ` the avatar of `ϑ⁻¹`; types `c`; systems `sys x` for `x` in a finite `Y`, `ρ_x` the normalised representation of `sys x`; a set `𝓧` of systems, `x₀` with `sys x₀ ∈ 𝓧`; bounds `ram`, `sel`; numbers `ν`, `h`; `#GL(rt)` the chosen group order.
+- The chosen group order: `#GL(rt)` is the order of `∏ GL_{rt}(𝔽_w)` over the residue fields at the chosen places `w`, with `rt = 5r_D²`, `r_D` the rank of the data. {lean New.Data.chosenGroupOrder}
 - The hypotheses on the setting: `c` is in lift setting for `O` and `ϑ`; `ϑ` is auxiliary for the bad places with ramification at most `ram`; and `h` is at most the `ℓ`-adic valuation of `#GL(rt)`.
 - The hypotheses on the places: the places `w_j` (`j` in a finite ordered set `J`), with tame generators and Frobenius elements, form a triangle at level `ν` (for an element `g₀` and exponents `0 < e < t′`) with bounds `D.halfGap · h` and `D.halfGap^22 · h`.
 - The hypotheses on the representations: each `ρ_x` is of the type made from `c` together with `t′` eigenvalues `1`, with weights `wt` and of level the places of `ϑ`, the `w_j` and their conjugates; and `(ρ_x(g) − ψ(g))(ρ_x(g) − 1) = 0` for `g` in the inertia above the places of `ϑ` and their conjugates.

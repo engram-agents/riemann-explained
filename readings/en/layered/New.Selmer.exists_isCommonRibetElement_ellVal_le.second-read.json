@@ -10,6 +10,7 @@
   ],
   "uses": [
     "bcffe43989da6b3b1105ffc6354788c83e436fbb7c4e014a3a8c25fc0b8b7d86",
+    "bc7ad35188287f45d8d9803ae4fe3b696d69fc4d4f74cf0ef5585e5e92aa02ce",
     "f4fcfb4e6730f20adc9994ccdee21b3611394eb732049187d95740bbd2096d35",
     "9a558e77667b68f9ee5325b80adc488a13c7a6f930862dddded8c023c4bfa9a8",
     "1be056daf4964ebf062f7e9c16ee81a399f06fc0be8648cb31cba8972dfe693f",
@@ -28,6 +29,6 @@
     "44276ba43734f12e4665dd9a5c3a442f89541bd741c2e7df53bd089d6b2197cc"
   ],
   "about": "bdcf332609d502a8aced080712e213143185dbcef545d0c78d5fe342b5d294d4",
-  "statement": "For ℓ prime, ι : ℂ ≅ ℚ̄_ℓ, let a descent pair (ranks r′, r′ + t′) be a lift setting for ϑ, an auxiliary twist for the bad places with ramification ≤ ram, ψ the avatar of ϑ⁻¹, new places w_j a triangle of primes of depth h ≤ v_ℓ(N), N the chosen group order. Let finitely many systems have normalised representations of weights wt, the setting's type, t′ eigenvalues 1, of level the modulus, the w_j and conjugates, with (g − ψ(g))(g − 1) = 0 on inertia above the modulus and conjugate. Let the systems in 𝓧 lift a row with a twisted lattice, divisible Selmer length ≤ sel < ∞ at x₀, and 𝒥 a trace ideal of the tied relations (H_j(1) = 1). Then some common Ribet element at x₀ for det(1 − N_x(g)) has coefficient d, v_ℓ(N² d) ≤ sel + 2 t′ ram + r′ loc_ℓ + e_ℓ (local defect bound, denominator error).",
-  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "ded0eded82083a79aab776e87faef25c2197bb23794e966d7411594e17c560e0"}
+  "statement": "For ℓ prime, ι : ℂ ≅ ℚ̄_ℓ, let a descent pair (ranks r′, r′ + t′) be a lift setting for ϑ, an auxiliary twist for the bad places with ramification ≤ ram, ψ the avatar of ϑ⁻¹, new places w_j a triangle of primes of depth h ≤ v_ℓ(N), N the chosen group order. Let finitely many systems have normalised representations of weights wt, the setting's type, t′ eigenvalues 1, of level the modulus, the w_j and conjugates, with (g − ψ(g))(g − 1) = 0 on inertia above the modulus and conjugate. Let the systems in 𝓧 lift a row with a twisted lattice, divisible Selmer length ≤ sel < ∞ at x₀, and 𝒥 a trace ideal of the tied relations (H_j(1) = 1). Then some common Ribet element at x₀ for det(1 − ρ_x(g)) has coefficient d, v_ℓ(N² d) ≤ sel + 2 t′ ram + r′ loc_ℓ + e_ℓ (local defect bound, denominator error).",
+  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "de22b921ee856481243b19dbfb72e8b4cae73aab540ed7966856e2959382be55"}
 }
