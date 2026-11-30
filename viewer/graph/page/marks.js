@@ -1,14 +1,41 @@
 /* marks.js: the Reader's Desk marks (Followed / Not sure / Objected) and bookmarks, on one browser store. A plain ES module: a leaf, no dependencies, no build step, no timers.
    What it touches: the storage object it is GIVEN (createMarks({storage})), nothing else. It has no network door and no page access.
    One storage key per mark (MARK_PREFIX + address) and per bookmark (BM_PREFIX + address); it writes and removes only those two kinds of key.
-   An address is checked against ADDRESS_RE before any storage call. A bookmark takes a statement address only (no step hash).
+   The store key is the durable Lean name (it survives a rebuild); the page keeps its route ids for links only. An address is a name, or for a step a name plus "~" and 12 lower-case hex (hash12).
+   A name is 1 to 300 characters counted in code points, with no control character (U+0000-U+001F, U+007F-U+009F), no "~" and no lone surrogate. Everything else is allowed. isAddress checks this before any storage call.
+   A stored name is data: this module returns plain strings and never builds markup or a link from one. A bookmark takes a name only (no step hash).
    Every write is read back and compared as exact text. A record that cannot be read is never changed and never called "none": it is counted.
+   listMarks and listBookmarks sort by address in UTF-16 code-unit order (upper-case names sort before lower-case ones; characters above U+FFFF sort before U+E000 to U+FFFF), not in code-point order.
+   The tally depthOf callback now receives the store key (a Lean name or name~hash12), so the page that wires it maps names to depths, and a name it cannot place counts as unplaced.
    Every failure is a thrown MarksError with a stable .code and a human .message. "In progress" is derived by the page, never stored here. */
 
 export const MARK_PREFIX = "rdesk.v1.mark.";
 export const BM_PREFIX = "rdesk.v1.bm.";
 export const MARK_STATES = Object.freeze(["followed", "unsure", "objected"]);
-export const ADDRESS_RE = /^[a-z0-9][a-z0-9._-]*(~[0-9a-f]{12})?$/;
+export const ADDRESS_MAX = 300;
+const HASH12_RE = /^[0-9a-f]{12}$/;
+
+/* a name: 1..ADDRESS_MAX code points, no control character, no "~", well-formed (no lone surrogate). Iterates code points; no regex. */
+function isName(name) {
+  let n = 0;
+  for (const ch of name) {
+    n += 1;
+    if (n > ADDRESS_MAX) return false;
+    const c = ch.charCodeAt(0);
+    /* ch.length === 1 guards the checks: for...of yields a lone surrogate as a one-unit string, while a valid pair is one two-unit string. */
+    if (ch.length === 1) {
+      if (c <= 0x1f || (c >= 0x7f && c <= 0x9f) || c === 0x7e) return false;
+      if (c >= 0xd800 && c <= 0xdfff) return false;
+    }
+  }
+  return n >= 1;
+}
+export function isAddress(value) {
+  if (typeof value !== "string") return false;
+  const i = value.lastIndexOf("~");
+  if (i < 0) return isName(value);
+  return HASH12_RE.test(value.slice(i + 1)) && isName(value.slice(0, i));
+}
 
 export class MarksError extends Error {
   constructor(code, message) {
@@ -29,7 +56,7 @@ const nonEmpty = (x) => typeof x === "string" && x.length > 0;
 const isQuota = (e) => !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || e.code === 1014);
 
 function checkAddress(address) {
-  if (typeof address !== "string" || !ADDRESS_RE.test(address)) throw fail("bad-address", "That address is not valid, so nothing was read or saved.");
+  if (!isAddress(address)) throw fail("bad-address", "That address is not valid, so nothing was read or saved.");
   return address;
 }
 function checkStatement(address) {
@@ -147,7 +174,7 @@ export function createMarks(options) {
     let unreadable = 0;
     for (const key of keysWith(MARK_PREFIX)) {
       const address = key.slice(MARK_PREFIX.length);
-      if (!ADDRESS_RE.test(address)) { unreadable += 1; continue; }
+      if (!isAddress(address)) { unreadable += 1; continue; }
       const raw = readItem(key);
       if (raw === null || raw === undefined) continue; /* removed meanwhile: not a record */
       const rec = parseMark(raw, address);
@@ -191,7 +218,7 @@ export function createMarks(options) {
     let unreadable = 0;
     for (const key of keysWith(BM_PREFIX)) {
       const address = key.slice(BM_PREFIX.length);
-      if (!ADDRESS_RE.test(address) || address.includes("~")) { unreadable += 1; continue; }
+      if (!isAddress(address) || address.includes("~")) { unreadable += 1; continue; }
       const raw = readItem(key);
       if (raw === null || raw === undefined) continue;
       const rec = parseBookmark(raw, address);
