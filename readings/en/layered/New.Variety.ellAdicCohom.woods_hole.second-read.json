@@ -2,41 +2,42 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-11-30",
-  "order": "f9ebef765e9ac208f415a0f5e4f04fe808b5b90fcc3dd90fe77955c3d9e4c626",
+  "order": "a199c8e3786b6fc1ad6af83cbd34ffbfdd6de8a5d6e801489d23555f91412e8d",
   "steps": [
-    "b666f6c648c81c6423a55c511afdf1245d56923a7a5dc964f9cc751a07d0f95b",
+    "f65581ee5149925cd8f6e858dc928adca873932fd55377c0b96443ed744806c6",
     "c559df2031ef3c92098983c9f238411fc6a00f947a16bb1d7d78b4e1c8dfbb92",
-    "7695a7c9ceed926cb72963695d08467feff7b8dd9dd5369638b4c3c11fea2329",
-    "c791a9d4b2eb3566cf69f07cc5f55990cc586b96c8303537d9b888e248903a2c",
-    "8e35634b2ba8568ea54f44c3aabba6b98b647b2d92febcfd9418ea5c0f01f19f",
+    "8d645aab4abb47837c90543916b8d663ae882b815c9ca0d48cc5a53c8d5e43d3",
+    "be73367eb4d88cc4b2b60fe6e9db7d258dbd29562af73332ece23797f0a6e2f2",
+    "cd433679081f6409bf3f72cf8e55d33958bff0fdcdf3ffc5432be14b03220d24",
     "6680cf1a9e0cfefc4eb7f689dc14d2f411942ec154e4af0b3d1550fe2ab3dfeb",
-    "e9a14fe0fe7808ea51469a4822be5bdc8c35cbf37947086be12330c2d8b5d53f"
+    "5996073239790ba37dae45c764be2f1e3cb69caedec81e82174e83c977d399f7"
   ],
   "uses": [
     "d07ceb7ae92f9097500a822b88b4f3f9252d9c12039e40984034848287e0418e",
-    "1c28b0c8d7603a88d15c3bc9f5174b43a2349ae4e85c0f7157e09731fced9da6",
+    "a330a2c5f32f4f9e6353348b800f90b324aef3df2e6e8bd358053b0ba2edf61a",
+    "b5694d1857adee7795e1f926fcce2ef5a647ac1c610c80479e149a264586728d",
     "f74bacee0b6a6a2b87e16f751344cb8be767f38bf66b067b22b3329fbe0426c4",
-    "4742db87e65069232770e30b1a3ca8eb86692f51926dc0c54e3c53aa5267398e",
-    "8a0e0b78795d9881d545c5c9942682e4566e74180d9734f4a1268cba0beac9d5",
-    "222a1db888b058069f0123b1d341f60c846f8c25a4240df433a87ec7561b73e7",
-    "26e95db5d4b4b82c82f8fcfd5538440677fa2eaa785c3a3e93499f7de6838a3a",
+    "fbe2dfd519ef8a4c043081bd883a0de6ba7c16977a06b66953786a06bee6644b",
+    "d764a3e2d936485550a03db2fb89d2ca00da29f05366a73fa3c2e1af0c3008f4",
+    "ccdd636fa93681c936f56bde616d5f70c3faa495dea2f6a486b615229e218a27",
+    "5e04d20af9c2366179fb8fe6fe6b0d5f19f0079fc4572311ddc08663b26b9f3e",
     "e551db7d891eed1b0da6657d25639497de47536d224dac008d484509524212e3",
     "f5d7ee780605612e237e928a1c40e1534346de193be8ffc3a92b54942203e076",
-    "121c3de0c34f4280978c6b308f9b86fb0747656d7977e5a2af0ddf9422a6c57d",
+    "8c5f3151daf753108a76c08232cf081c4ffbd27b556d750b09be016148470da4",
     "5929f385c4b9a0e45d8e0e33a3c7c9852d5f233c8114ba71acdb669cc463cdc4",
-    "d7535cd64108eee11d534c132e2ca5af60196bcf4c633d8eff3a612fbe053730",
-    "18749ffe935e48e297d5b6d9df207af1b555484b221788c65a7ff6239c48b66a",
+    "01ce3ecb1f217acdbf8ea3aae7412b8f2cd6732c3f3d4b96eeeed74872ee86c9",
+    "7aaea051f3d4e3e7950f36c796a55d0fdb6f2e32a2e5806d914824acb250a50a",
     "e846cfe9e290ffa61561a72cd2bd827092bda934b8db6c73d10cced13e220027"
   ],
   "not_opened": [
-    "59e59bc88055958cb9f3c854a168534f232ec24032430921d4ab4900b3c4037c",
-    "d20137fd5f1d3b8a574f9e333c0d1c807fc6905022727a0ddb0368a87c4f1609"
+    "0aa2df1327f23a7bce0885128eb6e00bd41426f2605f8d6e3af19f51d624a1e8",
+    "f0aec930edd361a7bc18fc2fb3a5bbd1734e33758339c074d44017c059a774a4"
   ],
-  "about": "84b2662b386875d3feb541c1a977c38848ce6d64b960737863ccd0c1d200fdfc",
-  "statement": "Let R be a subalgebra of a field E of characteristic 0 (over a ring A), and k an algebraically closed field over E embedded in Q̄_p. Let Y be proper and W be projectively embedded over R, with atlases of dimension n for the E-points of Y and the k-points of W. Let u_i : W → Y be maps and b_i ∈ k almost all zero. Suppose that if h ≤ n, then Σ b_i λ_h(u_i^* ω) = 0 over k for every Hodge class ω of Y over E of degree at most n, with λ_h the Hodge–Tate map. Then for every c : W → Y with tangent polynomials P of rank n and P(1) ≠ 0 at its coincidences (i, y) with the u_i, b_i ≠ 0, these coincidences are finite and Σ b_i · (coefficient of degree h of P) / P(1) = 0.",
+  "about": "e4e10b2aa2d45e860d907528c69e7d476822cb3909bb920b8719fac0ddb8e87e",
+  "statement": "Let R be a subalgebra of a field E of characteristic 0 (over a ring A), and k an algebraically closed field over E embedded in Q̄_p. Let Y be proper and W be projectively embedded over R, with atlases of dimension n for the E-points of Y and the k-points of W. Let u_i : W → Y be maps and b_i ∈ k almost all zero. Suppose that if h ≤ n, then Σ b_i λ_h(u_i^* ω) = 0 over k for every Hodge class ω of Y over E of degree at most n, with λ_h the Hodge–Tate map. Then for every c : W → Y and every choice of tangent polynomials P of rank n with P(1) ≠ 0 at its coincidences (i, y) with the u_i, b_i ≠ 0, these coincidences are finite and Σ b_i · (coefficient of degree h of P) / P(1) = 0.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-11-30",
-    "sha256": "54c0d9d914c2435d9d11039182840e3fafa974d6652c3e67c6bf975676ac2152"
+    "sha256": "ef57ab888aadcbbe40cc9d16340d43525e2aa81d24b022feaebc883bcfbc3edc"
   }
 }
