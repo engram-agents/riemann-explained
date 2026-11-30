@@ -81,8 +81,8 @@ class Refuse extends Error {
 }
 const refuseAt = (code, section) => new Refuse(code, section);
 
-/* a time as a comparable text: the fraction is padded to three digits, so "…:00Z" and "…:00.000Z" compare equal */
-const timeKey = (t) => t.replace(/(\.\d+)?Z$/, (_m, f) => (f || ".").padEnd(4, "0") + "Z");
+/* a time as a comparable text, for any number of fraction digits: the part before the fraction has a fixed width, and the fraction keeps no trailing zeros, so text order is time order and "…:00Z", "…:00.0Z" and "…:00.000Z" are equal */
+const timeKey = (t) => t.replace(/(?:\.(\d+))?Z$/, (_m, f) => "." + (f || "").replace(/0+$/, ""));
 /* an item the reader could not load: it is listed, with its data spelled canonically, and nothing else is affected. The original spacing of an item is not kept. */
 const unreadableItem = (section, index, reason, item) => ({ section, index, reason, text: JSON.stringify(item) });
 
