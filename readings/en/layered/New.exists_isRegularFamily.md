@@ -1,9 +1,9 @@
 ## What this proof uses
 - Standing assumptions: data `D` only.
 - `m`-fold twists: an `m`-fold twist is a twist whose tame part `ψ` has `ψ_wⁿ` non-trivial at every place `w` of its modulus and every `1 ≤ n ≤ m`; its `j`-th power is again a twist.
-- Pairs and heights: `κ` runs over the pairs of a prime `ℓ` and an isomorphism `ℂ ≃ ℚ̄_ℓ`. A family `y_κ` has height at most `c` as in the reading of the cost of one lift. {lean New.HeightLe}
+- Pairs: `κ` runs over the pairs of a prime `ℓ` and an isomorphism `ℂ ≃ ℚ̄_ℓ`.
 - The scale `x`: `x` is the length of the prime sum, the smallest scale of the data.
-- Regular families, the target: a family `θ` is regular if the modulus of `θ κ` is prime to `ℓ`; for every `1 ≤ j ≤ m`, every ramified pair and each sign `s = ±1`, the inverse ratios of `L`-values at the `j`-th powers of `θ κ` form a family of height at most `x₁`. {lean New.Data.IsRegularFamily}
+- Regular families, the target: a family `θ` is regular if the modulus of `θ κ` is prime to `ℓ`; for every `1 ≤ j ≤ m`, every ramified pair and each sign `s = ±1`, the inverse ratios of `L`-values at the `j`-th powers of `θ κ` form a family of height at most `x₁` (heights: below). {lean New.Data.IsRegularFamily}
 - Its denominator clause: and, for `θ` to be regular, for every `j` some reals `γ_ℓ` with `Σ_ℓ γ_ℓ ≤ denominatorBudget` over every finite set of primes have, at each `κ` over `ℓ`, the denominator bounds of the `j`-th power of `θ κ` with `β = γ_ℓ`. {lean New.Data.IsRegularFamily}
 - A twist with few congruences at one prime: for every prime `ℓ` and every `ι : ℂ ≃ ℚ̄_ℓ` there is an `m`-fold twist `τ` with modulus prime to `ℓ` such that, for every `1 ≤ j ≤ m`, every ramified pair `p` and each sign `s`, the inverse ratio of `L`-values of `p` at `τ^j` has norm at most `exp(e_ℓ log ℓ)` under `ι`. {lean New.Selmer.exists_mFoldTwist_hasDenominatorsLe}
 - Its error: here `e_ℓ = (4f + 3) r v_ℓ(N) + 2^(−ℓ)` and `N` is the chosen group order. {lean New.Selmer.exists_mFoldTwist_hasDenominatorsLe}
@@ -12,6 +12,7 @@
 - The errors are negligible: the `e_ℓ` are nonnegative and `Σ_ℓ e_ℓ log ℓ ≤ x^999` over every finite set of primes. {lean New.Selmer.isNegligible_twistError}
 - The budget: over every finite set of primes, `Σ_ℓ (c_ℓ log ℓ + v_ℓ(h) log ℓ) ≤ denominatorBudget`. {lean New.Selmer.sum_clearingBound_add_padicValNat_le}
 - Heights from pointwise bounds: if reals `e_ℓ` have sum at most `c` over every finite set of primes and `|ι(y_κ)| ≤ exp(e_ℓ)` for every `κ` over `ℓ`, then `y` has height at most `c`. {lean New.HeightLe.of_le}
+- Through heights from pointwise bounds, heights: a family `y_κ` has height at most `c` as in the reading of the cost of one lift. {lean New.HeightLe}
 - Comparing by logarithmic bounds: if `|F| ≤ exp l`, `exp l' ≤ G` and `l < l'`, then `F ≤ G`; the two bounds come from the recorded logarithmic bounds of the terms, and `l < l'` from the scale inequalities. Applied here, it yields `x^999 ≤ x₁`. {lean New.Data.le_of_hasLogBound}
 
 ## Proof
