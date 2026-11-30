@@ -156,6 +156,17 @@ test("RP3d unknown fields are counted only for items that LOAD: a duplicate lose
   r = OK(top({ marks: { v: 1, items: [{ ...MARK, junk: 1 }, { ...MARK, mark: "objected", junk: 2, junk2: 3 }] } })); assert.equal(r.report.dropped.fields, 0, "equal times: both listed, none loaded, none counted");
 });
 
+test("RP3e displayed strings (written_by, proof.repo, proof.commit) carrying a C0 or C1 control character other than LF and TAB are treated as ABSENT and counted, like a bad saved (Zephyr's read of 243)", () => {
+  const ctl = ["\u0000", "\u0001", "\u001b[31m", "\u007f", "\u0085", "\u009f", "a\rb", "\u0008", "\u000b", "\u000c", "\u001f"];
+  for (const c of ctl) {
+    const a = OK(top({}, { written_by: "reader " + c + " beta" })); assert.equal(a.profile.written_by, "", JSON.stringify(c)); assert.equal(a.report.dropped.fields, 1, JSON.stringify(c));
+    const b = OK(top({}, { proof: { repo: "lsernau/" + c, commit: "abc" } })); assert.equal(b.profile.proof, null, JSON.stringify(c)); assert.equal(b.report.dropped.fields, 1);
+    const d = OK(top({}, { proof: { repo: "r", commit: c + "abc" } })); assert.equal(d.profile.proof, null); assert.equal(d.report.dropped.fields, 1);
+  }
+  const both = OK(top({}, { written_by: "x\u0000", proof: { repo: "r\u001b", commit: "c" } })); assert.equal(both.profile.written_by, ""); assert.equal(both.profile.proof, null); assert.equal(both.report.dropped.fields, 2);
+  const fine = OK(top({}, { written_by: "line one\nline\ttwo \u00e9 \u{1F600}", proof: { repo: "a/b\nc", commit: "d\te" } })); assert.equal(fine.profile.written_by, "line one\nline\ttwo \u00e9 \u{1F600}"); assert.deepEqual(fine.profile.proof, { repo: "a/b\nc", commit: "d\te" }); assert.equal(fine.report.dropped.fields, 0);
+});
+
 test("RP4a unknown sections are kept as RAW text, byte for byte, odd spacing and key order included, and listed", () => {
   const raw1 = '{ "b" :[1 , 2 ],\r\n\t"a":"x\\"}" }', raw2 = '[ true,null , {"k" :1} ]';
   const t = rawFile('{"future_thing":' + raw1 + ',"marks":{"v":1,"items":[]},"zz_other":' + raw2 + "}");
