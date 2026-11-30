@@ -283,3 +283,19 @@ test("SB11 a model the stores take item by item but writeProfile refuses (two ma
   const r = s.store.apply(m); assert.equal(r.ok, false); assert.equal(r.code, "bad-model");
   assert.equal(s.storage.writes, 0); assert.equal(s.storage.snapshot(), before);
 });
+
+/* PR 290 colleague round (Aleph, 21:17Z): the puts land one at a time in plan order, so the room the plan needs is its PEAK, not its net. */
+test("SB15 the probe is sized by the PEAK of the plan in apply order: two growing marks before a shrinking note overrun a store that fits the end state, so apply refuses too-big-for-this-browser with nothing written, and says the same on every retry", async () => {
+  const s = mk(); s.desk.putNote(note(1, "L".repeat(1000), T1));
+  const long = "a".repeat(150);
+  const model = M({ notes: [note(1, "short now", T2)], marks: [mark("Name.m1" + long, "followed", T2), mark("Name.m2" + long, "followed", T2)] });
+  s.storage.limit = s.storage.size() + 500; const before = s.storage.snapshot(); const w = s.storage.writes;
+  for (let k = 1; k <= 3; k++) {
+    const r = s.store.apply(model);
+    assert.equal(r.ok, false, "try " + k); assert.equal(r.code, "too-big-for-this-browser", "try " + k + " " + JSON.stringify(r));
+    assert.equal(s.storage.snapshot(), before, "nothing written, try " + k); assert.equal(s.storage.writes, w); assert.equal(s.storage.m.has(PROBE_KEY), false);
+  }
+  /* and the same plan with room for its peak goes through */
+  const t = mk(); t.desk.putNote(note(1, "L".repeat(1000), T1)); t.storage.limit = t.storage.size() + 5000;
+  const ok = t.store.apply(model); assert.equal(ok.ok, true, JSON.stringify(ok)); assert.equal(t.storage.m.has(PROBE_KEY), false);
+});
