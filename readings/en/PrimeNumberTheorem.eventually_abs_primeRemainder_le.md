@@ -2,7 +2,7 @@ This reading says what the Lean text states and how its proof runs; it does not 
 
 ## What it rests on
 
-- Standing assumptions: `d` is a prime and `q ≥ 1`; `R_q(x) = Σ_{n ≤ x} λ(n) (1/n − 1/x) − log x / φ(q) − c_q`, with `λ(n) = Λ(n) (1 − (n/d))` for `n ≡ 1` mod `q` and `0` otherwise, `c_q = Re G_q(1)`, and `φ(q) G_q` the logarithmic derivative of `∏_ψ E_{ψ (·/d)} / E_ψ`, over the characters `ψ` mod `q`, less `1`.
+- Standing assumptions: `d` is a prime and `q ≥ 1`; `R_q(x) = Σ_{n ≤ x} λ(n) (1/n − 1/x) − log x / φ(q) − c_q`, with `λ(n) = Λ(n) (1 − (n/d))` for `n ≡ 1` mod `q` and `0` otherwise, `Λ` the von Mangoldt function, `c_q = Re G_q(1)`, and `φ(q) G_q` the logarithmic derivative of `∏_ψ E_{ψ (·/d)} / E_ψ`, over the characters `ψ` mod `q`, less `1`; `E_ψ` is `L(s, ψ)`, times `s − 1` for principal `ψ`, and `ψ (·/d)` is `ψ` times the Legendre symbol `χ_K = (·/d)`.
 - The transform of the remainder: for `d` odd, `q` prime to `d` and `Re s > 2`, the Laplace transform of `v ↦ R_q(e^v)` at `s - 1` is `(G_q(s)/s - c_q)/(s - 1)`.
 - The value at 1 is real: `G_q(1)` is real, so the constant `c_q` is `G_q(1)` itself.
 - The remainder is Lipschitz in log y: `|R_q(e^v) - R_q(e^u)| ≤ 26 (v - u)` for `0 ≤ u ≤ v ≤ u + 1`.
