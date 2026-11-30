@@ -28,5 +28,6 @@
     "6362e7c4eff94d8466743eb0a3526bdfc1353f6628755f0fd5d512752d58e70b"
   ],
   "about": "0cab0164464d06a2d959222c8d50f00d4fc6eac0af8fc047ed13a0706a7f8e6f",
-  "statement": "Let `q₀` be a positive multiple of 8, `d₀ ≡ 7 mod 8` prime to `q₀`, and `β > 1/2`. Suppose that for every prime `d ≡ d₀ mod q₀` the remainder `R_{q₀}(x)` built from that `d` satisfies `R_{q₀}(x) ≤ x^{β-1}` for all large `x`. Then `L(ρ, ψ) ≠ 0` for every character `ψ` mod `q₀` and every `ρ ≠ 1` with `Re ρ > β`."
+  "statement": "Let `q₀` be a positive multiple of 8, `d₀ ≡ 7 mod 8` prime to `q₀`, and `β > 1/2`. Suppose that for every prime `d ≡ d₀ mod q₀` the remainder `R_{q₀}(x)` built from that `d` satisfies `R_{q₀}(x) ≤ x^{β-1}` for all large `x`. Then `L(ρ, ψ) ≠ 0` for every character `ψ` mod `q₀` and every `ρ ≠ 1` with `Re ρ > β`.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "17a393847cb5e7add4a4847c256de726608a66a4c9f3de02cf31788a0e1f9e90"}
 }

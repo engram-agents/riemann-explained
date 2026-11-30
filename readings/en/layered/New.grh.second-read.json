@@ -33,5 +33,6 @@
     "e083838821ac9f8f2de2e082bb47e05fe63f4b14956310f1ea4d1cc3f05d00fe"
   ],
   "about": "0df881485469c95594f5c5becbc86e6be840f4b241f1f9ea6e90bb9146c9b0fc",
-  "statement": "For every `N ≥ 1`, every Dirichlet character `χ` modulo `N` and every complex `s` with `Re s > 1/2`: `L(s, χ) ≠ 0`, unless `χ` is principal and `s = 1`."
+  "statement": "For every `N ≥ 1`, every Dirichlet character `χ` modulo `N` and every complex `s` with `Re s > 1/2`: `L(s, χ) ≠ 0`, unless `χ` is principal and `s = 1`.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "5e4ab40f0fa6cdc9d0dbe59549d5c0c359a2fbb36d022eece5dc14422e139802"}
 }

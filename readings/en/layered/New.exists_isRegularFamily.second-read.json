@@ -32,5 +32,6 @@
     "f2b6cef24ab5b1e8563d212d28eb701d8ea460bba1ac65f77f1af36c3e89e97d"
   ],
   "about": "f40f5c8833077b841a6b79ff334d2cdb7b698cffa1a236eaf59b3b532fd67888",
-  "statement": "All data `D` have a regular family of `m`-fold twists `θ κ`, one for each pair `κ` of a prime `ℓ` and an isomorphism `ℂ ≃ ℚ̄_ℓ`. The modulus of `θ κ` is prime to `ℓ`."
+  "statement": "All data `D` have a regular family of `m`-fold twists `θ κ`, one for each pair `κ` of a prime `ℓ` and an isomorphism `ℂ ≃ ℚ̄_ℓ`. The modulus of `θ κ` is prime to `ℓ`.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "d7f56bfccf7396e99a0275144ca9ff0daa873d043ef47edb7bd4b0c0182ee46f"}
 }
