@@ -1,0 +1,41 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "abe1a2b4629ce03165d65b6fbcbc0368feea71464106355bb337e552499fab0b",
+  "steps": [
+    "55074d3467d024d613073d66754b22f0ea33c7aad880dafbf54dd930f95ed9f8",
+    "37aeac5a3cef9894ebd2e7e1ffad5a3992c6549034ae58073a797afc5c2885ad",
+    "3467c2f50847e1c694a3c7bad1ce7886ee18edc1a1a164ffd063118f7680db29",
+    "10080eaa0f4901153da40cadb5caabced5b50261f90375888a1bcd3706f60380",
+    "fbd6c0bbf417620c3ce04557a2346b437211637197ee26c09afcc8602746a8bc",
+    "7dc6ab7ad89be4c7b89baf3c720bd058df21afb6c8ca23d7fb3eada2bb080eca",
+    "2ceea0805c49b384a52cfff0d275687fe50c142ea1f22d04ce3e61f0fd8b438f",
+    "c978ecbbdfb705937d2b6f21aae8b5eadc9483e62f22ab36ba1d305e3d01ffbb"
+  ],
+  "uses": [
+    "9cedfc7204e70ae8560c6fe3842778f5fa8f11e2947f0abba320f1c79e6ac106",
+    "11a8fa69f1b6cdbd571079b143722bb7191a1a1fe247ba872bf5cb0e98e99ef4",
+    "4088fe7f8ae3de264ab2a0d8e9c7c15c2aaf6de3196804ad4147556739bc2097",
+    "027f9ad0c835311e5e540227cddddd3bd637b6ecd9383bf503a9c04b5b8f3f36",
+    "d7d9f76dce519244a3b5a6d5f24f9157ee8b8c2cdd2c2e283014f86f00ab7516",
+    "14a84dc8a1a273171aad59aab8d18035a71891905cc65ada955083a8a6966f64",
+    "e5480f0433b8d673f19e82d33b456272dfb67ec1f7a5267d0b79b036c685ac8a",
+    "3062baa8d900ea46feb6f9e9b647b2f38eb686988aa5bd60eae862f631dcf645",
+    "5914c3a2f5e913d0dad58bfd13c4134c2ee7aa684c5a258b70ad26838da27762",
+    "35213eab00baf93beea4cd84902b141224ff4ee5b34ef8af58c14c58fb198318",
+    "3c8d7a9f82d6ec21ddbc848eaa88d77ba89ccf67a6c76422cf7ac4d6b3ac3d50",
+    "ef315448d5bbb4db35885898c3368d48f581d92b98d216d455daaebb9f90eb28"
+  ],
+  "not_opened": [
+    "de156b642eb6b5ecc7af2c445357785d852a05d828f6ba0f824cb7c93e95a133",
+    "fdaeb428c1aaeccd1c6fa84b94c2012b560dfb96460cabc340b4992b65d012a4"
+  ],
+  "about": "d318e89e82c7951e1409b09c52d3c3da46410f29fc6e32e6be238f85c53b270e",
+  "statement": "Let X_v be Bessel systems with size parameter b and decay parameter f, one per place v of a finite set, for a shape, and let γ_v be elements of its unitary group G₁ whose frame Gram matrices have positive Gram discriminant. Suppose some y has y_v and γ_v⁻¹ y_v in the box of radius ρ_v ≥ b at every v, and let φ be measurable, of modulus at most 1 and left invariant under the fixer of the frame at every place. Then there are a compact set C and a point u in the fixer at every place such that C contains every z with every z_v in its box and Bessel length of γ_v u_v z_v at most ρ_v, and the integral over C of φ times the full π-kernel W(γz) ⊗ W(z)^*, both translated by u, has Hilbert–Schmidt norm at most the square root of the product of the squared pairing bounds of X_v at (γ_v, ρ_v).",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "8546fcb10b188690a60fead3fb8ec3fda86536690787afe510d8cf341aba82be"
+  }
+}
