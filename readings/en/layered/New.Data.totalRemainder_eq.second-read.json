@@ -1,0 +1,26 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "1bdd925c095b8579e3e4ab61b7c60c97698af3544f8237d14405485d282bd492",
+  "steps": [
+    "d5149fff15288479f9bf6324c747d6e7ba67146d160aac2ce7ca00e7851fa9ec"
+  ],
+  "uses": [
+    "84a4e86c253fed7b0d56a6bb9a42395150a803ced38e19a041b4326a38bb0b02",
+    "8e783f61a14e3f45d35ef4124774ef9be9b796a181d3759bcd2b9b994dafc63c",
+    "909eb5d6238e7033b82da00e517fdfa4a90fb5aa1fe94f2d5d73782e50c80988",
+    "806d8fb2fac0b53b0ed1c3b4f055b6d189b6e3bb6a123469717038c6390027bb",
+    "3681ce56131705279f7e84d2eaf53f11358592a47d581a745be78a562a2faf24",
+    "7b50e7deddae16f0fb66bf7641a68b1518172bda03582ae32312c81dc9addcda",
+    "eb881c14f65cc64faee9ef376ee43865530234f0351244537c4b0e34fd24d1a3",
+    "ae4efb401d3eebcb5594cf4f7a98023542700dd0dca71659f6a8a436aa373618",
+    "13e0987e6d25590dd0906e6895c70e747897f541fa94c5ea2243372a976c72e5"
+  ],
+  "not_opened": [
+    "43ec330cac10882e85e84da2cd3a9f80b9fd69fa1a13de607f3b85f3a2ee2ec6",
+    "65bef19e8e6e29577a0df60ea387af70b63adb8716c63c07282544dda25e09fe"
+  ],
+  "about": "072493c347c8756370cc11c1d868e9355d34350e470e2dc3c36181b3dffa59e1",
+  "statement": "For admissible data with modulus q₀, a = x b, cut-offs x and x₁, a-places Φ_a (the places ≡ 1 modulo q₀) and b-places Φ_b (≡ −1 modulo q₀): the total remainder rem = Σ_{τ ∈ Φ_a} (s_fin(a, τ) − s_main), the prime sums at the a-places less their expected value s_main, equals a (#Φ_b (R_{q₀}(x) − R_{q₀}(x₁)) + #Φ_a R₁(x₁)), where R_q(y) is the remainder of the prime number theorem in the class 1 modulo q: the weighted sum Σ_{n ≤ y, n ≡ 1 mod q} Λ(n)(1 − χ_K(n))(1/n − 1/y) less log y / φ(q) and a constant c_q."
+}
