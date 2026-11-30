@@ -33,5 +33,5 @@
     "346016468f9c941bf7263bb6b3dd713806210cf456847268f50795cdc963e224"
   ],
   "about": "339847f04a3f9ebaf3b203f9b5e5c8619b8bfd4085348deb9937f73dc83a42c1",
-  "statement": "A finite family of target forms `s𝔭 φ`, with `s` in a set `t` of translates and `φ` a ramified source form integral at every place, has index at most `#t · dim src · 2 f a (log b)^3`."
+  "statement": "A finite family of target forms `s𝔭 φ`, with `s` in a set `t` of translates and `φ` a ramified source form integral at every prime `l` and `l`-adic place, has logarithmic index at most `#t · dim src · 2 f a (log b)^3` in the target lattice."
 }

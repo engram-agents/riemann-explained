@@ -38,5 +38,5 @@
     "936cfb9fa270dd86e96e379350e62a2b396735fabef516aae4485cb4d3948bf0"
   ],
   "about": "7d66dca6952791e7fdd776d9d62c90038a98b9e674ad163ea23909218b064945",
-  "statement": "For a prime `ℓ` and `ι : ℂ ≃ ℚ̄_ℓ` there is an `m`-fold twist `τ` whose modulus has norm prime to `ℓ`, such that for every `1 ≤ j ≤ m`, every ramified pair and each sign `s`, the inverse ratio of `L`-values at `τ^j` has norm at most `exp(e log ℓ)` under `ι`, with `e = (4f + 3) r v_ℓ(N) + 2^(−ℓ)`. And for every `j`, `τ^j` has denominators at `ι` within `β = (c_ℓ + v_ℓ(h)) log ℓ`, `c_ℓ` the clearing bound and `h` the class number of `U(1)` at the chosen level."
+  "statement": "For a prime `ℓ` and `ι : ℂ ≃ ℚ̄_ℓ` there is an `m`-fold twist `τ` whose modulus has norm prime to `ℓ`, such that for every `1 ≤ j ≤ m`, every ramified pair and each sign `s`, the inverse ratio of `L`-values at `τ^j` has norm at most `exp(e log ℓ)` under `ι`, with `e = (4f + 3) r v_ℓ(N) + 2^(−ℓ)` and `N` the order of the product of the groups `GL(r t)` over the residue fields at the chosen places. And for every `j`, `τ^j` has denominators at `ι` within `β = (c_ℓ + v_ℓ(h)) log ℓ`, `c_ℓ` the clearing bound and `h` the class number of `U(1)` at the chosen level."
 }
