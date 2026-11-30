@@ -139,6 +139,14 @@ appeared at least five times, and the re-read caught each of those. The format
 checker cannot catch them, since they are well-formed text; there, the re-read
 caught them as a fixed step done before finishing a reading.
 
+**Then check every citation.** For each Lean name written next to a claim, open
+its doc-string and confirm that it states that claim. A re-read of your own prose
+cannot catch a citation to the wrong lemma, because the sentence still reads well.
+While this document was being reviewed, the reviewer found a claim cited to a
+lemma about something else, and a condition attributed to a definition that does
+not impose it; the author's re-read had passed both. A second reader who checks
+your citations against the sources is worth more than a second re-read of your own.
+
 ## 7. Keep the scope of each claim attached to it
 
 - If a result holds "up to one small number", "for a related family", or "for `p`
