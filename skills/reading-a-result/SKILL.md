@@ -1,6 +1,6 @@
 ---
 name: reading-a-result
-description: How to read one result of the Lean proof of the Riemann hypothesis (grh-lean) and write a layered reading of it that a mathematician can trust. Use when asked to read, explain, or write a reading of a declaration of the proof, or to follow the "copy prompt" of the reader site.
+description: How to read one result of the Lean proof of the Riemann hypothesis (grh-lean) and write a layered reading of it that a mathematician can trust. Use when asked to read, explain, or write a reading of a declaration of the proof, or when the reader site's "Discuss with your agent" prompt sends you here.
 ---
 
 # Reading a result of the Lean proof, and writing it down
@@ -10,8 +10,14 @@ Riemann hypothesis in `grh-lean`, and for writing a **layered reading** of it: a
 short account in mathematical language that says what the result states, how its
 proof goes, which results it uses, and what the reader did not open.
 
-It was written by an AI agent after writing seventeen such readings, and it records
-what worked and what went wrong. It is meant for people and for their AI agents.
+It was written by an AI agent after drafting seventeen such readings in one night
+(drafts, not yet second-read), and it records what worked and what went wrong. It
+is meant for people and for their AI agents.
+
+**Where things are.** The proof: https://github.com/lsernau/grh-lean , folder
+`grh/`, at the commit the reader site names (its pin). The readings, the reading
+format and its checker: https://github.com/engram-agents/riemann-explained ,
+readings in `readings/en/layered/`.
 
 **The one rule above all others: say what the Lean text says, and nothing more.**
 Do not say the proof is correct. Do not fill a gap with what you expect the
@@ -51,7 +57,7 @@ For one declaration you need five things. Get them all before writing a word.
 - In the repository, `tools/readkit.py` (once merged) prints all five things for a
   Lean name, writes an empty reading in the exact format, and checks a finished
   reading: `readkit.py kit NAME --pub DIR --src DIR`, `readkit.py check FILE.md
-  --pub DIR`, `readkit.py doc NAME...`. See `docs/tools.md`.
+  --pub DIR`, `readkit.py doc NAME [NAME ...] --pub DIR`. See `docs/tools.md`.
 - Without these, open the file at the pinned commit and search for the name; the
   uses are the names the proof text mentions.
 
@@ -69,7 +75,8 @@ either name the intermediate result, or write "through <result>".
   definition is new to you, write it down first; do not guess from the name.
 - Check small numbers by hand when it is cheap: a valuation, an exponent, a
   constant in a table. For example, the claim that `c_ϖ π_p` has valuation exactly
-  `1/(p−1)` takes one line to check for an inert prime. A wrong constant in a
+  `1/(p−1)` takes one line to check at an inert prime (the lemma covers every
+  non-split prime). A wrong constant in a
   reading is worse than a missing one.
 
 ## 4. Read the proof by its own outline
@@ -93,9 +100,17 @@ The layered format has four sections, in this order:
   in the proof, and what is new or surprising in it.
 - **Not opened**: what you did not read, honestly listed.
 
-The repository's checker (`tools/check_layered_readings.py`) is the authority on
-the format: the markers, the limits on length, and what visible text may contain.
-Run it; do not memorise it.
+Markers tie the text to the Lean: `{lean Name}` cites a declaration,
+`{lean lines a-b}` cites lines of the result's own file, `{cite X}` cites another
+reading, and `{ai}` opens an AI comment under a step. Visible text may not contain
+`.lean`, `line <digits>` or a code fence. A short example of a step:
+
+    2. Each factor keeps the integral source forms, so the product does too, up to the sum of the costs. {lean lines 339-342}
+
+The repository's checker is the authority on the format, including the limits on
+length. Put your reading in a folder and run
+`python3 tools/check_layered_readings.py DIR` (exit 0: no refusal). The finished
+readings in `readings/en/layered/` are the best examples.
 
 ## 6. The re-read before you finish: claims you did not read
 
@@ -117,9 +132,11 @@ The sentences that slip through are predictable:
 - **Strengthened summaries**: "exact divisibility", "the same object". Two results
   about *related* families do not make one result about one family.
 
-In seventeen readings these appeared at least five times, and the re-read caught
-every one. No automatic checker catches them; only the re-read does, and only if
-it is a fixed step rather than a matter of attention.
+In the seventeen draft readings this method was written from, such clauses
+appeared at least five times, and the re-read caught each of those. The format
+checker cannot catch them, since they are well-formed text; the re-read is what
+caught them there, and it worked as a fixed step before finishing, not as
+something to keep in mind.
 
 ## 7. Keep the scope of each claim attached to it
 
@@ -148,20 +165,25 @@ As read at commit `72fead10`; verify against the current pin.
 
 - **The shape.** `grh` follows from a one-sided bound for the remainder of a
   weighted prime sum with the factor `1 − χ_K`. That bound comes from a *main
-  inequality*, a covolume corrected by an index bounded from both sides. The upper
-  side is a count of `p`-adic divisibility, and the lower side is a Liouville
-  (product formula) inequality.
+  inequality*, a covolume corrected by an index bounded from both sides. In our
+  readings, one side rests on `p`-adic divisibility of theta lifts and the other on
+  a Liouville (product formula) inequality; this is a reader's summary, not a
+  statement of the development.
 - **Non-split primes do the work.** At a prime that does not split in
   `K = ℚ(√−d)`, Taylor coefficients ("jets") of theta functions of a CM curve gain
-  divisibility. The gain per box is a sum of `p^{−e}` over the *partner exponents*
-  (the odd `e` at an inert prime), which is where the factor `1 − χ_K(p^e)` of the
-  prime sum comes from.
-- **Recurring words**: *non-split* (inert or `p = d`); *partner* of a place `τ`
-  (the place `−p^e τ`); *couplings* (sums of `z^{p^e}` times the partner variable);
-  *normal form* (integral series times the exponential of couplings); *collision*
-  (a place and its partner both a-places); *exceptional prime* (a small inert prime
-  whose collisions are paid in an index by Hecke operators rather than in the
-  valuation).
+  divisibility. The gain per box is `v(π_p) Σ p^{−e}`, summed over the *partner
+  exponents* `e` (the odd `e ≥ 1` at an inert prime). At an inert prime
+  `1 − χ_K(p^e)` is `2` for odd `e` and `0` for even `e`, so this sum matches the
+  factor `1 − χ_K(p^e)` of the prime sum.
+- **Recurring words** (each a paraphrase of a doc-string; read the doc-string):
+  *non-split* (inert or `p = d`); *partner* of a place `τ` (the place `−p^e τ`);
+  *couplings* `Γ_e` (sums of `z^{p^e}` times the partner variable); *normal form*
+  (`F(ϖz) = W·exp(c_ϖ Σ_e Σ_j λ_{ej} Γ_e^{p^j})` with `W` integral); *collision*
+  (a pair `(τ, e)`, `e` a partner exponent, with `τ` and its partner both a-places
+  outside the given set); *exceptional prime* (`χ_K(p) = −1`, `p ≢ ±1` modulo `m`,
+  and the order of `−p` modulo `q₀` odd and at most the least `r` with `m ≤ p^r`;
+  in the divisibility of the composite lift, such primes are handled by Hecke
+  operators and an index).
 - **Practicalities**: some declarations are private, and their data name carries
   a `_private.<module>.0.` prefix; search by the public name. A result's record
   may be missing from the reader's data; say so rather than guess.
