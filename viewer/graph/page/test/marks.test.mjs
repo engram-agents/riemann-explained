@@ -234,3 +234,64 @@ test("K1c a stored key whose name is not a valid name is counted unreadable and 
   const b = m.listBookmarks(); assert.deepEqual(b.bookmarks.map((x) => x.address), ["rdesk.v1.mark.x"]); assert.equal(b.unreadable, 2);
   assert.equal(raw(st, MARK_PREFIX + "ctl\u0000"), rec("ctl\u0000"));
 });
+
+/* ---- D1 (profile part D): put-APIs, so a merged item is stored with the time it already has. Contract, written before the code:
+   K11 putMark(address, state, updated) -> the record. Validation before ANY storage call: a bad address is MarksError "bad-address", a state not in the enum "bad-state", an `updated` that is not a non-empty string "bad-time".
+       It never calls now(). It writes exactly one key MARK_PREFIX + address with the JSON text of { v:1, at:address, state, updated } (key order v, at, state, updated), verified and undone like setMark (K3, K3b, K3c, K3e).
+       When the SAME record is already stored it writes nothing and returns it. A DIFFERENT readable record is replaced exactly (state and time as given; the caller has decided). An UNREADABLE record is never changed: "unreadable", bytes untouched.
+   K12 putBookmark(address, created): the same for a bookmark: a statement address only (a step address is "bad-address"), { v:1, at, created }, "bad-time" for a bad `created`, no now(), identical record writes nothing, a different readable one is replaced, unreadable untouched.
+   K13 nothing else is touched: every other key (notes, recent, stopped, the other prefix, foreign keys) is unchanged by every put; listMarks and listBookmarks see the put records with exactly the given times. */
+test("K11a putMark writes exactly one key with exactly this JSON and the GIVEN time; it returns the record and never asks the clock", () => {
+  const st = new Store(); const m = createMarks({ storage: st, now: () => { throw new Error("the clock must not be asked"); } });
+  const rec = m.putMark("st-a", "unsure", "2020-05-06T07:08:09.123Z");
+  assert.deepEqual(rec, { v: 1, at: "st-a", state: "unsure", updated: "2020-05-06T07:08:09.123Z" });
+  assert.equal(raw(st, MARK_PREFIX + "st-a"), '{"v":1,"at":"st-a","state":"unsure","updated":"2020-05-06T07:08:09.123Z"}'); assert.equal(st.m.size, 1);
+  const step = m.putMark("st-a~" + H12, "followed", "2020-05-06T07:08:09Z"); assert.equal(raw(st, MARK_PREFIX + "st-a~" + H12), '{"v":1,"at":"st-a~' + H12 + '","state":"followed","updated":"2020-05-06T07:08:09Z"}'); assert.equal(step.state, "followed");
+  assert.equal(m.markState("st-a"), "unsure"); assert.deepEqual(m.listMarks().marks.map((x) => [x.address, x.state, x.updated]), [["st-a", "unsure", "2020-05-06T07:08:09.123Z"], ["st-a~" + H12, "followed", "2020-05-06T07:08:09Z"]]);
+});
+test("K11b the same record again writes nothing; a different readable record is replaced exactly; an unreadable record is never changed", () => {
+  const { st, m } = mk(); m.putMark("st-a", "followed", "2020-01-01T00:00:00.000Z"); const before = st.calls, text = raw(st, KEY("st-a"));
+  const set = st.setItem.bind(st); let writes = 0; st.setItem = (k, v) => { writes += 1; return set(k, v); };
+  m.putMark("st-a", "followed", "2020-01-01T00:00:00.000Z"); assert.equal(writes, 0, "the same record: no write"); assert.equal(raw(st, KEY("st-a")), text); assert.ok(st.calls > before, "it did read");
+  assert.equal(m.putMark("st-a", "objected", "2019-01-01T00:00:00.000Z").state, "objected"); assert.equal(writes, 1, "a different record is written, even with an EARLIER time (the caller decided)"); assert.equal(m.listMarks().marks[0].updated, "2019-01-01T00:00:00.000Z");
+  m.putMark("st-a", "objected", "2020-01-01T00:00:00.000Z"); assert.equal(writes, 2, "same state, other time: written");
+  st.m.set(KEY("st-b"), "{not json"); assert.throws(() => m.putMark("st-b", "followed", "2020-01-01T00:00:00.000Z"), (e) => e instanceof MarksError && e.code === "unreadable"); assert.equal(raw(st, KEY("st-b")), "{not json");
+  st.m.set(KEY("st-c"), JSON.stringify({ v: 1, at: "other", state: "followed", updated: "x" })); assert.throws(() => m.putMark("st-c", "followed", "2020-01-01T00:00:00.000Z"), (e) => e.code === "unreadable");
+});
+test("K11c bad arguments throw BEFORE any storage call: bad-address, bad-state, bad-time", () => {
+  const { st, m } = mk(); const T = "2020-01-01T00:00:00.000Z";
+  for (const a of BAD) assert.throws(() => m.putMark(a, "followed", T), (e) => e instanceof MarksError && e.code === "bad-address", JSON.stringify(a));
+  for (const s of [undefined, null, 5, "", "in progress", "not sure", "Followed", {}]) assert.throws(() => m.putMark("st-a", s, T), (e) => e.code === "bad-state", JSON.stringify(s));
+  for (const t of [undefined, null, 5, "", {}, []]) assert.throws(() => m.putMark("st-a", "followed", t), (e) => e.code === "bad-time", JSON.stringify(t));
+  assert.equal(st.calls, 0, "no storage call at all"); assert.equal(st.m.size, 0);
+});
+test("K11d the write is verified and undone like setMark: not-saved, storage-full, storage-unavailable, a truncated write restores the old bytes, a store that damages the undo too loses the key", () => {
+  const T = "2020-01-01T00:00:00.000Z";
+  let { st, m } = mk(); st.setItem = () => {}; assert.throws(() => m.putMark("st-a", "followed", T), (e) => e.code === "not-saved"); assert.equal(st.m.size, 0);
+  ({ st, m } = mk()); st.failSet = quota(); assert.throws(() => m.putMark("st-a", "followed", T), (e) => e.code === "storage-full");
+  ({ st, m } = mk()); st.failSet = new Error("denied"); assert.throws(() => m.putMark("st-a", "followed", T), (e) => e.code === "storage-unavailable");
+  ({ st, m } = mk()); st.failGet = new Error("denied"); assert.throws(() => m.putMark("st-a", "followed", T), (e) => e.code === "storage-unavailable");
+  assert.throws(() => createMarks({ storage: null, now }).putMark("st-a", "followed", T), (e) => e.code === "storage-unavailable");
+  ({ st, m } = mk()); m.putMark("st-a", "followed", T); const keep = raw(st, KEY("st-a")); const real = st.setItem.bind(st); let once = 0; st.setItem = (k, v) => real(k, once++ === 0 ? String(v).slice(0, 12) : v);
+  assert.throws(() => m.putMark("st-a", "objected", "2021-01-01T00:00:00.000Z"), (e) => e.code === "not-saved"); assert.equal(raw(st, KEY("st-a")), keep);
+  ({ st, m } = mk()); const real2 = st.setItem.bind(st); st.setItem = (k, v) => real2(k, String(v).slice(0, 12)); assert.throws(() => m.putMark("st-b", "followed", T), (e) => e.code === "not-saved"); assert.equal(st.m.has(KEY("st-b")), false);
+  ({ st, m } = mk()); m.putMark("st-c", "followed", T); const real3 = st.setItem.bind(st); st.setItem = (k, v) => real3(k, String(v).slice(0, 12)); assert.throws(() => m.putMark("st-c", "objected", "2021-01-01T00:00:00.000Z"), (e) => e.code === "not-saved"); assert.equal(st.m.has(KEY("st-c")), false, "the damaged undo ends in no key rather than bytes nobody can read");
+});
+test("K12 putBookmark: exactly {v,at,created} with the given time, a statement address only, no clock, the same record writes nothing, a different one is replaced, unreadable is untouched, bad arguments throw first", () => {
+  const st = new Store(); const m = createMarks({ storage: st, now: () => { throw new Error("no clock"); } }); const T = "2020-05-06T07:08:09.123Z";
+  assert.deepEqual(m.putBookmark("st-a", T), { v: 1, at: "st-a", created: T }); assert.equal(raw(st, BM_PREFIX + "st-a"), '{"v":1,"at":"st-a","created":"' + T + '"}');
+  const set = st.setItem.bind(st); let writes = 0; st.setItem = (k, v) => { writes += 1; return set(k, v); };
+  m.putBookmark("st-a", T); assert.equal(writes, 0); m.putBookmark("st-a", "2019-01-01T00:00:00.000Z"); assert.equal(writes, 1); assert.equal(m.listBookmarks().bookmarks[0].created, "2019-01-01T00:00:00.000Z");
+  st.m.set(BM_PREFIX + "st-b", "{bad"); assert.throws(() => m.putBookmark("st-b", T), (e) => e.code === "unreadable"); assert.equal(raw(st, BM_PREFIX + "st-b"), "{bad");
+  const calls = st.calls;
+  assert.throws(() => m.putBookmark("st-a~" + H12, T), (e) => e.code === "bad-address"); for (const a of BAD) assert.throws(() => m.putBookmark(a, T), (e) => e.code === "bad-address", JSON.stringify(a));
+  for (const t of [undefined, null, 5, ""]) assert.throws(() => m.putBookmark("st-a", t), (e) => e.code === "bad-time"); assert.equal(st.calls, calls, "no storage call for a bad argument");
+  const q = mk(); q.st.failSet = quota(); assert.throws(() => q.m.putBookmark("st-a", T), (e) => e.code === "storage-full");
+  const d = mk(); const real = d.st.setItem.bind(d.st); d.st.setItem = (k, v) => real(k, String(v).slice(0, 12)); assert.throws(() => d.m.putBookmark("st-a", T), (e) => e.code === "not-saved"); assert.equal(d.st.m.has(BM_PREFIX + "st-a"), false);
+});
+test("K13 a put touches only its own key: notes, recent, stopped, the other prefix and foreign keys are unchanged", () => {
+  const { st, m } = mk(); for (const [k, v] of [["rdesk.v1.note.x", "n"], ["rdesk.v1.recent", "[]"], ["rdesk.v1.stopped", "null"], ["foreign", "f"], [BM_PREFIX + "other", JSON.stringify({ v: 1, at: "other", created: "c" })]]) st.m.set(k, v);
+  const before = new Map(st.m); m.putMark("st-a", "followed", "2020-01-01T00:00:00.000Z"); m.putBookmark("st-b", "2020-01-01T00:00:00.000Z");
+  const added = [...st.m.keys()].filter((k) => !before.has(k)).sort(); assert.deepEqual(added, [BM_PREFIX + "st-b", MARK_PREFIX + "st-a"]);
+  for (const [k, v] of before) assert.equal(st.m.get(k), v, k);
+});

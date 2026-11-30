@@ -380,6 +380,89 @@ export function createDesk(opts = {}) {
     } catch (_e) { return null; }
   }
 
+  /* ---- put-APIs (profile part D): store exactly what a merge decided; no clock, no id source ---- */
+  const NOTE_KEYS = ["v", "id", "created", "updated", "anchor", "text", "copy_of"];
+  /* a verified write with an undo: what did not read back as written is taken back, so no half-written bytes stay */
+  function putVerified(key, text) {
+    const prev = readItem(key);
+    writeItem(key, text);
+    let back = null;
+    try { back = storage.getItem(key); } catch (_e) { back = null; }
+    if (back === text) return;
+    try {
+      if (prev === null || prev === undefined) storage.removeItem(key);
+      else {
+        storage.setItem(key, prev);
+        if (storage.getItem(key) !== prev) storage.removeItem(key);
+      }
+    } catch (_e) { try { storage.removeItem(key); } catch (_e2) { /* nothing more to do */ } }
+    throw fail("not-saved", "The browser did not keep what was written, so nothing was saved.");
+  }
+  function putNote(record) {
+    let rec;
+    try {
+      if (!isObj(record)) throw new Bad("note");
+      const snap = clone(record);
+      if (!isObj(snap) || unknownKeys(snap, NOTE_KEYS)) throw new Bad("note");
+      if (snap.copy_of === null) throw new Bad("copy_of");
+      rec = parseNote(snap);
+      checkText(rec.text);
+    } catch (_e) {
+      throw fail("bad-note", "This note record is not valid, so nothing was saved.");
+    }
+    need();
+    const stored = readStored(rec.id);
+    if (stored.state === "bad") throw fail("unreadable", "The stored note here cannot be read, so it was left as it is.");
+    const text = JSON.stringify(rec);
+    if (!(stored.state === "ok" && stored.raw === text)) putVerified(noteKey(rec.id), text);
+    return clone(rec);
+  }
+  function putRecent(list) {
+    let out;
+    try {
+      const snap = clone(list);
+      if (!Array.isArray(snap) || snap.length > RECENT_MAX) throw new Bad("recent");
+      out = snap.map((e) => {
+        if (!isObj(e) || unknownKeys(e, ["statement", "step", "at"])) throw new Bad("recent");
+        const base = parseRecentEntry({ statement: e.statement, step: null, at: e.at });
+        return { statement: base.statement, step: parseRef(e.step, true), at: base.at };
+      });
+      if (new Set(out.map((e) => e.statement)).size !== out.length) throw new Bad("recent");
+    } catch (_e) {
+      throw fail("bad-recent", "This recent list is not valid, so nothing was saved.");
+    }
+    need();
+    const text = JSON.stringify(out);
+    if (readItem(RECENT_KEY) !== text) putVerified(RECENT_KEY, text);
+    return clone(out);
+  }
+  function putStopped(value) {
+    let out = null;
+    if (value !== null) {
+      try {
+        if (!isObj(value)) throw new Bad("stopped");
+        const snap = clone(value);
+        if (!isObj(snap) || unknownKeys(snap, ["statement", "pin", "step", "at"]) || !isTime(snap.at)) throw new Bad("stopped");
+        const a = parseAnchor({ statement: snap.statement, pin: snap.pin, step: snap.step });
+        out = { statement: a.statement, pin: a.pin, step: a.step, at: snap.at };
+      } catch (_e) {
+        throw fail("bad-stopped", "This stopped place is not valid, so nothing was saved.");
+      }
+    }
+    need();
+    if (out === null) {
+      const had = readItem(STOPPED_KEY);
+      if (had !== null && had !== undefined) {
+        try { storage.removeItem(STOPPED_KEY); } catch (_e) { throw unavailable("removing failed"); }
+        if (readItem(STOPPED_KEY) !== null && readItem(STOPPED_KEY) !== undefined) throw fail("not-saved", "The browser did not keep what was written, so nothing was saved.");
+      }
+      return null;
+    }
+    const text = JSON.stringify(out);
+    if (readItem(STOPPED_KEY) !== text) putVerified(STOPPED_KEY, text);
+    return clone(out);
+  }
+
   /* ---- export and import, section E of the design ---- */
   function exportAll() {
     need();
@@ -550,6 +633,6 @@ export function createDesk(opts = {}) {
     return out;
   }
 
-  return { addNote, updateNote, getNote, noteState, deleteNote, listNotes, attachNote, markOpened, recent, setStopped, stopped, exportAll, exportUnreadable, previewImport, importFile };
+  return { addNote, updateNote, getNote, noteState, deleteNote, listNotes, attachNote, markOpened, recent, setStopped, stopped, putNote, putRecent, putStopped, exportAll, exportUnreadable, previewImport, importFile };
 }
 export { parseNote as parseNoteRecord };

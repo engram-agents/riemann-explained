@@ -1132,3 +1132,103 @@ test("U10 (reviewer r1, decided) exportUnreadable validates the clock like the o
   assert.equal(codeSync(() => desk.exportUnreadable()), "bad-time");
 });
 
+
+/* ---- D1 (profile part D): put-APIs, so a merged note, a recent list and a stopped place are stored exactly as the merge decided. Contract, written before the code:
+   P1 putNote(record): the record is a whole note record { v:1, id (32 hex), created, updated (ISO times), anchor, text, copy_of? (32 hex) } and NOTHING else (an extra key is refused); the text rules of addNote hold (not blank, at most 20,000 characters).
+      A bad record is NotesError "bad-note" before any write. It writes exactly one key NOTE_PREFIX + id with the canonical JSON text (key order v, id, created, updated, anchor, text, copy_of when present), verified (read back; a write that did not stick is storage-unavailable, a quota error storage-full).
+      It never asks the clock or the id source, and it does not move `updated` forward. The same record already stored: no write. A DIFFERENT readable record under that id is replaced exactly (the caller decided). A stored record that cannot be read is never changed: NotesError "unreadable", bytes untouched. It returns a copy of the record.
+   P2 putRecent(list): a list of at most RECENT_MAX entries { statement, step (null or {lang,key}), at }, no statement twice, in the order given; anything else is NotesError "bad-recent" before any write. It writes the canonical JSON text of the list under RECENT_KEY, verified; the same text already stored: no write. An empty list stores "[]".
+   P3 putStopped(value): value is null, or { statement, pin, step, at } as stopped() returns it (a valid anchor and an ISO time at); anything else is NotesError "bad-stopped" before any write. null removes the key (no write when it is not there). Otherwise the canonical JSON text { statement, pin, step, at } is written, verified; the same text already stored: no write; whatever was stored (even garbage) is replaced, it is reading history, not text the reader wrote.
+   P4 only the one key of each put is written or removed; notes, recent, stopped and foreign keys are otherwise untouched. */
+const NOTE_REC = (n = 5, extra = {}) => ({ v: 1, id: ID(n), created: T1, updated: T2, anchor: A("st-a"), text: "hello", ...extra });
+const noClock = { now: () => { throw new Error("the clock must not be asked"); }, randomId: () => { throw new Error("the id source must not be asked"); } };
+test("P1a putNote writes exactly one key with the canonical text and the GIVEN times, asks neither clock nor id source, and returns a copy", () => {
+  const { storage, desk } = mk(noClock); const rec = NOTE_REC(5, { copy_of: ID(9) });
+  const out = desk.putNote({ text: rec.text, copy_of: rec.copy_of, anchor: rec.anchor, updated: rec.updated, created: rec.created, id: rec.id, v: 1 });   /* key order scrambled on purpose */
+  assert.deepEqual(out, rec); out.text = "changed"; assert.equal(desk.getNote(ID(5)).text, "hello", "a copy was returned");
+  assert.equal(storage.getItem(NOTE_PREFIX + ID(5)), JSON.stringify({ v: 1, id: ID(5), created: T1, updated: T2, anchor: A("st-a"), text: "hello", copy_of: ID(9) })); assert.equal(storage.m.size, 1);
+  const plain = NOTE_REC(6); desk.putNote(plain); assert.ok(!storage.getItem(NOTE_PREFIX + ID(6)).includes("copy_of")); assert.equal(desk.getNote(ID(6)).updated, T2, "updated is not moved forward");
+  const step = NOTE_REC(7, { anchor: A("st-a", stepOf("2", H("a"))) }); desk.putNote(step); assert.deepEqual(desk.getNote(ID(7)).anchor, step.anchor);
+});
+test("P1b a bad record is NotesError bad-note before any write", () => {
+  const { storage, desk } = mk(noClock); const before = storage.snapshot();
+  const bad = [undefined, null, 5, "x", [], {}, { ...NOTE_REC(), v: 2 }, { ...NOTE_REC(), v: undefined }, { ...NOTE_REC(), id: "short" }, { ...NOTE_REC(), id: ID(1).toUpperCase().replace(/0/g, "A") }, { ...NOTE_REC(), created: "yesterday" }, { ...NOTE_REC(), updated: 5 },
+    { ...NOTE_REC(), anchor: null }, { ...NOTE_REC(), anchor: { statement: "s" } }, { ...NOTE_REC(), text: "" }, { ...NOTE_REC(), text: "   \n" }, { ...NOTE_REC(), text: "x".repeat(20001) }, { ...NOTE_REC(), text: 5 }, { ...NOTE_REC(), extra: 1 }, { ...NOTE_REC(), copy_of: "nope" }, { ...NOTE_REC(), copy_of: null }];
+  for (const b of bad) assert.equal(codeSync(() => desk.putNote(b)), "bad-note", JSON.stringify(b));
+  assert.equal(storage.snapshot(), before); assert.equal(storage.writes, 0);
+  assert.equal(desk.putNote(NOTE_REC(5, { text: "x".repeat(20000) })).text.length, 20000, "exactly the limit is fine");
+});
+test("P1c the same record writes nothing; a different readable record is replaced exactly (even with an earlier time); an unreadable record is never changed", () => {
+  const { storage, desk } = mk(noClock); desk.putNote(NOTE_REC(5)); const w = storage.writes;
+  desk.putNote(NOTE_REC(5)); assert.equal(storage.writes, w, "same record: no write");
+  desk.putNote(NOTE_REC(5, { text: "other", updated: T1 })); assert.equal(storage.writes, w + 1); assert.deepEqual([desk.getNote(ID(5)).text, desk.getNote(ID(5)).updated], ["other", T1]);
+  storage.m.set(NOTE_PREFIX + ID(6), "{not json"); assert.equal(codeSync(() => desk.putNote(NOTE_REC(6))), "unreadable"); assert.equal(storage.getItem(NOTE_PREFIX + ID(6)), "{not json");
+  storage.m.set(NOTE_PREFIX + ID(7), JSON.stringify({ ...NOTE_REC(8) })); assert.equal(codeSync(() => desk.putNote(NOTE_REC(7))), "unreadable", "a record stored under another id is unreadable here");
+});
+test("P1d write failures: quota is storage-full, a refusing store is storage-unavailable; a write that does not stick is not-saved and the OLD BYTES come back (or the key is dropped when there were none, or when the undo is damaged too)", () => {
+  { const { storage, desk } = mk(noClock); storage.failWith = quota(); storage.failWriteAfter = 0; assert.equal(codeSync(() => desk.putNote(NOTE_REC())), "storage-full"); }
+  { const { storage, desk } = mk(noClock); storage.failWith = new Error("denied"); storage.failWriteAfter = 0; assert.equal(codeSync(() => desk.putNote(NOTE_REC())), "storage-unavailable"); }
+  { const desk = createDesk({ storage: null, ...noClock }); assert.equal(codeSync(() => desk.putNote(NOTE_REC())), "storage-unavailable"); }
+  const KEY5 = NOTE_PREFIX + ID(5);
+  { const { storage, desk } = mk(noClock); desk.putNote(NOTE_REC(5)); const keep = storage.getItem(KEY5); const set = storage.setItem.bind(storage); let once = 0; storage.setItem = (k, v) => set(k, once++ === 0 ? String(v).slice(0, 10) : v);   /* only the first write is damaged: the undo works */
+    assert.equal(codeSync(() => desk.putNote(NOTE_REC(5, { text: "other" }))), "not-saved"); assert.equal(storage.getItem(KEY5), keep, "the old bytes are back"); }
+  { const { storage, desk } = mk(noClock); const set = storage.setItem.bind(storage); storage.setItem = (k, v) => set(k, String(v).slice(0, 10)); assert.equal(codeSync(() => desk.putNote(NOTE_REC(5))), "not-saved"); assert.equal(storage.m.has(KEY5), false, "no bytes nobody can read"); }
+  { const { storage, desk } = mk(noClock); desk.putNote(NOTE_REC(5)); const set = storage.setItem.bind(storage); storage.setItem = (k, v) => set(k, String(v).slice(0, 10));    /* the undo is damaged too */
+    assert.equal(codeSync(() => desk.putNote(NOTE_REC(5, { text: "other" }))), "not-saved"); assert.equal(storage.m.has(KEY5), false, "a damaged undo ends in no key"); }
+  { const { storage, desk } = mk(noClock); desk.putNote(NOTE_REC(5)); const keep = storage.getItem(KEY5); storage.setItem = () => {}; assert.equal(codeSync(() => desk.putNote(NOTE_REC(5, { text: "other" }))), "not-saved"); assert.equal(storage.getItem(KEY5), keep, "a write that was ignored leaves the old record"); }
+});
+test("P1f putNote takes ONE snapshot of the caller's object: a getter that changes its answer, or a Proxy that throws, cannot make it write another key than the record's own id, and never leaks a non-NotesError", () => {
+  const { storage, desk } = mk(noClock);
+  let n = 0; const sneaky = { v: 1, get id() { n += 1; return n <= 2 ? ID(5) : "x/evil"; }, created: T1, updated: T2, anchor: A("st-a"), text: "hello" };
+  let out = null, err = null; try { out = desk.putNote(sneaky); } catch (e) { err = e; }
+  assert.ok(err === null || err instanceof NotesError, "only NotesError may escape");
+  for (const k of storage.m.keys()) { assert.ok(k.startsWith(NOTE_PREFIX)); const id = k.slice(NOTE_PREFIX.length); assert.match(id, /^[0-9a-f]{32}$/, k); assert.equal(JSON.parse(storage.m.get(k)).id, id, "the key and the stored id agree"); }
+  if (out) assert.equal(out.id, JSON.parse(storage.m.get(NOTE_PREFIX + out.id)).id);
+  const boom = new Proxy({}, { ownKeys() { throw new Error("boom"); }, get() { throw new Error("boom"); }, getPrototypeOf() { throw new Error("boom"); } });
+  assert.equal(codeSync(() => desk.putNote(boom)), "bad-note"); assert.equal(codeSync(() => desk.putRecent([boom])), "bad-recent"); assert.equal(codeSync(() => desk.putStopped(boom)), "bad-stopped");
+  assert.equal(codeSync(() => desk.putRecent(new Proxy([], { get() { throw new Error("boom"); } }))), "bad-recent");
+});
+test("P2 putRecent: at most 20 distinct statements, exact text, empty list is [], the same text writes nothing, a bad list is bad-recent before any write", () => {
+  const { storage, desk } = mk(noClock); const e = (n, extra = {}) => ({ statement: "st-" + n, step: null, at: T1, ...extra });
+  const list = [e("a"), e("b", { step: { lang: "en", key: "2" } }), e("c", { at: T2 })];
+  assert.deepEqual(desk.putRecent(list), list); assert.equal(storage.getItem(RECENT_KEY), JSON.stringify(list)); assert.deepEqual(desk.recent(), list);
+  const w = storage.writes; desk.putRecent(list); assert.equal(storage.writes, w, "same text: no write");
+  desk.putRecent([]); assert.equal(storage.getItem(RECENT_KEY), "[]"); assert.deepEqual(desk.recent(), []);
+  assert.equal(desk.putRecent(Array.from({ length: 20 }, (_, i) => e("n" + i))).length, 20);
+  const before = storage.snapshot(), writes = storage.writes;
+  for (const bad of [undefined, null, 5, "x", {}, Array.from({ length: 21 }, (_, i) => e("n" + i)), [e("a"), e("a")], [{ statement: "s" }], [{ statement: 5, step: null, at: T1 }], [e("a", { at: "yesterday" })], [e("a", { step: { lang: "en" } })], [e("a", { extra: 1 })], [5]])
+    assert.equal(codeSync(() => desk.putRecent(bad)), "bad-recent", JSON.stringify(bad));
+  assert.equal(storage.snapshot(), before); assert.equal(storage.writes, writes);
+});
+test("P3 putStopped: exact text, null removes (and writes nothing when there is none), a bad value is bad-stopped before any write, garbage already there is replaced", () => {
+  const { storage, desk } = mk(noClock); const v = { statement: "st-a", pin: "pin1", step: null, at: T1 };
+  assert.deepEqual(desk.putStopped(v), v); assert.equal(storage.getItem(STOPPED_KEY), JSON.stringify(v)); assert.deepEqual(desk.stopped(), v);
+  const w = storage.writes; desk.putStopped(v); assert.equal(storage.writes, w);
+  const withStep = { statement: "st-a", pin: "pin1", step: stepOf("2", H("a")), at: T2 }; desk.putStopped(withStep); assert.deepEqual(desk.stopped(), withStep);
+  desk.putStopped(null); assert.equal(storage.getItem(STOPPED_KEY), null); assert.equal(desk.stopped(), null); const w2 = storage.writes; desk.putStopped(null); assert.equal(storage.writes, w2);
+  storage.m.set(STOPPED_KEY, "{garbage"); desk.putStopped(v); assert.deepEqual(desk.stopped(), v);
+  const before = storage.snapshot(), writes = storage.writes;
+  for (const bad of [undefined, 5, "x", [], {}, { ...v, at: "yesterday" }, { ...v, statement: 5 }, { ...v, pin: undefined }, { ...v, extra: 1 }, { ...v, step: { lang: "en" } }]) assert.equal(codeSync(() => desk.putStopped(bad)), "bad-stopped", JSON.stringify(bad));
+  assert.equal(storage.snapshot(), before); assert.equal(storage.writes, writes);
+});
+test("P4 each put touches only its own key", () => {
+  const { storage, desk } = mk(noClock); for (const [k, x] of [["rdesk.v1.mark.x", "m"], ["rdesk.v1.bm.x", "b"], ["foreign", "f"], [NOTE_PREFIX + ID(1), JSON.stringify(NOTE_REC(1))]]) storage.m.set(k, x);
+  const before = new Map(storage.m);
+  desk.putNote(NOTE_REC(5)); desk.putRecent([{ statement: "s", step: null, at: T1 }]); desk.putStopped({ statement: "s", pin: "p", step: null, at: T1 });
+  const added = [...storage.m.keys()].filter((k) => !before.has(k)).sort(); assert.deepEqual(added, [NOTE_PREFIX + ID(5), RECENT_KEY, STOPPED_KEY].sort());
+  for (const [k, x] of before) assert.equal(storage.m.get(k), x, k);
+});
+test("P2b P3b putRecent and putStopped are verified writes with an undo: a refusing store is storage-unavailable, quota is storage-full, a write that does not stick is not-saved and the old bytes come back (no key when there were none); putStopped(null) is verified too", () => {
+  const rec = [{ statement: "s", step: null, at: T1 }], rec2 = [{ statement: "t", step: null, at: T2 }], stop = { statement: "s", pin: "p", step: null, at: T1 }, stop2 = { statement: "t", pin: "p", step: null, at: T2 };
+  for (const [name, call, call2, key] of [["recent", (d) => d.putRecent(rec), (d) => d.putRecent(rec2), RECENT_KEY], ["stopped", (d) => d.putStopped(stop), (d) => d.putStopped(stop2), STOPPED_KEY]]) {
+    { const { storage, desk } = mk(noClock); storage.failWith = quota(); storage.failWriteAfter = 0; assert.equal(codeSync(() => call(desk)), "storage-full", name); }
+    { const { storage, desk } = mk(noClock); storage.failWith = new Error("denied"); storage.failWriteAfter = 0; assert.equal(codeSync(() => call(desk)), "storage-unavailable", name); }
+    { const desk = createDesk({ storage: null, ...noClock }); assert.equal(codeSync(() => call(desk)), "storage-unavailable", name); }
+    { const { storage, desk } = mk(noClock); const set = storage.setItem.bind(storage); storage.setItem = (k, v) => set(k, String(v).slice(0, 5)); assert.equal(codeSync(() => call(desk)), "not-saved", name); assert.equal(storage.m.has(key), false, name + ": no bytes left"); }
+    { const { storage, desk } = mk(noClock); call(desk); const keep = storage.getItem(key); const set = storage.setItem.bind(storage); let once = 0; storage.setItem = (k, v) => set(k, once++ === 0 ? String(v).slice(0, 5) : v);
+      assert.equal(codeSync(() => call2(desk)), "not-saved", name); assert.equal(storage.getItem(key), keep, name + ": the old bytes are back"); }
+    { const { storage, desk } = mk(noClock); call(desk); const keep = storage.getItem(key); storage.setItem = () => {}; assert.equal(codeSync(() => call2(desk)), "not-saved", name); assert.equal(storage.getItem(key), keep, name + ": an ignored write leaves the old value"); }
+  }
+  { const { storage, desk } = mk(noClock); desk.putStopped(stop); storage.removeItem = () => {}; assert.equal(codeSync(() => desk.putStopped(null)), "not-saved", "a removal that did not happen is reported"); assert.ok(storage.m.has(STOPPED_KEY)); }
+  { const { storage, desk } = mk(noClock); desk.putStopped(stop); assert.equal(desk.putStopped(null), null); assert.equal(storage.m.has(STOPPED_KEY), false); }
+});
