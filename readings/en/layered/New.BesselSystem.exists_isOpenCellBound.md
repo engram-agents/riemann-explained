@@ -8,10 +8,10 @@
 - A larger radius (4.3.222): if `𝗀(Z) > 0`, `n ≤ ρ`, `1 ≤ ρ` and the entries of `Z` have norm at most `ρ²`, then `ρ ≤ ρ^(9n) / 𝗀(Z)`. {lean New.le_pow_div_gramDiscReal}
 - Its inverse (4.3.221): if `𝗀(Z) > 0` and `1 ≤ ρ`, then `(ρ^q / 𝗀(Z))⁻¹ ≤ 𝗀(Z)` for every natural `q`. {lean New.inv_pow_div_gramDiscReal_le}
 - The open cell (4.3.87, 4.3.76): `Z` lies in the open cell exactly when `𝗀(Z) > 0`. {lean New.RealPlace.mem_openCell_iff} {lean New.Shape.openCell}
-- Through the section (4.3.230, 4.3.118): for `Z` in the open cell and `γ_Z` its section, some `s` in the Bessel subgroup and a measurable map `g` from the pairs `(h, v)` of the fixer factors into the fixer of the frame have `γ g(h, v) = s γ_Z (v h)⁻¹`. {lean New.exists_mul_eq_mul_gramSection_mul} {lean New.RealPlace.gramSection}
+- Through the section (4.3.230, 4.3.118): for `γ` whose frame Gram matrix `Z` lies in the open cell, and `γ_Z` the section of `Z`, some `s` in the Bessel subgroup and a measurable map `g` from the pairs `(h, v)` of the fixer factors into the fixer of the frame have `γ g(h, v) = s γ_Z (v h)⁻¹`. {lean New.exists_mul_eq_mul_gramSection_mul} {lean New.RealPlace.gramSection}
 - The kernel bound at the section (4.3.233, 4.3.232): for `b ≤ ρ′`, `ρ′⁻¹ ≤ 𝗀(Z)`, entries of `Z` of norm at most `ρ′²`, `s` and all `g(p)` in the Bessel subgroup, some `C`, `ν`, `P` give the bound of the next line. {lean New.BesselSystem.exists_isKernelBound_gramSection} {lean New.BesselSystem.IsKernelBound}
 - Its bound: the mean over `P` of the squared norm of `∫_C φ(z) W(s γ_Z (v h)⁻¹ z) ⊗ W(g(h, v) z)^*` is at most `∫ |φ|² dν`; `ν` has mass at most `ρ′^(10⁵ n⁴) |I|² / (deg · c · (𝗀(Z)/2)^(k−1))`; and `C` captures, for almost every `p`, the `z` of the box of radius `ρ′` with Bessel length of `s γ_Z (v h)⁻¹ z` at most `ρ′`. {lean New.BesselSystem.exists_isKernelBound_gramSection}
-- The squared pairing bound (4.3.64): with `ρ′ = ρ^(9n) / 𝗀(Z)`, that mass bound is the squared pairing bound of `X` at `(γ, ρ)`. {lean New.pairingBoundSq}
+- The squared pairing bound (4.3.64): with `ρ′ = ρ^(9n) / 𝗀(Z)`, that mass bound is the squared pairing bound of `X` at `(γ, ρ)`; there `|I|` is the dimension of the values of `W`, `deg` the degree of `X`, `c` the open cell constant and `k` the rank of the positive space `X₀` of the shape. {lean New.pairingBoundSq}
 
 ## Proof
 1. `n ≤ r ≤ 8 r ≤ b ≤ ρ`, so `n ≤ ρ` and `1 ≤ ρ`. {lean lines 702-704}
