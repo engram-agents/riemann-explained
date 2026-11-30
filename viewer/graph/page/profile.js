@@ -3,7 +3,7 @@
    The contract and its cells live in test/profile.test.mjs. Writing a profile, merging, and the bridge to the store are later parts.
    The text is parsed once, by scanProfile (profilescan.js). This module works on that parsed value and on each member's raw slice, and parses nothing itself. */
 import { isAddress } from "./marks.js";
-import { parseNoteRecord } from "./privatenotes.js";
+import { parseNoteRecord, MAX_NOTE_CHARS } from "./privatenotes.js";
 import { scanProfile, MAX_BYTES } from "./profilescan.js";
 
 export const ENVELOPE_V = 1;
@@ -149,7 +149,12 @@ const BUILDERS = {
   },
   notes(value, report, cur, un) {
     const entries = eachItem(value, "notes", NOTE_KEYS, (it) => {
-      try { return parseNoteRecord(it); } catch (_e) { return undefined; }
+      try {
+        const rec = parseNoteRecord(it);
+        /* the notes rules hold for a loaded note: not blank, at most MAX_NOTE_CHARS code points */
+        if (/^\s*$/.test(rec.text) || cpLen(rec.text) > MAX_NOTE_CHARS) return undefined;
+        return rec;
+      } catch (_e) { return undefined; }
     }, report, un);
     return { v: cur, items: place(resolveDuplicates(entries, (n) => n.id, (n) => n.updated, "notes", un), report) };
   },
