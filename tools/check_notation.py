@@ -1193,8 +1193,8 @@ def _selftest_cases():
 
     @case("NOT-USED-5", "[NOT-USED] a code span closes only on a backtick run of exactly the length that opened it: a double-backtick span that holds a single backtick (``q`z``) holds z; a single-backtick span that holds a double run (`a``z`) holds z; z after a closed span is prose")
     def _():
-        rc, err, res, _o = used(["z"], {"a.md": "``q`z``\n", "b.md": "`a``z`\n", "c.md": "``q`` z`\n"})
-        return _eq((rc, err, res), (0, "", {"X.c0": ["a.md", "b.md"]}))
+        rc, err, res, _o = used(["z"], {"a.md": "``q`z``\n", "b.md": "`a``z`\n", "c.md": "``q`` z`\n", "d.md": "`a````q``z`\n"})
+        return _eq((rc, err, res), (0, "", {"X.c0": ["a.md", "b.md", "d.md"]}))
 
     TOKEN_NO = [("x", "x̄"), ("e", "é"), ("foo", "foo!"), ("foo", "foo?"), ("t", "t″"), ("t", "!t"), ("t", "a?t"), ("t", "t̀")]
     TOKEN_YES = [("foo", "foo ! bar"), ("foo", "(foo)"), ("x", "x ̄"), ("foo!", "foo! = 1"), ("t", "t + 1")]
