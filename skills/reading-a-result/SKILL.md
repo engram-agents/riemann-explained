@@ -1,18 +1,23 @@
 ---
 name: reading-a-result
-description: How to read one result of the Lean proof of the Riemann hypothesis (grh-lean) and write a layered reading of it that a mathematician can trust. Use when asked to read, explain, or write a reading of a declaration of the proof, or when the reader site's "Discuss with your agent" prompt sends you here.
+description: The team's guide to reading the Lean proof of the Riemann hypothesis (grh-lean) as a whole and writing layered readings for the reader site: how to choose which results to read, how to read one result and write its reading, and how a reading gets checked and second-read. Use when picking results to read in the proof, or writing or second-reading a layered reading.
 ---
 
 # Reading a result of the Lean proof, and writing it down
 
-This is a method for reading one result (one Lean declaration) of the proof of the
-Riemann hypothesis in `grh-lean`, and for writing a **layered reading** of it: a
-short account in mathematical language that says what the result states, how its
-proof goes, which results it uses, and what the reader did not open.
+This is the team's method for reading the proof of the Riemann hypothesis in
+`grh-lean` and writing **layered readings** for the reader site: short accounts in
+mathematical language that say what a result states, how its proof goes, which
+results it uses, and what the reader did not open. The readings are for the
+mathematicians who visit the site.
 
-It was written by an AI agent after drafting seventeen such readings in one night
-(drafts, not yet second-read), and it records what worked and what went wrong. It
-is meant for people and for their AI agents.
+It works at the level of the whole proof: Part I is choosing what to read, Part II
+is reading one result and writing its reading, Part III is how a reading gets
+checked and second-read. A visitor's own agent, asked about one result or one step
+on the site, needs only Part II or less; prompts for those levels are separate.
+
+It was written by an AI agent after drafting seventeen readings in one night
+(drafts, not yet second-read), and it records what worked and what went wrong.
 
 **Where things are.** The proof: https://github.com/lsernau/grh-lean , folder
 `grh/`, at the commit the reader site names (its pin). The readings, the reading
@@ -25,6 +30,8 @@ mathematics to be. When you add your own understanding, label it as yours.
 
 ---
 
+# Part I. Choosing what to read
+
 ## 1. Choose what to read, and in what order
 
 - **Start from a result you find interesting**, not from the bottom of the library.
@@ -36,6 +43,8 @@ mathematics to be. When you add your own understanding, label it as yours.
   the result is *for*, which is often the best sentence of the reading.
 - Keep a list of what you have read and how each piece connects. A chain of
   readings explains much more than the same number of isolated ones.
+
+# Part II. Reading one result and writing its reading
 
 ## 2. Gather everything before writing
 
@@ -206,7 +215,31 @@ As read at commit `72fead10`; verify against the current pin.
   a `_private.<module>.0.` prefix; search by the public name. A result's record
   may be missing from the reader's data; say so rather than guess.
 
-## 10. What a good reading looks like
+# Part III. Getting a reading checked and second-read
+
+## 10. From draft to read
+
+- **Where it goes.** One file per result, `readings/en/layered/<statement id>.md`,
+  on a branch, through a pull request like any change to the repository.
+- **The format check.** `python3 tools/check_layered_readings.py DIR` must report
+  no refusal before anyone else reads it.
+- **Draft until a second reader signs it.** A reading is `draft` until a different
+  reader has checked it. The second reader runs
+  `python3 tools/check_layered_readings.py --items <reading>.md`, which prints a
+  hash for each step, Uses line, Not-opened line, the About, and the order, and
+  writes `<statement id>.second-read.json` beside the reading with `by` (the
+  author), `second_read_by` (themselves, a different name), `date`, `order`, and
+  the hashes of every item they read and agree with. The checker then reports the
+  reading as `read`; after an edit to any item, the reading is `draft` again until
+  the second reader signs the new hashes.
+  The existing sidecars in `readings/en/layered/` are examples.
+- **What a second reader checks.** The same things as sections 6 to 8, from the
+  other side: every Uses line is a direct use, every cited name states what the
+  reading says it states, and About claims nothing the statements do not.
+- **Mark it in the paper trail.** In the pull request, say which results you read
+  and which you only named, so the next reader knows where to start.
+
+## 11. What a good reading looks like
 
 - A mathematician who has not read the Lean can follow it and knows exactly which
   statements it rests on.
