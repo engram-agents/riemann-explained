@@ -12,7 +12,7 @@
 - The total remainder: `rem = Σ_{τ ∈ Φ_a} (s_fin(a, τ) − s_main)` over the `a`-places, the places `≡ 1` mod `q₀`, where `s_main = a (log(a/κ̄) + c₁)` is the expected mean of the prime sums, `κ̄` the geometric mean of the weights and `c₁` a constant of `K`. {lean New.Data.totalRemainder} {lean New.Data.mainPrimeSum} {lean New.Data.aPlaces}
 - Theorem B, enough forms: `d ≥ 1`, and some set `t` of translates with `#t · dim src ≤ 5 d log(1 + 2b²)` has images spanning at least `(1 − 4/b²) d` dimensions of the target. {lean New.Data.enough_forms}
 - Theorem A (a), short forms span: the source is spanned by the forms `φ`, integral at every `l`-adic place, with `‖Θ₁ s𝔭 φ‖²_σ ≤ exp(main − m rem + f a log⁴ b)` for every translate `s` and every automorphism `σ` of `ℂ`. {lean New.Data.span_short_integralRamified_eq_top}
-- Theorem A (b), small index: forms `s𝔭 φ` with `s` in a set `t` and `φ` integral have index at most `#t · dim src · 2 f a log³ b`. {lean New.Data.indexLe_normalizedPoincare}
+- Theorem A (b), small index: forms `s𝔭 φ` with `s` in a set `t` and `φ` integral have index (here and below, the logarithmic index) at most `#t · dim src · 2 f a log³ b`. {lean New.Data.indexLe_normalizedPoincare}
 - Theorem C, integral forms are long: independent target forms `y₁, …, y_n` with `n ≥ (1 − 4/b²) d`, index at most `δ` and covolume at most `c` satisfy `c + 2δ ≥ d (main − 3 f a log⁴ b)`. {lean New.Data.integral_forms_long}
 - Hadamard's bound: if `‖Θ₁ z_i‖²_σ ≤ e^h` for all `i` and `σ`, the forms `z₁, …, z_n` have covolume at most `n h`. {lean New.TwistedLattice.covolumeLe_of_normSqAt_le}
 - The sign of the main amount: `main ≥ 0`. {lean New.Data.mainAmount_nonneg}
