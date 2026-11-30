@@ -98,8 +98,8 @@ function eachItem(value, name, fields, shape, report, unreadable) {
     const kept = isPlain(it) ? shape(it) : undefined;
     if (kept === null) continue;
     if (kept === undefined) { unreadable.push(unreadableItem(name, i, "bad-item", it)); continue; }
-    report.dropped.fields += extraKeys(it, fields);
-    out.push({ rec: kept, index: i, orig: it });
+    // unknown fields are counted later, only for an item that ends up loaded (see place)
+    out.push({ rec: kept, index: i, orig: it, extra: extraKeys(it, fields) });
   }
   return out;
 }
@@ -121,7 +121,12 @@ function resolveDuplicates(entries, keyOf, timeOf, name, unreadable) {
   }
   lost.sort((x, y) => x.index - y.index);
   for (const e of lost) unreadable.push(unreadableItem(name, e.index, "duplicate", e.orig));
-  return entries.filter((e) => survivors.has(e)).map((e) => e.rec);
+  return entries.filter((e) => survivors.has(e));
+}
+/* the final loaded list: only now are an item's unknown fields counted, so a duplicate loser, a bad item or an item cut by a cap adds nothing */
+function place(entries, report) {
+  for (const e of entries) report.dropped.fields += e.extra;
+  return entries.map((e) => e.rec);
 }
 const FIELDS = {
   marks: ["star", "step", "mark", "updated"],
@@ -135,20 +140,20 @@ const BUILDERS = {
       if (!isStar(it.star) || !isStep(it.step) || !MARK_WORDS.includes(it.mark) || !isTime(it.updated)) return undefined;
       return { star: it.star, step: it.step, mark: it.mark, updated: it.updated };
     }, report, un);
-    return { v: cur, items: resolveDuplicates(entries, (m) => m.star + "\u0000" + (m.step === null ? "" : m.step), (m) => m.updated, "marks", un) };
+    return { v: cur, items: place(resolveDuplicates(entries, (m) => m.star + "\u0000" + (m.step === null ? "" : m.step), (m) => m.updated, "marks", un), report) };
   },
   notes(value, report, cur, un) {
     const entries = eachItem(value, "notes", NOTE_KEYS, (it) => {
       try { return parseNoteRecord(it); } catch (_e) { return undefined; }
     }, report, un);
-    return { v: cur, items: resolveDuplicates(entries, (n) => n.id, (n) => n.updated, "notes", un) };
+    return { v: cur, items: place(resolveDuplicates(entries, (n) => n.id, (n) => n.updated, "notes", un), report) };
   },
   bookmarks(value, report, cur, un) {
     const entries = eachItem(value, "bookmarks", FIELDS.bookmarks, (it) => {
       if (!isStar(it.star) || !isTime(it.added)) return undefined;
       return { star: it.star, added: it.added };
     }, report, un);
-    return { v: cur, items: resolveDuplicates(entries, (b) => b.star, (b) => b.added, "bookmarks", un) };
+    return { v: cur, items: place(resolveDuplicates(entries, (b) => b.star, (b) => b.added, "bookmarks", un), report) };
   },
   opened(value, report, cur, un) {
     const entries = eachItem(value, "opened", FIELDS.opened, (it) => {
@@ -158,7 +163,7 @@ const BUILDERS = {
     const items = resolveDuplicates(entries, (o) => o.star, (o) => o.last, "opened", un);
     // an over-long list loses only its tail, and says so
     if (items.length > OPENED_MAX) { report.dropped.items += items.length - OPENED_MAX; items.length = OPENED_MAX; }
-    return { v: cur, items };
+    return { v: cur, items: place(items, report) };
   },
   stopped(value, report, cur, un) {
     if (!isStar(value.star) || !isStep(value.step) || !isTime(value.at)) { un.push(unreadableItem("stopped", -1, "bad-item", value)); return null; }
@@ -235,7 +240,11 @@ function read(text, opts) {
       if (!isPlain(value) || !isWhole(value.v)) throw refuseAt("bad-section", m.name);
       if (value.v > cur) { report.newerSections.push(m.name); keep(m.name, "newer", m.raw); continue; }
       if (value.v < cur) value = migrate(value, m.name, value.v, cur, migrations, report);
-      sections[m.name] = BUILDERS[m.name](value, report, cur, unreadable);
+      const un = [];
+      sections[m.name] = BUILDERS[m.name](value, report, cur, un);
+      // file order: this section's entries by position (bad items and duplicate losers interleave); sort is stable
+      un.sort((x, y) => x.index - y.index);
+      unreadable.push(...un);
     }
     report.unreadable = unreadable.length;
     return { ok: true, profile: { v: ENVELOPE_V, saved: env.saved, written_by: env.writtenBy, proof: env.proof, sections, kept, order, unreadable }, report };
