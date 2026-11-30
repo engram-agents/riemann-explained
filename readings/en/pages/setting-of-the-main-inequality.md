@@ -4,11 +4,18 @@
 
 ## What the inequality compares
 
-The main inequality (Theorem 1.4.60) bounds one quantity from both sides. A family of `n` target forms is chosen. `V` bounds the logarithm of the squared covolume of their lifts, and `δ` bounds their logarithmic index. Up to errors (per dimension: `f a log⁴ b` from the size, `20 log(1 + 2b²) · f a log³ b` from the index, `3 f a log⁴ b` from the covolume), with `d` the dimension of the target,
+The main inequality (Theorem 1.4.60) bounds one quantity from both sides. A family of `n` target forms is chosen. `V` bounds the logarithm of the squared covolume of their lifts, and `δ` bounds their logarithmic index. Up to errors (per dimension: `f a log⁴ b` from the size, `20 log(1 + 2b²) · f a log³ b` from the index, `3 f a log⁴ b` from the covolume), with `d_T` the dimension of the target,
 
-`main ≤ (V + 2δ) / d ≤ main − (n/d) · m · rem`.
+`main ≤ (V + 2δ) / d_T ≤ main − (n/d_T) · m · rem`.
 
-The two outer terms differ only by `(n/d) · m · rem`. So the chain says that `(n/d) · m · rem` is at most the errors. The lower bound is Theorem C, and the upper bound comes from Theorems A and B. `main` appears on both sides and cancels, which leaves `m · rem ≤ f a log⁵ b`. The rest of this page says what each of these letters is.
+The two outer terms differ only by `(n/d_T) · m · rem`. So the chain says that `(n/d_T) · m · rem` is at most the errors. The lower bound is Theorem C, and the upper bound comes from Theorems A and B. `main` appears on both sides and cancels. The family has `n ≥ d_T/2` members, so `n/d_T ≥ 1/2`: `m · rem` is at most twice the errors, and twice the errors are at most `f a log⁵ b`. That leaves `m · rem ≤ f a log⁵ b`.
+
+Both bounds measure the same family:
+- Theorems A (a) and B supply independent target forms `s𝔭 φ`, at least `(1 − 4/b²) d_T` of them. Each `φ` is integral, and each lift is short at every conjugate `σ`: `‖Θ₁ s𝔭 φ‖²_σ ≤ exp(main − m · rem + f a log⁴ b)`.
+- Hadamard's bound turns those lengths into the covolume bound `V`, and Theorem A (b) bounds their index `δ`.
+- Theorem C says that any independent family of that many target forms, with covolume at most `c` and index at most `δ`, has `c + 2δ ≥ d_T (main − 3 f a log⁴ b)`: integral forms are long.
+
+Applied to the one family, the short upper bound and the long lower bound meet, and only `m · rem` separates them. The rest of this page says what each of these letters is.
 
 ## The data
 
@@ -31,7 +38,7 @@ The two outer terms differ only by `(n/d) · m · rem`. So the chain says that `
 - **Source** (Definition 3.2.435): algebraic forms on a hermitian space `X₀` over `E`, of a fixed weight and fixed by a fixed level.
   - The **ramified source forms** (Definition 3.5.44) are those whose translates by the powers of a chosen element at each prime dividing `π` (where `π π̄ = N`) sum to zero.
   - The **integral ramified forms** (Definition 1.4.47) are those integral at every prime and every `p`-adic place. Integrality is asked of these.
-- **Target** (Definition 3.2.486): the good forms on a second hermitian space `Y₀`. They are the image of an idempotent `e₀` of the group algebra of the finite group `𝖦 = ∏ GL_r(𝔽_w)` (Definition 3.2.208), taken over the chosen places `w` above `p₀` and `p₁` (good forms, Definition 3.2.485). Its complex dimension is `d` (Definition 3.2.487).
+- **Target** (Definition 3.2.486): the good forms on a second hermitian space `Y₀`. They are the image of an idempotent `e₀` of the group algebra of the finite group `𝖦 = ∏ GL_r(𝔽_w)` (Definition 3.2.208), taken over the chosen places `w` above `p₀` and `p₁` (good forms, Definition 3.2.485). Its complex dimension is `d_T` (Definition 3.2.487). (`d` alone is always the prime of the parameters.)
 
 ## How forms move
 
@@ -53,7 +60,7 @@ The target forms, with their lifts, form a **twisted lattice** (Structure 1.2.39
 - **The size of a derivative** `s_∞(j) = log j! + j log(M/Ω)` (Definition 1.3.86): the logarithmic size of a derivative of order `j`. Here `M = p₀ p₁` and `Ω = exp(γ − Re L′/L(1, χ_K)) · 2π / rd_E`, with `rd_E` the root discriminant of `E` (Definition 1.3.22). The derivatives in question are jets of theta functions, whose divisibility at the primes Theorems 2.4.181 and 2.4.182 control. This page does not open how their orders are tied to the weights.
 - **The prime sum** `s_fin(y, σ) = Σ_{1 ≤ ν ≤ a} Λ_K(ν) (y/ν − κ(−νσ))₊` (Definition 1.3.84), with `Λ_K = Λ · (1 − χ_K)`. This is the same weight `Λ_K` as in the remainder `R` of the prime number theorem (Definition 1.1.4). `Λ_K` vanishes at the powers of primes that split in `K`, so only non-split primes contribute. At those primes each theta lift raises `p`-adic valuations by at least a predicted amount, less a logarithmic error (Lemma 3.1.45), and the prime sum totals, in logarithms, the divisibility the primes guarantee.
 - **The direction amount** `Σ_σ (s_∞(κ(σ)) − s_fin(κ(σ), σ))` over all infinite places (Definition 1.3.87): size less guaranteed divisibility, place by place.
-- **`main`** (Definition 1.4.3) is `m k` times the direction amount, where `k` is the rank of the source. Over the `m` lifts, it is the logarithmic size of the derivatives less the divisibility the prime sums guarantee. Up to errors, `(V + 2δ)/d` lies between `main` and `main − (n/d) m rem`. So `main` is the value that quantity would take if the prime sums met their expected value exactly (`rem = 0`). It enters both bounds and cancels between them.
+- **`main`** (Definition 1.4.3) is `m k` times the direction amount, where `k` is the rank of the source. Over the `m` lifts, it is the logarithmic size of the derivatives less the divisibility the prime sums guarantee. Up to errors, `(V + 2δ)/d_T` lies between `main` and `main − (n/d_T) m rem`. So `main` is the value that quantity would take if the prime sums met their expected value exactly (`rem = 0`). It enters both bounds and cancels between them.
 - **The expected prime sum** `s_main = a (log(a/κ̄) + c₁)` (Definition 1.4.4): the main term of the mean of `s_fin(a, τ)` over the a-places. Here `κ̄` is the geometric mean of the weights and `c₁` is a constant of `K`.
 - **`rem`** (Definition 1.4.5) `= Σ_τ (s_fin(a, τ) − s_main)`, summed over the a-places: the weighted prime sums less their expected value. The main inequality bounds `m · rem`. Through Lemma 1.4.14 and Lemma 1.4.61, the bound on `rem` becomes a one-sided bound on the remainder `R(x)` of the prime number theorem in the class `1` modulo `q₀`.
 
