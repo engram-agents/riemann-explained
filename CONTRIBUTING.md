@@ -15,3 +15,16 @@ python3 tools/check_lean_blocks.py <path-to-release>/lean/src docs/*.md
 It tests every fenced `lean` block against the files listed in that note's "Files this note was written from" table. It prints, per note, how many blocks were checked, found verbatim, found only up to whitespace, not found, and acknowledged. A block that is not verbatim counts as acknowledged only if a line directly above it reads `*Not verbatim; see the correction dated YYYY-MM-DD below for the exact text.*` and the note has a `### Correction, YYYY-MM-DD` section with the same date. The checker runs its own self-test first and refuses to report if that fails.
 
 **What exit 0 does not mean.** It means only that every fenced `lean` block is an exact quotation of a listed file, or is marked as not exact. It does not check paraphrases of statements in prose, inline code, the quoted text of the author's note, whether a block's file is the right one to cite, or whether any interpretation is correct. Those need a reader.
+
+## Writing a layered reading (for writers)
+
+`tools/readkit.py` gathers what a reader needs to write a layered reading of one Lean declaration, and checks the result. It uses only Python 3.12 and the files of this repository; it reads the atlas `pub` folder and the Lean source and never writes there.
+
+```
+python3 tools/readkit.py kit NAME --pub PUB --src SRC [--out DIR]
+python3 tools/readkit.py check FILE.md --pub PUB
+python3 tools/readkit.py doc NAME [NAME ...] --pub PUB
+python3 tools/readkit.py --selftest
+```
+
+`kit` prints the statement, the proof with line numbers, the declarations the proof uses directly (with their doc-strings and full names) and the definitions it names, and writes a skeleton in the reading format to `DIR/NAME.md` (default `drafts/`; it never overwrites a file). Every free text of the skeleton is `TODO`. `check` runs `tools/check_layered_readings.py` on one reading and refuses while any `TODO` is left; a name that is not a star of the sky is only an advisory line, because the host build decides names. `doc` prints the doc-string of each name. The tool does not write the mathematics; every reading is still read whole by the other writer.

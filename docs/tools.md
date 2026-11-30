@@ -589,6 +589,30 @@ Exit codes: 0 every reading clean; 1 a refusal (`REFUSED: nothing written` on st
 `CHECKED NOTHING`; 2 usage error or input that cannot be read (`cannot read input: ...` on stderr, nothing on stdout); 4 the self-test failed.
 `python3 tools/check_layered_readings.py --items PATH`
 
+**`tools/readkit.py`** gives a reader what they need to write a layered reading of one Lean declaration (a star of the atlas sky), and a
+skeleton in the exact reading format. It uses only the Python standard library and the repository's own `tools/`: no Node, no network. It
+reads the atlas `pub` folder (`stars.json`, `lean/NNN.json`, the edge store `edges/`) and the Lean source (`--src`), and writes nothing
+there; the only file it writes is the skeleton. NAME is a star's Lean full name, its public name (a Lean private prefix is stripped), or its
+star index; a public name shared by two stars is ambiguous and is never guessed. Four commands:
+`kit NAME --pub DIR --src DIR [--out DIR] [--repo DIR]` prints the star (doc-string and statement), its proof window with line numbers, the steps the
+skeleton will use (at most 12 ranges, each starting at a top-level comment or tactic line), the declarations the proof uses DIRECTLY (the
+edge flag is a bit field: 2 = used in the proof) with their doc-strings, the notation (definitions the proof names), and who uses it; then
+it writes `DIR/NAME.md` (default `drafts`) by exclusive create, never over an existing file and never inside `--pub` or `--src`, and only if
+the skeleton passes `check_layered_readings`. Every free text of the skeleton is `TODO`.
+`--repo DIR` (or the environment variable `READKIT_REPO`; the option wins) names the repository root whose `tools/check_layered_readings.py` `kit` and `check` load; the default is the `tools/` folder holding `readkit.py`. A checker that is missing, cannot be loaded (including one that exits at import), has no `check_reading`, crashes when called, or returns the wrong shape (anything but a 2-tuple `(refusals, report)` of two iterables) is refused in one line, exit 2 (never a traceback, and never exit 1, which means the checker refused the reading); a missing or unloadable one is refused before any output. An empty `--repo` is a usage error (one line, exit 2), and so is a `--repo` that names a file, not a directory. In `check`, a reading that is missing or not UTF-8 is `cannot read`, exit 2, and the checker is not called.
+A term-mode proof, whose whole proof is a term after the top-level `:=` on the statement's own last line, gets a kit: that one line is the PROOF and the skeleton's single step; a statement with neither proof lines nor such a term is still refused. Limits: a bare `by` or `do` after the `:=`, with no indented lines under it, counts as a one-line term (the kit is written for it). The term is found by a one-line scan, not the atlas's rule: the first `:=` at bracket depth 0 outside a string and a `--` comment, with no `let` before it on that line; text after it that is only a `/- ... -/` comment counts as empty; a block comment that opens before the `:=` or spans lines, and `have`/`fun`/`match` forms, are not modelled.
+A star whose record in the atlas is `null` (one star of the release, 1323) has no source record: as a use it is listed `(no source
+record)`, and whether it is a definition is decided from its display name alone; as the NAME of `kit` it is refused with one line.
+`check FILE.md --pub DIR [--repo DIR]` runs the repository checker, refuses a reading with a `TODO` left and a reading whose statement id is not a star,
+and prints name advisories (a `{lean Name}` that is not a star of the sky, with up to three `did you mean`). The names are advisory only:
+the host build (`build_layered_readings.py`, the compiled index) decides, and that index includes names outside this development.
+`doc NAME... --pub DIR` prints each doc-string, with the display name and `file:first-last`; a name that is not a star, or whose record is
+null, is reported on its own line (`NOT A STAR`, `no source record`) and the run goes on with the next name.
+`--selftest` runs the self-test (the `RK-*` cases; the `edges/` blocks are encoded by the cases from known lists, not by the code under test).
+The edge decoder is a port of `rests.js` and returns what it returns, error kinds included.
+`python3 tools/readkit.py kit NAME --pub PUB --src SRC`, `python3 tools/readkit.py check FILE.md --pub PUB`,
+`python3 tools/readkit.py doc NAME... --pub PUB` and `python3 tools/readkit.py --selftest`
+
 **`tools/resolve_lean_names.py --index DIR [--index DIR ...] READING.md ...`** resolves every `{lean Name}` marker of
 layered readings against compiled Lean index files (`*.ilean` under each DIR, a build's `lib/lean` folder; give the
 project's, Mathlib's for Mathlib names, and the toolchain's `lib/lean` for core Lean names). The repo check cannot know whether a name exists; this is the step that
@@ -660,6 +684,7 @@ row. Exit codes, tool by tool (4 always means the self-test failed and nothing w
 - `graph_js_check.py`: 0 every file clean and at least one checked; 1 a refusal, or `CHECKED NOTHING`; 2 usage error or DIR not a directory; 4 the self-test failed, nothing reported.
 - `in_closure.py`: 0 only if every site is INSIDE or OUTSIDE; 1 for an AMBIGUOUS or NOT A MODULE site, or no site; 2 usage or input error, or a control equal to the start; 3 a broken control.
 - `check_layered_readings.py`: 0 no refusal (a `draft` reading is not a refusal); 1 a refusal, or `CHECKED NOTHING` (no reading in DIR); 2 usage error, DIR not a folder, or a reading that is not UTF-8; 4 the self-test failed, nothing reported. `--selftest`: 0 all pass, 4 any fails. `--items PATH`: 0 every reading clean; 1 a refusal (clean readings still print) or `CHECKED NOTHING`; 2 usage error or unreadable input; 4 the self-test failed.
+- `readkit.py`: `kit`: 0 skeleton written; 1 nothing written (not a star or ambiguous, no source record for the star, no proof lines, the skeleton refused by the repository checker, or the skeleton file exists); 2 usage error, `--out` inside `--pub` or `--src`, a repository checker that is not found, cannot be loaded, crashes or returns the wrong shape, an empty `--repo` or one that is a file, or an input that cannot be read or is of the wrong shape. `check`: 0 no refusal (advisories do not refuse); 1 a refusal of the checker, a statement that is not a star, or a `TODO` left; 2 usage error, a checker that is not found, cannot be loaded, crashes or returns the wrong shape, or unreadable input (a missing or non-UTF-8 reading included). `doc`: 0 every name printed; 1 a name that is not a star or has no source record (the other names are still printed); 2 usage error or unreadable input. `--selftest`: 0 all pass, 4 any fails.
 - `build_layered_readings.py`: 0 built (a `draft` reading builds unless `--for-publication`); 1 refused, nothing written (a refusal of the check, `LREAD-*` of the host, `SKEL-MATHS-DRAFT`, or `CHECKED NOTHING`); 2 usage error, or an input that cannot be read (a symlink, a file over 8 MiB, a map index of the wrong shape, an output folder inside an input folder); 4 the self-test failed, nothing reported. `--selftest`: 0 all pass, 4 any fails.
 - `lean_statement_cut.py --selftest`: 0 all pass, 4 any fails; any other command line is a usage error, exit 2.
 - `import_closure.py`: 0 printed; 1 unresolved imports under the root's own folders (closure would be under-counted); 2 usage error or no file for the start module.
