@@ -9,22 +9,41 @@ library and the repository's own `tools/`: no Node, no network. Read-only on the
 Data. PUB is the atlas `pub` folder: `stars.json` (`names`: Lean full names, index = star; `display`: display names, same length;
 a name may carry a Lean private prefix `_private.<Module path>.0.`, which a lookup by the public name strips), `lean/NNN.json`
 (300 records per block, star i in block i // 300 at position i % 300; a record is `[file, first_line, statement_last_line, text, int]`,
-`text` = doc-string + statement; the proof window starts at `statement_last_line + 1`) and the edge store `edges/` (format `EDG1`:
+`text` = doc-string + statement; `statement_last_line` is the atlas's cut and is NOT trusted: see RK-STMTEND) and the edge store `edges/` (format `EDG1`:
 `edges/header.json` and `edges/edges-NNN.bin.b64.txt`; per star a `rests` list and a `usedBy` list of `[star, flag]`, flag a BIT
 FIELD: 1 = used in the statement, 2 = used in the proof, 3 = both). SRC is the Lean source (`grh/src`): the files the records name.
 
-usage: readkit.py kit NAME --pub DIR --src DIR [--out DIR]   print the star, its proof window (numbered), the proof steps the
+usage: readkit.py kit NAME --pub DIR --src DIR [--out DIR] [--repo DIR]
+                                                             print the star, its proof window (numbered), the proof steps the
                                                              skeleton will use, the declarations the proof uses with their
                                                              doc-strings, the notation (definitions), who uses it; and write
                                                              DIR/NAME.md (default DIR: drafts) as a skeleton: every free text is TODO
-       readkit.py check FILE.md --pub DIR                    the repository checker on one reading, then refuse any TODO left
-       readkit.py doc NAME [NAME ...] --pub DIR              display name, file:first-last and the whole doc-string of each star
+       readkit.py check FILE.md --pub DIR [--repo DIR]       the repository checker on one reading, then refuse any TODO left
+       readkit.py doc NAME [NAME ...] --pub DIR [--src DIR]  display name, file:first-last and the whole doc-string of each star
        readkit.py --selftest
        readkit.py --help
 NAME is a Lean full name, the public name of a `_private` declaration, or a star index (digits). Exit 0 done; 1 a refusal (an
-unknown name, a refused or unfinished reading, an existing skeleton); 2 usage error or data that cannot be read; 4 the self-test failed.
+unknown name, a refused or unfinished reading, an existing skeleton); 2 usage error, data that cannot be read, or a repository checker
+that is not found or cannot be loaded; 4 the self-test failed.
+--repo DIR (or the environment variable READKIT_REPO; the option wins) names the repository root whose `tools/check_layered_readings.py`
+is loaded by `kit` and `check`; the default is the file beside this one.
 
 CONTRACT (cases, prefix RK-; the cases were written before the code and are run by --selftest)
+ RK-STMTEND   The atlas cuts a statement at its first `--` comment, so the statement's last line is read from the SOURCE, starting at the
+              atlas's `statement_last_line` and scanning forward: it is the first line L >= that line whose text, with a trailing `-- comment`
+              removed and trailing whitespace stripped, ends with `:= by`, `:=` or `where`. An atlas line that already ends so is unchanged;
+              so is one that holds the declaration's own top-level `:=` (a term-mode statement; a `:=` inside brackets, or of a `let`/`have`
+              in the statement, is not it), so a scan never goes into a body. When no line ends it before the next declaration (a column-0
+              doc-string `/--`, attribute `@[`, or declaration keyword with its modifiers), the atlas line stays and ONE warning line naming
+              the star goes to stderr. `kit` prints the doc-string and the statement from the source, lines first..corrected last line;
+              the proof window starts at the corrected last line + 1; its end rule (the last indented line of the unbroken run of indented
+              and blank lines) is unchanged; the skeleton's steps are made from lines inside the proof window only, never from a comment of
+              the statement.
+              The cases run the rule on synthetic statements with `-- (a)` / `-- (b)` comment lines, a `let` line, a binder default, a term-mode
+              line and a missing terminator, and `kit` on a synthetic statement and on a statement with no comment (whose range must not change).
+ RK-REPO      `--repo DIR` / `READKIT_REPO` name the repository root whose `tools/check_layered_readings.py` `kit` and `check` load (default: the
+              file beside this one). A checker that is missing is refused BEFORE anything is read or printed: one line on stderr naming the path
+              tried, exit 2, never a traceback; a checker that cannot be loaded is the same one line.
  RK-EDGE      The decoder returns, for a star, exactly the `rests` and `usedBy` lists that the atlas decoder `rests.js` returns, flags
               included; an error is one of `range` (the index is not an integer in [0, star_file_nodes)), `load` (a file is missing or
               unreadable) and `format` (the header or a block does not match the format), never a partial list, never an exception.
@@ -51,7 +70,7 @@ CONTRACT (cases, prefix RK-; the cases were written before the code and are run 
               with up to 3 `did you mean` star names whose full name ends with `.` + the written name (sorted), and a final line saying the host
               build decides. The statement id (the file stem) not being a star IS a refusal.
  RK-DOC       `doc` prints, per name, the display name, `file:first-last` and the whole doc-string; a name that is not a star prints
-              `NOT A STAR` and the exit status is 1.
+              `NOT A STAR` and the exit status is 1. With `--src` the last line is the corrected one (RK-STMTEND); without it, the atlas's.
  RK-READONLY  Nothing is ever written under --pub or --src (an --out folder inside either is refused); the self-test hashes a fixture
               folder before and after.
  RK-FLOOR     The version guard of `check_python_floor.py` is the first statement of this file after the docstring, and
@@ -81,9 +100,9 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAX_STEPS = 12
 BLOCK_STARS = 300          # records per lean/NNN.json
-USAGE = ("usage: readkit.py kit NAME --pub DIR --src DIR [--out DIR]\n"
-         "       readkit.py check FILE.md --pub DIR\n"
-         "       readkit.py doc NAME [NAME ...] --pub DIR\n"
+USAGE = ("usage: readkit.py kit NAME --pub DIR --src DIR [--out DIR] [--repo DIR]\n"
+         "       readkit.py check FILE.md --pub DIR [--repo DIR]\n"
+         "       readkit.py doc NAME [NAME ...] --pub DIR [--src DIR]\n"
          "       readkit.py --selftest")
 
 
@@ -367,6 +386,49 @@ def is_definition(text, display):
     return _first_keyword(text) in _DEF_KEYWORDS
 
 
+_SIG_END = re.compile(r"(?::=\s*by|:=|\bwhere)$")
+_DECL_START = re.compile(r"^(?:/--|@\[|(?:(?:private|protected|noncomputable|partial|unsafe|nonrec|scoped|local)\s+)*"
+                         r"(?:theorem|lemma|def|structure|class|inductive|opaque|instance|abbrev|example)\b)")
+
+
+def _code(line):
+    """The line with any trailing `-- comment` removed and trailing whitespace stripped."""
+    return re.sub(r"--.*$", "", line).rstrip()
+
+
+def _top_level_assign(code):
+    """Does `code` hold the `:=` of a declaration: one outside every bracket (inside parentheses it is a binder's default value) and
+    not a `let`/`have`/`set` binding of the statement itself (`let c : T := e`)?"""
+    depth = 0
+    for k, ch in enumerate(code):
+        if ch in "([{\u27e8\u2983":
+            depth += 1
+        elif ch in ")]}\u27e9\u2984":
+            depth -= 1
+        elif ch == ":" and depth <= 0 and code.startswith(":=", k):
+            return not re.search(r"\b(?:let|have|set|obtain|suffices)\b", code[:k])
+    return False
+
+
+def statement_end(lines, atlas_end):
+    """(last line of the statement, found), 1-based. The atlas cuts a statement at its first `--` comment, so the statement is
+    re-read from the source: it ends at the first line L >= atlas_end whose text, without a trailing `-- comment` and trailing
+    whitespace, ends with `:= by`, `:=` or `where`. An atlas line that already carries the declaration's own `:=` (a term-mode
+    statement, a one-line definition; not a `let c : T := e` of the statement) is the end as it is: the scan never goes into a body. When no such line comes before the next declaration
+    (a column-0 doc-string, attribute, or declaration keyword), the answer is (atlas_end, False)."""
+    if not 1 <= atlas_end <= len(lines):
+        return atlas_end, False
+    first = _code(lines[atlas_end - 1])
+    if _SIG_END.search(first) or _top_level_assign(first):
+        return atlas_end, True
+    for k in range(atlas_end + 1, len(lines) + 1):
+        if _DECL_START.match(lines[k - 1]):
+            break
+        if _SIG_END.search(_code(lines[k - 1])):
+            return k, True
+    return atlas_end, False
+
+
 def proof_window(lines, stmt_end):
     """(a, b), 1-based and inclusive: a = statement_last_line + 1; b = the last indented line of the unbroken run of indented and
     blank lines that follows (blank lines at its end are not part of it). b < a when no indented line follows."""
@@ -424,10 +486,25 @@ def step_ranges(lines, a, b):
 
 # ---------------------------------------------------------------- the commands
 
-def _load_checker():
-    spec = importlib.util.spec_from_file_location("readkit_check_layered_readings", os.path.join(HERE, "check_layered_readings.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+class CheckerError(Exception):
+    """The repository checker cannot be found or loaded."""
+
+
+def _checker_path(repo=None):
+    """The checker file: `REPO/tools/check_layered_readings.py` for a repository root, else the one beside this file."""
+    return os.path.join(repo, "tools", "check_layered_readings.py") if repo else os.path.join(HERE, "check_layered_readings.py")
+
+
+def _load_checker(repo=None):
+    path = _checker_path(repo)
+    if not os.path.isfile(path):
+        raise CheckerError("readkit: the repository checker is not there: %s (name the repository root with --repo DIR or READKIT_REPO)" % path)
+    try:
+        spec = importlib.util.spec_from_file_location("readkit_check_layered_readings", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    except Exception as e:      # a checker that cannot be loaded is a refusal of one line, never a traceback
+        raise CheckerError("readkit: the repository checker %s cannot be loaded: %s: %s" % (path, type(e).__name__, str(e).replace("\n", " ")[:200]))
     return mod
 
 
@@ -483,6 +560,9 @@ def _gather_kit(sky, pub, src, name):
     except (OSError, UnicodeDecodeError) as e:
         _err("readkit: cannot read the source file %s: %s" % (os.path.join(src, file), e))
         return 2
+    stmt_end, found = statement_end(lines, stmt_end)       # the atlas cuts a statement at its first `--` comment: re-read the end from the source
+    if not found:
+        _err("readkit: warning: no `:= by`, `:=` or `where` line ends the statement of %s before the next declaration; keeping the atlas line %d" % (sid, stmt_end))
     a, b = proof_window(lines, stmt_end)
     if b < a:
         _err("readkit: no proof lines follow line %d of %s (a statement with no indented proof): no kit for %s" % (stmt_end, file, sid))
@@ -505,7 +585,9 @@ def _print_kit(sky, kit):
     lines, a, b, steps, uses, defs = kit["lines"], kit["a"], kit["b"], kit["steps"], kit["uses"], kit["defs"]
     print("STAR %d %s [%s]" % (kit["i"], kit["sid"], sky.display(kit["i"])))
     print("FILE %s  statement %d-%d  proof %d-%d\n" % (kit["file"], kit["first"], kit["stmt_end"], a, b))
-    print(kit["text"].strip() + "\n\nPROOF")
+    first, end = kit["first"], kit["stmt_end"]
+    shown = "\n".join(lines[first - 1:end]) if 1 <= first <= end <= len(lines) else kit["text"]     # the doc-string and the whole statement, from the source
+    print(shown.strip() + "\n\nPROOF")
     for n in range(a, b + 1):
         print("%5d  %s" % (n, lines[n - 1]))
     print("\nSTEPS (%d; each range starts at a top-level comment or tactic line)" % len(steps))
@@ -523,7 +605,7 @@ def _print_kit(sky, kit):
     print("\nUSED BY: " + ", ".join("%s [%s]" % (sky.public(s), sky.display(s)) for s, _f in kit["used_by"][:12]))
 
 
-def _build_skeleton(sky, kit):
+def _build_skeleton(sky, kit, ck):
     """Step 3 of `kit`: (skeleton text, refusals of the repository checker on it). Nothing is written to the output folder."""
     uses_lines = []
     for s, _f, rec in kit["uses"]:
@@ -539,11 +621,11 @@ def _build_skeleton(sky, kit):
         probe = os.path.join(tmp, "skeleton.md")
         with open(probe, "w", encoding="utf-8") as f:
             f.write(skeleton)
-        refusals, _report = _load_checker().check_reading(probe, statement_id=kit["sid"])
+        refusals, _report = ck.check_reading(probe, statement_id=kit["sid"])
     return skeleton, refusals
 
 
-def cmd_kit(name, pub, src, out):
+def cmd_kit(name, pub, src, out, ck):
     for root, rn in ((pub, "--pub"), (src, "--src")):
         if _inside(out, root):
             _err("readkit: --out must not be inside %s (nothing is ever written there)" % rn)
@@ -554,7 +636,7 @@ def cmd_kit(name, pub, src, out):
         if isinstance(kit, int):
             return kit
         _print_kit(sky, kit)
-        skeleton, refusals = _build_skeleton(sky, kit)
+        skeleton, refusals = _build_skeleton(sky, kit, ck)
     except SkyError as e:
         _err("readkit: " + str(e))
         return 2
@@ -581,11 +663,11 @@ def cmd_kit(name, pub, src, out):
     return 0
 
 
-def cmd_check(path, pub):
+def cmd_check(path, pub, ck):
     base = os.path.basename(path)
     stem = base[:-3] if base.endswith(".md") else base
     try:
-        refusals, report = _load_checker().check_reading(path, statement_id=stem)
+        refusals, report = ck.check_reading(path, statement_id=stem)
         with open(path, encoding="utf-8") as f:
             text = f.read()
         sky = Sky(pub)
@@ -617,7 +699,8 @@ def cmd_check(path, pub):
     return 0
 
 
-def cmd_doc(names, pub):
+def cmd_doc(names, pub, src=None):
+    """With `src`, the printed range ends at the statement's last line as read from the source; without it, at the atlas's."""
     sky = Sky(pub)
     status = 0
     for name in names:
@@ -632,6 +715,16 @@ def cmd_doc(names, pub):
             status = 1
             continue
         file, first, stmt_end, text = rec[:4]
+        if src is not None:
+            if os.path.isabs(file) or ".." in file.replace("\\", "/").split("/"):
+                raise SkyError("the record of %s names a source file outside the source folder: %s" % (sky.public(i), file))
+            try:
+                with open(os.path.join(src, file), encoding="utf-8") as f:
+                    stmt_end, found = statement_end(f.read().split("\n"), stmt_end)
+                if not found:
+                    _err("readkit: warning: no `:= by`, `:=` or `where` line ends the statement of %s before the next declaration; keeping the atlas line %d" % (sky.public(i), stmt_end))
+            except (OSError, UnicodeDecodeError) as e:
+                _err("readkit: warning: cannot read the source file %s (%s); the range of %s is the atlas's" % (os.path.join(src, file), e, sky.public(i)))
         print("== %s [%s] %s:%s-%s\n%s\n" % (sky.public(i), sky.display(i), file, first, stmt_end, doc_of(text) or "(no doc-string)"))
     return status
 
@@ -644,7 +737,7 @@ def main(argv):
         _err(USAGE)
         return 2
     cmd = argv[0]
-    parsed = _parse(argv[1:], ("--pub", "--src", "--out"))
+    parsed = _parse(argv[1:], ("--pub", "--src", "--out", "--repo"))
     if isinstance(parsed, str):
         _err("readkit: " + parsed + "\n" + USAGE)
         return 2
@@ -654,11 +747,20 @@ def main(argv):
             if len(pos) != 1 or "--pub" not in opts or "--src" not in opts:
                 _err(USAGE)
                 return 2
-            return cmd_kit(pos[0], opts["--pub"], opts["--src"], opts.get("--out", "drafts"))
-        if "--pub" not in opts or "--src" in opts or "--out" in opts or (cmd == "check" and len(pos) != 1) or (cmd == "doc" and not pos):
+        elif "--pub" not in opts or "--out" in opts or (cmd == "check" and ("--src" in opts or len(pos) != 1)) \
+                or (cmd == "doc" and (not pos or "--repo" in opts)):
             _err(USAGE)
             return 2
-        return cmd_check(pos[0], opts["--pub"]) if cmd == "check" else cmd_doc(pos, opts["--pub"])
+        ck = None
+        if cmd in ("kit", "check"):         # the checker is found, or refused in one line, before anything is read or printed
+            try:
+                ck = _load_checker(opts.get("--repo") or os.environ.get("READKIT_REPO") or None)
+            except CheckerError as e:
+                _err(str(e))
+                return 2
+        if cmd == "kit":
+            return cmd_kit(pos[0], opts["--pub"], opts["--src"], opts.get("--out", "drafts"), ck)
+        return cmd_check(pos[0], opts["--pub"], ck) if cmd == "check" else cmd_doc(pos, opts["--pub"], opts.get("--src"))
     except SkyError as e:
         _err("readkit: " + str(e))
         return 2
@@ -1101,6 +1203,146 @@ def _t_window(tmp):
     _eq(proof_window(L, 1), (2, 3), "the window starts at statement_last_line + 1 even when that line is blank")
     a, b = proof_window(["thm := foo", "next"], 1)
     _true(b < a, "no proof lines: an empty window")
+
+
+# A statement that holds `-- (a)` / `-- (b)` comment lines, as the real 7.3.404 and the exchange theorem do. The atlas cuts it at line 4
+# (between the two comments); the statement really ends at line 6, the line ending `:= by`.
+_CMT = ["/-- **Main result.** The main statement. -/",     # 1
+        "theorem main_thm (x : Nat)",                       # 2
+        "    -- (a) the first part",                        # 3
+        "    (h : x = x)",                                  # 4  <- the atlas statement_last_line
+        "    -- (b) the second part",                       # 5
+        "    : x = x := by",                                # 6  <- the real end
+        "  have h : True := trivial",                       # 7
+        "  -- Step A",                                      # 8
+        "  simp",                                           # 9
+        "  exact foo",                                      # 10
+        "",                                                 # 11
+        "  -- Step B",                                      # 12
+        "  rfl",                                            # 13
+        "",                                                 # 14
+        "theorem next : True := trivial",                   # 15
+        ""]
+
+
+def _cmt_world(root, atlas_end=4, lines=None):
+    """The fixture sky with star 0's source replaced by `_CMT` (or `lines`) and its atlas statement_last_line set to `atlas_end`."""
+    pub, src, _o = _make_world(root)
+    p = os.path.join(pub, "lean", "000.json")
+    recs = json.loads(_read(p))
+    L = _CMT if lines is None else lines
+    recs[0][1:3] = [1, atlas_end]
+    recs[0][3] = "\n".join(L[:atlas_end])
+    _write(p, json.dumps(recs))
+    _write(os.path.join(src, "Main.lean"), "\n".join(L))
+    return pub, src
+
+
+@_case("RK-STMTEND")
+def _t_stmtend(tmp):
+    # the rule: from the atlas line forward, the first line that, with a trailing `-- comment` and trailing blanks removed, ends `:= by`, `:=` or `where`
+    _eq(statement_end(_CMT, 4), (6, True), "atlas line inside a statement with comments: scanned forward to the `:= by` line")
+    _eq(statement_end(_CMT, 2), (6, True), "from an earlier atlas line too")
+    _eq(statement_end(_CMT, 6), (6, True), "an atlas line that already ends `:= by` is unchanged")
+    _eq(statement_end(["theorem t (x : Nat) : x = x := by -- why", "  rfl"], 1), (1, True), "a trailing comment after `:= by` is removed")
+    _eq(statement_end(["def f (x : Nat) : Nat :=", "  x"], 1), (1, True), "`:=` at the end of the line")
+    _eq(statement_end(["structure S where", "  x : Nat"], 1), (1, True), "`where` at the end of the line")
+    _eq(statement_end(["instance : Foo", "    -- note", "  Bar where", "  x := 1"], 1), (3, True), "a `where` line ends the signature")
+    _eq(statement_end(["theorem t (a : A)", "  -- a note := by", "  : B := by", "  rfl"], 1), (3, True), "a `:= by` inside a comment line does not end it")
+    _eq(statement_end(["theorem t (a : A)  -- keep := by here", "  : B := by", "  rfl"], 1), (2, True), "nor does one in a trailing comment")
+    # no terminator before the next declaration: the atlas line, and the flag says so
+    for nxt in ("/-- doc. -/", "theorem n : True := by", "lemma n : True := by", "def n : Nat := 1", "structure N where", "instance : N := x",
+                "abbrev n : Nat := 1"):
+        _eq(statement_end(["theorem t (x : Nat)", "  : x = x", "", nxt, "  rfl"], 1), (1, False), "stops at the next declaration: %r" % nxt)
+    _eq(statement_end(["theorem t (x : Nat)", "  : x = x"], 1), (1, False), "the end of the file")
+    # a term-mode statement whose atlas line already holds its top-level `:=`: no scan into the body
+    _eq(statement_end(["theorem t : A := foo", "  (by", "    have h : B := by", "      simp)", ""], 1), (1, True), "a term-mode proof is not scanned into")
+    # a `:=` inside a binder is not top level
+    _eq(statement_end(["theorem t (n : Nat := 3)", "  : n = n := by", "  rfl"], 1), (2, True), "a `:=` inside parentheses is a default value, not the end")
+    # a `let` of the statement itself (as in the exchange theorem) is not the declaration's `:=`
+    _eq(statement_end(["theorem t (a : A) :", "  let c : A := a", "  -- (a) note", "  c = a := by", "  rfl"], 2), (4, True), "`let c : T := e` inside the statement")
+    # end to end: the printed numbers, the statement block and the steps
+    pub, src = _cmt_world(os.path.join(tmp, "c"))
+    out = os.path.join(tmp, "d")
+    code, so, err = _run(["kit", "New.Top.main_thm", "--pub", pub, "--src", src, "--out", out])
+    _eq(code, 0, "kit exits 0 (stderr %r)" % err)
+    _true("FILE Main.lean  statement 1-6  proof 7-13\n" in so, "FILE line: statement 1-6, proof from 7 (got %r)" % so.split("\n")[1])
+    head, proof = so.split("\nPROOF\n", 1)
+    for k in (2, 3, 4, 5, 6):
+        _true(_CMT[k - 1] in head, "the whole statement is printed above PROOF: line %d" % k)
+    _true("-- (a) the first part" in head and "-- (b) the second part" in head and "**Main result.**" in head, "comment lines and the doc-string are in the STAR block")
+    _true(proof.startswith("    7  "), "the proof listing starts at line 7 (got %r)" % proof[:12])
+    _true("-- (a)" not in proof.split("\nSTEPS")[0] and "-- (b)" not in proof.split("\nSTEPS")[0], "no statement line is printed under PROOF")
+    steps = [ln for ln in so.split("\n") if re.match(r"\s*\d+\. lines ", ln)]
+    _eq([re.match(r"\s*\d+\. lines (\d+-\d+)", s).group(1) for s in steps], ["7-7", "8-11", "12-13"], "steps start at the proof's own comments only")
+    _true(not any("(a)" in s or "(b)" in s for s in steps), "no step is hinted by a statement comment")
+    t = _read(os.path.join(out, "New.Top.main_thm.md"))
+    _eq([ln for ln in t.split("\n") if re.match(r"\d+\. ", ln)], ["1. TODO {lean lines 7-7}", "2. TODO {lean lines 8-11}", "3. TODO {lean lines 12-13}"],
+        "the skeleton's steps lie inside the proof window")
+    # the atlas line on the other side of a comment gives the same answer
+    pub2, src2 = _cmt_world(os.path.join(tmp, "c2"), atlas_end=2)
+    code, so2, err = _run(["kit", "New.Top.main_thm", "--pub", pub2, "--src", src2, "--out", os.path.join(tmp, "d2")])
+    _true(code == 0 and "statement 1-6  proof 7-13\n" in so2, "atlas line 2: the same corrected range (got %r)" % so2.split("\n")[1])
+    # doc: the corrected last line with --src; the atlas range without it
+    code, so, err = _run(["doc", "New.Top.main_thm", "--pub", pub, "--src", src])
+    _true(code == 0 and "Main.lean:1-6\n" in so, "doc with --src prints the corrected range (got %r)" % so)
+    code, so, err = _run(["doc", "New.Top.main_thm", "--pub", pub])
+    _true(code == 0 and "Main.lean:1-4\n" in so, "doc without --src prints the atlas range (got %r)" % so)
+    # no terminator before the next declaration: the atlas line, one warning on stderr naming the star
+    pub3, src3 = _cmt_world(os.path.join(tmp, "c3"), atlas_end=2, lines=["/-- **Main result.** x. -/", "theorem main_thm (x : Nat)", "  (h : x = x)", "",
+                                                                         "theorem next : True := by", "  rfl", ""])
+    code, so3, err3 = _run(["kit", "New.Top.main_thm", "--pub", pub3, "--src", src3, "--out", os.path.join(tmp, "d3")])
+    _eq(code, 0, "the fallback still produces a kit (stderr %r)" % err3)
+    _true("statement 1-2  proof 3-3\n" in so3, "the fallback keeps the atlas line (got %r)" % so3.split("\n")[1])
+    warn = [ln for ln in err3.split("\n") if ln.strip()]
+    _true(len(warn) == 1 and "New.Top.main_thm" in warn[0] and "warning" in warn[0].lower(), "one warning line naming the star (got %r)" % err3)
+    # control: no comment in the statement, the numbers do not change
+    pub4, src4, _o = _make_world(os.path.join(tmp, "c4"))
+    code, so4, err4 = _run(["kit", "New.Top.main_thm", "--pub", pub4, "--src", src4, "--out", os.path.join(tmp, "d4")])
+    _eq(code, 0, "control kit exits 0")
+    _true("FILE Main.lean  statement 1-2  proof 3-9\n" in so4, "control FILE line unchanged (got %r)" % so4.split("\n")[1])
+    _eq(err4, "", "and no warning")
+    steps4 = [re.match(r"\s*\d+\. lines (\d+-\d+)", ln).group(1) for ln in so4.split("\n") if re.match(r"\s*\d+\. lines ", ln)]
+    _eq(steps4, ["3-3", "4-7", "8-9"], "control steps unchanged")
+    code, so5, _e = _run(["doc", "New.Top.main_thm", "--pub", pub4, "--src", src4])
+    _true(code == 0 and "Main.lean:1-2\n" in so5, "control doc range unchanged (got %r)" % so5)
+
+
+@_case("RK-REPO")
+def _t_repo(tmp):
+    pub, src, _o = _make_world(os.path.join(tmp, "w"))
+    f = os.path.join(tmp, "r", "New.Top.main_thm.md")
+    _write(f, _GOOD_READING)
+    nowhere = os.path.join(tmp, "norepo")
+    want = os.path.join(nowhere, "tools", "check_layered_readings.py")
+    for argv in (["check", f, "--pub", pub, "--repo", nowhere], ["kit", "New.Top.main_thm", "--pub", pub, "--src", src, "--out", os.path.join(tmp, "o"), "--repo", nowhere]):
+        code, so, err = _run(argv)
+        _eq(code, 2, "a repository with no checker is refused with exit 2 (%s)" % argv[0])
+        _eq(so, "", "nothing on stdout (%s)" % argv[0])
+        _true(len(err.strip().split("\n")) == 1 and want in err and "Traceback" not in err, "one line naming the path tried (%s, got %r)" % (argv[0], err))
+    _true(not os.path.exists(os.path.join(tmp, "o")), "a refused kit wrote nothing")
+    # the environment variable names the same thing; --repo wins over it
+    old = os.environ.get("READKIT_REPO")
+    try:
+        os.environ["READKIT_REPO"] = nowhere
+        code, so, err = _run(["check", f, "--pub", pub])
+        _true(code == 2 and want in err and "Traceback" not in err, "READKIT_REPO is honoured (got %r, %r)" % (code, err))
+        good = os.path.join(tmp, "repo")
+        _write(os.path.join(good, "tools", "check_layered_readings.py"), _read(os.path.join(HERE, "check_layered_readings.py")))
+        code, so, err = _run(["check", f, "--pub", pub, "--repo", good])
+        _eq(code, 0, "--repo wins over READKIT_REPO and a copy of the checker there works (stderr %r)" % err)
+    finally:
+        if old is None:
+            os.environ.pop("READKIT_REPO", None)
+        else:
+            os.environ["READKIT_REPO"] = old
+    code, so, err = _run(["check", f, "--pub", pub])
+    _eq(code, 0, "the default (the folder of this file) is unchanged (stderr %r)" % err)
+    # a checker that cannot be loaded is one line too, never a traceback
+    bad = os.path.join(tmp, "bad")
+    _write(os.path.join(bad, "tools", "check_layered_readings.py"), "raise RuntimeError('boom')\n")
+    code, so, err = _run(["check", f, "--pub", pub, "--repo", bad])
+    _true(code == 2 and "Traceback" not in err and len(err.strip().split("\n")) == 1, "an unloadable checker: exit 2, one line (got %r, %r)" % (code, err))
 
 
 @_case("RK-STEPS")
