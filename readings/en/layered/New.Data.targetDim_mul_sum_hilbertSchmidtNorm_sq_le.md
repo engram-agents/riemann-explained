@@ -16,7 +16,7 @@
 2. The main second moment is `D_X²/(deg · mass_r)`, its shape having `r` rows; since `deg` and `mass_r` are positive, the factor `deg · mass_r` cancels and leaves `#𝖦 (1 + 9/b⁴) D_X²`. {lean lines 301-303}
 
 ## About this proof
-This is the second moment in the form the spreading theorem (4.1.63) uses: the dimension of the target times the sum over `𝖦` of `‖L* s L‖²` is at most `#𝖦 (1 + 9/b⁴) D_X²`. The second moment alone (4.1.59) is bounded by a main term `D_X²/(deg · mass_r)` that involves the degree of the Bessel systems and a mass. The bound for the dimension of the target (4.1.44) carries exactly the factor `deg · mass_r`, so the product of the two is free of both. The proof is that multiplication and the cancellation.
+This is the second moment in the form the spreading theorem (4.1.63) starts from: the dimension of the target times the sum over `𝖦` of `‖L* s L‖²` is at most `#𝖦 (1 + 9/b⁴) D_X²`. The second moment alone (4.1.59) is bounded by a main term `D_X²/(deg · mass_r)` that involves the degree of the Bessel systems and a mass. The bound for the dimension of the target (4.1.44) carries exactly the factor `deg · mass_r`, so the product of the two is free of both. The proof is that multiplication and the cancellation.
 
 ## Not opened
 - The proofs of the bound for the dimension of the target (4.1.44) and of the second moment (4.1.59).
