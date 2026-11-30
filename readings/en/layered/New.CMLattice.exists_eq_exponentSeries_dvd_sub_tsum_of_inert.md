@@ -2,7 +2,7 @@
 - Standing assumptions: a CM curve `C` for `K = ℚ(√−d)`; a prime `p` inert in `K` (`χ_K(p) = −1`); `ϖ` in `ℂ_p` with `‖ϖ‖ = p^{−ρ_p}`; a series `Y` over the integers of `ℂ_p` with the formal parameter rescaled by `ϖ` equal to `ϖ Y`, and the coefficient of `X^n` in `Y` congruent modulo `π_p` to `1` if `n` is a power of `q_p`, else to `0`.
 - A non-split prime is odd, since `2` splits. {lean New.ne_two_of_chiK_ne_one}
 - The exponent at an inert prime is `λ Y^{p+1}` modulo `p`: `Ξ₁` comes from an integral series `Ξ` with `Ξ ≡ λ Y^{p+1}` modulo `π_p`. {lean New.CMLattice.exists_seriesToCp_eq_exponentSeries_of_inert}
-- Frobenius splits `Y^p Y`: if `Y ≡ Σ_j z^{p^{2j}}` modulo `π_p`, then `Y^p Y ≡ (Σ_{i odd} z^{p^i})(Σ_{i even} z^{p^i})`. {lean New.CMLattice.C_dvd_pow_sub_primePowerSeries_odd_mul_even}
+- Frobenius splits `Y^p Y`: if `Y ≡ Σ_j z^{p^{2j}}` modulo `π_p`, then `Y^p Y ≡ (Σ_{i odd} z^{p^i})(Σ_{i even} z^{p^i})`. {lean New.C_dvd_pow_sub_primePowerSeries_odd_mul_even}
 - Congruences combine: if `F ≡ l G` and `G ≡ H` modulo `D`, then `F ≡ l H`. {lean New.dvd_sub_smul_of_dvd_sub}
 - The product as couplings: for odd `p`, `l (Σ_{i odd} z^{p^i})(Σ_{i even} z^{p^i}) = Σ_{e odd} Σ_j l (z^{p^e} z)^{p^j}`. {lean New.hasSum_primePowerSeries_odd_mul_even}
 - Its coefficient in degree `p + 1` is `1`. {lean New.coeff_primePowerSeries_odd_mul_even}
