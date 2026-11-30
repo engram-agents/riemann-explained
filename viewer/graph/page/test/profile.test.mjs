@@ -53,7 +53,7 @@ const secs = (o) => JSON.stringify(o);
 test("RP10a exports: exactly the contract's names (part B adds writeProfile); SECTION_VERSIONS, MESSAGES frozen; the newer-envelope sentence is verbatim", () => {
   assert.deepEqual(Object.keys(pr).sort(), ["ENVELOPE_V", "KEPT_MAX_EACH", "KEPT_MAX_TOTAL", "MESSAGES", "SECTION_VERSIONS", "readProfile", "writeProfile"]);
   assert.equal(ENVELOPE_V, 1); assert.equal(KEPT_MAX_EACH, 262144); assert.equal(KEPT_MAX_TOTAL, 1048576);
-  assert.deepEqual({ ...SECTION_VERSIONS }, { marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1 }); assert.ok(Object.isFrozen(SECTION_VERSIONS)); assert.ok(Object.isFrozen(MESSAGES));
+  assert.deepEqual({ ...SECTION_VERSIONS }, { marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1, unplaced_sky_marks: 1 }); assert.ok(Object.isFrozen(SECTION_VERSIONS)); assert.ok(Object.isFrozen(MESSAGES));
   assert.equal(MESSAGES["newer-envelope"], "This file uses a newer profile format. Update the reader and try again. Nothing in this browser or in the file was changed.");
   for (const c of ["bad-input", "too-big", "bom", "not-json", "too-deep", "not-object", "no-sections", "duplicate-key", "forbidden-key", "bad-section-name", "scanner-disagree", "wrong-format", "newer-envelope", "bad-section", "missing-migration", "kept-too-big"]) assert.ok(typeof MESSAGES[c] === "string" && MESSAGES[c].length > 10, c);
 });
