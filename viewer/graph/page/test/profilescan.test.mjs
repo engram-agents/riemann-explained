@@ -126,7 +126,7 @@ test("SC1k scanner and parser must agree: a faulty tokenizer (wrong names, order
 test("SC3 a very deep value is a refusal, not a stack overflow or a throw", () => {
   const deep = (n, open, close) => open.repeat(n) + close.repeat(n);
   for (const t of [file('{"future_thing":' + deep(200000, "[", "]") + "}"), file('{"future_thing":' + "{\"a\":".repeat(100000) + "1" + "}".repeat(100000) + "}")]) { const r = scanProfile(t); assert.equal(r.ok, false); assert.ok(["not-json", "too-deep"].includes(r.code), r.code); }
-  const at = (n) => file('{"future_thing":' + deep(n - 3, "[", "]") + "}");   // file object (1) + sections object (2) + the value: depth n counts from the top
+  const at = (n) => file('{"future_thing":' + deep(n - 2, "[", "]") + "}");   // top object = depth 1, sections object = 2, then n-2 nested arrays: the deepest container has depth exactly n
   assert.equal(scanProfile(at(MAX_DEPTH)).ok, true); const over = scanProfile(at(MAX_DEPTH + 1)); assert.equal(over.ok, false); assert.equal(over.code, "too-deep");
 });
 
