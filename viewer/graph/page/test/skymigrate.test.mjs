@@ -236,7 +236,7 @@ test("K21 a record this migration wrote in an earlier run that failed at the fla
 });
 
 test("K22 a stored record that cannot be read is never overwritten either; a record with NO marks carries nothing to protect and is replaced", () => {
-  for (const bad of ["{nope", "[]", recText({ abc: "a" }), '{"marks":[]}', '{"marks":{}}', '{"v":2,"node_order_sha256":null,"marks":{}}', '{"v":1,"node_order_sha256":"ABC","marks":{}}', '{"v":1,"marks":{}}', "null", '""']) {
+  for (const bad of ["{nope", "[]", recText({ abc: "a" }), '{"marks":[]}', '{"v":1,"node_order_sha256":null,"marks":[]}', '{"marks":{}}', '{"v":2,"node_order_sha256":null,"marks":{}}', '{"v":1,"node_order_sha256":"ABC","marks":{}}', '{"v":1,"marks":{}}', "null", '""']) {
     const s = holding(bad, { 1: "in progress" }); const r = mig(s).run(); assert.equal(r.ok, true); assert.equal(s.getItem(UNPLACED_KEY), bad, bad); assert.equal(r.unplaced, 0); assert.equal(r.notKept, 1);
   }
   for (const empty of [recText({}), recText({}, BETA0_SHA), '{"v":1,"node_order_sha256":null,"marks":{},"extra":1}']) {

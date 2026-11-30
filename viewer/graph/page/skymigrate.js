@@ -29,9 +29,15 @@ function utf8Length(s) {
   }
   return n;
 }
-/* a stored record that parses and has no marks carries nothing to protect */
+/* a stored record that the store bridge reads as having NO marks carries nothing to protect: version 1, the hash member present and null or 64 lower-case hex, marks a plain object with no keys. A record that is unreadable by those rules is never replaced. */
+const HEX64 = /^[0-9a-f]{64}$/;
 function isEmptyRecord(text) {
-  try { const o = JSON.parse(text); return o !== null && typeof o === "object" && !Array.isArray(o) && o.marks !== null && typeof o.marks === "object" && !Array.isArray(o.marks) && Object.keys(o.marks).length === 0; } catch (_e) { return false; }
+  try {
+    const o = JSON.parse(text);
+    if (o === null || typeof o !== "object" || Array.isArray(o) || o.v !== 1) return false;
+    if (!Object.prototype.hasOwnProperty.call(o, "node_order_sha256") || !(o.node_order_sha256 === null || (typeof o.node_order_sha256 === "string" && HEX64.test(o.node_order_sha256)))) return false;
+    return o.marks !== null && typeof o.marks === "object" && !Array.isArray(o.marks) && Object.keys(o.marks).length === 0;
+  } catch (_e) { return false; }
 }
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const isQuota = (e) => !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || e.code === 1014);
