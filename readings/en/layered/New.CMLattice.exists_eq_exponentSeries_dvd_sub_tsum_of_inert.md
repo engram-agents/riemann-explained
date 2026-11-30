@@ -13,8 +13,8 @@
 - A number of norm `p^r` is not zero. {lean New.ne_zero_of_norm_eq_rpow}
 
 ## Proof
-1. `p` is odd, and the exponent `Ξ₁` of the theta function is the image of `Ξ`, its version with integral coefficients, with `Ξ ≡ λ Y^{p+1}` modulo `p`. {lean lines 633-637}
-2. The coefficients of `Y` are `1` modulo `p` exactly at the powers of `q_p`, and `q_p = p²` (`p` is inert), so `Y ≡ Σ_j z^{p^{2j}}`; hence `Y^{p+1} = Y^p Y` is congruent to the product of the odd-power and even-power series, so `Ξ ≡ λ` times that product. {lean lines 638-643}
+1. `p` is odd, and the exponent `Ξ₁` (a rescaled part of `−log θ`) is the image of its integral version `Ξ`, with `Ξ ≡ λ Y^{p+1}` modulo `p`, where `ϖ Y` is the formal parameter rescaled by `ϖ`, in the variable `z`, and `λ` a constant (a unit, by step 4). {lean lines 633-637}
+2. The coefficients of `Y` are `1` modulo `p` exactly at the powers of `q_p` (the norm of a prime above `p`), and `q_p = p²` as `p` is inert, so `Y ≡ Σ_j z^{p^{2j}}`; hence `Y^{p+1} = Y^p Y` is congruent to the product of the odd- and even-power series, and `Ξ ≡ λ` times it. {lean lines 638-643}
 3. That product is the sum of the couplings `(z^{p^e} z)^{p^j}` over odd `e` and all `j`, which gives the congruence of the statement. {lean lines 644-645}
 4. `λ` is a unit: modulo `p` it is the coefficient of `z^{p+1}` in `Ξ`, which has norm one. {lean lines 646-654}
 
