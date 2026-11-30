@@ -145,7 +145,7 @@ function hasDuplicate(members) {
 }
 
 /* ---- walks over the PARSED value. Explicit stacks, never recursion, so a very deep value cannot overflow. ---- */
-/* Depth counts from the top-level object as 1. The cells put the line so that a container at depth MAX_DEPTH is already refused (the file may nest MAX_DEPTH - 1 containers). Forbidden names are looked for in the same pass, on objects and inside arrays. */
+/* Depth counts from the top-level object as 1. A container deeper than MAX_DEPTH is refused; depth exactly MAX_DEPTH is accepted. Forbidden names are looked for in the same pass, on objects and inside arrays. */
 function walk(root) {
   const stack = [root];
   const depths = [1];
@@ -153,7 +153,7 @@ function walk(root) {
   while (stack.length > 0) {
     const v = stack.pop();
     const d = depths.pop();
-    if (d >= MAX_DEPTH) return { deep: true, forbidden };
+    if (d > MAX_DEPTH) return { deep: true, forbidden };
     if (Array.isArray(v)) {
       for (let i = 0; i < v.length; i++) {
         const c = v[i];
