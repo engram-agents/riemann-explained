@@ -13,6 +13,10 @@
   WHY NOTE B IS WRITTEN FIRST: note B (on s2) is stored before note A (on s5000). With A written first, a
   notesFor that returns the first stored note would still show A on s5000 and the cell would pass (verified).
 
+  WHY SETUP ALWAYS USES THE CLEAN PAGE: notes B and A are written through /read.html for the control and for both
+  mutants; only the final fresh load runs the page under test. A mutant must not touch the setup: under mutant 2
+  the s5000 editor already shows the first stored note (B), so writing A through it overwrites B and leaves one note.
+
   WHY THE PAGE IS LOADED FRESH BEFORE d3cell: a note slot left open by d3setup is closed by the cell's click on
   the Note button, which gives a false red. Every load goes through about:blank, since a hash-only change does
   not reload.
@@ -50,9 +54,9 @@
   const runPage = async (page) => {
     await check(page);
     localStorage.clear();                                   // a. fresh profile on the shared origin
-    await load("/" + page + "#s2"); await inject();         // b. note B first
+    await load("/read.html#s2"); await inject();            // b. note B first, always via the clean page
     await f.contentWindow.d3setup("s2", "NOTE-B on s2");
-    await load("/" + page + "#s5000"); await inject();      // c. then note A
+    await load("/read.html#s5000"); await inject();         // c. then note A, always via the clean page
     await f.contentWindow.d3setup("s5000", "NOTE-A on s5000");
     await load("/" + page + "#s5000"); await inject();      // d. fresh load, then the cell
     return await f.contentWindow.d3cell();
