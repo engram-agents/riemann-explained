@@ -75,8 +75,8 @@ either name the intermediate result, or write "through <result>".
   definition is new to you, write it down first; do not guess from the name.
 - Check small numbers by hand when it is cheap: a valuation, an exponent, a
   constant in a table. For example, the claim that `c_ϖ π_p` has valuation exactly
-  `1/(p−1)` takes one line to check at an inert prime (the lemma covers every
-  non-split prime). A wrong constant in a
+  `1/(p−1)` (`Parameters.norm_pow_succ_div_mul_piPrimeInt`, which covers every
+  non-split prime) takes one line to check at an inert prime. A wrong constant in a
   reading is worse than a missing one.
 
 ## 4. Read the proof by its own outline
@@ -103,12 +103,14 @@ The layered format has four sections, in this order:
 Markers tie the text to the Lean: `{lean Name}` cites a declaration,
 `{lean lines a-b}` cites lines of the result's own file, `{cite X}` cites another
 reading, and `{ai}` opens an AI comment under a step. Visible text may not contain
-`.lean`, `line <digits>` or a code fence. A short example of a step:
+`.lean`, `line <digits>` or a code fence. A step of the Proof section looks like
+this, written at the start of its line, not indented:
 
-    2. Each factor keeps the integral source forms, so the product does too, up to the sum of the costs. {lean lines 339-342}
+> 2. Each factor keeps the integral source forms, so the product does too, up to the sum of the costs. {lean lines 339-342}
 
 The repository's checker is the authority on the format, including the limits on
-length. Put your reading in a folder and run
+length. Name the file `<statement id>.md` (the full Lean name, for example
+`New.Data.mul_collisionSum_le_loss.md`), put it in a folder and run
 `python3 tools/check_layered_readings.py DIR` (exit 0: no refusal). The finished
 readings in `readings/en/layered/` are the best examples.
 
@@ -134,9 +136,8 @@ The sentences that slip through are predictable:
 
 In the seventeen draft readings this method was written from, such clauses
 appeared at least five times, and the re-read caught each of those. The format
-checker cannot catch them, since they are well-formed text; the re-read is what
-caught them there, and it worked as a fixed step before finishing, not as
-something to keep in mind.
+checker cannot catch them, since they are well-formed text; there, the re-read
+caught them as a fixed step done before finishing each reading.
 
 ## 7. Keep the scope of each claim attached to it
 
@@ -169,18 +170,23 @@ As read at commit `72fead10`; verify against the current pin.
   readings, one side rests on `p`-adic divisibility of theta lifts and the other on
   a Liouville (product formula) inequality; this is a reader's summary, not a
   statement of the development.
-- **Non-split primes do the work.** At a prime that does not split in
-  `K = ℚ(√−d)`, Taylor coefficients ("jets") of theta functions of a CM curve gain
-  divisibility. The gain per box is `v(π_p) Σ p^{−e}`, summed over the *partner
-  exponents* `e` (the odd `e ≥ 1` at an inert prime). At an inert prime
-  `1 − χ_K(p^e)` is `2` for odd `e` and `0` for even `e`, so this sum matches the
-  factor `1 − χ_K(p^e)` of the prime sum.
+- **Where the primes enter** (a reader's summary of the divisibility side; check
+  it against the results). At a prime that does not split in `K = ℚ(√−d)`, the
+  proof bounds the `p`-adic valuation of Taylor coefficients ("jets") of theta
+  functions of a CM curve from below, along products of minors whose columns form
+  a diagram of *boxes*. The gain per box is `v(π_p) Σ p^{−e}`, summed over the
+  positive *partner exponents* `e` (the odd `e ≥ 1` at an inert prime;
+  `Data.localPrimeSum_add_le_mul_tsum_partnerTerm_add`). The local prime sum is
+  `s_p(y, σ) = Σ_{e≥1} (1 − χ_K(p^e))/2 · (y/p^e − κ(−p^e σ))₊`
+  (`Data.localPrimeSum_eq_tsum`), and `(1 − χ_K(p^e))/2` is `v(π_p)` exactly at the
+  positive partner exponents and `0` at the others.
 - **Recurring words** (each a paraphrase of a doc-string; read the doc-string):
   *non-split* (inert or `p = d`); *partner* of a place `τ` (the place `−p^e τ`);
   *couplings* `Γ_e` (sums of `z^{p^e}` times the partner variable); *normal form*
-  (`F(ϖz) = W·exp(c_ϖ Σ_e Σ_j λ_{ej} Γ_e^{p^j})` with `W` integral); *collision*
-  (a pair `(τ, e)`, `e` a partner exponent, with `τ` and its partner both a-places
-  outside the given set); *exceptional prime* (`χ_K(p) = −1`, `p ≢ ±1` modulo `m`,
+  (`F(ϖz) = W·exp(c_ϖ Σ_e Σ_j λ_{ej} Γ_e^{p^j})` with `W` integral, where `ϖ` is a
+  fixed number of valuation `v(π_p)/(q_p − 1)`, `c_ϖ = ϖ^{p+1}/p` and the `λ_{ej}`
+  are integral constants); *collision* (a pair `(τ, e)`, `e` a positive partner
+  exponent, with `τ` and its partner both a-places outside the given set); *exceptional prime* (`χ_K(p) = −1`, `p ≢ ±1` modulo `m`,
   and the order of `−p` modulo `q₀` odd and at most the least `r` with `m ≤ p^r`;
   in the divisibility of the composite lift, such primes are handled by Hecke
   operators and an index).
