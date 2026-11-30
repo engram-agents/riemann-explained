@@ -24,7 +24,7 @@
      RP6  A DUPLICATE inside one section (same star+step in marks, same note id in notes, same star in bookmarks or in opened) keeps the one with the LATER time (marks and notes: updated; bookmarks: added; opened: last) and lists each other as unreadable with reason "duplicate"; when the times are EQUAL both go to unreadable (reason "duplicate") and neither is loaded. The kept item holds its own place in file order among the loaded items.
      RP5c (reviewer round 1) UNREADABLE ORDER: profile.unreadable lists sections in file order and, inside a section, items by INDEX (bad items and duplicate losers interleaved by position), never "bad items, then duplicates".
      RP6b (reviewer round 1) A GROUP of three or more with the same key: if ONE entry has the strictly latest time it loads and every other entry of the group is listed (reason "duplicate"); if the latest time is SHARED, the whole group is listed and none loads, older entries included.
-     RP2e (reviewer round 1) A marks item and a stopped record must carry the key `step` (null or 12 lower-case hex): an absent `step` is a malformed item, not null. Notes are not checked for text length or blankness here: the store's own validator (which accepts any string) is the rule, as for the store's import.
+     RP2e (reviewer round 1) A marks item and a stopped record must carry the key `step` (null or 12 lower-case hex): an absent `step` is a malformed item, not null. Notes ARE checked for the store's text rules (not blank, at most 20,000 code points), see RP2f (Aleph's colleague read of D1 found the reader took notes the import and putNote refuse); (older wording: the store validator accepts any string, as for the store's import.
      RP3d (reviewer round 1) report.dropped.fields counts the unknown fields that were DROPPED FROM THE MODEL: those of LOADED items, of sections beside v/items, of settings.values, of the top level. An item that is listed as unreadable (bad, duplicate loser) or cut by the opened cap keeps ALL its data in the list or is gone as a whole item, so its fields are not counted.
      RP7  An opened list longer than 20 keeps the first 20 and counts the rest in report.dropped.items. Nothing else drops whole items except RP3 and RP7.
      RP8  BOUNDS ON KEPT SECTIONS: each kept section's raw text may be at most 256 KiB (262144 bytes) and all kept sections together at most 1 MiB (1048576 bytes); above either the file is refused: code "kept-too-big", never truncated. Exactly at the limit is accepted.
@@ -35,7 +35,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as pr from "../profile.js";
-import { parseNoteRecord } from "../privatenotes.js";
+import { parseNoteRecord, createDesk } from "../privatenotes.js";
+class FakeStore { constructor() { this.m = new Map(); } get length() { return this.m.size; } key(i) { return [...this.m.keys()][i] ?? null; } getItem(k) { return this.m.has(k) ? this.m.get(k) : null; } setItem(k, v) { this.m.set(k, String(v)); } removeItem(k) { this.m.delete(k); } }
 
 const { readProfile, SECTION_VERSIONS, ENVELOPE_V, MESSAGES, KEPT_MAX_EACH, KEPT_MAX_TOTAL } = pr;
 const T = "2026-11-29T12:00:00.000Z", T2 = "2026-11-30T09:30:00Z", H12 = "0123456789ab";
@@ -140,11 +141,11 @@ test("RP6b a group of three or more: the strictly latest loads and all others ar
   assert.deepEqual(r.profile.sections.marks.items.map((m) => m.star), ["New.grh", "Other"]); assert.deepEqual(r.profile.unreadable.map((u) => u.index), [1, 2]);
 });
 
-test("RP2e a marks item or a stopped record without the key `step` is a malformed item (not null); a note is not length-checked here", () => {
+test("RP2e a marks item or a stopped record without the key `step` is a malformed item (not null); a blank note is NOT loaded (RP2f)", () => {
   const noStep = { star: "A", mark: "followed", updated: T };
   let r = OK(top({ marks: { v: 1, items: [noStep, MARK] } })); assert.equal(r.profile.sections.marks.items.length, 1); assert.deepEqual(r.profile.unreadable.map((u) => [u.section, u.index]), [["marks", 0]]);
   r = OK(top({ stopped: { v: 1, star: "A", at: T } })); assert.equal(r.profile.sections.stopped, null); assert.deepEqual(r.profile.unreadable.map((u) => [u.section, u.index]), [["stopped", -1]]);
-  const blank = OK(top({ notes: { v: 1, items: [{ ...NOTE, text: "   " }] } })); assert.equal(blank.profile.sections.notes.items.length, 1, "the store's validator takes any string");
+  const blank = OK(top({ notes: { v: 1, items: [{ ...NOTE, text: "   " }] } })); assert.equal(blank.profile.sections.notes.items.length, 0, "a blank note is not loaded (RP2f)"); assert.deepEqual(blank.profile.unreadable.map((u) => [u.section, u.index]), [["notes", 0]]);
 });
 
 test("RP3d unknown fields are counted only for items that LOAD: a duplicate loser, a bad item and an item cut by the opened cap add nothing", () => {
@@ -296,4 +297,15 @@ test("RP13 the note validator is the store's: parseNoteRecord is exported by pri
   assert.deepEqual(parseNoteRecord(NOTE), { v: 1, id: NOTE.id, created: T, updated: T, anchor: { statement: "New.grh", pin: "p1", step: null }, text: "hello" });
   assert.deepEqual(parseNoteRecord({ ...NOTE, extra: 1 }), parseNoteRecord(NOTE));
   for (const bad of [null, 5, "x", [], { ...NOTE, v: 2 }, { ...NOTE, id: "x" }, { ...NOTE, created: "x" }, { ...NOTE, text: 5 }, { ...NOTE, anchor: null }]) assert.throws(() => parseNoteRecord(bad));
+});
+
+test("RP2f a note the store would refuse is listed as unreadable, not loaded: empty or blank text, more than 20,000 code points; exactly 20,000 loads (code points, not UTF-16 units); every note the reader loads is one putNote accepts", () => {
+  const items = (texts) => texts.map((text, i) => ({ ...NOTE, id: String(i + 1).padStart(32, "0"), text }));
+  const bad = ["", " ", "   ", "\n", "\t \r\n ", "x".repeat(20001), "\u{1F600}".repeat(20001), "a".repeat(20000) + "\u{1F600}"];
+  const good = ["x", " x ", "x".repeat(20000), "\u{1F600}".repeat(20000), "a\nb"];
+  const r = OK(top({ notes: { v: 1, items: items([...bad, ...good]) } }));
+  assert.deepEqual(r.profile.unreadable.map((u) => [u.section, u.index]), bad.map((_, i) => ["notes", i]));
+  assert.deepEqual(r.profile.sections.notes.items.map((n) => n.text), good); assert.equal(r.report.unreadable, bad.length);
+  for (const n of r.profile.sections.notes.items) { const desk = createDesk({ storage: new FakeStore(), now: () => T }); assert.deepEqual(desk.putNote(n), n, "the store takes every note the reader loaded"); }
+  const w = pr.writeProfile({ ...r.profile, sections: { ...r.profile.sections, notes: { v: 1, items: items(["   "]) } } }, { saved: T }); assert.equal(w.ok, false); assert.equal(w.code, "bad-model", "the writer's read-back refuses such a note too");
 });
