@@ -1,0 +1,156 @@
+/* profilescan.js: the SPAN SCANNER of the user profile file (profile design v1.2, section 2, "The span scanner", Zephyr's design read 11-30: "the one component that carries real risk").
+   Written BEFORE the code (contract-first). Rulings: Ariadne profile-v1.md sha256 ba434f9f (v1.2); Zephyr's four conditions on kept sections (bounded, opaque, byte-equal, names).
+   WHY IT EXISTS. A kept (unknown) section must be written back as the SAME BYTES it was read as: the store keeps each section's RAW TEXT sliced from the file, never a re-serialised copy. So something has to find, for each member of the file's "sections" object, exactly where its value starts and ends. That is a real JSON tokenizer, never a brace counter, a regex or a string search.
+   CONTRACT
+     scanProfile(text, opts?) -> { ok:true, parsed, members, sectionsStart, sectionsEnd }  or  { ok:false, code, message }.   It NEVER throws, for any input of any type.
+       text is the file as one JS string (the caller decoded it as UTF-8); opts.byteLength is the file's size in bytes (default: the UTF-8 length of text). Offsets are in UTF-16 code units of text.
+       parsed = JSON.parse(text). members = one entry per member of parsed.sections, in file order: { name, valueStart, valueEnd, raw } with raw === text.slice(valueStart, valueEnd) = EXACTLY the member's value text (no surrounding whitespace, no key, no comma).
+       sectionsStart / sectionsEnd = the span of the "sections" object value itself, from its "{" to just after its "}".
+     SC1  ORDER OF CHECKS. (1) a non-string text -> code "bad-input". (2) byte length above MAX_BYTES (10 MiB = 10*1024*1024) -> code "too-big", and JSON.parse is NOT called at all (a spy on JSON.parse sees zero calls). A file of exactly MAX_BYTES passes this check.
+          (3) a leading U+FEFF (BOM) -> code "bom", JSON.parse not called. (4) JSON.parse throws (including RangeError on very deep nesting) -> code "not-json"; (4b) a parsed value nested deeper than MAX_DEPTH (512) -> "too-deep" (checked iteratively, so a 200000-deep file is a refusal, not a stack overflow). (5) the top value is not a plain object -> "not-object"; it has no "sections" member, or sections is not a plain object -> "no-sections".
+          (6) duplicate keys: the same member name twice in the top-level object, or twice in "sections" (after decoding escapes: "marks" and "mar\u006bs" are the SAME name) -> "duplicate-key". JSON.parse alone accepts these (last wins); the scanner must not.
+          (7) a forbidden key (__proto__, constructor, prototype) as a member name at ANY depth of the file -> "forbidden-key". (8) a section name that does not match NAME_RE = /^[a-z][a-z0-9_]{0,31}$/ -> "bad-section-name".
+          (9) scanner and parser must agree: the member names (and order) the scanner found in "sections" must equal Object.keys(parsed.sections), and the raw slices must each parse (JSON.parse) to a value deep-equal to parsed.sections[name]; any disagreement -> "scanner-disagree".
+          The checks run in this order; the first failing one decides the code. Every refusal has a message: a non-empty plain string with no stack, no file text, no path.
+     SC2  The tokenizer is a real one: it tracks string state and escapes. A section whose value holds braces, brackets, quotes, escaped quotes, backslashes, \\u escapes, \\u0000, newlines (escaped), CRLF between tokens, tabs, odd spacing, or the text of another section's name inside a string, gets the right span. Non-BMP characters (surrogate pairs) keep offsets right.
+     SC3  It is iterative: a value nested 200000 deep does not overflow the stack; the answer is a refusal ("not-json" if JSON.parse itself throws, else "too-deep"), never a throw and never ok. Exports also MAX_DEPTH = 512.
+     SC4  Pure: no module state, no I/O, no globals touched; the same text gives the same answer. JSON.parse is called ZERO times for a bad-input, too-big or bom refusal, ONCE for a file that does not parse, and for an accepted file once for the whole file plus once per member (the agreement check of step 9 re-parses each raw slice); never more.
+     SC5  Hygiene of the source: it contains none of ".indexOf(", ".lastIndexOf(", ".match(", ".matchAll(", ".search(", ".split(", ".replace(", ".replaceAll(", ".includes(", "new RegExp" applied to the file text, no "eval(", "Function(", "innerHTML", "document", "window", "localStorage", "fetch(", "import(" , "require(". (The one regex NAME_RE is tested on short names only, never on the file text; a regex LITERAL for NAME_RE is allowed, so ".test(" is allowed.)
+     SC6  Exports exactly: scanProfile, MAX_BYTES, NAME_RE, FORBIDDEN_KEYS (frozen array of the three names). opts.tokenizer (a function (text) -> {name,valueStart,valueEnd}[] | throws) replaces the built-in tokenizer ONLY so a test can inject a faulty one (SC1 check 9); it is documented as test-only. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import * as ps from "../profilescan.js";
+
+const { scanProfile, MAX_BYTES, MAX_DEPTH, NAME_RE, FORBIDDEN_KEYS } = ps;
+const file = (sections, extra = "") => `{"format":"rdesk-profile","v":1,"saved":"2026-11-30T12:00:00Z"${extra},"sections":${sections}}`;
+const OK = (text, opts) => { const r = scanProfile(text, opts); assert.equal(r.ok, true, r.ok ? "" : r.code + ": " + r.message); return r; };
+const BAD = (text, code, opts) => { const r = scanProfile(text, opts); assert.equal(r.ok, false, "expected a refusal: " + code); assert.equal(r.code, code, r.message); assert.ok(typeof r.message === "string" && r.message.length > 0); assert.ok(!/\n\s+at /.test(r.message), "no stack in a message"); return r; };
+const spyParse = (fn) => { const real = JSON.parse; let n = 0; JSON.parse = function (...a) { n += 1; return real.apply(this, a); }; try { fn(); } finally { JSON.parse = real; } return n; };
+const checkSpans = (text, r) => { for (const m of r.members) { assert.equal(m.raw, text.slice(m.valueStart, m.valueEnd)); assert.deepEqual(JSON.parse(m.raw), r.parsed.sections[m.name]); } assert.equal(text.slice(r.sectionsStart, r.sectionsStart + 1), "{"); assert.equal(text.slice(r.sectionsEnd - 1, r.sectionsEnd), "}"); };
+
+test("SC6 the exports are exactly scanProfile, MAX_BYTES, MAX_DEPTH, NAME_RE, FORBIDDEN_KEYS", () => {
+  assert.deepEqual(Object.keys(ps).sort(), ["FORBIDDEN_KEYS", "MAX_BYTES", "MAX_DEPTH", "NAME_RE", "scanProfile"]);
+  assert.equal(MAX_BYTES, 10 * 1024 * 1024); assert.equal(MAX_DEPTH, 512); assert.deepEqual([...FORBIDDEN_KEYS].sort(), ["__proto__", "constructor", "prototype"]); assert.ok(Object.isFrozen(FORBIDDEN_KEYS));
+  assert.ok(NAME_RE.test("a") && NAME_RE.test("future_thing") && NAME_RE.test("a" + "b".repeat(31)));
+  for (const bad of ["", "A", "Marks", "1a", "_a", "a-b", "a b", "é", "a" + "b".repeat(32)]) assert.ok(!NAME_RE.test(bad), JSON.stringify(bad));
+});
+
+test("SC1a a plain file: members in file order with exact raw slices", () => {
+  const t = file('{"marks":{"v":1,"items":[]},"notes":{"v":1,"items":[]},"future_thing":{"x":[1,2,{"y":"z"}]}}');
+  const r = OK(t); assert.deepEqual(r.members.map((m) => m.name), ["marks", "notes", "future_thing"]); checkSpans(t, r);
+  assert.equal(r.members[2].raw, '{"x":[1,2,{"y":"z"}]}');
+  const e = OK(file("{}")); assert.deepEqual(e.members, []); checkSpans(file("{}"), e);
+});
+
+test("SC2a odd spacing, tabs, CR and LF between tokens, key order: the slice is the value text only, byte for byte", () => {
+  const sec = '{\r\n\t"marks" :\t{ "v" :1,\r\n "items"  : [ ] }  ,\n  "future_thing"\r\n:\r\n  {"b":1 ,"a" : [ 1 ,2 ] }\t}';
+  const t = file(sec).replace('"sections":', '"sections"  :  '); const r = OK(t); checkSpans(t, r);
+  assert.equal(r.members[0].raw, '{ "v" :1,\r\n "items"  : [ ] }'); assert.equal(r.members[1].raw, '{"b":1 ,"a" : [ 1 ,2 ] }');
+});
+
+test("SC2b a section full of braces, brackets, quotes, escapes, backslashes, \\u escapes, \\u0000 and the text of another section's name does not move any span", () => {
+  const tricky = '{"s":"}{][\\"\\\\\\"}","t":"\\u007d\\u0022\\u0000","u":"\\nmarks\\":{","marks":"in an unrelated string","k\\u0065y":[["{"],"]"]}';
+  const t = file('{"future_thing":' + tricky + ',"marks":{"v":1,"items":[]},"zz":"}"}'); const r = OK(t); checkSpans(t, r);
+  assert.deepEqual(r.members.map((m) => m.name), ["future_thing", "marks", "zz"]); assert.equal(r.members[0].raw, tricky); assert.equal(r.members[2].raw, '"}"');
+});
+
+test("SC2c non-BMP characters (surrogate pairs) keep every offset right", () => {
+  const t = file('{"a_one":"\u{1F600}\u{1F600}","b_two":{"k":"\u{10348}"},"c_three":[1]}', ',"written_by":"\u{1F680} reader"'); const r = OK(t); checkSpans(t, r);
+  assert.deepEqual(r.members.map((m) => m.name), ["a_one", "b_two", "c_three"]);
+});
+
+test("SC1b names with escapes decode like the parser: \"mar\\u006bs\" is the section marks", () => {
+  const t = file('{"mar\\u006bs":{"v":1,"items":[]}}'); const r = OK(t); assert.deepEqual(r.members.map((m) => m.name), ["marks"]); checkSpans(t, r);
+});
+
+test("SC1c bad input is a refusal, never a throw", () => {
+  for (const x of [undefined, null, 5, {}, [], true, Symbol("s"), () => 1, new String("{}"), 10n]) { const r = scanProfile(x); assert.equal(r.ok, false); assert.equal(r.code, "bad-input"); assert.ok(r.message.length > 0); }
+});
+
+test("SC1d size: above 10 MiB is too-big BEFORE any parse; exactly 10 MiB is not refused for size", () => {
+  const small = file("{}");
+  let r; const n = spyParse(() => { r = scanProfile(small, { byteLength: MAX_BYTES + 1 }); }); assert.equal(r.ok, false); assert.equal(r.code, "too-big"); assert.equal(n, 0, "JSON.parse must not be called for a too-big file");
+  const n2 = spyParse(() => { r = scanProfile("x".repeat(MAX_BYTES + 1)); }); assert.equal(r.code, "too-big"); assert.equal(n2, 0);
+  const n3 = spyParse(() => { r = scanProfile(small, { byteLength: MAX_BYTES }); }); assert.equal(r.ok, true); assert.ok(n3 >= 1);
+  const multi = "\u00e9".repeat(MAX_BYTES / 2 + 1); assert.equal(scanProfile(multi).code, "too-big", "the size is BYTES (UTF-8), not characters");
+  BAD(small, "bad-input", { byteLength: "big" }) ;
+});
+
+test("SC1e a BOM is refused before any parse", () => {
+  let r; const n = spyParse(() => { r = scanProfile("\uFEFF" + file("{}")); }); assert.equal(r.ok, false); assert.equal(r.code, "bom"); assert.equal(n, 0);
+});
+
+test("SC1f not JSON, and the order: too-big beats bom beats not-json", () => {
+  for (const t of ["", "   ", "{", "{\"a\":}", "[1,2", "nul", "{'a':1}", "{\"format\":1,}"]) BAD(t, "not-json");
+  assert.equal(scanProfile("\uFEFF{", { byteLength: MAX_BYTES + 1 }).code, "too-big"); assert.equal(scanProfile("\uFEFF{").code, "bom");
+});
+
+test("SC1g the top value must be an object with a sections object", () => {
+  for (const t of ["[]", "5", "\"x\"", "null", "true", "[{\"sections\":{}}]"]) BAD(t, "not-object");
+  for (const t of ["{}", "{\"format\":\"rdesk-profile\",\"v\":1}", "{\"sections\":[]}", "{\"sections\":null}", "{\"sections\":\"x\"}", "{\"sections\":5}"]) BAD(t, "no-sections");
+});
+
+test("SC1h duplicate keys refuse the file at the top level and inside sections, escapes decoded; JSON.parse alone would accept them", () => {
+  const cases = ['{"v":1,"v":2,"sections":{}}', '{"sections":{},"sections":{}}', file('{"marks":{"v":1},"marks":{"v":2}}'), file('{"future_thing":1,"future_thing":2}'), file('{"marks":{"v":1},"mar\\u006bs":{"v":2}}'), '{"sec\\u0074ions":{},"sections":{}}'];
+  for (const t of cases) { JSON.parse(t); BAD(t, "duplicate-key"); }
+  OK(file('{"marks":{"v":1,"v":1}}')) ; // a duplicate INSIDE a section's own value is that section's business (it is kept as text), not the envelope's
+});
+
+test("SC1i forbidden keys at any depth refuse the file", () => {
+  const spots = [file('{"__proto__":{}}'), file('{"constructor":{}}'), file('{"prototype":1}'), file('{"marks":{"__proto__":{"x":1}}}'), file('{"marks":{"v":1,"items":[{"constructor":1}]}}'), file('{"future_thing":{"a":{"b":[{"prototype":true}]}}}'), '{"__proto__":{},"sections":{}}', file('{"mar\\u006bs":1}', ',"x":{"con\\u0073tructor":1}')];
+  for (const t of spots) BAD(t, "forbidden-key");
+  OK(file('{"future_thing":{"note":"__proto__ and constructor as TEXT are fine"}}'));
+});
+
+test("SC1j section names must match NAME_RE", () => {
+  for (const name of ["Marks", "1a", "_a", "a-b", "a b", "", "a" + "b".repeat(32), "é"]) BAD(file("{" + JSON.stringify(name) + ":1}"), "bad-section-name");
+  OK(file("{" + JSON.stringify("a" + "b".repeat(31)) + ":1}"));
+});
+
+test("SC1k scanner and parser must agree: a faulty tokenizer (wrong names, order, span, a dropped member) is a refusal", () => {
+  const t = file('{"marks":{"v":1},"notes":{"v":2}}'); const good = scanProfile(t).members.map(({ name, valueStart, valueEnd }) => ({ name, valueStart, valueEnd }));
+  const real = (x) => good.map((m) => ({ ...m }));
+  assert.equal(scanProfile(t, { tokenizer: real }).ok, true);
+  BAD(t, "scanner-disagree", { tokenizer: () => good.slice(1) });
+  BAD(t, "scanner-disagree", { tokenizer: () => [good[1], good[0]] });
+  BAD(t, "scanner-disagree", { tokenizer: () => [{ ...good[0], name: "notes" }, good[1]] });
+  BAD(t, "scanner-disagree", { tokenizer: () => [{ ...good[0], valueEnd: good[0].valueEnd + 1 }, good[1]] });
+  BAD(t, "scanner-disagree", { tokenizer: () => [{ ...good[0], valueStart: good[0].valueStart - 1 }, good[1]] });
+  BAD(t, "scanner-disagree", { tokenizer: () => [...good, { name: "extra", valueStart: 0, valueEnd: 1 }] });
+  BAD(t, "scanner-disagree", { tokenizer: () => { throw new Error("boom"); } });
+  BAD(t, "scanner-disagree", { tokenizer: () => "not a list" });
+});
+
+test("SC3 a very deep value is a refusal, not a stack overflow or a throw", () => {
+  const deep = (n, open, close) => open.repeat(n) + close.repeat(n);
+  for (const t of [file('{"future_thing":' + deep(200000, "[", "]") + "}"), file('{"future_thing":' + "{\"a\":".repeat(100000) + "1" + "}".repeat(100000) + "}")]) { const r = scanProfile(t); assert.equal(r.ok, false); assert.ok(["not-json", "too-deep"].includes(r.code), r.code); }
+  const at = (n) => file('{"future_thing":' + deep(n - 3, "[", "]") + "}");   // file object (1) + sections object (2) + the value: depth n counts from the top
+  assert.equal(scanProfile(at(MAX_DEPTH)).ok, true); const over = scanProfile(at(MAX_DEPTH + 1)); assert.equal(over.ok, false); assert.equal(over.code, "too-deep");
+});
+
+test("SC4 pure: the same text gives the same answer and JSON.parse is called once per call", () => {
+  const t = file('{"marks":{"v":1,"items":[]},"future_thing":{"a":1}}');
+  const a = scanProfile(t), b = scanProfile(t); assert.deepEqual(a, b);
+  assert.equal(spyParse(() => scanProfile(t)), 1 + 2, "once for the file, once per member");
+  assert.equal(spyParse(() => scanProfile("{")), 1); assert.equal(spyParse(() => scanProfile(5)), 0); assert.equal(spyParse(() => scanProfile("\uFEFF{")), 0);
+});
+
+test("SC7 never throws: 300 deterministic mutations of a valid file; an ok answer always has spans that concatenate and parse", () => {
+  const base = file('{"marks":{"v":1,"items":[{"star":"A","mark":"followed"}]},"future_thing":{"a":"x\\"}"},"notes":{"v":1,"items":[]}}', ',"written_by":"t"');
+  let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; const alphabet = '{}[]",:\\ \n\t01ab\u00e9\u{1F600}'; let oks = 0, bads = 0;
+  for (let i = 0; i < 300; i++) {
+    let t = base; const k = 1 + Math.floor(rnd() * 4);
+    for (let j = 0; j < k; j++) { const p = Math.floor(rnd() * t.length), op = Math.floor(rnd() * 3), ch = alphabet[Math.floor(rnd() * alphabet.length)] || "x"; t = op === 0 ? t.slice(0, p) + ch + t.slice(p) : op === 1 ? t.slice(0, p) + t.slice(p + 1) : t.slice(0, p) + ch + t.slice(p + 1); }
+    const r = scanProfile(t); assert.equal(typeof r.ok, "boolean");
+    if (r.ok) { oks += 1; checkSpans(t, r); let prev = r.sectionsStart + 1; for (const m of r.members) { assert.ok(m.valueStart >= prev && m.valueEnd >= m.valueStart && m.valueEnd <= r.sectionsEnd); prev = m.valueEnd; } }
+    else { bads += 1; assert.ok(typeof r.code === "string" && r.message.length > 0); }
+  }
+  assert.ok(oks > 10 && bads > 10, "the mutation set must exercise both outcomes: " + oks + " ok, " + bads + " refused");
+});
+
+test("SC5 source hygiene: no search, regex-on-text, eval, DOM, storage or network in profilescan.js", () => {
+  const src = readFileSync(fileURLToPath(new URL("../profilescan.js", import.meta.url)), "utf8");
+  for (const bad of [".indexOf(", ".lastIndexOf(", ".match(", ".matchAll(", ".search(", ".split(", ".replace(", ".replaceAll(", ".includes(", "new RegExp", "eval(", "Function(", "innerHTML", "document", "window", "localStorage", "fetch(", "import(", "require("]) assert.ok(!src.includes(bad), bad);
+});
