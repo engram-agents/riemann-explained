@@ -299,3 +299,10 @@ test("SB15 the probe is sized by the PEAK of the plan in apply order: two growin
   const t = mk(); t.desk.putNote(note(1, "L".repeat(1000), T1)); t.storage.limit = t.storage.size() + 5000;
   const ok = t.store.apply(model); assert.equal(ok.ok, true, JSON.stringify(ok)); assert.equal(t.storage.m.has(PROBE_KEY), false);
 });
+
+test("SB16 the freed bytes are credited: in a store with almost no headroom, a plan that only replaces one note with a shorter one loads (no probe is needed, none may refuse it)", async () => {
+  const s = mk(); s.desk.putNote(note(1, "L".repeat(1000), T1)); s.storage.limit = s.storage.size() + 5;
+  const r = s.store.apply(M({ notes: [note(1, "short now", T2)] }));
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.written.notes, 1); assert.equal(r.probed, 0); assert.equal(s.storage.m.has(PROBE_KEY), false);
+  assert.equal(s.desk.listNotes().notes.length, 1);
+});
