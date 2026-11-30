@@ -1,0 +1,31 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "a22a7f9e00a970afdd6eeaa2bcc25fe4470c64335ed0c980559714c3ad00dd7b",
+  "steps": [
+    "c7e0bfef7649497943966fb8b4f5c363fd0076760690902d48ae3dac3bf994ad",
+    "9b375330b14670c4610df8b77538ad51b77f2facd5e2f20b9a3840a450873fa0",
+    "15ac459e4e5cfb8a37b975e3c9897954d26b860d3aed00f2da3fcf4fc7e5150b"
+  ],
+  "uses": [
+    "ffddffb51693cb382facb0d9f6a23e563923c7281207b8a80c8e507933571633",
+    "213f6abcbcc15593b9a38623b3abac7d51b8cebc9b29be1327ff71dc56bf175e",
+    "d5d8e46726ec5c6a9746f85878e14a9e07c2088c5741c2920307391c4885e650",
+    "44bb1dc2d424b31f9698ce4d9f3fb5bf0e9ff4a3bf150e901b1750923a9336cb",
+    "7d42b94fc5946c7966b00cd94e32d76f61429e9bd30cee848b47ab2173eb5ba7",
+    "191991b31d84268e4cb8cf128036ab5a5be44c829cb9e8f56ec6102c6b921be5",
+    "a254e539029b535dd3f343ac62930cf861e832ca46eeb44636cd92401c9532ea"
+  ],
+  "not_opened": [
+    "a8ddae1c0038d4eb813856a63085299a1d6bb659d408a5fb96ea65e590c79eb0",
+    "89ff6a0fef0a89f607a359e8a46c59f5ae8393da30c7af34405a8c238ba0d921"
+  ],
+  "about": "694cb4f0f605a3eba439a3aa10b052d9cb59bb6df37b19c162ece4856c1c9e7e",
+  "statement": "Let E be a CM field with a primitive root of unity of order 5040, S admissible filling data of shape 𝔰 over E, c, c′ classes and s a reduction. Let T and T′ be sets of rational points that are stable (invariant on both sides under the rational points of the Bessel unipotent group) and lie in the remaining terms Γ*. Then the product of the norms of the cut amplitude sums of T and of T′ over (c, s, c′) is at most the sum, over pairs (q, q′) of a near representative of T and one of T′ over (c, s, c′), of vol² · size(q) · size(q′), where vol is the unipotent covolume and size(γ) is the size of a term, the orbit bound at its cell rank and maximal gauge (S.termSize c c′ γ).",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "e1e1188e73637a2ef99539df99ed5b229aa2d4158e6f899e334585770bd0fe70"
+  }
+}
