@@ -144,6 +144,11 @@ function refOrThrow(s) {
 }
 
 /* ---- the pure pieces ---- */
+/* true when putStopped would accept this anchor (statement, pin, step); never throws. The one validator, so a caller that asks first cannot drift from the writer. */
+export function checkAnchor(a) {
+  try { parseAnchor(a); return true; } catch (_e) { return false; }
+}
+
 export function firstWords(text) {
   const words = String(text).split(/\s+/).filter((w) => w.length > 0).slice(0, 6);
   return cpCut(words.join(" "), FIRST_WORDS_MAX);

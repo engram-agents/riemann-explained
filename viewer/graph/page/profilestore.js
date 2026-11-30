@@ -4,7 +4,7 @@
    A call to a map that throws, or answers something unusable, means "unknown": the item is counted in notPlaced, never thrown and never dropped from the store.
    apply plans first, then probes for room with one scratch key (always removed), then writes through the put-APIs. No key is ever removed (recent and stopped are replaced whole; recent is cut to 20). The contract and its cells live in test/profilestore.test.mjs. */
 import { createMarks, isAddress, MARK_PREFIX, BM_PREFIX } from "./marks.js";
-import { createDesk, NOTE_PREFIX, RECENT_KEY, STOPPED_KEY, RECENT_MAX } from "./privatenotes.js";
+import { createDesk, checkAnchor, NOTE_PREFIX, RECENT_KEY, STOPPED_KEY, RECENT_MAX } from "./privatenotes.js";
 import { writeProfile, MESSAGES } from "./profile.js";
 
 const KEPT_KEY = "rdesk.v1.profile.kept";
@@ -214,7 +214,7 @@ export function createProfileStore(options) {
       if (sec.stopped !== null && sec.stopped !== undefined) {
         const s = sec.stopped;
         const anchor = ask("anchorOf", s.star, s.step);
-        if (!isObj(anchor)) notPlaced.stopped += 1;
+        if (!isObj(anchor) || !checkAnchor({ statement: anchor.statement, pin: anchor.pin, step: anchor.step })) notPlaced.stopped += 1;
         else {
           const value = { statement: anchor.statement, pin: anchor.pin, step: anchor.step === undefined ? null : anchor.step, at: s.at };
           if (!sameData(readRaw(STOPPED_KEY), value)) plan.push({ part: "stopped", key: STOPPED_KEY, text: JSON.stringify(value), run: () => desk.putStopped(value) });
