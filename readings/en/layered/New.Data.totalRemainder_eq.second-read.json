@@ -7,20 +7,21 @@
     "d5149fff15288479f9bf6324c747d6e7ba67146d160aac2ce7ca00e7851fa9ec"
   ],
   "uses": [
-    "84a4e86c253fed7b0d56a6bb9a42395150a803ced38e19a041b4326a38bb0b02",
+    "899ef5241056b3d404aab5d02d406fe7cd54e964dde202ae8d0fa9b6b912a38d",
     "8e783f61a14e3f45d35ef4124774ef9be9b796a181d3759bcd2b9b994dafc63c",
     "909eb5d6238e7033b82da00e517fdfa4a90fb5aa1fe94f2d5d73782e50c80988",
-    "806d8fb2fac0b53b0ed1c3b4f055b6d189b6e3bb6a123469717038c6390027bb",
+    "ca2ee986e5a9267c90eebed1de972a1f4d97cb280d692890ad52bbeff1aafa7a",
     "3681ce56131705279f7e84d2eaf53f11358592a47d581a745be78a562a2faf24",
     "7b50e7deddae16f0fb66bf7641a68b1518172bda03582ae32312c81dc9addcda",
-    "eb881c14f65cc64faee9ef376ee43865530234f0351244537c4b0e34fd24d1a3",
+    "79f19ea85eb59b60efc4fcf8fb31c8784f84cd33f5393043d320789aa612a086",
     "ae4efb401d3eebcb5594cf4f7a98023542700dd0dca71659f6a8a436aa373618",
     "13e0987e6d25590dd0906e6895c70e747897f541fa94c5ea2243372a976c72e5"
   ],
   "not_opened": [
     "43ec330cac10882e85e84da2cd3a9f80b9fd69fa1a13de607f3b85f3a2ee2ec6",
-    "65bef19e8e6e29577a0df60ea387af70b63adb8716c63c07282544dda25e09fe"
+    "38e26020f4ded329471332b298ca0f1ddff27a1175e7397dd070bdf43540d7a6"
   ],
-  "about": "072493c347c8756370cc11c1d868e9355d34350e470e2dc3c36181b3dffa59e1",
-  "statement": "For admissible data with modulus q₀, a = x b, cut-offs x and x₁, a-places Φ_a (the places ≡ 1 modulo q₀) and b-places Φ_b (≡ −1 modulo q₀): the total remainder rem = Σ_{τ ∈ Φ_a} (s_fin(a, τ) − s_main), the prime sums at the a-places less their expected value s_main, equals a (#Φ_b (R_{q₀}(x) − R_{q₀}(x₁)) + #Φ_a R₁(x₁)), where R_q(y) is the remainder of the prime number theorem in the class 1 modulo q: the weighted sum Σ_{n ≤ y, n ≡ 1 mod q} Λ(n)(1 − χ_K(n))(1/n − 1/y) less log y / φ(q) and a constant c_q."
+  "about": "1d0bb0a047eef1fe5986c6a96823b1a37e86e50fff54a929f0f847c5328adbae",
+  "statement": "For admissible data with modulus q₀, scales x, x₁ and b, a = x b, a-places Φ_a (the places ≡ 1 modulo q₀), b-places Φ_b (≡ −1 modulo q₀) and weight κ: let s_fin(a, τ) = Σ_{n ≤ a} Λ(n)(1 − χ_K(n))(a/n − κ(−nτ))₊ be the prime sum at τ, χ_K the Legendre symbol (·/d), −nτ the product of τ with the place of −n, and s_main = a(log a − log κ̄ + c₁) the expected value of its mean over Φ_a, log κ̄ the mean of log κ. Then Σ_{τ ∈ Φ_a} (s_fin(a, τ) − s_main) = a (#Φ_b (R_{q₀}(x) − R_{q₀}(x₁)) + #Φ_a R₁(x₁)), where R_q(y), the remainder of the prime number theorem in the class 1 modulo q, is Σ_{n ≤ y, n ≡ 1 mod q} Λ(n)(1 − χ_K(n))(1/n − 1/y) − log y/φ(q) − c_q, with c_q = Re G_q(1) for G_q the logarithmic-derivative mean of the L-functions modulo q; c₁ is the same constant at q = 1.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "f79122f43a548f86866b53cd0322574b3381160bb67b5aaf8a0d4ce63292bf40"}
 }
