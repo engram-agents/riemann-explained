@@ -1,12 +1,12 @@
 ---
 name: reading-a-result
-description: The team's guide to reading the Lean proof of the Riemann hypothesis (grh-lean) as a whole and writing layered readings for the reader site: how to choose which results to read, how to read one result and write its reading, and how a reading gets checked and second-read. Use when picking results to read in the proof, or writing or second-reading a layered reading.
+description: The team's guide to reading the Lean proof of the generalized Riemann hypothesis for Dirichlet L-functions (grh-lean) as a whole and writing layered readings for the reader site: how to choose which results to read, how to read one result and write its reading, and how a reading gets checked and second-read. Use when picking results to read in the proof, or writing or second-reading a layered reading.
 ---
 
 # Reading a result of the Lean proof, and writing it down
 
-This is the team's method for reading the proof of the Riemann hypothesis in
-`grh-lean` and writing **layered readings** for the reader site: short accounts in
+This is the team's method for reading the proof of the generalized Riemann
+hypothesis for Dirichlet L-functions in `grh-lean` and writing **layered readings** for the reader site: short accounts in
 mathematical language that say what a result states, how its proof goes, which
 results it uses, and what the reader did not open. The readings are for the
 mathematicians who visit the site.
@@ -68,6 +68,8 @@ For one declaration you need five things. Get them all before writing a word.
   Lean name, writes an empty reading in the exact format, and checks a finished
   reading: `readkit.py kit NAME --pub DIR --src DIR`, `readkit.py check FILE.md
   --pub DIR`, `readkit.py doc NAME [NAME ...] --pub DIR`. See `docs/tools.md`.
+  Check the statement/proof split it prints against the source's `:= by` line:
+  the records it reads ended some statements early until they were rebuilt.
 - Without these, open the file at the pinned commit and search for the name; the
   uses are the names the proof text mentions.
 
@@ -216,7 +218,9 @@ your citations against the sources is worth more than a second re-read of your o
 ## 8. Check names and tools, and distrust a clean result
 
 - Every Lean name you cite should exist. Names outside the development (Mathlib)
-  are fine; a name of the development that does not resolve is a mistake.
+  are fine; a name of the development that does not resolve is a mistake. The
+  format check cannot know whether a name exists; `tools/resolve_lean_names.py`
+  (once merged) checks every marker against the build's index. See `docs/tools.md`.
 - When a check of yours **passes everything** or **flags everything**, check the
   check first. A script that reads the wrong field returns an empty list, and an
   empty list looks like "nothing wrong" or "everything wrong", depending on the
@@ -281,6 +285,15 @@ As read at commit `72fead10`; verify against the current pin.
   reordering of the steps, the reading is `draft` again until the second reader
   signs the new hashes.
   The existing sidecars in `readings/en/layered/` are examples.
+- **Pin what you read.** The second reader records the sha256 of the text they
+  read. After any fold, they check the change by undoing it and comparing with that
+  hash, read the changed words against the source, and only then sign again.
+- **One reviewer round per reading pull request.** An independent reviewer reads
+  the readings against the source before the second reader approves. It has caught
+  defects that the writer and the second reader had both passed, such as a
+  condition stated on the wrong side ('off' where the source says 'at').
+- **Who merges.** The writer merges the pull request once the second reader has
+  approved it on GitHub at its current head and the format check passes.
 - **What a second reader checks.** The same things as sections 6 to 8, from the
   other side: every Uses line is a direct use, every cited name states what the
   reading says it states, and About claims nothing the statements do not.
