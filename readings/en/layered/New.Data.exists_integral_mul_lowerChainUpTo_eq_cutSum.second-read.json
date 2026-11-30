@@ -2,39 +2,40 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-11-30",
-  "order": "f1790d3c8d5bfe3de2174a13e678d045555973c3780f69d37e2684b24ec9c9da",
+  "order": "c78895a4a57619540786faebb47c8cfd252d19f50dcd5428867e634a316ac961",
   "steps": [
     "8fe93edb1cd91bcbe74f0e991ea8dd5e75e659860632b249267ce77aac992cfc",
-    "4fd74d6b80d86f97928e09df3d067ec1ed77ccd94e9e1782b79d4079e32ace2a",
-    "09b31ab047dd3612a9300cc9ec1449558bf098827b99ac2ed8e47e3f9a9c6e10",
-    "e1b9b12df73f83913305b7351ceaf74ffa9e66c6c3ea91c66edbdc66a6805673",
-    "5c848b6378b9a6191a501574372734a42d707044e79b91b49e3d69e2b5e21973",
+    "0998bffef608a9ce29bdfd89b7b2ef8965363355c4a011718d5faa187ee069ca",
+    "a57d3a42a5e4ee2df361ea8827c625922abf02bd913b9483b5a2aad7d2f7da36",
+    "d3f41815fe51ebd4b9e2876439806e3e598cbcaf01e80c96c8000031ad680bb7",
+    "0b77dfaad2aca3b78ef0afd57a75373916ca6b47a460b7ad0c12c04f6a0a8f14",
     "396a9abfdda4dcb8d97ded7b961b921be6adda9125228a6a8c75aca2bc54cb0a",
-    "24b012d11c693cbe80e1ef225b726d0a91e21bc90f28ce220cce27fa28dd0734"
+    "32e32aa02044e41394a7150f9ce7fd6847b4c5600a2eee27b29b480668e03bcf"
   ],
   "uses": [
     "0400e3e2c91a9aad0d87f98a61e03a789c4ae974393d2de29c8145f4e86a9fd4",
-    "159a14850025f8b8dbb3f34892d5d97cd8d74622127dfb24360f15e6aa699536",
+    "7f49013f826076e91052adbe0272f94588f61b588b4e23de3360db9392e521fe",
     "9842062a582866ca6bf4301f29a40d83f026cfc65b041d95bf6bceb0d4a79c58",
-    "3fa877955b648c3aef5f7924839ac660d2adee12ab6352f7b6ed966b6efa044b",
-    "8c00add3039406d2ba3e441288d1bed188a05589b9c51cafff5bfa7090309de8",
-    "e52007dd2c8c9f9b461909c178446381ef86e89061af4a631c4db131f7c62d71",
-    "edf26461a0965c0e500876cc4b0f020e4ae2159bdd9f7d07e3d59daefe920166",
+    "36838f0af04b9dbda1ee60260836e0c52e99ade1da86cb2481085c43d56c8b4e",
+    "bf6e379683cff9a88a481c35158ca9b1c0b17409a3dd0b5667bd448cea2c1f75",
+    "9056b814bace150bd8d3466f7042b8681d40bdcd78f2892e215c62050b0e0ca7",
+    "3c6aafa535cc715a8fd6b9b11b8aa94722d05ad88c1769e6df589d2e5361cb91",
+    "95e017f26b2a1a8888e7f6d08499880ac275ecf4fe8b9b6937753d9ce1a97628",
     "1c256bd29b114cb9357a92cff91a6ffb0121fca68ea03de23d482c9d642bd65b",
-    "f95fa015c280c0102a51a540941717a43b7b1a8904fec8714357a7db165d42bb",
-    "934d29a44be9c132dd209ad3908d6ce4b677c9067e3a4e32a2d61479609ed8bf",
-    "72d15a5efdf292f53da0f8fb872a035cf0bad19f2def1a11c271b42057e4e72e",
-    "c639a581801217c7597fc98bb2d0d6ff39919c1f0e82ef23aa915dea40211afe"
+    "6bd04298878233a0a01846f5c4d7bd0aed23285149b1c9fedec92be900d0b185",
+    "21363ad97b8a07bc79454a68560599f3a5d8664554e34c377cc60b15838618b9",
+    "0f99c86f7fa052f02cb95d1a1b59fa0ae0060999388ad3bd1fa156ad61cdaeb7",
+    "d033d7c41d9c6244ee7393bca7182749ec51772426c249afca9ce0be9fdd256b"
   ],
   "not_opened": [
     "7bf960948386c9fb1551b49736d3d94ac9506f9160fc07f5ab8b550887b112fd",
     "57f68d23d06e353cb6c2bb9c4d671228183233c0d4bdf101424e6a99cb0f595f"
   ],
   "about": "67337666db845ac21e69f25da461d9d53ad6131391a382a7952aee6d12d49eca",
-  "statement": "Let D be admissible data with m = 2ϱ + 2 lifts, upper chain X_0, …, X_m and lower chain Y_0, …, Y_m; fix a linear form τ on the values of forms on X_0 and an archimedean point g of U(Y_0). Let k ≤ 2ϱ + 1, and fix a grading of Y_(k+1) with a string of 2ϱ − k vectors and a function α of archimedean tuples ξ. Then there is one number c such that, for every tame character ϑ, ramified source form φ on X_0, conjugate form z on Y_(k+1) and function S of classes of tuples y of finite points: if the period of z after k + 1 unfoldings at (ξ, y) is α(ξ) times S at the classes of y whenever y_0 is in the principal level at the chosen places and y_m = 1, then the pairing of z with the first k + 1 lifts of the Poincaré series of φ at (g, τ) is c times the weighted sum of S over the cuts Ω_0 × ⋯ × Ω_k.",
+  "statement": "Let D be admissible data with m = 2ϱ + 2 lifts along the upper chain X_0, …, X_m and the lower chain Y_0, …, Y_m; fix a linear form τ on the values of forms on X_0 and an archimedean point g of U(Y_0). Let k ≤ 2ϱ + 1, and fix a grading of Y_(k+1) with a string of 2ϱ − k vectors (none at k = 2ϱ + 1) and a function α of archimedean tuples ξ. Then one number c has, for every tame character ϑ, ramified source form φ on X_0, conjugate form z on Y_(k+1) and function S of classes of finite tuples y: if for all ξ and y with y_0 in the principal level at the chosen places and y_m = 1 the period of z after k + 1 unfoldings at (ξ, y) is α(ξ) S(classes of y), then z paired with the first k + 1 lifts of the Poincaré series of φ at (g, τ) is c times the weighted sum of S over the cuts Ω_0 × ⋯ × Ω_k.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-11-30",
-    "sha256": "09654c4d1663610f2e9ee8195c5f81b8c76fc160baaae7fb6bfdaa20a2dfa7c3"
+    "sha256": "a2ffbe801c2f74b9fd42765dbe9af33e5ee157c120de25631d212206de382094"
   }
 }
