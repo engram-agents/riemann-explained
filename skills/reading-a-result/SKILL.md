@@ -146,7 +146,11 @@ because the reader has just learned what it is for.
   Hensel's lemma") does not make the result that classical result, and even a
   doc-string that names the result after a classic can stretch the name: one Lib
   lemma called "Nakayama's lemma in tangent form" is a tangent-space criterion, not
-  the textbook lemma. Read the statement before you take the name.
+  the textbook lemma. Read the statement before you take the name. Two more cases
+  to keep apart: a name can label the *method* of proof ("partial summation",
+  "Cauchy's estimate" on a bound proved with it), which is not the result's name;
+  and if you do not know the textbook statement a name points to, write "not
+  judged" rather than accepting the name.
 - **Write names as rows of a names table**: Lean name, where it is, the proposed
   name, the statement in words, and the source of the name (the proof's own title,
   or the reading). A name counts as read only when a second reader has compared it
