@@ -1,0 +1,44 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "a4bc105406a633c908d81e1e84a269cf75c5fedc16b7396ef186680ea85b63fd",
+  "steps": [
+    "cb162592d52adffe4d7c8182fa537951c35e6a697c7133f8a88ce6501fe7e0e4",
+    "2cf553aac45bf9a3b4a877ef567697ea8f784f31aa8612eac140b5c89d7fdebd",
+    "501bdbe0e0702f6355527a35661c2886607dccaa665587425aa1e4e232ff2f98",
+    "9e228626213d4c257e5599bb9a2016ada38050b3403d6bd00a9b9e9220e67427",
+    "590ce0ab17c42051fa0d4dc4e07c1549b9659adf2ec370e8438eaa62d7e48da9",
+    "efc3ff34978ca5b097988002aaafbdab25ec24d98c0681f27664f394d2f36068",
+    "6e65131202b5925228d277eeb8eeee1964b7dd74e8263bf17d8ddcbfc02ff2a6",
+    "7a5a9a8d7069b4ab9ea0d85a5ee21391c33b54e2ca01df2e1b2f7c867658cfc6"
+  ],
+  "uses": [
+    "38ae1c147e4801f4a907488c94fd9d122132fe8040896943181c28f00875b2cb",
+    "ef6336e7c9ec24ae2848aa93f66272a60e8607c5edeef1db1a4aeab1894f22e7",
+    "6645efc49f517919be7290b835da5fd127841e64361f72984db3d53124556b8e",
+    "29ec95eebff6457809ed4c8d9b55a8bd6b23828d65627689646cadbddf85a85f",
+    "44177b12e2495fa4cffba13fe06fa06405a8494c0ec8c9c8ea9bba2bcfafc409",
+    "ce7cbf322c495e6799ccefdf68818899a6981645ca049ca99667f7d5e62d02c7",
+    "e8037fe688e3b1ac6d0bac88d847a6627a3ed573ff99f054d2d0ddf5dbb3fadb",
+    "1587dd48b31f8af5309460a35f5dc42884db878bb2dcd6ea7d2cc51e112ef369",
+    "d8a5c499124d94e8093d4e6a5baaaf2f10ce604a3d6cd48f9bf5786bb9851593",
+    "6b1f591c390aedc94c7209340b73dd6f8263548a1c747412c71bc0526dbe21e8",
+    "b50430c2dd14e4dd7fd91f6cd1c820e707c7875c2609992d32e2b29ae6b5a104",
+    "bd9f1a82591c24d44c29602adf4393d3b70e4c0dd4d1f191b95a3dcbdf8f88f3",
+    "f4c208d12beccf0b6d68ff71001411f92b3a261eaf3dfb53cb019d702aab1a4e",
+    "7f32dfee7b1b9b6ad4e0134331be737574ffb84b9168029b0a55b9df6a0a5777",
+    "c46e1cee8b79766b3d2c6dedca3c5df24870c4819282ba116f1ccf375f88c4d4"
+  ],
+  "not_opened": [
+    "8d6cb51c67d1c42e7623a5eb7d795882065640e77a774b34b0c2cacce84aca54",
+    "a139115ac7893e3157a9cf53ed6f1e1be1a55ec3ecdc64fe4a098733320c786e"
+  ],
+  "about": "de523fd5274c2a51ed83fa7f00f793aefd221fe1fac5fd323a748f972a9b3fd4",
+  "statement": "Let D be admissible data with f infinite places, rank r, m lifts, k = r + 1 − m and scales x, b, and let F(ℓ) be the total prime sum at ℓ. Let p = (ν, z) be a main pair for a lift index j, and q₂ = (ν₂, 2) a pair with an empty row on 4 indices. Then there is a number c₀ ≠ 0, all of whose conjugates are at most exp(f m b / k + 3 x³⁴), such that for every prime ℓ, every embedding ι of ℂ into ℂ_ℓ and every twist ϑ whose modulus is prime to ℓ, some test form Ξ on U(2z) (integral above ℓ, orthogonal to the false lifts) has |ι(c₀ ρ)| ℓ^(−F(ℓ)) ≤ |ι⟨Ξ, φ_ϑ⟩|, where φ_ϑ is the normalised lift of the character of p times ϑ and ρ = |L(2, (ν₂ϑ)⁻¹)| / |L(2, ν₂⁻¹)|, without the Euler factors at the level.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-11-30",
+    "sha256": "4ff9f74f1cc82d74d7ed557ecb68e74bb3105a785ecb066783fe56cc2fdef5ba"
+  }
+}
