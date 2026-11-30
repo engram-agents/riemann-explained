@@ -28,5 +28,6 @@
     "390832074d12c622c95a507279ece85356f87428ab81d22459dfe29433383d34",
     "0a9109cf7fdde5e95ffadf987da9860ad9ab9162f9c99e8f064d94ee3303c0b2"
   ],
-  "about": "0346eac19e87475a730f229f39d80c2ed7ebe5a72b2e02152783b92225a0cfb7"
+  "about": "0346eac19e87475a730f229f39d80c2ed7ebe5a72b2e02152783b92225a0cfb7",
+  "statement": "Let Λ be a marked set of primes above p, l in Λ and j₀ a natural number. The Hecke operator of index r at l, scaled by p^A, call it Y, with A equal to a times the number of a-places inducing l and r least with m ≤ p^r, keeps the module M of integral source forms, and Y M + p^(j₀) M has index in M dividing p^i for some i at most (12A/(m p) + j₀/(m² f)) times the dimension of the source forms."
 }

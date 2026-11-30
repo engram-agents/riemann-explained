@@ -22,5 +22,6 @@
     "fb67b54fb24c99bd2f08be8e5e3c2199a9585c4c0cf5b0f2817a8971dedb90d3",
     "7abdf6bfaebcfaf5c098998c9f22da2aacbbdaa04dada291ee485135dcf62d95"
   ],
-  "about": "0ef1960147c5d1260314f9fbd6cf76e43cd0e7b135092dce4837c8c21e7423c8"
+  "about": "0ef1960147c5d1260314f9fbd6cf76e43cd0e7b135092dce4837c8c21e7423c8",
+  "statement": "For a non-split prime p below x₁ that is not exceptional, m times the collision sum at p is at most loss(p), which is m f a (log b)²/p if p ≡ ±1 modulo m and f a (log b)²/p otherwise."
 }

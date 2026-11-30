@@ -23,5 +23,6 @@
     "aca56171a9030b165c497ed18a4b5219e822194b5a28d2d832493c6801df081b",
     "24309e352efa44a9b3652cc793f42a5ca2b88252914064584d75e95898f913d1"
   ],
-  "about": "83271e4e02716eab24407fabee40aa7680506d47ba3c7b0f08e441d06f59f028"
+  "about": "83271e4e02716eab24407fabee40aa7680506d47ba3c7b0f08e441d06f59f028",
+  "statement": "For the scaled Poincaré map P, the sum over s in the finite group Ḡ of the squared Hilbert–Schmidt norm of P* s P is at most (1 + 9b⁻⁴) times the main second moment of the filling."
 }

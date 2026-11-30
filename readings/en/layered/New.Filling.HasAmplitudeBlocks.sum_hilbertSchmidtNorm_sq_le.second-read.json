@@ -24,5 +24,6 @@
     "7e959d041d88cc1d7fec980fe48a59d2d9f1c21b01e77bbdc165b699b4f155ca",
     "4c0d22ae07594be33f1f11931f875bba7252c8a027cbb79038a36091bc1da27d"
   ],
-  "about": "50c58b2e23ae0f32023e6e8eafdd523ea61b6ee3cb7886d3fa05b7e248162a32"
+  "about": "50c58b2e23ae0f32023e6e8eafdd523ea61b6ee3cb7886d3fa05b7e248162a32",
+  "statement": "Let S be admissible filling data for a unitary group over a CM field with Weil data, ρ a unitary representation of the finite group Ḡ of the filling on a finite-dimensional complex inner product space V, and P a linear map from the source to V whose blocks P* ρ(s) P are the conjugates of sums of amplitudes, over the rational elements with reduction s, divided by the unipotent covolume. Then the sum over s in Ḡ of the squared Hilbert–Schmidt norms of P* ρ(s) P is at most (1 + 9b⁻⁴) times the main second moment of the filling."
 }

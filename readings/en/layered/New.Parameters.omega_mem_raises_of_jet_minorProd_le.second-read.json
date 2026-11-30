@@ -19,5 +19,6 @@
     "ddf36de0ffb3a0397e6115e9ba28370b727d1be4e7349b54c31b18d13d196e17",
     "5e6eff8245275365a796476a0615f238405ec00eef37c5b5842aa40809886d23"
   ],
-  "about": "3a6618e14eb35ab5635419705767277a3d9b9e94fe25e42bb959eeec7614733f"
+  "about": "3a6618e14eb35ab5635419705767277a3d9b9e94fe25e42bb959eeec7614733f",
+  "statement": "Take the theta kernel of scale c from rank n to rank n′ of the standard definite spaces over E, with a weight lifting from n to n′, a standard datum Ψ for δ, and finite points x, y integral above p, and let the embedding at each infinite place send d to a diagonal matrix u_τ. If, for every standard f, every filling and all p-integral w, the jet of the theta series of f along the product of minors, times the diagonal weight of u, has norm at most B, then the translate of Ψ by (1, x d y) multiplies the p-adic gauge by at most max(B, 0)."
 }

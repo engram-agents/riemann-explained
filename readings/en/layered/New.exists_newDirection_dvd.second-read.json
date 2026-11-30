@@ -23,5 +23,6 @@
     "72e18f6989d6f060fc7606c4d5d1209eb631d7e262114b20cbca53decf4640a2",
     "41eb80efbb82507bfc309cdad2a431579afcab3846dba47029bb34814d1dd2c9"
   ],
-  "about": "247109c3658d347570d85bed0c2f9acf2bde96ef060fc6b119bb4c326e859138"
+  "about": "247109c3658d347570d85bed0c2f9acf2bde96ef060fc6b119bb4c326e859138",
+  "statement": "Changing the directions. Let π divide p in the integers of ℂ_p, and let y give directions at each place. There are square matrices g, one for each place and height, such that for every e in S the pairing Σ_a β_a^(p^e) β′_a of a new direction β at a place τ with a new direction β′ at its partner is divisible by π unless the pair of heights is exempt, and the determinants of the g, counted once for each of the κ columns of height h < N, have total valuation at most v(π) times the sum of the deduction terms over e in S and the places."
 }

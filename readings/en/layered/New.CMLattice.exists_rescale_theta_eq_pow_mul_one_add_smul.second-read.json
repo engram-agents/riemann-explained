@@ -26,5 +26,6 @@
     "065c164f19c221b94d0c37f1883cf807970a8dbf0446b15ebf9c00f1fd19f3d2",
     "c3ae09cd58d170139b696c6d8daec1c9a1f71542f81fbfdfddd6869db5ba1a9f"
   ],
-  "about": "3317ddcf2395e493bec924028c26f6e7308cddcf38e69b3a44da4cab01613631"
+  "about": "3317ddcf2395e493bec924028c26f6e7308cddcf38e69b3a44da4cab01613631",
+  "statement": "The Frobenius congruence. Let d ≡ 7 mod 8 be prime and p a prime not split in ℚ(√−d). Then the Taylor series of the theta function of the CM lattice, read p-adically, satisfies θ(π_p z) = θ(z)^(q_p)·(1 + π_p H) for an integral series H, where π_p is the prime above p and q_p its norm."
 }

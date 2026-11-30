@@ -22,5 +22,6 @@
     "36189f4d0e1076bef2bebf49143bf1253a0e47df8076391846c5474d72637d2f",
     "7bf22d959315529ebe6590538d72d51c2055f4ae74483add30c3adeef71f1e1d"
   ],
-  "about": "dcd37417a1843a5f320f4586c6f0f8838802ad0c9342169954eaaca71327272d"
+  "about": "dcd37417a1843a5f320f4586c6f0f8838802ad0c9342169954eaaca71327272d",
+  "statement": "Let p < x₁ be an exceptional prime: (p/d) = −1, p ≢ ±1 modulo m, and the order of −p modulo q₀ is odd and at most the least r with m ≤ p^r. Then there is a full mark: a finite set of primes of E induced by a-places, disjoint from its conjugate, containing for each prime induced by an a-place either it or its conjugate."
 }

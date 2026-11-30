@@ -26,5 +26,6 @@
     "b0c3cdc5609edeee3a996fedab01b931f8195c107cb13053bb953b68306b3455",
     "8c4983ebe038731809e651c0f63a712398910fcb298841fb14faa118ddcba2a5"
   ],
-  "about": "c53593ef79119ef0bebe3b368b943aa287cb2cc396c65d13d29023320e36a072"
+  "about": "c53593ef79119ef0bebe3b368b943aa287cb2cc396c65d13d29023320e36a072",
+  "statement": "Only collisions lose. For a non-split prime p below x₁, j < m and any set S of infinite places of E, the divisibility bound at p for stage j and S is at least gain(p)/m, less the collision sum at p outside S, plus v(π_p) a/x₁ for each a-place in S, less f a (log b)²/(m p)."
 }

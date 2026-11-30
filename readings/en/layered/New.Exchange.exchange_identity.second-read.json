@@ -30,5 +30,6 @@
     "d059dfe97b6a541e7d6e1e370659e33f19b6fc05d613ac485284edc91c338863",
     "f4c35a1c9862831345dab97a7970b5df41b5d3e84f5224615ed8e78954a9f465"
   ],
-  "about": "482ca3b3a2edee834664b648cb126a71b38ba714a562e9e0200059958ccb9c6c"
+  "about": "482ca3b3a2edee834664b648cb126a71b38ba714a562e9e0200059958ccb9c6c",
+  "statement": "Let W, V, V′ be hermitian spaces of ranks |n| = |a| + |b|, |a| = |b| + 2e and |b|, W having as many negative signs q as V and V′ together, with 2q + 2 ≤ |n| ≤ 2μ + 2q for the weight μ, and v a real Schwartz vector for (V′, W). There are C > 0 and a Schwartz vector x for (W, V) such that every character ν of weight μ tame for a modulus 𝔪 and residue character χ has a number c with |c|² equal to C times a power of the norm of the primes of 𝔪 times the squared partial L-values |L^S(z, ν)|, z = 1, …, e, and nonzero, and, for all characters α, α′ whose space characters multiply to the inverse of the base change of ν and all functions Φ, Ψ matched modulo 𝔪, the theta integral of (x, Φ) over U(V) is c times that of (v, Ψ) over U(V′), as functions on U(W)."
 }

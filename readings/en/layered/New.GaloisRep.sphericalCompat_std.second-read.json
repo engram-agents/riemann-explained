@@ -37,5 +37,6 @@
     "3f3ef449b03513d5ded74df983b6a33c2887fe14cc9d4d07b3ab95ea43281fcf",
     "74326c8f5366c7a4c16c749712a62d3941a2df380a59b9d6a0918c31422404a2"
   ],
-  "about": "810e3a86117924a910b4b92aaa246a9e62d9e7a07a03108142ea5cb4b9681862"
+  "about": "810e3a86117924a910b4b92aaa246a9e62d9e7a07a03108142ea5cb4b9681862",
+  "statement": "Over a CM field with Weil data, for every nonempty index set n and finite place w: every eigenform on the standard definite unitary space of rank |n| has an ℓ-adic Galois representation attached to its Hecke polynomials, and if the form is spherical at w, every attached representation is compatible at each place over w: unramified or crystalline, with the jumps of the weight, and, at a split w, with every geometric Frobenius killed by the Hecke polynomial."
 }
