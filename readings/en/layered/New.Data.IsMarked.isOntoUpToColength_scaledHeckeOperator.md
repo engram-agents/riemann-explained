@@ -5,7 +5,7 @@
 - Half of the letters are even. {lean New.FrobeniusCycle.card_isEven_add_self}
 - `p` is not a unit of the `p`-integral numbers. {lean New.Data.not_isUnit_natCast_embValRing}
 - The size conditions hold for this cycle with `θ = 1/(m² f)`. {lean New.Data.isLargeDegree_of_le_card}
-- The edge bound for a Frobenius cycle: the scaled Hecke operator keeps the integral source forms and is onto modulo `p^{j₀}` up to an index of exponent at most `(3c + θ j₀) · dim`, with `c = N a (P^{−2r} + r²/(kP))`. {lean New.Columns.isOntoUpToColength_scaledHeckeOperator_of_frobeniusCycle}
+- The edge bound for a Frobenius cycle: the scaled Hecke operator keeps the integral source forms and is onto modulo `p^{j₀}` up to an index of exponent at most `(3c + θ j₀) · dim`, with `c` the divisor constant of the cycle. {lean New.Columns.isOntoUpToColength_scaledHeckeOperator_of_frobeniusCycle}
 - The divisor constant is small: `3c ≤ 12 a ℓ/(m p)` for a cycle of `N = 2ℓ` letters. {lean New.Data.three_mul_divisorConstant_le}
 
 ## Proof

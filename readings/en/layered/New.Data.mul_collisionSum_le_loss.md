@@ -3,6 +3,7 @@
 - Collisions far out cost little: if every collision at `p` has exponent `e ≥ o`, then `collisionSum p ∅ ≤ 2 f a / p^o`. {lean New.Data.collisionSum_le}
 - The partner exponents `I_p` are positive. {lean New.mem_positivePartnerExponents}
 - What a collision forces: a collision `(τ, e)` has `p ≠ d`, `e` odd, and `e` divisible by the order `o₀` of `−p` modulo `q₀`. {lean New.Data.IsCollision.ne_and_odd_and_dvd}
+- Exceptional primes: `p` is exceptional if `χ_K(p) = −1`, `p ≢ ±1` modulo `m`, and the order `o₀` of `−p` modulo `q₀` is odd and at most `𝔯`, the least integer with `m ≤ p^𝔯`. {lean New.Data.IsExceptional} {lean New.Data.ceilLogLifts}
 - The quadratic character takes the values `0` (at `p = d`), `1` or `−1`. {lean New.chiK_cases}
 
 ## Proof

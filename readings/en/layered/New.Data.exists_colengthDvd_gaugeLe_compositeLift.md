@@ -8,7 +8,7 @@
 - The Hecke colength: for a marked `Λ` with scaled Hecke operator `Y`, `Y^m` keeps the integral source forms `M`, and `Y^m M + p^{j_p} M` has index in `M` dividing `p^c` with `c ≤ loss p · dim`. {lean New.Data.IsMarked.isOntoUpToColength_prod_scaledHeckeOperator_pow}
 - The lift on the marked module: for a full mark, the composite lift of a source form in `Y^m M + p^{j_p} M` has valuation at least `gain p − 2 loss p`. {lean New.Data.IsChainDatum.gaugeLe_compositeLift_of_isFullMark}
 - The level prime, colength: the up-integral forms have colength dividing `N^l` with `l ≤ m f b · dim` in the `N`-integral source forms. {lean New.Data.exists_colengthDvd_upIntegralForms_pow}
-- The level prime, valuation: the composite lift of a ramified up-integral source form has coordinates of `N`-adic absolute value at most `N^{2 m f b}`. {lean New.Data.gaugeLe_compositeLift_at_N}
+- The level prime, valuation: for a chain datum and a ramified up-integral source form, the composite lift has, at every point `g` and moved by `g⁻¹`, coordinates of `N`-adic absolute value at most `N^{2 m f b}`. {lean New.Data.gaugeLe_compositeLift_at_N}
 
 ## Proof
 1. Split into four cases: `p ≠ N` split or at least `x₁`; `p < x₁` non-split and not exceptional; `p < x₁` exceptional; `p = N`. Away from `N`, expand the chain datum into a weak one. {lean lines 415-423}
@@ -28,3 +28,4 @@ This is where the count of jets enters Theorem A. At each prime `p` it gives a m
 - Full marks, the scaled Hecke operators and their colength.
 - The level prime: the up-operator and the `N`-adic bound.
 - The expansion of a chain datum into a weak one.
+- That the allowed losses, summed against `log p`, stay within the error unit.
