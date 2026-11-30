@@ -4,7 +4,7 @@
      readProfile(text, opts?) -> { ok:true, profile, report }  or  { ok:false, code, message, section?, index? }.   It NEVER throws, for any input.
        opts.byteLength passes through to scanProfile. opts.versions and opts.migrations are TEST-ONLY seams (see RP9): versions = { <section>: <current version> }, migrations = { <section>: { <from>: (value) => value-at-from+1 } }.
      RP1  Every refusal of scanProfile (bad-input, too-big, bom, not-json, too-deep, not-object, no-sections, duplicate-key, forbidden-key, bad-section-name, scanner-disagree) is passed on with the SAME code. Beyond those: "wrong-format" (top "format" is not the string "rdesk-profile", or "v" is not a whole number >= 1), "newer-envelope" (top v above ENVELOPE_V = 1),
-          "bad-section" (a KNOWN section whose "v" is not a whole number >= 1, or that is not an object), "missing-migration" (a known section older than the current version with no migration step on the way), "bad-item" (see RP5), "duplicate-item" (see RP6), "kept-too-big" (see RP8).
+          "bad-section" (a KNOWN section whose "v" is not a whole number >= 1, that is not an object, whose "items" is not an array (settings: whose "values" is not an object), see RP5), "missing-migration" (a known section older than the current version with no migration step on the way), "kept-too-big" (see RP8). A bad ITEM never refuses the file (Ariadne 42917): see RP5 and RP6.
           Every message is a non-empty plain sentence taken from the frozen map MESSAGES[code] (one source for Mira's words); it holds no file text, no path, no stack. MESSAGES["newer-envelope"] is EXACTLY: "This file uses a newer profile format. Update the reader and try again. Nothing in this browser or in the file was changed."
           A refusal leaves nothing changed: the function is pure.
      RP2  Known sections and their version-1 shapes (SECTION_VERSIONS = { marks:1, notes:1, bookmarks:1, opened:1, stopped:1, settings:1 }); each is REBUILT field by field from a whitelist, never copied:
@@ -19,8 +19,9 @@
           written_by is kept only if it is a string of at most 80 characters, else it is "" and counted as a dropped field; proof is kept only as { repo, commit } of two strings of at most 200 characters each, else null and counted. saved must be an ISO time, else null (counted).
      RP4  UNKNOWN SECTIONS (a name this build does not know) and KNOWN sections whose v is ABOVE the current version are KEPT, not read: model.kept = [ { name, reason: "unknown" | "newer", raw, bytes } ] where raw is the member's raw text exactly as the scanner sliced it (byte for byte, odd spacing and key order included) and bytes its UTF-8 length. They are never parsed again by profile.js (JSON.parse is called by scanProfile only), never rendered, never used to build anything.
           report.unknownSections and report.newerSections list the names. A newer known section does not appear in model.sections (it is empty there) and is never half-shown.
-     RP5  A MALFORMED ITEM in a known section (not an object; a star that is not a valid name, e.g. a number; a step that is not null or 12 lower-case hex; a mark word other than followed / not sure / objected / (in progress, RP3); a time that is not an ISO time; a note the store's validator refuses; an items value that is not an array) REFUSES the file: code "bad-item", with section (the name) and index (the item's position, or -1 for the section itself). Nothing is silently dropped except what RP3 names.
-     RP6  A DUPLICATE inside one section (the same star+step twice in marks, the same note id, the same star in bookmarks or in opened) refuses the file: code "duplicate-item", with section and index of the second one.
+     RP5  A MALFORMED ITEM in a known section (not an object; a star that is not a valid name, e.g. a number; a step that is not null or 12 lower-case hex; a mark word other than followed / not sure / objected / (in progress, RP3); a time that is not an ISO time; a note the store's validator refuses) makes THAT ITEM unreadable and nothing else: it is not loaded, the rest of the file loads, and it is listed in profile.unreadable as { section, index, reason:"bad-item", text } in file order, with index = its position in its section's items array and text = JSON.stringify(item) (the item's data, spelled canonically; the original spacing is not kept for an item; unknown SECTIONS keep their exact raw text, RP4). report.unreadable = the count. A malformed stopped record is { section:"stopped", index:-1, reason:"bad-item", text }, and the model's stopped is null.
+          STRUCTURE faults still refuse the file with "bad-section": a known section that is not an object, whose items is missing or not an array (settings: values missing or not an object), or whose v is bad.
+     RP6  A DUPLICATE inside one section (same star+step in marks, same note id in notes, same star in bookmarks or in opened) keeps the one with the LATER time (marks and notes: updated; bookmarks: added; opened: last) and lists each other as unreadable with reason "duplicate"; when the times are EQUAL both go to unreadable (reason "duplicate") and neither is loaded. The kept item holds its own place in file order among the loaded items.
      RP7  An opened list longer than 20 keeps the first 20 and counts the rest in report.dropped.items. Nothing else drops whole items except RP3 and RP7.
      RP8  BOUNDS ON KEPT SECTIONS: each kept section's raw text may be at most 256 KiB (262144 bytes) and all kept sections together at most 1 MiB (1048576 bytes); above either the file is refused: code "kept-too-big", never truncated. Exactly at the limit is accepted.
      RP9  Versions. A known section with v BELOW its current version is migrated step by step through opts.migrations[section][from] (each a pure function value -> value at from+1), then validated at the current shape; a missing step is "missing-migration"; report.migrated lists { section, from, to }. A migration that throws, or returns a non-object, is "missing-migration" too (never a throw). With the default tables nothing is older than v1, so a v:0 known section is "bad-section".
@@ -48,7 +49,7 @@ test("RP10a exports: exactly the contract's names; SECTION_VERSIONS, MESSAGES fr
   assert.equal(ENVELOPE_V, 1); assert.equal(KEPT_MAX_EACH, 262144); assert.equal(KEPT_MAX_TOTAL, 1048576);
   assert.deepEqual({ ...SECTION_VERSIONS }, { marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1 }); assert.ok(Object.isFrozen(SECTION_VERSIONS)); assert.ok(Object.isFrozen(MESSAGES));
   assert.equal(MESSAGES["newer-envelope"], "This file uses a newer profile format. Update the reader and try again. Nothing in this browser or in the file was changed.");
-  for (const c of ["bad-input", "too-big", "bom", "not-json", "too-deep", "not-object", "no-sections", "duplicate-key", "forbidden-key", "bad-section-name", "scanner-disagree", "wrong-format", "newer-envelope", "bad-section", "missing-migration", "bad-item", "duplicate-item", "kept-too-big"]) assert.ok(typeof MESSAGES[c] === "string" && MESSAGES[c].length > 10, c);
+  for (const c of ["bad-input", "too-big", "bom", "not-json", "too-deep", "not-object", "no-sections", "duplicate-key", "forbidden-key", "bad-section-name", "scanner-disagree", "wrong-format", "newer-envelope", "bad-section", "missing-migration", "kept-too-big"]) assert.ok(typeof MESSAGES[c] === "string" && MESSAGES[c].length > 10, c);
 });
 
 test("RP1a the scanner's refusals pass on with the same code and a MESSAGES sentence; a refusal is never a throw", () => {
@@ -73,7 +74,7 @@ test("RP2a a full valid file: every known section is rebuilt, the model has the 
   assert.deepEqual(p.sections.marks, { v: 1, items: [MARK, { star: "Nat.Prime.two_le", step: H12, mark: "not sure", updated: T2 }] });
   assert.deepEqual(p.sections.notes, { v: 1, items: [parseNoteRecord(NOTE)] }); assert.deepEqual(p.sections.bookmarks.items, [{ star: "New.grh", added: T }]);
   assert.deepEqual(p.sections.opened.items.map((x) => x.star), ["New.grh", "Nat.Prime.two_le"]); assert.deepEqual(p.sections.stopped, { v: 1, star: "New.grh", step: H12, at: T }); assert.deepEqual(p.sections.settings, { v: 1, values: {} });
-  assert.deepEqual(report.dropped, { fields: 0, items: 0, inProgress: 0 }); assert.deepEqual(report.unknownSections, []); assert.deepEqual(report.newerSections, []); assert.deepEqual(report.migrated, []);
+  assert.deepEqual(report.dropped, { fields: 0, items: 0, inProgress: 0 }); assert.deepEqual(report.unknownSections, []); assert.deepEqual(report.newerSections, []); assert.deepEqual(report.migrated, []); assert.deepEqual(p.unreadable, []); assert.equal(report.unreadable, 0);
 });
 
 test("RP2b absent known sections are empty in the model; an empty sections object is a valid empty profile", () => {
@@ -84,7 +85,7 @@ test("RP2b absent known sections are empty in the model; an empty sections objec
 test("RP2c names: a Lean name with dots, an apostrophe, a Greek letter and 300 characters is a valid star; '~' or a control character is not", () => {
   const stars = ["Nat.Prime.two_le", "Foo.bar'", "α.β", "a".repeat(300), "\u{1F600}".repeat(300)];
   const r = OK(top({ bookmarks: { v: 1, items: stars.map((s) => ({ star: s, added: T })) } })); assert.deepEqual(r.profile.sections.bookmarks.items.map((x) => x.star), stars);
-  for (const s of ["a~b", "a\u0000", "a\n", "", "a".repeat(301), "a\ud800"]) { const x = BAD(top({ bookmarks: { v: 1, items: [{ star: s, added: T }] } }), "bad-item"); assert.equal(x.section, "bookmarks"); assert.equal(x.index, 0); }
+  for (const s of ["a~b", "a\u0000", "a\n", "", "a".repeat(301), "a\ud800"]) { const x = OK(top({ bookmarks: { v: 1, items: [{ star: "Good", added: T }, { star: s, added: T }] } })); assert.deepEqual(x.profile.sections.bookmarks.items, [{ star: "Good", added: T }]); assert.deepEqual(x.profile.unreadable.map((u) => [u.section, u.index, u.reason]), [["bookmarks", 1, "bad-item"]]); assert.equal(x.report.unreadable, 1); }
 });
 
 test("RP3a unknown fields inside a known version are dropped and counted: items, the section itself, settings values, the top level", () => {
@@ -97,7 +98,7 @@ test("RP3a unknown fields inside a known version are dropped and counted: items,
 test("RP3b 'in progress' is not a stored mark: that item is dropped and counted apart; other items stay", () => {
   const { profile: p, report } = OK(top({ marks: { v: 1, items: [MARK, { star: "B", step: null, mark: "in progress", updated: T }, { star: "C", step: H12, mark: "objected", updated: T }] } }));
   assert.deepEqual(p.sections.marks.items.map((x) => x.star), ["New.grh", "C"]); assert.deepEqual(report.dropped, { fields: 0, items: 0, inProgress: 1 });
-  BAD(top({ marks: { v: 1, items: [{ star: "B", step: null, mark: "In progress", updated: T }] } }), "bad-item");
+  const cap = OK(top({ marks: { v: 1, items: [{ star: "B", step: null, mark: "In progress", updated: T }] } })); assert.deepEqual(cap.profile.sections.marks.items, []); assert.deepEqual(cap.profile.unreadable.map((u) => u.reason), ["bad-item"]); assert.equal(cap.report.dropped.inProgress, 0);
 });
 
 test("RP3c written_by, proof and saved: kept only when well-formed, else emptied and counted", () => {
@@ -129,25 +130,43 @@ test("RP4c a kept section's content is never read: nothing inside it can make th
   const strict = OK(rawFile("{}")).profile; assert.deepEqual({ ...p.sections }, { ...strict.sections });
 });
 
-test("RP5 a malformed item refuses the file with its section and index; the section itself being wrong is index -1", () => {
+test("RP5 a malformed item is unreadable, not a refusal: it is not loaded, everything else is, and exactly that item is listed with its section, index and text", () => {
   const cases = [
-    ["marks", { star: 5, step: null, mark: "followed", updated: T }, 0], ["marks", { star: "A", step: "xyz", mark: "followed", updated: T }, 0], ["marks", { star: "A", step: H12.toUpperCase(), mark: "followed", updated: T }, 0],
-    ["marks", { star: "A", step: null, mark: "maybe", updated: T }, 0], ["marks", { star: "A", step: null, mark: "followed", updated: "yesterday" }, 0], ["marks", { star: "A", step: null, mark: "followed" }, 0], ["marks", 5, 0], ["marks", null, 0], ["marks", [], 0],
-    ["bookmarks", { star: "A", added: 5 }, 0], ["bookmarks", { added: T }, 0], ["opened", { star: "A", last: "x" }, 0], ["notes", { ...NOTE, id: "short" }, 0], ["notes", { ...NOTE, text: 5 }, 0], ["notes", "text", 0], ["notes", { ...NOTE, anchor: { statement: 5 } }, 0],
+    ["marks", { star: 5, step: null, mark: "followed", updated: T }], ["marks", { star: "A", step: "xyz", mark: "followed", updated: T }], ["marks", { star: "A", step: H12.toUpperCase(), mark: "followed", updated: T }],
+    ["marks", { star: "A", step: null, mark: "maybe", updated: T }], ["marks", { star: "A", step: null, mark: "followed", updated: "yesterday" }], ["marks", { star: "A", step: null, mark: "followed" }], ["marks", 5], ["marks", null], ["marks", []],
+    ["bookmarks", { star: "A", added: 5 }], ["bookmarks", { added: T }], ["opened", { star: "A", last: "x" }], ["notes", { ...NOTE, id: "short" }], ["notes", { ...NOTE, text: 5 }], ["notes", "text"], ["notes", { ...NOTE, anchor: { statement: 5 } }],
   ];
-  for (const [name, item, idx] of cases) { const r = BAD(top({ [name]: { v: 1, items: [item] } }), "bad-item"); assert.equal(r.section, name, JSON.stringify(item)); assert.equal(r.index, idx); }
-  const r2 = BAD(top({ marks: { v: 1, items: [MARK, { ...MARK, star: "B" }, { ...MARK, star: 7 }] } }), "bad-item"); assert.equal(r2.index, 2);
-  for (const bad of [{ v: 1, items: "x" }, { v: 1, items: {} }, { v: 1 }, { v: 1, items: null }]) { const r = BAD(top({ marks: bad }), "bad-item"); assert.equal(r.section, "marks"); assert.equal(r.index, -1); }
-  const st = BAD(top({ stopped: { v: 1, star: 5, step: null, at: T } }), "bad-item"); assert.equal(st.section, "stopped"); assert.equal(st.index, -1);
-  BAD(top({ stopped: { v: 1, star: "A", step: "nope", at: T } }), "bad-item"); BAD(top({ stopped: { v: 1, star: "A", step: null, at: "x" } }), "bad-item"); BAD(top({ settings: { v: 1, values: [] } }), "bad-item");
+  const goodOf = { marks: MARK, bookmarks: { star: "G", added: T }, opened: { star: "G", last: T }, notes: NOTE2 };
+  for (const [name, bad] of cases) {
+    const r = OK(top({ [name]: { v: 1, items: [goodOf[name], bad, { ...goodOf[name], ...(name === "marks" ? { star: "G2" } : name === "notes" ? { id: "00000000000000000000000000000001" } : { star: "G2" }) }] } }));
+    assert.equal(r.profile.sections[name].items.length, 2, name + " " + JSON.stringify(bad)); assert.equal(r.profile.unreadable.length, 1); const u = r.profile.unreadable[0];
+    assert.deepEqual([u.section, u.index, u.reason, u.text], [name, 1, "bad-item", JSON.stringify(bad)]); assert.equal(r.report.unreadable, 1);
+  }
+  const two = OK(top({ marks: { v: 1, items: [{ ...MARK, star: 7 }, MARK, { ...MARK, star: "B", mark: "no" }] }, bookmarks: { v: 1, items: [{ star: "A", added: 1 }] } }));
+  assert.deepEqual(two.profile.unreadable.map((u) => [u.section, u.index]), [["marks", 0], ["marks", 2], ["bookmarks", 0]]); assert.equal(two.report.unreadable, 3); assert.equal(two.profile.sections.marks.items.length, 1);
+  const st = OK(top({ stopped: { v: 1, star: 5, step: null, at: T }, marks: { v: 1, items: [MARK] } })); assert.equal(st.profile.sections.stopped, null); assert.deepEqual(st.profile.unreadable.map((u) => [u.section, u.index, u.reason]), [["stopped", -1, "bad-item"]]); assert.equal(st.profile.sections.marks.items.length, 1);
+  OK(top({ stopped: { v: 1, star: "A", step: "nope", at: T } })).profile.unreadable.length === 1 || assert.fail("bad step in stopped");
+  // a number's spelling is the canonical one in an unreadable item's text; the data is the same
+  assert.equal(OK(top({ marks: { v: 1, items: [{ star: 5, x: 1.0, mark: "followed" }] } })).profile.unreadable[0].text, JSON.stringify({ star: 5, x: 1, mark: "followed" }));
 });
 
-test("RP6 a duplicate inside a section refuses the file (marks star+step, note id, bookmark star, opened star); the same star with another step is fine", () => {
-  let r = BAD(top({ marks: { v: 1, items: [MARK, { ...MARK, mark: "objected" }] } }), "duplicate-item"); assert.equal(r.section, "marks"); assert.equal(r.index, 1);
-  OK(top({ marks: { v: 1, items: [MARK, { ...MARK, step: H12 }] } }));
-  r = BAD(top({ notes: { v: 1, items: [NOTE, NOTE2, { ...NOTE, text: "again" }] } }), "duplicate-item"); assert.equal(r.index, 2);
-  r = BAD(top({ bookmarks: { v: 1, items: [{ star: "A", added: T }, { star: "A", added: T2 }] } }), "duplicate-item"); assert.equal(r.section, "bookmarks");
-  r = BAD(top({ opened: { v: 1, items: [{ star: "A", last: T }, { star: "B", last: T }, { star: "A", last: T2 }] } }), "duplicate-item"); assert.equal(r.index, 2);
+test("RP5b STRUCTURE faults still refuse the file with bad-section: a section that is not an object, items missing or not an array, settings values not an object", () => {
+  for (const bad of [{ v: 1, items: "x" }, { v: 1, items: {} }, { v: 1 }, { v: 1, items: null }]) { const r = BAD(top({ marks: bad }), "bad-section"); assert.equal(r.section, "marks"); }
+  for (const name of ["notes", "bookmarks", "opened"]) { const r = BAD(top({ [name]: { v: 1, items: 5 } }), "bad-section"); assert.equal(r.section, name); }
+  BAD(top({ settings: { v: 1, values: [] } }), "bad-section"); BAD(top({ settings: { v: 1 } }), "bad-section");
+  BAD(top({ stopped: [] }), "bad-section"); BAD(top({ stopped: "x" }), "bad-section"); BAD(top({ stopped: null }), "bad-section");
+});
+
+test("RP6 a duplicate keeps the one with the later time and lists the others as unreadable; equal times send both to unreadable; the same star with another step is not a duplicate", () => {
+  const E = "2027-01-01T00:00:00.000Z", L = "2026-01-01T00:00:00.000Z";
+  let r = OK(top({ marks: { v: 1, items: [{ ...MARK, updated: L }, { ...MARK, mark: "objected", updated: E }] } })); assert.deepEqual(r.profile.sections.marks.items, [{ ...MARK, mark: "objected", updated: E }]); assert.deepEqual(r.profile.unreadable.map((u) => [u.section, u.index, u.reason]), [["marks", 0, "duplicate"]]);
+  r = OK(top({ marks: { v: 1, items: [{ ...MARK, updated: E }, { ...MARK, mark: "objected", updated: L }] } })); assert.equal(r.profile.sections.marks.items[0].updated, E); assert.deepEqual(r.profile.unreadable.map((u) => u.index), [1]);
+  r = OK(top({ marks: { v: 1, items: [MARK, { ...MARK, mark: "objected" }] } })); assert.deepEqual(r.profile.sections.marks.items, []); assert.deepEqual(r.profile.unreadable.map((u) => [u.index, u.reason]), [[0, "duplicate"], [1, "duplicate"]]); assert.equal(r.report.unreadable, 2);
+  OK(top({ marks: { v: 1, items: [MARK, { ...MARK, step: H12 }] } })).profile.sections.marks.items.length === 2 || assert.fail("another step");
+  r = OK(top({ notes: { v: 1, items: [NOTE, NOTE2, { ...NOTE, text: "again", updated: E }] } })); assert.deepEqual(r.profile.sections.notes.items.map((n) => n.text), ["two", "again"]); assert.deepEqual(r.profile.unreadable.map((u) => [u.section, u.index]), [["notes", 0]]);
+  r = OK(top({ bookmarks: { v: 1, items: [{ star: "A", added: T }, { star: "A", added: E }, { star: "B", added: T }] } })); assert.deepEqual(r.profile.sections.bookmarks.items.map((x) => [x.star, x.added]), [["A", E], ["B", T]]);
+  r = OK(top({ opened: { v: 1, items: [{ star: "A", last: L }, { star: "B", last: T }, { star: "A", last: E }] } })); assert.deepEqual(r.profile.sections.opened.items.map((x) => x.star), ["B", "A"]); assert.deepEqual(r.profile.unreadable.map((u) => u.index), [0]);
+  r = OK(top({ opened: { v: 1, items: [{ star: "A", last: T }, { star: "A", last: T }] } })); assert.deepEqual(r.profile.sections.opened.items, []);
 });
 
 test("RP7 an opened list over 20 keeps the first 20 and counts the rest", () => {
