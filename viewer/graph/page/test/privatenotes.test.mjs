@@ -571,7 +571,7 @@ test("E3 round trip: export, clear, import into empty storage gives back every n
   assert.deepEqual(b.desk.listNotes().notes, a.desk.listNotes().notes);
   assert.deepEqual(b.desk.recent(), a.desk.recent());
 });
-test("E4 previewImport (async) gives the counts the confirm will see and writes nothing: {added, newer, unchanged, conflicts, older}", async () => {
+test("E4 previewImport (async) gives the counts the confirm will see and writes nothing: {added, newer, unchanged, conflicts}", async () => {
   const a = seeded(); const file = JSON.parse(a.desk.exportAll().file);
   const b = mk({ now: clock(T1, T1, T1), randomId: ids(ID(1), ID(2), ID(3)) });
   b.desk.addNote(A("st-a"), "same");            /* ID(1): will be LATER in the file -> newer */
@@ -580,11 +580,11 @@ test("E4 previewImport (async) gives the counts the confirm will see and writes 
   const f = JSON.parse(JSON.stringify(file));
   f.notes[0].updated = T4; f.notes[0].text = "newer text";           /* ID(1) newer */
   f.notes[1].updated = T1; f.notes[1].text = "a different text";      /* ID(2) conflict */
-  f.notes[2].updated = "2020-01-01T00:00:00.000Z";                    /* ID(3) older */
+  f.notes[2].updated = "2020-01-01T00:00:00.000Z";                    /* ID(3) older, different text: kept as a copy, a conflict (Ariadne 43347) */
   const before = b.storage.snapshot();
-  assert.deepEqual(await b.desk.previewImport(JSON.stringify(f)), { added: 0, newer: 1, unchanged: 0, conflicts: 1, older: 1 });
+  assert.deepEqual(await b.desk.previewImport(JSON.stringify(f)), { added: 0, newer: 1, unchanged: 0, conflicts: 2 });
   assert.equal(b.storage.snapshot(), before);
-});test("E5 merge rules (E2): new id added; later updated replaces; earlier updated is skipped as older; equal updated + same text is unchanged; nothing is deleted", async () => {
+});test("E5 merge rules (E2): new id added; later updated replaces; earlier updated with the SAME text is unchanged (with a different text it is kept as a copy, E5c); equal updated + same text is unchanged; nothing is deleted", async () => {
   const a = seeded(); const file = JSON.parse(a.desk.exportAll().file);
   const b = mk({ now: clock(T1), randomId: ids(ID(1), ID(2), ID(50)) });
   b.desk.addNote(A("st-a"), "mine one"); b.desk.addNote(A("st-a"), "statement note"); b.desk.addNote(A("st-z"), "only here");
@@ -593,15 +593,32 @@ test("E4 previewImport (async) gives the counts the confirm will see and writes 
   f.notes[1].updated = T1; f.notes[1].text = "statement note";      /* ID(2): equal time, same text -> unchanged */
   const asked = [];
   const r = await b.desk.importFile(JSON.stringify(f), { confirm: (counts) => { asked.push(counts); return true; } });
-  assert.deepEqual(asked, [{ added: 1, newer: 1, unchanged: 1, conflicts: 0, older: 0 }]);
-  assert.deepEqual([r.written, r.added, r.newer, r.unchanged, r.conflicts, r.older], [true, 1, 1, 1, 0, 0]);
+  assert.deepEqual(asked, [{ added: 1, newer: 1, unchanged: 1, conflicts: 0 }]);
+  assert.deepEqual([r.written, r.added, r.newer, r.unchanged, r.conflicts], [true, 1, 1, 1, 0]);
+  assert.ok(!("older" in r), "there is no older count any more");
   assert.equal(b.desk.getNote(ID(1)).text, "from file, later");
   assert.equal(b.desk.getNote(ID(50)).text, "only here", "nothing is deleted");
   assert.equal(b.desk.listNotes().notes.length, 4);
-  const older = JSON.parse(JSON.stringify(file)); older.notes[0].updated = "2020-01-01T00:00:00.000Z"; older.notes[0].text = "ancient";
+  const older = JSON.parse(JSON.stringify(file)); older.notes[0].updated = "2020-01-01T00:00:00.000Z";    /* older, SAME text as the stored one: unchanged */
+  older.notes[0].text = "from file, later";
   const r2 = await b.desk.importFile(JSON.stringify(older), { confirm: () => true });
   assert.equal(b.desk.getNote(ID(1)).text, "from file, later", "an older copy never overwrites");
-  assert.equal(r2.older, 1);
+  assert.deepEqual([r2.unchanged, r2.conflicts], [1, 0]); assert.equal(b.desk.listNotes().notes.length, 4);
+});
+test("E5c (Ariadne 43347) an OLDER incoming note with a DIFFERENT text is kept as a copy: stored under the deterministic copy id with copy_of = the original id and its own text and time, counted under conflicts; the stored note is untouched; loading it twice adds ONE copy, not two; the preview counts agree", async () => {
+  const b = mk({ now: clock(T3), randomId: ids(ID(1)) }); b.desk.addNote(A("s"), "mine, newer");
+  const a = mk({ now: clock(T1), randomId: ids(ID(1)) }); a.desk.addNote(A("s"), "theirs, older\nwith two lines");
+  const fileText = a.desk.exportAll().file;
+  assert.deepEqual(await b.desk.previewImport(fileText), { added: 0, newer: 0, unchanged: 0, conflicts: 1 });
+  const r = await b.desk.importFile(fileText, { confirm: () => true });
+  assert.deepEqual([r.written, r.added, r.newer, r.unchanged, r.conflicts], [true, 0, 0, 0, 1]);
+  assert.equal(b.desk.getNote(ID(1)).text, "mine, newer", "the stored note is untouched");
+  const cid = copyId(ID(1), T1, "theirs, older\nwith two lines");
+  const copy = b.desk.getNote(cid); assert.equal(copy.text, "theirs, older\nwith two lines"); assert.equal(copy.copy_of, ID(1)); assert.equal(copy.updated, T1);
+  assert.equal(b.desk.listNotes().notes.length, 2);
+  assert.deepEqual(await b.desk.previewImport(fileText), { added: 0, newer: 0, unchanged: 1, conflicts: 0 }, "the second preview finds the copy");
+  const r2 = await b.desk.importFile(fileText, { confirm: () => true });
+  assert.equal(b.desk.listNotes().notes.length, 2, "loading it twice adds one copy, not two"); assert.deepEqual([r2.unchanged, r2.conflicts], [1, 0]);
 });
 test("E5b (E2c, v1.3) equal updated with DIFFERENT text is a conflict: both kept; the import is stored as a copy with its text unchanged, copy_of = the original id, and the DETERMINISTIC id sha256('conflict:<id>:<updated>:<sha256 of text>') first 32 hex; the stored note is untouched", async () => {
   const a = mk({ now: clock(T1), randomId: ids(ID(1)) }); a.desk.addNote(A("s"), "first line\nsecond line\r\nthird");

@@ -9,7 +9,7 @@
        result or question is shown, replaced each time).
      Export (click): desk.exportAll(); save({ kind: "notes", text: <the file> }); nothing is shown on success. A desk that cannot read (NotesError storage-unavailable) shows strings.blocked and saves nothing; a save() that throws shows strings.exportFailed (never rethrown).
      Import: choosing a file (the input's change event) reads it with readText(file) and runs desk.previewImport(text). Nothing is written yet. The status shows strings.importTrust, then one p per count that is not zero (strings.countAdded {n}, countNewer {n}, countUnchanged {n},
-       countConflicts {n}, countOlder {n}), then buttons: strings.importConfirm (class notes-confirm) and strings.importCancel (class notes-cancel). When added, newer and conflicts are all zero it shows strings.importNothing instead of the Confirm button (Cancel stays).
+       countConflicts {n}), then buttons: strings.importConfirm (class notes-confirm) and strings.importCancel (class notes-cancel). When added, newer and conflicts are all zero it shows strings.importNothing instead of the Confirm button (Cancel stays).
        Confirm runs desk.importFile(text, { confirm: () => true }): on success the status shows strings.importDone and onChanged() is called once; on an import-stopped NotesError it shows strings.importStopped ({saved} of {total}), then strings.stoppedWhyFull when fault is storage-full else
        strings.stoppedWhyOther, then strings.stoppedRecent when recentOnly else strings.stoppedKept, then strings.stoppedRetry, then strings.stoppedListSaved with the first words of each saved note and strings.stoppedListNotSaved with the first words of each not-saved note (looked up in the chosen file by id; first words =
        the first non-blank line of the note's text, at most 40 code points; an id the file does not hold is shown as a bare id), and onChanged() is called when anything was saved. Cancel empties the status and replaces the input element with a fresh one (so the same file can be chosen again); the old input leaves root.
@@ -27,10 +27,10 @@ import * as dom from "../dom.js";
 import { createDesk, NOTE_PREFIX, NotesError } from "../privatenotes.js";
 import { createNotesIO } from "../notesio.js";
 
-const KEYS = ["exportButton", "importButton", "importTrust", "countAdded", "countNewer", "countUnchanged", "countConflicts", "countOlder", "importNothing", "importConfirm", "importCancel", "importDone",
+const KEYS = ["exportButton", "importButton", "importTrust", "countAdded", "countNewer", "countUnchanged", "countConflicts", "importNothing", "importConfirm", "importCancel", "importDone",
   "importStopped", "stoppedWhyFull", "stoppedWhyOther", "stoppedKept", "stoppedRecent", "stoppedRetry", "stoppedListSaved", "stoppedListNotSaved",
   "refuseTooBig", "refuseNotText", "refuseNotJson", "refuseNotObject", "refuseFormat", "refuseUnreadableFile", "refuseVersion", "refuseNoList", "refuseField", "refuseRepeat", "refuseRecent", "refuseEmpty", "refuseTooLong", "refuseTail", "blocked", "exportFailed"];
-const TOK = { countAdded: " {n}", countNewer: " {n}", countUnchanged: " {n}", countConflicts: " {n}", countOlder: " {n}", importStopped: " {saved}/{total}", refuseFormat: " {found}", refuseVersion: " {found}", refuseField: " {n}/{field}", refuseRepeat: " {n}", refuseEmpty: " {n}", refuseTooLong: " {n}" };
+const TOK = { countAdded: " {n}", countNewer: " {n}", countUnchanged: " {n}", countConflicts: " {n}", importStopped: " {saved}/{total}", refuseFormat: " {found}", refuseVersion: " {found}", refuseField: " {n}/{field}", refuseRepeat: " {n}", refuseEmpty: " {n}", refuseTooLong: " {n}" };
 const S = Object.fromEntries(KEYS.map((k) => [k, "S-" + k + (TOK[k] || "")]));
 const fillS = (k, vals) => Object.entries(vals).reduce((s, [t, v]) => s.split("{" + t + "}").join(String(v)), S[k]);
 
