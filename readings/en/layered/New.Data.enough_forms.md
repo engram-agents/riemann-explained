@@ -1,11 +1,12 @@
 ## What this proof uses
 - Standing assumptions: those of the statement for `D`; notation of the file's card, with `d` the target's dimension, `src` the ramified source forms and `D_X` the dimension of all source forms.
-- The spreading theorem: for every space `F` of target forms, with share `α` of the target's dimension, some translate's preimage of `F` has dimension at most `(1 + α + 3ε₀)/2 · D_X`, `ε₀ = 1/(8b²)`. {lean New.Data.isSpread_goodPoincare}
-- Few maps span almost everything: for nonzero finite-dimensional `V`, `W`, `0 < ε < 1/16` and maps spreading with error `3ε/2`, some `t` has `#t · dim V ≤ (5/2)(1 + log(1/(16ε))) dim W` and images spanning `≥ (1 − 16ε) dim W`. {lean New.IsSpread.exists_few_le_finrank_iSup_range}
-- The ramified forms are most of the source: `dim src ≥ (1 − f/(N − 1)) D_X`. {lean New.Data.le_finrank_ramifiedSourceForms}
-- The proportion: `f/(N − 1) ≤ b⁻⁸`. {lean New.Data.f_div_N_sub_one_le}
-- Restriction loses codimension: restricting finitely many maps to a subspace `U` lowers the dimension of the span of their images by at most `#t · codim U`. {lean New.finrank_biSup_range_le}
-- The ranges: since `c_B`, `c_ss⁻¹ ≠ 0`, the range of `s𝔭` is the image of `src` under `#Ḡ e₀ s 𝒫`. {lean New.Data.range_normalizedPoincare}
+- The few-translates lemma: some set `t` of elements of `D.chosenGL` has `#t · dim src ≤ 5 d log(1 + 2b²)` and the ranges of the `s𝔭`, `s ∈ t`, span at least `(1 − 4/b²) d` dimensions; steps 2-5 read its proof. {lean New.Data.exists_le_finrank_iSup_range_normalizedPoincare}
+- Through the few-translates lemma, the spreading theorem: for every space `F` of target forms, with share `α` of the target's dimension, some translate's preimage of `F` has dimension at most `(1 + α + 3ε₀)/2 · D_X`, `ε₀ = 1/(8b²)`. {lean New.Data.isSpread_goodPoincare}
+- Through the few-translates lemma, few maps span almost everything: for nonzero finite-dimensional `V`, `W`, `0 < ε < 1/16` and maps spreading with error `3ε/2`, some `t` has `#t · dim V ≤ (5/2)(1 + log(1/(16ε))) dim W` and images spanning `≥ (1 − 16ε) dim W`. {lean New.IsSpread.exists_few_le_finrank_iSup_range}
+- Through the few-translates lemma, the ramified forms are most of the source: `dim src ≥ (1 − f/(N − 1)) D_X`. {lean New.Data.le_finrank_ramifiedSourceForms}
+- Through the few-translates lemma, the proportion: `f/(N − 1) ≤ b⁻⁸`. {lean New.Data.f_div_N_sub_one_le}
+- Through the few-translates lemma, restriction loses codimension: restricting finitely many maps to a subspace `U` lowers the dimension of the span of their images by at most `#t · codim U`. {lean New.finrank_biSup_range_le}
+- Through the few-translates lemma, the ranges: since `c_B`, `c_ss⁻¹ ≠ 0`, the range of `s𝔭` is the image of `src` under `#Ḡ e₀ s 𝒫`. {lean New.Data.range_normalizedPoincare}
 
 ## Proof
 1. The target has dimension `d ≥ 1`. {lean lines 403-403}
