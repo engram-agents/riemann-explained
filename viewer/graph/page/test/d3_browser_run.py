@@ -19,10 +19,12 @@ no headless mode here.
 
 DIR holds the reader page read.html (the downloadable beta; not in this repo). Exit 2 if DIR/read.html is missing.
 It serves DIR plus /d3_harness.html and /d3cell.js from this folder; /read_m1.html and /read_m2.html are read.html
-with ONE exact string replaced (HTTP 500 naming the mutant if the target is not found exactly once, and the run
-then fails). --app is passed to macOS `open -a`; without it the URL is only printed. Exit 0 only if every cell passed.
+with ONE exact string replaced. The target is searched in read.html and in every same-origin file it loads by
+<script src> or <link href> (relative or root-relative, no scheme/host, no '..'), and must occur exactly once in all of
+them together; if it lives in a companion file, the mutant page points at a mutant-only copy (/__m1/... or /__m2/...)
+and every other file stays shared. Otherwise HTTP 500 naming the mutant and the per-file counts, and the run then fails. --app is passed to macOS `open -a`; without it the URL is only printed. Exit 0 only if every cell passed.
 """
-import argparse, http.server, json, os, subprocess, sys, threading
+import argparse, http.server, json, os, re, subprocess, sys, threading
 
 EXPECTED_CELLS = 6
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,6 +35,68 @@ M2_OLD = ('const notesFor = (s, key) => placed.placed.filter((p) => p.statement 
           '(key === null ? p.slot.kind === "statement" : p.slot.kind === "step" && p.slot.key === key)).map((p) => p.note);')
 M2_NEW = "const notesFor = (s, key) => placed.placed.slice(0, 1).map((p) => p.note);"
 MUTANTS = {"/read_m1.html": ("M1", M1_OLD, M1_NEW), "/read_m2.html": ("M2", M2_OLD, M2_NEW)}
+FILE_PREFIX = {"M1": "/__m1/", "M2": "/__m2/"}  # mutant-only paths for a mutated companion file
+# <script src="..."> and <link ... href="..."> attributes of read.html (the only files a target may live in)
+REF_RE = re.compile(r"""(<script\b[^>]*?\bsrc\s*=\s*|<link\b[^>]*?\bhref\s*=\s*)(["'])([^"']*)\2""", re.I)
+SCHEME_RE = re.compile(r"^([a-zA-Z][a-zA-Z0-9+.\-]*:|//)")
+
+
+def resolve_ref(site, ref):
+    """A src/href value -> site-relative posix path of an existing file inside site, else None.
+    Same-origin relative or root-relative only: schemes, hosts, '..' escapes and non-files are ignored (never followed)."""
+    ref = ref.strip().split("#", 1)[0].split("?", 1)[0]
+    if not ref or SCHEME_RE.match(ref):
+        return None
+    parts = [x for x in ref.lstrip("/").split("/") if x not in ("", ".")]
+    if not parts or ".." in parts or "\\" in ref:
+        return None
+    full = os.path.join(site, *parts)
+    if not os.path.isfile(full):
+        return None
+    return "/".join(parts)
+
+
+def read_text(site, rel):
+    with open(os.path.join(site, *rel.split("/")), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def referenced_files(site, html):
+    seen = []
+    for m in REF_RE.finditer(html):
+        rel = resolve_ref(site, m.group(3))
+        if rel is not None and rel != "read.html" and rel not in seen:
+            seen.append(rel)
+    return seen
+
+
+def build_mutant(site, name, old, new):
+    """Return (ok, text_or_message, mutated_rel). Target must occur exactly once across read.html and the
+    same-origin files it loads. mutated_rel is None when the target is in read.html itself."""
+    html = read_text(site, "read.html")
+    counts = {"read.html": html.count(old)}
+    texts = {}
+    for rel in referenced_files(site, html):
+        try:
+            texts[rel] = read_text(site, rel)
+        except (OSError, UnicodeDecodeError):
+            continue  # a binary or unreadable companion file cannot hold the target
+        counts[rel] = texts[rel].count(old)
+    total = sum(counts.values())
+    if total != 1:
+        per = ", ".join("%s: %d" % (k, v) for k, v in sorted(counts.items()))
+        return (False, "mutant %s failed to build: target string found %d times in total, need exactly 1 (%s)" % (name, total, per), None)
+    hit = [k for k, v in counts.items() if v == 1][0]
+    if hit == "read.html":
+        return (True, html.replace(old, new), None)
+    mpath = FILE_PREFIX[name] + hit
+
+    def swap(m):
+        rel = resolve_ref(site, m.group(3))
+        if rel != hit:
+            return m.group(0)
+        return m.group(1) + m.group(2) + mpath + m.group(2)
+    return (True, REF_RE.sub(swap, html), hit)
 
 
 def main():
@@ -76,15 +140,27 @@ def main():
                 return
             if p in MUTANTS:
                 name, old, new = MUTANTS[p]
-                with open(read_path, encoding="utf-8") as fh:
-                    src = fh.read()
-                if src.count(old) != 1:
-                    msg = "mutant %s failed to build: target string found %d times, need exactly 1" % (name, src.count(old))
-                    build_failures.append(msg)
-                    self._send(500, "text/plain; charset=utf-8", msg + "\n")
+                ok, text, _hit = build_mutant(site, name, old, new)
+                if not ok:
+                    build_failures.append(text)
+                    self._send(500, "text/plain; charset=utf-8", text + "\n")
                     return
-                self._send(200, "text/html; charset=utf-8", src.replace(old, new))
+                self._send(200, "text/html; charset=utf-8", text)
                 return
+            for name, old, new in MUTANTS.values():
+                if p.startswith(FILE_PREFIX[name]):
+                    rel = p[len(FILE_PREFIX[name]):]
+                    ok, text, hit = build_mutant(site, name, old, new)
+                    if not ok:
+                        build_failures.append(text)
+                        self._send(500, "text/plain; charset=utf-8", text + "\n")
+                    elif hit is None or rel != hit:
+                        self.send_error(404)
+                    else:
+                        src = read_text(site, hit)
+                        ctype = "text/css; charset=utf-8" if hit.endswith(".css") else "text/javascript; charset=utf-8"
+                        self._send(200, ctype, src.replace(old, new))
+                    return
             super().do_GET()
 
         def do_POST(self):
