@@ -20,5 +20,6 @@
     "155c9933ee570121fafef2a62fafdc6c21560613a7cd09208f8572966fce87d3",
     "c1b9ab5b8581f84e1a73d8869f62a308422b7dbf8e2378d3fe395213e4c2369c"
   ],
-  "about": "59199822628e81a8da3bae290800c3c842be825ce3493441df0266434e135673"
+  "about": "59199822628e81a8da3bae290800c3c842be825ce3493441df0266434e135673",
+  "statement": "Let Λ be a marked set of primes above an exceptional non-split prime p below x₁, Y the product over l in Λ of the Hecke operators at l scaled by p^(A_l), with A_l equal to a times the number of a-places inducing l, and M the module of integral source forms. Then Y^m, with m the number of lifts, keeps M, and Y^m M + p^(j_p) M has index in M dividing p^c for some c at most loss(p) times the dimension of the source forms, where j_p is the collision exponent at p."
 }

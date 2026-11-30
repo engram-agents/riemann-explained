@@ -30,5 +30,6 @@
     "19ed4575f1757dd6c367ec9e5890c1e90e72fafef4adb6294c52ead1f4b1950e",
     "2f5da0156d28ae50aec16b448831abc43c1f54f12a2c3f135ac5508e033e1627"
   ],
-  "about": "6887791e4f4b75d131956a9fd3ed273e0da97664463d260c62be83aeb12316cd"
+  "about": "6887791e4f4b75d131956a9fd3ed273e0da97664463d260c62be83aeb12316cd",
+  "statement": "There are an integer e and nonzero numbers γ(ϑ), one for each m-fold twist ϑ, with γ(1) = 1 and |γ(ϑ)| equal to the norm of the modulus of ϑ to the power e/2 times the product of the turn ratios, such that the target forms are spanned by forms y whose lifts γ(ϑ) Θ_ϑ y are integral at the primes not dividing that norm and whose untwisted lift Θ₁ y has every conjugate of squared norm at most exp(2 x₁² b²)."
 }

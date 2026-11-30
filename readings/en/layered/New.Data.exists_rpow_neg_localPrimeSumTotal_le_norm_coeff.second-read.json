@@ -28,5 +28,6 @@
     "a816ce645e4c1bdf07f7787351f1f0aa1855cbf2ab9cefa9f02f5024abcf1107",
     "5f4b107533dd593621d8f2d1acfa9e5d38fcf4bc8a60e509e3bc571f74886387"
   ],
-  "about": "835d03025ceb172e4b3b7e12c24438ceaa0bb6d5f5da79c33fa77ac6161c4502"
+  "about": "835d03025ceb172e4b3b7e12c24438ceaa0bb6d5f5da79c33fa77ac6161c4502",
+  "statement": "Sharpness. For degrees l between the weights κ and κ + x^42 at every place, there is a nonzero number t, all of whose conjugates are at most exp(f m b / k), such that at every prime p and every embedding of ℂ in ℂ_p, for some exponent γ of degree l and some class y₀ modulo π_M, the coefficient at γ of the twelvefold Taylor series of the indicator datum, times vacuumScale^12 ∏ l! and divided by t, has p-adic norm at least p^(−S_p), with S_p the total local prime sum at p."
 }

@@ -31,5 +31,6 @@
     "ce21d23f73e7a20bb723674b09abd68f38bf4614cdceaf86d42b996dc3dd9ed5",
     "ba504591c27ab60c77e7482665802077e679b7ea256b20b5dadfae7e5a180c8f"
   ],
-  "about": "3e8f2ad4343ef28a999d33f34fec8277be310ff5bfb697b23f939783bb50ae2a"
+  "about": "3e8f2ad4343ef28a999d33f34fec8277be310ff5bfb697b23f939783bb50ae2a",
+  "statement": "The divisibility at one prime p: there are a natural number l at most allowedLoss(p) times the dimension of the source forms and a module S of source forms, of index in the integral source forms dividing p^l, such that for every twist of level prime to p and every chain datum, the composite lift of each ramified source form in S has p-adic valuation at least gain(p) − allowedLoss(p)."
 }

@@ -24,5 +24,6 @@
     "93825f494da8d22b4135e371f0200bab73a1b9e25b55e51780742b824c8882d9",
     "8542cd6df2adfad1b8f55359d6a0bec9c3fb3948e56bf6ef71917b16da9c7fb2"
   ],
-  "about": "3d82261ad8179a2fa145ba13f9ce00e45c188334e82d6b520288e499513f7690"
+  "about": "3d82261ad8179a2fa145ba13f9ce00e45c188334e82d6b520288e499513f7690",
+  "statement": "Let Hecke operators T on the ℓ-adic cohomology of a Kuga–Sato tower at a neat level act through the legs and commute with the Galois action, let A be a place at which R is integral and the cohomology is crystalline, and let (r, F) be the largest quotient on which T acts by θ, as a representation of the decomposition group of A. If every member of J is a weight h ≥ 0 in which θ occurs, then every member of J is a Hodge–Tate jump of r at A, at each local embedding that corresponds through ιℓ to the embedding of E in ℂ."
 }

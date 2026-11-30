@@ -38,5 +38,6 @@
     "803abd0fe03388e20c7287ab284701ad3159d0cf3926a0c39c67d381154dcfe5"
   ],
   "about": "9189a27af8748c1ae6e83a922bf156f008d275ddbabf82e01b7d645db986cf40",
-  "final_read": "Kepler, for understandability; the comparison with the Lean is the second reader's (Halley)"
+  "final_read": "Kepler, for understandability; the comparison with the Lean is the second reader's (Halley)",
+  "statement": "There are errors err(p) ≥ 0, vanishing at every prime p other than the level N that is split in ℚ(√−d) or at least x₁, with every finite sum of err(p) log p at most the error unit, such that at every prime p and every embedding of ℂ in ℂ_p the integral ramified source forms have a submodule of index dividing p^l, with l at most err(p) times the dimension of the source forms, on which the composite lift has p-adic valuation at least gain(p) − err(p) for every twist of level prime to p and every chain datum."
 }

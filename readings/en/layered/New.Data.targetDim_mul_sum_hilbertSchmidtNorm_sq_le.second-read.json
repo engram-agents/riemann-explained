@@ -25,5 +25,6 @@
     "d0ee5b783e597a256ba8281e86a2d292f3416c13f7bea1362d03a1c17d9581c5"
   ],
   "about": "e3f70514bc627102328edbba519fee1a78c1abb41bc240bf055fea9b7d674744",
-  "final_read": "Kepler, for understandability; the comparison with the Lean is the second reader's (Halley)"
+  "final_read": "Kepler, for understandability; the comparison with the Lean is the second reader's (Halley)",
+  "statement": "For the scaled Poincaré map L, the dimension of the target times the sum over s in the finite group Ḡ of the squared Hilbert–Schmidt norm of L* s L is at most #Ḡ (1 + 9b⁻⁴) D_X², with D_X the dimension of the source."
 }

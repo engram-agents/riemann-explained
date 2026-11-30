@@ -23,5 +23,6 @@
     "0df5e9c39f087159268ba29981e09bb34b15dcaebe74219509f728dbfdd3e8f5",
     "aaa976d1913e75e20e180ee19b907d0d8c6c1765b3889e604f536969d177e99e"
   ],
-  "about": "416b6acaf934c24c45633518fb91b28aa9044f4e1816b2c63ef639ddb9ba2294"
+  "about": "416b6acaf934c24c45633518fb91b28aa9044f4e1816b2c63ef639ddb9ba2294",
+  "statement": "Normal form at a non-split prime. Let V be a standard hermitian space over E = ℚ(√−d)(ζ_{q₁}), p a prime not split in ℚ(√−d), f standard data of level one and c a p-integral number. Then the Taylor series F in ℂ_p of the theta function of f at c times the jet scale times z has the normal form F(ϖz) = W exp(ϖ^(p+1)/p Σ_e Σ_j λ_{e,j} Γ_e^(p^j)), with W and all λ_{e,j} integral, e over the partner exponents (odd, or all if p = d), Γ_e the coupling of each place with its partner moved by −p^e, and ϖ of valuation 1/(p²−1) if p is inert and 1/(2p−2) if p = d."
 }

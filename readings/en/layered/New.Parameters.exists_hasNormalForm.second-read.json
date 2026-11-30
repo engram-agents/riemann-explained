@@ -25,5 +25,6 @@
     "0aba25c4700c728a4ba91ba7e219d807658597d22a99f8259a21c900666f1a3e",
     "b8a803ee490dc9ad2135c3ad133582949524df69f8e706499c28b6a07d79ae6e"
   ],
-  "about": "1284b87a3d30cd5af9196b75665fe65e78c4f0f499b181947164fe72871eb76f"
+  "about": "1284b87a3d30cd5af9196b75665fe65e78c4f0f499b181947164fe72871eb76f",
+  "statement": "Let E be ℚ(√−d) with the roots of unity of order q₁ adjoined, and p a prime not split in ℚ(√−d). There are ϖ of valuation ρ_p and integral numbers λ_{e,j}, with λ_{e,0} units for odd e when p is inert, such that for every resolution of the identity by vectors u_j of Eⁿ, taken m_j times and integral above p, the theta product ∏ θ(u_j† z)^(m_j) times any integral series in the y(u_j† z) has the normal form: at ϖz it is an integral series times the exponential of ϖ^(p+1)/p times the combination Σ λ_{e,j} Γ_e^(p^j) of the couplings Γ_e of each place with its partner."
 }

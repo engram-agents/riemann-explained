@@ -24,5 +24,6 @@
     "64e726f755bcaf6be88944a2edd1e15f62fdc47c5dc696712cf8afdf391c6df9",
     "0fbe6220144d71098fb23fc5c5ae4e42f984d86581dd0411697325c978becb8e"
   ],
-  "about": "d363bed3af791b8b4dee28940fbc4aa2302cf85b560184af06f646f918793556"
+  "about": "d363bed3af791b8b4dee28940fbc4aa2302cf85b560184af06f646f918793556",
+  "statement": "Let E be ℚ(√−d) with the roots of unity of order q₁ adjoined, e a partner exponent at a prime p, τ an infinite place of E, and τ′ its partner, τ moved by the class of −p^e in Gal(E/ℚ(√−d)) = (ℤ/q₁)ˣ. Then τ(α)^(p^e) is congruent modulo π_p to the complex conjugate of τ′(α), for every integer α of E."
 }

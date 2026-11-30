@@ -54,5 +54,6 @@
     "2d34d4519be1c765368174048984e4cf0a8b1a0a68f68bbc73481038d908497a"
   ],
   "about": "cb11fb1f65dd818d65f70000f288ebb91d8c9dc7edca90bab7e56440e7c34a2c",
-  "final_read": "Kepler, for understandability; the comparison with the Lean is the second reader's (Halley)"
+  "final_read": "Kepler, for understandability; the comparison with the Lean is the second reader's (Halley)",
+  "statement": "For l in a marked set of primes above p, let the valuation ring of l carry a Frobenius cycle whose letters are the embeddings of the a-places inducing l or its conjugate, conjugated at the odd letters, with p not a unit, the scaling exponent of l equal to a times the number of even letters, and the size conditions of large degree, with a real parameter θ, for the rank k, the degree a and the least r with m ≤ p^r. Then the scaled Hecke operator Y at l keeps the module M of integral source forms, and for every j₀ the module Y M + p^(j₀) M has index in M dividing p^e for some e at most (3 times the divisor constant plus θ j₀) times the dimension of the source forms."
 }

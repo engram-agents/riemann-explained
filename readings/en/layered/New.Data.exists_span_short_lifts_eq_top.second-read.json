@@ -21,5 +21,6 @@
     "9d947fee96afe0d4ee3b40c4409d266e4d2c8b960d75ec945e33261d5973ca84",
     "7a7d7b081ac892f531a65c6928403528e3c5bd55a19c91085bb7599270d6d1ac"
   ],
-  "about": "81099a966ae0bdc6adb772f84c415b8e216711c32d599f7bfbae0c62f4297da4"
+  "about": "81099a966ae0bdc6adb772f84c415b8e216711c32d599f7bfbae0c62f4297da4",
+  "statement": "There are nonzero constants c(ϑ), of absolute value the product of the turn ratios up to a constant and a fixed power of the norm of the places of ϑ, such that the forms of principal level on Y₀ are spanned by forms y whose lifts c(ϑ)/c(1) times the chain of lifts of y for ϑ are integral at every prime not dividing that norm, for all twists ϑ, and whose chain of lifts for the trivial twist has all conjugates of its values of squared norm at most exp(x^202 b²)."
 }

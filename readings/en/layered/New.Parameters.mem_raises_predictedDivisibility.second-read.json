@@ -18,5 +18,6 @@
     "a23a840e1a77dd4166d62547d6bce9728a2e226752666410821f09d2c00a2c0f",
     "979229a84b9cde77102d4c8c77a9ffd80c52941de1a94f62e565fbd75f62274c"
   ],
-  "about": "fedb182c7ccb00f111f464a405f2dc7d3e8a971469df38118ba6e0e620760f90"
+  "about": "fedb182c7ccb00f111f464a405f2dc7d3e8a971469df38118ba6e0e620760f90",
+  "statement": "One lift at a prime p not split in ℚ(√−d). For the theta kernel from rank n to rank N with characters a, b, where the ranks and the weight of b give the lift weight (κ, e), and scale c times the jet scale, with c integral at p, at any level, a standard datum for δ = 1 multiplies the p-adic gauge by at most p^(−(D − f N³ (1 + log_p max(L, 1)))), where D is the predicted divisibility, f the number of infinite places, and L the number of boxes of κ in columns of height below N."
 }

@@ -25,5 +25,6 @@
     "57dc8c2abdba4e963706990428f0617110b2ebc17b464cef5ded5e37ec8f48a1",
     "1f5ca6e2153a1e70faa0f8f4ea3e5c8669e22bd72e047ef3e1b61fb8353b101b"
   ],
-  "about": "140d3401904825f7410e35ad178a5fa1f84ad9d1084d1f5ede8073049b7bcf27"
+  "about": "140d3401904825f7410e35ad178a5fa1f84ad9d1084d1f5ede8073049b7bcf27",
+  "statement": "Let X be a Kuga–Sato tower over R at a neat level, with R mapping into the integers of a place A, and Hecke operators T on its ℓ-adic cohomology that satisfy the word identity for coset sums of leg pull-backs; let ε identify ℂ with ℚ̄_ℓ compatibly with A. If a combination c(T) of words kills every vector of Hodge–Tate weight h for the decomposition group of A, then for every b in the Hecke algebra the element b c(τ), with c(τ) = Σ_L ε⁻¹(c_L) τ_L, is h-null: its Lefschetz sums in weight h vanish."
 }
