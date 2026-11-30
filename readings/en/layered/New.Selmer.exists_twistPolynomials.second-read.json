@@ -23,7 +23,7 @@
     "6ec1d6381db976511d1a33b24f6e47c0cb4b3df3f7a524d8f1dd3423f6907ab7",
     "4b22a82e1646e36d6e15e7840c6fce91f37245dff438fe9afef536fd3a7c39dc",
     "3e0b87f5ef8d02fd3edba15d35bba7f6b495891223b285e001f7e59dd760f711",
-    "653ac0259ed3089039317e5ced7a24fe78571919b8e31d0b058666b5c83cd65a",
+    "7a7909d4e9dea7e72bba50e4844919c3acb586749c32a623468246b77af68c4e",
     "d82b15ad849bf75bbd20661deacbf2ffe1363c4b3d267c5bf5b432d6ab903bd4"
   ],
   "not_opened": [
@@ -31,10 +31,10 @@
     "932845612957d30127fdf7669da1530e22a3a952589a4a335d879e3feaab3186"
   ],
   "about": "6ddfc006e8b256d1525da1fbdfe73301dd8bfe03aed0b2341639e58ce083955a",
-  "statement": "Let E be a CM field, ℓ a prime, O the integers of a finite Galois extension of ℚ_ℓ (v(ℓ) = 1, O/ℓ of length 1), S₀ a finite set of finite places, g₀ ∈ Gal(ℚ̄/E) inertial at a place of S₀ prime to ℓ, T_i and Y_k finitely many Selmer data and Stickelberger systems, and ℓ^μ a torsion level for the T_i. Then some s₀ ≥ 1 has: for rational δ > 0 with s₀ δ < 1 and all large L, there are an auxiliary set Q of at most s₀/2 primes, maps λ_𝔮 to ℤ/ℓ^L onto on inertia at 𝔮, from idele class characters of tame level 𝔮 trivial above ℓ, and polynomials P with points of valuation ≥ δ where v(P) ≤ β + s₀ δ (β = β_T or β_Y). For ℓ^L-th roots of unity ζ_𝔮, ψ = ∏ ζ_𝔮^(λ_𝔮) and z = (ζ_𝔮 − 1)_𝔮: a system's P(z) is ψ(Θ_Q), and if v(P(z)) < β_T + 1, Sel_Q(T_i ψ) with divisible coefficients has length ≤ v(P(z)).",
+  "statement": "Let E be a CM field, ℓ a prime with valuation v, v(ℓ) = 1, O the integers of a finite Galois extension of ℚ_ℓ, S₀ a finite set of finite places, g₀ ∈ Gal(ℚ̄/E) inertial at a place of S₀ prime to ℓ, T_i and Y_k finitely many Selmer data and Stickelberger systems, and ℓ^μ a torsion level for the T_i. Some s₀ ≥ 1 has: for rational δ > 0 with s₀δ < 1 and large L there are an auxiliary set Q of ≤ s₀/2 primes, continuous homomorphisms λ_𝔮 to ℤ/ℓ^L onto on inertia at 𝔮, and a polynomial P over ℤ̄_ℓ in the X_𝔮 per datum and system with v(P) ≤ β + s₀δ (β = β_T or β_Y) at a point with coordinate valuations ≥ δ. For ℓ^L-th roots ζ_𝔮, ψ = ∏ ζ_𝔮^(λ_𝔮) and z = (ζ_𝔮 − 1)_𝔮, a system's P(z) is ψ(Θ_Q), and if v(P(z)) < β_T + 1, the divisible Sel_Q(T_i ψ) has length ≤ v(P(z)) over large coefficient rings.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-11-30",
-    "sha256": "f526e55a2875e2dba1dea1a3738b90fc2843209720f39dba91a303b36e8523ea"
+    "sha256": "4885227bcd68f3aa68a08aa66572f300845280722c643a9192dc6139cd7be6ae"
   }
 }
