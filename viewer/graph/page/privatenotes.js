@@ -380,6 +380,68 @@ export function createDesk(opts = {}) {
     } catch (_e) { return null; }
   }
 
+  /* ---- put-APIs (profile part D): store exactly what a merge decided; no clock, no id source ---- */
+  const NOTE_KEYS = ["v", "id", "created", "updated", "anchor", "text", "copy_of"];
+  function putNote(record) {
+    let rec;
+    try {
+      if (!isObj(record) || unknownKeys(record, NOTE_KEYS)) throw new Bad("note");
+      if (record.copy_of === null) throw new Bad("copy_of");
+      rec = parseNote(record);
+      checkText(rec.text);
+    } catch (e) {
+      if (e instanceof Bad || e instanceof NotesError) throw fail("bad-note", "This note record is not valid, so nothing was saved.");
+      throw e;
+    }
+    need();
+    const stored = readStored(rec.id);
+    if (stored.state === "bad") throw fail("unreadable", "The stored note here cannot be read, so it was left as it is.");
+    const text = JSON.stringify(rec);
+    if (!(stored.state === "ok" && stored.raw === text)) writeVerified(noteKey(rec.id), text);
+    return clone(rec);
+  }
+  function putRecent(list) {
+    let out;
+    try {
+      if (!Array.isArray(list) || list.length > RECENT_MAX) throw new Bad("recent");
+      out = list.map((e) => {
+        if (!isObj(e) || unknownKeys(e, ["statement", "step", "at"])) throw new Bad("recent");
+        const base = parseRecentEntry({ statement: e.statement, step: null, at: e.at });
+        return { statement: base.statement, step: parseRef(e.step, true), at: base.at };
+      });
+      if (new Set(out.map((e) => e.statement)).size !== out.length) throw new Bad("recent");
+    } catch (e) {
+      if (e instanceof Bad) throw fail("bad-recent", "This recent list is not valid, so nothing was saved.");
+      throw e;
+    }
+    need();
+    const text = JSON.stringify(out);
+    if (readItem(RECENT_KEY) !== text) writeVerified(RECENT_KEY, text);
+    return clone(out);
+  }
+  function putStopped(value) {
+    let out = null;
+    if (value !== null) {
+      try {
+        if (!isObj(value) || unknownKeys(value, ["statement", "pin", "step", "at"]) || !isTime(value.at)) throw new Bad("stopped");
+        const a = parseAnchor({ statement: value.statement, pin: value.pin, step: value.step });
+        out = { statement: a.statement, pin: a.pin, step: a.step, at: value.at };
+      } catch (e) {
+        if (e instanceof Bad) throw fail("bad-stopped", "This stopped place is not valid, so nothing was saved.");
+        throw e;
+      }
+    }
+    need();
+    if (out === null) {
+      const had = readItem(STOPPED_KEY);
+      if (had !== null && had !== undefined) { try { storage.removeItem(STOPPED_KEY); } catch (_e) { throw unavailable("removing failed"); } }
+      return null;
+    }
+    const text = JSON.stringify(out);
+    if (readItem(STOPPED_KEY) !== text) writeVerified(STOPPED_KEY, text);
+    return clone(out);
+  }
+
   /* ---- export and import, section E of the design ---- */
   function exportAll() {
     need();
@@ -550,6 +612,6 @@ export function createDesk(opts = {}) {
     return out;
   }
 
-  return { addNote, updateNote, getNote, noteState, deleteNote, listNotes, attachNote, markOpened, recent, setStopped, stopped, exportAll, exportUnreadable, previewImport, importFile };
+  return { addNote, updateNote, getNote, noteState, deleteNote, listNotes, attachNote, markOpened, recent, setStopped, stopped, putNote, putRecent, putStopped, exportAll, exportUnreadable, previewImport, importFile };
 }
 export { parseNote as parseNoteRecord };
