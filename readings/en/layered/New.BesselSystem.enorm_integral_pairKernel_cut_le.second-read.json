@@ -1,0 +1,35 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "43e6e67dc47f9f9c8a4138aab2b9e24f718bcbfebf305912d61ceb657a18a843",
+  "steps": [
+    "944e1694eb7fc549155fd218bad0d693054e9d5fae8dc79f1d63286c4833e473",
+    "d80e66f8122e09100250f0e1cc18459021bc68fd7cd2c184cfa317404f322d8b",
+    "c62acc5a8344f643bc4f0d5c83103e7d7e61ea4a6710c078ee9b28bac93ee28f",
+    "c3b14b1674546ff1b4926b6b13d2426cef3f2dfbd03dc8ea107210a33380f458",
+    "8638893c042f0e98ba1946455b33f5cd5c36975e4471abdd2585156ec6df6b76"
+  ],
+  "uses": [
+    "4760e43dc0f2d1908e220ebf649406964972bbf7dad1705692afa6095dc74d01",
+    "5bda23a6536fe850e63b087f5ec1ca1a475b3193497fbdf9bb358fd6286e4e46",
+    "1e3885795d0ef7d5f1f526e72ea98f89d9366336c88206450b33d44aab95bd2a",
+    "8931ace93ffeacd932f928ed652db032282dfd952b1c78c1162e71249a4dcd19",
+    "ebf81312b3b764328b5e7e5b227f850923c08d9213a6c1d369dd98f4bac5f2e7",
+    "55f88df9b6144a6897a6256bde4f09eb13bbb5026cb5d7aa675e87146d2351ea",
+    "b3f78a8f5d23c8421b14b36e17be10b0d84817854dca8e2320745b29eb2ee599",
+    "2f522ceb8d0da39777307a8b78b2166798ad4c6ae8abcca9135a8c4950784ba1",
+    "531721f2d983bfd50a3de841fa72a8ca438a3a5a0a4bf456c756de8fe9770d1f"
+  ],
+  "not_opened": [
+    "5dc2693001c5f338a4adb7740d92cf7191f28043e8450dbfcfac7b4fba352c92",
+    "5a595d09db0beabad9fc3d479f28531057a4b9d5985ad3e3ead49b38f90b89ca"
+  ],
+  "about": "2a99359c9dbd5bbbdd2eb3e2bff82fe15b84039680a3d3d263b8b902797d24d2",
+  "statement": "Let X_v be Bessel systems with size parameter b, one for each place v of a finite set, for a shape with n frame vectors, and let γ_v be elements whose frame Gram matrices have positive Gram discriminant. Suppose some y′ has y′_v and γ_v⁻¹ y′_v in the box of radius ρ_v ≥ b^(6n+2) at every v. Let φ be measurable, of modulus at most 1, left invariant under the fixer of the frame at every place, with φ times the cut pair kernel W♭(y) ⊗ W♭(γ⁻¹y)^* zero unless every place of y lies in its box. Then φ times the cut pair kernel has compact support, and the Hilbert–Schmidt norm of its integral is at most the square root of the product over v of the pairing bounds of X_v at (γ_v, ρ_v), plus the integral of |φ| times the norm of the difference of the full and the cut pair kernels.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-11-30",
+    "sha256": "8a2ec4c46379d8368aad74d0ef6e16fdb6755526d7bf0acf610227ad6f16e5d1"
+  }
+}
