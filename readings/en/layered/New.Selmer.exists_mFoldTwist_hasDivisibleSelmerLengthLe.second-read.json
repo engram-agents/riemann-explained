@@ -1,0 +1,44 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "95ac528f56a13bf8b0368c491d5af35acfd88a6ec626bd06679d3cf93f4ffe70",
+  "steps": [
+    "f1eb452055551a2c78b800fb0c042843db0a6371772d3934de15146e7f2eb3a0",
+    "bb6ffd4e9015b59b6893dec41a69054b9c6bb2c0777de37fed2a548b5116602e",
+    "5c6a21cae02153d98fd4b7d6207b95850fe82f3071d146abe250764c685838be",
+    "c15fd3843017bdd11036251b678fd02e8413200dbab0afc370042fcef96017f3",
+    "f92bbc8a88a0815d49ba95a2754f618c2fb5a0a2d1695472ae3f35ce22193366"
+  ],
+  "uses": [
+    "46a15c98e98f087d37f3a3f528ffefd3bae990615f2b1b53e3ad04c3b5998594",
+    "48a2010889116960f776f701a3caa2a9000ba46520201446f8f07f2767460614",
+    "a0074d72eed587baff4b9556773b33ad8ac2bed6d52e3867cbd9c9b959d201a4",
+    "8592a52bf4ba2e91abb14345bf7036abcb731d16b5d127bc751fd64e83979005",
+    "b34735d1374aec122fd8f701c3620648cda06efb159012997f5fce29cc3e87ae",
+    "ea001b0b104dbbd8061de510d818a72e09e1129fd05e211ddc1bbc3b2c14edce",
+    "6d2b4bdee38a68f2cc64cf5d93b9b9947b43ab6368808055826b9b6caaac4b6f",
+    "c2c02ff00b5bc75a914680c8ebda37db354d1583660195dc21c30c10540934e2",
+    "30cc7ce12933660df8a99dfb2093555f48279494936781c2ba6828249c800e87",
+    "15ab720d35dd5e6c12035df47ce648b6e59505ccdf601cda2589565188b0c952",
+    "fdfa00c39ad836aa62bfac24b0df5af75cf0bf7eb7d4e3598f100a1b0a945dbb",
+    "b0fb96a29e6b52a41c4d8da206954022fc3ced58980e324aeb3afa3ae0e6a31d",
+    "c78c9204c313f0ac5ad5984b04f69e9109f9cce97953ca46219dd89fec054793",
+    "86c8a08fe809c2aef024dd1d9e6cacf88bd54620e19408599b53acf3e8699e4e",
+    "26b3728b7e9dbea3dbbd0299a4819b49b9d8049dd21cecba2e961383e264a923",
+    "64f54e19fe1d2847696aadd9634a918c7bc0f506cb7a5b4e3659691c665eccfd",
+    "ada382e716fa04388bacf819f7ca8834c39c0e1be61793fe42df0ce56864b244",
+    "3eac60c625e9aabec07119e448c59cddf3d03829f124d52b1812f2cdf8878f79",
+    "3a4a312bdacf86fda78ed750938217c34061c850df25cfbc8b8838c4a2774044",
+    "f2f09613e44b9a4ff366bf69a7872fe71112cf795a7c0cdfcb36922f9dbb168e",
+    "f9c2721147b3bdeffede9af5823ea4f40f76431b4b19fcdd814e9358fd70f47c",
+    "06b25fbc76c5b7e84d8208dc038a3c46f210a37a0838ad1bbeaa11f449a41546"
+  ],
+  "not_opened": [
+    "59b8bc885b164c7a19aff517c43bceb3ab6a7538c5153599e44fd5e752d06613",
+    "87fbf67aad9ff98479846fcdc224ffdd750a6335853edeea6c4c80d8c55bf9c2"
+  ],
+  "about": "5c91144905453324e526c106fb304c7f23d765f9caf741a2504d6425920218d7",
+  "statement": "For admissible data D (CM field E, f infinite places, rank r, m lifts), a prime ℓ with ℂ ≅ ℚ̄_ℓ and finitely many ℓ-adic Galois representations R_i of E like main summands, there is an m-fold twist τ such that, with e′_ℓ = (4f + 3) r v_ℓ(#GL(rt)) + 2^(−ℓ) (#GL(rt) = |∏_w GL_{rt}(𝔽_w)|, w chosen, t = 5r), each ϑ = τ^j, 1 ≤ j ≤ m, with ψ the avatar of ϑ⁻¹, satisfies: ψ is anticyclotomic, trivial above ℓ, of modulus Q auxiliary for the bad places (dividing ℓ p₀ p₁ N_D), with Σ_{w∈Q} v_ℓ(ψ(γ_w) − 1) ≤ e′_ℓ; each ψ R_i has a lattice whose crystalline Selmer group, zero at an inertial γ acting by a scalar, has length at most e′_ℓ; and each ratio |L(z, (νϑ^{±1})⁻¹)| / |L(z, ν⁻¹)| of partial L-values, for ν of weight −c (1 ≤ z ≤ t, z ≤ c ≤ 4b) ramified exactly at the chosen places, has v_ℓ ≤ e′_ℓ.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "3388f6049d457a89bd7da9fdcd1fd36a24c06efad0d1a2040a011316dbf33e5e"}
+}
