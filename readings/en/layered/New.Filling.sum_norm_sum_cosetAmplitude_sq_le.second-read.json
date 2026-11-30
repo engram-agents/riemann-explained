@@ -1,0 +1,45 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-11-30",
+  "order": "de974731b197c89fd06f51665df7c266b7e7665bec35b4c270f50df1e708ae5f",
+  "steps": [
+    "f611086865bc6a6029c1065a2f487ee6e9ca727fd8dd9ffe706fb0849a5bba33",
+    "b324b6bf54153f088700e4e1cbc4d94a582232bf8054cc44bad6eb5934b29f60",
+    "78b8b1bd49c2ec3938deaec10fe412461d99333414a72f33e758510c6daf1101",
+    "c82a3681e0ba847ec07912d07d86df8cf2e68e764a903954d586dfdc59aaa641",
+    "84e5bcbf62dc689d51360768123e0d93f2f2f5856db709065035b43a7a3c8c26",
+    "f7246bcfd8bd8055a1ced2e0b7fe7b0530bb8db81a8b414b561d139b64e20994"
+  ],
+  "uses": [
+    "071460a833be28efc8a1758f4d40af70e7a852ae2d1cb651e35a0c6ff17a2845",
+    "4ffd1e035b12e6d20d63c0781e2c4d43aabcee9126399d083791d9f635fc12d4",
+    "250681b744be58c4ac9e92aa44124c0f78e41c2d3fed4a7ea2904ce5a96abe79",
+    "7e9f7a39e39db6c7abf725ecc6380acd295beacde9705a894683ebd0e6d85766",
+    "d276107bc7e39d18c1db812f55cf1f5ce40b1c4669f6076a861f422839e6d707",
+    "e881a1be831cc271648f7047e5f77e19af983a321f2ab3ecf15ae679b91020ba",
+    "c941702c6c2abc7aa8a57cb0696950d1de1f5dd78a066d636f95c0f630c3b9fe",
+    "d7fcd7dcde09fe677fa2fedac9e6baacbe7f2e15a159524e4ea1340d4240d3b4",
+    "479a43b0476e86ff17906787a6b5737e858e1637b6dd10d06eab53b53a186d17",
+    "74fd36298403d025bdfdb3e548b183183599557ee1df79af4bb28e1349e42e17",
+    "6b1b3612a6aa89f8247d5c432cc4f3bfd3bf4dcfa2308d711ddd76a692789d84",
+    "9b86fd44de84d9a189dc765fdf6a4f1274d706e1e009c26ee32f19f6ad36a03c",
+    "397b52f930caf28b4e5107d31b8d50c846ada6088ac068bc96d921540cd07fe2",
+    "df38aaa8b743e499505975b2e3efd3b5e658c6992152653886d6f5e8d1b90d8b",
+    "ef3f6ceaf814f42c10afe252f752e7f4ab4308b245ac54b9e95a14d11b50d735",
+    "909e827ca62550fce6eef54bffe61565194d630737fcbde7094335f3f3dbd827",
+    "2ccdd41dc75e3af27bd23dea75eb6dd940ce5db5620badcb9464a2e1c8077d62"
+  ],
+  "not_opened": [
+    "2cfd62b7ab8f64eea70c2c4cfb556020f4a1eb4197d7243d9cbf8e24d0ef5b6b",
+    "b30be126531794526798553cc2bbc38b04c44da5bd930c30c637f344d50895b8",
+    "07864fcd4756eefa978a02fa1b07e929545d568b6ca4a77e9540278a84e30ad5"
+  ],
+  "about": "7900f6d8e2022cd16b6a4aa972a750772e2f5974a7e542414b16217d0f1910a5",
+  "statement": "Let S be an admissible filling over a CM field E with Weil data, size parameter b, ϱ hyperbolic planes, X₀ of rank k and prime N, and Sg a set of chosen places above p₀ with nonzero frame vectors ξ_w. Take finitely many distinct labels (c_i, c′_i, reduction of κ_i, σ_i), reductions fixing the ξ_w, σ_i in the floor group with last frame product t_i in a finite set T₀ of units and |t_i|² > N² at each infinite place, and a conjugation-stable finite set of places T off which T₀ and inverses, 1/M, 1/N, the lattice basis and inverse, and the translates of σ_i are integral. Then the squared norms of the sums, over ϱ-tuples p in T₀, of the coset sums for label i at w_(p, t_i) σ_i, added over i, are at most (1 + b⁻⁴) b^(−6k|Sg|) 𝒟_main U², 𝒟_main the main second moment, U the unipotent covolume.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "714a7063d56301c5eecaad7371332682a2d21c0240373f82f85fedded3d9811b"
+  }
+}
