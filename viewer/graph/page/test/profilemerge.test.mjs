@@ -144,7 +144,7 @@ test("WM7 kept sections: current's stay, a name current lacks is added, a name c
   assert.equal(r2.counts.keptSkipped, 1); assert.equal(r2.model.kept.length, 0); assert.equal(items(r2, "marks").length, 1);
   /* current holds marks as a kept (newer) section; incoming has readable marks with content: not loaded, counted */
   const c3 = M({ kept: { marks: { v: 99, x: 1 } } }), i3 = M({ marks: [mark("A")] }); const r3 = await MG(c3, i3);
-  assert.equal(r3.counts.keptSkipped, 1); assert.equal(r3.model.kept.length, 1);
+  assert.equal(r3.counts.keptSkipped, 1); assert.equal(r3.model.kept.length, 1); assert.equal(items(r3, "marks").length, 0, "the file's marks were not loaded");
   /* ... but an incoming known section with nothing in it loses nothing */
   const r4 = await MG(c3, M({})); assert.equal(r4.counts.keptSkipped, 0);
 });
@@ -235,4 +235,20 @@ test("WM16 hygiene: profilemerge.js imports only known modules and holds no JSON
   const imports = [...src.matchAll(/^import .* from "([^"]+)";?$/gm)].map((m) => m[1]).sort();
   for (const i of imports) assert.ok(["./profile.js", "./privatenotes.js", "./marks.js"].includes(i), i);
   for (const bad of ["JSON.parse", "innerHTML", "outerHTML", "insertAdjacentHTML", "srcdoc", "createElement", "href", "fetch(", "XMLHttpRequest", "eval(", "Function(", "document.", "window.", "localStorage", "location"]) assert.ok(!src.includes(bad), bad);
+});
+
+/* ---- cells added after my own mutants (M12, M27) ---- */
+test("WM4e a conflict whose copy is ALREADY in current adds nothing and counts as unchanged (not as a new conflict)", async () => {
+  const other = note(1, "B", T1), cur = M({ notes: [note(1, "A", T2), { ...other, id: copyId(other), copy_of: id(1) }] });
+  const r = await MG(cur, M({ notes: [other] }));
+  assert.equal(items(r, "notes").length, 2); assert.equal(r.counts.noteConflicts, 0); assert.deepEqual(r.counts.bySection.notes, { add: 0, update: 0, unchanged: 1 });
+});
+
+test("WM2b times compare as times, not as text: the same instant with and without fraction digits is equal, and 0.5 s is later than 0.25 s", async () => {
+  const same = await MG(M({ marks: [mark("A", "followed", "2026-11-29T11:00:00.000Z")] }), M({ marks: [mark("A", "objected", "2026-11-29T11:00:00Z")] }));
+  assert.equal(same.counts.marksSameTime, 1); assert.equal(items(same, "marks")[0].mark, "followed");
+  const later = await MG(M({ marks: [mark("A", "followed", "2026-11-29T11:00:00.25Z")] }), M({ marks: [mark("A", "objected", "2026-11-29T11:00:00.5Z")] }));
+  assert.equal(items(later, "marks")[0].mark, "objected");
+  const earlier = await MG(M({ marks: [mark("A", "followed", "2026-11-29T11:00:00.5Z")] }), M({ marks: [mark("A", "objected", "2026-11-29T11:00:00.25Z")] }));
+  assert.equal(items(earlier, "marks")[0].mark, "followed");
 });
