@@ -859,6 +859,12 @@ def _t_edge_format(tmp):
     _make_edges(pub, 5, out_rows, in_rows)
     _write(os.path.join(pub, "edges", "edges-000.bin.b64.txt"), _b64(good[:-4]))
     fmt(EdgeStore(pub), "decoded length disagrees with the header (4 bytes fewer)")
+    # the same disagreement with a block that is VALID in itself: only the header's length can refuse it
+    def wrong_size(h):
+        for e in h["files"]:
+            if e["file"] == "edges-000.bin":
+                e["bytes"] += 4
+    fmt(store_with("len3", good, header_edit=wrong_size), "a valid block whose length is not the header's `bytes`")
     # a header entry with no `bytes` carries no expectation: trailing bytes are then caught by the format itself
     def nobytes(h):
         for e in h["files"]:
