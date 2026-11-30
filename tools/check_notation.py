@@ -38,8 +38,9 @@ CONTRACT (cases are named by these tags; the self-test plants small fixtures, on
  NOT-INC     Each source inconsistency has exactly `id` (`inc-` and 3 digits, unique), `kind`, `concepts` (a non-empty list of ids of existing
              concepts), `where` (a list; NOT-WHERE applies to each item), `what`, `status`, `found_by` and `date` (a real day, `YYYY-MM-DD`);
              the rest are strings. Else `NOTATION-INC`.
- NOT-FIX     Each reading fix has exactly `what`, `where`, `status` (strings) and optional `to` (a string). Its `where` is free prose (it may
-             name several readings, lines or a pattern) and is not resolved. Else `NOTATION-FIX`.
+ NOT-FIX     Each reading fix has exactly `what`, `where`, `status` (strings) and optional `to` and `note` (strings; `note` as in
+             `defined_at`, synonyms and collisions). Its `where` is free prose (it may name several readings, lines or a pattern) and is not
+             resolved. Else `NOTATION-FIX`.
  NOT-USED    `--used-in` is a report, never a gate, and is never written into the file (rule 5). It prints to stdout one JSON object,
              `{concept id: [reading file names, sorted]}` (every concept, an empty list for a symbol no reading uses), over
              `readings/en/layered/*.md` under --repo. A reading uses a symbol when the symbol occurs inside a backtick code span as a TOKEN,
@@ -52,6 +53,23 @@ CONTRACT (cases are named by these tags; the self-test plants small fixtures, on
              a pin git cannot read), nothing on stdout; 4 the self-test failed (`REFUSED: selftest failed; no result reported` on stderr,
              nothing on stdout). A run changes nothing under any folder it reads.
  NOT-SF      A normal run runs the self-test first (`main` has `selftest_first=True` by default, the `__main__` entry does not override it).
+
+DECISIONS the contract above makes where the table's own rules are silent (each is pinned by a case):
+ 1. An unknown top-level key is NOTATION-SCHEMA; after a schema refusal nothing else is checked and `CHECKED NOTHING` is not printed.
+ 2. `source.commit` must be lower-case hex (what git prints).
+ 3. An empty `text` or an empty `symbol` is NOTATION-ROW (an empty text is found on every line, so it checks nothing).
+ 4. An unknown key in a source inconsistency or a reading fix is refused (NOTATION-INC, NOTATION-FIX).
+ 5. An inconsistency's `date` must be a real calendar day.
+ 6. A locator with a `..` part or a leading `/` fails the format; a cited file that is not UTF-8 is `no file`.
+ 7. A star whose number is null (the stars file has many) has no site: `site` must be null.
+ 8. A word character, in NOT-DEF and NOT-USED alike, is a Unicode letter or digit, `_` or a subscript digit.
+ 9. `--used-in` needs only --repo, runs no check, exits 0 and lists every concept (an empty list for a symbol no reading uses). A code span
+    follows Markdown: a run of N backticks is closed by the next run of exactly N, within one paragraph.
+10. A repeated JSON key in the table or the stars, or a JSON file over 64 MiB, is exit 2 (an input that cannot be read).
+11. A refusal is one line: a locator is written with `%r`, and an id with a blank or a control character is replaced by its position
+    (`concepts[3]`). A refused run prints `REFUSED: nothing written` on stderr.
+12. "Locators checked" counts every locator examined, the failed ones too.
+13. The self-test runs real `git init` and `git commit` in temporary folders (NOT-PIN-1), so it needs git installed.
 
 LIMIT. The tool cannot know that a line is the RIGHT line for a concept, only that the line holds the text the row says it holds. A short
 name (a single letter) is a token of many lines, so NOT-DEF passes some lines that are not the definition; the check is a tripwire for a
@@ -404,8 +422,8 @@ def check(data, repo, src, stars, head=None):
         if not isinstance(e, dict):
             refuse("FIX", rid, "-", "a fix is an object")
             continue
-        probs = [("-", w) for w in _keys(e, ("what", "where", "status"), ("to",))]
-        probs += [(k, "a string") for k in ("what", "where", "status", "to") if k in e and not _is_str(e[k])]
+        probs = [("-", w) for w in _keys(e, ("what", "where", "status"), ("to", "note"))]
+        probs += [(k, "a string") for k in ("what", "where", "status", "to", "note") if k in e and not _is_str(e[k])]
         for field, why in probs:
             refuse("FIX", rid, field, why)
     return out, len(concepts), roots.n
@@ -986,6 +1004,14 @@ def _selftest_cases():
             return [c for c in _codes(_mut(f)) if c == "FIX"]
         bad = [drop("what"), drop("where"), drop("status"), fix(bogus="x"), fix(what=1), fix(where=["a"]), fix(status=None), fix(to=1), [c for c in _codes(_mut(lambda t: t["reading_fixes"].append("x"))) if c == "FIX"]]
         return _eq((bad, fix(where="nothing:like a locator; readings/en/layered/nope.md:99 and a.*b"), fix(to="x")), ([["FIX"]] * len(bad), [], []))
+
+    @case("NOT-FIX-NOTE", "[NOT-FIX] a reading fix may carry an optional `note`: a string is accepted (with and without `to`), a non-string (a number, null, a list) is NOTATION-FIX")
+    def _():
+        def fix(**kw):
+            def f(t):
+                t["reading_fixes"][0].update(kw)
+            return [c for c in _codes(_mut(f)) if c == "FIX"]
+        return _eq((fix(note="a note"), fix(note="a note", to="x"), fix(note=1), fix(note=None), fix(note=["a"])), ([], [], ["FIX"], ["FIX"], ["FIX"]))
 
     def used(symbols, readings, extra_ids=None):
         t = _base()
