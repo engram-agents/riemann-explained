@@ -595,7 +595,7 @@ project's, Mathlib's for Mathlib names, and the toolchain's `lib/lean` for core 
 does. It prints one summary line per reading and one `UNRESOLVED` line per name the index does not declare, with up to
 three hints (names ending in the same last part; a hint is never taken). A private declaration resolves by its source
 name when exactly one private key has it. Exit 0 all resolve, 1 some unresolved, 2 usage error, no declarations, or a reading that cannot be read,
-4 self-test failed (`--selftest`). Index files that cannot be read are counted on the last line. Limits: a name in two
+4 self-test failed (`--selftest`). Index files that cannot be read, or are not a JSON object with a `decls` object, are counted on the last line. Run it after the repo check: markers that check refuses are skipped here. Limits: a name in two
 files counts as resolved; a structure field is not in the index, so it reports as unresolved.
 
 **`tools/build_layered_readings.py --readings DIR --ilean-dir DIR --src DIR --pin COMMIT --map-index FILE --out DIR [--for-publication]`**
