@@ -274,12 +274,17 @@ export function readProfile(text, opts) {
 /* ---- PART B: writing a profile file. The text is built, then read back with readProfile; anything that does not come back exactly is refused. ---- */
 const KNOWN_ORDER = ["marks", "notes", "bookmarks", "opened", "stopped", "settings"];
 
+const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
+/* plain data: an object or array with the ordinary prototype (or none); a Map, Set, RegExp, Date or class instance is not */
+const isPlainData = (o) => { const p = Object.getPrototypeOf(o); return p === null || p === Object.prototype || p === Array.prototype; };
+
 /* structural equality of two JSON-like values, iterative (no recursion on depth) */
 function sameValue(a, b) {
   const stack = [[a, b]];
   while (stack.length) {
     const [x, y] = stack.pop();
     if (x === null || y === null || typeof x !== "object" || typeof y !== "object") { if (!Object.is(x, y)) return false; continue; }
+    if (!isPlainData(x) || !isPlainData(y)) return false;
     if (Array.isArray(x) !== Array.isArray(y)) return false;
     const kx = Object.keys(x);
     if (kx.length !== Object.keys(y).length) return false;
@@ -307,23 +312,28 @@ function write(profile, opts) {
     if (!isPlain(proof)) return refuseWrite("bad-model");
     top.push('"proof":{"repo":' + JSON.stringify(proof.repo) + ',"commit":' + JSON.stringify(proof.commit) + "}");
   }
-  const members = [];
-  for (const n of KNOWN_ORDER) {
-    if (keptNames.has(n)) continue;
-    const v = hasOwn(sections, n) ? sections[n] : undefined;
-    if (n === "stopped" && v === null) continue;
-    const t = JSON.stringify(v);
-    if (typeof t !== "string") return refuseWrite("bad-model");
-    members.push(JSON.stringify(n) + ":" + t);
-  }
-  for (const k of kept) {
-    if (!isPlain(k) || typeof k.name !== "string" || typeof k.raw !== "string") return refuseWrite("bad-model");
-    members.push(JSON.stringify(k.name) + ":" + k.raw);
-  }
-  const text = "{\n" + top.join(",\n") + ',\n"sections":{\n' + members.join(",\n") + "\n}\n}\n";
-  const bytes = utf8Length(text);
+  for (const k of kept) if (!isPlain(k) || typeof k.name !== "string" || typeof k.raw !== "string") return refuseWrite("bad-model");
+  /* the text for a given source of known sections; null when a known section cannot be written */
+  const build = (src) => {
+    const members = [];
+    for (const n of KNOWN_ORDER) {
+      if (keptNames.has(n)) continue;
+      const v = hasOwn(src, n) ? src[n] : undefined;
+      if (n === "stopped" && v === null) continue;
+      const t = JSON.stringify(v);
+      if (typeof t !== "string") return null;
+      members.push(JSON.stringify(n) + ":" + t);
+    }
+    for (const k of kept) members.push(JSON.stringify(k.name) + ":" + k.raw);
+    return "{\n" + top.join(",\n") + ',\n"sections":{\n' + members.join(",\n") + "\n}\n}\n";
+  };
+  const first = build(sections);
+  if (first === null) return refuseWrite("bad-model");
+  const bytes = utf8Length(first);
   if (bytes > MAX_BYTES) return refuseWrite("too-big-to-save");
-  const back = readProfile(text);
+  /* a lone surrogate would become U+FFFD in a file: refuse before reading back */
+  if (LONE_SURROGATE.test(first)) return refuseWrite("bad-model");
+  const back = readProfile(first);
   if (!back.ok) return refuseWrite("bad-model");
   const d = back.report.dropped;
   if (d.fields !== 0 || d.items !== 0 || d.inProgress !== 0 || back.report.unreadable !== 0 || back.profile.unreadable.length !== 0) return refuseWrite("bad-model");
@@ -332,6 +342,9 @@ function write(profile, opts) {
   for (let i = 0; i < kept.length; i++) if (bp.kept[i].name !== kept[i].name || bp.kept[i].raw !== kept[i].raw) return refuseWrite("bad-model");
   for (const n of KNOWN_ORDER) if (!sameValue(hasOwn(sections, n) ? sections[n] : undefined, bp.sections[n])) return refuseWrite("bad-model");
   if (!sameValue(proof === undefined ? null : proof, bp.proof)) return refuseWrite("bad-model");
+  /* the final text is what writing the read-back gives: known sections in the reader's key order (idempotent) */
+  const text = build(bp.sections);
+  if (text === null || utf8Length(text) !== bytes) return refuseWrite("bad-model");
   return { ok: true, text, bytes };
 }
 
