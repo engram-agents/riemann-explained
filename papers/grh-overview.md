@@ -14,7 +14,7 @@
 
 **Theorem (1.4.69).** For every `N ≥ 1`, every Dirichlet character `χ` modulo `N`, and every complex `s` with `Re s > 1/2`: if `χ` is not principal or `s ≠ 1`, then `L(s, χ) ≠ 0`.
 
-From this the development also proves, through further lemmas this paper does not open: for every Dirichlet character `χ`, every zero of `L(s, χ)` with `0 < Re s < 1` has real part `1/2`; and every zero of `ζ` other than the trivial zeros `−2, −4, …` has real part `1/2`.
+From this the development also proves, through further lemmas this paper does not open (these two statements are taken from the source's README and main file, not from a reading of ours): for every Dirichlet character `χ`, every zero of `L(s, χ)` with `0 < Re s < 1` has real part `1/2`; and every zero of `ζ` other than the trivial zeros `−2, −4, …` has real part `1/2`.
 
 ## 2. The reduction to one inequality
 
@@ -36,14 +36,14 @@ with a constant `c_q` for which `R_q(x) → 0` when `d` is odd and prime to `q`.
 
 **Step 2: the one-sided bound (1.4.68).** For `18480 | q₀`, a prime `d ≡ q₀/2 − 1`, and `ε > 0`: `R_{q₀}(y) ≤ y^(−1/2+ε)` for all large real `y`. It follows from the bound at integers (Step 3) with `η = min(1/200, ε/7)`, by `R(y) ≤ R(⌊y⌋) + 26/y` and absorbing the constant into a spare `y^η`.
 
-**Step 3: the bound at integers (1.4.64).** For all large integers `x`, `R(x) ≤ (64 φ(q₀) + 3) x^(−1/2+6η)`.
+**Step 3: the bound at integers (1.4.64).** For `0 < η < 1/100` (Step 2's `η` is below `1/200`) and all large integers `x`, `R(x) ≤ (64 φ(q₀) + 3) x^(−1/2+6η)`.
 1. Take admissible data at the scale `x` (iv), with `log b ≤ 2x^η`, `m ≥ √x`, and a second cut-off `x₁` with `log x₁ ≥ x^(η/12)`.
 2. The prime number theorem far out makes both remainders at `x₁` at most `x^(−2)`.
-3. The bound at admissible data (Step 4) gives `R(x) ≤ φ(q₀) log⁶ b / m + |R(x₁)| + log b · |R₁(x₁)|`, and `log⁶ b / m ≤ 2⁶ x^(6η) / √x`.
+3. The bound at admissible data (Step 4) gives `R(x) ≤ φ(q₀) log⁶ b / m + |R(x₁)| + log b · |R₁(x₁)|`, with `R = R_{q₀}` and `R₁` the remainder for `q = 1`,, and `log⁶ b / m ≤ 2⁶ x^(6η) / √x`.
 
 **Step 4: the bound at admissible data (1.4.61).** The data choose two sets of infinite places of their field: the *a-places* `Φ_a`, those `≡ 1` modulo `q₀`, and the *b-places* `Φ_b`, which carry the weight `b`. The *total remainder* `rem` is the sum over the a-places of the prime sums less their expected mean, and `rem = a (#Φ_b (R(x) − R(x₁)) + #Φ_a R₁(x₁))`. Dividing the main inequality by `m a #Φ_b`, and using `#Φ_a / #Φ_b ≤ log b`, isolates `R(x)` up to the remainders at `x₁`.
 
-**Where the exponent `−1/2` comes from.** From the integer `m ∈ [√x, 2√x]` in the main inequality: the remainder is bounded by a power of `log b` over `m`, and the data can be chosen with `log b ≤ 2x^ε` for any fixed `ε > 0`.
+**Where the exponent `−1/2` comes from.** From the integer `m ∈ [√x, 2√x]` in the main inequality: the remainder is bounded by a power of `log b` over `m`, and the data can be chosen with `log b ≤ 2x^ε` for any fixed `ε` in `(0, 1/100)`.
 
 ## 3. The main inequality
 
@@ -71,26 +71,26 @@ The upper side carries the remainder; the lower side carries only the main amoun
 
 ## 4. The map: seven papers
 
-The main inequality rests on three theorems, and they on four further bodies of work. Each of the seven results below gets a paper. Six of them are the final statement of their part of the proof: no other result in the part uses them. The seventh (paper 4) is chosen as the statement a mathematician would name, as the note below explains. The *share* of a result is the fraction of the 22,422 results the final theorem rests on that it carries alone: every chain of uses from the final theorem down to them passes through it.
+The main inequality rests on three theorems, and they on further bodies of work. Seven results get a paper: the final theorem, the spine result of highest share in each chapter below it, and the top of the Galois branch. Six of them are the final statement of their part of the proof: no other result in the part uses them. The seventh (paper 4) is chosen as the statement a mathematician would name, as the note below explains. The *share* of a result is the fraction of the 22,422 results the final theorem rests on that it carries alone: every chain of uses from the final theorem down to them passes through it.
 
 | | Paper's star | Share | What it says |
 |---|---|---|---|
 | 1 | The final theorem (1.4.69) | 100% | This paper: the reduction (Section 2) and the main inequality (Section 3). |
-| 2 | Integral forms are long (5.1.25) | 45.3% | Theorem C: a family spanning almost all of the target cannot have both small covolume and small index. Rests on twists with small ratios, auxiliary forms, and the product formula: an algebraic number cannot be small at every infinite place and very divisible at the finite ones. |
-| 3 | Twists with few congruences (7.1.19) | 30.8% | The data have a regular family of `m`-fold twists, one for each prime `ℓ`, whose first `m` powers have ratios of `L`-values of height at most `x₁` and denominators within a budget. Behind Theorem C. |
-| 4 | Spherical compatibility, all ranks (no number yet) | 13.6%, carried by the odd-rank result under it | Eigenforms on the definite unitary group have attached `ℓ`-adic Galois representations, good with the right Hodge–Tate jumps where the form is spherical. Behind the twists of paper 3. *See the note below.* |
+| 2 | Integral forms are long (5.1.25) | 45.3% | Theorem C: a family spanning almost all of the target cannot have both small covolume and small index. Rests on twists with small ratios and on auxiliary forms. In our reading (not stated in the Lean), the lower bound is a product-formula argument: a nonzero algebraic number cannot be small at every infinite place and very divisible at the finite ones. |
+| 3 | Twists with few congruences (7.1.19) | 30.8% | The data have a regular family of `m`-fold twists, one for each prime `ℓ` and isomorphism `ι : ℂ ≃ ℚ̄_ℓ`, whose first `m` powers have inverse ratios of `L`-values of height at most `x₁` and denominators within a budget. Behind Theorem C. |
+| 4 | Spherical compatibility, all ranks (no number yet) | 13.6%, carried by the odd-rank result under it | Over a CM field with Weil data, eigenforms on the definite unitary group have attached `ℓ`-adic Galois representations, unramified or crystalline with the right Hodge–Tate jumps where the form is spherical. Behind the twists of paper 3. *See the note below.* |
 | 5 | The cost of one lift (6.1.63) | 4.5% | For a regular family of twists, the ratio of Gram determinants of the untwisted and twisted lifts has bounded height. Behind Theorem C. |
-| 6 | Divisibility of the composite lift (3.4.257) | 3.8% | At every prime, a module of integral ramified source forms of small index on which the composite lift is divisible by the prime to at least the gain (`m` times the local prime sums) less an allowed loss. Behind Theorem A (b). |
-| 7 | The spreading theorem (4.1.63) | 2.0% | One translate of the Poincaré map has a small preimage of any small space of target forms. Behind Theorem B. |
+| 6 | Divisibility of the composite lift (3.4.257) | 3.8% | At every prime `p`, a module of integral ramified source forms of small index on which the composite lift, for every twist of level prime to `p` and every chain datum, is divisible by `p` to at least the gain (`m` times the local prime sums, plus a correction term) less an allowed loss; the losses satisfy `Σ err(p) log p ≤ f a log³ b`. Behind Theorem A (b). |
+| 7 | The spreading theorem (4.1.63) | 2.0% | For any space `F` of target forms with share `α` of the target, one translate of the Poincaré map has a preimage of `F` of dimension at most about `(1 + α)/2` of the source; so a small `F` misses most of that translate's image. Behind Theorem B. |
 
 **How they hang together.**
 - Theorem B (1.4.59) rests on paper 7.
 - Theorems A (a) and A (b) rest on the seesaw identity (3.3.411), which turns the lower chain of lifts of a Poincaré series into a composite lift; A (b) also rests on paper 6.
 - Theorem C is paper 2, and rests on papers 3 and 5; paper 3 rests on paper 4 through the Selmer bounds of its one-prime lemma.
 
-**The note on paper 4.** Odd rank is reduced to its split case and is used by two results of its part. Both lead up to a statement for every rank: eigenforms on the definite unitary group of any rank have attached representations with the same local properties. The source compares that statement with the Galois representations attached to conjugate self-dual cuspidal representations of `GL_n` (Shin; Chenevier–Harris; Barnet-Lamb–Gee–Geraghty–Taylor). It is used by seven results, three of them in chapter 7. It is not on the spine: the avatars of Hecke characters reach chapter 7 from the odd-rank result without passing through it, so it does not carry the odd-rank result alone. So the paper hangs on the all-ranks statement, and its share is carried by the odd-rank result under it, which is on the spine. The all-ranks statement needs its own reading before the paper is written.
+**The note on paper 4.** Odd rank is reduced to its split case and is used by two results of its part. Both lead up to a statement for every rank: eigenforms on the definite unitary group of any rank have attached representations with the same local properties. The source calls that statement a weak analogue of the Galois representations attached to conjugate self-dual cohomological cuspidal representations of `GL_n` (Shin; Chenevier–Harris; Barnet-Lamb–Gee–Geraghty–Taylor): forms on definite `U(n)`, given Weil data, with local compatibility only at spherical places. By the source's table of uses, it is used by seven results, three of them in chapter 7. It is not on the spine: the avatars of Hecke characters reach chapter 7 from the odd-rank result without passing through it, so it does not carry the odd-rank result alone. So the paper hangs on the all-ranks statement, and its share is carried by the odd-rank result under it, which is on the spine. The all-ranks statement needs its own reading before the paper is written.
 
-**Status.** A paper is written only when every spine result under its star has a reading checked by two agents. Papers 1 and 5 can be written now; the others wait for readings in progress.
+**Status.** Each spine result belongs to the nearest of the seven stars above it. A paper is written only when every spine result belonging to its star has a reading checked by two agents. Papers 1 and 5 can be written now; the others wait for readings in progress.
 
 ---
 
