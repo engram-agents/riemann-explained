@@ -12,7 +12,7 @@ The two outer terms differ only by `(n/d_T) · m · rem`. So the chain says that
 
 Both bounds measure the same family:
 - Theorems A (a) and B supply independent target forms `s𝔭 φ`, at least `(1 − 4/b²) d_T` of them. Each `φ` is integral, and each lift is short at every conjugate `σ`: `‖Θ₁ s𝔭 φ‖²_σ ≤ exp(main − m · rem + f a log⁴ b)`.
-- Hadamard's bound turns those lengths into the covolume bound `V`, and Theorem A (b) bounds their index `δ`.
+- Hadamard's bound turns those lengths into the covolume bound `V`, and Theorem A (b), with Theorem B's count of translates, bounds their index `δ`.
 - Theorem C says that any independent family of that many target forms, with covolume at most `c` and index at most `δ`, has `c + 2δ ≥ d_T (main − 3 f a log⁴ b)`: integral forms are long.
 
 Applied to the one family, the short upper bound and the long lower bound meet, and only `m · rem` separates them. The rest of this page says what each of these letters is.
