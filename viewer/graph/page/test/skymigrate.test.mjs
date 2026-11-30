@@ -163,3 +163,20 @@ test("K13 hygiene: only marks.js is imported; no markup, link, network or global
   const code = src.replace(/\/\*[\s\S]*?\*\//g, "");
   for (const bad of ["innerHTML", "outerHTML", "document", "window", "fetch", "eval(", "Function(", "location", "href", "localStorage", "sessionStorage", "XMLHttpRequest"]) assert.ok(!code.includes(bad), bad);
 });
+
+/* round 0 (my read of the fairy's code): two gaps the first cells left. */
+test("K14 only a STRING word is a word: an array, an object, a name that is on Object.prototype and a __proto__ key are kept raw, never placed and never read as a word", () => {
+  const s = new Store(); s.m.set(SKY_KEY, '{"0":["understood"],"1":{"toString":1},"2":"constructor","3":"toString","__proto__":"objected","4":"understood"}');
+  const r = mig(s).run(); assert.equal(r.ok, true); assert.equal(r.placed, 1); assert.equal(r.unplaced, 5);
+  assert.deepEqual(listed(s), [["Name.s4", "followed", SENTINEL]]);
+  const u = unplaced(s); assert.deepEqual(Object.keys(u.marks).sort(), ["0", "1", "2", "3", "__proto__"]); assert.deepEqual(u.marks[0], ["understood"]); assert.equal(Object.getPrototypeOf(u.marks), Object.prototype);
+  const t = mig(sky({ 0: "understood" }), { names: [5] }).run(); assert.equal(t.ok, true); assert.equal(t.placed, 0); assert.equal(t.unplaced, 1);
+});
+
+test("K15 the unplaced record and the flag are READ BACK: a browser that silently drops the write is ok:false with the flag unset, never ok:true with the raw marks lost", () => {
+  for (const dropKey of [UNPLACED_KEY, MIGRATED_KEY]) {
+    const s = sky({ 0: "understood", 1: "in progress" }); const real = s.setItem.bind(s); s.setItem = (k, v) => { if (k === dropKey) return; return real(k, v); };
+    const r = mig(s).run(); assert.equal(r.ok, false, dropKey); assert.equal(typeof r.code, "string"); assert.equal(s.m.has(MIGRATED_KEY), false, dropKey);
+    s.setItem = real; const again = mig(s).run(); assert.equal(again.ok, true); assert.deepEqual(unplaced(s).marks, { 1: "in progress" }); assert.deepEqual(listed(s), [["Name.s0", "followed", SENTINEL]]);
+  }
+});
