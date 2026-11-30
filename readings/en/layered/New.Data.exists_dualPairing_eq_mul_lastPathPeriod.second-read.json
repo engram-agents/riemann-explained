@@ -1,0 +1,29 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "a0046758ea13931787aa705e43c644e8bf662d4778d73ded0ff0e0d7fad07c35",
+  "steps": [
+    "26a52d3bc5810adce0185ebf8f40e0929c03906728996e915762b54a118ffee7",
+    "5e1084cf859e0107725cc62399aba320d3583db16a7a94a5b4f19800e6a8b4a7",
+    "73b8f3523edf06374cb6afdb0e42af35f85c9cc4001729434b09dd97afb6b17a"
+  ],
+  "uses": [
+    "3005f7c23a79fe01057d05a3a769c61902b64c521fdb6e7a220f2c8468a4932f",
+    "8708ea16dcfbad08439757328b99a7a487f4d2db9812f7e64948925fe82fe96e",
+    "9d2a2080b10b78609b094a3d7552867d37c204eabfd986b31d4596d6e8c05028",
+    "890994a546f620ec133f350aee21ce9e27aa69ff598696165e57f444de971843",
+    "1f78081b619be04e164bbd20af3aa4e1beefd5d548318910d5ae6b735b304917",
+    "adaaf35458a9fd14683c5d997a986685ba3cb1c486bdc342d1fb1acc634f71dd",
+    "54e3bcd0619da7095800fcd8ab5a56815174363c914cb4ba193b5ff4f96a3a47",
+    "0e621b6b38f9ca4fa4bf9255972f5867699f08a9d55aeb72e559dfcdd70e6b6a",
+    "8f67b6fce46065f16de49d6ea4487a67b900f4aec4bc417796d17c0c8a41a63b"
+  ],
+  "not_opened": [
+    "1193ee909a1b3307f44555107664517fc830c49bd7e8e5167b1506375f01e127",
+    "4d423b418d322c1bd56986cca694afb906d418f38367d9f43d51cd901dcd1dad"
+  ],
+  "about": "b15a012eb23737e90355dca2dadd82f17d01f7c868e3c332ca5fc261ad9413bb",
+  "statement": "For admissible data D with m lifts there are numbers c ϑ ≠ 0, one for each m-fold twist ϑ, with ‖c ϑ‖² equal to f(ϑ)² times a real constant and a fixed integer power of N(ϑ), the product of the norms of the places of the modulus of ϑ, where f is the product over i, j < m of the turn ratios turnRatio i j; path data Ψ ϑ on the last path, with values sums of at most lastPathBound ϑ roots of unity; and a number η′ and a linear map res from the forms of level 𝔟 at Ỹ^m_0 onto the forms of principal level on Y₀, such that for every ϑ, such form φ, finite point x of Y_m and vector v of the dual weight, the pairing of v with the value at x of (c ϑ / c 1) · lowerChain ϑ (res φ) is η′ · lastPathPeriod (Ψ ϑ) (δ_x(v), φ), δ_x(v) the delta form with value v on the class of x.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "49d67e0456bcc52ed03cc57576c4a4a3de90dc1efe5780fbd96ee0dcf97b14b5"}
+}
