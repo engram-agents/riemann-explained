@@ -1,5 +1,5 @@
 /* skymigrate.js: migration "v0" of the sky page's own marks (key sky.marks, keyed by star INDEX) into the Reader's Desk marks store. A plain ES module: a leaf, its only import is marks.js; no timers.
-   What it touches: the storage object it is GIVEN, nothing else; no network door and no page access. It reads sky.marks and never changes or removes it.
+   What it touches: the storage object it is GIVEN, nothing else; no network door and no page access. It reads sky.marks and never changes or removes it. That is load-bearing: an entry that is not kept (a shape the sky never writes, an over-cap map, a record the store already holds) survives only in sky.marks, and the flag stops a retry, so nothing else may clear sky.marks.
    It writes only marks (through marks.js), UNPLACED_KEY and MIGRATED_KEY. The flag MIGRATED_KEY is written LAST, only after every put landed, so a failed run is simply run again.
    It places marks only when the build's node_order_sha256 is beta 0's (BETA0_SHA) and names is an array: index -> names[index], understood -> followed, not sure -> unsure, objected -> objected, time SENTINEL (older than every real mark), step null.
    Everything it cannot place goes into UNPLACED_KEY exactly as read (raw key, raw value), and is never dropped. A sky mark never overwrites a mark the store already holds, except that a mark this migration placed earlier counts as its own work.
@@ -28,6 +28,10 @@ function utf8Length(s) {
     else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length && s.charCodeAt(i + 1) >= 0xdc00 && s.charCodeAt(i + 1) <= 0xdfff) { n += 4; i += 1; } else n += 3;
   }
   return n;
+}
+/* a stored record that parses and has no marks carries nothing to protect */
+function isEmptyRecord(text) {
+  try { const o = JSON.parse(text); return o !== null && typeof o === "object" && !Array.isArray(o) && o.marks !== null && typeof o.marks === "object" && !Array.isArray(o.marks) && Object.keys(o.marks).length === 0; } catch (_e) { return false; }
 }
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const isQuota = (e) => !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || e.code === 1014);
@@ -103,9 +107,16 @@ export function createSkyMigration(options) {
       }
       let kept = unplacedMap.size;
       if (kept > 0) {
-        const text = JSON.stringify({ v: 1, node_order_sha256: hashOk ? BETA0_SHA : null, marks: Object.fromEntries(unplacedMap) });
-        /* over the cap: store nothing (sky.marks stays, so nothing is lost) and say how many could not be kept */
-        if (kept > UNPLACED_MAX_KEYS || utf8Length(text) > UNPLACED_MAX_BYTES) { notKept += kept; kept = 0; } else writeChecked(UNPLACED_KEY, text);
+        /* the key count is compared first, so a map over the cap is never serialised; then the text; then what the store already holds */
+        if (kept > UNPLACED_MAX_KEYS) { notKept += kept; kept = 0; } else {
+          const text = JSON.stringify({ v: 1, node_order_sha256: hashOk ? BETA0_SHA : null, marks: Object.fromEntries(unplacedMap) });
+          if (utf8Length(text) > UNPLACED_MAX_BYTES) { notKept += kept; kept = 0; } else {
+            /* the migration never overwrites a record the store already holds (Load may have put the other browser's there): only a missing key, a record with no marks, or its own earlier identical write is written */
+            const have = storage.getItem(UNPLACED_KEY);
+            if (have === null || have === undefined || isEmptyRecord(have)) writeChecked(UNPLACED_KEY, text);
+            else if (have !== text) { notKept += kept; kept = 0; }
+          }
+        }
       }
       writeChecked(MIGRATED_KEY, JSON.stringify({ v: 1 }));
       return { ok: true, ran: true, placed, unplaced: kept, notKept, mismatch: !hashOk, skyUnreadable };
