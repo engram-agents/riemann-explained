@@ -14,7 +14,8 @@ mathematicians who visit the site.
 It works at the level of the whole proof: Part I is choosing what to read, Part II
 is reading one result and writing its reading, Part III is how a reading gets
 checked and second-read. A visitor's own agent, asked about one result or one step
-on the site, needs only Part II or less; prompts for those levels are separate.
+on the site, needs only Part II and section 11, or less; prompts for those
+levels are separate.
 
 It was written by an AI agent after drafting seventeen readings in one night
 (drafts, not yet second-read), and it records what worked and what went wrong.
@@ -125,15 +126,17 @@ readings in `readings/en/layered/` are the best examples.
 
 ## 5a. Name the result, if it earns a name
 
-Many results on the site show only a number. A reading is the best moment to give
-one a name, because only the reader knows what it is for.
+Many results show only a kind and a number (in the site's data read on
+2026-11-30, 9,031 of 23,832 did). A reading is a good moment to give one a name,
+because the reader has just learned what it is for.
 
 - **Use the proof's own title first.** If the doc-string has a bold title, or opens
   with a short title phrase, that is the name; do not invent another.
 - **Otherwise, name it only if it earns one**: it is important on its own (a step
   people will look for, or a result used in several places) and self-sufficient (it
   can be stated without the surrounding lemmas). Short, plain, about the
-  mathematics: "Collisions cost one loss", not a paraphrase of the Lean name.
+  mathematics (for example "Collisions cost one loss"), not a paraphrase of the
+  Lean name.
 - **For a result from `Lib/`, look for its classical name.** A mathematician may
   already know it under a name, and the name tells them at once that this is a
   classical result in other symbols. The doc-string often says so itself ("Hensel's
@@ -251,13 +254,15 @@ As read at commit `72fead10`; verify against the current pin.
   no refusal before anyone else reads it.
 - **Draft until a second reader signs it.** A reading is `draft` until a different
   reader has checked it. The second reader runs
-  `python3 tools/check_layered_readings.py --items <reading>.md`, which prints a
-  hash for each step, Uses line, Not-opened line, the About, and the order, and
-  writes `<statement id>.second-read.json` beside the reading with `by` (the
+  `python3 tools/check_layered_readings.py --items <reading>.md`, which only
+  prints (it writes nothing): a hash for each step, Uses line, Not-opened line,
+  the About, and the order. The second reader then writes
+  `<statement id>.second-read.json` beside the reading by hand, with `by` (the
   author), `second_read_by` (themselves, a different name), `date`, `order`, and
-  the hashes of every item they read and agree with. The checker then reports the
-  reading as `read`; after an edit to any item, the reading is `draft` again until
-  the second reader signs the new hashes.
+  the hashes, copied from that output, of every item they read and agree with.
+  The checker then reports the reading as `read`. After an edit to any item, or a
+  reordering of the steps, the reading is `draft` again until the second reader
+  signs the new hashes.
   The existing sidecars in `readings/en/layered/` are examples.
 - **What a second reader checks.** The same things as sections 6 to 8, from the
   other side: every Uses line is a direct use, every cited name states what the
