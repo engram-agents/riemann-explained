@@ -142,8 +142,9 @@ def _decode_block(text, hdr, bn):
     cleaned = b"".join(text.split())
     if len(cleaned) % 4 == 1:
         raise _Bad()
+    pad = b"" if b"=" in cleaned else b"=" * (-len(cleaned) % 4)    # as atob: a text that holds an `=` is never padded further
     try:
-        raw = base64.b64decode(cleaned + b"=" * (-len(cleaned) % 4), validate=True)
+        raw = base64.b64decode(cleaned + pad, validate=True)
     except ValueError:
         raise _Bad()
     want = hdr["sizes"].get("%03d" % bn)
@@ -168,7 +169,8 @@ def _slice(lst, k):
 class EdgeStore:
     """The edge store of one atlas pub folder. `get(i)` returns `{"ok": True, "rests": [[star, flag], ...], "usedBy": [...]}` or
     `{"ok": False, "why": "range" | "load" | "format"}`; it never raises and never returns a partial list. A format failure is
-    never kept; a load failure is never kept either, so a retry can work (the file may be back)."""
+    reported, never a partial list (rests.js keeps a format failure in its cache, this class keeps no failure at all); a load
+    failure is never kept, so a retry can work (the file may be back)."""
 
     def __init__(self, pub):
         self.pub = pub
@@ -285,7 +287,8 @@ class Sky:
         return None, "%s is not a star" % name
 
     def record(self, i):
-        """[file, first_line, statement_last_line, text, int] of star i."""
+        """[file, first_line, statement_last_line, text, int] of star i, or None when the record is null (no source record).
+        A record of any other wrong shape is a SkyError."""
         b = i // BLOCK_STARS
         if b not in self._blocks:
             p = os.path.join(self.pub, "lean", "%03d.json" % b)
@@ -298,6 +301,8 @@ class Sky:
             rec = self._blocks[b][i % BLOCK_STARS]
         except (IndexError, TypeError, KeyError):
             raise SkyError("lean/%03d.json has no record for star %d" % (b, i))
+        if rec is None:
+            return None
         if not (isinstance(rec, list) and len(rec) >= 4 and isinstance(rec[0], str) and _is_int(rec[1]) and _is_int(rec[2]) and isinstance(rec[3], str)):
             raise SkyError("lean/%03d.json: the record of star %d is not [file, first_line, statement_last_line, text, ...]" % (b, i))
         return rec
@@ -434,7 +439,7 @@ def _inside(path, root):
         return False
 
 
-def _parse(argv, valued, flags=()):
+def _parse(argv, valued):
     """(positionals, options) or an error string. Every option in `valued` takes the next argument."""
     pos, opts, k = [], {}, 0
     while k < len(argv):
@@ -456,6 +461,88 @@ def _err(msg):
     print(msg, file=sys.stderr)
 
 
+def _gather_kit(sky, pub, src, name):
+    """Step 1 of `kit`: everything the kit shows, as a dict, or an exit status (int) after one message. Nothing is printed or written.
+    A null record (no source record) is handled here: for the star itself it is a refusal, for a star its proof uses it is a use
+    whose record is None."""
+    i, why = sky.find(name)
+    if i is None:
+        _err("NOT A STAR: " + why)
+        return 1
+    sid = sky.public(i)
+    rec = sky.record(i)
+    if rec is None:
+        _err("no source record for %s" % sid)
+        return 1
+    file, first, stmt_end, text = rec[:4]
+    if os.path.isabs(file) or ".." in file.replace("\\", "/").split("/"):
+        raise SkyError("the record of star %d names a source file outside the source folder: %s" % (i, file))
+    try:
+        with open(os.path.join(src, file), encoding="utf-8") as f:
+            lines = f.read().split("\n")
+    except (OSError, UnicodeDecodeError) as e:
+        _err("readkit: cannot read the source file %s: %s" % (os.path.join(src, file), e))
+        return 2
+    a, b = proof_window(lines, stmt_end)
+    if b < a:
+        _err("readkit: no proof lines follow line %d of %s (a statement with no indented proof): no kit for %s" % (stmt_end, file, sid))
+        return 1
+    edges = EdgeStore(pub).get(i)
+    if not edges["ok"]:
+        _err("readkit: the edge store cannot be read for star %d (%s)" % (i, edges["why"]))
+        return 2
+    rests, used_by = edges["rests"], edges["usedBy"]
+    proof_uses = [(s, f, sky.record(s)) for s, f in rests if f & 2]
+    # a definition is decided from the record's text and the display name; with no record, from the display name alone
+    defs = [(s, f, r) for s, f, r in proof_uses if is_definition(r[3] if r else "", sky.display(s))]
+    return {"i": i, "sid": sid, "file": file, "first": first, "stmt_end": stmt_end, "text": text, "lines": lines, "a": a, "b": b,
+            "rests": rests, "used_by": used_by, "defs": defs, "uses": [u for u in proof_uses if u not in defs],
+            "steps": step_ranges(lines, a, b)}
+
+
+def _print_kit(sky, kit):
+    """Step 2 of `kit`: print the kit."""
+    lines, a, b, steps, uses, defs = kit["lines"], kit["a"], kit["b"], kit["steps"], kit["uses"], kit["defs"]
+    print("STAR %d %s [%s]" % (kit["i"], kit["sid"], sky.display(kit["i"])))
+    print("FILE %s  statement %d-%d  proof %d-%d\n" % (kit["file"], kit["first"], kit["stmt_end"], a, b))
+    print(kit["text"].strip() + "\n\nPROOF")
+    for n in range(a, b + 1):
+        print("%5d  %s" % (n, lines[n - 1]))
+    print("\nSTEPS (%d; each range starts at a top-level comment or tactic line)" % len(steps))
+    for k, (x, y) in enumerate(steps, 1):
+        hint = next((lines[n - 1].strip() for n in range(x, y + 1) if lines[n - 1].strip()), "")
+        print("%3d. lines %d-%d  %s" % (k, x, y, hint[:90]))
+    print("\nUSES (proof bit; %d of %d rests-on; S+P = also in the statement)" % (len(uses), len(kit["rests"])))
+    for s, f, rec in uses:
+        mark = "S+P" if f == 3 else "P"
+        if rec is None:
+            print("- %s %s [%s] (no source record)" % (mark, sky.public(s), sky.display(s)))
+        else:
+            print("- %s %s [%s] (%s:%s)\n    %s" % (mark, sky.public(s), sky.display(s), rec[0], rec[1], first_sentences(doc_of(rec[3])) or "(no doc-string)"))
+    print("\nNOTATION (definitions the proof unfolds or names): " + ", ".join("%s [%s]" % (sky.public(s), sky.display(s)) for s, _f, _r in defs))
+    print("\nUSED BY: " + ", ".join("%s [%s]" % (sky.public(s), sky.display(s)) for s, _f in kit["used_by"][:12]))
+
+
+def _build_skeleton(sky, kit):
+    """Step 3 of `kit`: (skeleton text, refusals of the repository checker on it). Nothing is written to the output folder."""
+    uses_lines = []
+    for s, _f, rec in kit["uses"]:
+        d = doc_of(rec[3]) if rec else ""
+        title = re.match(r"\*\*(.+?)\*\*", d)
+        label = title.group(1).rstrip(".").strip() if title else sky.public(s).split(".")[-1]
+        uses_lines.append("- TODO %s: TODO {lean %s}" % (label, sky.public(s)))
+    md = ["## What this proof uses"] + uses_lines + ["", "## Proof"]
+    md += ["%d. TODO {lean lines %d-%d}" % (k, x, y) for k, (x, y) in enumerate(kit["steps"], 1)]
+    md += ["", "## About this proof", "TODO", "", "## Not opened", "- TODO", ""]
+    skeleton = "\n".join(md)
+    with tempfile.TemporaryDirectory(prefix="readkit-") as tmp:      # the skeleton must pass the repository checker before it is written
+        probe = os.path.join(tmp, "skeleton.md")
+        with open(probe, "w", encoding="utf-8") as f:
+            f.write(skeleton)
+        refusals, _report = _load_checker().check_reading(probe, statement_id=kit["sid"])
+    return skeleton, refusals
+
+
 def cmd_kit(name, pub, src, out):
     for root, rn in ((pub, "--pub"), (src, "--src")):
         if _inside(out, root):
@@ -463,76 +550,23 @@ def cmd_kit(name, pub, src, out):
             return 2
     try:
         sky = Sky(pub)
-        i, why = sky.find(name)
-        if i is None:
-            _err("NOT A STAR: " + why)
-            return 1
-        file, first, stmt_end, text = sky.record(i)[:4]
-        if os.path.isabs(file) or ".." in file.replace("\\", "/").split("/"):
-            raise SkyError("the record of star %d names a source file outside the source folder: %s" % (i, file))
-        try:
-            with open(os.path.join(src, file), encoding="utf-8") as f:
-                lines = f.read().split("\n")
-        except (OSError, UnicodeDecodeError) as e:
-            _err("readkit: cannot read the source file %s: %s" % (os.path.join(src, file), e))
-            return 2
-        a, b = proof_window(lines, stmt_end)
-        sid = sky.public(i)
-        if b < a:
-            _err("readkit: no proof lines follow line %d of %s (a statement with no indented proof): no kit for %s" % (stmt_end, file, sid))
-            return 1
-        edges = EdgeStore(pub).get(i)
-        if not edges["ok"]:
-            _err("readkit: the edge store cannot be read for star %d (%s)" % (i, edges["why"]))
-            return 2
-        rests, used_by = edges["rests"], edges["usedBy"]
-        proof_uses = [(s, f) for s, f in rests if f & 2]
-        defs = [(s, f) for s, f in proof_uses if is_definition(sky.record(s)[3], sky.display(s))]
-        uses = [u for u in proof_uses if u not in defs]
-        steps = step_ranges(lines, a, b)
-
-        print("STAR %d %s [%s]" % (i, sid, sky.display(i)))
-        print("FILE %s  statement %d-%d  proof %d-%d\n" % (file, first, stmt_end, a, b))
-        print(text.strip() + "\n\nPROOF")
-        for n in range(a, b + 1):
-            print("%5d  %s" % (n, lines[n - 1]))
-        print("\nSTEPS (%d; each range starts at a top-level comment or tactic line)" % len(steps))
-        for k, (x, y) in enumerate(steps, 1):
-            hint = next((lines[n - 1].strip() for n in range(x, y + 1) if lines[n - 1].strip()), "")
-            print("%3d. lines %d-%d  %s" % (k, x, y, hint[:90]))
-        print("\nUSES (proof bit; %d of %d rests-on; S+P = also in the statement)" % (len(uses), len(rests)))
-        uses_lines = []
-        for s, f in uses:
-            rec = sky.record(s)
-            d = doc_of(rec[3])
-            print("- %s %s [%s] (%s:%s)\n    %s" % ("S+P" if f == 3 else "P", sky.public(s), sky.display(s), rec[0], rec[1], first_sentences(d) or "(no doc-string)"))
-            title = re.match(r"\*\*(.+?)\*\*", d)
-            label = title.group(1).rstrip(".").strip() if title else sky.public(s).split(".")[-1]
-            uses_lines.append("- TODO %s: TODO {lean %s}" % (label, sky.public(s)))
-        print("\nNOTATION (definitions the proof unfolds or names): " + ", ".join("%s [%s]" % (sky.public(s), sky.display(s)) for s, _f in defs))
-        print("\nUSED BY: " + ", ".join("%s [%s]" % (sky.public(s), sky.display(s)) for s, _f in used_by[:12]))
+        kit = _gather_kit(sky, pub, src, name)
+        if isinstance(kit, int):
+            return kit
+        _print_kit(sky, kit)
+        skeleton, refusals = _build_skeleton(sky, kit)
     except SkyError as e:
         _err("readkit: " + str(e))
         return 2
     except IndexError:
         _err("readkit: the edge store names a star that stars.json does not have: the two do not belong together")
         return 2
-
-    md = ["## What this proof uses"] + uses_lines + ["", "## Proof"]
-    md += ["%d. TODO {lean lines %d-%d}" % (k, x, y) for k, (x, y) in enumerate(steps, 1)]
-    md += ["", "## About this proof", "TODO", "", "## Not opened", "- TODO", ""]
-    skeleton = "\n".join(md)
-    with tempfile.TemporaryDirectory(prefix="readkit-") as tmp:      # the skeleton must pass the repository checker before it is written
-        probe = os.path.join(tmp, "skeleton.md")
-        with open(probe, "w", encoding="utf-8") as f:
-            f.write(skeleton)
-        refusals, _report = _load_checker().check_reading(probe, statement_id=sid)
     if refusals:
         _err("\nREFUSED: the skeleton does not pass the repository checker, so it is not written:")
         for r in refusals:
             _err("  " + r)
         return 1
-    path = os.path.join(out, sid + ".md")
+    path = os.path.join(out, kit["sid"] + ".md")
     try:
         os.makedirs(out, exist_ok=True)
         with open(path, "x", encoding="utf-8") as f:       # exclusive: never over an existing file
@@ -592,7 +626,12 @@ def cmd_doc(names, pub):
             print("== %s: NOT A STAR (%s)" % (name, why))
             status = 1
             continue
-        file, first, stmt_end, text = sky.record(i)[:4]
+        rec = sky.record(i)
+        if rec is None:
+            print("== %s: no source record" % sky.public(i))
+            status = 1
+            continue
+        file, first, stmt_end, text = rec[:4]
         print("== %s [%s] %s:%s-%s\n%s\n" % (sky.public(i), sky.display(i), file, first, stmt_end, doc_of(text) or "(no doc-string)"))
     return status
 
@@ -871,6 +910,21 @@ def _t_edge_format(tmp):
             e.pop("bytes", None)
     _true(store_with("nb", good, header_edit=nobytes).get(0)["ok"], "no `bytes` in the header: no length expectation")
     fmt(store_with("nb2", good + b"\0\0\0\0", header_edit=nobytes), "trailing bytes beyond the padded length")
+    # base64 padding is as strict as rests.js's atob: a text that already holds an `=` is never padded further
+    # (`QQ=` is 3 mod 4 with one `=`, which atob refuses); a block of raw length 1 mod 3 encodes to `XX==`, and `XX=` is not that block
+    for extra in range(0, 12):
+        rows = [list(r) for r in out_rows[0:5]]
+        rows[0] = rows[0] + [(t, 2) for t in range(extra % 5 + 1)] * (extra // 5 + 1)
+        cand = _enc_block(0, rows, in_rows[0:5])
+        if len(cand) % 3 == 1:
+            break
+    _eq(len(cand) % 3, 1, "the padding fixture: a block of raw length 1 mod 3")
+    full = base64.b64encode(cand).decode("ascii")
+    _true(full.endswith("==") and not full.endswith("==="), "its text ends in two `=`")
+    _true(store_with("pad_ok", cand, text=full + "\n").get(0)["ok"], "the well-padded text reads")
+    _true(store_with("pad_none", cand, text=full.rstrip("=") + "\n").get(0)["ok"], "a text with no `=` at all is still padded (as atob does)")
+    fmt(store_with("pad_one", cand, text=full[:-1] + "\n"), "one `=` where two are needed: format, as rests.js (atob throws)")
+    fmt(store_with("pad_qq", None, text="QQ=\n"), "QQ= is a format error")
     # block-level format errors
     fmt(store_with("magic", b"XDG1" + good[4:]), "bad magic")
     fmt(store_with("first", good[:4] + struct.pack("<I", 5) + good[8:]), "first star does not match the block number")
@@ -980,6 +1034,61 @@ def _t_uses(tmp):
     _eq(sorted(notation), sorted(["New.D.Box", "New.D.Wrap", "New.L.shown_def"]), "NOTATION: the definitions")
     _true("New.L.stmt_only" not in uses and "New.L.stmt_only" not in notation, "a statement-only use (flag 1) is in neither list")
     _true("- S+P New.L.both" in out and "- P New.L.helper" in out, "S+P marks a use in both the statement and the proof")
+
+
+def _null_world(root, nulls):
+    """The fixture sky with the records of the stars `nulls` replaced by null (as star 1323 of the real sky)."""
+    pub, src, _o = _make_world(root)
+    p = os.path.join(pub, "lean", "000.json")
+    recs = json.loads(_read(p))
+    for i in nulls:
+        recs[i] = None
+    _write(p, json.dumps(recs))
+    return pub, src
+
+
+@_case("RK-NULLREC")
+def _t_nullrec(tmp):
+    # a null record is "no record", not an error; a record of the wrong shape that is not null stays a format error (exit 2)
+    pub, src = _null_world(os.path.join(tmp, "n6"), [6])
+    _eq(Sky(pub).record(6), None, "a null record reads as no record")
+    _true(Sky(pub).record(1) is not None, "the other records read")
+    out = os.path.join(tmp, "o6")
+    code, so, err = _run(["kit", "New.Top.main_thm", "--pub", pub, "--src", src, "--out", out])
+    _eq(code, 0, "kit on a star whose proof uses a no-record star exits 0 (stderr %r)" % err)
+    uses, notation = _kit_uses(so)
+    _eq(sorted(uses), sorted(["New.L.helper", "New.L.both", "New.L.hidden", "New.L.def_word", "New.L.lastlemma"]), "the no-record use is still a use")
+    _true("- P New.L.hidden [Lemma 1.4] (no source record)" in so, "listed with (no source record) in place of file:line (%r)" % so)
+    _eq(sorted(notation), sorted(["New.D.Box", "New.D.Wrap", "New.L.shown_def"]), "a no-record lemma is not a definition")
+    t = _read(os.path.join(out, "New.Top.main_thm.md"))
+    _true("- TODO hidden: TODO {lean New.L.hidden}" in t.split("\n"), "its Uses line is written as for any other use")
+    # decided from the display name alone: a no-record star shown as a Definition is notation
+    pub7, src7 = _null_world(os.path.join(tmp, "n7"), [7])
+    code, so, err = _run(["kit", "New.Top.main_thm", "--pub", pub7, "--src", src7, "--out", os.path.join(tmp, "o7")])
+    _eq(code, 0, "kit with a no-record definition exits 0 (stderr %r)" % err)
+    uses, notation = _kit_uses(so)
+    _eq(sorted(notation), sorted(["New.D.Box", "New.D.Wrap", "New.L.shown_def"]), "the no-record star with display `Definition ...` is in NOTATION")
+    _true("New.L.shown_def" not in uses, "and not in USES")
+    # kit on the no-record star itself: exit 1, one line, nothing written
+    o2 = os.path.join(tmp, "o2")
+    code, so, err = _run(["kit", "New.L.hidden", "--pub", pub, "--src", src, "--out", o2])
+    _eq((code, so, err.strip()), (1, "", "no source record for New.L.hidden"), "kit on a no-record star")
+    _true(not os.path.exists(o2), "nothing written")
+    # doc: A, the no-record line, B; exit 1
+    code, so, err = _run(["doc", "New.L.helper", "New.L.hidden", "New.L.both", "--pub", pub])
+    _eq(code, 1, "doc with a no-record name exits 1")
+    _true("New.L.hidden: no source record" in so, "the no-record line is printed (%r)" % so)
+    a, mid, b = so.find("New.L.helper"), so.find("New.L.hidden: no source record"), so.find("New.L.both")
+    _true(0 <= a < mid < b, "A, then the no-record line, then B (%r)" % so)
+    # a record of the wrong SHAPE that is not null stays a format error: exit 2
+    p = os.path.join(pub, "lean", "000.json")
+    recs = json.loads(_read(p))
+    recs[6] = ["Main.lean", 1]
+    _write(p, json.dumps(recs))
+    code, so, err = _run(["kit", "New.Top.main_thm", "--pub", pub, "--src", src, "--out", os.path.join(tmp, "o3")])
+    _eq(code, 2, "a record of the wrong shape: exit 2")
+    code, so, err = _run(["doc", "New.L.hidden", "--pub", pub])
+    _eq(code, 2, "doc on a record of the wrong shape: exit 2")
 
 
 @_case("RK-STEPS-WINDOW")
