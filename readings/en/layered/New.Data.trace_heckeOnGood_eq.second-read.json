@@ -8,10 +8,10 @@
     "442ed66ac83dd1108301b22ea221845057aed81940f7a34ccd7b3c8e6e4f3bf4"
   ],
   "uses": [
-    "fc005799dca64d8945b090574ae106702db8f853719b1b829aa076929f9a13e0",
+    "8033feb7ac49a992213d4f8432079700c419074c98b506a88dcbb941e511bdd8",
     "509545d80d43c1678066f80714905b5ba0bf97e5eba9e3393c15c1ed7165c9dd",
-    "6934faa974c50f8a89da577d9967513a6951fc500cfcd4fb5a84e9bf26e8271e",
-    "7a7270ea198f77aaf04c68d0b152a7d665bd901372921e34abf49139eb8d59f4",
+    "4c6e1335f3a7042b98e9bc17372497dbb48fa9484baae44b29854ed5a0b62c21",
+    "323cfd6cf64296d814613c75b7ffa04a1bf2f8131c8ad47683f5ae908980d4b6",
     "97d9bfed7f19a7066fe632257f3f2bc14e553662b4e0e2b202d8097514af0cec",
     "549648229210d65aac6868b8f9e83082f2cc38f6af7227b44cecc890821f9dfb",
     "745884c640f57b6bac26f4c4e6b267eb9d177978ee33e1a1f06139a4732dd405",
@@ -21,7 +21,7 @@
     "349c391c69ce49857af0c6837e134c6733056f9fca7e7af3be0530dff2c67fc4",
     "98a19e512acb86bd3836b33418b90f9148bde784b083079f52b00490498cb896"
   ],
-  "about": "25e4b69915126e88da70dfc33ce587fc233ab90d47c0c0a554cbad5dd0c8d77f",
-  "statement": "For data D with rank r and doubled target parameter l, and two hermitian spaces V, V′ over E of rank r whose forms are diag(s), diag(s′) at the infinite places (one sign per row), suppose l has the gap of the data for both sets of signs: at each infinite place its entries are distinct and congruent to r − 1 modulo 2, and entries whose signs differ are at least twice the gap apart. Then every spherical Hecke operator T away from the principal level M has the same trace on the good forms of V and of V′. The good forms are the image of the idempotent e₀ of the group algebra of 𝖦 = ∏ GL_r(𝔽_w) on the forms of principal level at the chosen places w above p₀ and p₁.",
-  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "bb4966baae5efb74adf90c3fec3152bc644b20acffaf53d41a56ab10359cac9a"}
+  "about": "a0bea939fbe317bd395319983d009101582406d89338c0ba2fc7080e8ad54f24",
+  "statement": "For data D with CM field E, rank r, level primes p₀, p₁ (M = p₀ p₁) and doubled target parameter l = 2ς, and two hermitian spaces V, V′ over E of rank r whose forms at a chosen point are diag(s), diag(s′) at the infinite places (one sign per row) and 1 at the finite places, suppose l has the gap of the data for both sets of signs: at each infinite place its entries are distinct and congruent to r − 1 modulo 2, and entries whose signs differ are at least twice the gap apart. Then every spherical Hecke operator T away from M has the same trace on the good forms of V and of V′. The good forms are the image of the idempotent e₀ of the group algebra of 𝖦 = ∏ GL_r(𝔽_w) on the forms of type ς fixed by the principal level at the chosen places w above p₀ and p₁.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "7807470bdc86fc58f18b98f903a50e237a6055ff5c1f8a7573685b990dd30dd4"}
 }
