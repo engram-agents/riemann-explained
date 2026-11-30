@@ -22,7 +22,7 @@
 3. For `φ ∈ S`, `s𝔭 φ` is integral at the place: the integrality lemma, whose proof takes three moves. {lean lines 304-336}
    1. Through the seesaw identity: for each twist `ϑ` of level prime to `l`, some chain datum `Ψ` makes the lower chain of `c_ss⁻¹ 𝒫 φ` the composite lift of `φ` by `Ψ`; by step 2 that lift has valuation `≥ gain_l − err_l ≥ g_l`, so `l^(−g_l)` times it is integral. {lean lines 311-319}
    2. Through the valuation of `c_B`: `|c_B|_l = |l^(−g_l)|_l`, so `c_B` times the lower chain of `c_ss⁻¹ 𝒫 φ` is integral at the place. {lean lines 320-330}
-   3. Through the good part keeping integrality: the lift of `s𝔭 φ` is `c_B` times the lift of `#𝖦 e₀ s c_ss⁻¹ 𝒫 φ`, which stays integral. {lean lines 331-336} {ai}
+   3. Through the good part keeping integrality: the lift of `s𝔭 φ` is `c_B` times the lift of `#𝖦 e₀ s c_ss⁻¹ 𝒫 φ`; by 3.2, and since the good part of a translate keeps integrality, this product is integral. {lean lines 331-336} {ai}
       A (a) needed the seesaw identity at the trivial twist only; here it is needed at every twist allowed at `l`, because integrality is asked of every twisted lift.
 4. So at each place over `l` the images of `S` are integral with loss `j ≤ D_X err_l`; summing, `Σ_l D_X err_l log l ≤ D_X E₃ ≤ 2 dim src · E₃`. {lean lines 348-368}
 
