@@ -8,7 +8,7 @@
        sectionsStart / sectionsEnd = the span of the "sections" object value itself, from its "{" to just after its "}".
      SC1  ORDER OF CHECKS. (1) a non-string text -> code "bad-input". (2) byte length above MAX_BYTES (10 MiB = 10*1024*1024) -> code "too-big", and JSON.parse is NOT called at all (a spy on JSON.parse sees zero calls). A file of exactly MAX_BYTES passes this check.
           (3) a leading U+FEFF (BOM) -> code "bom", JSON.parse not called. (4) JSON.parse throws (including RangeError on very deep nesting) -> code "not-json"; (4b) a parsed value nested deeper than MAX_DEPTH (512) -> "too-deep" (checked iteratively, so a 200000-deep file is a refusal, not a stack overflow). (5) the top value is not a plain object -> "not-object"; it has no "sections" member, or sections is not a plain object -> "no-sections".
-          (6) duplicate keys: the same member name twice in the top-level object, or twice in "sections" (after decoding escapes: "marks" and "mar\u006bs" are the SAME name) -> "duplicate-key". JSON.parse alone accepts these (last wins); the scanner must not.
+          (6) duplicate keys: the same member name twice in ANY object of the file, at any depth, kept sections and extra top-level members included (after decoding escapes: "marks" and "mar\u006bs" are the SAME name) -> "duplicate-key". JSON.parse alone accepts these (last wins); the scanner must not (SC7).
           (7) a forbidden key (__proto__, constructor, prototype) as a member name at ANY depth of the file -> "forbidden-key". (8) a section name that does not match NAME_RE = /^[a-z][a-z0-9_]{0,31}$/ -> "bad-section-name".
           (9) scanner and parser must agree: the member names (and order) the scanner found in "sections" must equal Object.keys(parsed.sections), and the raw slices must each parse (JSON.parse) to a value deep-equal to parsed.sections[name]; any disagreement -> "scanner-disagree".
           The checks run in this order; the first failing one decides the code. Every refusal has a message: a non-empty plain string with no stack, no file text, no path.
@@ -96,7 +96,7 @@ test("SC1g the top value must be an object with a sections object", () => {
 test("SC1h duplicate keys refuse the file at the top level and inside sections, escapes decoded; JSON.parse alone would accept them", () => {
   const cases = ['{"v":1,"v":2,"sections":{}}', '{"sections":{},"sections":{}}', file('{"marks":{"v":1},"marks":{"v":2}}'), file('{"future_thing":1,"future_thing":2}'), file('{"marks":{"v":1},"mar\\u006bs":{"v":2}}'), '{"sec\\u0074ions":{},"sections":{}}'];
   for (const t of cases) { JSON.parse(t); BAD(t, "duplicate-key"); }
-  OK(file('{"marks":{"v":1,"v":1}}')) ; // a duplicate INSIDE a section's own value is that section's business (it is kept as text), not the envelope's
+  BAD(file('{"marks":{"v":1,"v":1}}'), "duplicate-key");   // since Ariadne 42935 a repeat INSIDE a section's own value refuses too (see SC1p, SC7)
 });
 
 test("SC1i forbidden keys at any depth refuse the file", () => {
