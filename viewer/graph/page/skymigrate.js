@@ -13,7 +13,22 @@ export const SENTINEL = "1970-01-01T00:00:00Z";
 export const BETA0_SHA = "35b218050b12f188b0b9f582d292e35dffaa8f32244e90d8f107a8e6a83b4795";
 
 const WORDS = Object.freeze({ understood: "followed", "not sure": "unsure", objected: "objected" });
+const KEY_RE = /^[0-9]{1,6}$/;
+const WORD_MAX = 32;
+const UNPLACED_MAX_KEYS = 12000;
+const UNPLACED_MAX_BYTES = 262144;
 const INDEX_RE = /^(0|[1-9][0-9]*)$/;
+const cpLen = (s) => { let n = 0; for (const _c of s) n += 1; return n; };
+/* the UTF-8 length of a string by code point (no Buffer or TextEncoder needed) */
+function utf8Length(s) {
+  let n = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c < 0x80) n += 1; else if (c < 0x800) n += 2;
+    else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length && s.charCodeAt(i + 1) >= 0xdc00 && s.charCodeAt(i + 1) <= 0xdfff) { n += 4; i += 1; } else n += 3;
+  }
+  return n;
+}
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const isQuota = (e) => !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || e.code === 1014);
 
@@ -54,17 +69,20 @@ export function createSkyMigration(options) {
       }
       const keys = sky ? Object.keys(sky) : [];
       const unplacedMap = new Map();
+      let notKept = 0;
+      /* only what the sky could have written is kept: a key of 1 to 6 digits and a string word of at most 32 code points; anything else stays in sky.marks, counted */
+      const keep = (k, v) => { if (KEY_RE.test(k) && typeof v === "string" && cpLen(v) <= WORD_MAX) unplacedMap.set(k, v); else notKept += 1; };
       let placed = 0;
       const counted = new Set();
       if (!hashOk) {
-        for (const k of keys) unplacedMap.set(k, sky[k]);
+        for (const k of keys) keep(k, sky[k]);
       } else {
         const marks = createMarks({ storage });
         const held = new Map(marks.listMarks().marks.map((m) => [m.address, m]));
         const valid = [];
         for (const k of keys) {
           if (INDEX_RE.test(k) && Number(k) < names.length && typeof sky[k] === "string" && Object.hasOwn(WORDS, sky[k]) && isAddress(names[Number(k)]) && !names[Number(k)].includes("~")) valid.push(k);
-          else unplacedMap.set(k, sky[k]);
+          else keep(k, sky[k]);
         }
         valid.sort((a, b) => Number(a) - Number(b));
         for (const k of valid) {
@@ -72,9 +90,9 @@ export function createSkyMigration(options) {
           const state = WORDS[sky[k]];
           const cur = held.get(address);
           if (cur) {
-            if (cur.state === state && cur.updated === SENTINEL) { if (!counted.has(address)) { counted.add(address); placed += 1; } } else unplacedMap.set(k, sky[k]);
+            if (cur.state === state && cur.updated === SENTINEL) { if (!counted.has(address)) { counted.add(address); placed += 1; } } else keep(k, sky[k]);
           } else if (marks.markState(address) !== "none") {
-            unplacedMap.set(k, sky[k]); /* a stored mark that cannot be read is never touched */
+            keep(k, sky[k]); /* a stored mark that cannot be read is never touched */
           } else {
             marks.putMark(address, state, SENTINEL);
             held.set(address, { address, state, updated: SENTINEL });
@@ -83,15 +101,14 @@ export function createSkyMigration(options) {
           }
         }
       }
-      if (unplacedMap.size > 0) {
-        let text;
-        try { text = JSON.stringify({ v: 1, node_order_sha256: hashOk ? BETA0_SHA : null, marks: Object.fromEntries(unplacedMap) }); } catch (_e) {
-          return { ok: false, code: "too-complex", message: "The earlier marks on the sky page are too tangled to move, so they were left where they are." };
-        }
-        writeChecked(UNPLACED_KEY, text);
+      let kept = unplacedMap.size;
+      if (kept > 0) {
+        const text = JSON.stringify({ v: 1, node_order_sha256: hashOk ? BETA0_SHA : null, marks: Object.fromEntries(unplacedMap) });
+        /* over the cap: store nothing (sky.marks stays, so nothing is lost) and say how many could not be kept */
+        if (kept > UNPLACED_MAX_KEYS || utf8Length(text) > UNPLACED_MAX_BYTES) { notKept += kept; kept = 0; } else writeChecked(UNPLACED_KEY, text);
       }
       writeChecked(MIGRATED_KEY, JSON.stringify({ v: 1 }));
-      return { ok: true, ran: true, placed, unplaced: unplacedMap.size, mismatch: !hashOk, skyUnreadable };
+      return { ok: true, ran: true, placed, unplaced: kept, notKept, mismatch: !hashOk, skyUnreadable };
     } catch (e) {
       return failure(e);
     }
