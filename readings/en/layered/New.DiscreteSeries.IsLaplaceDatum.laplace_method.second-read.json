@@ -1,0 +1,43 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "69a33859ed564e28dee9161d320a40b1bd27b2d4f315dd8e8c9923c03d4e3483",
+  "steps": [
+    "37df5b3bdb64c872df26f079deceef225713e99c6d8b605f52045b8e9f71cc62",
+    "050fdaf5ea01b0a6489f6d73b6cd19d6090536fdabdb80f01f9a715aad56fc41",
+    "e29312b6423254c1ea7a1663e463fa3477ea08b22b50cdd95bb7cff01b783885",
+    "7da957ee0a458032a3dafebd801772569d5c42aa07440be443bdc05a19a1e96b",
+    "1c2e8031ffd112e164d83d4cb505f29d4cacb4d3b47e6368c7a2b1b6f0c56aa3",
+    "9d7b88e99a5c03414a24a3d804b27fd0a9309a7c6fd09ce16a9684c8df1ad1c7"
+  ],
+  "uses": [
+    "98a6160353267064e825282887538ea6e04b6a1f9f0131a91579e264c4c5968f",
+    "286f74ba7224dc2956fd6f583d0f61609c4dccd77027132a72c53856f9e25d4a",
+    "a7bda8861e3e75926b1e2197fd8d623209426c4e2c9f5a0e634105fae5e0e6fa",
+    "d74c120c2d6341c02e303b5fb5e08f5bc155586dbab5abcdbb4e8b55dfeafd58",
+    "d1180ee9d7ffdfe3eccb3864acad72c18aa9bf539d7e33215f88059f970ba7bc",
+    "bdc176ef8e73b936c597f666bfc1ecf0e9c7cb1c9533f3c48b01724acbe9bfdf",
+    "0f3cab8df77dc0aecadeb875a6ede9a98fcc6a5f528abf8e5cbc3b72e77a258c",
+    "597677c8633a7a8501114c4e7847e09d1e296742a2d47b05c09ab26961e86d9a",
+    "37516575018749e756f185e9584a23e8a599e7238f37785a979b75175ef23ea7",
+    "0c2f65caa2f0f4db3bd4ba99fab281ccf3508a3283b597fc4b7948d1d7df37bf",
+    "57b6d7ff8b1608372e3743e4671e443924754582cc71af5e0e5d24491a71dcfc",
+    "9e247560d51c2ff9bc758e0d4902243aff34c574c36367339bd87dc6ee201df2",
+    "21691c15dd3e337afc1d150630add72a8b4b29dcf3a2dfc8abf4460694cd5855",
+    "6285cb1a3ca518b9fedbbf1a0fd2226c4eac70eb3b00f8f8a4f44151059e8949",
+    "ae76d5953fe62ce84306bebd46dab6dd5707c92469c7bfe17254fe388e647f33",
+    "6184f455795a3ee5d5247942d4276b40153e3db70f1253c5d36701d91b5384a8"
+  ],
+  "not_opened": [
+    "fb7a0976ecd073afb01618601d4bf5cf36e9f6e61eacd0ef1c9606c387862f7d",
+    "6affd2016a41b6635e7f8b6f6988c21f6f0108da7cee71bda944ffee5bb3d60d"
+  ],
+  "about": "bc5c763d6f2f32094c9bd733dc5dad92214ef6205b1bf412a60277ce74364d8f",
+  "statement": "Let l and k be doubled Harish-Chandra parameters for unitary groups U(ε) and U(η) on nonempty index sets n and m, with large gap h and entries bounded by L. Let π: S → U(ε) × U(η), π(s) = (g, g′), on a group S with a topology, Borel sets and measurable multiplication, and φ: S → ℂ form a Laplace datum for B ≥ 1, with s ↦ g proper and s ↦ g′ continuous, and let ν be a right invariant measure on S, finite on compact sets. Let β ≥ 10¹², β ≥ |n| + |m| + L and h ≥ 10³⁰(q log β)³, q = (|n| + |m|)². Then Laplace's integrand θ(s) = c_l(g) conj(c_k(g′)) exp(−φ(s)) is ν-integrable, and the volume of the s with ‖g‖ ≤ β + 1 and ‖g′‖ ≤ β + 1 is at most β^(20q) |∫θ dν|.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-11-30",
+    "sha256": "3e919fc2e7b3afa71e562cdb15220cb7a89ebc7b6776bb318b63059618f208b2"
+  }
+}
