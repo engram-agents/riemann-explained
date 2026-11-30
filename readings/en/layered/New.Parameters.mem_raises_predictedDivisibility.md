@@ -5,8 +5,8 @@
 
 ## Proof
 1. The translate of `Φ` by the identity is `Φ` itself. {lean lines 348-351}
-2. Apply the jets-to-kernel lemma at the identity (`x = d = y = 1`), so the diagonal weight is `1`. {lean lines 352-353}
-3. The jets along products of minors have the predicted divisibility, less the logarithmic error, by divisibility at non-split primes. {lean lines 354-354}
+2. Apply the jets-to-kernel lemma at the identity (`x = d = y = 1`). {lean lines 352-353}
+3. The diagonal weight is `1`, and the jets along products of minors have the predicted divisibility, less the logarithmic error, by divisibility at non-split primes. {lean lines 354-354}
 
 ## About this proof
 This is where the count of jets becomes the divisibility of one theta lift. The theta kernel of the lift from rank `n` to rank `n'` acts on forms through jets of the theta series of a standard datum along products of minors. So a lower bound for those jets, the count, bounds how far one lift raises `p`-adic valuations. At an inert prime the bound is the predicted divisibility `v(π_p) Σ_{e∈I_p} Σ_τ ((a_τ/p^e − a_τ' − a'_τ')₊ + (l_τ/p^e − l_τ')₊ − a'_τ/p^e)`, with `τ' = −p^e τ`, `a_τ` the columns of height one, `a'_τ` the other columns and `l_τ` their boxes (at `p = d` the doc-string subtracts a further half-sum for `e = 0`). For each `e` this is, term by term, the gain `v(π_p) Σ_τ (a_τ + l_τ)/p^e` less `v(π_p)` times the deduction term of changing the directions, because `x − min(x, y) = (x − y)₊`; the development states the summed form itself (the deduction is the gain less the predicted divisibility). So the positive parts of the predicted divisibility are the deductions written the other way round, and they have the shape `(y/p^e − w(τ′))₊` of the prime sum.
