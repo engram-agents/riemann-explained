@@ -1,0 +1,96 @@
+/* The profile section `unplaced_sky_marks` (profile design v1.5d; Ariadne 43694 A and 43723). Written BEFORE the code (contract-first).
+   Shape: sections.unplaced_sky_marks = null | { v:1, node_order_sha256: 64 lower-case hex | null, marks: { <key 1 to 6 digits>: <string of at most 32 code points> } }, a single-value section like `stopped` (null when absent).
+   CONTRACT
+     U1  SECTION_VERSIONS.unplaced_sky_marks is 1; the writer puts the member after `settings`; a null or absent section is not written at all (like `stopped`).
+     U2  readProfile: a good section is read as it is (a null hash and a hex hash both), is NOT also listed in profile.kept, and report.unplacedSkyMarks is the number of keys.
+     U3  an absent section reads as null with report.unplacedSkyMarks 0 (every older file).
+     U4  a value of the wrong shape (a key that is not 1 to 6 digits, a value that is not a string or is over 32 code points, a hash that is not 64 lower-case hex or null, marks not a plain object, a missing marks or hash member) makes THAT section unreadable: it reads as null, report.unreadable counts it, report.unplacedSkyMarks is 0, and the rest of the file loads untouched. An extra member inside the section is dropped and counted in report.dropped.fields.
+     U5  caps: 12,000 keys are allowed and 12,001 are not; the section's raw value text may be at most 262,144 UTF-8 bytes and one byte more is not. Over a cap: that section only is unreadable and counted; the file loads.
+     U6  writeProfile: a section that reads back exactly is written and round-trips; one that does not (any U4 shape, over a U5 cap, v other than 1) is refused as bad-model.
+     U7  mergeProfile: the current model's section wins when it has one; else the incoming one is taken; never merged key by key. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readProfile, writeProfile, SECTION_VERSIONS } from "../profile.js";
+import { mergeProfile } from "../profilemerge.js";
+
+const T0 = "2026-11-29T10:00:00.000Z";
+const HEX = "0123456789abcdef".repeat(4);
+const baseSections = () => ({ marks: { v: 1, items: [{ star: "Name.a", step: null, mark: "followed", updated: T0 }] }, notes: { v: 1, items: [] }, bookmarks: { v: 1, items: [] }, opened: { v: 1, items: [] }, settings: { v: 1, values: {} } });
+const fileText = (unplaced, extra = {}) => JSON.stringify({ format: "rdesk-profile", v: 1, saved: T0, sections: { ...baseSections(), ...(unplaced === undefined ? {} : { unplaced_sky_marks: unplaced }), ...extra } });
+const sec = (marks, hash = null, more = {}) => ({ v: 1, node_order_sha256: hash, marks, ...more });
+const rd = (unplaced) => readProfile(fileText(unplaced));
+const model = (unplaced) => { const r = rd(unplaced); assert.equal(r.ok, true, r.ok ? "" : r.code); return r.profile; };
+const wr = (profile) => writeProfile(profile, { saved: T0 });
+
+test("U1 the section has version 1 and is written after settings; null or absent is not written", () => {
+  assert.equal(SECTION_VERSIONS.unplaced_sky_marks, 1);
+  const m = model(sec({ 3: "in progress" })); const w = wr(m); assert.equal(w.ok, true, w.code);
+  const order = [...w.text.matchAll(/^"(marks|notes|bookmarks|opened|stopped|settings|unplaced_sky_marks)":/gm)].map((x) => x[1]); assert.deepEqual(order, ["marks", "notes", "bookmarks", "opened", "settings", "unplaced_sky_marks"]);
+  const none = wr(model(undefined)); assert.equal(none.ok, true); assert.ok(!none.text.includes("unplaced_sky_marks"));
+  const asNull = model(undefined); asNull.sections.unplaced_sky_marks = null; const nw = wr(asNull); assert.equal(nw.ok, true); assert.ok(!nw.text.includes("unplaced_sky_marks"));
+  const undef = model(undefined); delete undef.sections.unplaced_sky_marks; assert.equal(wr(undef).ok, true);
+});
+
+test("U2 a good section is read as it is, is not also kept as unknown, and is counted by its keys", () => {
+  for (const hash of [null, HEX]) {
+    const r = rd(sec({ 3: "in progress", 12: "understood", "000": "objected" }, hash)); assert.equal(r.ok, true);
+    assert.deepEqual(r.profile.sections.unplaced_sky_marks, { v: 1, node_order_sha256: hash, marks: { 3: "in progress", 12: "understood", "000": "objected" } });
+    assert.equal(r.report.unplacedSkyMarks, 3); assert.equal(r.profile.kept.length, 0); assert.equal(r.report.unreadable, 0);
+  }
+  const empty = rd(sec({})); assert.equal(empty.ok, true); assert.equal(empty.report.unplacedSkyMarks, 0); assert.deepEqual(empty.profile.sections.unplaced_sky_marks.marks, {});
+  const w = "x".repeat(32); assert.equal(rd(sec({ 1: w })).report.unplacedSkyMarks, 1, "32 code points is allowed"); assert.equal(rd(sec({ 1: "\u{1F600}".repeat(32) })).report.unplacedSkyMarks, 1, "32 code points of 4 bytes each is allowed");
+});
+
+test("U3 an absent section reads as null with a count of 0", () => {
+  const r = rd(undefined); assert.equal(r.ok, true); assert.equal(r.profile.sections.unplaced_sky_marks, null); assert.equal(r.report.unplacedSkyMarks, 0); assert.equal(r.report.unreadable, 0);
+});
+
+test("U4 a wrong shape makes the section unreadable (null, counted); the rest of the file loads; an extra member is dropped and counted", () => {
+  const bad = [sec({ abc: "a" }), sec({ 1234567: "a" }), sec({ "-1": "a" }), sec({ "1.5": "a" }), sec({ "": "a" }), sec({ 1: 5 }), sec({ 1: { a: 1 } }), sec({ 1: ["x"] }), sec({ 1: null }), sec({ 1: "x".repeat(33) }), sec({ 1: "\u{1F600}".repeat(33) }),
+    sec({ 1: "a" }, "ABC"), sec({ 1: "a" }, HEX.toUpperCase()), sec({ 1: "a" }, HEX + "0"), sec({ 1: "a" }, 5), sec({ 1: "a" }, undefined), sec([]), sec("x"), sec(null), { v: 1, node_order_sha256: null }, { v: 1, marks: {} }];
+  for (const b of bad) {
+    const r = readProfile(JSON.stringify({ format: "rdesk-profile", v: 1, saved: T0, sections: { ...baseSections(), unplaced_sky_marks: b } })); assert.equal(r.ok, true, JSON.stringify(b));
+    assert.equal(r.profile.sections.unplaced_sky_marks, null, JSON.stringify(b)); assert.equal(r.report.unreadable, 1, JSON.stringify(b)); assert.equal(r.report.unplacedSkyMarks, 0);
+    assert.equal(r.profile.sections.marks.items.length, 1, "the rest of the file loads");
+  }
+  const extra = rd(sec({ 1: "a" }, null, { more: 1 })); assert.equal(extra.ok, true); assert.deepEqual(extra.profile.sections.unplaced_sky_marks.marks, { 1: "a" }); assert.equal(extra.report.dropped.fields, 1); assert.equal(extra.report.unreadable, 0);
+});
+
+/* a section text of exactly `bytes` UTF-8 bytes: 6-digit keys with 32-character words, the last word shortened or lengthened to land on the size */
+function sectionOfBytes(bytes) {
+  const marks = {}; let n = 0;
+  const text = () => JSON.stringify(sec(marks)); const size = () => Buffer.byteLength(text(), "utf8");
+  while (size() + 6 + 32 + 6 < bytes && n < 11000) { marks[100000 + n] = "x".repeat(32); n += 1; }
+  const gap = bytes - size(); const key = String(100000 + n); marks[key] = "y".repeat(Math.max(1, gap - (key.length + 6)));
+  assert.equal(Buffer.byteLength(JSON.stringify(sec(marks)), "utf8"), bytes, "fixture lands on the size"); return marks;
+}
+
+test("U5 caps: 12,000 keys fit and 12,001 do not; 262,144 bytes fit and 262,145 do not; over a cap only that section is lost", () => {
+  const keys = (n) => { const m = {}; for (let i = 0; i < n; i++) m[i] = "a"; return m; };
+  const ok12 = rd(sec(keys(12000))); assert.equal(ok12.ok, true); assert.equal(ok12.report.unplacedSkyMarks, 12000); assert.equal(ok12.report.unreadable, 0);
+  const over = rd(sec(keys(12001))); assert.equal(over.ok, true); assert.equal(over.profile.sections.unplaced_sky_marks, null); assert.equal(over.report.unreadable, 1); assert.equal(over.profile.sections.marks.items.length, 1);
+  const fit = sectionOfBytes(262144); const f = rd(sec(fit)); assert.equal(f.ok, true); assert.equal(f.report.unreadable, 0, "262,144 bytes is allowed"); assert.ok(f.report.unplacedSkyMarks > 5000);
+  const one = sectionOfBytes(262145); const o = rd(sec(one)); assert.equal(o.ok, true); assert.equal(o.profile.sections.unplaced_sky_marks, null); assert.equal(o.report.unreadable, 1, "262,145 bytes is not"); assert.equal(o.profile.sections.marks.items.length, 1);
+});
+
+test("U6 the writer writes what reads back exactly and refuses the rest as bad-model", () => {
+  for (const hash of [null, HEX]) {
+    const m = model(sec({ 3: "in progress", 12: "understood" }, hash)); const w = wr(m); assert.equal(w.ok, true, w.code);
+    const back = readProfile(w.text); assert.equal(back.ok, true); assert.deepEqual(back.profile.sections.unplaced_sky_marks, m.sections.unplaced_sky_marks); assert.equal(wr(back.profile).text, w.text, "idempotent");
+  }
+  const badValues = [sec({ abc: "a" }), sec({ 1234567: "a" }), sec({ 1: 5 }), sec({ 1: "x".repeat(33) }), sec({ 1: "a" }, "ABC"), sec({ 1: "a" }, undefined), sec([]), { v: 2, node_order_sha256: null, marks: {} }, sec({ 1: "a" }, null, { more: 1 })];
+  for (const b of badValues) { const m = model(undefined); m.sections.unplaced_sky_marks = b; const r = wr(m); assert.equal(r.ok, false, JSON.stringify(b)); assert.equal(r.code, "bad-model", JSON.stringify(b)); }
+  const keys = {}; for (let i = 0; i < 12001; i++) keys[i] = "a"; const big = model(undefined); big.sections.unplaced_sky_marks = sec(keys); assert.equal(wr(big).code, "bad-model");
+  const bytes = model(undefined); bytes.sections.unplaced_sky_marks = sec(sectionOfBytes(262145)); assert.equal(wr(bytes).code, "bad-model");
+  const edge = model(undefined); edge.sections.unplaced_sky_marks = sec(sectionOfBytes(262144)); assert.equal(wr(edge).ok, true);
+});
+
+test("U7 merge: the current section wins when it has one, else the incoming one is taken; never merged key by key", async () => {
+  const A = sec({ 1: "objected", 2: "in progress" }, HEX), B = sec({ 2: "understood", 3: "not sure" }, null);
+  const cur = (x) => model(x);
+  let r = await mergeProfile(cur(A), cur(B)); assert.equal(r.ok, true); assert.deepEqual(r.model.sections.unplaced_sky_marks, A);
+  r = await mergeProfile(cur(undefined), cur(B)); assert.equal(r.ok, true); assert.deepEqual(r.model.sections.unplaced_sky_marks, B);
+  r = await mergeProfile(cur(A), cur(undefined)); assert.equal(r.ok, true); assert.deepEqual(r.model.sections.unplaced_sky_marks, A);
+  r = await mergeProfile(cur(undefined), cur(undefined)); assert.equal(r.ok, true); assert.equal(r.model.sections.unplaced_sky_marks, null);
+  const w = wr(r.model); assert.equal(w.ok, true);
+});
