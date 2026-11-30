@@ -214,7 +214,7 @@ export function createProfileStore(options) {
       if (sec.stopped !== null && sec.stopped !== undefined) {
         const s = sec.stopped;
         const anchor = ask("anchorOf", s.star, s.step);
-        if (!isObj(anchor)) notPlaced.stopped += 1;
+        if (!isObj(anchor) || !isStr(anchor.statement) || anchor.statement === "" || !isStr(anchor.pin) || anchor.pin === "" || !(anchor.step === undefined || anchor.step === null || isObj(anchor.step))) notPlaced.stopped += 1;
         else {
           const value = { statement: anchor.statement, pin: anchor.pin, step: anchor.step === undefined ? null : anchor.step, at: s.at };
           if (!sameData(readRaw(STOPPED_KEY), value)) plan.push({ part: "stopped", key: STOPPED_KEY, text: JSON.stringify(value), run: () => desk.putStopped(value) });
