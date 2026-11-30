@@ -38,5 +38,6 @@
     "936cfb9fa270dd86e96e379350e62a2b396735fabef516aae4485cb4d3948bf0"
   ],
   "about": "293add8876f87d34ea9150895142869415db8854a69a45942fb97bf71d2bc64c",
-  "statement": "For a prime `ℓ` and `ι : ℂ ≃ ℚ̄_ℓ` there is an `m`-fold twist `τ` whose modulus has norm prime to `ℓ`, such that for every `1 ≤ j ≤ m`, every ramified pair and each sign `s`, the inverse ratio of `L`-values at `τ^j` has norm at most `exp(e′_ℓ log ℓ)` under `ι`, with `e′_ℓ = (4f + 3) r v_ℓ(#GL(rt)) + 2^(−ℓ)` and `#GL(rt)` the order of the product of the groups `GL_{rt}(𝔽_w)` over the residue fields at the chosen places, `t = 5r`. And for every `j`, `τ^j` has denominators at `ι` within `B_ℓ = (β_ℓ + v_ℓ(h)) log ℓ`, `β_ℓ` the clearing bound and `h` the class number of `U(1)` at the chosen level."
+  "statement": "For a prime `ℓ` and `ι : ℂ ≃ ℚ̄_ℓ` there is an `m`-fold twist `τ` whose modulus has norm prime to `ℓ`, such that for every `1 ≤ j ≤ m`, every ramified pair and each sign `s`, the inverse ratio of `L`-values at `τ^j` has norm at most `exp(e′_ℓ log ℓ)` under `ι`, with `e′_ℓ = (4f + 3) r v_ℓ(#GL(rt)) + 2^(−ℓ)` and `#GL(rt)` the order of the product of the groups `GL_{rt}(𝔽_w)` over the residue fields at the chosen places, `t = 5r`. And for every `j`, `τ^j` has denominators at `ι` within `B_ℓ = (β_ℓ + v_ℓ(h)) log ℓ`, `β_ℓ` the clearing bound and `h` the class number of `U(1)` at the chosen level.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "fe2e42998e4a4cf7c3ba435792e236a6c2166c0378a98d3a8e197fcb1267cf9f"}
 }
