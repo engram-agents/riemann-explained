@@ -1,8 +1,8 @@
 ## What this proof uses
 - Primes dividing `q₁` split in `K`, so a non-split `p` does not divide `q₁`. {lean New.Parameters.chiK_eq_one_of_dvd}
-- The normal form of theta products: for every resolution of the identity by vectors integral above `p` and every integral series `H`, the product of theta functions times `H` has the normal form, with `ϖ` and `λ_{ej}` independent of the resolution. {lean New.Parameters.exists_hasNormalForm}
-- Standard data as theta products: the theta series of standard data equals a theta product over a resolution of the identity, with multiplicities, times an integral series. {lean New.Parameters.exists_jetSeries_map_eq_thetaProd_pow_mul}
-- The vectors of that resolution are integral above `p` when `p` does not divide `q₁`. {lean New.Parameters.isIntegralAbove_of_finiteImage_mem}
+- The normal form of theta products: for every resolution of the identity by vectors integral above `p` and every `H` in the ring of integral series in the `y(u_j† z)`, the product of theta functions times `H` has the normal form, with `ϖ` and `λ_{ej}` independent of the resolution. {lean New.Parameters.exists_hasNormalForm}
+- Standard data as theta products: for standard data at level one, the theta series at the scale `areaScale/cmPeriod`, read in `ℂ_p`, is a theta product over a resolution of the identity, with multiplicities, times an integral series; the finite images of the vectors are integral above `p`. {lean New.Parameters.exists_jetSeries_map_eq_thetaProd_pow_mul}
+- The vectors of that resolution are integral above `p`: for `p ∤ q₁`, a vector whose finite image is integral above `p` is itself integral above `p`. {lean New.Parameters.isIntegralAbove_of_finiteImage_mem}
 - The period factor is a unit at `p` when `p` does not divide `q₁`. {lean New.Parameters.norm_iota_periodFactor_eq_one}
 - Rescaling: multiplying the scale of a theta series scales its variables, and this commutes with mapping coefficients to `ℂ_p`. {lean New.Space.jetSeries_mul_eq_rescale} {lean New.map_rescale}
 - The normal form survives an integral rescaling, with `λ_{ej}` multiplied by `α^{(p^e+1)p^j}`. {lean New.HasNormalForm.rescale}
