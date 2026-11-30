@@ -10,7 +10,7 @@
     "9b721cf1455130989ee56724d503a22242cc50c88ec6aebac2de87a176201aee",
     "26ec3aefdee111e607cdfd025b832289d220e75c926dee458869202fdb7b4f40",
     "da74a22ae2e013f3af70c45079945ee85c6bc8ac2084de5919c011bb235b9ee8",
-    "4c74cd4e46c2018f910aeab35a964fe0835bdf7b9b9c6cd4b1a30da500efeb52",
+    "8bf76dd110d1bae2803c1fc5b9c4a4696a30628eccfb571db971f5c61873584f",
     "7785157c1d06c882d298bc0e91237cee9fa7057db67f347d0f2e5b98ea5aae47",
     "ab185a0e2529bdadf7100454073b8eee06de8dae63b4a04bce2e14c96c7f7393",
     "001ac4d59958034f76a2683797be4b1fcfc639d1260fb87a09d1b2a76c5efca3",
@@ -21,6 +21,5 @@
     "e1c99fe290c79eb20f859a8b3bf92c60d7bd0a69bfbbbf8644815f686c652aa0"
   ],
   "about": "1645d1c24b3e2e39f66fc2ce23f0f27a9baf935121a06dfab4bda0dd3e8250c6",
-  "statement": "For ℓ prime, ι : ℂ ≅ ℚ̄_ℓ and e : E → ℚ̄_ℓ, let Γ, a group with a topology, embed openly onto the elements of Gal(ℚ̄_ℓ/ℚ_ℓ) that fix every element of e(E), and J be the weights of a main summand of rank 1 ≤ r ≤ r_D with a string of length t ≤ t_D. Over every large coefficient ring O, take lattices L_c (c empty or c < t) and a class: crystalline with no condition on inertia, or tame at a level prime ℓ (on inertia its conditions hold for X^M − 1, M the lcm of the ℓ^a − 1 for a ≤ r_D, and some monic polynomial of degree at most (r_D + t_D) r_D). If each allowed jump is a jump of some L_c, L_∅ has rank r and the jumps J, and each L_c, c < t, the single jump c, then every L_c in the class has normalised Tate-dual defect ≤ [G_ℓ : Γ] · rank(L_c) · defectBound_ℓ, divided by t_D when c < t.",
-  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "c9a96e67164d72207becf9f9e8d073d4a9f0c1b577a03b5efd3d58acd2d71826"}
+  "statement": "For ℓ prime, ι : ℂ ≅ ℚ̄_ℓ and e : E → ℚ̄_ℓ, let Γ, a group with a topology, embed openly onto the elements of Gal(ℚ̄_ℓ/ℚ_ℓ) that fix e(E) pointwise, and J be the weights of a main summand of rank 1 ≤ r ≤ r_D with a string of length t ≤ t_D. Over every large coefficient ring O, take lattices L_c (c empty or c < t) and a class: crystalline with no condition on inertia, or tame at a level prime ℓ (on inertia its conditions hold for X^e′ − 1, e′ the lcm of the ℓ^a − 1 for 1 ≤ a ≤ r_D, and some monic polynomial over ℤ_ℓ of degree at most (r_D + t_D) r_D). If each allowed jump is a jump of some L_c, L_∅ has rank r and the jumps J, and each L_c, c < t, the single jump c, then every L_c in the class has normalised Tate-dual defect ≤ [G_ℓ : Γ] · rank(L_c) · defectBound_ℓ, divided by t_D when c < t."
 }
