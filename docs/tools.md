@@ -589,6 +589,15 @@ Exit codes: 0 every reading clean; 1 a refusal (`REFUSED: nothing written` on st
 `CHECKED NOTHING`; 2 usage error or input that cannot be read (`cannot read input: ...` on stderr, nothing on stdout); 4 the self-test failed.
 `python3 tools/check_layered_readings.py --items PATH`
 
+**`tools/resolve_lean_names.py --index DIR [--index DIR ...] READING.md ...`** resolves every `{lean Name}` marker of
+layered readings against compiled Lean index files (`*.ilean` under each DIR, a build's `lib/lean` folder; give the
+project's, Mathlib's for Mathlib names, and the toolchain's `lib/lean` for core Lean names). The repo check cannot know whether a name exists; this is the step that
+does. It prints one summary line per reading and one `UNRESOLVED` line per name the index does not declare, with up to
+three hints (names ending in the same last part; a hint is never taken). A private declaration resolves by its source
+name when exactly one private key has it. Exit 0 all resolve, 1 some unresolved, 2 usage error, no declarations, or a reading that cannot be read,
+4 self-test failed (`--selftest`). Index files that cannot be read, or are not a JSON object with a `decls` object, are counted on the last line. Run it after the repo check: markers that check refuses are skipped here. Limits: a name in two
+files counts as resolved; a structure field is not in the index, so it reports as unresolved.
+
 **`tools/build_layered_readings.py --readings DIR --ilean-dir DIR --src DIR --pin COMMIT --map-index FILE --out DIR [--for-publication]`**
 is the host build of the layered readings. It runs on the build host, because it needs the compiled index and the source at the pin, and its
 output holds repository text, so that output is never committed. It runs `check_layered_readings` on the folder first (every refusal of the
