@@ -594,6 +594,25 @@ Exit codes: 0 every reading clean; 1 a refusal (`REFUSED: nothing written` on st
 `CHECKED NOTHING`; 2 usage error or input that cannot be read (`cannot read input: ...` on stderr, nothing on stdout); 4 the self-test failed.
 `python3 tools/check_layered_readings.py --items PATH`
 
+**`tools/check_notation.py NOTATION_JSON --repo DIR --src DIR --stars FILE`** is the repo check of `readings/en/notation.json` (schema
+`riemann-notation/1`), the index of the symbols the layered readings use: one row per concept, with the Lean line where it is defined, its
+synonyms and collisions, the source inconsistencies and the reading fixes. It writes nothing. Every locator is `path:line`; one whose first path component is
+`readings` (not a string prefix: `readingsX/` is under `--src`) is read under `--repo`, any other under `--src` (the Lean source root, `.../grh-lean/grh/src`); `--stars` is the atlas `stars.json`
+(parallel lists `names` and `numbers`). It checks the schema (a list of rows, such as the site build's `--maths-notation` draft table, is refused,
+not misread), the closed key sets of every row, unique ids and symbols, the shape of an id (`New.Data.t` or `<name>#<binder>`), that each locator
+names a file and a line that exist (a symlink, a file or a folder on the path, is refused and never followed), that a synonym's or collision's `text` is on its line as a token, that a collision with a `status` starting `fixed` no
+longer has its `text` on its line as a token (it would have regressed), that the defining line holds `defined_at.text` or else the id's last part as a token
+(a token is not preceded or followed by a Unicode letter or digit, `_`, a subscript digit `₀`-`₉`, a combining mark U+0300-U+036F, `!`, `?`, `″`, `'`, `′` or `.`: `t` is not in `t_D`, `t₀` or `x.t`, `e` not in `e′`, and `t'` is in `t' ≤ D.t`; the same rule for the text of a synonym, a collision and a regression), that `defined_at.site` is the star's number (null for a name that is not a star), and the
+inconsistencies and fixes (a fix's `where` is free prose and is not resolved). Unless `--no-pin-check`, `git rev-parse HEAD` in `--src` must equal
+`source.commit`; if git cannot answer, the run is exit 2 and the line names `--no-pin-check`. Refusals are one line each,
+`NOTATION-<CODE> <row or entry id> <field>: <why>`, with the codes `SCHEMA`, `ROW`, `UNIQUE`, `ID`, `WHERE`, `TEXT`, `REGRESSED`, `DEF`, `SITE`,
+`PIN`, `INC`, `FIX`; the last line is `notation: <n> concepts, <m> locators checked, <k> refusals`. `--used-in` (needs only `--repo`, runs no
+check, never writes the file; the self-test that gates every run, this one included, needs `git` installed; a symlinked reading is skipped and one stderr line says so) prints one JSON object `{concept id: [reading file names]}` for the readings under `readings/en/layered/` whose
+backtick code spans hold the concept's symbol as a token (`t` is not in `t_D` or `t₀`, `e′` not in `e′_ℓ`, `e` not in `e′`).
+LIMIT: a line that holds the right text is not proved to be the right line; a single-letter name is a token of many lines; a token next to a trailing `.` is refused (loudly, never silently accepted). The decisions the
+table's rules leave open are listed in the tool's docstring (`CONTRACT`, `DECISIONS`). It runs its self-test first like the others.
+`python3 tools/check_notation.py readings/en/notation.json --repo . --src SRC --stars STARS_JSON [--no-pin-check] [--used-in]` and `python3 tools/check_notation.py --selftest`
+
 **`tools/readkit.py`** gives a reader what they need to write a layered reading of one Lean declaration (a star of the atlas sky), and a
 skeleton in the exact reading format. It uses only the Python standard library and the repository's own `tools/`: no Node, no network. It
 reads the atlas `pub` folder (`stars.json`, `lean/NNN.json`, the edge store `edges/`) and the Lean source (`--src`), and writes nothing
@@ -689,6 +708,7 @@ row. Exit codes, tool by tool (4 always means the self-test failed and nothing w
 - `graph_js_check.py`: 0 every file clean and at least one checked; 1 a refusal, or `CHECKED NOTHING`; 2 usage error or DIR not a directory; 4 the self-test failed, nothing reported.
 - `in_closure.py`: 0 only if every site is INSIDE or OUTSIDE; 1 for an AMBIGUOUS or NOT A MODULE site, or no site; 2 usage or input error, or a control equal to the start; 3 a broken control.
 - `check_layered_readings.py`: 0 no refusal (a `draft` reading is not a refusal); 1 a refusal, or `CHECKED NOTHING` (no reading in DIR); 2 usage error, DIR not a folder, or a reading that is not UTF-8; 4 the self-test failed, nothing reported. `--selftest`: 0 all pass, 4 any fails. `--items PATH`: 0 every reading clean; 1 a refusal (clean readings still print) or `CHECKED NOTHING`; 2 usage error or unreadable input; 4 the self-test failed.
+- `check_notation.py`: 0 no refusal; 1 a refusal, or `CHECKED NOTHING` (no concept); 2 usage error, or an input that cannot be read (the table, the stars, a repeated JSON key, a JSON nested too deeply, a pin git cannot read); 4 the self-test failed, nothing reported (the REFUSED line on stderr names the failing cases). `--used-in`: 0 printed; 2 as above. `--selftest`: 0 all pass, 4 any fails.
 - `readkit.py`: `kit`: 0 skeleton written; 1 nothing written (not a star or ambiguous, no source record for the star, no proof lines, the skeleton refused by the repository checker, or the skeleton file exists); 2 usage error, `--out` inside `--pub` or `--src`, a repository checker that is not found, cannot be loaded, crashes or returns the wrong shape, an empty `--repo` or one that is a file, or an input that cannot be read or is of the wrong shape. `check`: 0 no refusal (advisories do not refuse); 1 a refusal of the checker, a statement that is not a star, or a `TODO` left; 2 usage error, a checker that is not found, cannot be loaded, crashes or returns the wrong shape, or unreadable input (a missing or non-UTF-8 reading included). `doc`: 0 every name printed; 1 a name that is not a star or has no source record (the other names are still printed); 2 usage error or unreadable input. `--selftest`: 0 all pass, 4 any fails.
 - `build_layered_readings.py`: 0 built (a `draft` reading builds unless `--for-publication`); 1 refused, nothing written (a refusal of the check, `LREAD-*` of the host, `SKEL-MATHS-DRAFT`, or `CHECKED NOTHING`); 2 usage error, or an input that cannot be read (a symlink, a file over 8 MiB, a map index of the wrong shape, an output folder inside an input folder); 4 the self-test failed, nothing reported. `--selftest`: 0 all pass, 4 any fails.
 - `lean_statement_cut.py --selftest`: 0 all pass, 4 any fails; any other command line is a usage error, exit 2.
