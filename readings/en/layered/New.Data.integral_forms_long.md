@@ -22,7 +22,7 @@
    1. The auxiliary forms span the target forms, so `y` extends to a basis by `n'` of them, with `d = n + n'`. {lean lines 220-222}
    2. Each `γ(ϑ) Θ_ϑ z_i` is integral at every `ι` over a prime `l` that does not divide the norm of the modulus of `ϑ`. {lean lines 223-225}
    3. Every conjugate of `Θ_1 z_i` has squared norm at most `exp(2 x₁^2 b^2)`. {lean lines 226-228}
-3. The family `|γ(ξ_ι)|^{-2}` has height at most `b`. {lean lines 229-234} {ai}
+3. The family `|γ(ξ_ι)|^{-2}` has height at most `b`: the cost of the scalar gives `m^2 t x₁` for `|γ|^{-1}`, squaring doubles it, and `2 m^2 t x₁ ≤ b` by the scales of the data. {lean lines 229-234} {ai}
    What is being priced. The scalar `γ` is what makes the lifts of the auxiliary forms integral, and its absolute value is a power of the norm of the modulus times `m^2` turn ratios. The cost of the scalar gives height at most `m^2 t x₁` for the inverse, so `2 m^2 t x₁` for the inverse square, and the scales of the data give `2 m^2 t x₁ ≤ b`. The Lean comment at this step counts `|γ|^{-2}` as a power of the norm of the modulus times `2 m^2 t` inverse ratios of Hecke values.
 4. The family `Z(1) / Z(ξ_ι)` has height at most `d (b + E - M)`. {lean lines 235-238} {ai}
    Where the main amount enters. This is the step at which `M` enters the proof. It comes from the single lifts of step 1: each of the `m` single lifts contributes `d (E/m - k A)`, so together `d (E - M)`, and `M = m k A`.
