@@ -12,7 +12,7 @@
      WM6  STOPPED. current null and incoming set: added. Both set: the newer `at` wins (incoming newer and different: updated; otherwise unchanged). incoming null: nothing. SETTINGS: current is kept, nothing counted.
      WM7  KEPT sections (unknown, or a newer version than this build knows; read as raw text only, never merged). Current's kept entries stay as they are. An incoming kept entry whose name current has neither as a kept entry nor as a NON-EMPTY known section is added unchanged (counts.keptAdded). Otherwise current wins and the incoming entry is dropped (counts.keptSkipped). An incoming known section with content whose name current holds as a kept entry is not loaded either, and counts in keptSkipped. (An empty known section counts as "lacking".)
      WM8  UNREADABLE items: the result's unreadable list is current's; incoming's are not merged (counts.unreadableLeft = how many incoming items were left).
-     WM9  COUNTS: counts = { add, update, unchanged, noteConflicts, marksSameTime, markValueChanges, openedCut, keptAdded, keptSkipped, unreadableLeft, bySection: { marks, notes, bookmarks, opened, stopped: { add, update, unchanged } } }; add, update and unchanged are the sums over bySection. Counted per INCOMING item.
+     WM9  COUNTS: counts = { add, update, unchanged, noteConflicts, marksSameTime, markValueChanges, openedCut, keptAdded, keptSkipped, unreadableLeft, bySection: { marks, notes, bookmarks, opened, stopped, unplaced_sky_marks: { add, update, unchanged } } }; add, update and unchanged are the sums over bySection. Counted per INCOMING item.
      WM10 LOADING TWICE: mergeProfile(result.model, incoming) changes nothing (same sections and kept, no add, no update, no noteConflicts), and merging a model with itself is all unchanged.
      WM11 ORDER: results keep current's order (replaced items in place), then added items in incoming order, then conflict copies; opened is sorted as WM5.
      WM12 THE RESULT IS WRITABLE: writeProfile(result.model) is ok and reading it back gives the same sections and kept entries.
@@ -162,7 +162,7 @@ test("WM9 counts: add, update and unchanged are the sums over the sections, and 
   const r = await MG(cur, inc), c = r.counts, S = Object.values(c.bySection);
   for (const k of ["add", "update", "unchanged"]) assert.equal(c[k], S.reduce((n, s) => n + s[k], 0), k);
   for (const k of ["add", "update", "unchanged", "noteConflicts", "marksSameTime", "markValueChanges", "openedCut", "keptAdded", "keptSkipped", "unreadableLeft"]) assert.ok(Number.isInteger(c[k]) && c[k] >= 0, k);
-  assert.deepEqual(Object.keys(c.bySection).sort(), ["bookmarks", "marks", "notes", "opened", "stopped"]);
+  assert.deepEqual(Object.keys(c.bySection).sort(), ["bookmarks", "marks", "notes", "opened", "stopped", "unplaced_sky_marks"]);
   assert.equal(c.add, 5); assert.equal(c.update, 2); assert.equal(c.unchanged, 2);
 });
 
