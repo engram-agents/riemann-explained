@@ -2,38 +2,38 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-11-30",
-  "order": "0721c6c5015847f20c8046b75074193c9d60889b375b9c29a1c255837d8e985d",
+  "order": "e080fa3e9e0557ab0199e678c44813fd036cb3edf3ec0ecefc70066d61b78045",
   "steps": [
     "ef054fe326746e4df1679bbbcbdd5681bffc786854f0b645d36f7b9cfff86ee1",
     "e3a908352918c547d47c09924989e3e11af99ca5d9ea4728ea1167b53f72061a",
     "7f2f69a2136a4c6c7a5e6e9269379baf6e9991db9c1aa867a95a5771d1f7a710",
     "3aef45f88c4bcdaf7d2879d68e49672c8c78e7d5854fec5824c963b551321b58",
     "dc93e941d36cd8f74470fb9b5e3848f1eb2e1ed263e907e743f605e96c32ad2e",
-    "ad72447f1a5d221d229680198ad84abae65fd212b3192e6c597aef397e3236c0"
+    "63feaa6d0922b42665b80394fa34938a2e4d91ddca9bd95582d6dfcd8cfb41c8"
   ],
   "uses": [
     "4d89ce3ed0d4117cc51d645d4edd856ef84d9964e4aefb629f5181aa2f6a675b",
     "2ec56b79fd855646d34d5cb2108814529035ea2de47aaac3b96d43c501a31964",
     "d71e8f768e76784c21aa553fc59e0644ca892d23e2855df40de4547e3892dfa1",
-    "dd0decb9ed3920e00c97d6a1dac31733fe434d0c970f663e7ca9be0c90b57221",
+    "46f53943da68ba9ab510830680b66822e658c23d727b323fdf0784e189037e89",
     "48b3dad444b755e62a9078288efa8dc44e253598756a2387f97eaff796af2227",
     "b2799faa742b100a803ef239228f09d39110495eda1d27f9cdafb1e5337eb53a",
     "d2af3edfc2bad81ba11e10418531bff859937085e987a9593fd2961ab5d0e969",
-    "af0c2359c84a3e4bf8fdfe132081a506f35d6e0d3340c173f04638119412b5d2",
+    "fb92144150275fdd3449fbba7e9446b6c2078a04ee165a195e8b521a2119cd71",
     "8349dcd125664627e6ce02212542aeaa520a7a25bbe452fdfc2f22c1710c3b84",
     "4735ecb2ee0e4c66363460f2e40033915aa7d03a8b2fc3f538eecee8dd0a045e",
     "d330d43881147e9a03cbe268730af601ed39d3987fbe6442bf085a5f506d8132",
-    "9f7d6d5096da0f6db36822e5f5d9ccf159e4d51527219270b23033dfe7a7a940",
-    "49e0b68f730d76452dd6705260976adfe62196ee333cd2b2a969f453c49e4a30",
+    "72d02b8b63159b49bd731b580158b4a7474511b2a754a203147f245c810d53f0",
+    "e1d81a7307591be74aeffec6d390207958a626c9e62e24fe9f9c8d434d74d192",
     "06b806adf5bc728dcf103ec617751b87275adc9256461d339eb99edab3fb3d82",
     "4262276c3c33ef2b58d393e24f04b31e2a75ab19c79a1e787459dd2bd837cada",
-    "5c20ae9e420c68d894ad2e58ec9928cf5869b1d1b8723d4c32d4c3fdce542829"
+    "fddae5ca027e0716f3eb4deb924c9047b713e4e9ef48f427bb85363de6e7031e"
   ],
   "not_opened": [
     "1731e3c2fcfa174fe5a1aaf19c26a902a53c41be8cf947a7705c42656d13937c",
     "67b133a63e95e6e56e8adcb56ed77184fdebed8f8c5f52bff3fbbeca71ad0dd4"
   ],
-  "about": "9da2ad2bf19f4363a96430985cf50528d31f8e0603f61fa7ae6dd9d9f118d0e9",
+  "about": "1e9510dda90a794d6ae4abbe08e41e68357f6c25f22888deae10efc15aa623d0",
   "statement": "Let E be a CM field containing the 5040th roots of unity with an even number of infinite places, and let V, V′ be hermitian spaces over E of rank r = #n ≥ 2, with n nonempty and signs s, s′. Let l be a doubled Harish-Chandra parameter whose gap at every infinite place is at least 500 r³ + 10 r⁵ for the signs s and for s′. Let K be a level, let F keep the K-fixed vectors in every representation, and let the test function F ⋆ 1_K be cuspidal at a split place w. If T and T′ act as F on the forms of parameter l and level K on V and on V′, then T and T′ have the same trace.",
   "statement_compared": {
     "by": "Borges",
