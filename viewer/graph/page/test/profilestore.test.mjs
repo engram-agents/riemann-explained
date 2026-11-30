@@ -316,9 +316,18 @@ test("SB17 a nameOf answer that is not a valid star name (Bad~Name, a number, an
 });
 
 test("SB18 an anchorOf answer that is an object but not an anchor ({statement: 5}, no pin) is unknown: the stopped place is counted in notPlaced.stopped, nothing for it is written, and the rest of the plan still applies", async () => {
-  for (const bad of [{ statement: 5, pin: "p", step: null }, { statement: "st-a", pin: 7, step: null }, { statement: "", pin: "p", step: null }, { statement: "st-a", pin: "p", step: "x" }, {}]) {
+  for (const bad of [{ statement: 5, pin: "p", step: null }, { statement: "st-a", pin: 7, step: null }, { statement: "", pin: "p", step: null }, { statement: "st-a", pin: "p", step: "x" }, { statement: "st-a", pin: "p", step: {} }, { statement: "st-a", pin: "p", step: { lang: "en", key: "2" } }, { statement: "st-a", pin: "p", step: { lang: "", key: "2", text_sha256: "0".repeat(64), first_words: "w" } }, { statement: "st-a", pin: "p", step: { lang: "en", key: "2", text_sha256: "0".repeat(64), first_words: "w", extra: 1 } }, {}]) {
     const s = mk({ maps: { ...maps, anchorOf: () => bad } });
     const r = s.store.apply(M({ marks: [mark("Name.a")], stopped: { v: 1, star: "Name.a", step: null, at: T1 } }));
     assert.equal(r.ok, true, JSON.stringify(bad) + JSON.stringify(r)); assert.equal(r.notPlaced.stopped, 1); assert.equal(r.written.stopped, 0); assert.equal(r.written.marks, 1); assert.equal(s.storage.getItem(STOPPED_KEY), null);
+  }
+});
+
+test("SB19 a REAL anchor is never refused by the anchorOf check: a null step, a full step, and a full step with its placed pin all apply and are stored as the stopped place", async () => {
+  const full = { lang: "en", key: "2", text_sha256: "0".repeat(64), first_words: "w" };
+  for (const step of [null, undefined, full, { ...full, placed: { reading_sha256: "1".repeat(64), key: "k" } }]) {
+    const s = mk({ maps: { ...maps, anchorOf: () => ({ statement: "st-a", pin: "pin1", step }) } });
+    const r = s.store.apply(M({ stopped: { v: 1, star: "Name.a", step: null, at: T1 } }));
+    assert.equal(r.ok, true, JSON.stringify(step) + JSON.stringify(r)); assert.equal(r.written.stopped, 1); assert.equal(r.notPlaced.stopped, 0); assert.equal(s.desk.stopped().statement, "st-a");
   }
 });
