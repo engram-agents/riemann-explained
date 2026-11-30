@@ -454,11 +454,6 @@
         },
         {
           "text": "κ",
-          "meaning": "the pairs of a prime ℓ and an isomorphism ℂ ≅ ℚ̄_ℓ, which the 6.4.155 and 6.4.160 readings write ι; listed in reading_fixes",
-          "where": "readings/en/layered/New.exists_isRegularFamily.md:4"
-        },
-        {
-          "text": "κ",
           "meaning": "exponents",
           "where": "readings/en/layered/New.exists_newDirection_dvd.md:2"
         },
@@ -643,7 +638,7 @@
       "what": "κ for the pairs (ℓ, ι) of a prime and an isomorphism",
       "where": "readings/en/layered/New.exists_isRegularFamily.md",
       "to": "ι, as in the 6.4.155 and 6.4.160 readings",
-      "status": "open"
+      "status": "fixed: the pairs are now ι, as in the 6.4.155 and 6.4.160 readings"
     },
     {
       "what": "r for the restriction map of 5.5.375",
