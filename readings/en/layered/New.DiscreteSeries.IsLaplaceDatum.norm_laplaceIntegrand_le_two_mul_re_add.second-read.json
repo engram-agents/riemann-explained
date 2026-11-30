@@ -1,0 +1,36 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "8c934ec436f5df7d412bdb2a7e136580670f9514ef4289aa4c43b86cad7bc174",
+  "steps": [
+    "6c78b885ab8fc1a2235e00ca1d3d7cf7dd1631d31319460be56af70f37f55500",
+    "c33201486b6d929b6f6cb42a84db43ec361333b817179a04c361bfe96baa97f7",
+    "d5fa95ad3d65ca9eadd18acb84d47618c2553ad5e967335971968363f5dc59e6",
+    "f1c6e23c18fbe11854047ea0b5a04506e243862a80349f840dc986a32302bd33"
+  ],
+  "uses": [
+    "60266c3077792af9ace823ab5dadf1df580da3db9c96c8040cd04d3d7ab441f2",
+    "05fea07b905066858b91fd1c383a871a136136e0de127fdc757d9293c497db6c",
+    "05911bd6d933c71210105c05a4e455099e4ba0f1aca782edd3012b0976d33365",
+    "f72ef1afe1ac0c39a4ad6c06db787c37490a0f5154aa626bb8d45a02f0191a53",
+    "d1180ee9d7ffdfe3eccb3864acad72c18aa9bf539d7e33215f88059f970ba7bc",
+    "524751dd40729d18cb29736391a85167e901685cb36450c6ce5af337f0c3f117",
+    "bc53dedd53caea9a8be8a418f512f5ac5d25a4cc0bd076a016dfad1eb7cfd7a2",
+    "0f3cab8df77dc0aecadeb875a6ede9a98fcc6a5f528abf8e5cbc3b72e77a258c",
+    "8f1331099f31ececf112d214fc205ca9aaccc13b609fec1109c22f225adf2337",
+    "47454a4c108b6a24c22d814eff8fd62cd205d6284be93035fcb0c26feb3310a8",
+    "0ee4708b976edf19ca861400a19c01301ed4ea28205c2509e0a1901d08ffdeb5"
+  ],
+  "not_opened": [
+    "a4ce4799bb9857e58e33b5cbc9331e12feceb95eec874683cb1ec79034b5471f",
+    "6affd2016a41b6635e7f8b6f6988c21f6f0108da7cee71bda944ffee5bb3d60d"
+  ],
+  "about": "bd21c749d99d2b11be2fd406bd57c33dd1eb62ae0920ffadc064667d40083858",
+  "statement": "Let l and k be doubled Harish-Chandra parameters for unitary groups U(ε) and U(η) on nonempty index sets n and m, with large gap h and entries bounded by L. Let π: S → U(ε) × U(η), π(s) = (g, g′), on a group S, and φ: S → ℂ form a Laplace datum for B ≥ 1 and placements of a finite set X in n and m. Let β ≥ 3, β ≥ |n| + |m| + L and h ≥ 10³⁰(q log β)³, q = (|n| + |m|)². Then for every s, with G(s) = (2/‖g ⊕ g′‖)^(9q), g ⊕ g′ the block sum in U(ε ⊕ η) and the operator norm, Laplace's integrand θ(s) = c_l(g) conj(c_k(g′)) exp(−φ(s)), c_l and c_k the discrete series coefficients of l and k, has ‖θ(s)‖ ≤ G(s) and ‖θ(s)‖ ≤ 2 Re θ(s) + 6 β^(−50q) G(s).",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-11-30",
+    "sha256": "fec66d6ec18850a5ebc96c0e8e251b78ab2d167717ef6fb5b7bec0d2a5f0de1d"
+  }
+}
