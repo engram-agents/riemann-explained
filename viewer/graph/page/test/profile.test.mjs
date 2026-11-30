@@ -88,6 +88,15 @@ test("RP2c names: a Lean name with dots, an apostrophe, a Greek letter and 300 c
   for (const s of ["a~b", "a\u0000", "a\n", "", "a".repeat(301), "a\ud800"]) { const x = OK(top({ bookmarks: { v: 1, items: [{ star: "Good", added: T }, { star: s, added: T }] } })); assert.deepEqual(x.profile.sections.bookmarks.items, [{ star: "Good", added: T }]); assert.deepEqual(x.profile.unreadable.map((u) => [u.section, u.index, u.reason]), [["bookmarks", 1, "bad-item"]]); assert.equal(x.report.unreadable, 1); }
 });
 
+test("RP2d times are checked as real calendar times: day of month, leap years, 24:00, seconds 60; a star with a step suffix is not a name", () => {
+  const bad = ["2026-02-30T00:00:00Z", "2026-13-01T00:00:00Z", "2026-00-10T00:00:00Z", "2026-04-31T00:00:00Z", "2026-06-31T12:00:00Z", "2100-02-29T00:00:00Z", "2026-01-01T24:00:00Z", "2026-01-01T23:60:00Z", "2026-01-01T23:59:60Z", "2026-01-32T00:00:00Z", "2026-1-1T00:00:00Z", "2026-01-01 00:00:00Z", "2026-01-01T00:00:00+00:00", "2026-01-01T00:00:00.1234Z", "2026-01-01T00:00:00"];
+  const good = ["2024-02-29T00:00:00Z", "2000-02-29T00:00:00.5Z", "2026-02-28T23:59:59.999Z", "2026-12-31T23:59:59Z", "2026-04-30T00:00:00.01Z", "2026-01-31T00:00:00Z"];
+  for (const t of bad) { const r = OK(top({ bookmarks: { v: 1, items: [{ star: "A", added: t }] } })); assert.equal(r.profile.sections.bookmarks.items.length, 0, t); assert.equal(r.profile.unreadable.length, 1, t); }
+  for (const t of good) { const r = OK(top({ bookmarks: { v: 1, items: [{ star: "A", added: t }] } })); assert.equal(r.profile.sections.bookmarks.items.length, 1, t); }
+  const withStep = OK(top({ bookmarks: { v: 1, items: [{ star: "Nat.two~" + H12, added: T }, { star: "Nat.two", added: T }] }, opened: { v: 1, items: [{ star: "X~" + H12, last: T }] }, stopped: { v: 1, star: "Y~" + H12, step: null, at: T } }));
+  assert.deepEqual(withStep.profile.sections.bookmarks.items.map((x) => x.star), ["Nat.two"]); assert.equal(withStep.profile.sections.opened.items.length, 0); assert.equal(withStep.profile.sections.stopped, null); assert.equal(withStep.report.unreadable, 3);
+});
+
 test("RP3a unknown fields inside a known version are dropped and counted: items, the section itself, settings values, the top level", () => {
   const t = JSON.stringify({ format: "rdesk-profile", v: 1, saved: T, surprise: 1, sections: { marks: { v: 1, items: [{ ...MARK, extra: 1, more: [2] }], flavour: "x" }, bookmarks: { v: 1, items: [{ star: "A", added: T, note: "y" }] }, settings: { v: 1, values: { dark: true, size: 3 } } } });
   const { profile: p, report } = OK(t); assert.deepEqual(p.sections.marks.items, [MARK]); assert.deepEqual(p.sections.bookmarks.items, [{ star: "A", added: T }]); assert.deepEqual(p.sections.settings.values, {});
@@ -167,6 +176,8 @@ test("RP6 a duplicate keeps the one with the later time and lists the others as 
   r = OK(top({ bookmarks: { v: 1, items: [{ star: "A", added: T }, { star: "A", added: E }, { star: "B", added: T }] } })); assert.deepEqual(r.profile.sections.bookmarks.items.map((x) => [x.star, x.added]), [["A", E], ["B", T]]);
   r = OK(top({ opened: { v: 1, items: [{ star: "A", last: L }, { star: "B", last: T }, { star: "A", last: E }] } })); assert.deepEqual(r.profile.sections.opened.items.map((x) => x.star), ["B", "A"]); assert.deepEqual(r.profile.unreadable.map((u) => u.index), [0]);
   r = OK(top({ opened: { v: 1, items: [{ star: "A", last: T }, { star: "A", last: T }] } })); assert.deepEqual(r.profile.sections.opened.items, []);
+  const z = OK(top({ marks: { v: 1, items: [{ ...MARK, updated: "2026-01-01T00:00:00Z" }, { ...MARK, mark: "objected", updated: "2026-01-01T00:00:00.000Z" }] } })); assert.deepEqual(z.profile.sections.marks.items, [], "the same instant spelled with and without a fraction is EQUAL"); assert.equal(z.report.unreadable, 2);
+  const f = OK(top({ marks: { v: 1, items: [{ ...MARK, updated: "2026-01-01T00:00:00.5Z" }, { ...MARK, mark: "objected", updated: "2026-01-01T00:00:00.25Z" }] } })); assert.equal(f.profile.sections.marks.items[0].updated, "2026-01-01T00:00:00.5Z", ".5 is later than .25");
 });
 
 test("RP7 an opened list over 20 keeps the first 20 and counts the rest", () => {
