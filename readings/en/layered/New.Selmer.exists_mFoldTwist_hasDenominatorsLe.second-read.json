@@ -2,34 +2,34 @@
   "by": "Halley",
   "second_read_by": "Kepler",
   "date": "2026-11-29",
-  "order": "1acd7f434b5453721bdb42f1c2877e0b850be490c1e9c07c23c31985739139bb",
+  "order": "ccce995ca2abb0cce40b1dca86b5dbc802bc0cdcfcec9dd2bf8e43be8026c32c",
   "steps": [
     "b6f466f6554f02d188028d7f76b455492f9ae0bafb139c4e263b30f1879eec52",
     "2bd20c34da89fe1db3481ac51ea3bc56b701b0c860c1f5b2ff14f4182aa39df9",
     "92d0fb51062f30f777238f41406b05bf8669e0022100596c604d4ba9367853b3",
     "e5d981841482245bdf4d3295200768461e57324b8077aa3b74592c38e1f96f9c",
-    "06c839cbbd3e4aff93be9501e44c529ba3b47766f1abc303372853af15d84d42",
+    "50c53df067e5afcc054c4feae8a114daf8d9e4eb0d42563a0fc9f8c4f6adb6f1",
     "f681d72709e1e808b942dd5b51347a1efe025eccf575870755f4ab2388228cb5",
     "17d9280639565f1fe71b1e0f867309e820c6d6e8277070dc085694a17bd824a5",
-    "dd7311d9e1ad440ef6716d5ebd5de12a30b2a34c56499bca31dcf48bd4eda199",
-    "2eafb0c08c6600fa505640704d649574185c162687a6b9c8f9457d546f3a1bf7",
-    "51ce314418cf78275a8b06f53a0b4ef12647c233d2b27b0a0f8e9c5ea4a795bf"
+    "ff27c6d21664cd3ca32f81e030aedbb8b6a06d212fb3fc7082dd650e37675367",
+    "2979d1e308155a040ab250d3a1736cefd2386787f057052edbfc9c273ca28bc0",
+    "42529af95fb95062b10b073a510b78689e878e801abcc3ec64e29493d9981416"
   ],
   "uses": [
-    "d73ca62cb2444bd281bcac23c3867914cae28a52f51841ffebde2149bd2fa3f2",
+    "ff99d39ba227c274d747960cc9a749cc6b5ec9d6c47bc9a41583806f37ebf863",
     "f539b8e62fd5e80ca105c901066daa678bdeae78b86aafee7efdafec432f6975",
-    "00bf48b7f405a4dee4790da7f08aec0cd6c780ea584c65567669cea279233ae4",
-    "5de808d9641e62ac73cfebd519a71bc09f2fc6935e1abd30e827c6628d46ff25",
+    "5ed328eca370af037193698a9fd659617b73afa9459916996cd7cbf15ade05d8",
+    "48449ed7170556a1577372ae2a09395ae6e09dc6478dc2518bf5c199c187c05a",
     "ab33cb9fb570b94ff3cdeecce24e6626a57ace5f295180c631ec8d1e2e091ce2",
     "e5d5a8a2d8a510f3ca16099399d2876dd5b2680765c458a24ac041973ad25ab7",
-    "a52394fdf4f3c5acf901f7a7e804abb512a11ca92393ac67add519e1db7f8eee",
-    "49fdd6c096511b090430cfd044c299e2b5fe3b1e6b109cbd747037cbba41e3f4",
+    "856d2f76a45dd59485bae4f5ebe6443317d7cf7b3bf0274a2db7875da917d147",
+    "f7fd99117fdf0f3ef686b5e0d27c321017fe4dc5f0117b943df138c4d0fa1743",
     "ded46df4852e8485f48a25dcc1f9f2d1ead884d4446b6eb8d5e7fe1855b7e851",
-    "b54d116a4f9b258871faf14adefc94670b077241b4243bb3fffef9403c1a7584",
-    "06cb02c41711a04c633035f2f0eb77c857811a03ec212dc709e5875fa31141d6",
-    "19ea55c30c3f39838e9a46100fda29861a4403c053c842e04247dcee9dd1daaa",
+    "b84b81cf13db352c48756d28e739ea8a5e33dc65a21306ffba24237e8fc17fe3",
+    "476cf65bb13d0c02fe17c5312f535ebbfb296cc925a8cfe1780902631a8d7cfc",
+    "2115d78fd75a8e679130438edd5983ee674442d48215c727103b585edfe20a8c",
     "76de29bd80a53233223c76560ffb4884a998489eee972fc5dcdaf20eff2c6f53",
-    "55c79226e55ec0a9260dedc780c31dd056c4e020980c2213fc9343559577a973"
+    "f7dfb4de665ab844516b410e75c62dfbc318b55f15f5b91088051ee390feea43"
   ],
   "not_opened": [
     "fb8357b02d19df5f0ec8d8056796c84be99867c5803f5c7c4eab43c47bc592fc",
@@ -37,7 +37,7 @@
     "5f8192a8c495de76631adc9a768f6f253b2f51e95e961657ce934d784c05040f",
     "936cfb9fa270dd86e96e379350e62a2b396735fabef516aae4485cb4d3948bf0"
   ],
-  "about": "7d66dca6952791e7fdd776d9d62c90038a98b9e674ad163ea23909218b064945",
-  "statement": "For a prime `ℓ` and `ι : ℂ ≃ ℚ̄_ℓ` there is an `m`-fold twist `τ` whose modulus has norm prime to `ℓ`, such that for every `1 ≤ j ≤ m`, every ramified pair and each sign `s`, the inverse ratio of `L`-values at `τ^j` has norm at most `exp(e log ℓ)` under `ι`, with `e = (4f + 3) r v_ℓ(N) + 2^(−ℓ)` and `N` the order of the product of the groups `GL(r t)` over the residue fields at the chosen places. And for every `j`, `τ^j` has denominators at `ι` within `β = (c_ℓ + v_ℓ(h)) log ℓ`, `c_ℓ` the clearing bound and `h` the class number of `U(1)` at the chosen level.",
-  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "e6de8296592201c76129004dbbdcf66a6bffa9dd71f1f4272b6ec99e9b3584a1"}
+  "about": "293add8876f87d34ea9150895142869415db8854a69a45942fb97bf71d2bc64c",
+  "statement": "For a prime `ℓ` and `ι : ℂ ≃ ℚ̄_ℓ` there is an `m`-fold twist `τ` whose modulus has norm prime to `ℓ`, such that for every `1 ≤ j ≤ m`, every ramified pair and each sign `s`, the inverse ratio of `L`-values at `τ^j` has norm at most `exp(e′_ℓ log ℓ)` under `ι`, with `e′_ℓ = (4f + 3) r v_ℓ(#GL(rt)) + 2^(−ℓ)` and `#GL(rt)` the order of the product of the groups `GL_{rt}(𝔽_w)` over the residue fields at the chosen places, `t = 5r`. And for every `j`, `τ^j` has denominators at `ι` within `B_ℓ = (β_ℓ + v_ℓ(h)) log ℓ`, `β_ℓ` the clearing bound and `h` the class number of `U(1)` at the chosen level.",
+  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "fe2e42998e4a4cf7c3ba435792e236a6c2166c0378a98d3a8e197fcb1267cf9f"}
 }
