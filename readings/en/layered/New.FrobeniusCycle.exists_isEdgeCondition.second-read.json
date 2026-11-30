@@ -1,0 +1,37 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-11-30",
+  "order": "fa3bef219463b00747e9aba92f45a5062526ced485e2fc48bd62c185e5a2728c",
+  "steps": [
+    "347225bba81aaffc3e4c6bd91c6d72698575e97194b63d8feb090d35a68cd7c0",
+    "90f9a9fb8c9599da6be8e9ece51354cf20d96786f34f7e7340596e8db90bfbd9",
+    "f696094354d2445baf11366f8ee64b0b7f3e26ddd567c13c80d9134ee61c5518",
+    "276f5f1a6ebcb17e1b2a76de4ef31636fe07d6305705c580397fb38a30afafa6",
+    "6537323d9540e3d98e3e6995f273d0f907e729f491f880ba917bf3b86719f600"
+  ],
+  "uses": [
+    "4ebd51e396deba1d4689f6b81088db7a8b6891940921453cab893afc6cb372ad",
+    "14e401607467d8dd05ee8eb4d983cda09ad45efd84b70e96af201d4b4bee332c",
+    "24d704416220f6fb96a4846e698cc8e5a5527b64b6541694c0de53c5c895532a",
+    "1ef96ed424d0ed635a961ca3d6681735c3fbb67c2756eb0454a59dbafa83137c",
+    "7bcc0da10410df7ecf99d50d5ca75c93907e0a78f125cfbf855ed0abcf4ad2c9",
+    "2935f337dd793f726a4221ff2c7093b7f4883f9b56619f4410830208448700fd",
+    "b06fcf4b9bc407f48ea86b13f928393b01d79bb59b91efb35889354b92c989a2",
+    "9a60aff66cb72bd0ec48af172086c4108e4cfa1d0e5d12a3b8db39cadf6d9009",
+    "407c9978f340a3916b484308dc2535c4b5bafb257acc29c2d4efea56c6462981",
+    "6e8cd42f3be348b399f45c8efc141ab0d3c64413046868563271a27792bfed15",
+    "f4a2ee2f810dd1b30877812720358836b11b5f7fd87524b16374d13467022834"
+  ],
+  "not_opened": [
+    "eb6c718de76411bf823e8c2cd8a095dff53c0102de8574173bfe48330ffc8c7f",
+    "346906107ebdf92a22f7f42e2d362413c21537b5af1dc66078e3dc35ebc29ebc"
+  ],
+  "about": "43cb2f647a423db0d53221bf249a47941ffda8e8d64dd570a9e508166fd17fb0",
+  "statement": "Let T be a Frobenius cycle with N ≥ 1 letters from a local ring W, whose residue field has q = P^N elements, to a valuation domain O of characteristic 0, its prime p = w² not a unit of O. Forms have k variables and degree n in each letter, the degree is large for the block size r and the share θ, and b, b′ form an edge pairing. Let c = 5 N c₀, c₀ the multinomial exponent. Then for some module C, matrix Av and space S over O's residue field: C contains the forms in the halfway lattices of all edges and every multiple of w^c; Av has values in C and, paired with those forms by (h, h′) ↦ h′ · (b h), acts as p^(N c₀) modulo w^c; S contains the reduction of every h with w^(c−1) h ∈ C; and dim S times the parahoric index for blocks r and k − r is at most 1 + θ times the number of monomials.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-11-30",
+    "sha256": "c8181ab0be3955a0b9395388801896566673f35963aa05d17bf1b6899633fb72"
+  }
+}
