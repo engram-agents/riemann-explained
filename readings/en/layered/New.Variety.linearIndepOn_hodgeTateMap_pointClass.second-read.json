@@ -1,0 +1,32 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "d7db1c34fc585401965f2a147b5442f18f9b608d2da81bb793641c761710a538",
+  "steps": [
+    "02eafe02351776d3e0612d0d4c9972a3a4bff9c3799917d447cac7181dc65a43",
+    "3be99448e25ef3ed1c6005af381642858387c3926be6fc5bbad66e9bff4e4da4",
+    "69a41bba7115ce6b983fbdd16b2e4c3a98a325fadcf1e9b20626fa552aac7101"
+  ],
+  "uses": [
+    "884196cc2a648e54d2c5ca5d0e7ab284dcb93ca6223ba228d0ea83a95ed455cc",
+    "993e555e17308655b19a9f64ca974a5247f5796e28ca85861ce9fae7af46565b",
+    "34878c6c02164cc2b91d516b4c650dc5a757ce3db275d21cc06e7b9a3b51d0b8",
+    "60f75db142133d6f2f4b7f2bb0696289e9dc3c6a86b62d2eab06173486ef5026",
+    "e14e3aa14a077db577588f2e7fa933e68f1c2022c097d1f81946d5a1d13c13a5",
+    "a2c6a9332564764b7771d0e4212b08e9290502c04573a3cb31074e98afa907a2",
+    "061d7a89d96c24f33062ad0035eec5d36e98981e3e5c8422e3a5c0cb9f0a5256",
+    "c81eda1d66856e1135dd23478e347855f7831d64f82e925d71f2e2c4635c7d5a"
+  ],
+  "not_opened": [
+    "a8e4794b6c263f987cf895693907fb2d47aaefeff4b475f7519fb964f729527c",
+    "5f4623d4e3892f05fd105a1a6dff08cb1af2e5939717d09148b23ef3dc3e6c61"
+  ],
+  "about": "4d35dcdbfff70079569ad7f82d7a0c3a9d39825ff5c8725a58be68decd3df0dc",
+  "statement": "Let p be a prime, k an algebraically closed field of characteristic 0 with an embedding in ℚ̄_p, R a commutative ring with k an R-algebra, and Y a scheme over R that has a projective embedding over R with finitely many coordinates and whose points in k-algebras have an atlas of dimension n (separated, with finitely many charts of exactly n étale coordinates containing every field-valued point). Then the Hodge–Tate map λ_n of weight n sends the distinct point classes of degree n of the k-points of Y to k-linearly independent elements. Here the point class [z] of a k-point z is its class in the degree-n Hodge cohomology of the free abelian group on the points of Y: the image of a chosen class with support z and multiplicity 1 at z, or of any class with support z if there is none.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "e489e521c1fa1e1855a6d8990eb0c46b694934f839ef56c8c423f3164e481dd2"
+  }
+}
