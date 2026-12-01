@@ -11,13 +11,13 @@
   ],
   "uses": [
     "fa4753997431cfb9186028036985d3381a88ade5d5b1d7ac6616d2e5fa608c31",
-    "fe1620c9dc85f3d19671c8f917daf58452879dd34518c552aaf7d2b45f3049d8",
+    "e3997142159a6ffe47f9381179339f1e7c7df24bd6e30a3356a7c6aa089f24ac",
     "000437665d6675db5bc39573f58bf916ad33768f0a889ae69083a6f91c1c5231",
     "4f81af4add384e110486457c5f95f48afdb602db707ab60434b8406d982b2c77",
     "7544ac583e782bc580eed891e1f06001deb48c5d1eddc26c729e818dcd1926f2",
     "b393a43804910d9c3dea59b63c83be9b8f9231a76b8cd496b068567c8c8d2fbe",
     "eb15f1d72343b2dbc47f902c39478f197ddad3dfff1772456eba554f0c09dbf6",
-    "a72134f0ec75fd6dd534a103c3fa0d076144eafffb0f93456e4c5a934255d672",
+    "5775e6dfb4997b635ad9d7d3167a795f7a4839e7fcc4acd425f9800ada41398b",
     "0509e6db368e98d4adc4f46e68fe2c9f529a1adaac8dfb4c743854eb96b4ac86",
     "8cdcf2f069518c0d546cc3c5b24bc2602c633de8a3fb04fb83130ef43935718b",
     "c29bf07140a702823a069ac22aae3b6b8d99459f37f5c2ae1b653b129d819f0f",
@@ -27,11 +27,11 @@
     "f13cb361b5736e9271a8c9331482f6c3d110f9546d5c34b9e99554414ce70561",
     "03ef2af99c5f4d00eba8145312d09502252e8e199b67da4a58f383ee39a954fc"
   ],
-  "about": "537d4895d500afa3dde07b5c818d03873cfc25204bce4c3fa5586ab7e1c08ef5",
-  "statement": "Let X be a Bessel system for a shape with n = ϱ + 1 frame vectors, size and decay parameters B and f, full Bessel function W valued in a space with basis I, and degree deg. Let 8r ≤ P (r the rank of G₁), B⁵ ≤ P and 0 < c, and let every Y within P⁻⁶ of the frame matrix Z satisfy c ≤ gramDiscReal Y and be bounded in the cell for P. Let A be compact, of operator norm at most P²⁰, Ω ⊆ A a set in the frame-fixing unipotent subgroup 𝖴⁰, s and every τ(h, v) in the Bessel subgroup, μ the fixer measure for c, and K = P^(2000 n²) |I| / deg. Then, with γ_Z the Gram section of Z, X₀ the positive part, h ∈ U(X₀) and v ∈ 𝖴⁰, the kernels W_i(s γ_Z (v h)⁻¹ y) conj W_j(τ(h, v) y), integrated on A, are an L² contraction from (μ(U(X₀) × Ω))⁻¹ K times the density 1_A ‖W‖² to μ conditioned on U(X₀) × Ω.",
+  "about": "aaa8a68f7368aa50a5ba50bb74c5c5db6b0be4264b369f1ab0f0471d35ef397f",
+  "statement": "Let X be a Bessel system for a shape with n = ϱ + 1 frame vectors, size and decay parameters B and f, full Bessel function W valued in a space with basis I, and degree deg. Let 8r ≤ P (r the matrix size of G₁), B⁵ ≤ P and 0 < c, and let every Y within P⁻⁶ of the frame matrix Z satisfy c ≤ gramDiscReal Y and be bounded in the cell for P. Let A be compact, of operator norm at most P²⁰, Ω ⊆ A a set in the frame-fixing unipotent subgroup 𝖴⁰, s and every τ(h, v) in the Bessel subgroup, μ the fixer measure for c, and K = P^(2000 n²) |I| / deg. Then, with γ_Z the Gram section of Z, X₀ the positive part, h ∈ U(X₀) and v ∈ 𝖴⁰, the kernels W_i(s γ_Z (v h)⁻¹ y) conj W_j(τ(h, v) y), integrated on A, are an L² contraction from (μ(U(X₀) × Ω))⁻¹ K times the density 1_A ‖W‖² to μ conditioned on U(X₀) × Ω.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "63d2fa24c8e01f7544cdb8f4d4823ee037afe7ab0151fcb11d180fed4c4f6c97"
+    "sha256": "29b422ffaadef0529a725d8e91ca49906ab2e6a9b81dc208c7f959232ff7ed2c"
   }
 }
