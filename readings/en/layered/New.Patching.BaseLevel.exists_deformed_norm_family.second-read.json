@@ -1,0 +1,40 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "8ac5dac83d3e16f4e9b7ec6d0d773b2977525ebc35fd51d262620fdea92cfa29",
+  "steps": [
+    "07c29b189184e1fc3694f63f4a62130e53f07330d019f96af6a2bc15c40ca01d",
+    "c973c8cdf3961c567f526e90367298f3b0435bef7b8f4cbb4d014443773403d5",
+    "4cf930aab9ba9bda9245a4a0746da64dddd0f1d1cc4583207d3585f9ee26d021",
+    "95d5b11cb0515801d3a59e2bdac07c9eadf876ca8f664d92bb0e157e51f4bf3b",
+    "1107699cca9645b3a2518e5b2da990437df72490023c90011f378c8673671982"
+  ],
+  "uses": [
+    "4b148badc224ffb3cef08247fe4ba56285170288cee40138ea9b8befc8593e3c",
+    "5a9b7305d1b5e09bb2cec679136e7f5631de82ace2bf063f508c2a8e2835fc61",
+    "c7feda343b8a84abd33bfd3ab12d1e76b6c72c7b3185e6219aa9b986a26aed59",
+    "6141b68f782db1a3909d082305723d1188e9a21fa98833645fe7d8683918fbbe",
+    "8c4dae28eac6c3cbced03c64c39cb29fb58722ee0cc9a1edb6a39c4e2bb07ac6",
+    "63091d8882076291a7621ad063cff4efa6146d5f98d12b0317122c00a1e405c4",
+    "7ea010b43f6e183acca33e00d156b98faba6c4b2de1aae898f433584a5715be3",
+    "768f232978d4396bafe83eb3190f4aec4ecd9b48935eb18e3b57ce665da55926",
+    "2319b3893288ebf6369737d9fc59f4a4901f12edaeca690bacfc74cef7bec6c0",
+    "b2088600da716a57b226b3c4d62678dbb8cba5f41e7cf7cd2dea46c39956fb37",
+    "30e37d38a8672d62ffcf55115896cd39d7533e8483f14136366f597496ea639b",
+    "b5747f382da81a0ed575777f976c06ba7da656f7fbbf90175ffd60bbdb3aaafd",
+    "3b5447ef7722c664ceb013f3e1746bf1790ee8260ec3e3692f800116b2001655",
+    "619d6d5780356b176bc07583f4c4636d3da67c214f92f60d73568f0d7ae1cffb"
+  ],
+  "not_opened": [
+    "74ef2619c3809e5befff4c12124b52390be6bfc0e48f294f0af84358f24eb25b",
+    "c69dde07a7fa67b8689dd3c1f7ac50b0ec02cbdd706001d794d71ee105a7cb68"
+  ],
+  "about": "253a9929691b458cacf6951e5e637b12b4d8df23882dad12cb5b6331daad94e9",
+  "statement": "ℓ prime, ℂ ≅ ℚ̄_ℓ; D base data over CM field E (Weil data), rank n standard space, c the stabiliser-order multiple; finitely many places Q_j off base level, no two equal or conjugate, ℓ^ν | q_j − 1; 𝕋 the level-Q Hecke algebra; ρ_z isotypic space z's Galois representation twisted by integral χ, 1 at tame generators γ_j; u ≠ 0; H_j ∈ (integers of ℚ̄_ℓ)[X]; δ₀ ∈ 𝕋. If at each Q_j each base system with δ₀ ≠ 0 has Hecke polynomial P, P(X/χ(φ_j)) = (X − 1)⋯(X − q_j^{u−1}) S, S | H_j, φ_j Frobenius, and the ring map σ on integral operators kills T if 2 n! T ∈ ℓ^ν · integral operators, then ∃ integral 𝒩_S, Y_S (S ⊆ J): 𝒩_S commute with 𝕋, 𝒩_∅ = Nm (sum over ∏ GL_n(𝔽_{Q_j})), Y_∅ = δ^{#J}, δ = c² δ₀, σ(Σ_S 𝒩_{Sᶜ} P_S) = 0 for tied-ideal P (P_S: coefficient of ∏_S α_j), σ(δ^{#J} 𝒩_S) = σ(Y_S Nm).",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "c9bad51c7e1b9aa0b38ae09304a471dba5e3a99b8c9909785c0bd5ab96cfcc43"
+  }
+}
