@@ -10,7 +10,7 @@
     "2d5ed45007479884947a2754e3f242aec13d5ad5b79fb5fc2ce65b73bb433324"
   ],
   "uses": [
-    "bc7dc2aaca090ec43ff3a9833f66b948680bf518a998d8f125888e7113e54a3e",
+    "86d294d136e782be581a64e4bcc04525daa74330d701ff950475c9736575e359",
     "8739b9e3ff657ff98138f923ec71c4483e672e6f13cf433cb3a4d2978803c0bb",
     "fcdf01ac2d1622408147551ab30a45a7ee43dd345bf4b4f24a5e79adc6364700",
     "f71d9fc166a57515fdad9532fc770fbf0b8db7d8a86bdb0879352b527b1a5de6",
@@ -30,10 +30,10 @@
     "e6eb0dc23b0f36cc19fc5976d451e3ba611a4ae8e1b488c173dd21b9639c8154"
   ],
   "about": "8fdcf6b2352190500e567026056371490bd111710b354592f5df1d5c445d2469",
-  "statement": "Let O = (W, I_n) be a descent pair with W of rank r, P its level places and their conjugates, a parameter on W fitting that on I_n and the residue characters nontrivial at the twist places. Let the form Ξ on U(I_n) be killed by the hyperplane sums at the chosen places, by the theta descent to W and by the Hecke polynomial at the lift root for a split place off P. Let I_n = I_m ⊕ I_l with 2r + 2m + 3 < n, C conjugate-linear from vectors of weight ν and equivariant for real points of U(I_l), Ψ on matrices modulo 𝔪 with the places of 𝔪 level places, g in U(W), b a character, h₁ finite in U(I_m), ξ finite in U(I_n) with component 1 off P. If a level K fixes Ψ and ξ⁻¹ (1, k) ξ fixes Ξ for k ∈ K, the class sum over K of h ↦ ⟨C(Θ(g, h)), Ξ((h₁, h) ξ)⟩, Θ the kernel vector of Ψ and b, is 0.",
+  "statement": "Let O = (W, I_n) be a descent pair with W of rank r, P its level places and their conjugates, a parameter on W fitting that on I_n and the residue characters nontrivial at the twist places. Let the form Ξ on U(I_n) be killed by the hyperplane sums at the chosen places, by theta descent to W and by the Hecke polynomial at the lift root for a split place off P. Let I_n = I_m ⊕ I_l with 2r + 2m + 3 < n, C conjugate-linear from vectors of weight ν and equivariant for real points of U(I_l), Ψ on matrices modulo 𝔪 with the places of 𝔪 level places, g in U(W), b a character of [U(1)], h₁ finite in U(I_m), ξ finite in U(I_n) with component 1 off P. If a level K fixes Ψ and ξ⁻¹ (1, k) ξ fixes Ξ for k ∈ K, the class sum over K of h ↦ ⟨C(Θ(g, h)), Ξ((h₁, h) ξ)⟩, Θ the kernel vector of Ψ and b, is 0.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "824dceb77b623d32062c1caf143f1cd74d5c125bc3dca21472fc59db9bca7cf6"
+    "sha256": "23966c831bf7f58de586625af1a311729a721810867ed0d8b6a2f8b2e3f85ea0"
   }
 }

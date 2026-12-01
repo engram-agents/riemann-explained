@@ -2,46 +2,46 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-01",
-  "order": "675265159f8580f9df2e5eca634f56481216b0aa908b90976803170e7215dd45",
+  "order": "dc16721d63738e78098017f788b4ba5ca060050bf7133ff2fffde78565dd1391",
   "steps": [
     "789d51d9330379bba19cfb065df3e9839c048874a862b111c31abd06d2c56146",
-    "78954a86f0fb01d43a7f93227416d8f9bcee9d1e72abbd514eaf731db5c165ce",
+    "cdcae71604f9ed8c84342e1ab6048f7581db38da2fea29790f2c8a0774acb917",
     "fad836def0d9b2cf766f9e513407d3da85429f16938358445194ce99df428270",
     "684dad9c400fc246c879073eb9e96d460e96e69c5e688837204949ea3b92966d",
-    "c4910c0453414f0ec4dadf1673044b95dd03f94d9379502823126f07d10efa10",
+    "625b7c21aeeff7fb4b9392ae7d5f5ede53408bd6380ec1a7ff53dcef18ab3a57",
     "3ebc34b37c8dfb6bf87afd0f37d0ea55ef9330342bff69e3515f3abaa14b6b56",
     "f6981f2256cf26fe0d1b6281c31d282d02def8b11def3ce8e0da1ec7b764dbc1",
     "0dd93d68d40f6ea74257f2dfd5484af89133fb949cd03bc629eaadaa98f90ec2",
-    "b29165f917fd9ce3d38762569986531afdbbdfbcd80886d7d3979c2a265bd1bd"
+    "001c4cae5f9727f08bc0aab283738e1ccfed9c086bf7f94df7fdb2413eaf9b78"
   ],
   "uses": [
-    "41b2dbfe32973309011164c45a553f1843caaa10253d675e2656eaa91055788a",
+    "402dce294f5cfe9df5a5d0db932bc0c34b4af61d1ae1016462230348f3cdff9b",
     "fcdf01ac2d1622408147551ab30a45a7ee43dd345bf4b4f24a5e79adc6364700",
-    "f71d9fc166a57515fdad9532fc770fbf0b8db7d8a86bdb0879352b527b1a5de6",
-    "9c1963146991d9c5f8d8cfe9719fa8e8a6fe575918a33d08705e500a80628448",
-    "450a14d0b4319f54d4291bdbe459c8461957fca748f65ec5d997cf7e5621de53",
+    "c946a8fcad5a079ccf1e7d12a87e201ff9ffbff9c857e0811bbbcc9a5f2c162e",
+    "7cc69808bdfe047a0d734087da1fd3cb8d02648b7a0c552afd1e8a52faca3185",
+    "18ef6540b14985f8cc9243691fafa10c3d25cce057298ee21c0fd59e20ab30ce",
     "77008f60daff60a2363d5d0de47257395204429f446146b496e5d6f6b626daa3",
     "7faf1c12f47448a4f2ec185ee72e7093c25c23949397fef33114247f357ac107",
-    "dc7aa2ce57bf91f33c42fb79fb0d2de34a8aad81c1b66d3000e8a047569f1c31",
-    "8ec2c5f0e1f15e0e9c535f63d0cdb14f86715af19d749e0887b59edd97a0523a",
+    "eb504b3ba05327e2115abf83d9c9999b71c1ad39a15a67e614e0001d296acaab",
+    "aa4a57eef1e691a1c3c1f482cd14f3403e436b5511b75aea832f47b74e08b1ed",
     "8532927005c0646d1c168838c4788e6e0c98d7cbd6d50c252a310e896e546320",
     "c1597eb21fa62c86fb479ee6f9c4ee6adc2f5d5db7729d6aa8835360421a5726",
     "cff53eb24fd10fec4ad486da2b4aaecbe7467376151e94dbbe13aa988763fe5e",
-    "8c8922e213207d6e0469f1878cc32744a5179a06a3e1397dd0d02556228db032",
-    "072f79c5a0606b2dfa14ed046e8e88160d81afb1c92e958ec81a49fdb2aa7034",
-    "18f0dc921964c1bab669673b9ffc34c450297f7c6b4d5cc4f5b4cfe0cfbc24fd",
-    "cf2a2541c4d8305697892d367749ed4174a6d4b410924f03458f8473d3d28f29",
+    "605f1d57305cb06fd9eae7e3f3cf13b26f97f1055e7894669100db02397cc0e9",
+    "eeb5175e0a4e8022fcb1f04355ff01d18e4192e802cb5abfb1c3cbbf8c9995d2",
+    "62da8207af768cba1081abd818e25a4f8a5f5fb0d49aaeca6b5369951e7b8544",
+    "105909287f4401dfa636ac7a0992dd7f2e62f03842b5db0c63b8c48f1e9577dd",
     "5f1580afc7d338915c3d15d87de762a1214cc1d9766be49917d05c837b929d14"
   ],
   "not_opened": [
     "b44741addb3d224014ed0b52df470ec5fefd35d0e3e4aeb15fbce63d545f4d6b",
     "413e136a14add54d4c78a1d9206eb9224c977c9d0f835df5f147b0834f10afab"
   ],
-  "about": "510ea5bd9144a74c4ccc72b51b48aca7b2077d9097349f0797f437fec1aa0a05",
-  "statement": "Let O = (W, I_n) be a descent pair fitting a parameter on W, residue characters nontrivial at twist places, P its level places and conjugates. Let Ξ on U(I_n) be killed by hyperplane sums at the chosen places, theta descent to W and the Hecke polynomial at the lift root at a split place off P. I_n = I_m ⊕ I_l, 2 rk W + 2m + 3 < n, C conjugate-linear from weight-ν vectors, equivariant for real U(I_l), finite h₁ ∈ U(I_m) and ξ ∈ U(I_n), ξ trivial off P. Let ϑ on finite U(I_l) have for each j: c_j, g_j ∈ U(W), character b_j and datum φ_j vacuum off P with u⁻¹ϑ(h)_j = c_j conj θ_j(g_j, u, h) for all real u and h, θ_j the (W, I_l) theta kernel at φ_j twisted by W's character and b_j. Then f(h) = ⟨C(ϑ h), Ξ((h₁, h) ξ)⟩ is left invariant under rational points with class sum 0 at levels fixing f.",
+  "about": "a1ede51fb4bd57a940756a215df04d7dc0ad99297c887bf277cf608ca6ab525a",
+  "statement": "Let O = (W ≠ 0, I_n) be a descent pair fitting a parameter on W, residue characters nontrivial at twist places, P its level places and conjugates. Let Ξ on U(I_n) be killed by hyperplane sums at the chosen places, theta descent to W and Hecke polynomial at lift root at one split place off P. I_n = I_m ⊕ I_l, 2 rk W + 2m + 3 < n, C conjugate-linear, equivariant for real U(I_l), finite h₁ ∈ U(I_m) and ξ ∈ U(I_n), ξ trivial off P. Let ϑ on finite U(I_l) have for each j: c_j, g_j ∈ U(W), b_j a character of [U(1)], datum φ_j vacuum off P with u⁻¹ϑ(h)_j = c_j conj θ_j(g_j, u, h) for all real u and h, θ_j the (W, I_l) theta kernel at φ_j twisted by W's character and b_j. Then f(h) = ⟨C(ϑ h), Ξ((h₁, h) ξ)⟩ is left invariant under rational points with class sum 0 at levels fixing f on the right.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "d32188534c1fdae23fd8c47ef4837eedfbccfe333a97f970f0b7f9160c38f686"
+    "sha256": "0cbb8e4528bb622e00778b56c59e83f0ee9fc92a525ce85290c438d929b8a4e5"
   }
 }
