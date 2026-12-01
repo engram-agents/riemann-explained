@@ -1,0 +1,37 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "266dd0f7e17e7014d883196b1e18b79c1481e308bac82c3ea501a836a2cfa29a",
+  "steps": [
+    "253058a2cbe44f71860d2b0a4552c206c6e31002eae84c258fd9847e375de137",
+    "b0a7d994c501800a17b3f44e7d67f88370a246c3e0ed0637b7fbed370ed8bc73",
+    "a1c290291f6e7e55864a4ad8750b6a8ce88f5002ce7154300fc13e1db8f29fe0",
+    "af5be1a14e10ca24ae147b8779e90abfbcf09ede132bb79fd80f5fe261cfd103",
+    "3417a1b233f36631d16aefbe666b9d83e025869f9b594c155deddeba2a730ef9",
+    "673c0617380c112dadacec6684c1235e44b03b4dfbaf6606a39f5385b7c3e083",
+    "c710b83f573c5d092e1401c5618291338d4fdae7890baa063344b32b1674645a"
+  ],
+  "uses": [
+    "ebec428af7f96f716fcb9f5fe1e40ad2b3c0601dc67bdca95f92b9f9a053e2a3",
+    "ea6b6918dcfd8d2f9f7ae753d28a75261ec821fac3dfe4db4f9c269780180f89",
+    "67273650868021e9f35442ee70a310eaf7e8b049d26877da7415eb0170ccfb6d",
+    "2ac68174bde3432a67691806c08cf02a3935bcbee3ed3110bc2b67308bbef2d0",
+    "e05d655c2021f81e9342c12bd3bc79a75f26ba9f958aa9d061e541b430252c3e",
+    "4bbebefc31155f3fcfe2fbcc024eaa09aea2796e8b2a820193986b2b9b340a2e",
+    "9c85c22cb31916e1448b8b64095a0d85b90dbb809ba14f10d3d382cfc8d2a37c",
+    "4e604040093283515f9c9b8b500841d484ec8fc49ded38a47a125a2047b9e345",
+    "e7f5c1ebbd3ffb9d31fd4f179dba8187746b6318d5e3247b1b4085cbd3a618d5"
+  ],
+  "not_opened": [
+    "260775d3eea74228ca20a05ae7805ff54b15dea839f2cc27dd36cf948986ab7f",
+    "4a477f8a40a7d9b49f7d18add705ae170f825b9d3c9a32532504c96cc3d36a02"
+  ],
+  "about": "4444d46b793f85c6081ce57f6ad81635a832cba99ef533fb7739b59d4ca1a724",
+  "statement": "Let N ≥ 1 be a whole number, δ > 0 and H real numbers, β = 1/2 + 9δ, and a a class mod N such that every prime d ≡ a mod N has d ≡ 7 mod 8 and is prime to N. Call a prime d bad if d ≡ a mod N and, for some Dirichlet character ξ mod N, the (analytically continued) L-function of quadTwist ξ d vanishes at some complex s with β ≤ re s and |im s| ≤ H; here quadTwist ξ d is ξ (·/d), the product of ξ and the Legendre symbol (·/d), a character mod N d. Then the number of bad primes d ≤ X is O(X^(1 − δ/2)) as X → ∞.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "5e746ad682c59a67429e2bca74fab00215e2ed31ffd1836248c4995aa9f47f5c"
+  }
+}
