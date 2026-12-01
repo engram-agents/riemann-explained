@@ -1,0 +1,34 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "82d2cb99e481538de8c898ea3dd152d28d94e940f4eebb2708afc40f9feb0d4a",
+  "steps": [
+    "49b179f3c6cbc1113eed7c7fe2972fc7ea2bd495b506d7552fff1d7e3c932291",
+    "611e9f75e3da7ed114284d449eab685bfdd800d8486dc111df3791fef6baf376",
+    "b273281e5556c0a2efe649df797bef04ad884a0de2215c6c93ee0579dd5da176"
+  ],
+  "uses": [
+    "7d776be14c1ae1e8630eaf94e28ee23b2e90317012e770c1fb72e8b4235b82d9",
+    "329953c03255a50f347a588a733e694e7a9eab9859f9a8112004ac09bf841a8e",
+    "180e2fc23e9ace2cac77e9485826ee6f4547092a8e4647c85781cbab6ccaa469",
+    "f8d551a77cf96e7426a39e20546402cbe37354c3e689dfa5e0d75bd7cb915c72",
+    "3b291a631bdf01118bf451ecba32aeb556e97e7e331558ec5a36a1c187b55517",
+    "c0cb1df201702d0216220b796742370014d5cbc03c43e9f25172fb889a8c06c9",
+    "2469a8373103b9929c4bc08d44647f99b988500c658e8ed0f47aee7c9b40df93",
+    "5fb1bfc67bd9cdf31444bc2fc356540d349aebb3fae6afe76b8483049d0ba753",
+    "aa2c52dcefbda7018d6f2ace0a551b5b7f979b4632e17467763b147cacb06f72",
+    "d3a68844aa78aa14b517a31d79a7200e023ad81ece4ef99d8b460cda13fa21a9"
+  ],
+  "not_opened": [
+    "944797a764803bebb195fa27b82a7fdff3ee0accdb79e14c665f7238c95dc4ac",
+    "f5fd2c6a66141e4ebce3d841ffd061445d1de95d1360083a52d0ef806cf63e3c"
+  ],
+  "about": "f1d9ed4c9d7fa39efba3ee93a9353ee8b3be112c6b33fed078f65f2131379237",
+  "statement": "Let T be a Selmer datum over O, the ring of integers of a finite extension of ℚ_ℓ, for a CM field E, a finite set S₀ of finite places and an element g₀, and i an index of the data. Let Q be a set of tied primes for S₀, V, W and L with first prime P₀ and data ξ, where V_i(g) holds exactly when g acts trivially on T modulo ℓ^μ, with μ < L, and let q ∣ ℓ^μ. Suppose some member of the tied Selmer group of T for Q modulo q has a value with a unit coordinate, and for every new auxiliary prime P for i with data l each member takes at P's Frobenius element φ and at φ^{-c} (the inverse of φ's complex conjugate) the values at its tame generator γ and γ^{-c} of a class with the ties of Q that may also ramify at P and P̄. Then that group has length at most the global term plus the places term of T.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "baac5d03b434b0cb9dd12c40a3f50ef0fd97de20720f0161920a63e4b85289e8"
+  }
+}
