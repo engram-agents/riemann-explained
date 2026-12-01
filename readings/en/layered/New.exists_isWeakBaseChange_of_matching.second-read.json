@@ -37,7 +37,7 @@
     "0c3c3c6d10420fb8acaa9d7dde01cdaf2ac38c8e7decdd6d662a8b3c6aa8258a",
     "a887455b4423dd3640eada2aeb08d2e9e46fb2f7f12c5391891eb1cb0b96a8e8"
   ],
-  "about": "9e8e6c3727c66a4c8dea1015657efe952ece3f1137283a445e5f479f620b59fd",
+  "about": "4300fc78fc7adcdaf5bc27ec84cd4db9ba592d1209b67acb1b30cdffd03f013b",
   "statement": "Let E′/E with μ be a step, E′ with a primitive 5040th root of unity; f a form of weight κ on definite U(n) over E; Z a set of places of E; F, F′ matching local data above Z with levels L, L′, acting through α, α′; o: ι → J, θ: ι → ℂ, j₀ ∈ P. Suppose the F j commute as operators, as do the F′ j; for each i and j ∈ P the operator of F(o i) times that of F j is that of some F k, k ∈ P, the same k for F′; and the operator of F j₀ has nonzero trace on Y ⊓ W for every subrepresentation W ∋ f with Y ⊓ W finite-dimensional and stable under it, Y the L-fixed generalised θ-eigenvectors of the F(o i). Then some form g over E′ of weight κ′, the base change of κ, is an eigenform, a weak base change of f off Z, fixed by L′ with eigenvalue θ i for F′(o i), and in the image of F′ j₀ on L′-fixed vectors.",
   "statement_compared": {
     "by": "Halley",
