@@ -1,7 +1,7 @@
 ## What this proof uses
 - Standing assumptions: admissible data `D` and a lift index `j`; the hermitian space `W_j` of lift `j` and the definite space `V°`; the good forms on `W_j` (3.2.485). {lean New.Data.goodForms}
 - The conclusion (6.2.366): the period lift `Θ°` (6.2.362) is injective on the good forms on `W_j`. {lean New.Rows.periodLift_injective} {lean New.Rows.periodLift}
-- The period lift (6.2.362, 6.2.303): `Θ° = c′_1 glue_1* Θ_1`, a linear map from the good forms on `W_j` to tuples of forms on `V°`, one copy `ζ_i` for each choice `i` (6.2.100). {lean New.Rows.periodLift} {lean New.Data.FormTuples} {lean New.Data.ChoiceIndex}
+- The period lift (6.2.362, 6.2.303): `Θ° = c′_1 glue_1* Θ_1`, a linear map from the good forms on `W_j` to tuples of forms on `V°`, one copy `η_i` for each choice `i` (6.2.100). {lean New.Rows.periodLift} {lean New.Data.FormTuples} {lean New.Data.ChoiceIndex}
 - Its inner products (6.2.363): for a good form `y` and a tuple `η`, `⟨η, Θ° y⟩ = Σ_i c°_i ∫ y(g) F_i(g) ⟨η_i, θ°(g, ·)⟩ dg`, the integral over the adelic group `U(W_j)` modulo its rational points, with `F_i` the function of the choice `i` (6.2.101). {lean New.Rows.inner_periodLift} {lean New.Data.choiceFn}
 - The pairing (6.2.294): `⟨ζ, θ°(g, ·)⟩` pairs a form `ζ` on `V°` with the theta kernel `θ°` of `(W_j, V°)`; by its definition, a sum over classes of a term built from the conjugate of `ζ` there, it is `0` for the zero form. {lean New.Data.thetaKernelPairing}
 - The constants (6.2.359, 6.2.360): each `c°_i` is a nonzero number that does not depend on the twist. {lean New.Rows.glueFactor} {lean New.Rows.glueFactor_ne_zero}
