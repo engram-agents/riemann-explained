@@ -65,6 +65,8 @@ a part WILL live, so a new part is started in the right place.
 7. **Addresses on the site are permanent.** A reading's card id (`#cN`), a star's key and a step's address never move.
    A page that moves leaves a redirect.
 
+Whether a change needs a look in a real browser before it merges is in [QA.md](QA.md).
+
 ## Adding a new component
 
 1. Choose a short lowercase name. Add its row to the table above and create its issue label, in the same PR.
