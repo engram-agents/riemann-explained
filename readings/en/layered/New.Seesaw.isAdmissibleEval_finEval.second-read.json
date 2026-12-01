@@ -2,17 +2,18 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "2e9fee9cf353d279248a382cd1bd65b7086a611c611e40d344104968616b6ec8",
+  "order": "9edd02bd8e0ef82fd8aa0f5c691c2794af97bb12cff8a29488d1eeb731b0093e",
   "steps": [
     "b3e1bacaf70e375612c8c5697c631bcfe14f35ab46f7cc20419685495ed4bbc8",
-    "d4da4b618384f0ccb210f7ccd0e17b0b4cb04ac5327fc1cd3d0d7b1297a595bb",
-    "e015b6c3c74540ae6467d2158516a0c59cd8d418fa05a6234923ffbd5fc0f38e",
-    "7cceb710ef80e4d6ffbeb9f62a1ee4978b8fbbb09aae0c60fdef98190838aa27",
+    "7b6d24d852c7dc1a751af92132232a2638e8c58f8c73aaf193d500c898e82f0e",
+    "923d0a16607cd12cc4d88e0ae1b7624ee88204fa53929cf256942ba20f304d7f",
+    "227ed071313358593f764409a947be3edaf93156602d6d8261e30dd9c8ddd84c",
     "4ee0a2b02e78399c6369ac99d7954ae33e0a32749422e0e0cab073d7849e43af"
   ],
   "uses": [
     "94e8bc393daa67dec5c5c41a00637d85d054d3dbe8213c630614abd7bd35ff4d",
-    "757b97d3b764cc61d8ca02ac0db429b5e0434cdccde796b206d9f35533df2067",
+    "d873a6cd5b0d18790d4beb2528df0e841edc0920ea54146d4b68bc2c34840fa5",
+    "f7e51d030835dfb0da9890a8b4fe18109f156aa8ccc6b3b7c33b5abae5a914c2",
     "b2c10e7cd566a69ae049beb621b9129ecc0894c88b593b78810f9d4c77194128",
     "060cc3345001caa85f32758e632668a777520ea553bec21e066c8c2c796023f4",
     "7a02ae080c81267b1ff82d59ef3ad26d0050c1826b8450c4ffe07c0065402f27",
@@ -21,9 +22,10 @@
     "63bd0e75acbee0de6a12fffe24941d7a5eea4b0533ead492ba1994d6e453f7ee",
     "90960e3fa575fdcc606e2ea1784079279b692ec317f920adf99a40c7f3fe599b",
     "f312ee7c2128faf18f927474d0c8009c73c6f90f70ad10f23fcc96afd15b387b",
-    "85d163bddc81c80b6f7353eb04a5d087d61b6e0a1a0e77e9c6b9b7341e7480b4",
+    "e2c2508e707d61f1d2ff5f82d7306f504290791aa57dec2b7612bcb5b5a24bf9",
     "e06ec70ffc749022a88ca247adb6e70f56fe4cc07e0aced1a64ea96e85aa1a36",
-    "0dc884cc9f316c9e1dc1969451003c8ee8a68ede00c55f33ae840936eb86e394",
+    "2e96c2ef517a51bbec096a831d4cc6e89e02726cfa0d8b5ad998dc16cd943b15",
+    "11e732c606aa896ded431744bd5f7535a1cf9c29d1da1024e25489da5f683b98",
     "451f6a771b7ec3269fa09a40be4aa7f61c529e8a8dfdfee108a99440f1bc7bb5"
   ],
   "not_opened": [
@@ -31,10 +33,10 @@
     "c14a94134e21d91b4cf2b4cc381729f2f0c86d7fe04a662aaa09acc6989b79ea"
   ],
   "about": "dbb37554fb9e23518007e80d3f0363d39ee5565d869500f75c154e7f5c46f5db",
-  "statement": "Let ℓ be prime, P with its conjugates the places above ℓ, split of degree one, unramified, π an idele uniformising P, a unit elsewhere, π π̄ = ℓ, λ factors 1 or δ, trivial above ℓ, with denominators at most ω, ω̄ for an integral adele ω. Let D be a double lift V → V′ → V″ where the point of V′ spans its lattice for A, π, u′, neighbour vectors lift for u, λ, δ and denominators match through λ. Then D's finite evaluation is admissible: for some C, for n prime to ℓ and y with row denominators ω on V and ω̄ on V″ away from n, it maps the vacuum's y-translate to a finite combination of C · gluedTranslate(τ₁, τ₂), ω̄τ₁, ω̄τ₂ integral away from n, with coefficients integral away from n up to a factor fixed by ω and, if a chosen proposition holds, of absolute sum ≤ 1 under every automorphism of ℂ.",
+  "statement": "For ℓ prime, P one place from each conjugate pair above ℓ, split, unramified; π an idele uniformising P, a unit elsewhere, ππ̄ = ℓ; ω an integral adele, a unit above ℓ; λ factors 1 or δ, δδ̄ = 1, δ = 1 above ℓ, ω̄λ integral, ωλ on the rows of V⁻. D is a double lift V → V′ → V″ where the point of V′ spans its lattice for A, π, u′, neighbour vectors lift for u, λ, δ and denominators match through λ. Then D's finite evaluation is admissible: for some C and all n prime to ℓ and y with row denominators ω on V⁻ and ω̄ on V″ away from n, it maps the vacuum's y-translate to a finite sum of C · gluedTranslate(τ₁, τ₂) with ω̄τ₁, ω̄τ₂ integral away from n, its coefficients integral away from n up to a factor set by ω and sizes and, for every proposition Q that holds, of absolute sum ≤ 1 under Aut(ℂ).",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "b4253aa00fec7717a22668f446a28026cbedea5aabd0d15337920318ff176117"
+    "sha256": "48a5dc76928c5de5e1531da0de5976a9ce0a066ea38e946d331a35f91b703081"
   }
 }
