@@ -1,0 +1,46 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "dd820c2609aca795b38615724f404ec33270c4e922c8cd32141c64827434f927",
+  "steps": [
+    "f00c616eec4764a4eb773fa8c1168cd1aaf48c8c69a15716d8221a017010fa5d",
+    "386ef54c3077bce1db2439df080a034474f7d58fa53ec19d150447ab5e752dbb",
+    "5abcf7a1ff5c8ff841f7f5dd64ee80a83189959a2628e435dd30f8dfd1bb5957",
+    "24affa62b3ffc86988c575349aa5daadabe42204dc4521c84d4d01950a3cbeb1",
+    "93e9b5991bfe597b624e7141ea29c0677feb03ade4880b045c0d90bff8fe6905",
+    "bc667aabd168511d18b5b8b2f25f2da7d3c9279f9cd0ce7f0a5f18aa65a68ae1",
+    "18519121b2605bc9d78e445b05c1344994381e39e9d559bd294da5595a222fad",
+    "ef8ee338c15c5c70df77c03861c6532f5dadc6ca1a83686a4e85596ed8eae4ef",
+    "889454fa93efdd761d6ee00df15f8b1692528ccf5b61e4363124b85f59fd6212"
+  ],
+  "uses": [
+    "797c19932efcc5ac121d6dc48fe78e4ba839d1fff12b13510f075367fdc7b12c",
+    "7aa3dba6c2d267f6d0222a5b9d8000191c389d4fbabb96791ab5b00e279356be",
+    "90261b7f680da50cf1811608314cea487523f484fdfc18659a637bc135e179fb",
+    "ee0771815580205a7cdec57d6e3b521b8795e6da0bbde1cca3ae4daba7113476",
+    "cd6982b254724892bd290e1e02f6c1bb773d2e3fd3923cdf73912fcaccb2c093",
+    "0494f9cef4eedf3cd5d25dc2fc930348bc7b5b8e25535b65d22b315e9f7e3935",
+    "592033d428e9d43187b3e708513a608f133f38e088c69f0182c1946a6ff0462f",
+    "71f92835711f8b4aef5a16fbfabb43f7b814bbea32d8f808cbf07c0a70a97017",
+    "aacd08ab54e641f76b091962cb83ad6f84a97b099d07beeed965f853eded2d00",
+    "6ebb46d59e3f0a2473f76dd2471c996d4a36ac12f513c9fb93a2ace464140617",
+    "2efc39cee218f9269825399551f4a6a669540bafeefdcd75e977a785cc277777",
+    "1c457db3770646c03463c087c08bcc14655d3e12dc18f3da8cfbc47fb4f7ae22",
+    "12ebd3daa7261983d7dc663e0c126365ba8bbc3c311ee127d8fe8cec4c71e6d7",
+    "4a7f082f62cdc44d73cea158f4a1b1083d676e012646afcb37d03b0ab3cb254d",
+    "c1e909183fccc72fd3db2e0489b6817904b1389b902afbed29c1ccd08a79f94c",
+    "057fe643b93e9ba65001fd6e6fc69733616d75c2f731f024f5cb390664e0a1b2"
+  ],
+  "not_opened": [
+    "2b5cb86080e52bc93581208c7e88ce5ac4467627c1bc3d329726f1e125028f0f",
+    "56245ad12b1f77d027bfdbd1fd8b36995e445e7d3a54b25315c91664f33f270e"
+  ],
+  "about": "8bf22a8195af803bd3bf388f1330164c067479fe54080fc08ed0fad0627bf163",
+  "statement": "Let X be a Bessel system for a shape with n = ϱ + 1 frame vectors, unitary group G₁, positive space of rank k, with size parameter b, Bessel function W in ℂ^I and degree deg; Z a complex n × n matrix with Gram discriminant 𝗀(Z) and section γ_Z; c the open cell constant; g: fixer factors → G₁. Let b ≤ ρ, ρ⁻¹ ≤ 𝗀(Z), entries of Z have norm ≤ ρ², and s and every g(h, v) lie in the Bessel subgroup. Then some compact C, finite measure ν on G₁ of mass ≤ ρ^(10⁵ n⁴) |I|² / (deg c (𝗀(Z)/2)^(k−1)) and probability measure P on the fixer factors have: for bounded measurable φ, the P-mean of the squared Hilbert–Schmidt norm of ∫_C φ(z) W(s γ_Z (v h)⁻¹ z) ⊗ W(g(h, v) z)^* is ≤ ∫ |φ|² dν; and for P-almost every (h, v), C contains every z of the box of radius ρ with Bessel length of s γ_Z (v h)⁻¹ z ≤ ρ.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "301114e99cdcce1647b176bc90f1b1ea227def8e0ab6d1c49da95b935fe2113d"
+  }
+}
