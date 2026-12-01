@@ -24,7 +24,7 @@
     "bb6357d680a3019a53f958727c18807ae2d6cb69fc7e7f38f926be46c290f9df",
     "c6ec90e997bcdf6b0ba87061905fe35119c1e60d51fc80e2653972bbd9ee26aa"
   ],
-  "about": "3a709287ce2cc1151dfc5f553d3393488aa9a1fc3d0ff308a810e19611a560af",
+  "about": "7a4cbbfad34ee0b106cae4858baf9990d235bdf923494af0e0cfba58427f80af",
   "statement": "Let V be a hermitian space over a CM field E indexed by a nonempty finite set n, and k a cusp kernel of order B ≥ 13 |n|³ at the infinite places. Let w be a split finite place and w′ a finite place, let φ be a test function on the finite adelic unitary group that is cuspidal at w and such that at every point where φ is not 0 the component at w′ is integral with 0 a simple root of its characteristic polynomial modulo w′, and let R ∈ E[X] not be irreducible. Then the part of the geometric side given by R, the integral over [G] of the sum over the rational points with characteristic polynomial R, vanishes at φ.",
   "statement_compared": {
     "by": "Borges",
