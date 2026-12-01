@@ -12,16 +12,16 @@
   "uses": [
     "c038473564cbb7709d32e41065ca4e4c4f6a6c8389d89f52c8bf8ad735f7a543",
     "8e5e2c7d5f266e768451d40754a9a2c2412ba9f8d68b232386ba08a1acbff109",
-    "2467f9cc9b700d9da326f7bd5d48e5d19bd1c302a742e10b6776e86ebed12b4d",
+    "fed247d90ea20ef2c02f4563b58bf6b3e0e2a95d8cb23955af18160c6f7f2b2f",
     "f4f9cbf9dcc0bcdfc1b5103083ed1da2744dcf9a6f41b1eb11344c742b0ccc24",
-    "c9e911aef16563466a7978a32cd0d79b5a61223d74e8809f32c6f0f674edc333",
+    "2992bd5af482ea7539c8f991255ea09bd63828313e1b62f2aeed785e3ba8c98b",
     "f94eadc322c6d077256d06585db07b64e9f8a8eda350a65c617c27eec978a16b",
     "40381affff725d9bf2612be9887f1170c0f37c173cfd2133ce14eca1a9aac14d",
     "da80d9daec684bca37234ca47ee69941d72f7d4f9321026b86b131ddf7728f55",
     "3d5e38f5b8cb0d136ecb18d075a843b1e8f18e5ef65586595aae0f215f65351a",
     "6026ea10273c55592b95149d439f8b2d7f35e748cedd8194d4d9d7c9efa7f390",
-    "456596d2cf8448b6d48df0d4e6e69e832e06842eb2901dd9fd5f4c69fbe90ed2",
-    "2a264abdffb232fe8a4394309f223305376dfb233e48742ee616a49488db3048",
+    "dd9aeaffd9376b8cb0f2147fa85001330bd8c17504147de06e2cc08e63532c39",
+    "016900b9d8cc23a1e16b3ac6ac992de7682de20567569c4a8f6c711351ae4b22",
     "4d3937df6bab3711ca001f57b720ce02ce6f4ced768cd07db2fd151cc557f8e6"
   ],
   "not_opened": [
@@ -29,10 +29,10 @@
     "16200e4bfceacf262e5fe67c6971a188120d92c931d01694ea1d3061d48e9ff7"
   ],
   "about": "3b70b2c5123d30b038ed3d9b9213dd84443a577526737326c153db2c5d778e1a",
-  "statement": "Let D be data for parameters P, with prime level N and a ring map ιₚ : ℂ → ℂ_N (PadicPlace D.N); let m = D.m = 2 (ϱ + 1) be the number of lifts, f the number of infinite places of E and b the weight. Let ϑ be a twist, Ψ a chain datum for ϑ (IsChainDatum ϑ Ψ), and φ a ramified source form that is up-integral: Up^(ϱ + 1) φ, Up = upOperator at the places above N, is a source form of gauge at most 1 at δ_0, the point that is diag(1, …, 1, N) at the places above N dividing π (π π̄ = N) and 1 at the others. Then the composite lift F of φ satisfies GaugeLe 1 (N^(2 m f b)): for every point g, every coordinate of g⁻¹ · ιₚ(F(g)) has N-adic absolute value at most N^(2 m f b).",
+  "statement": "Let D be data for parameters P, with prime level N and a ring map ιₚ : ℂ → ℂ_N (PadicPlace D.N); let m = D.m = 2 (ϱ + 1) be the number of lifts, f the number of infinite places of E and b the weight. Let ϑ be a twist, Ψ a chain datum for ϑ (IsChainDatum ϑ Ψ), and φ a ramified source form that is up-integral: Up^(ϱ + 1) φ, Up = upOperator at Σ_N (the conjugates of the places above N that ιₚ induces), is a source form of gauge at most 1 at δ_0, the point that is diag(1, …, 1, N) at the places of Σ_N dividing π (π π̄ = N) and 1 at the other places of Σ_N. Then the composite lift F of φ satisfies GaugeLe 1 (N^(2 m f b)): for every finite adelic point g of the unitary group of Y_m, every coordinate of g⁻¹ · ιₚ(F(g)) has N-adic absolute value at most N^(2 m f b).",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "9f27294ec91e99cc871e111c1e1cbd184977f4c317265bc3ea5eabe5f94b80b4"
+    "sha256": "1c59429ee3da5d6919eb4bcfd6f9ce1164d045c515a5e633ca568256cbe4c0d9"
   }
 }
