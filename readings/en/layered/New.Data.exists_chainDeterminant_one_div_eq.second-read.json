@@ -8,7 +8,7 @@
     "cd6a184a0b7c41c3218a5831108fd38a506fb1bcf23fd6b3c0c3fc470e73fbc8"
   ],
   "uses": [
-    "0dac71fcbc39bedeab03ff63c64c61cc6bd7993147e860e0fcebc718e8c160cc",
+    "481f91fbc84933c6890d47e1dc9b2b3e15291f9bd4cfafad36308e7cb3c12ded",
     "2f21bcf8acd45b1eb00f0ee88975ed7dd497623f04d422cafb63925f6a870a5a",
     "6ae81f03103db4482e10e9ed7fd6b2ad144cbd77cdb87b0d7f8fd4d0b32fabc0",
     "be35c196e8bd33e6d4208f463987eff3ead250c4b78de7ae0babb69909346c9e",
@@ -23,6 +23,6 @@
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "a2002f5ef85ac89ea590f9d2f1f02dc97d3ed9cbde244a0b79cb1579ecefbe17"
+    "sha256": "7c1f2ad88bdac85844ece2280cf81de65f8040e3a6bc12623a05182e6d343c18"
   }
 }
