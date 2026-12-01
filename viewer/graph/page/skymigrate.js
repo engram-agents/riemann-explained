@@ -2,17 +2,17 @@
    What it touches: the storage object it is GIVEN, nothing else; no network door and no page access. A migration decides once, when it is made, whether it was given its data (an array of names and a 64-hex hash string): if not, run() waits (reads and writes nothing) and never re-reads its options, so a page that gets its data later makes a NEW migration (openMarks does, on every call). It reads sky.marks and never changes or removes it. That is load-bearing: an entry that is not kept (a shape the sky never writes, an over-cap map, a record the store already holds) survives only in sky.marks, so nothing else may clear sky.marks.
    EVERY CALL RUNS (the sky page goes on writing sky.marks). The seen set of pagemigrate.js holds the (index, word) pairs already decided, apart from the page pairs; a decided pair is never acted on again, so a mark removed through marks.js stays removed. SUNSET: the re-run stays until release 0.3, then becomes run-once.
    It writes only marks (through marks.js), UNPLACED_KEY and the seen set. A mark is written before its pair is recorded. A run with nothing new writes nothing.
-   It places marks only when the build's node_order_sha256 is beta 0's (BETA0_SHA) and names is an array: index -> names[index], understood -> followed, not sure -> unsure, objected -> objected, time SENTINEL (older than every real mark), step null.
-   A sky mark NEVER overwrites a mark the store already holds (a mark with the same word and the SENTINEL time counts as this migration's own work). Everything it cannot place goes into UNPLACED_KEY exactly as read (raw key, raw value); "in progress" is never a mark, so it is kept raw too.
+   It places marks only when the build's node_order_sha256 is beta 0's (BETA0_SHA) and names is an array: index -> names[index], understood -> followed, not sure -> unsure, objected -> objected, time SKY_SENTINEL (older than every real mark and than SENTINEL, the time of a page-record mark: pagemigrate.js says how the two stamps meet), step null.
+   A sky mark NEVER overwrites a mark the store already holds (a mark with the same word and the SKY_SENTINEL time counts as this migration's own work; the same word with any other time, the page stamp included, is held). Everything it cannot place goes into UNPLACED_KEY exactly as read (raw key, raw value); "in progress" is never a mark, so it is kept raw too.
    DECIDED, so recorded: a pair that was placed; a pair whose star holds a mark, whether or not the unplaced record can take it; any other pair once the unplaced record holds it. NOT recorded, so tried again on every run: every pair under a hash that does not match; a pair that is neither placed nor held and that the unplaced record cannot take.
-   THE UNPLACED RECORD is written only when the key is missing or holds a record with no marks. A record with marks is never changed (it may be another browser's, loaded from a file). An entry counts as kept by such a record only when the record is usable, names the same build, and holds that index with that word. Any other entry stays only in sky.marks and is counted in notKept; a held one is counted by the one run that decides it.
+   THE UNPLACED RECORD is written only when the key is missing or holds a record with no marks. A record with marks is never changed (it may be another browser's, loaded from a file). An entry counts as kept by such a record only when the record is usable, names the same build, and holds that index with that word. "in progress" is never placed under any build, so for it a usable record with no build hash, or with beta 0's, counts too. This holds also when the entries offered are over a cap and nothing can be written. In a report, unplaced counts the entries offered in this run that the record holds when the offer ends; notKept counts the offered ones that the record does not keep, and the entries of a shape the sky never writes. While a pair is deferred nothing is offered. An entry already decided is in neither count; so a held one that the record could not keep is counted by the one run that decides it, and an entry that stays undecided is counted again by every run that offers it (one of a wrong shape, by every run).
    If a held pair is recorded before the unplaced record could be written (a failed put), it is listed in skyOwed and a later run with the right data still offers it to the record.
-   openMarks passes the page migration's pending addresses as defer: a sky pair for one of them is left undecided, and the unplaced record waits with it, so a page mark whose put failed is not replaced by the sky's word.
-   Every storage call that can throw is guarded; run() never throws: it answers { ok:false, code, message }. */
+   openMarks passes the page migration's pending addresses as defer: a sky pair for one of them is left undecided, and the unplaced record waits with it, so the sky's word does not stand where a page mark whose put failed is still to come, and the pair can still reach the record once that mark is there.
+   Every storage call that can throw is guarded; run() never throws: a failed run answers { ok:false, code, message, notRecorded }. Every answer, a waiting one too, has notRecorded: the pairs this run newly decided that are not in the stored seen set when it ends (all of them when the set cannot be read back), else 0. A skyOwed entry that could not be cleared is not one of them: its pair is already recorded. */
 import { createMarks, isAddress } from "./marks.js";
-import { createPageMigration, readSeen, recordSeen, pairKey, failure, SENTINEL } from "./pagemigrate.js";
+import { createPageMigration, readSeen, recordSeen, countUnrecorded, pairKey, failure, SENTINEL, SKY_SENTINEL } from "./pagemigrate.js";
 
-export { SENTINEL };
+export { SENTINEL, SKY_SENTINEL };
 export const SKY_KEY = "sky.marks";
 export const UNPLACED_KEY = "rdesk.v1.unplaced_sky_marks";
 export const BETA0_SHA = "35b218050b12f188b0b9f582d292e35dffaa8f32244e90d8f107a8e6a83b4795";
@@ -20,6 +20,7 @@ export const BETA0_SHA = "35b218050b12f188b0b9f582d292e35dffaa8f32244e90d8f107a8
 const WORDS = Object.freeze({ understood: "followed", "not sure": "unsure", objected: "objected" });
 const KEY_RE = /^[0-9]{1,6}$/;
 const WORD_MAX = 32;
+const IN_PROGRESS = "in progress";   /* the sky's word that is never a mark, under any build */
 const UNPLACED_MAX_KEYS = 12000;
 const UNPLACED_MAX_BYTES = 262144;
 const INDEX_RE = /^(0|[1-9][0-9]*)$/;
@@ -49,12 +50,13 @@ function readRecord(text) {
 }
 /* a record with no marks carries nothing to protect */
 const isEmptyRecord = (text) => { const r = readRecord(text); return r !== null && Object.keys(r.marks).length === 0; };
-/* which entries a stored text keeps. Only a record the profile store can use counts (within the caps, every entry of the sky's shape), and only for the same build */
+/* which entries a stored text keeps. Only a record the profile store can use counts (within the caps, every entry of the sky's shape), and only for the same build; "in progress" is kept as well by a record with no build hash or with beta 0's */
 function keeperOf(text, hash) {
-  const r = utf8Length(text) > UNPLACED_MAX_BYTES ? null : readRecord(text);
+  const r = typeof text !== "string" || utf8Length(text) > UNPLACED_MAX_BYTES ? null : readRecord(text);
   const keys = r === null ? [] : Object.keys(r.marks);
-  const usable = r !== null && r.hash === hash && keys.length <= UNPLACED_MAX_KEYS && keys.every((k) => isKeepable(k, r.marks[k]));
-  return (k, v) => usable && Object.hasOwn(r.marks, k) && r.marks[k] === v;
+  const usable = r !== null && keys.length <= UNPLACED_MAX_KEYS && keys.every((k) => isKeepable(k, r.marks[k]));
+  const buildFits = (v) => r.hash === hash || (v === IN_PROGRESS && (r.hash === null || r.hash === BETA0_SHA));
+  return (k, v) => usable && buildFits(v) && Object.hasOwn(r.marks, k) && r.marks[k] === v;
 }
 
 export function createSkyMigration(options) {
@@ -74,25 +76,35 @@ export function createSkyMigration(options) {
     if (storage.getItem(key) !== text) { const e = new Error("write did not stick"); e.code = "storage-unavailable"; throw e; }
   }
 
-  /* offers the entries (a Map index -> word) to the unplaced record; answers the ones it keeps */
-  function offer(entries) {
-    /* the key count is compared first, so a map over the cap is never serialised; then the text; then what the store already holds */
+  /* the text of a record with these entries (a Map index -> word), or null when it would be over a cap */
+  function recordText(entries) {
+    /* the key count is compared first, so a map over the cap is never serialised; then the text */
     const kept = entries.size;
-    if (kept === 0 || kept > UNPLACED_MAX_KEYS) return [];
-    const offered = [...entries];
-    const text = JSON.stringify({ v: 1, node_order_sha256: recordHash, marks: Object.fromEntries(offered) });
-    if (utf8Length(text) > UNPLACED_MAX_BYTES) return [];
-    /* the migration never overwrites a record with marks (Load may have put the other browser's there) */
+    if (kept > UNPLACED_MAX_KEYS) return null;
+    const text = JSON.stringify({ v: 1, node_order_sha256: recordHash, marks: Object.fromEntries(entries) });
+    return utf8Length(text) > UNPLACED_MAX_BYTES ? null : text;
+  }
+
+  /* offers the pairs [index, word] to the unplaced record; answers the ones it holds afterwards. Where two share an index, the first is the one written */
+  function offer(pairs) {
+    if (pairs.length === 0) return [];
+    const entries = new Map();
+    for (const [k, v] of pairs) if (!entries.has(k)) entries.set(k, v);
+    const text = recordText(entries);
     const have = storage.getItem(UNPLACED_KEY);
-    if (have === null || have === undefined || isEmptyRecord(have)) { writeChecked(UNPLACED_KEY, text); return offered; }
+    /* the migration never overwrites a record with marks (Load may have put the other browser's there) */
+    if (text !== null && (have === null || have === undefined || isEmptyRecord(have))) {
+      writeChecked(UNPLACED_KEY, text);
+      return pairs.filter(([k, v]) => entries.get(k) === v);
+    }
     const keeps = keeperOf(have, recordHash);
-    return offered.filter(([k, v]) => keeps(k, v));
+    return pairs.filter(([k, v]) => keeps(k, v));
   }
 
   function run() {
-    if (!storage) return failure(null);
+    if (!storage) return { ...failure(null), notRecorded: 0 };
     /* a caller that has not given the build's names or hash yet waits, reading and writing nothing */
-    if (!dataGiven) return { ok: true, ran: false, waiting: true };
+    if (!dataGiven) return { ok: true, ran: false, waiting: true, notRecorded: 0 };
     try {
       const seen = readSeen(storage).sets;
       const rawText = storage.getItem(SKY_KEY);
@@ -133,8 +145,8 @@ export function createSkyMigration(options) {
             const state = WORDS[word];
             const cur = held.get(address);
             const pair = pairKey(k, word);
-            if (cur ? cur.state === state && cur.updated === SENTINEL : marks.markState(address) === "none") {
-              if (!cur) { marks.putMark(address, state, SENTINEL); held.set(address, { address, state, updated: SENTINEL }); }
+            if (cur ? cur.state === state && cur.updated === SKY_SENTINEL : marks.markState(address) === "none") {
+              if (!cur) { marks.putMark(address, state, SKY_SENTINEL); held.set(address, { address, state, updated: SKY_SENTINEL }); }
               if (!counted.has(address)) { counted.add(address); placed += 1; }
             } else {
               keep(k, word); /* a held mark, readable or not, is never touched */
@@ -147,13 +159,10 @@ export function createSkyMigration(options) {
         if (deferred === 0) {
           /* what is owed from an earlier run comes first, as it would have in the record that run meant to write; an owed index means beta 0's star, so it waits for that build */
           const owed = hashOk ? [...seen.skyOwed] : [];
-          const entries = new Map(owed.map((t) => JSON.parse(t)).filter(([k, v]) => isKeepable(k, v)));
-          for (const [k, v] of unplacedMap) {
-            if (entries.has(k) && entries.get(k) !== v) notKept += 1; else entries.set(k, v);
-          }
-          const keptEntries = offer(entries);
+          const pairs = [...owed.map((t) => JSON.parse(t)).filter(([k, v]) => isKeepable(k, v)), ...unplacedMap];
+          const keptEntries = offer(pairs);
           unplaced = keptEntries.length;
-          notKept += entries.size - unplaced;
+          notKept += pairs.length - unplaced;
           /* under another build nothing is recorded: those pairs stay open for a call with the right data */
           if (hashOk) { for (const [k, v] of keptEntries) decided.push(pairKey(k, v)); paid = owed; }
           settled = true;
@@ -162,21 +171,26 @@ export function createSkyMigration(options) {
         error = e;
       }
       /* after the puts, and also after a failed one: only what was decided is recorded */
-      try { recordSeen(storage, { sky: decided, skyOwed: settled ? [] : heldNow }, paid); } catch (e) { if (error === null) error = e; }
-      if (error !== null) return failure(error);
-      return { ok: true, ran: true, placed, unplaced, notKept, deferred, mismatch: !hashOk, skyUnreadable };
+      let notRecorded = 0;
+      try { recordSeen(storage, { sky: decided, skyOwed: settled ? [] : heldNow }, paid); } catch (e) {
+        /* each pair once, and not the owed pairs that an earlier run recorded */
+        notRecorded = countUnrecorded(storage, { sky: [...new Set(decided)].filter((pair) => !seen.sky.has(pair)) });
+        if (error === null) error = e;
+      }
+      if (error !== null) return { ...failure(error), notRecorded };
+      return { ok: true, ran: true, placed, unplaced, notKept, deferred, mismatch: !hashOk, skyUnreadable, notRecorded };
     } catch (e) {
-      return failure(e);
+      return { ...failure(e), notRecorded: 0 }; /* nothing was decided: what follows a decision is caught above */
     }
   }
   return { run };
 }
 
-/* THE ONE ENTRY POINT of the pages: the page records first, then sky.marks (so when both name one star, the star page's mark is the one kept), then the marks store. Safe to call at any time (the page calls it again before it builds a profile to save). Neither migration's failure stops the other, and nothing is thrown: each report says what happened. */
+/* THE ONE ENTRY POINT of the pages: the page records first, then sky.marks (so when both are new for one star, the page mark is placed and the sky pair finds the star held; in any other order the page mark still wins, by its later stamp), then the marks store. Safe to call at any time (the page calls it again before it builds a profile to save). Neither migration's failure stops the other, and nothing is thrown: each report says what happened. */
 export function openMarks(options) {
   const opts = options || {};
   const storage = opts.storage || null;
-  const guarded = (f) => { try { return f(); } catch (e) { return failure(e); } };
+  const guarded = (f) => { try { return f(); } catch (e) { return { ...failure(e), notRecorded: 0 }; } };
   const pageMigration = guarded(() => createPageMigration({ storage }).run());
   const skyMigration = guarded(() => createSkyMigration({ storage, names: opts.names, nodeOrderSha256: opts.nodeOrderSha256, defer: pageMigration.pending }).run());
   return { marks: createMarks({ storage }), pageMigration, skyMigration };

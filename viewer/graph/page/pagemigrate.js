@@ -3,18 +3,20 @@
    THE LIVE RECORDS. rdesk.v1.marks is one JSON object: "<statement>|<hash12>" (a step) or "<statement>|node" (a whole result) -> "follow" | "question" | "object". The key is split at its LAST "|". rdesk.v1.bookmarks is one JSON array of statement names.
    EVERY CALL RUNS (the old pages, and a stale tab of them, go on writing). The seen set says what is already decided: every (address, old word) pair and every bookmarked star. A run acts only on what is not in it, then adds it. So a mark removed through marks.js stays removed, and a pair written later (a changed word included) is new. A pair seen once is never acted on again: an old page that goes back to an earlier word changes nothing here.
    SUNSET: the re-run stays until release 0.3, then becomes run-once.
-   Every copied mark and bookmark gets the time SENTINEL, older than every real one. A new pair meeting a stored mark with the SENTINEL time and another word: the more doubtful word wins (objected, then unsure, then followed), so the order does not matter. A stored mark with another time stays. A stored mark or bookmark that marks.js cannot read is never touched and its pair stays undecided.
+   THE TWO STAMPS. What is copied here gets the time SENTINEL; what skymigrate.js copies from sky.marks gets SKY_SENTINEL, one day earlier. Both are older than every real mark, so a real mark beats both; and SKY_SENTINEL is older than SENTINEL, so between the two a page mark beats a sky mark whatever the order of the runs, and also in a merge or a load, which compare times.
+   A new page pair meeting a stored mark: with the SKY_SENTINEL time, the page word replaces it whatever the two words are, and the mark gets SENTINEL (so it is written also when the words are the same); with the SENTINEL time and another word, the more doubtful word wins (objected, then unsure, then followed), so the order of two page words does not matter; with any other time, it stays. Both stamps are matched as exact text. A copied bookmark gets SENTINEL; a stored bookmark stays as it is. A stored mark or bookmark that marks.js cannot read is never touched and its pair stays undecided.
    An old record that does not parse or has the wrong shape gives nothing and is reported. An entry that cannot become a mark is counted on every run and never recorded.
    THE SEEN SET is {"v":1,"page":[[address,word]],"bookmarks":[name],"sky":[[index,word]],"skyOwed":[[index,word]]}, each list sorted. It is this browser's bookkeeping and no part of a profile. "sky" and "skyOwed" belong to skymigrate.js. A stored value that is not exactly this is NOT an empty set: nothing is copied and it is never overwritten.
-   ORDER OF WRITES: a mark is written before its pair is recorded. After a failed put, the pairs already decided are still recorded when that can be done. If the seen set cannot be written, the next run decides the same pairs again: a mark that is still there is not written again, but one removed in between comes back. That lasts as long as the seen set cannot be written.
+   ORDER OF WRITES: a mark is written before its pair is recorded. After a failed put, the pairs already decided are still recorded when that can be done. If the seen set cannot be written, the report counts them in notRecorded and the next run decides the same pairs again: a mark that is still there is not written again, but one removed in between comes back. That lasts as long as the seen set cannot be written.
    A seen-set write is read back. A damaged first write is removed; a damaged later write is undone by putting the earlier set back, and if that fails too the damaged value stays, which stops both migrations (better than forgetting what was removed).
-   run() never throws: it answers { ok, marks, bookmarks, pending } (and code, message when ok is false). marks and bookmarks are { copied, skipped, unreadableStored, recordUnreadable }; copied counts the puts of this run. An unreadable old record does NOT make ok false: the caller reads recordUnreadable. pending lists the addresses of new page marks that this run did not get decided. */
+   run() never throws: it answers { ok, marks, bookmarks, pending, notRecorded } (and code, message when ok is false). notRecorded is the number of pairs and bookmarked stars that this run decided and that are not in the stored seen set when it ends (all of them when the set cannot be read back); it is 0 when all were recorded or nothing was new. A decided pair counts whether or not it needed a put. marks and bookmarks are { copied, skipped, unreadableStored, recordUnreadable }; copied counts the puts of this run. An unreadable old record does NOT make ok false: the caller reads recordUnreadable. pending lists the addresses of new page marks that this run did not get decided. */
 import { createMarks, isAddress } from "./marks.js";
 
 export const PAGE_MARKS_KEY = "rdesk.v1.marks";
 export const PAGE_BOOKMARKS_KEY = "rdesk.v1.bookmarks";
 export const SEEN_KEY = "rdesk.v1.migrated_seen";
-export const SENTINEL = "1970-01-01T00:00:00Z";
+export const SENTINEL = "1970-01-01T00:00:00Z";          /* the time of what is copied from the page records */
+export const SKY_SENTINEL = "1969-12-31T00:00:00Z";      /* the time of what skymigrate.js copies: older than SENTINEL */
 
 /* Maps and Sets only: a word or a name such as "constructor" or "__proto__" is plain data */
 const PAGE_WORDS = new Map([["follow", "followed"], ["question", "unsure"], ["object", "objected"]]);
@@ -103,6 +105,15 @@ export function recordSeen(storage, add, paid = []) {
   if (text !== before) writeSeen(storage, raw, text);
 }
 
+/* of the items a run decided, how many are not in the stored set now ({ list: [item] }); all of them when the set cannot be read */
+export function countUnrecorded(storage, decided) {
+  let sets = null;
+  try { sets = readSeen(storage).sets; } catch (_e) { sets = null; }
+  let n = 0;
+  for (const list of Object.keys(decided)) for (const item of decided[list]) if (sets === null || !sets[list].has(item)) n += 1;
+  return n;
+}
+
 /* ---- the two page records ---- */
 /* "<statement>|<hash12>" or "<statement>|node" -> a marks.js address, else null */
 function addressOf(key) {
@@ -131,7 +142,8 @@ export function createPageMigration(options) {
   function run() {
     const report = { marks: counts(), bookmarks: counts() };
     let pending = new Set();
-    const answer = (error) => ({ ...(error === null ? { ok: true } : failure(error)), ...report, pending: [...pending] });
+    let notRecorded = 0;
+    const answer = (error) => ({ ...(error === null ? { ok: true } : failure(error)), ...report, pending: [...pending], notRecorded });
     if (!storage) return answer(coded("storage-unavailable", "no storage"));
     try {
       const { sets } = readSeen(storage);
@@ -162,7 +174,8 @@ export function createPageMigration(options) {
           const now = marks.markState(w.address);
           if (now === "unreadable") { report.marks.unreadableStored += 1; pending.delete(w.address); continue; }
           const cur = held.get(w.address);
-          if (now === "none" || (cur && cur.updated === SENTINEL && DOUBT.indexOf(w.state) > DOUBT.indexOf(cur.state))) {
+          /* a sky-stamped mark gives way to any page word; a page-stamped one only to a more doubtful word */
+          if (now === "none" || (cur && (cur.updated === SKY_SENTINEL || (cur.updated === SENTINEL && DOUBT.indexOf(w.state) > DOUBT.indexOf(cur.state))))) {
             marks.putMark(w.address, w.state, SENTINEL);
             report.marks.copied += 1;
           }
@@ -179,7 +192,8 @@ export function createPageMigration(options) {
         error = e;
       }
       /* after the puts, and also after a failed one: only what was decided is recorded */
-      try { recordSeen(storage, { page: decidedMarks, bookmarks: decidedBookmarks }); } catch (e) { if (error === null) error = e; }
+      const decided = { page: decidedMarks, bookmarks: decidedBookmarks };
+      try { recordSeen(storage, decided); } catch (e) { notRecorded = countUnrecorded(storage, decided); if (error === null) error = e; }
       return answer(error);
     } catch (e) {
       return answer(e);

@@ -1,12 +1,12 @@
 /* skymigrate.js: migration "v0" of the sky page's own marks (key sky.marks, keyed by star INDEX) into the Reader's Desk marks store. Written BEFORE the code (contract-first).
    Basis: profile-v1 section 4 (the sentinel time and the hash-mismatch outcome). Profile v1.8 REVERSED the once-only flag: the migration runs on every call, guarded by a seen set. The cells of the seen set and of openMarks are in pagemigrate.test.mjs.
    CONTRACT
-     K1  exports SKY_KEY "sky.marks", UNPLACED_KEY "rdesk.v1.unplaced_sky_marks", SENTINEL "1970-01-01T00:00:00Z", BETA0_SHA (beta 0's node_order_sha256), createSkyMigration, openMarks. No once-only flag is exported.
+     K1  exports SKY_KEY "sky.marks", UNPLACED_KEY "rdesk.v1.unplaced_sky_marks", SENTINEL "1970-01-01T00:00:00Z", SKY_SENTINEL "1969-12-31T00:00:00Z", BETA0_SHA (beta 0's node_order_sha256), createSkyMigration, openMarks. No once-only flag is exported.
      K2  createSkyMigration({ storage, names, nodeOrderSha256 }).run(): when nodeOrderSha256 === BETA0_SHA and names is an array, each sky entry "<index>": word is mapped index -> names[index], understood -> followed, not sure -> unsure, objected -> objected; step null (the store address is the name);
-         every migrated mark is stamped updated = SENTINEL (older than every real mark). sky.marks is left byte for byte as it was. The seen set rdesk.v1.migrated_seen is written LAST, after every put.
+         every migrated mark is stamped updated = SKY_SENTINEL (older than every real mark and than a page-record mark). sky.marks is left byte for byte as it was. The seen set rdesk.v1.migrated_seen is written LAST, after every put.
      K3  an entry that cannot be placed goes, exactly as read (raw index key, raw value), into UNPLACED_KEY = {"v":1,"node_order_sha256":<BETA0_SHA when the hash matched, else null>,"marks":{...}}: the word "in progress", an unknown word or a non-string value, an index that is not a plain non-negative integer or is out of range, a name the marks store refuses as an address.
      K4  when the hash does not match (a different hash) NOTHING is placed: the whole raw sky.marks goes into UNPLACED_KEY (node_order_sha256 null), NO pair is recorded, and the result says mismatch with the count.
-     K5  a sky mark never overwrites a mark the store already holds for that star (any word, any time, readable or not): it goes to UNPLACED_KEY and the stored mark is unchanged. A mark this migration itself placed earlier (same word, SENTINEL time) counts as ITS OWN work, so a retry does not move it to unplaced.
+     K5  a sky mark never overwrites a mark the store already holds for that star (any word, any time, readable or not): it goes to UNPLACED_KEY and the stored mark is unchanged. A mark this migration itself placed earlier (same word, SKY_SENTINEL time) counts as ITS OWN work, so a retry does not move it to unplaced.
      K6  every call: with nothing new run() writes nothing; an entry added to sky.marks since is acted on.
      K7  a failing put (quota, or a store that refuses) answers { ok:false, code, message } (never throws) and writes no UNPLACED_KEY; marks already placed stay; the next run with room finishes the job and ends in the same state as one clean run.
      K8  nothing to migrate: sky.marks absent or an empty object -> ran:true, placed 0, unplaced 0, nothing written at all. sky.marks that is not a JSON object (bad JSON, an array, a number) -> skyUnreadable:true, nothing placed, nothing written, sky.marks untouched.
@@ -25,7 +25,7 @@ import { createProfileStore } from "../profilestore.js";
 import { mergeProfile } from "../profilemerge.js";
 import { readProfile } from "../profile.js";
 
-const { SKY_KEY, UNPLACED_KEY, SENTINEL, BETA0_SHA, createSkyMigration, openMarks } = sm;
+const { SKY_KEY, UNPLACED_KEY, SENTINEL, SKY_SENTINEL, BETA0_SHA, createSkyMigration, openMarks } = sm;
 const SEEN_KEY = "rdesk.v1.migrated_seen";
 const T1 = "2026-11-29T10:00:00.000Z", T2 = "2026-11-29T11:00:00.000Z";
 const NAMES = Array.from({ length: 8 }, (_, i) => "Name.s" + i);
@@ -55,16 +55,16 @@ const unplaced = (storage) => JSON.parse(storage.getItem(UNPLACED_KEY));
 const seenSky = (storage) => (storage.getItem(SEEN_KEY) === null ? [] : JSON.parse(storage.getItem(SEEN_KEY)).sky.map((p) => p[0]));
 
 test("K1 the constants", () => {
-  assert.equal(SKY_KEY, "sky.marks"); assert.equal(UNPLACED_KEY, "rdesk.v1.unplaced_sky_marks"); assert.equal(sm.MIGRATED_KEY, undefined); assert.equal(SENTINEL, "1970-01-01T00:00:00Z");
+  assert.equal(SKY_KEY, "sky.marks"); assert.equal(UNPLACED_KEY, "rdesk.v1.unplaced_sky_marks"); assert.equal(sm.MIGRATED_KEY, undefined); assert.equal(SENTINEL, "1970-01-01T00:00:00Z"); assert.equal(SKY_SENTINEL, "1969-12-31T00:00:00Z");
   assert.equal(BETA0_SHA, "35b218050b12f188b0b9f582d292e35dffaa8f32244e90d8f107a8e6a83b4795"); assert.equal(typeof createSkyMigration, "function"); assert.equal(typeof openMarks, "function");
 });
 
-test("K2 each sky word goes to the store's word at the star's Lean name with the SENTINEL time; sky.marks is untouched; the seen set is written last", () => {
+test("K2 each sky word goes to the store's word at the star's Lean name with the SKY_SENTINEL time; sky.marks is untouched; the seen set is written last", () => {
   const s = sky({ 0: "understood", 1: "not sure", 2: "objected" }); const skyBefore = s.getItem(SKY_KEY);
   const order = []; const real = s.setItem.bind(s); s.setItem = (k, v) => { order.push(k); return real(k, v); };
   const r = mig(s).run();
   assert.deepEqual({ ok: r.ok, ran: r.ran, placed: r.placed, unplaced: r.unplaced, mismatch: r.mismatch }, { ok: true, ran: true, placed: 3, unplaced: 0, mismatch: false });
-  assert.deepEqual(listed(s), [["Name.s0", "followed", SENTINEL], ["Name.s1", "unsure", SENTINEL], ["Name.s2", "objected", SENTINEL]]);
+  assert.deepEqual(listed(s), [["Name.s0", "followed", SKY_SENTINEL], ["Name.s1", "unsure", SKY_SENTINEL], ["Name.s2", "objected", SKY_SENTINEL]]);
   assert.equal(s.getItem(SKY_KEY), skyBefore); assert.equal(s.m.has(UNPLACED_KEY), false); assert.deepEqual(seenSky(s), ["0", "1", "2"]);
   assert.equal(order[order.length - 1], SEEN_KEY, "the seen set is the LAST write"); assert.equal(order.filter((k) => k === SEEN_KEY).length, 1);
   assert.deepEqual([...s.m.keys()].filter((k) => !k.startsWith(MARK_PREFIX)).sort(), [SEEN_KEY, SKY_KEY].sort());
@@ -73,7 +73,7 @@ test("K2 each sky word goes to the store's word at the star's Lean name with the
 test("K3 what cannot be placed is kept raw, exactly as read, with the build hash when it matched", () => {
   const raw = { 0: "understood", 3: "in progress", 4: "great", 5: 5, "-1": "objected", "1.5": "objected", abc: "objected", 99: "objected", " 2": "objected", "02": "objected" };
   const s = sky(raw); const r = mig(s).run();
-  assert.equal(r.placed, 1); assert.equal(r.unplaced, 4); assert.equal(r.notKept, 5); assert.deepEqual(listed(s), [["Name.s0", "followed", SENTINEL]]);
+  assert.equal(r.placed, 1); assert.equal(r.unplaced, 4); assert.equal(r.notKept, 5); assert.deepEqual(listed(s), [["Name.s0", "followed", SKY_SENTINEL]]);
   /* kept raw: a key of 1 to 6 digits and a string word of at most 32 code points. Not kept: a key that is not 1-6 digits, a value that is not such a string; those stay in sky.marks and are counted in notKept. */
   const u = unplaced(s); assert.deepEqual(u, { v: 1, node_order_sha256: BETA0_SHA, marks: { 3: "in progress", 4: "great", 99: "objected", "02": "objected" } });
   const t = sky({ 0: "objected" }); const bad = mig(t, { names: ["Name.a~0123456789ab"] }).run(); assert.equal(bad.placed, 0); assert.equal(bad.unplaced, 1); assert.deepEqual(unplaced(t).marks, { 0: "objected" });
@@ -92,7 +92,7 @@ test("K4 a hash that does not match places NOTHING: the whole raw sky.marks is k
 test("K5 a sky mark never overwrites a stored mark: it goes to unplaced and the stored mark is unchanged; a mark this migration placed earlier is its own work", () => {
   const s = sky({ 0: "understood", 1: "objected" }); marksOf(s).putMark("Name.s0", "objected", T1);
   const r = mig(s).run(); assert.equal(r.placed, 1); assert.equal(r.unplaced, 1);
-  assert.deepEqual(listed(s), [["Name.s0", "objected", T1], ["Name.s1", "objected", SENTINEL]]); assert.deepEqual(unplaced(s).marks, { 0: "understood" });
+  assert.deepEqual(listed(s), [["Name.s0", "objected", T1], ["Name.s1", "objected", SKY_SENTINEL]]); assert.deepEqual(unplaced(s).marks, { 0: "understood" });
   const u = sky({ 0: "understood" }); u.m.set(MARK_PREFIX + "Name.s0", "{not a mark"); const before = u.getItem(MARK_PREFIX + "Name.s0");
   const ur = mig(u).run(); assert.equal(ur.unplaced, 1); assert.equal(u.getItem(MARK_PREFIX + "Name.s0"), before); assert.deepEqual(unplaced(u).marks, { 0: "understood" });
 });
@@ -159,7 +159,7 @@ test("K11 a visitor who never opens Home sees the migrated mark through the star
 
 test("K12 two indexes for one name: the lower index places; the higher differs in word and goes to unplaced, or has the same word and is a no-op", () => {
   const s = sky({ 0: "understood", 1: "objected", 2: "understood" }); const r = mig(s, { names: ["Name.d", "Name.d", "Name.d"] }).run();
-  assert.equal(r.placed, 1); assert.equal(r.unplaced, 1); assert.deepEqual(listed(s), [["Name.d", "followed", SENTINEL]]); assert.deepEqual(unplaced(s).marks, { 1: "objected" });
+  assert.equal(r.placed, 1); assert.equal(r.unplaced, 1); assert.deepEqual(listed(s), [["Name.d", "followed", SKY_SENTINEL]]); assert.deepEqual(unplaced(s).marks, { 1: "objected" });
 });
 
 test("K13 hygiene: only marks.js and pagemigrate.js are imported; no markup, link, network or global door", () => {
@@ -173,7 +173,7 @@ test("K13 hygiene: only marks.js and pagemigrate.js are imported; no markup, lin
 test("K14 only a STRING word is a word, and only a string word is kept: an array, an object and a __proto__ key are not copied (they stay in sky.marks, counted); a string that is on Object.prototype is just a string, kept raw and never read as a word", () => {
   const s = new Store(); s.m.set(SKY_KEY, '{"0":["understood"],"1":{"toString":1},"2":"constructor","3":"toString","__proto__":"objected","4":"understood"}');
   const r = mig(s).run(); assert.equal(r.ok, true); assert.equal(r.placed, 1); assert.equal(r.unplaced, 2); assert.equal(r.notKept, 3);
-  assert.deepEqual(listed(s), [["Name.s4", "followed", SENTINEL]]);
+  assert.deepEqual(listed(s), [["Name.s4", "followed", SKY_SENTINEL]]);
   const u = unplaced(s); assert.deepEqual(Object.keys(u.marks).sort(), ["2", "3"]); assert.equal(Object.getPrototypeOf(u.marks), Object.prototype);
   assert.equal(s.getItem(SKY_KEY), '{"0":["understood"],"1":{"toString":1},"2":"constructor","3":"toString","__proto__":"objected","4":"understood"}');
   const t = mig(sky({ 0: "understood" }), { names: [5] }).run(); assert.equal(t.ok, true); assert.equal(t.placed, 0); assert.equal(t.unplaced, 1);
@@ -183,7 +183,7 @@ test("K15 the unplaced record and the seen set are READ BACK: a browser that sil
   for (const dropKey of [UNPLACED_KEY, SEEN_KEY]) {
     const s = sky({ 0: "understood", 1: "in progress" }); const real = s.setItem.bind(s); s.setItem = (k, v) => { if (k === dropKey) return; return real(k, v); };
     const r = mig(s).run(); assert.equal(r.ok, false, dropKey); assert.equal(typeof r.code, "string"); assert.ok(!seenSky(s).includes("1"), dropKey);
-    s.setItem = real; const again = mig(s).run(); assert.equal(again.ok, true); assert.deepEqual(unplaced(s).marks, { 1: "in progress" }); assert.deepEqual(listed(s), [["Name.s0", "followed", SENTINEL]]); assert.deepEqual(seenSky(s), ["0", "1"]);
+    s.setItem = real; const again = mig(s).run(); assert.equal(again.ok, true); assert.deepEqual(unplaced(s).marks, { 1: "in progress" }); assert.deepEqual(listed(s), [["Name.s0", "followed", SKY_SENTINEL]]); assert.deepEqual(seenSky(s), ["0", "1"]);
   }
 });
 
@@ -210,7 +210,7 @@ test("K18 a store whose getItem answers undefined for a missing key (not null) s
 test("K19 over the cap (more than 12,000 keys, or more than 256 KiB of unplaced text): every mark that can be placed still is, NOTHING is stored in unplaced, sky.marks stays, only the placed pairs are recorded, and notKept says how many could not be kept", () => {
   const many = {}; for (let i = 0; i <= 12001; i++) many[i] = "a"; many[0] = "understood";
   const a = sky(many); const ar = mig(a).run(); assert.equal(ar.ok, true); assert.equal(ar.placed, 1); assert.equal(ar.unplaced, 0); assert.equal(ar.notKept, 12001); assert.equal(a.m.has(UNPLACED_KEY), false);
-  assert.deepEqual(seenSky(a), ["0"]); assert.equal(a.getItem(SKY_KEY), JSON.stringify(many)); assert.deepEqual(listed(a), [["Name.s0", "followed", SENTINEL]]);
+  assert.deepEqual(seenSky(a), ["0"]); assert.equal(a.getItem(SKY_KEY), JSON.stringify(many)); assert.deepEqual(listed(a), [["Name.s0", "followed", SKY_SENTINEL]]);
   const big = {}; for (let i = 100000; i < 106000; i++) big[i] = "x".repeat(32);
   const b = sky(big); const br = mig(b).run(); assert.equal(br.ok, true); assert.equal(br.unplaced, 0); assert.equal(br.notKept, 6000); assert.equal(b.m.has(UNPLACED_KEY), false); assert.equal(b.writes, 0);
   const fits = {}; for (let i = 100000; i < 100800; i++) fits[i] = "x".repeat(32);

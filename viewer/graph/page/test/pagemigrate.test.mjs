@@ -8,6 +8,7 @@
      M1  follow -> followed, question -> unsure, object -> objected; split at the LAST "|"; "<s>|<hash12>" -> "<s>~<hash12>", "<s>|node" -> "<s>"; every copied mark and bookmark carries the 1970 sentinel time.
      M2  every call runs it; a stored seen set of (address, word) pairs and bookmarked stars decides what is new. A removal stays removed; a pair written later is copied; a changed word is a new pair.
      M3  a new pair meeting a stored sentinel-time mark with another word: the more doubtful word wins (objected > unsure > followed). A stored mark with a real time stays. Either way the pair is recorded. A held bookmark is recorded.
+         (A stored mark with the sky's earlier stamp takes any page word: migrate_rulings.test.mjs.)
      M4  the old keys are never changed or removed; an unreadable stored record is never touched (its pair stays undecided); an old record that does not parse or has the wrong shape gives nothing and is reported; a bad entry is skipped and counted.
      M5  a stored seen set that cannot be read is not empty: nothing is copied, it is never overwritten, ok:false. Names such as "__proto__" are plain data.
      M6  a mark is written before its pair is recorded; a failed put is ok:false without a throw; what landed is recorded if possible; a retry with room ends where one clean run ends; the seen-set write is read back; nothing new writes nothing.
@@ -359,7 +360,7 @@ test("S3 a hash that does not match records NO pair: a later call with the right
   const m = open(s, { nodeOrderSha256: OTHER_SHA }); assert.equal(m.skyMigration.mismatch, true); assert.equal(m.skyMigration.unplaced, 3); assert.deepEqual(seenSky(s), []); const record = s.getItem(UNPLACED_KEY);
   const w = s.calls; assert.equal(open(s, { nodeOrderSha256: OTHER_SHA }).skyMigration.unplaced, 3); assert.equal(s.calls, w, "a repeated mismatch writes nothing");
   const r = open(s); assert.equal(r.skyMigration.placed, 2); assert.deepEqual(words(s), [["Name.s0", "followed"], ["Name.s1", "objected"]]);
-  assert.equal(s.getItem(UNPLACED_KEY), record); assert.equal(r.skyMigration.notKept, 1); assert.deepEqual(seenSky(s), [["0", "understood"], ["1", "objected"]]);
+  assert.equal(s.getItem(UNPLACED_KEY), record); assert.deepEqual([r.skyMigration.unplaced, r.skyMigration.notKept], [1, 0]); assert.deepEqual(seenSky(s), [["0", "understood"], ["1", "objected"], ["2", "in progress"]]);
 });
 test("S3 a repeated mismatch with one more entry: the record is not changed; the entries it already holds count as kept and only the new one as not kept", () => {
   const s = live(undefined, undefined, { 0: "understood", 1: "objected" }); open(s, { nodeOrderSha256: OTHER_SHA }); const record = s.getItem(UNPLACED_KEY);
