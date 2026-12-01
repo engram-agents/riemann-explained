@@ -1,0 +1,38 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "b2673b281239cf17249f6b38097fef9d6fa416338cb666842fd3d158583d22b6",
+  "steps": [
+    "694e8879178ceda4fd22289a8c9016dfed601030d5fb874dd8a1025bfef2095d",
+    "b5ee4ac7ce97a6e6dbe7a157c537390a9405c657c8dba6d1214383a9cd0f1ef3",
+    "be3043c5aa4d97e656c9a5948177cdf791f1b7862352539ccb9eb97ca68e6ab0",
+    "1a6a5bf165fefc4a43eb5a3649310cf18b2eb9455c6ef320f1666145791d428a",
+    "02ec93d020b4b79a66b89a68db111914d196b394aac6102a198d230befb13daa",
+    "43ab34dbc2e3e05be8b9601c7b03344c27714f0672b308659b917dee6f4713a2"
+  ],
+  "uses": [
+    "c7437601eba5c6a0325e94af86b76f8ae1b835d140123a26591576da66738747",
+    "4997f4d5e104435326ddad59d77593e6f680b890a337332b936cece98c36edaa",
+    "baadcfd65f3fd06d0a546e5fcf77803a355def19c60cb574f2674eaa3acac19c",
+    "ae0ebfe46eccfa7751671f29f7dd178429784db1c894a8d7a71ba44115fb977a",
+    "e25e7ee11b0ff6630b90ebc3762bf3620974b8be002b0cdbe766c7b25fd629a1",
+    "5e989223dccefb9c6091286d04ced8f16f817fb95cecb8604038b31d473b44b6",
+    "b44fd6de124c2ff9c15d3846ce8206014a4810d56ff62968635c7fddc781d6f3",
+    "cb71a297726f4d890a0a5ae341a746d9d36867a047d8cb33d11f1253bd326c69",
+    "17842fea6b49532217a9a79305be74588c17d438cd7df6cd0028f9fb350224d6",
+    "ad804b6310a21f8d22cb165e6f99c4537ab621c0ae2ffc675b6fd50bf554d291",
+    "b57e6f1c9974adfcfefc869d25ddddb28a51db778c0df6538d7b80ecdb04ee66"
+  ],
+  "not_opened": [
+    "ec8f83d9d8bbff4a1c3299377e138fca2c56d21a7d5a93ca1e76bc990ab3a89c",
+    "6127b435cbdd4dea37e8138c29a5f4c119992ecaab6ac4eb40db4d7b9d49dee8"
+  ],
+  "about": "dc8214b31b1e6edeee4bc59ca3515272fb81e7ee65fb0dbe8163e02700983015",
+  "statement": "Let m ≥ 1 be a whole number, ψ a primitive Dirichlet character mod m, δ > 0 and H real numbers. Then there is a constant C, depending only on ψ, δ and H, such that for every sufficiently large real T the number of whole numbers d with 0 < d ≤ T², d ≡ 7 mod 8, d prime to m and m d ≤ T², such that d is prime and the (analytically continued) L-function of quadTwist ψ d vanishes at some complex s with 1/2 + 9δ ≤ re s and |im s| ≤ H, is at most C T^(2 − δ); here quadTwist ψ d is ψ (·/d), the product of ψ and the Legendre symbol (·/d), a character mod m d.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "d6bf74223a51f43438f105de5ab91f6c54bb5d4e087c33cecdf667a5bf8a1a6e"
+  }
+}
