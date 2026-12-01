@@ -2,33 +2,34 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "413e30e7acb0508938d99f1e72b1b8768488ca68b6019f5b3e89a829d5e2cfb0",
+  "order": "e2c17f007930002537743ce6b7e589f68fd5c58c2c2361f71e0a217f90e017ac",
   "steps": [
     "81eb9087ea11e0240da73c28db8515f4ae091c27d5830371791149b9eb94535c",
-    "4b26a86e2b5c03eb24c3e049e45eca313678660bd1be9750af258615aeaaabb4",
+    "bd146085d15573f5a9b33d8d6160d5cfe668a5ed94a75fc9bc55701a49e99eb9",
     "df334ba0b91314607776cae923bc5e5f3002cc6cdb10632b6de8fb8ce1795240",
     "3d0a048b98f68c9a824bff8ed1cc035a237d4b7507291579a28bc9b9f4a9bbaf",
-    "05eab7993000b482405dc3fab4951c6bfffdaffd3c9522a2045e46b327a89475",
-    "049e02ba7d5453ba6ffd8ae057126f84508040349f4243a1cf4c5cd6e0432e8f",
-    "96903c1e1d06c34d78e9e54d59f42f6165bba4d8d9daec910bf182aee98d0677"
+    "38e93b64e989ccedcb58f8dab599ae9fa1f295cec9737bd2e0dfce26893c7353",
+    "81a9821127cb729091c3ae64d88678edf2647ac8366363025419f94a898f943e",
+    "8beaf719c9694de96d8e6c410b798cde9892d1efc0b4a5088ec06f4952b5ff52"
   ],
   "uses": [
-    "5ee4564cda7a436ec5f1a4ad724d3c5eca12217ef9fcf2de6bbeddae861d696d",
+    "53ec219bd3ddb62c9c008eb1d479d664a10bf339fc13f80b875920ce7113155a",
     "b480bb9417c2e3832513bdce86945871e29eb0afc612b5e5149a527bdf86390c",
     "defb5a4512f1a8547468e353f7bf0be77313b14ff4154295f801249872e53167",
+    "d7b2d41290e74cbfe3fba5dae8354791781d82037d26f276fe4a7d7595dd54f6",
     "bded29089128c00685f3aeb27347d9aa5f8c9b69e924b2f421480625037e5893",
     "3467ab01ddf5140e35f78d19d06d34a2064b539e8b39245894943cc527163485",
-    "a4bc2329a20f2b71c43e0055999dfe453e344666392304a403d3b1fbbcdaeb39",
+    "4ad311881ab3320fa9b3383e80e342769d1d0d2bea90c880afe953064523a7f9",
     "10151a50ceaa132b70bdbb1e234a4c742639a67b12054759d2fcb3034770fd44",
     "1eb290b34ca95a3359871d6568327ca02d430d3ea83b67f39582dd769c0c6e2c",
     "c1020254d76942515c167b5bd5eb36d1843ac1d6929ece99102d5bb30fa84885",
-    "99da0f8066724d288f02486a0b450616c42e8a5cfecffaf663379c33f4ff0686"
+    "42df1df3b1d04ea67fe69bb512a72f8dbdfb50291c660fe3803881f1fbd44aea"
   ],
   "not_opened": [
     "2270800902bbe8053e6fff92c84696295c0bbb39a7c9872d58873d2c20f14902",
     "0d22845fa71c27c3e996dbe9ac2cac5a5debd7a499163e8786c0a630ba812d17"
   ],
-  "about": "cbf40bf94ae7bcc183aaaff44846d9424f29cb61d5111036b56ede3d40e3d2ff",
+  "about": "2bc05a78b2c2402737ba3ffc0fafd072ec245a1f40d4cf8de32ea98ec9a02258",
   "statement": "Let D be admissible data and j a lift index, with W_j the hermitian space of lift j and V° the definite space, and let F be a good form on W_j. Suppose that for every choice i and every form ζ on V°, the integral of F(g) F_i(g) ⟨ζ, θ°(g, ·)⟩ over the adelic group of W_j modulo its rational points is 0, where F_i is the function of the choice i and ⟨ζ, θ°(g, ·)⟩ pairs ζ with the theta kernel of (W_j, V°). Then F = 0.",
   "statement_compared": {
     "by": "Borges",
