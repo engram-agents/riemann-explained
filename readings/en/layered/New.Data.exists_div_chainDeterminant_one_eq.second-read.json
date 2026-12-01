@@ -1,0 +1,30 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "bfaf549c1de5d21d8c5190dc2bea8795729932c2ad0997f0f9df64e0c44369f8",
+  "steps": [
+    "0e8623717cb12ae1768e260de7bd614ba111a638e90e353bb691f68717206284",
+    "d67c33bfa2fdf57d0ab790a865d5463f8d177bdc68501a6b38b8495d0b4c89b9",
+    "6bf2d8681ec94b1621f6d8f308ac63c318117ca8dac92b5d51d7af1276eb3453"
+  ],
+  "uses": [
+    "10c3b2311fdd64282b8723f72f1583d41412a7bc8bd74f819bd6dcdae75a400b",
+    "6df052f8a2658de606ee3ac95c481bb3bb918a1b7c7bfdc4bf2d37b565e9d3ac",
+    "6ae81f03103db4482e10e9ed7fd6b2ad144cbd77cdb87b0d7f8fd4d0b32fabc0",
+    "b455d34253c6f93da0a9beedb8eb849505d098b90293e6cb585024828b647d05",
+    "92f52803fdaaeb9f53f9dcdc84f3ad6c21d51972e044eb79bb9f65a9bf82fc29",
+    "4103c83b3ee43b47db5a2f37f8f33da2a6c03451fdfc9af6b364450d2b6fe8cb"
+  ],
+  "not_opened": [
+    "883b5aae0bce02860efa82e7bdfe162adbc7353cc73464cb969d9a1ffe7b42f2",
+    "951d140f8c58b4a4780ebe8bb37b0cb7b164778c74bdbd1d1b233754ec3312a8"
+  ],
+  "about": "3385fb28fe35c4d52cec322e76070ba991a2bcab93f9cb2786d2b94ff627d5e2",
+  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ let Z(ϑ) = D.chainDeterminant ϑ, the Gram determinant det(u* u) of the chain map u on the target forms, and Z_j(ϑ) = D.liftDeterminant ϑ j, that of the j-th single lift for ϑ^j on the good forms on W_j; let 1 be the trivial twist. Then there is an integer g such that for every m-fold twist ϑ, Z(ϑ)/Z(1) = s(ϑ)^ν · ∏_{1 ≤ j ≤ m} Z_j(ϑ)/Z_j(1), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is real, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ, a product of t = D.t ratios of Hecke values at ϑ^(j−i).",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "221cbe042806d2b7432e984ef1368c99b1b9d09af7668bfa041bb93fc43a4f55"
+  }
+}
