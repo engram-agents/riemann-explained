@@ -2,29 +2,31 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "47968b4736a5b8e84c79b5f755984ab766758a0cb3c163b6f6ea43652cf33db9",
+  "order": "6b0a7c0e8765d7a567725388aace06dd74a6a9b0b2d32d35369be51d89683000",
   "steps": [
     "3d2aeac0b91965e0cb2819e82f3af6ec101df2d428ef10ddab7daab2db95b868",
     "ef3a77c4e8702594f22b1922ec979dd04fa4eafad47b8476fbcc349608103a5f",
-    "882b0cf724f370b6d38aa46deade9fe8037b6ff897b97527d25f4566cbe05fcb",
+    "ae80d11b7f4f4fb591da6c527fbef00620d7efa61f54b9cff0a2cb371f27ca55",
     "5396bda86c92148f2a1f6eb8ba40e05f750c401c5ad1a181f31f5507dd7a351d",
-    "470f5e2c2a7dd706868785ed79a950782e1a217d9e83e41e58103bf3b342e1d1",
+    "cc216167a6b9c38f7078746207b0c46f37cf79c97289789784fcdf29fee9b8ba",
     "915df0bcf5a4cdc6150c43c6e08c82921fff8dfb5abaaa65f3104a3c3891e369"
   ],
   "uses": [
-    "3ffe787b7883c9ce4f3305a83836354f23e8f8e68dc0f8765c924ae510214251",
+    "a6b86b28a29c91ed85c1fe53c790f259200af09fd2775a325c8ecaf209dbe0aa",
+    "8bbb685c14ceb211aeb5a936d307ca41d58f96c5b2286ce167274a5d5c98117f",
     "5861f4f1a304651c59fbe0fc69ef07e6ae0d751181baf0900e34da778e18d614",
     "49cf4ccc688776c6736ee28392deffc19f3f10945e430768d4faa340fd572622",
     "66be20386ee069d6928c6a191938262c81abd4210b81f17d352afc9de85e25a1",
-    "f34d48ee3f7f8528d1f3d2e3d2e17a9948f0bd701592a5114422c78017c1166e",
-    "7b5a5f829ed80fc02a5794bda138db1fcbbf89954d5014ce320ab45451df098f",
+    "9aca28d1afc6a3f70439ae2dc32d7caad7c3ec6a22a00cad4d4a9035d575d0d6",
+    "47002d51dc03b12191b847023478e7d79d39a4d193f17257508df733d75ac66d",
+    "5669e721ea27c640734041b362a5caab5476c0da47c77a2c48c6ad9530aa88d9",
     "de63c6dc90a88273c387fa17c2a4943a6fa43eede7298d2a6bf347e9a64fc1f5",
     "0d9a1de06d5e05982c4a025e05b5252d1a05ab3c9d4a31b206fd418e8863103c",
-    "ccc66f1b5dafd4378131fc3906096b2267281cff35a802f41d8627359d29a248",
+    "e82b41f9f8d19a43c7ed6f1686628a4c492599d77ea9ddd5e02b512af956c9e5",
     "d42854c300c7a5871434c812dd88afab76cc32be61669aeb428c685c8abf459d",
-    "d59dd8f96e85d4597033b5e0b1613c15c1475f3132627b5db853e18d5cef0b49",
+    "5b3a31ec9dcfc5fdf6025d0ea73b5b2deba418faa2393d84bf3ade9119ac35fe",
     "2804291e26e4b7d7a745f2cdad0bd5b1b07aec5b65049060ba3434d843ef075c",
-    "615080aedebcb50dae71c4d94f77056d87e565b37d7731e6a9830730a0be24c0",
+    "fcbe4ed8a500756e583cb5d7f851b7d54db8cd6409746876a0cc16888ef32be4",
     "78f45218d7777c8939dd5740d0ca46bbbff0daffe3bdaecc7ce468d5c206ab43",
     "43a433d8a1a25d52abaf39c5c9da446e7a6d2f779d5af5d8f4072d9d43518ac7"
   ],
@@ -32,11 +34,11 @@
     "cc8c5cb9567eda91f4aaee6e336ffa84ce3ea2179ca87c8a7a42738e2c48204d",
     "332649ed843d49cdd9f8fc249900fd36e1c91fe1306ea63ccb30198072e8c933"
   ],
-  "about": "d8a78c2eb01129bc75f3c6cbb19050b32fc7068ec6bb90c38587c5f4ce86d04f",
-  "statement": "Let D be data with its prime, its chain of graded hermitian spaces Y_j for j ≤ 2ϱ + 2, the integer ϖ of E whose prime divisors are the chosen places, and the places P dividing a factor π of the prime with π π̄ the prime. Then for every i ≤ ϱ the evaluation of the pair of edges Y_{2i} → Y_{2i+1} → Y_{2i+2} is admissible: there is C such that, for every n prime to the prime and every matrix y with denominators ϖ on the rows of Y_{2i} and ϖ̄ on those of Y_{2i+2} away from n, it sends the vacuum translated by y to a finite combination of C times glued translates by τ₁, τ₂ with ϖ̄ τ₁, ϖ̄ τ₂ integral away from n, with coefficients integral away from n after multiplying by the number of integral matrices modulo ϖ of the shape of y, and of absolute sum at most 1 under every automorphism of ℂ.",
+  "about": "5ab8aadf95e079dbf5912ac9455fdd8ab807096ef7906eed7758031ca3958d82",
+  "statement": "Let D be data with its prime, its graded hermitian spaces Y_j for j ≤ 2ϱ + 2, the integer ϖ of E whose prime divisors are the chosen places, and the places P dividing π, where π π̄ is the prime. Then for i ≤ ϱ the evaluation of Y_{2i} → Y_{2i+1} → Y_{2i+2} is admissible: some C has, for all n prime to the prime and y with denominators ϖ on the rows of Y_{2i} and ϖ̄ on those of Y_{2i+2} away from n, the vacuum translated by y going to a finite combination of C times glued translates by τ₁, τ₂ with ϖ̄ τ₁, ϖ̄ τ₂ integral away from n, with coefficients of absolute sum at most 1 under every automorphism of ℂ, integral away from n after multiplying by the number of integral matrices modulo ϖ from the middle orthonormal vectors but its last to the outer orthonormal coordinates of the double lift.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "4a06ac499eef16733d882b96542dcbca73a3d73e1a456a5759762d461b918e76"
+    "sha256": "cde95724d7b26711dcbc19bf4caf28e8cdadc6f0d7605d2957b2af10a6c18609"
   }
 }
