@@ -1,0 +1,47 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "a4fc199ca777e386b8e4aa2f94d88bac87d81502d18c2bed35a0eac4f4f087d8",
+  "steps": [
+    "818ea81846f9d0db279f6b50790320ce3caa7e17686099c19884ee0c0d8f7395",
+    "f6888727fae3538267c3d9b32dcfce7913f4e7d9c309eddf38cfc8046706c296",
+    "4532de46f8949e51d8bc662c2f64cd0c000b1aa6a8a6fde91fb4d023d426575d",
+    "a9d46cac9d3e62631e733e6e7bf172112f6f5d766defebe3f5d9232bbeaa797c",
+    "e2d2b6cfdd1863f96996ec7cbeadbed3660ee8ec1c0d3c0111e98a199c16af04",
+    "6b1894695cb721cca2fc7e5bd753477590ed70f112778eb64cd1b41c47864c0a",
+    "39ec7f262dc67824801aa865fdd854fb7932cf7bdc6dcab484b447cfb30d2a56"
+  ],
+  "uses": [
+    "19e2ec821d01907e7935b414886068880cca1f7ae3774f21fc1975ff32ce996f",
+    "bf94df22cffce6008b0b5924512e97c8784e9e3fc9bbc884e5f95e764b70d9db",
+    "fad1ef47accb3f1ac540594f3952cd5848677e4b8bfc9d885f16615578eaf696",
+    "e6766ee06c5ce737719fc27590cb9d556813b043c53b1d14ee96de847a713e2f",
+    "b53680003e7a08179a40c11c1defb760f5cff7a9590b3cf8c5d714aff92c6aea",
+    "567c492e835b1472ebbe284f22cef70eb9e27a026ea957dc79e2da743919e0fe",
+    "46e1e5d7bd8c76c22609ec9e19cbfa48e7e93d1660897c2da8eb97ad84932d0b",
+    "63dff99dfdf719f261db57e1319b91d2e034e90474304e017cf905fedafb75c8",
+    "f47a1b061d24d679ee4f4235e4feaf641909aa5f73124667922e0b714c43a127",
+    "e0a48a97c8b48e7f8c9b368dbddb68eeec7d697d98d4cea92f7b2dd048f14df5",
+    "13db7aed3129733b814e71b762af7ddb15bb6e9e065645225bb93d3298bf6efb",
+    "661981413ff074b27c789973c59d9bf05fb84f7065dd8f9a2b27b0a0667feaa4",
+    "fa2a698efd00e9211372c7eca3503942bbc064695048aedda6e95418b852500a",
+    "1bd89b30a15e5bacde42f84a96f8f7a34c6952bb155fce9c2291863a98d4bd15",
+    "4e078d375fd2d45f8c44a987d35529e980447fdd8264ac6e423eacc5f93efa99",
+    "318d91fb9e03f655ebd745d5179861232e651b173f8ca47148eb2e66615cb32d",
+    "21ea995c931123a7736a69d8d9cd6df4a158ec5d6e407a5e5c3962008481fbf8",
+    "0ef37feaa2b4bdf4bda4a8a5e43194bff59952ae4286a0f1111ad9ea45b6aa70",
+    "b26847b5583199b6fbd4c8447e90fd1495ed021bcf29a63b00acdfb866ceb38b"
+  ],
+  "not_opened": [
+    "0c3c3c6d10420fb8acaa9d7dde01cdaf2ac38c8e7decdd6d662a8b3c6aa8258a",
+    "a887455b4423dd3640eada2aeb08d2e9e46fb2f7f12c5391891eb1cb0b96a8e8"
+  ],
+  "about": "4300fc78fc7adcdaf5bc27ec84cd4db9ba592d1209b67acb1b30cdffd03f013b",
+  "statement": "Let E′/E with μ be a step, E′ with a primitive 5040th root of unity; f a form of weight κ on definite U(n) over E; Z a set of places of E; F, F′ matching local data above Z with levels L, L′, acting through α, α′; o: ι → J, θ: ι → ℂ, j₀ ∈ P. Suppose the F j commute as operators, as do the F′ j; for each i and j ∈ P the operator of F(o i) times that of F j is that of some F k, k ∈ P, the same k for F′; and the operator of F j₀ has nonzero trace on Y ⊓ W for every subrepresentation W ∋ f with Y ⊓ W finite-dimensional and stable under it, Y the L-fixed generalised θ-eigenvectors of the F(o i). Then some form g over E′ of weight κ′, the base change of κ, is an eigenform, a weak base change of f off Z, fixed by L′ with eigenvalue θ i for F′(o i), and in the image of F′ j₀ on L′-fixed vectors.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "67f29afbb7332f2975588db73fb9c93420350eef1d7211d2e28176d3bd707222"
+  }
+}
