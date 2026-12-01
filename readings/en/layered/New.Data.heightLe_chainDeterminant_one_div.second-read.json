@@ -14,10 +14,10 @@
     "df4084571e9aa4ce303b3dfd317481197685f65dc711dd718256383c2278dfea",
     "2f21bcf8acd45b1eb00f0ee88975ed7dd497623f04d422cafb63925f6a870a5a",
     "24a6da101b4dadd641bbbc418e25623d27a48cf4bf950031a784a020f5fc2a85",
-    "e3e065aafcd9a3c1e6f70a0b329f8fdd63c9a62b8dd195366418b8ef94dcd502",
+    "713c22e52886b9b29760ba6b91e723f79348bedc3f721d5eb2dae354ccb624dd",
     "c8b11cfdc615ceef56ecab4a47c86716d5ade8ac6e0316a3514e9fdee57d2c47",
     "38a4c3ebe61b5167cb97f8e06574807155f5a8197e010eb74ddb95f6edc51923",
-    "a6e40e67024f5ab3a03d047d2be6c9f3f4d6a18f6daf6e05e625fb3ea087d19e",
+    "082a6b93de5fbd13c826897b9f897bc4ace9bb9c23338bf0b4e8c806ae7d176a",
     "4edb5b3a3a9851f588139290097c217c63b492200440b3d24b02bfb3aecbe5f0",
     "5ebe3b42847e17b47e6a6a250df1fa984711ded1295acd40279157e2a6991901"
   ],
@@ -26,10 +26,10 @@
     "d3c7e1c96e9b509f44409fafaac913b706833285b23aa5b89607bbd0b976aa3d"
   ],
   "about": "fd900d31323bbcd6f884457111b188780d2842320f9bbaa74aea0dd304c6417a",
-  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the target forms (f, a, b, k, log b = D.f, D.a, D.b, D.k, D.logB). A family y of complex numbers, one for each pair ι of a prime l and an isomorphism ℂ ≃ ℚ̄_l, has height at most c (HeightLe c y) if some H ≠ 0, α and h_l ≥ 0 have |σ H| ≤ exp(α) for every automorphism σ of ℂ, |ι(H y_ι)| ≤ l^(h_l) for every ι, and α + Σ_{l ∈ T} h_l log l ≤ c for every finite set T of primes. Let θ be such a family of m-fold twists, with small ratios (HasSmallRatios θ), and for 1 ≤ j ≤ m let the family ι ↦ Z_j(1)/Z_j(θ ι), Z_j(ϑ) = D.liftDeterminant ϑ j, 1 the trivial twist, have height at most ν (f a (log b)⁴/m − k D.directionAmount). Then ι ↦ Z(1)/Z(θ ι), Z(ϑ) = D.chainDeterminant ϑ, has height at most ν (b + f a (log b)⁴ − D.mainAmount).",
+  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the target forms' dimension (f, a, b, k, log b = D.f, D.a, D.b, D.k, D.logB). Let ι run over the pairs of a prime l and an isomorphism ℂ ≃ ℚ̄_l. A family y of complex numbers y_ι has height at most c (HeightLe) if some H ≠ 0, α and h_l ≥ 0 have |σ H| ≤ exp(α) for every automorphism σ of ℂ, |ι(H y_ι)| ≤ l^(h_l) for every ι, and α + Σ_{l ∈ T} h_l log l ≤ c for every finite set T of primes. Let θ be a family of m-fold twists θ ι with small ratios (HasSmallRatios θ), and for 1 ≤ j ≤ m let the family ι ↦ Z_j(1)/Z_j(θ ι), Z_j(ϑ) = D.liftDeterminant ϑ j, 1 the trivial twist, have height at most ν (f a (log b)⁴/m − k D.directionAmount). Then ι ↦ Z(1)/Z(θ ι), Z(ϑ) = D.chainDeterminant ϑ, has height at most ν (b + f a (log b)⁴ − D.mainAmount).",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "0be3c290869d6693376268280e62c13771bbf21b913da05a29100032ae23efaf"
+    "sha256": "4d8d4461422cd3447a6984b61452f71b7d08009cc9462049280737e8da4a99f1"
   }
 }
