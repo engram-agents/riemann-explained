@@ -1,0 +1,36 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "21d7b54053559bdddaab41c083ca9aa7fb689c876877e1a42ba12a760542fcab",
+  "steps": [
+    "c4e4a655a99c5fd00f4a43e3d74590402b786213f6b2f94d6f5c2fa69e912edf",
+    "3a978d6caf47cf9a442cc5ce83c9657fed5034ccb9c9586115119fb77ef1a70d",
+    "da187d19386a62930850ee397156c2f357967e473f295b56736d95e347f3bea6"
+  ],
+  "uses": [
+    "60266c3077792af9ace823ab5dadf1df580da3db9c96c8040cd04d3d7ab441f2",
+    "63ca43c60d4be882ccf999cacb726ed83f320ff6a6326d0880dc947af7e05d5d",
+    "ae3fead479576b10317f6cb3d9075649dc3cd0eff853e8ba27082fc4165ae611",
+    "2af4ff9bb20a68c684852bcf6f35b4e00fa200f849b8209a1bef1121f98ed43d",
+    "d1180ee9d7ffdfe3eccb3864acad72c18aa9bf539d7e33215f88059f970ba7bc",
+    "055305d5678f72527a2e19003239731c493a79ca417ca7299cb7afec5557d95c",
+    "bc53dedd53caea9a8be8a418f512f5ac5d25a4cc0bd076a016dfad1eb7cfd7a2",
+    "0f3cab8df77dc0aecadeb875a6ede9a98fcc6a5f528abf8e5cbc3b72e77a258c",
+    "19050f6a6b7253e95279d08a782f61996fffef4b38fe58f1b9e1f3718268c317",
+    "4a81c44b7811cfe749c39ad30fb38ace56ec4de99b6b401cc060f3c2cf6b8be2",
+    "bf0e0c5399d739aee2c2df92aafb87e54786b35a0110c113be2aaf718ca77ad4",
+    "41cdea5e0d0bb1a966e4f48735be2fff929245217affc59dcd2200aa1d7cdf88"
+  ],
+  "not_opened": [
+    "de397bef820fd902dc318aea4607161cea8b9986e63bef656c5d34b165b56277",
+    "6affd2016a41b6635e7f8b6f6988c21f6f0108da7cee71bda944ffee5bb3d60d"
+  ],
+  "about": "abbe9d849a84554343361fdfe5e545b726929c341b7b77087a488f9cce4d6507",
+  "statement": "Let l and k be doubled Harish-Chandra parameters for unitary groups U(ε) and U(η) of sign vectors ε, η on finite nonempty index sets n and m, with large gap h, a whole number. Let a homomorphism π: S → U(ε) × U(η), π(s) = (g, g′), on a group S, and φ: S → ℂ form a Laplace datum for a real B and placements of a finite set X in n and m, and let w ≤ h be a whole number. Then for every s Laplace's integrand θ(s) = c_l(g) conj(c_k(g′)) exp(−φ(s)), c_l and c_k the discrete series coefficients of l and k, has ‖θ(s)‖ ≤ (2/‖g ⊕ g′‖)^w, with g ⊕ g′ the block sum in U(ε ⊕ η) and the operator norm.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "ea7d6fc0e47527c2f6bc9ab7673d12652a746690b2e1bbf8bd9e59878bfac04e"
+  }
+}
