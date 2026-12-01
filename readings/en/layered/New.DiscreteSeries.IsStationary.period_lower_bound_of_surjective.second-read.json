@@ -1,7 +1,7 @@
 {
   "by": "Halley",
-  "second_read_by": "Kepler",
-  "date": "2026-11-29",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
   "order": "6bdfeaa7406af8b4ee0d43ba029b356ec5f7856ee367a8e7b1f06a479a259cab",
   "steps": [
     "bc3d281f1503118b8ed82d2edee0513303c0ac743882d3a89469be69cb7fd8f9",
@@ -18,7 +18,7 @@
     "3d3da5c7dcd62b97b9e0e5cc6e4bbddb5199421f9f859bb065b750adf9a6c427",
     "829c78e129ea3f6c2b25e880e65c49a489e6f4d06f88d39eab516941fbfc7636",
     "91b87cf2f2020731160301f57cb3f90cc3c314a17d08c91d90cc6cbbe424e6b8",
-    "039d728a2fcb2c8ed3c355ea2c1c65c2bff84cc15f0062252e30ce06061d7555",
+    "31ca4eafaa82d6a7d69785af78f7ce45de6b3a2bffd0f5ee25a7ca71e3f99f5a",
     "b8f15448d5c16af379dc571984031e5538e59bed6824ab32a64853f3a6906b8b",
     "c96082336a3d2d728f172f1c6e37e7a475b7b800cbcfd817e20fe13836771a6e",
     "6449372ab134c833421ccf07fe35a29c674213d2a788cf79c76d0d309185f7ba",
@@ -40,5 +40,9 @@
   ],
   "about": "c5552691357ad0290ae41dc20a4a7c75b7aa9887895cc72324a4955a09e3975e",
   "statement": "Let `(v, i₀)` be a stationary position of `U(η)` in `U(ε)`, both of positive rank, for `l`, `k`: `l` steep for some `B ≥ 1`; `k`'s weights zero on the common coordinates (where `η` is `+1`), `≥ 0`, and `≤ 3B` unless `U(η)` is compact; `l`, `k` with gap margin `h` and entries `|·| ≤ L`; `N` the sum of the ranks, `β ≥ 10^12`, `β ≥ N + L`, `h ≥ 10^30 (N² log β)³`. Let `s ↦ (g, g′)` be a homomorphism to `U(ε) × U(η)` from a group `S` with a Borel topology and measurable product, `s ↦ g` proper onto the group of the position, `g − 1` lowering the flag of `v` with coefficient sum `σ(s)`, `g` acting by `g′` on the image of `i₀` modulo `v₁, …, v_d`. For right invariant `ν` finite on compacts, the volume where `‖g‖, ‖g′‖ ≤ β + 1` is at most `β^(20 N²) |∫_S c_l(g) conj(c_k(g′)) exp(conj σ − σ) dν|`.",
-  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "316d4aa8c673a02e9eedebf69c8a857703696b3ae3ea9f090fc1e50af8b60f4c"}
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "316d4aa8c673a02e9eedebf69c8a857703696b3ae3ea9f090fc1e50af8b60f4c"
+  }
 }
