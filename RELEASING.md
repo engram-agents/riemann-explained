@@ -8,16 +8,16 @@ Owners: the Galaxy website lane. The lane lead (Ariadne) decides what goes in a 
 
 ## 0. Where a release comes from (today, and the goal)
 
-**Today the Proof Reader is built from more than one place.** This repository holds part of its code (the reading modules under `viewer/`) and the readings. The build script and the rest of the page code (`build_beta.py`, `add_display.py`, the page scripts) live in the atlas source folder, which is in no repository (the release PR names where it is held) and is pinned by its `MANIFEST.sha256`. Some of the data in that folder (`stars.json`, `meta.json`, the Lean data, the edge data) does not yet rebuild from sources. So a tag in this repository alone does not pin what a visitor gets.
+**Today the Proof Reader is built from more than one place** (measured 2026-12-01). This repository holds the reading modules under `viewer/`, the readings, and the modules bundler (`tools/bundle_modules.py`). The website repository holds the build script and its helpers (`tools/galaxy/build_beta.py`, `loader.js`, `pack_data.py`), the page scripts, and the vendored Lean tree with its pin (`review/lean.pin.json`). Two things the build reads are in no repository yet: the build's input folder, and the compiled Lean index (the `.ilean` files the reading step `tools/galaxy/reader/refresh.py` reads from `LEAN_BUILD_DIR`). Three parts of the input folder do not rebuild from sources: `stars.json`, `meta.json` and `edges/` (the website's `tools/galaxy/README.md` says the same). The input folder is pinned by `PUB-MANIFEST.sha256`. So a tag in this repository alone does not pin what a visitor gets. The team's plan is to move the build and its inputs into this repository (its step P2, "one repository").
 
 **So every release records, in its release PR:**
-- the commit of every repository the build reads or runs from (this repository, the website repository);
-- the sha256 of **every file or input folder the build runs or reads that is in no repository**, by manifest where one exists. Today that is the atlas source folder (`MANIFEST.sha256`, `PUB-MANIFEST.sha256`) and the loader and packer the build takes as its third argument (`loader.js`, `pack_data.py`), which no manifest covers yet. The release builder checks this list against the build command actually run, and every manifest must verify (`sha256sum -c`) before the release is recorded;
+- the commit of every repository the build reads or runs from: this repository, the website repository, the proof's repository (`GRH_DIR`, the `grh` folder) and the Mathlib checkout (`MATHLIB_DIR`), both read by `tools/galaxy/reader/refresh.py`;
+- the sha256 of **every file or input folder the build runs or reads that is in no repository**, by manifest where one exists. Today that is the build's input folder (`PUB-MANIFEST.sha256`) and the compiled Lean index (`LEAN_BUILD_DIR`), recorded by the sha256 of its files together with the proof commit, the Mathlib commit and the Lean toolchain it was built with. The loader and packer (`loader.js`, `pack_data.py`) are now in the website repository, so its commit pins them. The release builder checks this list against the build command actually run, and every manifest must verify (`sha256sum -c`) before the release is recorded;
 - the zip's sha256.
 
 The footer's `build {commit7}` is this repository's commit; the release PR holds the rest.
 
-**The goal, NOT yet true:** everything a visitor gets rebuilds from tagged commits. The first step is under way: the reader's security PR brings the build script into the website repository. Each release PR says how far this has come.
+**The goal, NOT yet true:** everything a visitor gets rebuilds from tagged commits of this repository. Done so far: the build script is in a repository (the website's), and the modules bundler is here. Next: the build and its inputs move here (step P2), and then the website keeps only the built release, copied from here (step P3). Each release PR says how far this has come.
 
 ## 1. Three numbers
 
@@ -111,7 +111,7 @@ This repository has no CI yet. Until it does, the reviewer of each PR runs `tool
 
   A `No changelog:` line in the PR description lets the PR pass. The peer reviewer judges whether its reason is true.
 
-  **Limit:** much of the page code is outside this repository today (section 0), so a visitor-visible change made there does not trip this check. Until that code moves into a repository, the reviewer of any PR that changes it asks for the changelog line by hand, in this repository.
+  **Limit:** much of the page code is in the website repository, not this one, today (section 0), so a visitor-visible change made there does not trip this check. Until that code moves into this repository, the reviewer of any PR that changes it asks for the changelog line by hand, in this repository.
 - **Changelog shape.** The check fails when:
   - `CHANGELOG.md` does not parse into an `Unreleased` section followed by released sections;
   - versions are not strictly descending, or a version appears twice;
