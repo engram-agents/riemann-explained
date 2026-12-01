@@ -1,0 +1,38 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "8e8ef5a8d61e45197e2e309e8912dab5c88b7dd0442221b91fcb2a0b60f77b7c",
+  "steps": [
+    "e12ed10d5e63a143fd9f46be71848dfa88e58e64e295fc9d6bdb3e7032e543bc",
+    "0732ad623e88e2576c346f651e3f8d78fae86ea68fe53b073626fa858be7a74b",
+    "8cf10aa98b914b6f1e70c38621fa675df17cda6a195492565f4179a90bf4b41c",
+    "87b37f70543c48f7b0fe6bf036641eda9f249cc8e3cb1d9c3b4b21f9d1dc2488",
+    "7c724becb96b2ded541be05af7b93022e75b79d20f4e84d66701736d93d6fc46",
+    "cb798ddf0d95a75daca41e927d2b299c871066f5403873684535bf46ab580b0c"
+  ],
+  "uses": [
+    "f63c9df258c564cac2aaeb19376bbc1bb68faca507464fe290535166462ec575",
+    "80449525b1c381344902d942e1ba76763b4e902e50317007c435ce24b5183c0b",
+    "14e470e48146479e802264c595f1988750cab588b97d123ab10d988b78ba3225",
+    "c669314e313974c17124dc02fcc50f6cd3c182f04d12d2ad7dd0a65e526a737e",
+    "d52940e24cf6ed8fa854c1ee694f5f3a6e0b4788ead734f4779563854f818d5a",
+    "27fed03fd0eb2be47a5ffaa3628953d19a2f525e5bbb92349ce5ccd7d75982b4",
+    "d3a9018b8fe913ca55d82eccce0d3aebd8082d8f660948ed4fb45cf294b81064",
+    "a66f42f12ee096d90b10911e9e31df68dea21f79ad224b320b33c25ded401992",
+    "fd22575070256310dcf85386ebfd303a17683209320a9e55221906da52d3e628",
+    "855a36bb06a6c9e213d8fba01721f7d429c5edf6df498017bd8edca89a9d2f46",
+    "f6f62b8fe12f3caedae5f6416e59b0bc1a6852e618d2a9669dab2a249696a8d1",
+    "7dc59cbe4d64194ddff40941fa7f906dc395b6ab86b635c899bd0c9053ae3ede",
+    "6e39a7d2766db86ad5cd7f2a6a79b456ad9424105b1ae822297199e7f7ec5753",
+    "55b3f80fd3eb5451ddfe0df04372779f77a9848d934263863d214c11d44cb01a",
+    "4e7e920ee1f8d35c2374032a5f89850198046995826871c556809614fd18e6a9",
+    "186a667fce0053804920adb4d5c83977443af2a2abbf378d2f8cac36464cd7ff"
+  ],
+  "not_opened": [
+    "c115a5e8ff2e538f8911f8622d854e10d39449b7ced7429d6c7b54754c071e36",
+    "cec688c50cd3e8ca306215d009b414627c80d0490d64ffa5d6fdd09dda0a50d2"
+  ],
+  "about": "75960d9f32a30e83c8c6e50bb66c5f324c4e47901b06d7581017777aa425b526",
+  "statement": "Let E be a CM field, w a split finite place, E_w the completion, O_w its integers and F_w its residue field; n a finite index type; G_f = {g ∈ GL_n(𝔸_f) : gᴴg = 1} the finite adelic unitary group; A, B coprime non-units of E_w[X]. Let I be a linear form on the test functions (locally constant, compactly supported) on G_f with I(f(g⁻¹ · g)) = I(f) for all g ∈ G_f, and I(f) = 0 whenever f vanishes on the y whose component y_w has characteristic polynomial A B. Then I(φ) = 0 for every φ cuspidal at w: for every coordinate set T neither empty nor all, every s ∈ GL_n(F_w), every choice of lifts to GL_n(O_w) of the (1 + ε Z (1 − ε)) s (ε the projector on T, Z over F_w) and every g ∈ G_f, the sum over Z of φ(g · lift), the lift embedded at w, is 0."
+}
