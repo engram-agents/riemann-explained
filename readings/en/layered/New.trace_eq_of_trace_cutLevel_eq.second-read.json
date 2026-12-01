@@ -1,0 +1,35 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "7efff17eda51f8dff90dee4d4a93d5a859a34751b313493609fc6e3b6f71d27d",
+  "steps": [
+    "21030a3cab963ebbb987cba68bce876f7200891ae220aa2b581bfa40a6333656",
+    "1c73787f5f3ad684be68d53e885e92e74c43084e831acbaa50bca7ffa77cb597",
+    "4a246598420c76496ee65825068f8311d497a5787f9a8412e2d7cc759f3c89af",
+    "efa3a55a3fee840fd6fc22c0c422798188e04cfe37798739fa61d79cc2c572a7"
+  ],
+  "uses": [
+    "4db61c4ccc1980a087f6a60a70db2d8a42434aca331917b3ab49550baa6af9c6",
+    "cbe675da3f18b930024ce771b359c76050b0d91932eabc8ce9df7dbd34c49600",
+    "61d630b3f7315fa8adaedc9c4625db422c16574b99faf1aa57063451106bf9f9",
+    "80fc32b8453c2f808551fbeb58ef0e53fbbb192a919216250b6a1efedc5fe0d6",
+    "a2bf5a5f39f0f29542c82298eccd1f4528c921984b2e8189674fbdbf40698387",
+    "1a77d4697ce3a8d7d6f8192e45eb01b60e40a5d08bf2ad22d614d2474ffeea27",
+    "074ad0826ca0cd86337b4db5d73cd60248e32e398a9400dc3e9d5b17f7526b51",
+    "471cd3949214d846760dcb5e4f186db79ba83518d19bd6c17cf896d591fe1d63",
+    "22925f91db0a6c45922a5433255c27a99edbb2f594a7525aa99d72113a19c8c3",
+    "4d9d093b279d4b96c97bc381d58084cfe397e5458cb080e185589ca5f7923e7d"
+  ],
+  "not_opened": [
+    "387cb131f26651788117b2e0ebb606edf91e5d2c3755a0bd0da896a202654ae8",
+    "bcac7feb457dcfeef0a8dac6b1b150500b55d1e2b8fef2aeb84c2d6f7e9a7c75"
+  ],
+  "about": "6230e628ecef6a302d9ffb73ff433e91811b776be33cf2cfafc34936349a7a7a",
+  "statement": "Let E be a CM field, G_f the finite adelic points of the unitary group on a finite index set n, w a split place, K a level containing the maximal compact subgroup at w, i an index, and K′ the part of K whose component at w stabilises the line of e_i modulo w. Let ρ, ρ′ be unitary representations of G_f whose vectors of level K′ form finite-dimensional spaces, and let F keep the K-fixed vectors in every representation and be a combination of elements with component at w in GL_n(𝒪_w). Suppose that for all l, m the element (T⁺)^(m+1) · (F^(l+1))′, with T⁺ the line Hecke element placed at w (its inverse conjugate transpose at w̄) and (F^(l+1))′ the power without its components at w and w̄, has the same trace on level K′ in ρ and ρ′. Then F has the same trace on level K in ρ and ρ′.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "828b2a672169d3bf8a13da5ca49e907addbb46c1809eb0cfbc91232023e51c51"
+  }
+}
