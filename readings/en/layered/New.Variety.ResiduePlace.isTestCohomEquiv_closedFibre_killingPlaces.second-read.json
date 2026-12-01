@@ -2,31 +2,32 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "eae334838aec58623c8a5770702d8effaf9210fe2a1ad1034f3c04c309eca708",
+  "order": "f93f74de201425306ac1992416a46dbb523de54c7d6648072f19ff5788191eae",
   "steps": [
-    "b898f7c4ead1c40d686f06a64e0efeb16de8267c47b40ab774ae8d9c4ff08faa",
+    "f0b644380e6caa8fe8f3c6e6bc2eb4606c5b6b1a4049b9909cd785a6ef506371",
+    "0b136857bceadc7360cf0d1c5bc5a0c10f1a0a7b17bc1b77d3ccf32b3ca96b12",
     "4bfe416c30f453e8036139b7130a69b5f96f056be93d7d5dff402290cbc09719",
     "634b253e9ab41399eac4294df996c3d714cbf16937e46e53040ee431a9eb715f"
   ],
   "uses": [
-    "a38f73dd66013f64fa5f8f0cf9360775dd5b441b4212d865331af0131d2b8348",
+    "312c2d6ec4c63d9e54a61da5bbbca3843983f3c6f283194d3d2a87efdcdb7608",
     "019de986c70fb833e62a4d87d3ded06f1d21ef082f5139eb77a4f40352a6f8b4",
     "d5c39da2402072ca6d49201b195599497cfc44b9034871ca7093865c181c0e18",
     "1e5e4b2f3bacc771745ec5d7bea65bbd37e57db63407ad68a98044b26fee025e",
     "a94bf35405e67344f8d18a4dc581d0216ca5f207e674758a8760c7f1c8519b2c",
-    "2215b85ce044f96aef0b8697bc247ed86cfb68b706ad3f122e7c2265e6d6db45",
+    "0eab52b1d1355f679f3b800735cb4900851b8cf9efe626c46dc5b49eba0430ba",
     "809a2acae82bf5e94e7de7acdec643a69e1fd25ddd8ee01f346bcb98da8ee41b",
-    "4364c433a6bf11a8d5783e19c13a6d1a3b5a8fd814f09d2205d955e8dd0ae04b",
+    "de5b3b32cd33b03f87f17f69d7fa50240c19571af57e52ff0f04e75d4efb370e",
     "92191252f7e41779fe2f00121cd313396703b9186c2655b35cb251a010ad7454",
     "d265a876e22ea8591b56b32427751386d007f02620f64ab989fe5a787afbc155",
-    "db8b83b35688a0938f7228847cde332ee037e06439694eb00dbefbfe7898d393",
+    "23d9331304893ef2a25015a73b0cf04bf562d53c6a1bf526d4e2a7f87993b5fa",
     "4dde285035e927dcc6baa7cba6697a4c284e7a6f6524acd4192178c3990ab79e"
   ],
   "not_opened": [
     "5f2aa0e791ea0705a242bce7598b6e52df8b686a3303bd60cfe986a396ca52c7",
     "2c784f51100148879bf629012c8c2b216ba01a5f83066786e2962048b7d439ca"
   ],
-  "about": "7521471388620254b9b9ee7beb4f29d485b584002d849c41f714053cc5fa6272",
+  "about": "028ccee6452389cfd5548e19e6756feb9f7616dd65a2c72c4007bd30302837a1",
   "statement": "Let ℓ be a prime and A an absolutely integrally closed local domain (IsAbsIntegrallyClosedLocal A) in which, of any two elements, one divides the other (PreValuationRing A), with ℓ a unit in A. Let Y be a functor from commutative rings to sets with s : Y → h_A, P a ring, ξ ∈ Y(P), z a valuative lift of ξ and q a maximal ideal of P. Let W_q be the places of z that give every t ∈ q the value 0 (killingPlaces z q), and W₀ the places whose image in Y lies over the closed fibre, where the structure map kills the maximal ideal of A. Then the inclusion of W₀ ∩ W_q into W_q induces isomorphisms on cohomology with coefficients ℤ/ℓ on test rings (IsTestCohomEquiv).",
   "statement_compared": {
     "by": "Borges",
