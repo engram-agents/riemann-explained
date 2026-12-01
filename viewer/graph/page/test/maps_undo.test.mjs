@@ -27,6 +27,16 @@ test("U1 a NEW map whose read-back differs is not-saved and the key is ABSENT af
   assert.equal(s.m.has(KEY("Name.a")), false); assert.equal(s.m.size, 0);
 });
 
+test("U3 a NEW map, read-back differs, and the store takes no further write (full): the undo must REMOVE the key, not write over it; key ABSENT and no second setItem", () => {
+  const s = new LyingStore(); s.lie = KEY("Name.a"); s.lying = true;
+  let writes = 0; const set = s.setItem.bind(s);
+  s.setItem = (k, v) => { writes += 1; if (writes > 1) throw Object.assign(new Error("quota"), { name: "QuotaExceededError" }); set(k, v); };
+  const r = startMap(s, "Name.a", T0, "A");
+  assert.equal(r.ok, false); assert.equal(r.code, "not-saved");
+  s.lying = false;
+  assert.equal(s.getItem(KEY("Name.a")), null, "the damaged bytes did not stay"); assert.equal(writes, 1, "the undo is a removal, not a second write");
+});
+
 test("U2 an OLDER valid map stored before: after the failed write the key holds the previous text byte for byte (the undo's restore branch)", () => {
   const s = new LyingStore();
   assert.equal(startMap(s, "Name.a", T0, "A").ok, true);
