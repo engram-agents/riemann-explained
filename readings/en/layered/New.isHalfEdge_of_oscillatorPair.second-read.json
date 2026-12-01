@@ -2,41 +2,43 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "89c052b0a03d32d96d56c789bad28217fcef90f56e283634d8858682c890cc46",
+  "order": "4257d1b1386a92f20e705a55631dbe2e89efcdb8aefc854eb20fb2a885ae36cf",
   "steps": [
     "2eed0699937a8c1503ba130a2d2abfcff953adca5b33349dc2760ec8b49d7daf",
     "59b407e1f84a63ba5dca9faf4c8ccb4dcc516653d315919e2df0c8418826c094",
     "2ed2ee6ac4fe3ede258103c505f45da898594981ed1a8e6dbc02d713e8588f0e",
-    "efedd1edf0d3fadf4a984184a62f57c15362caae57dbab7e48ecb1870e794ccb",
-    "5e2e2862412d8a8975af35f03dbdba6a27060d082453747362e601279318146a"
+    "a3d45b5f5bc97e53f3a04bf9a0e81e787dc16341ba22a876463c724ac1edacfa",
+    "022b36ed2d663d95de93a67843a856c9f8aac2b8dab3a8dddb18c79f0565c3f4"
   ],
   "uses": [
     "bd8e659a2f4bfa79ee94ad2d539eb48a3d3068b009be5cfca3251a086282b281",
     "2f5a0e31f93a55a6f2c9f71c8a48ce687d278f2c683979c4d0591a99922a71d8",
-    "64feea87adffa2dd8af7c117db4585f7f20cc09691d5b2c3f587e155f1bd3e45",
+    "925a91de23487eb1e47a40d25510b2f5f1e7d689785f2f20e87fff17121da72c",
+    "4aeeb6761e692a8c8ba55161dd30cbc3a3d26d128c6ff343dada7635adf680c8",
     "da1e5ca5d05ea7ea5a60682f876e67684c43bafb490633af88d8687d6ef3c75d",
-    "faecf652e5b3612e2a8414123a54cfa5aea402e6a1ac6ac9346efc7252012d9e",
-    "b848fdba50c5fec12976f064333851c5a11bd4092d9acbcdaf7d490d7a965df1",
+    "f33679d7076ed1fd5073fa37f56f8a0907f1a6168073c9a05d90908785e3b143",
+    "89349adc7634f33594160a69b3fe5c12e106715027cafe633d3726357f32f5fa",
     "03642fe78bc0fea86c44b98fbfcaecefad480fb4860ec4a380d44d72af400e70",
     "959bb2cf35bc65da795a8408a6339a0468891b7209a2f0c860f3f4d6f1738ab1",
     "64ab377305cdac25e979b6d56b5069656c6377831abbe877070db158a0b92088",
     "27dc7183d580134f98c5b6280ea2240e8431abd6a3b7804827c98a960fe48e9b",
     "95f4b2ac3d9d1fbd9bbbf07c83d6ed24920ea4c0b2d06924d1a4b4658a7e6809",
     "214974acaf354c2b7c9a7750143f865ac74aada5341d2ecbbd94db066ef402e1",
-    "4f8e73cf45fc858c6f39fc027c31529fecb5f836be3829f193756650f5391e20",
+    "f28ce105c356a284bf270d12c9b5217762972d780ecb7f64c68a69c9ca51f547",
+    "4aaadc872889c7a0384be9884f8b8e5de958b5d12024dae4132d4a68498ecc2a",
     "818c1ccb56b5f0423611f351190e7d938f0066924a2d6571e03c77b04803deae",
     "b92e12dda7530966ee479af2ce95b85deb483e096a3fb5b8b59e7013da53c504",
-    "00811f1a614e21b8afb40701d169cfd066709cfd354967955f3236dbb921e9eb"
+    "b91a9b65795b9056a86f624d59e4f934657ed0b7a42b89c71fbbb54c6b40ad0c"
   ],
   "not_opened": [
     "a3ed4b2b72c4f082ab5b619a803beb9070d3780975edc5023ae2a5b63978a268",
     "de31f834f09c4fac31b4d36d62c291d895c804f264102183bc51a66d3cf6a6f1"
   ],
   "about": "2e01517b09612323c66ff3b1da75b5fcc5ff111b888e2f90294e7fc588d60386",
-  "statement": "Let E be a CM field with Weil data, n and n′ nonempty finite sets with signs s and t, ι a finite set with signs η, and, at each infinite place w, doubled parameters l w : n → ℤ, l′ w : n′ → ℤ, dual pair data T w with rows n, columns n′ and variables ι, an oscillator pair π w, π′ w for T w of U(s) and U(t), and a joint harmonic Φ w of T w with parameters l w, l′ w. Suppose Ω (x, 1) and Ω (1, y) act on each pure tensor ⊗_w v_w as ⊗_w π w (x_w) v_w and ⊗_w π′ w (y_w) v_w. Then ⊗_w of the Fock vectors of the Φ w is a half edge (IsHalfEdge) for Ω from typeKernel (−l) s to typeKernel l′ t.",
+  "statement": "Let E be a CM field with Weil data, n and n′ nonempty finite sets with signs s and t, ι a finite set with signs η, and, at each infinite place w, doubled parameters l w : n → ℤ, l′ w : n′ → ℤ, dual pair data T w with rows n, columns n′ and variables ι, an oscillator pair π w, π′ w for T w of U(s) and U(t), and a joint harmonic Φ w of T w with parameters l w, l′ w. Let Ω be a family of continuous linear operators on the Fock space of the variables ι at all places, indexed by pairs (x, y) of real points of U(s) and U(t), such that for all x, y and vectors v_w, Ω (x, 1) and Ω (1, y) send ⊗_w v_w to ⊗_w π w (x_w) v_w and to ⊗_w π′ w (y_w) v_w. Then ⊗_w of the Fock vectors of the Φ w is a half edge (IsHalfEdge) for Ω from typeKernel (−l) s to typeKernel l′ t.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "d7ae8a308fef79edf1e3c45b46a982f7a22a28056813ddabb96992d8759b549e"
+    "sha256": "29d9d6875352d404e04e42e7555e76e273173871da32e5e36662e49c98efac03"
   }
 }
