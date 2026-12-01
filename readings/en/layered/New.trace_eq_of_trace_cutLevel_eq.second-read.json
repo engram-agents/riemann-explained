@@ -2,34 +2,36 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-01",
-  "order": "7efff17eda51f8dff90dee4d4a93d5a859a34751b313493609fc6e3b6f71d27d",
+  "order": "35b0181cfac58964ae3ac1b8cf1333319b0eb58d89174b13451d0e6c04aa4ef9",
   "steps": [
-    "21030a3cab963ebbb987cba68bce876f7200891ae220aa2b581bfa40a6333656",
-    "1c73787f5f3ad684be68d53e885e92e74c43084e831acbaa50bca7ffa77cb597",
+    "9fed49eb46f6f67a22f0664b6c969314b9b7f1f46971f3f2b4e5c3182f48b986",
+    "9774bb9c5c0b3ea051ffa4b5af32bf0967111cbc2ead2872efc23dbb67e1a5b6",
     "4a246598420c76496ee65825068f8311d497a5787f9a8412e2d7cc759f3c89af",
-    "efa3a55a3fee840fd6fc22c0c422798188e04cfe37798739fa61d79cc2c572a7"
+    "af56beed3933189deb03335601bb0e39c5513f6d55bfb72c17ba1c0437f84ca8"
   ],
   "uses": [
-    "4db61c4ccc1980a087f6a60a70db2d8a42434aca331917b3ab49550baa6af9c6",
-    "cbe675da3f18b930024ce771b359c76050b0d91932eabc8ce9df7dbd34c49600",
+    "39f34fa451a27d28da6d2e75299cacd7e1f9a4e6f9cbbc385ac30a04bbe04cea",
+    "7ac9a86a93be7be995f37013415ef8f2774b86dc3674be64d3b7842eea294277",
     "61d630b3f7315fa8adaedc9c4625db422c16574b99faf1aa57063451106bf9f9",
-    "80fc32b8453c2f808551fbeb58ef0e53fbbb192a919216250b6a1efedc5fe0d6",
+    "87a72960af27f94083b31312070da9e0b31d919ace87850e7f5a910563d664e3",
+    "5ecb5d1b576eebdb5dce66ce6fd98f1bcd50e0394d55ff6d3e7c00f4ae644bac",
     "a2bf5a5f39f0f29542c82298eccd1f4528c921984b2e8189674fbdbf40698387",
-    "1a77d4697ce3a8d7d6f8192e45eb01b60e40a5d08bf2ad22d614d2474ffeea27",
-    "074ad0826ca0cd86337b4db5d73cd60248e32e398a9400dc3e9d5b17f7526b51",
-    "471cd3949214d846760dcb5e4f186db79ba83518d19bd6c17cf896d591fe1d63",
-    "22925f91db0a6c45922a5433255c27a99edbb2f594a7525aa99d72113a19c8c3",
+    "106be4361f6703775656c2a3377af7b65950a2e3fd65871a77df563f8c436f5c",
+    "ffed224e3a4ee7b2addbf89dd8557ce8f82d4dc9ace759d66fe9fd6535bab2fa",
+    "fca9606a59d421854f823af89e8f5f78300a7bb4188de6e14c68dd023c010e87",
+    "a531fc5f494b3a3613191f742b79cceb73060f952c06170e8d4e16f57f4ce828",
+    "3297bf27f21a38a8623677745cbf17e9aece76aa4f124ee5caddeb040bf5b8c8",
     "4d9d093b279d4b96c97bc381d58084cfe397e5458cb080e185589ca5f7923e7d"
   ],
   "not_opened": [
-    "387cb131f26651788117b2e0ebb606edf91e5d2c3755a0bd0da896a202654ae8",
+    "c2ec3a1cd87dccb89b8499b91af961183f2ecbd066aee62415198df87660dd02",
     "bcac7feb457dcfeef0a8dac6b1b150500b55d1e2b8fef2aeb84c2d6f7e9a7c75"
   ],
-  "about": "6230e628ecef6a302d9ffb73ff433e91811b776be33cf2cfafc34936349a7a7a",
-  "statement": "Let E be a CM field, G_f the finite adelic points of the unitary group on a finite index set n, w a split place, K a level containing the maximal compact subgroup at w, i an index, and K′ the part of K whose component at w stabilises the line of e_i modulo w. Let ρ, ρ′ be unitary representations of G_f whose vectors of level K′ form finite-dimensional spaces, and let F keep the K-fixed vectors in every representation and be a combination of elements with component at w in GL_n(𝒪_w). Suppose that for all l, m the element (T⁺)^(m+1) · (F^(l+1))′, with T⁺ the line Hecke element placed at w (its inverse conjugate transpose at w̄) and (F^(l+1))′ the power without its components at w and w̄, has the same trace on level K′ in ρ and ρ′. Then F has the same trace on level K in ρ and ρ′.",
+  "about": "b0988d8ee160a34143db825186568b44ba9a9d9d9a8ae1abfc7e13f2960647a8",
+  "statement": "Let E be a CM field, G_f the finite adelic points of the unitary group on a finite index set n, w a split place, K a level containing the maximal compact subgroup at w, i an index, and K′ the part of K stabilising at w the line of e_i modulo w. Let ρ, ρ′ be unitary representations of G_f with finite-dimensional level-K′ spaces, and let F ∈ ℂ[G_f] keep the K-fixed vectors in every representation and be a combination of elements with component at w in GL_n(𝒪_w). Suppose that for all natural numbers l, m, operators acting as (T⁺)^(m+1) · (F^(l+1))′ on level K′ in ρ and ρ′, with T⁺ the line Hecke element placed at w (its inverse conjugate transpose at w̄) and (F^(l+1))′ the power without its components at w and w̄, have the same trace. Then F has the same trace on level K in ρ and ρ′.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "828b2a672169d3bf8a13da5ca49e907addbb46c1809eb0cfbc91232023e51c51"
+    "sha256": "4236cad73ce23eb17436041afdac589fefda4c38e2047a5c484cb98569c63707"
   }
 }
