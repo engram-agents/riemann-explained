@@ -2,42 +2,42 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "88e55978bf44b503d21f405c57497c1acbee9a4e9f48cde56f2ca81fef6678b5",
+  "order": "676cba4740e2527e6997b28dabea08456114c440692b1c0046783400e2e73f32",
   "steps": [
     "bf3f088f93cf40d0b1b685c326b13fac4be7231927c336fe92d167dbd41fab73",
-    "db36e8d9e6f601d3e42a400dcdd5104ad61b2e537398c328a1a4635e3a711acc",
-    "870dcac5ce1a813a8684baf53e13ff17ee06f51f37ee9a9d74a02038e2670295",
-    "2bf2bc3ee8593e64980e3f5273ff8f8ffd6b1edc5ea280c2279b53f55387596a",
+    "b677f74b92831d3c119d5921a2ff2104dcf5bbd33095bfbb2961d28e1c1f5249",
+    "6e270ae3bd226b5f23588bef90d4ea07b059aaad9f414865b9dd0a3cdea0d536",
+    "904f646450d9fe4ad8e6dc73afbd2a7228762a2e2726104a96151467e880d951",
     "342c96606b358c953cbdd1b5f043caa5712b7c23a1880428480bb940d86f1928"
   ],
   "uses": [
     "efff3ddce40de88c8d1e7cc681eba173de85f69b7163cd11430314aefdc78044",
     "53721a2e8a88cf02c7d69676d0d2cee07c55ad79ba1cf84caf85b6d1ac1ccc90",
-    "614ee9427afa5ddffd2f93ca06efe36cb23633603e3c529e4b985b58263457bb",
-    "cc74222d6f3d5750ee459e658e00f9d98e7ddcd591b016348c4aaab529cfbcc0",
+    "642ce450c0ad2cebc14936bdc36ba02f964764408a4c2a229f42c1b6223a6280",
+    "f46f8a04a696c2b3e05211ad46cf92be6b917ce8c3a4c547574dacabe86bf812",
     "90aa51ba1600b02586012c0a7745e00444b6330bd822f2190319c84b3a68b5a3",
     "6ca6278e60887ed62e443323115c5213cb20023fa557c22128a24f146ab523d3",
     "0022390336ded599f3c0365b0bed3ed89a8a8ed371b3c5d63d1e23bea554ed9c",
     "10cf47c24249a1ff2dfd01f75a2b8d28daffcbbc9c25e44f408e22f9504369d4",
-    "72cbda4da52bdfe7d3fc4e92660be1b87f2f9522d51115111777ff7504e96d88",
+    "2c26a9b2b64a84b4dfea3cbc5d161a7cc7daa16f1fc080be58883c923078afac",
     "8e6c8e30222685a1bec3b8c2115e1bf2e002033d0573a9829a350426603a1b81",
-    "b429be01c4b628c13ccefe18892f935c939acf7d1ffffcc9b886c9d7e5987dba",
-    "71050a7df99bac288fa0809b892fd7dea45189a15ebf08ac9703e9d0027cb6cc",
-    "603c7a13559477e60d5c2eef9a3d4b0afa6f136b3220a799d31363f1a7564325",
-    "7d0c905bb0d4327e25a877f34651987b7db191a5824b2b85aa9f2fba08f7901a",
+    "7ebcad4ab1702e49c35cf6f36e989a2690418c3a53c9bf324f087885ab3871de",
+    "85f37c1b35e4e2db3f38125490df58ac1e1e08fa5febbbe856ba41d1a1b9a6ed",
+    "f0ec364c6adc36a46599fe79ea54c280d7b4165adac6037b46fdd40a3ae71e49",
+    "857c789ffbff1504e3a0136d8628b8064b26e30568a1ffe470d03baa509df79f",
     "d80da9506f0b66c4cd365c9e630b5816d40c4c23591a53570e5e4e796efa5dec",
-    "4d055f1ed687072df067a188df47c7ab47f5ca3dd117dd106348516e74d196c2",
-    "cfacc710b4f2b167ca3b78701ae5dd5e18ebbfc360f50c574cb1e11a361d9313"
+    "64b72b970e879866b4132befb50ba90ef194e595663b2d91721999b4d3235f2f",
+    "71945ad17514e0615e1bd62f219cfa6d12338f6b81b4825a9c1060e12f09bb03"
   ],
   "not_opened": [
     "e3fddfec188a956097179fa577a879602b89ed5c46e9c58c5ddffabd1e9e5e56",
     "534124edea6807f875c4b8eb2cae7ba5991a9328fcfa247645bda868d07d94b9"
   ],
-  "about": "c3ffb362e09fbe146c7698d3753038133a895fda97e25c58878ef7dfa8930e39",
-  "statement": "Let D be the data, k with k + 1 ≤ 2ϱ + 1, and 𝒲_{k+1} the function on U(Y_{k+1}) left by the first k + 1 unfolding steps, built from a tame character ϑ, a ramified source form φ with a linear form on its values, and points (ξ_i, y_i) of U(Y_i), where y_0 is integral and reduces to 1 at the chosen places. If 𝒲_{k+1} does not vanish at (g_∞, g_f), and r′ is a finite point of the Bessel subgroup of the grading of Y_{k+1} for which the lattice Λ′ of r′ g_f is graded, then q̄^{k+1} Λ⁻ ⊆ Λ′⁻ and q^{k+1} Λ′⁻ ⊆ Λ⁻, where q is the twist idele of ϑ, Λ is the lattice of 1 in Y_{k+1}, and ⁻ denotes the intersection with the span of the string of the grading.",
+  "about": "1712f063ec1b7dca905bad1bc90758ddbd45dfec155a607e1ea2161a07247c97",
+  "statement": "Let D be the data, k with k + 1 ≤ 2ϱ + 1, and 𝒲_{k+1} the function on U(Y_{k+1}) left by the first k + 1 unfolding steps, built from a tame character ϑ, a ramified source form φ with a linear form on its values, and points (ξ_i, y_i) of U(Y_i), where y_0 is integral and reduces to 1 at the chosen places. If 𝒲_{k+1} does not vanish at (g_∞, g_f), for an archimedean point g_∞ and a finite point g_f, and r′ is a finite point of the Bessel subgroup of the grading of Y_{k+1} for which the lattice Λ′ of r′ g_f is graded, then q̄^{k+1} Λ⁻ ⊆ Λ′⁻ and q^{k+1} Λ′⁻ ⊆ Λ⁻, where q is the twist idele of ϑ, Λ is the lattice of 1 in Y_{k+1}, and ⁻ denotes the intersection with the span of the string of the grading.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "2e794bda15f52ea59eff39c67edd0cb65a826b3df535d76c6331e265187838c3"
+    "sha256": "42f7766852af660a4c2db0ab6ecc042590c62506e5235acf801d561b05d0361b"
   }
 }
