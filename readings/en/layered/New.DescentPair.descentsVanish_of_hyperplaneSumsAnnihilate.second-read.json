@@ -1,0 +1,37 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "10e7dbb9bc2b60ca66cd49e19ac32e31ef6d8f903f9ad3b5fc6d75213f1cf344",
+  "steps": [
+    "886c32f881636bb6ef9002ddf3f74575aa1172781ebcf9f390f92e56babe9d78",
+    "0dfeb65cc078dde20c21a11f8125a8d458f027644f548fa7d6c2182f981e7c9a",
+    "4bf4653c53d179b84c151501c12505b7953bc1f525c9f9408ced7b8033922ab6"
+  ],
+  "uses": [
+    "5ff6b31b372e370faea0fd2ed9d3afe7073902de8c9fcf946bf332b13297be81",
+    "9d18a4f870f1063703b5cc9a68a5b95a7b17a59af202b3a41909878e631c1a27",
+    "ed4c0f2802d04a46b58bb2fcbc0f3578d5bb22bb7221afae9b86a36a775d15d2",
+    "e40b549a1408a07b37ed35136a57eeeda500d4df55103d76f544278895022822",
+    "4070d68cd7e7aae3819b9181b92fb913ccad45e4ecc90920d5fba5b0a656c7bc",
+    "be525fa9d3401a137191b9c68cee27a95b2091851a1ee6e0e991cb975d24e155",
+    "49b2c0b2a8f58a18be3880ce6f26dff344c747c3da3954801eb87b5330d9b44d",
+    "afbb7c66f9510fcf36abee640b48ad269d285b3df0c7c6b41745b98f415da6cf",
+    "2944e7e6a886d4c271a61a96c1924c4d4bf2d7e9184f831008c334c75fc2dcb0",
+    "feecc3880e4f5980c9c862904654ba31376b6e26fd41cb813c08b58c97495dcb",
+    "17aed66ffe7f00829e5690c2221ae84862ee68eaa3341a020faf394259ef6641",
+    "a0e7f0f776e2840207bb1067610ad601152e55445474fec96da51e830f568a67",
+    "65a1239764bf3b3b5d14a365870f67fae3cc1641da023f31eb5c1c77c2bb37aa"
+  ],
+  "not_opened": [
+    "1aa3c160e8e9867406c146f56adb956f30d5a6fba0316964490e30b9a3b9e1f0",
+    "f4ff8f229c6a02c5ad6c56d5d69064da1a7bfcf1d074a35df67cb5ae07cea1bd"
+  ],
+  "about": "90b4912377c5a19bdaaee315549757ebd585e497d3e5e592c84374a6167df9e5",
+  "statement": "Let O be a descent pair over a CM field E with Weil data (a space W of rank r, the standard definite space V of rank n, the chosen places, the places of a set Q, and residue characters χ_w = O.tamePart w), y a form on V of the weight and level of O, and u a linear functional on its values. Suppose that χ_w ≠ 1 for every place w of Q, that the hyperplane sums annihilate y (HyperplaneSumsAnnihilate), and that BlockDescentVanishes u P y for every polynomial P. Then all descents of the complex conjugate of algFormCoeff 1 u y from U(V) to U(W), for the character O.charW, vanish for the data that are the vacuum at every finite place other than the places of O and their conjugates (DescentsVanish over O.places.conjClosureᶜ).",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "627f29309bb0f31417a86e6eab3e28cdc467a831b29a237f53cdcc031229d5ee"
+  }
+}
