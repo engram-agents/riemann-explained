@@ -1,0 +1,33 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "6b2339f73508cb62e33b3785581da857248ae7c7a1275ad053acc7bd681a0a2c",
+  "steps": [
+    "277ddc74774a3d3693b9f04f7675cc76b97313c54039450599d5ce1a908ad1a5",
+    "2c1e5fa660b75e0b5fc1d66fb79ddcdc8f52839f74c6563edda30f63500b7b6f",
+    "a16f43e9a935f5d2fd572afb359ded72a9c493e6f3ab3ec7dfdc75662cf5356e"
+  ],
+  "uses": [
+    "65a4560f9549dab4c6127c0acc5d8c4ece75d8ae7883857dae49f5de909c4c50",
+    "17509bff0d7b36694d6a24f80b6bd55c21f65ef0c045b31cce0308d3baca57f5",
+    "5efe0622e8c6b9ff3974f56256bab28f2ea3c7fc103a6e6ca076fa5f22f18d11",
+    "62c886c2a539e5bfad452ee8f3f5a1ba041b7e270b5e578ae93593797765818a",
+    "16e84dafc155fff429959ed7c86e56ebc540799340a5806cebb418a52b2e13fa",
+    "9a46d144c3497b1e7cf4037610e6659b8c0caccfee64acb10cc986811df2296e",
+    "c3e3ca9b2d2ccca01ead7b7887f04eac0ad4ed06adeb6a545437f7405fb2b35e",
+    "86747e07bfb1540ce55b87157a50ed6a706e012139aa4c41e68d0c01141231c6",
+    "aba25139252bfff1503d1cd93918fd5d0fe6ff519a95fc1c5cc4f20e22692ad1"
+  ],
+  "not_opened": [
+    "f8daad5c18f36165b78a9be3b00c6991ebe589e255cc7a692e5d362862ddd2a4",
+    "74ec58eae7b91ba0cc94e8f06b106cb94798b2d9ffc504ed6a8cf9626a324f15"
+  ],
+  "about": "0c6bb351893703be3c0e502e6cc25e3ea47aee4dcd92adbff23df3efda7be6b8",
+  "statement": "For the data D, with m = D.m, there are functions Ψ_ϑ, one for each m-fold twist ϑ, of tuples of matrices, each a path datum on the first path with bound c_ϑ^{2m}, c_ϑ the edge-matrix count bound of ϑ: it depends only on the matrices of the path's edges, is fixed by admissible node families up to the edge characters, vanishes unless its vertical edges carry matrices with left inverses, and its values are sums of at most c_ϑ^{2m} roots of unity. There are also a real point g of U(Ỹ^0_0), a constant α and a linear map r from the forms of level 𝔟 on Ỹ^m_0 onto the forms on Y₀ of level J_M, such that for every ϑ, conjugate form y′ on Y_m and φ of level 𝔟, the integral of y′ times the chain of theta lifts of r φ up to m equals α times the grid period of Ψ at g on (ϑ, y′, φ).",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "aeb171a3021e405d0eae7164406a26b1a2f4d3418132d2b6213e82d3744dce97"
+  }
+}
