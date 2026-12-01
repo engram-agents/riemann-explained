@@ -1,7 +1,7 @@
 {
   "by": "Halley",
   "second_read_by": "Borges",
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "order": "f23ca6bde334c0dad5d662626c036ddf0570fecb750ee7bc49bc6b7eebb03f38",
   "steps": [
     "a839c78c60605bf81eff1c88490ab7b7229b8c01578bd90964de1b28e673d19b",
@@ -10,15 +10,15 @@
     "6607f8bd9c4e690ffef58fc051ec36d024a4e0e08d064493ddef5eac5d3b75e5"
   ],
   "uses": [
-    "497551b8d67ce6d5d3063d083212e11ac71fafa07971dcc5014f62cccb9ebc63",
+    "a1e51b4076f6878190e4604a3091c376c4e5fadabfa57afcd96043f651efac43",
     "59eda00746cfbf48ed61299b41c612b4b4cdd93381a30ad1aee7a23461874f9f",
-    "be64c0219a6ed7945790709128395d1974161f1b352b1e2cc8c1bf755daedcd2",
+    "a48a64f56345a34162c3c1be421330a68d53cf16996145d19a6fbbfb954f2cb5",
     "9bc7c0c3e3858692a5d8c75061df4b0919d804011eebd401102f79de27e13050",
-    "a84b1592cc31c8e0b13e8ad25c84ecbf58a8f2394f85a24afca4d64f1e751b59",
+    "d0df7c0f5fc93227a380d2713934fd935c85fcf7b4e62690435b1374d78ac79d",
     "7d8453bdec0f0c0914e251bb501fe366d395ce283fec6360be811846500060e0",
-    "1c5d5d9fe5051a066564d16f3d063ffcd1882d779cfa90ee2eadd88d86319f20",
-    "47d45c9781f231096b0587ec34d6efa15ad8f3f93e3f0d58b8ba404be939b79c",
-    "b5271915472a3ec0432e5a497d7f4685f1ffcea40a6f560671abccb922b97119",
+    "8aef48c7756a21c4e043c6d365b58b9f2ee189db86a0bd65dcd677ad13b9d9c7",
+    "ccbae6b8a9366cc6f5d5834f78e49635f7fa06a6b28b43b433f24b4b38e47fe6",
+    "7a64d0128b19ba292303ae3db604b5de464378bfe6bad21a840c3c2fa6ad0dc3",
     "838bbdfe92036227184ceceb31b62c62f81f840b98318fd907822df03f24521c",
     "24abd311c103a120316a5f445b935e3808303eb67588f17374be890bfe20fa34",
     "c1efdf3a45521570f803f97c1b441b01d57c483ccb4fd6a0162baef527783d75",
@@ -29,11 +29,11 @@
     "04a9f772b3653b5cea6a296992b8bd633459712ffce8b7f95635906defef884a",
     "0ae808aee1d158cb7723e17a32e8ad50b7349e5efb9620e7b364f733c4d69579"
   ],
-  "about": "4e3a30fcea2d9b36954f2dc39ef62db88a20e4861c2de01a5a231e2ec82bc6cb",
-  "statement": "Let D be admissible data for parameters P, with K = ℚ(√−d), CM field E with places τ, k = r + 1 − m and M = p₀p₁; let p be a prime with ι_p : ℂ → ℂ_p and v the p-adic valuation. Let l be a degree near the weights, κ(τ) ≤ l_τ ≤ κ(τ) + x^42 at every τ; let w, indexed by a finite set J with multiplicities c, be a tight frame of length M; and let the form μ_(i₀), with μ_(iτ) = ι_p(periodFactor · conj(τ(w_i))), have ‖μ_(i₀τ)‖ = 1 at every τ. Then the least valuation on twelve copies along w satisfies val₁₂(l) ≤ S_p + 2 Σ_τ v(B_τ) − Σ_τ v(l_τ!), that is, v(l!) + val₁₂(l) ≤ S_p + 2 Σ_τ v(B_τ), with S_p the total of the prime sums and B_τ the product of the ⌈6b/k⌉ integers after (l_τ − ⌈6b/k⌉)₊.",
+  "about": "e806aed7d337c990e48dd657e1d7c07df0cb62514a3b32e40b8cd02b36559e92",
+  "statement": "Let D be admissible data for parameters P, with K = ℚ(√−d), CM field E with places τ, k = r + 1 − m (m lifts, r the rank of the target) and M = p₀p₁; let p be a prime with ι_p : ℂ → ℂ_p and v the p-adic valuation. Let l be a degree near the weights, κ(τ) ≤ l_τ ≤ κ(τ) + x^42 at every τ; let w, indexed by a finite set J with multiplicities c, be a tight frame of length M; and let the form μ_(i₀), with μ_(iτ) = ι_p(periodFactor · conj(τ(w_i))), have ‖μ_(i₀τ)‖ = 1 at every τ. Then the least valuation on twelve copies along w satisfies val₁₂(l) ≤ S_p + 2 Σ_τ v(B_τ) − Σ_τ v(l_τ!), that is, v(l!) + val₁₂(l) ≤ S_p + 2 Σ_τ v(B_τ), with S_p the total of the prime sums and B_τ the product of the ⌈6b/k⌉ integers after (l_τ − ⌈6b/k⌉)₊, b the weight at the b-places.",
   "statement_compared": {
     "by": "Borges",
-    "date": "2026-11-30",
-    "sha256": "b0c7248df5f6c35fd8c8ec0b2cd105d058159617134d53b8c4f9263ea0d2cef6"
+    "date": "2026-12-01",
+    "sha256": "e66413ec6e937fa479432cb5298cbeba3b3cf37f92c7687527f040899e9bd05d"
   }
 }
