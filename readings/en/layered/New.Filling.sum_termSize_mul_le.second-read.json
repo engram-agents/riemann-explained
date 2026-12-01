@@ -18,7 +18,7 @@
     "b08c333300398a3fdf0d1339da8ed5e4e3e73cc185db744aa46a47e881398d40",
     "1d8a2369932986beb725ed463fc12942b353b36c14626b4f00eafca98bfed853",
     "681d94aa68cef853c2a0161fbe1831b645561fb4e4a32ddd8593dfd9fb8ce6e6",
-    "5c0b018bc33f74925c3cd2d1c88eb5b5819683528b11d8483d7b57ed75abb8ee",
+    "a176f103d676d8cad0d8370d9187e5652ebeee56d555c2925c5a74bb71717061",
     "70da5359b111b516b8303cf3039818834e9bc6381014cec3825e13afa58b8c78",
     "ff1db753e8a80996db237cd87cc9b6e28fb28538f5f884dbf6b4669c47574f3e",
     "8d3f9147d23b74193866e928a5cb17b7dede1156d618514a82fed33c81f3eee4",
@@ -32,10 +32,10 @@
     "797256064aba3e9ceeef8d4663bca08541f53abd1a0edf64bfff2d842fc52de3"
   ],
   "about": "d3e38f5418f198df6946e429e1022614061c4ed73086671fea0ec05aeb6c5640",
-  "statement": "Let S be admissible filling data of shape 𝔰 over a CM field E with a primitive root of unity of order 5040, let B ≥ 0, and for all classes c, c′ let P(c, c′) be a set of near pairs (γ, γ′) over c, c′. Suppose each such pair, whose common lattice has discriminant disc and corank l, has reals η > 0 and D with (disc · η)² at most the product of the level gauges of γ and γ′, D at least the second moments of both cell ranks, and τ^(l+6) D η^(−k) ≤ B, where τ = b^(kf/4) is the tail scale and k the rank of X₀. Then the sum over all c, c′ and all pairs in P(c, c′) of the products size(γ) · size(γ′) of the term sizes is at most τ B.",
+  "statement": "Let S be admissible filling data of shape 𝔰 over a CM field E with a primitive root of unity of order 5040, let B ≥ 0, and for all classes c, c′ let P(c, c′) be a set of near pairs (γ, γ′) over c, c′. Suppose each such pair, whose common lattice has discriminant disc and corank l, has reals η > 0 and D with (disc · η)² at most the product of the level gauges of γ and γ′, D at least the second moments of both cell ranks, and τ^(l+6) D η^(−k) ≤ B, where τ = b^(kf/4) is the tail scale, with b the size parameter and f the number of infinite places, and k the rank of X₀. Then the sum over all c, c′ and all pairs in P(c, c′) of the products size(γ) · size(γ′) of the term sizes is at most τ B.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "0190a4b8fd432d3519fa8cc40d2826677877275e166f022a3afd9cd12e5faaf5"
+    "sha256": "c62b5354be53f53fb46b5150087cb9804289359e134a73e9553e6911c664944a"
   }
 }
