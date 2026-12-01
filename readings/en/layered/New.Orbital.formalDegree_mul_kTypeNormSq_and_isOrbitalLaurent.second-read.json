@@ -1,0 +1,41 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "da2c3ca2234f19cb06b6c91f501a4c6fc6b7c82212ae5a2351cad103c475f05e",
+  "steps": [
+    "870b7a21fb797ab1f42d492862e4690f3053713d27bb51f631ba7111a70c893c",
+    "11e50047e1b2fe3a36e4976abd5b9da82bf0aadf6f01eeb496ab0c7633a487fd",
+    "bde2a6c91d254b59b5db3b927b6ea66eeb9e6693cff365cb66214ddb4df2c77a"
+  ],
+  "uses": [
+    "c1d7c94165f5c14d1edd64c764538facf7a6d91cc504cfa05b85099c5fc19e45",
+    "0ed20b0f1b26232efbdf15a63a957e0ea1ebb261569e6431ae9bf3d8600254b4",
+    "7b9e8e331e2991a09fb282df9142679cc8c19d0a431b69738f6924c79e3b3315",
+    "55138088465ab82d8ecdfbc01417b26fd8e763bc27ad7d0be3fb65f2eed98a5d",
+    "2ae50c7007a4b694800a8d93b7cff37ea21330e91d29bd3c42d9fb713bcc248f",
+    "5e1e7e7c52f62646c8bdaef96df8d55eaaf509666f62110f3ff55f5670899b76",
+    "3568f3ae9c4b8ac5554ad0ac730b4acaa7eac82432f8480ee7f4e2ff75784765",
+    "cf8ad996cb37390016b5080b01f619c03d346b6b2b223e97a1c009c7c3dba2d5",
+    "b11a1bca9b0887fbf3574d29acefa3759a2180ae009c5f3c9262e7978ab04900",
+    "e90a5cf33bfc68291e940565a15065ff23347ff1f949cdc6258142eb615f9a86",
+    "62b151bab12e73e1c3c5590e552ed5cd3a9dfb747dafc08776fd579bfd6abbd6",
+    "b9b3a5dbc9f142de06633d7d9b47c8f45c2c85c8887dda00a450ce23b9c10a99",
+    "acf7b0bd729770787cf7244fc2e4a00e56a2c040e1ce0eff5be1375430901222",
+    "2a0c0596a868a47fc48738c79c3c1b2660096086b0d56d9ba0d3d091f3f10d2d",
+    "1438910f3f1bc894bc8bdaeb777fe8a1f09741eefcceae270bd5c1e551629ec9",
+    "4db96e02c29e4707f43b2dc2fd311cfaa170ab9eb3239058d61f1914977e0508",
+    "1cae0363d0fb2de47435448fb4f556d5bda312bfc76196b45ee60fa213f147c7"
+  ],
+  "not_opened": [
+    "4256ca7de66ba24113a6e7790cb5ed690acdac62c1fbb519590c09fc9375db23",
+    "36267090e6783d92735447ce21cecedc5cabae35bcb2bfe37d8c09e7a761b686"
+  ],
+  "about": "61e9a11991dea3ee04ffa8382397a70408590d1155c2dfad35361d9cb26c5513",
+  "statement": "Let n be a nonempty finite index set, ε signs on n, and l = 2λ a Harish-Chandra parameter for ε with gap 500|n|³ + 10|n|⁵. Let D = (−l).rootProd Ne, N = 4|n|² and κ = numeratorExponent l. Then l.formalDegree times kTypeNormSq of the lowest K-type of l's compact form is 1. Moreover P = D^N · alternant ε κ satisfies IsOrbitalLaurent l (D^(N+1)) P: P is antisymmetric under the Weyl group of K; on the torus P(x) is l.rootProd Eq (x) · D(x)^(N+1) · Θ(x), with Θ(x) = l.formalDegree · ∫_{U(diag ε)} l.dsCoeff(g⁻¹ x g) dg; and P is D^(N+1) times a series with coefficient 1 at a = l.lowestKType + l.lowerCount Eq, each of whose exponents lies in some alternant ε μ with μ − a in the positive root cone of l.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "4c161016c1d6a0d4bffbe0eb1b0e5ec3cad5f51701948b3666111e5748a1f61f"
+  }
+}
