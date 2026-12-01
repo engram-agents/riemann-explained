@@ -1,0 +1,44 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "b5898b137246ed0ddb4abe8ed3e0e6f9c517477675f482adb9c46fc13e29881c",
+  "steps": [
+    "185e3be469ed02c04d22979898e292820ec6da97b46e0cf8f3b3afb6d306a0d3",
+    "2de4ed13b1b4b9fa6f961b553ef2eae2f4ed83f16bf025582ce4500df565be5b",
+    "c9ffa8d302a7274a5fb0d2b717afd66dd39c8f00024fcdcef34cfe7ebfebb397",
+    "4d017035bb94afe79fbe88ed47729c878c93191e02299b620a013556f373aefd",
+    "d20cc993bbdcf936ea8d16a074174145b1f90da74b7c36a3ad3f0f63d9bfad73",
+    "d80b0d8962eb0cedf3cbf84a9d0e85d83b3b0d56b4926640800e439c0f2938d8"
+  ],
+  "uses": [
+    "58ff8dd051a923af23802c87b67c54ee73fe3c29706910f22583614ea6008ab5",
+    "dff27f61f4bf158644f6079cb02f6457640a6008ace2920b14cede028b3f98e4",
+    "f0cd1a11eb3d3b3b2ba8aea075eee074e5e5bcd2e994d7ef86761e74a0734097",
+    "865c70c1c531b6f4290929f92543544dee3597375999e1835fa64c89bd925c6a",
+    "0975217903415f0319d567bf5b403f8bf1e9d24a0e9b42145b4d8003d1abd578",
+    "0f463bf9985a4040df9c0eae2fa220d07bd4afed50db414b997a50e0b915d1ee",
+    "4e8bbe5ae5ebc182eeedc4d103ced79ade209f5786c365b4215aa9f075b02a3d",
+    "abd027a49afed201b169a91b82dbab76049a3746104e319c456d778921b7f3a2",
+    "4b2a691efb80623fee34e15480fcd0daa57b78bd0ce2586aefad94b262ba33a6",
+    "bd6f8963b3c65d1c0e4a9c54d572379c5048c00cebf777b875bfa0726a1661ef",
+    "fc1346b6fbc77a610af5a163dc3f004cb2df4b9293e4c25673acc450e2614bd9",
+    "94c9214fc8e1d4cc9cce52a97fc6572ca1a78e1249028ddf8aa9b44a9c46e47f",
+    "a3be91bac554d4bc4225cec2607e3e02fc038f4f5d76605f77343483019e9f43",
+    "9431083a4b43e5f9916c99cfa15686cbaa346f8cf92b1cde8de571db06c0fdee",
+    "d79011ded06ff8d41b8fd4bca5bf3567330eb2ef0cf08c9334278c63827224e1",
+    "3ddc83803b9d40a479b294b32ec3c39340bf2c4c2041f0b8afb4318256972569",
+    "87855549409d12df08b068dd47d38b608ced3900ac4598544ac231b7ee76505f"
+  ],
+  "not_opened": [
+    "2c272da7a7419bc8a52b1cf8c8ad132eb8ebd786fc526d4f5a5b00edfaac9db2",
+    "364a1e27652639930cab8e8ff460bf69b42bae6ed9ce5a1f8b28d79a5fa3111b"
+  ],
+  "about": "3d7166c4e1199ff60bf327d26edf4fbc4509e687a846ca44781726e587f85140",
+  "statement": "Let p be a prime, S and R rings, 𝔡(B) the ideal of the x with n! ∣ xⁿ for all n, r : R → S/𝔡(S), X a functor on R-algebras and V a subfunctor; let A_max be a period algebra and an S-algebra, and O_C an R-algebra. Let i be a natural map, on p-torsion-free p-complete A_max-algebras E, from E/𝔡(E) over R through O_C → A_max/𝔡(A_max) to E/𝔡(E) over R through r. Suppose i is an isomorphism; S is a discrete valuation ring, p-torsion-free and p-complete, with p irreducible; V is charting; and each period cohomology H^m(ℤ[V], B_max ⊗ D_c) on p-adic tests c is finite over B_max, D_c the p-adic completion of A_max ⊗ W(c^♭). Then each H^n is spanned over B_max by the pull-backs, along crysComparison and the point map, of H^n(ℤ[D ↦ V(D/𝔡(D))], D), D over p-torsion-free p-complete S-algebras.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "97ae9632b3a80a472ebf068ee50f4a7140132950501601b4af9657b93b6c2181"
+  }
+}
