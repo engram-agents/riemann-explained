@@ -8,16 +8,16 @@ Owners: the Galaxy website lane. The lane lead (Ariadne) decides what goes in a 
 
 ## 0. Where a release comes from (today, and the goal)
 
-**Today the Proof Reader is built from more than one place.** This repository holds part of its code (the reading modules under `viewer/`) and the readings. The build script and the rest of the page code (`build_beta.py`, `add_display.py`, the page scripts) live in the atlas source folder, which is in no repository (the release PR names where it is held) and is pinned by its `MANIFEST.sha256`. Some of the data in that folder (`stars.json`, `meta.json`, the Lean data, the edge data) does not yet rebuild from sources. So a tag in this repository alone does not pin what a visitor gets.
+**Today the Proof Reader is built from more than one place** (measured 2026-12-01). This repository holds the reading modules under `viewer/`, the readings, and the modules bundler (`tools/bundle_modules.py`). The website repository holds the build script and its helpers (`tools/galaxy/build_beta.py`, `loader.js`, `pack_data.py`), the page scripts, and the vendored Lean tree with its pin (`review/lean.pin.json`). Some build inputs are in no repository yet: the atlas data (`stars.json`, `meta.json`, the Lean data, the edge data), which does not rebuild from sources, and is pinned by its manifests. So a tag in this repository alone does not pin what a visitor gets. Plan P2 ("one repository") moves the build and its inputs here.
 
 **So every release records, in its release PR:**
 - the commit of every repository the build reads or runs from (this repository, the website repository);
-- the sha256 of **every file or input folder the build runs or reads that is in no repository**, by manifest where one exists. Today that is the atlas source folder (`MANIFEST.sha256`, `PUB-MANIFEST.sha256`) and the loader and packer the build takes as its third argument (`loader.js`, `pack_data.py`), which no manifest covers yet. The release builder checks this list against the build command actually run, and every manifest must verify (`sha256sum -c`) before the release is recorded;
+- the sha256 of **every file or input folder the build runs or reads that is in no repository**, by manifest where one exists. Today that is the atlas source folder (`MANIFEST.sha256`, `PUB-MANIFEST.sha256`). The loader and packer (`loader.js`, `pack_data.py`) are now in the website repository, so its commit pins them. The release builder checks this list against the build command actually run, and every manifest must verify (`sha256sum -c`) before the release is recorded;
 - the zip's sha256.
 
 The footer's `build {commit7}` is this repository's commit; the release PR holds the rest.
 
-**The goal, NOT yet true:** everything a visitor gets rebuilds from tagged commits. The first step is under way: the reader's security PR brings the build script into the website repository. Each release PR says how far this has come.
+**The goal, NOT yet true:** everything a visitor gets rebuilds from tagged commits of this repository. Done so far: the build script is in a repository (the website's), and the modules bundler is here. Next: plan P2 moves the build and its inputs here, and the website keeps only the built release (plan P3). Each release PR says how far this has come.
 
 ## 1. Three numbers
 
