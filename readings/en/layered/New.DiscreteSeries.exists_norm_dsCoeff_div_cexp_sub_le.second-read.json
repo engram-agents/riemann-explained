@@ -2,33 +2,33 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "53fbf291f06e5ebe86f3b8dcc38a753a61e95b8e7e5a4258ac34c508ce815567",
+  "order": "e3013ac0f2c3c17c182751d74026130f165351da9c8df3e34fb306e506252560",
   "steps": [
     "7579875b76fcea31db165474de8d9b0634b3345803cf901dd54bbb8368e31a48",
-    "f7e37a74ca23bd12d1f1065f94fd87247d5f385a2f42102da8bcc282650f742f",
-    "063c9d70ba3a3242a1a3a2ead26fc4692fa63e6194b3cc5c48a9ac6ee54a0b30",
+    "dd88d60af61e86ed79ccde60a20aaf0d869abb90def0ed775cc3ed90d83c75e1",
+    "3aeda03d005d6f63809014d69f5b1f5ab944bd59ccb941a0dac173212a363624",
     "e943c2059b63db1786303142502c1c6ed2706272e0d2c74b6bd6a39ee741bcd1"
   ],
   "uses": [
-    "db32cc12b150675656002582cecfff7555ed1452034d1b16e6397c30cd79e622",
+    "8fddfb8850a3d22ec51f76160b9e9f4f764aefd8be9a187a45aa0dc8fb228a8c",
     "e8d66616e5a7e91f8c4cfabdd47a5099884e835a93386c42d42473b0ba474d57",
     "17b05a2f04a82a127cb36efd1f71bcce5a35f9e112f61da6a46d64b272c6fa2d",
     "a64b621a0269465905f7eb0bb40cd9a4abb5002156c4618c92f8e97c3cb459ff",
     "e21659181bed5efbe88a267c3ec4d114c557d6d1f675aaf16fa249753ec032a1",
-    "7ce8d74ee31dd99234981619074fcec9df030785bad840dd8e5c108e5000525b",
+    "b6f500ba1c06a930d6e735c6ef4e5488a3e57933ef85e1f5d2e0eb357e11914d",
     "7d699c11178fd6df522b72a8dfebc1bcf94f9236d5a40c486cce5f70c993d948",
-    "583b81c160385cb2f674c54c656950b7667ad5b19186ec0b3f0e9c58925f2d71",
+    "257e9fe5983e19997c3b4566d57a36d8b98956790b79194cd3eafab4cf8f13a1",
     "1a23b08fcee7eea1dcac7600bdbf409a623b091ef837aadbd6c6110fe5d8af37",
-    "0e42df23f25dc5a0146710e8d907582858515c966539f5e4989fae8bb810c073",
-    "9915e829912e26ba17a6489593e189cb1b012111d01ef00c45db77ede50917f4",
-    "0a02e9f5cf0f4452f4af36f48859af2a210218c0473b3a5fe031f6cfa8bb8b3e",
+    "a1050def5bbad8bce1e99da4c1b1a3da8e8ec742f6722bb055b7444eeb82f92b",
+    "307bd9d97f8045eb292cb6a53a9f3f4184c5189c932e7de4d7d717a8a3f8797b",
+    "71e67aed7b89d4d1d2d80f92f633fa9c496e23dd1613c1cca7d67bca4acb945f",
     "c53b4130360e8188ae673f3ceaa5961a9c6eb7082e2683ee07106b9b2dca9bc8"
   ],
   "not_opened": [
     "8b9ecc39d41dfb6c770c5029df3c35df2301fb20233cf31aac5f3c36454680c2",
     "06dd1602408df0656d74fae530e1741293a82100f61d1c1b3b9c3bdb93a7c820"
   ],
-  "about": "03c54fcba85ad17608b7402b5688d8a5fb4af2e674909024da5b20ab899a824d",
+  "about": "9bd2f9f747ab5ed021c7e2709fc3460b2b7efc9bef07a3eae7883b53f76fcf88",
   "statement": "Let l = 2λ be a doubled Harish-Chandra parameter for the signs ε on n ≥ 1 indices, with gap 500 n³ + A and |l_i| ≤ L for all i. Let T ≥ 1, T ≥ n², T ≥ n² log(n + L + 1) and δ T ≤ 10^{−12}. Then for every g in the unitary group U(diag ε) with Frobenius norm ‖g − 1‖ ≤ δ there is ϱ ∈ [0, 1] such that the discrete-series coefficient of l at g, divided by exp(tr(μ log g)), is within ϱ/10 + exp(−100 T) of ϱ, where μ is the highest weight of the lowest K-type of l and log g = logOneAdd(g − 1).",
   "statement_compared": {
     "by": "Borges",
