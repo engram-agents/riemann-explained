@@ -215,7 +215,7 @@ test("K19 over the cap (more than 12,000 keys, or more than 256 KiB of unplaced 
   const b = sky(big); const br = mig(b).run(); assert.equal(br.ok, true); assert.equal(br.unplaced, 0); assert.equal(br.notKept, 6000); assert.equal(b.m.has(UNPLACED_KEY), false); assert.equal(b.writes, 0);
   const fits = {}; for (let i = 100000; i < 100800; i++) fits[i] = "x".repeat(32);
   const c = sky(fits); const cr = mig(c).run(); assert.equal(cr.unplaced, 800); assert.equal(cr.notKept, 0); assert.equal(Object.keys(unplaced(c).marks).length, 800);
-  const edge = {}; for (let i = 0; i < 12000; i++) edge[i] = "a"; const e = sky(edge); const er = mig(e, { names: [] }).run();
+  const edge = {}; for (let i = 0; i < 12000; i++) edge[i] = "a"; const e = sky(edge); const er = mig(e, { names: ["Name.only"] }).run(); /* no word here can be placed; an EMPTY array would wait */
   assert.equal(er.unplaced, 12000, "exactly 12,000 keys is allowed when the text fits"); assert.equal(er.notKept, 0);
 });
 
