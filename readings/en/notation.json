@@ -146,6 +146,11 @@
           "text": "N",
           "meaning": "the degree bound of a tame type (variable)",
           "where": "New/Congruences/Lifting/CupOrthogonalityBounds.lean:73"
+        },
+        {
+          "text": "N",
+          "meaning": "the number of letters of a Frobenius cycle (New.FrobeniusCycle N W R, letters indexed by ℤ/N), as in the Chapter 3.6 elementary-divisor readings",
+          "where": "New/UpperBound/ElementaryDivisors/TwistingData.lean:76"
         }
       ]
     },
