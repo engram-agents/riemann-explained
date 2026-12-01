@@ -2,14 +2,14 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "7bd7a5c959f0e5288fdfbd7de3889d42841ee4ef0d40cf7c15e5a20c3b7dbba4",
+  "order": "a42e2b353dce3e6a128f06906d7daba0d53bf87cf4e7cda65c0006107f0be04a",
   "steps": [
     "812e1854159b5a26f33544b96e2f03a134deb43819ab879d8c2b1d0e8a93e9ed",
     "fb5e27468362ef28d6444aae7f45bc00d454d695033c80d95e4fd96eef979367",
     "7f3502e008c9d47d5f021a929047714a3a6f6ee34af4b43f620094fec18da392",
     "54485e26c2db8c4b29b568e28b045a29bce9ba0b6a48e4a871c959fcd45db3a0",
     "b342f96a38529d3d8a97c542c190a360eb88c2ee54d535192e2a6c0896a0f277",
-    "52d96e30fc10f0fe55c8bfc829d2a46375df1c4d8f01029535f3d219fb05702c",
+    "acdcedfea5391c579c9bc62ca811a6012b91e2e18206e229f358e8f352107725",
     "8a2ec2519b158157f33a54b7af51d18c283bb16fd7a153fd4eda3b753222ad95",
     "3b80827a9c6dfba02720bcd2c13727c17e87f7d4d4a08aa6331eca436fbe7d11",
     "33001e8bed72376df6123196feb176ecddac4f3d8de1f76f1c3a0d4741826755"
@@ -19,8 +19,8 @@
     "706352a810f9eca9bbece5f0712abdbb73f373745dd086b02f4ac5b6591b181c",
     "18a71a15b8d56083dfe4f67eb6cf866ab103b809d8d08f45c2d9da77e250776f",
     "cd67e6992d54847993225854064aa3db69e3297ca97769ed8733c3de503071be",
-    "2a3b8b26dd126526d2bd54952254cd421ef84454dd2a464f632f88bef694e6d1",
-    "479b58ec1ead76681ebdd4e93c4256694851241a631fed1e17203a5de88162ff",
+    "ba24548623a36983cab90d5b5f6b5cfb0b73560f8462de42820bc541c7e2feef",
+    "2a496686ff418026df5d2540e2af3dedf4dbeacff77259ddc4ebb4300ee42350",
     "e208ccd4867bdd5c2f567b569eb5d047c8f7bed9fff3f0d3cb81c7d22b9befb2",
     "a93df99698d0f75b0c1472dafb1626ef07277bdab1c9d53bf81d3d053665d11e",
     "23266ccb466aa11cf53e97cf95ab6ec56c0eaf267a85e6bba5e5cfbfb6dbcf52",
@@ -46,10 +46,10 @@
     "6d505d14e6ac2afb4af23fba4cbe57ebd42467b7336617ef0b510ad8e2abbaff"
   ],
   "about": "c3c010a0b64374c18142c1671e56e515610d402891864292ab90f11f8ab90a94",
-  "statement": "Let D be base data of rank n, c a common multiple of stabiliser orders, Q_j, j ∈ J, Taylor–Wiles places for ℓ^ν off base level with tame generators γ_j. Let ρ_z, with integral characteristic polynomials, be a system z's Galois representation twisted by an ℓ-adic-integral χ, χ(γ_j) = 1. Let δ_i: systems → ℚ̄_ℓ, finitely many ℓ-adic integers λ_k, δ₀ = ∏_k (λ_k − δ_{i_k}), n₀ = ∏_k λ_k, z₁ ∈ 𝓧. Suppose base systems congruent to z₁, δ₀ ≠ 0, have root chains at Q_j, 2 n! (n₀ c²)^{#J+1} ∣ ℓ^ν, and for scalar m and bound B each trace ideal of ρ_z has a common Ribet element for the δ_i at z₁ with coefficient r, v_ℓ(m r) ≤ B. Then one s has v_ℓ(m s(z₁)) ≤ B and, for natural h and base-level forms l, y with h l integral, y supported on 𝓧, agreeing with l where δ₀ ≠ 0, h c diagOp(s) y is integral.",
+  "statement": "Let D be base data of rank n, c a multiple of all stabiliser orders, Q_j (j ∈ J) Taylor–Wiles places for ℓ^ν off base level, tame generators γ_j, Frobenii φ_j; ρ_z, with integral characteristic polynomials, z's Galois rep. twisted by ℤ_ℓ-valued χ, χ(γ_j) = 1; δ_i: systems → ℚ̄_ℓ; λ_1…λ_K ∈ ℤ_ℓ; δ₀ = ∏(λ_k − δ_{i_k}), n₀ = ∏λ_k; z₁ ∈ 𝓧; e_j ∈ ℤ_ℓ[X]; m ∈ ℚ̄_ℓ, B. If base systems congruent to z₁ with δ₀ ≠ 0 have Hecke polynomials P at Q_j with a root chain of length u ≠ 0 in P(X/χ(φ_j)), rest ∣ e_j, 2n!(n₀c²)^{#J+1} ∣ ℓ^ν, and each trace ideal of ρ_z for the e_j has a common Ribet element for the δ_i at z₁, coefficient r, v_ℓ(mr) ≤ B, then one s has v_ℓ(ms(z₁)) ≤ B, and h c diagOp(s) y is integral for h ∈ ℕ, base-level forms l, y, h l integral, y supported on 𝓧, agreeing with l where δ₀ ≠ 0.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "17042409cbd21b312cdf6a8b79ed0d6b2c75e37b3e734a1e47f1e3e3dd2a2cfe"
+    "sha256": "7705ea080897315885684e6e4834ec151d014b413d8789ed9387bf5164924ffc"
   }
 }
