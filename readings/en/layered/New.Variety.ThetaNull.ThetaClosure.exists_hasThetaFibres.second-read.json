@@ -1,0 +1,43 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "63d48abacd4a3723c2a002efd02951b3769336ed8e6f0befb3d497154c1a55d7",
+  "steps": [
+    "4f318df64d29e72d6179ba8ab2b9c3930ffa70cac05f3cba29cfedb07276fee6",
+    "71da8b0bcb33b3c4e502675b550a79cff77f66a7273a393482c7c55b8ff6603a",
+    "6cd296b75cb18110f728fc7384f0d338d7a0c9f3cac1e19e9bb2dcd7fd7be4a3",
+    "2a5d99796cbb8b70068f6573c279b928c94c0eb00537335f61834eb2dfbb1379",
+    "941c657112263a1ddf5038e1426b82b5850abdce0fe5b7072de267a28c5e7dd3",
+    "d4293ec4429ca9bd572b6df4670f07a7a6fbfa76148a80926a4028eebc771f01",
+    "3be8484d1c5e17e87c81b8ab6c7e3e35008d7a253327b2ca0b4c4c251fd7d1ab"
+  ],
+  "uses": [
+    "15094bcf49e88d9241801749903c0e51ea0de6d709e6e9281536c6ff8ad07e0b",
+    "5dd092d47c5bb1afad8d0395ede4f318c2a82123b64aa634ae9f34f55aa43bab",
+    "4adf0c85f3e972c81362aae7c477d0d9cb53460e1453aec17f16970b665b668e",
+    "34d729043681dd7d54c40042cf5207dbb113f076e54bca8acae2d9325159e674",
+    "76363e79287eb43fd7ffd7d6c1fed6631a3543540cdc7aeffd1aa793d01d3db1",
+    "4894082f282cc3b2c0b7d59d5dc021c620480dfe9f707b7e83a7c23faf5f43d8",
+    "77333c43ec8c1844ba44881bd3f77fd91f92b8ce9fb68e604cfe16f8b96fab51",
+    "9ab4d53f86b6b92c3d9124cc8feadcbf0a6a515515ed17af927bc6f1b84fbf73",
+    "0b5628ad6e46d4973e5839ec3cc723a52a3977412a3fdace727e01d9ff84575e",
+    "9b23e4fb628988b477c01459ad8ebd1aa31bb02ff632e00f32b4a893e7212c9f",
+    "e9bd95dc9d6dca9dc34cafbba8987030872a48a02d32d5d42a079dc49ad119f8",
+    "e57272d2e646952ed723446800e212e90bb35c780b8f0a1c9a4312c0b4f6a78f",
+    "e8cc1bd27b0d5ca1c908894c5edb835e51163fb69a27f339a07c42d9929aa8f7",
+    "48bae13a9101a9d1986dc18b1db95ff8532e2c5af1b55aa71c94b0022e8893d1",
+    "157ef5815d1e860f27654dfbf75b03aab6c24e2128182e22de8edb4edb645d95"
+  ],
+  "not_opened": [
+    "08979ebf9cdbd05396e123277bd48e7e2870081ba9d8927b68e6c304b3ae5d3e",
+    "909095f2b1aae3ff6f67d69e8cec2fb917b2b4b3ed494d3bef1ab8a8dfe2fc74"
+  ],
+  "about": "6f892c5366f308f342409d4dd5ab9f1c6ac0a1e38cfe559708b285bf37c45e2e",
+  "statement": "Let E be a CM field and D PEL data for E, and let R be a noetherian 𝓞 E-subalgebra of E that is the localisation of 𝓞 E at a submonoid, with D good at the contraction to 𝓞 E of every maximal ideal of R. Let C be the reduced closure, in a product over the level torsion of projective spaces over R, of the theta coordinates of the level points at parameters y b, each an analytic family of tori with a point. If the complex points of C at finitely many parameters y (j i) are dense, then there is a theta family X over C, through its structure map to Spec 𝓞 E, such that for every b the fibre of X at the complex point of b has a model on the theta torus at y b with the theta coordinates of that torus.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "c268d1a95f87216661186568f4551f156743e1fcb701def454c96fe158b5771f"
+  }
+}
