@@ -221,7 +221,7 @@ async function merge(current, incoming, storedUnreadableMaps = 0) {
 const isKeptEntry = (k) => isPlain(k) && typeof k.name === "string" && typeof k.raw === "string";
 const isModel = (m) => isPlain(m) && isPlain(m.sections) && Array.isArray(m.kept) && m.kept.every(isKeptEntry) && isPlain(m.sections.settings);
 
-/* options is optional: { storedUnreadableMaps } is how many stored rdesk.v1.map.* keys hold no valid map (the store's report.unreadableMaps); the 50-map cap counts them as startMap does. Anything that is not a non-negative safe integer (a missing or non-object options, a negative, a fraction, a string, null, NaN, Infinity) is treated as 0, so a call with two arguments behaves as it always did. */
+/* options is optional: { storedUnreadableMaps } is how many stored rdesk.v1.map.* keys hold no valid map (the store's report.unreadableMaps); the 50-map cap counts them as startMap does. Anything that is not a non-negative safe integer (a missing or non-object options, a negative, a fraction, a string, null, NaN, Infinity) is treated as 0, so a call with two arguments behaves as it always did. Known, on the safe side: a map in the file whose id is also a stored key that holds no valid map is counted twice (in the new maps and in storedUnreadableMaps), so at the edge the cap refuses one map early; it can never let the total pass 50, and the store's apply leaves that key as it is anyway. */
 const unreadableMapsOf = (options) => (isPlain(options) && Number.isSafeInteger(options.storedUnreadableMaps) && options.storedUnreadableMaps >= 0 ? options.storedUnreadableMaps : 0);
 
 export async function mergeProfile(current, incoming, options) {
