@@ -1,0 +1,37 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "6af8c4def05ac69560a43411fab38b85c34e306695bd3881871738bc8176397f",
+  "steps": [
+    "73b8d906ee3e2a68cfc2e29e140e3037358846462935f5b9d77abb8c92910a91",
+    "82239f225d4e37bb9291bac6e659b4353468b395ae36ed78b0c30621c48371ce",
+    "55798af995b149506efff1d0ff2024eb380a646cefabf4b90c4a2cd5c04509ea",
+    "0f906ce376ba4d42353414266a60dccd1368cbc0200b710b8fd341a742b21a29"
+  ],
+  "uses": [
+    "0df6117f2552780eb59e6bc2f1549e09e4a8309202d800317227d2bac26117ef",
+    "1db9a255147faa14eb9dfa72bc2d11199c1b7eae1178fe16f82adf5353d8ac32",
+    "dd89ac798dba995e7d5d425a7742499453156ee7593d80d0399e16e037c45ae0",
+    "97e043135c76d844c4e02e7aaeb23583b5848e96207e39cb55ea685b76bcf2cd",
+    "894fa7545694aed04f1e561199512af322d5d5cedd81313a55299b038d075467",
+    "1a13c596ad3596fbac7a214d330062a66df6a230153855a782a8c7cf2a619a94",
+    "85ce4895579362dc2a1d1e35791e25ab4ac121552961bd5662f8aeffc924593f",
+    "2b668f9b558b18839c010efca52f29adcb971f8e18a7026bd24a2eaee73c111f",
+    "232e2e531b7c5f97c223ea80e8b2e0e02c872f845efb031d6c934e8646577405",
+    "9daa3e3c2a8c4e00c66b67fe97e6b5698759ce5fd8a426a81261c9f1ac1c75a4",
+    "bf9b93dca94f4a52d93bb56d82d648ae02d433089edcb9d7d6e042b90de8ecbc",
+    "57bf9ae476bc21d3d380aaad3a2d24a3d554c6f0bc2da7d7269a3f9c3507be88"
+  ],
+  "not_opened": [
+    "57420ffe4644339768397bb7512dab1abbdd1bccf8843d5ea24f900f6a4ef8e3",
+    "4c52bf90319a4a0ceb28670abacde53d5918595c3563571af5fe8205c097d621"
+  ],
+  "about": "0bc011d5a87bf8b337504165e7f6ad36c8a77453bfece82d3b4bd2d5779ae022",
+  "statement": "Let S be admissible filling data over a CM field E with a primitive 5040th root of unity and f infinite places, with prime N, level M, size parameter b and k the rank of X₀. Let γ be a term over (c, s, c′) of cell rank j ≠ 0, and i = min ϱ j. Then the square of the sum, over the double coset U⁰_c γ U⁰_c′, of the cut amplitude majorants is at most (ν #coord τ² (b^13/M²)^(i k f))² (N^f / minorGauge j c c′ γ)^k, where ν is the unipotent covolume, #coord the number of Bessel coordinates, τ = tailScale, and minorGauge j c c′ γ is N^f · minorNorm j γ divided by the two isotropic-row indices of the term.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "c53a008136238a47fef15cc370cf41b3c3ba4e8a168b6bdc7ffd9213050b6435"
+  }
+}
