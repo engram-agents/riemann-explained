@@ -2,11 +2,11 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-01",
-  "order": "1215c25c9ab604fd384ec84a4e6ef06902b98cda78994d3cd25d381783f7430a",
+  "order": "cc17b417e358f1d94caa3b93bbf6663cf52632b533a0fe82c82cb1061a48ecee",
   "steps": [
     "7400c08063e98a0d943b873973ef63dcbf994a2af2bce3049db87ae6b860679d",
     "f1bc1c394b2c13fc1783338669bb025f015294d67d62f046ff112885b6b06132",
-    "bf64a3341a582f1566d68edf2a26dd4526f792a652d899b4e8cbcbaf0cf99d5a",
+    "00bd456b1cd380f557605334b382b8332f84e1ea244fafddd441b52e503ce689",
     "3b26be6e83b017ae2d7bd5ddaf01ecb65ba2fcad94c83929afd7863f7a7f4220",
     "6260f5f27ea7d8e7ffc10a866c60e2d6e918253ff7e0a6ac1fe5cc806095fb4a"
   ],
@@ -18,17 +18,18 @@
     "1f589814a0142e62821e1ffe174b3640c44a815bdd983eba0a84c14e69cb81e1",
     "7cafae170de36c2b201631846eaac6c71ed50badb6540a9813ee9257d1250215",
     "8f0f5266296b7e19bf7ee90bd6534e172cc61aa679f2f3e1d229208cb998ba6d",
-    "f54aa6a8708e891025b6f6d333fdcef966fe606a82af5d2543fe8b6b3ebb1997"
+    "518268f2612978d11cd0dc340d15d6dc55cb075fe52a97903cdac32e8859a1ef",
+    "d82657c6fc0dc5dbea8fde7d88b1570774c30782765b8a87d2a5577113b26df4"
   ],
   "not_opened": [
-    "3db41afab36555b8238f42aef3eb861cf1ba42d4a20a597b43077e32cdf80cc1",
+    "2358d1bf2fc11c226eda07403404ba66e747979d78c26affb3603a10c0c2178e",
     "5bf388f61b435f6cc7afd5b609ebc7ec85c9a4e60b75d0ef1b903071056b5a53"
   ],
-  "about": "8a53482d2518de2ffb2fbf8e615996f64b4f66acf946ee0d4884412ab736b8fe",
-  "statement": "Let E be a CM field with a primitive 5040th root of unity and f infinite places, S admissible filling data of shape 𝔰 over E with prime N, and γ a rational term over (c, s, c′) of cell rank j ≠ 0 with |𝗀(γ)| ≤ N^f · minorNorm j γ (𝗀 = termDisc, |·| the product over the infinite places). Then the cut amplitude majorants of the terms of the double coset U⁰_c γ U⁰_c′, U⁰_c the level-M rational unipotents of c fixing the frame, add up to at most ν · orbitBound j (maxGauge j c c′ γ), ν the unipotent covolume; here orbitBound j at a gauge g is τ² (D_j / (n_p (M^(2 i f) g)^k))^(1/2), with i = min ϱ j, τ = tailScale, D_j the second moment of cell rank j, n_p = pairCountScale and k the rank of X₀.",
+  "about": "acac469523cce1000d91ac7b9fed0b63f7578521a98ac529d84ba6726d927ecc",
+  "statement": "Let E be a CM field with a primitive 5040th root of unity and f infinite places, S admissible filling data of shape 𝔰 over E with prime N, and γ a rational term over (c, s, c′) (classes c, c′ and a reduction s) of cell rank j ≠ 0, j ≤ ϱ + 1, with |𝗀(γ)| ≤ N^f · minorNorm j γ (𝗀 = termDisc, |·| the product over the infinite places). Then the cut amplitude majorants of the terms of the double coset U⁰_c γ U⁰_c′, U⁰_c the level-M rational unipotents of c fixing the frame, add up to at most ν · orbitBound j (maxGauge j c c′ γ), ν the unipotent covolume; here orbitBound j at a gauge g is τ² (D_j / (n_p (M^(2 i f) g)^k))^(1/2), with i = min ϱ j, τ = tailScale, D_j the second moment of cell rank j, n_p = pairCountScale and k the rank of X₀.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "e6309dd5c3e30ebb8cda187de6965a249e450d896b319d4dcb6792a7c5e39388"
+    "sha256": "cc4882a74941a09947dcd4703023c0bc2d2d23ad5590d64644db2e453aa46dff"
   }
 }
