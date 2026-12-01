@@ -20,7 +20,7 @@
 ## Proof
 1. Induction on `k`, for all points at once. As `𝒲_{k+1}(g_∞, g_f) ≠ 0` is an integral, some `γ ∈ R_k` has `W(γ) ≠ 0` and `c_k(γ, (g_∞, g_f)) ≠ 0`. {lean lines 1114-1121}
 2. The orbit of the finite part of `γ g_k` is bounded for `k`: for `k = 0` because `y_0` is integral (3.3.99); for larger `k` because `W(γ)` is a value of `𝒲_k`, so the induction hypothesis gives the bounds on every graded translate (3.3.98). {lean lines 1122-1134}
-3. Moving `g_k` onto the point (3.3.339), the constant term of `datumY` at `γ g_k` is not `0`. Frequency, for the finite datum fixed by `b` (3.3.362), gives `(q̄/𝔞) sh Λ_k′⁺ ⊆ Λ′⁻`, as `q̄/𝔞 = b̄/α`, `Λ_k′` the lattice of `r (γ g_k)_f`. {lean lines 1135-1147}
+3. Moving `g_k` onto the point (3.3.339), `datumY` has a nonzero constant term at `γ g_k`. Frequency, for the finite datum fixed by `b` (3.3.362), gives `(q̄/𝔞) sh Λ_k′⁺ ⊆ Λ′⁻`, as `q̄/𝔞 = b̄/α`, `Λ_k′` the lattice of `r (γ g_k)_f`, graded with the bounds for `k` (step 2). {lean lines 1135-1147}
 4. With the shift of the standard lattice and the upper bound at `k`, the sandwich (its `Λ`, `Λ′` at stage `k`, its `Γ`, `Γ′` our `Λ`, `Λ′`) gives `q̄^{k+1} Λ⁻ ⊆ Λ′⁻`. As `q` is a unit above `π_N`, bounds or splitting gives the conclusion, or an odd string and a splitting of `Λ′`. {lean lines 1148-1161}
 5. In that case `k = 2j + 1`, and splitting kills `𝒲_{2j+2}` at `(g_∞, g_f)` (seen from `r′ g_f`), against the hypothesis. {lean lines 1162-1168}
 
