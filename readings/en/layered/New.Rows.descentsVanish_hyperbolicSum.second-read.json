@@ -1,0 +1,44 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "3985d7272dd8f7729bf72bb7c5fb6e691b71c15e77fbd5b6e1080cbf9d145ac5",
+  "steps": [
+    "0617b29a90ad4d9e3cf8810377a62e4c1b58361a4c2ce7c4e4b88447115449e4",
+    "6c08082314e4a8cc850c0e93181ec8b48c888e6ad693a7867556e6dc3f02833c",
+    "ce2c53b8f9c2b4b426229bd690a508f49c7839853b925c25633ef02b6efbaaec",
+    "9f6655148d4231061772f5abce728a947121b617c9dc7e00a297a29c5f46def1",
+    "03efa55285f2cea75f0ee79fd42801ca3ae333d2135dc87ff3146f89debee77a",
+    "925ebd2b85fb86d2ed505ee2a3a5190d23dc3b7cbb59d3ac234532b3bee4f7ca",
+    "0284be5b1643893a6917e1ac2b58752b36628588506deb157040909112adc8c2"
+  ],
+  "uses": [
+    "0671536d6bbab9e3a1dd82e29dc6aa142db76ebccaec226b9010a3405857f5e0",
+    "e0cb36a495154ee40907b0434514d25d1e8a2bbe9d4f3375c22755d947f67a21",
+    "2584be90ee780f9e8b2379805a6b064486854c3d6ba1e8a44f052550911d4bd9",
+    "f850f9cdac45338ed594a09b4eab0af626b5c68da71530e811c3b19d7f36a302",
+    "a89b269c520a9bf0b3d6fc926bf93258f9c1a0b9bc7924d5740a94a2aed46a75",
+    "b3fea2e416da0e8af81f09b7cb8c2e457cc5d3d208b61b6ffab292dc1f9f4cdf",
+    "860950b53e7fabd28a8d91bc5ba0f293de7b824e122615f7b029058f173c4398",
+    "f4d77decd0e5dee6395dff91cbaf214016574c39489f9a70fa4593f07de61776",
+    "bf4ddfd05d69f6fdd43ab25b5af379ca79fc5892029f216cc7344c1eb03e9f3d",
+    "ac28cf699fdb83a523c58ae1ca25e2d143e0c2c194ec49eb8647a323b5711b6d",
+    "1231692017d8bc77e28e9a0f93c567fd3ae52a7912e6ee2a76f5744aea56ac5e",
+    "524bf5a7222dcceb199e84e0e2934e0b42ccdb6e002eef06f40f978584d0893f",
+    "53607ffb4933af212940209c1b9ac976fbc19a84aa2a44806194454e407d5b55",
+    "b7f0224dc8a62d1b2dab985c1f2e37e55605fbae1543e25c8fb494b13bf642fe",
+    "5f32270c19bfbaa1d7c69eac629cfce48c260f929d8d19e4e7584610f762150c",
+    "30a6a21d05c3ac60fb2e72d5a247f66aa358c30b76394d01d3f788aa5347fead"
+  ],
+  "not_opened": [
+    "0b2d8b041518078504d44eec9852f5f085b5f75172ea8def5df239ce81976f02",
+    "c586abe3899e0ce44cf1ae89194040e832bf1ca5428b2a6deebfd4c9322a2f4a"
+  ],
+  "about": "9a8b7faeed23afd8071eb6b60f6e9403ab2b412672553d787a657455a5a17af9",
+  "statement": "Let O be a descent pair of a space W of rank r ≥ 1 and the standard space I_n of rank n over a CM field with Weil data, fitting a parameter l₀ on W, with residue characters nontrivial at the twist places. Let Ξ be a form on U(I_n) killed by the hyperplane sums of O, by the theta descent O.normalizedDescent to W, and by the Hecke polynomial at O.liftHeckeRoot w for any split place w off the places of O and their conjugates. For any finite set K with 2 r + 2 #K + 3 < n, for every vector ζ of the weight space the theta descents to W ⊕ ℍ^K, twisted by O.charW · υ^{#K}, of the conjugate matrix coefficient of Ξ at ζ vanish for all data of the Weil representation that are the vacuum at the finite places other than the places of O and their conjugates.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "ea276831953eba0c280328f435472e900ff25bef84666815815893ed6d6c02e5"
+  }
+}
