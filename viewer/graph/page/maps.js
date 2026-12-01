@@ -2,7 +2,7 @@
    What it touches: the storage object it is GIVEN, only the keys rdesk.v1.map.<id>, one key per map. The functions are pure in that sense: store and time come in as arguments.
    A map is { id, destination, name, stars, created, updated }: id equals destination (a star key), stars holds the destination and up to 199 others in the order they were added, name is 1 to 60 code points. The profile reader (profile.js) is the one judge of what a valid map is: every record written or read here is checked by readProfile on a one-map profile text, so these rules exist once.
    A star key is the public Lean name: a private name's prefix (_private.<module>.0.) is stripped here, as the pages strip it, so a private star is stored and matched by its public key.
-   Every function returns an answer and never throws: { ok:true, ... } or { ok:false, code, message } with a sentence. A stored map that cannot be read is never overwritten or removed. Every write is read back; a write that does not stick is undone. */
+   Every function returns an answer and never throws: { ok:true, ... } or { ok:false, code, message } with a sentence. A stored map that cannot be read is never overwritten or removed. Every write and every removal is read back; a write that does not stick is undone. */
 import { readProfile, compareTimes } from "./profile.js";
 
 export const MAP_PREFIX = "rdesk.v1.map.";
@@ -179,6 +179,7 @@ export function deleteMap(store, id) {
     if (got.state === "none") return { ok: true, deleted: false };
     if (got.state === "bad") throw stop("unreadable");
     try { store.removeItem(MAP_PREFIX + k); } catch (_e) { throw stop("storage-unavailable"); }
+    if (readKey(store, MAP_PREFIX + k) !== null) throw stop("not-saved");
     return { ok: true, deleted: true };
   });
 }

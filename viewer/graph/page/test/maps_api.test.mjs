@@ -20,12 +20,12 @@ const { startMap, addStar, removeStar, renameMap, deleteMap, listMaps } = mp;
 const T0 = "2026-12-01T08:00:00.000Z", T1 = "2026-12-01T09:00:00.000Z", T2 = "2026-12-01T10:00:00.000Z", T3 = "2026-12-01T11:00:00.000Z";
 const quota = () => Object.assign(new Error("quota"), { name: "QuotaExceededError" });
 class Store {
-  constructor() { this.m = new Map(); this.writes = 0; this.full = false; this.drop = false; }
+  constructor() { this.m = new Map(); this.writes = 0; this.full = false; this.drop = false; this.mangle = 0; this.stuck = false; }
   get length() { return this.m.size; }
   key(i) { return [...this.m.keys()][i] ?? null; }
   getItem(k) { return this.m.has(k) ? this.m.get(k) : null; }
-  setItem(k, v) { if (this.full) throw quota(); this.writes += 1; if (this.drop) return; this.m.set(k, String(v)); }
-  removeItem(k) { this.m.delete(k); }
+  setItem(k, v) { if (this.full) throw quota(); this.writes += 1; if (this.drop) return; if (this.mangle > 0) { this.mangle -= 1; this.m.set(k, String(v) + " "); return; } this.m.set(k, String(v)); }
+  removeItem(k) { if (this.stuck) return; this.m.delete(k); }
 }
 const KEY = (id) => "rdesk.v1.map." + id;
 const stored = (s, id) => JSON.parse(s.getItem(KEY(id)));
@@ -181,4 +181,33 @@ test("M10 what the API writes is what the profile reader reads: a map from start
   const rec = stored(s, "Demo.a"); delete rec.v;
   const r = readProfile(JSON.stringify({ format: "rdesk-profile", v: 1, saved: T0, sections: { maps: { v: 1, maps: [rec] } } }));
   assert.equal(r.ok, true); assert.equal(r.report.unreadable, 0); assert.deepEqual(r.profile.sections.maps.maps, [rec]);
+});
+
+test("M8 a write that comes back as DIFFERENT bytes is undone: a changed map keeps its previous bytes exactly (round 3)", () => {
+  const s = new Store(); startMap(s, "Demo.a", T0, "A"); addStar(s, "Demo.a", "Demo.b", T1);
+  const before = s.getItem(KEY("Demo.a")); const keys = s.length;
+  for (const call of [() => addStar(s, "Demo.a", "Demo.c", T2), () => removeStar(s, "Demo.a", "Demo.b", T2), () => renameMap(s, "Demo.a", "Renamed", T2)]) {
+    s.mangle = 1;
+    NO(call(), "not-saved");
+    assert.equal(s.mangle, 0, "the mangled write happened");
+    assert.equal(s.getItem(KEY("Demo.a")), before, "the previous bytes, exactly"); assert.equal(s.length, keys);
+  }
+});
+
+test("M8 a write that comes back as DIFFERENT bytes leaves no key behind for a NEW map (round 3)", () => {
+  const s = new Store(); startMap(s, "Demo.a", T0, "A");
+  s.mangle = 1;
+  NO(startMap(s, "Demo.n", T1, "n"), "not-saved");
+  assert.equal(s.mangle, 0); assert.equal(s.getItem(KEY("Demo.n")), null); assert.equal(s.length, 1);
+});
+
+test("M8 deleteMap reads back: a store that keeps the key answers not-saved, and the map is still there (round 3)", () => {
+  const s = new Store(); startMap(s, "Demo.a", T0, "A");
+  const before = s.getItem(KEY("Demo.a"));
+  s.stuck = true;
+  NO(deleteMap(s, "Demo.a"), "not-saved");
+  assert.equal(s.getItem(KEY("Demo.a")), before);
+  s.stuck = false;
+  const r = OK(deleteMap(s, "Demo.a")); assert.equal(r.deleted, true); assert.equal(s.getItem(KEY("Demo.a")), null);
+  assert.deepEqual(OK(deleteMap(s, "Demo.a")), { ok: true, deleted: false });
 });
