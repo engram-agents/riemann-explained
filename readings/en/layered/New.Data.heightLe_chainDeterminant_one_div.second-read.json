@@ -1,0 +1,35 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "c488622d8a2c2bc3c6e3ee020504059487a918bb225041c488e6e0c663acb7c5",
+  "steps": [
+    "d1a9ebfee36ca52d55e748188f2c8bf9d360398b3554d878813382b7872ad26d",
+    "5dd5f6ecad8855e8f070b5435f91964f9bfbad45d033e129f80972dc81dbe3bf",
+    "73ba5fd06af71992149fe89dbda6869b7c15fdd74620a35db63067a8c5fdd136",
+    "e08598052e59bb735b2572e652066e0dc141accad9dc76e351fec94bb270efd4"
+  ],
+  "uses": [
+    "58d6fa0d4068754d4d0b4c907884e1a8cdaaf2674e18e28d8be5de07368b53da",
+    "df4084571e9aa4ce303b3dfd317481197685f65dc711dd718256383c2278dfea",
+    "2f21bcf8acd45b1eb00f0ee88975ed7dd497623f04d422cafb63925f6a870a5a",
+    "24a6da101b4dadd641bbbc418e25623d27a48cf4bf950031a784a020f5fc2a85",
+    "e3e065aafcd9a3c1e6f70a0b329f8fdd63c9a62b8dd195366418b8ef94dcd502",
+    "c8b11cfdc615ceef56ecab4a47c86716d5ade8ac6e0316a3514e9fdee57d2c47",
+    "38a4c3ebe61b5167cb97f8e06574807155f5a8197e010eb74ddb95f6edc51923",
+    "a6e40e67024f5ab3a03d047d2be6c9f3f4d6a18f6daf6e05e625fb3ea087d19e",
+    "4edb5b3a3a9851f588139290097c217c63b492200440b3d24b02bfb3aecbe5f0",
+    "5ebe3b42847e17b47e6a6a250df1fa984711ded1295acd40279157e2a6991901"
+  ],
+  "not_opened": [
+    "bca3394425d4fb818aaea708920b28985cc39e4c9101ebd261700d2e0237301f",
+    "d3c7e1c96e9b509f44409fafaac913b706833285b23aa5b89607bbd0b976aa3d"
+  ],
+  "about": "fd900d31323bbcd6f884457111b188780d2842320f9bbaa74aea0dd304c6417a",
+  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the target forms (f, a, b, k, log b = D.f, D.a, D.b, D.k, D.logB). A family y of complex numbers, one for each pair ι of a prime l and an isomorphism ℂ ≃ ℚ̄_l, has height at most c (HeightLe c y) if some H ≠ 0, α and h_l ≥ 0 have |σ H| ≤ exp(α) for every automorphism σ of ℂ, |ι(H y_ι)| ≤ l^(h_l) for every ι, and α + Σ_{l ∈ T} h_l log l ≤ c for every finite set T of primes. Let θ be such a family of m-fold twists, with small ratios (HasSmallRatios θ), and for 1 ≤ j ≤ m let the family ι ↦ Z_j(1)/Z_j(θ ι), Z_j(ϑ) = D.liftDeterminant ϑ j, 1 the trivial twist, have height at most ν (f a (log b)⁴/m − k D.directionAmount). Then ι ↦ Z(1)/Z(θ ι), Z(ϑ) = D.chainDeterminant ϑ, has height at most ν (b + f a (log b)⁴ − D.mainAmount).",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "0be3c290869d6693376268280e62c13771bbf21b913da05a29100032ae23efaf"
+  }
+}
