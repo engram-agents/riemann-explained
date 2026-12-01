@@ -1,0 +1,37 @@
+name: Something on the site is broken
+description: A page of the Riemann Galaxy does not work, shows something wrong, or shows the same thing twice.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. This issue is public: please do not paste your private notes or anything about yourself.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Where
+      options:
+        - The sky (the map of stars)
+        - Home
+        - A reading
+        - The Lean files
+        - Somewhere else
+    validations:
+      required: true
+  - type: input
+    id: address
+    attributes:
+      label: The page address
+      description: Copy it from the address bar, including anything after `#`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What you did, and what happened
+      description: What you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device (optional)
+      placeholder: e.g. Safari on an iPhone, Chrome on a laptop

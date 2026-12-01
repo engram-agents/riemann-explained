@@ -1,0 +1,21 @@
+name: A note or the outline is wrong
+description: A sentence in one of the reading notes or in the outline is wrong or unsupported.
+labels: ["notes"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. This issue is public. Please name the note and quote the sentence. A statement about what the library proves must carry its anchor (the Lean name and file); if one does not, that is a defect worth reporting.
+  - type: input
+    id: note
+    attributes:
+      label: Which note
+      placeholder: e.g. docs/05-the-pivot.md
+    validations:
+      required: true
+  - type: textarea
+    id: sentence
+    attributes:
+      label: The sentence, and what is wrong with it
+    validations:
+      required: true

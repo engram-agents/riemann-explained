@@ -1,0 +1,38 @@
+name: A reading is wrong or unclear
+description: A reading of a statement says something false, leaves out a step, or is hard to follow.
+labels: ["readings"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you: corrections are the most useful thing you can send. A one-line "this is not what that theorem says" is enough to start.
+        This issue is public: please do not paste your private notes.
+  - type: input
+    id: reading
+    attributes:
+      label: Which reading
+      description: Copy the address from the address bar (it ends in `#c` and a number). If you cannot, give the statement's name.
+    validations:
+      required: true
+  - type: input
+    id: step
+    attributes:
+      label: Which step (optional)
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is the matter
+      options:
+        - It is wrong
+        - It is unclear
+        - A step is missing
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What it says, and what you think is right
+      description: If you lean on a paper or a book, please name it.
+    validations:
+      required: true

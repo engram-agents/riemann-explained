@@ -1,0 +1,27 @@
+name: A wish
+description: Something that would make the Galaxy or the readings more useful to you.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. This issue is public: please do not paste your private notes or anything about yourself.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Where
+      options:
+        - The sky (the map of stars)
+        - Home
+        - A reading
+        - The Lean files
+        - The notes
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: wish
+    attributes:
+      label: What would help, and why
+    validations:
+      required: true
