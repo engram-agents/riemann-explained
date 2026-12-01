@@ -33,7 +33,7 @@ const BADW = (p, code, o = { saved: SAVED }) => { const r = writeProfile(p, o); 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 test("WP1 exports: part A's plus writeProfile; the new refusal codes have sentences", () => {
-  assert.deepEqual(Object.keys(pr).sort(), ["ENVELOPE_V", "KEPT_MAX_EACH", "KEPT_MAX_TOTAL", "MESSAGES", "SECTION_VERSIONS", "readProfile", "writeProfile"]);
+  assert.deepEqual(Object.keys(pr).sort(), ["ENVELOPE_V", "KEPT_MAX_EACH", "KEPT_MAX_TOTAL", "LOCAL_READINGS_MAX", "MESSAGES", "SECTION_VERSIONS", "readProfile", "writeProfile"]);
   for (const c of ["bad-input", "bad-model", "too-big-to-save"]) assert.ok(typeof MESSAGES[c] === "string" && MESSAGES[c].length > 10, c);
 });
 

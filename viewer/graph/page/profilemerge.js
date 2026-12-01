@@ -1,6 +1,7 @@
 /* profilemerge.js, PART C: the merge plan of loading a profile file (profile design v1.5, sections 1 and 2). A plain ES module: a leaf, no storage, no page, no clock, no module state.
    mergeProfile(current, incoming) is a pure function of two reader models. It never throws: a refusal is { ok:false, code, message }, a success { ok:true, model, counts }.
-   Nothing is keyed by a star or an id in a plain object: every lookup table is a Map. The contract and its cells live in test/profilemerge.test.mjs. */
+   Kept sections: the current one wins over the file's, and the file's others are added while their raw texts fit in KEPT_MAX_TOTAL. The reserved section local_readings (see profile.js) follows the same rule, except that it is outside that total: it takes no room from it and is never counted as over it (its own limit is held by the writer's read-back in the dry write below).
+   Nothing is keyed by a star or an id in a plain object: every lookup table is a Map. The contract and its cells live in test/profilemerge.test.mjs, those of local_readings in test/profile_fixtures.test.mjs. */
 import { MESSAGES, KEPT_MAX_TOTAL, writeProfile } from "./profile.js";
 
 const OPENED_MAX = 20;
@@ -8,6 +9,7 @@ const DEPTH_MAX = 64;
 /* marks from least to most doubtful */
 const DOUBT = ["followed", "not sure", "objected"];
 const KNOWN = ["marks", "notes", "bookmarks", "opened", "stopped", "settings", "unplaced_sky_marks"];
+const inKeptTotal = (name) => name !== "local_readings";
 
 const isPlain = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const refuse = (code) => ({ ok: false, code, message: MESSAGES[code] });
@@ -85,14 +87,17 @@ async function merge(current, incoming) {
   const kept = [];
   const keptBytes = (k) => new TextEncoder().encode(k.raw).length;
   let keptTotal = 0;
-  for (const k of current.kept) { kept.push(copy(k)); keptNames.add(k.name); keptTotal += keptBytes(k); }
+  for (const k of current.kept) { kept.push(copy(k)); keptNames.add(k.name); if (inKeptTotal(k.name)) keptTotal += keptBytes(k); }
   const blocked = new Set();
   for (const n of KNOWN) if (keptNames.has(n) && hasContent(incoming, n)) { blocked.add(n); counts.keptSkipped += 1; }
   for (const k of incoming.kept) {
     if (keptNames.has(k.name) || (KNOWN.includes(k.name) && hasContent(current, k.name))) { counts.keptSkipped += 1; continue; }
-    const b = keptBytes(k);
-    if (keptTotal + b > KEPT_MAX_TOTAL) { counts.keptOverCap += 1; continue; }
-    kept.push(copy(k)); keptNames.add(k.name); keptTotal += b; counts.keptAdded += 1;
+    if (inKeptTotal(k.name)) {
+      const b = keptBytes(k);
+      if (keptTotal + b > KEPT_MAX_TOTAL) { counts.keptOverCap += 1; continue; }
+      keptTotal += b;
+    }
+    kept.push(copy(k)); keptNames.add(k.name); counts.keptAdded += 1;
   }
   const incItems = (n) => (blocked.has(n) ? [] : itemsOf(incoming, n));
   const v = (n) => current.sections[n].v;

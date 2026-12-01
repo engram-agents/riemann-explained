@@ -1,0 +1,32 @@
+{
+  "format": "rdesk-profile",
+  "v": 1,
+  "saved": "2026-11-20T09:15:00.000Z",
+  "sections": {
+    "notes": {
+      "v": 1,
+      "items": [
+        {
+          "v": 1,
+          "id": "1a2b3c4d5e6f70811a2b3c4d5e6f7081",
+          "created": "2026-11-17T12:00:00.000Z",
+          "updated": "2026-11-18T12:00:00.000Z",
+          "anchor": { "statement": "st-zeta_symmetric", "pin": "4f2a9c1", "step": null },
+          "text": "Why is the factor \"2\" here?\nCheck the case s = 1/2 first {by hand}."
+        },
+        {
+          "v": 1,
+          "id": "99887766554433221100ffeeddccbbaa",
+          "created": "2026-11-18T07:00:00.000Z",
+          "updated": "2026-11-19T07:00:00.000Z",
+          "anchor": {
+            "statement": "st-gamma_never_zero",
+            "pin": "4f2a9c1",
+            "step": { "lang": "en", "key": "2.1", "text_sha256": "5d41402abc4b2a76b9719d911017c5925d41402abc4b2a76b9719d911017c592", "first_words": "Apply the reflection formula to both" }
+          },
+          "text": "The reflection formula: Γ(s)Γ(1−s) = π / sin(πs) — étape claire."
+        }
+      ]
+    }
+  }
+}
