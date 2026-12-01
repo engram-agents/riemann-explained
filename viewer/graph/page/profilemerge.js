@@ -81,7 +81,7 @@ function mergeKeyed(curItems, incItems, keyOf, decide, by, log) {
   return slots.map((s) => s.rec);
 }
 
-async function merge(current, incoming) {
+async function merge(current, incoming, storedUnreadableMaps = 0) {
   const counts = { add: 0, update: 0, unchanged: 0, noteConflicts: 0, marksSameTime: 0, markValueChanges: 0, openedCut: 0, keptAdded: 0, keptSkipped: 0, unreadableLeft: 0, keptOverCap: 0, unplacedSkyMarksSkipped: 0, mapsAdded: 0, mapsOverCap: 0, maps: bucket(), bySection: { marks: bucket(), notes: bucket(), bookmarks: bucket(), opened: bucket(), stopped: bucket(), unplaced_sky_marks: bucket() } };
   const sections = {};
 
@@ -126,7 +126,7 @@ async function merge(current, incoming) {
     return "unchanged";
   }, counts.bySection.bookmarks) };
 
-  /* maps: key = id; the newer updated wins whole, and at the same instant the lower canonical text [stars, name] wins, so the load order never decides. Nothing here removes a map. If the maps new to this computer would take the total over MAPS_MAX, none of them is loaded (none chosen silently) and the number left out is counted; the maps already held still update. */
+  /* maps: key = id; the newer updated wins whole, and at the same instant the lower canonical text [stars, name] wins, so the load order never decides. Nothing here removes a map. If the maps new to this computer would take the total (the maps held, plus the stored keys that hold no valid map, plus the new ones) over MAPS_MAX, none of them is loaded (none chosen silently) and the number left out is counted; the maps already held still update. */
   {
     const by = counts.maps;
     const held = mapsOf(current);
@@ -134,7 +134,7 @@ async function merge(current, incoming) {
     const heldIds = new Set(held.map((m) => m.id));
     const fresh = new Set();
     for (const m of fileMaps) if (!heldIds.has(m.id)) fresh.add(m.id);
-    const over = held.length + fresh.size > MAPS_MAX;
+    const over = held.length + storedUnreadableMaps + fresh.size > MAPS_MAX;
     if (over) counts.mapsOverCap = fresh.size;
     const canonical = (m) => JSON.stringify([m.stars, m.name]);
     const list = mergeKeyed(held, over ? fileMaps.filter((m) => heldIds.has(m.id)) : fileMaps, (m) => m.id, (slot, it) => {
@@ -221,10 +221,13 @@ async function merge(current, incoming) {
 const isKeptEntry = (k) => isPlain(k) && typeof k.name === "string" && typeof k.raw === "string";
 const isModel = (m) => isPlain(m) && isPlain(m.sections) && Array.isArray(m.kept) && m.kept.every(isKeptEntry) && isPlain(m.sections.settings);
 
-export async function mergeProfile(current, incoming) {
+/* options is optional: { storedUnreadableMaps } is how many stored rdesk.v1.map.* keys hold no valid map (the store's report.unreadableMaps); the 50-map cap counts them as startMap does. Anything that is not a non-negative safe integer (a missing or non-object options, a negative, a fraction, a string, null, NaN, Infinity) is treated as 0, so a call with two arguments behaves as it always did. */
+const unreadableMapsOf = (options) => (isPlain(options) && Number.isSafeInteger(options.storedUnreadableMaps) && options.storedUnreadableMaps >= 0 ? options.storedUnreadableMaps : 0);
+
+export async function mergeProfile(current, incoming, options) {
   try {
     if (!isModel(current) || !isModel(incoming)) return refuse("bad-input");
-    const r = await merge(current, incoming);
+    const r = await merge(current, incoming, unreadableMapsOf(options));
     /* a dry write with the real writer and the longest header Save can write: the same limit as Save, no separate estimate; the text is thrown away */
     const w = writeProfile(r.model, { saved: "2026-01-01T00:00:00.000Z", writtenBy: "x".repeat(80) });
     if (!w.ok) return refuse(w.code === "too-big-to-save" ? "too-big-to-save" : "bad-model");
