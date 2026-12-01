@@ -2,7 +2,7 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "cf25c7d8c4b7e76142368f19f5f1b7ebf2d0cdd790c5dc4110edb5e9d613b5fe",
+  "order": "7bd7a5c959f0e5288fdfbd7de3889d42841ee4ef0d40cf7c15e5a20c3b7dbba4",
   "steps": [
     "812e1854159b5a26f33544b96e2f03a134deb43819ab879d8c2b1d0e8a93e9ed",
     "fb5e27468362ef28d6444aae7f45bc00d454d695033c80d95e4fd96eef979367",
@@ -10,9 +10,9 @@
     "54485e26c2db8c4b29b568e28b045a29bce9ba0b6a48e4a871c959fcd45db3a0",
     "b342f96a38529d3d8a97c542c190a360eb88c2ee54d535192e2a6c0896a0f277",
     "52d96e30fc10f0fe55c8bfc829d2a46375df1c4d8f01029535f3d219fb05702c",
-    "c0399566e84404d0fc3184efbb7bdd726fdaa138c2813872e74215235427c29f",
-    "b984185da6ba63e804e8065a92f731297e03af7e3167aa4c7662ba3b2f7701ab",
-    "2bc75b79ba0727d839acfb68754e86a49fb5d148a6b00fce920235265e6a0276"
+    "8a2ec2519b158157f33a54b7af51d18c283bb16fd7a153fd4eda3b753222ad95",
+    "3b80827a9c6dfba02720bcd2c13727c17e87f7d4d4a08aa6331eca436fbe7d11",
+    "33001e8bed72376df6123196feb176ecddac4f3d8de1f76f1c3a0d4741826755"
   ],
   "uses": [
     "40920408df2764695f613663cfb564b7759fef3e18fbbc20ff50ffe1e28fb879",
@@ -20,17 +20,18 @@
     "18a71a15b8d56083dfe4f67eb6cf866ab103b809d8d08f45c2d9da77e250776f",
     "cd67e6992d54847993225854064aa3db69e3297ca97769ed8733c3de503071be",
     "2a3b8b26dd126526d2bd54952254cd421ef84454dd2a464f632f88bef694e6d1",
-    "90701e44a7369a0a63c61e48199d7658bcd0f3e4a4fe508683aa4e7b07b0eaf4",
-    "3815d82ea6f8010b18ac22df542b94e465179e31394cf2fe9b2d644966ad4d50",
+    "479b58ec1ead76681ebdd4e93c4256694851241a631fed1e17203a5de88162ff",
+    "e208ccd4867bdd5c2f567b569eb5d047c8f7bed9fff3f0d3cb81c7d22b9befb2",
     "a93df99698d0f75b0c1472dafb1626ef07277bdab1c9d53bf81d3d053665d11e",
-    "d59e34a56dd72a10f9a395ee824de7dd63b147d38f71b2eeb5c53877e1adeea9",
+    "23266ccb466aa11cf53e97cf95ab6ec56c0eaf267a85e6bba5e5cfbfb6dbcf52",
+    "09c0eef6884c3138c8903f21788f44ccf15d7cdc7e753f313484b515eebd9c08",
     "21be82a7840c9995e2604574d29373717a142b6582ef5c7c0589bfadb4e791ae",
     "62d7d22802afe41ecef50b0e99c67d1dfe4411c7ebaeba48ca637cbfeae95448",
     "1e9f4f1589fef3a6e6e916597e28fa22235010be60de05b202f78ff0a68eeb50",
     "456ed95c91c4011573e26b61eb5769d56d8d16f93cd22db0b7dc8dee26ff28ec",
     "0961736fa55b499d99ecf787f65e52f91ee388458a4d085145ebd8c04383cfd6",
     "70f087b0aa2eda198f0e0d45f3c781dc7a34d32fc5edbff0966daa95120ca322",
-    "7f1e646701596d0ea66f414d865cc88b50cd24310f6876e3e9a9a5bffb9d6d69",
+    "8a3124db1e5255d7465b7a7aed40c2b881040906ea9b82d29fa55ad00f89cac4",
     "2919f8759a1c9e0849d276209651c8f86ccd9c55825460ca99961633dc37cc84",
     "529b7671c3e0e6d5206f856bf58641720eb903e282facbe9c9049ecbff4c4907",
     "42916cf4313fe27c5ecf323d1cc40d54950570df2832bc92439706f33fe87f06",
@@ -38,17 +39,17 @@
     "ef98e46608564915efe9a5c5ea57f03d9fbd532d965b5e808ec7a160cf0a3eaf",
     "cc685391654ff918fc0571be3bb043c87aa622bcb5d0a48b8dcf8c06b9c57893",
     "afc44d2dcd9a056ef9cf7f4ef9e25bf25d614473c258363883fb8f379829f0a7",
-    "93defcfa72af2a6fbd24efae680ce65ff2157b65216ae0849cb6fb336fd27f57"
+    "aa9d589ba705b291fc451c85cce56d2edecb3d9c89b8d94f70dbd58d4cf7eaf9"
   ],
   "not_opened": [
     "44937fa058cb18fc452e61186b002215abdd1ee737bc0a00a6cf058d3b75c1a4",
     "6d505d14e6ac2afb4af23fba4cbe57ebd42467b7336617ef0b510ad8e2abbaff"
   ],
   "about": "c3c010a0b64374c18142c1671e56e515610d402891864292ab90f11f8ab90a94",
-  "statement": "Let D be base data of rank n, c a common multiple of its stabiliser orders, and Q_j (j ∈ J) places off base level with tame generators γ_j. Let ρ_z, for systems z, be its Galois representation twisted by an ℓ-adic-integral character χ with χ(γ_j) = 1, with integral characteristic polynomials. Let δ_i be functions, λ_k ℓ-adic integers, δ₀ = ∏_k (λ_k − δ_{i_k}), n₀ = ∏_k λ_k, z₁ in a set 𝓧. Suppose base systems congruent to z₁ with δ₀ ≠ 0 have root chains at the Q_j, 2 n! (n₀ c²)^{#J+1} ∣ ℓ^ν, and for a scalar m every trace ideal of the ρ_z has a common Ribet element for the δ_i at z₁ with coefficient r, v_ℓ(m r) ≤ B. Then one s has v_ℓ(m s(z₁)) ≤ B and, for natural h and base-level forms l, y with h l integral, y supported on 𝓧 and agreeing with l where δ₀ ≠ 0, h c diagOp(s) y is integral.",
+  "statement": "Let D be base data of rank n, c a common multiple of stabiliser orders, Q_j, j ∈ J, Taylor–Wiles places for ℓ^ν off base level with tame generators γ_j. Let ρ_z, with integral characteristic polynomials, be a system z's Galois representation twisted by an ℓ-adic-integral χ, χ(γ_j) = 1. Let δ_i: systems → ℚ̄_ℓ, finitely many ℓ-adic integers λ_k, δ₀ = ∏_k (λ_k − δ_{i_k}), n₀ = ∏_k λ_k, z₁ ∈ 𝓧. Suppose base systems congruent to z₁, δ₀ ≠ 0, have root chains at Q_j, 2 n! (n₀ c²)^{#J+1} ∣ ℓ^ν, and for scalar m and bound B each trace ideal of ρ_z has a common Ribet element for the δ_i at z₁ with coefficient r, v_ℓ(m r) ≤ B. Then one s has v_ℓ(m s(z₁)) ≤ B and, for natural h and base-level forms l, y with h l integral, y supported on 𝓧, agreeing with l where δ₀ ≠ 0, h c diagOp(s) y is integral.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "9e543a0e04c4b93ca2a9de12465e9b456cc6ac48430c8ad00690910e3b1dd16b"
+    "sha256": "17042409cbd21b312cdf6a8b79ed0d6b2c75e37b3e734a1e47f1e3e3dd2a2cfe"
   }
 }
