@@ -2,7 +2,7 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "538d83b4beb6ca3397afba808d122ce48ac704fd1859a680e86f770c6268507a",
+  "order": "fb28463cddb287327c05d03806000630cdfe02e200530db5cb74ecebe4da74c9",
   "steps": [
     "7964dd010fedfb5c3fdc2db857ef1daec7a8a4ead7e61ece0e146cc05178fea9",
     "4810913c8bddcced3e276f148751780228951dfe76d34c3ace896736a8fbecc6",
@@ -10,29 +10,32 @@
     "68da93544e27abc7c45a9c26cfc84a507edccee8421f35c6aa49baa86d6e4e57",
     "490bfa625862ea94dfae3de12ddb5e8a91b2eb566c94c2b066ae1f9b13f63aa2",
     "b2ce0304f40e54a67d6948c75feb6bdebdffc7e7fe81dc355824cc33fe6ff157",
-    "a233ef9cd1b129fda94f4d4686f7b98fc9d33527fa89b5eb1e00bd87ae888e18"
+    "d76a925825833225ab8274b64d2c9825520acb209c5f6d05784a0ffaa7674c64",
+    "1c8c1a669c1291493d78f9c7602ab4b67b50f5c58fcd47201aa03b2dfd1ec1f8",
+    "89c6481d9656c5c7c748941d322b433aaa7d76a9daa96eb5b530d546ce20d313"
   ],
   "uses": [
     "2753e9bfca7e47e17ddf8505455063cb0069976fae650268ac2f582dccf74e09",
-    "26e2e813fd41218120f0be64d9ef94e099b307346bdd7d0f90e67ce9bddf002f",
+    "dea8cf598f8c779b4773eb9cbb69ead419b0445067561ddec688847658078da3",
     "50200e981a5db03437a1ae86d918a17ce57eedfb5d55bc23f7247575055f9760",
     "f3aee246f364f2af22166d6fd1f8a89ec0c92432d2c9b7282d51daec74631b63",
-    "5e143341f186c758edfaa810d95c3b12a7e21b271fab70ac8a070a3048f556e6",
-    "70478a9ee1052b7e25ad1dbb3a54c50dfdf1b3027dee576d82cf3732ebbb5356",
+    "59cc919a87198fc7e28ba35a1cd5acfb4b940e944e0ffddb0db0e13ddf67d8e6",
+    "592ab0aa9ee927999f077dfd48d18103a05f29139754bab872d7c4219aafd7b0",
+    "a6ac57232a82a854ebd96b47ffb08823d580c99f5b1d6ec63cd9df4f7690deeb",
     "8357cf6acdd66216d92d7bdbe333161954a0cb88983aa62e5d7ea27a9247ad78",
     "8a99131d22f5932ed0ef1d15287929934517745cd8778f9a327b757dc178250f",
     "d91d56522b8ff26f7cc593a380db38160d49498c4deb411b4b943764769475d6",
     "f4ca77af85ef4027d13f7316b8394d648f5249d78ca73d03030c5f5e63afe93d",
     "0b1b23920d9d6009b997cfa75273b70044589537b252da454205ed922d570061",
-    "3a1809f654ae812efd2f21fc5a84aac63824945053574d17c11aebac9a1bcd67",
+    "0f3327837bd483790b0b541028206bb7b559c4a0e09f426993fdf509b78a9548",
     "b8f33d354b8003499a463ce41096d82d81e485e076560c4648e04da005640d40",
-    "d3296f2a297e409df2f0ef87f38217bcde6834e438a68c7703cce604db4fa4a3"
+    "f7ed00a3e1edca5435839083cb8040672d901c2e6ae368c9cfc6f1bad62cbf28"
   ],
   "not_opened": [
-    "b92f3ecdf0129db35ade70d3d00c8042a03abdfc4e85fe3feb2c2b82a56cfa56",
+    "8e9c02107a5592d144b70728ae0a092b966d703f8356590e72a26a600eeb32c8",
     "6346580ef523a6911682c0083fc99a5925fe06d83f00fbefb36d9c302b803d98"
   ],
-  "about": "65423ced6352b81f720f5fc47f9de93599f850b67b7d645a1197351642df704f",
+  "about": "c7fcb42a6ff3a103b7a7c66872787ecf2e0eebdc2d4f296ad52dbeb4fa8dee61",
   "statement": "Let p be a prime, k an algebraically closed field of characteristic 0 with an embedding in ℚ̄_p, R a commutative ring with k an R-algebra, Y a scheme over R whose points in k-algebras have an atlas of dimension n, and L a line bundle with finitely many sections that embeds Y in projective space over R. For a k-point z₀ and a finite set T of k-points of Y there are a functor W from k-algebras to sets and a map j from W to the points of Y such that the Hodge–Tate map λ_n of weight n does not kill the pull-back of the point class [z₀] along j, while the pull-back kills [z] for every z ∈ T with [z] ≠ [z₀]. Point classes have degree n and live in the Hodge cohomology of the free abelian group on the points of Y; pull-back goes through the map j induces on free abelian groups.",
   "statement_compared": {
     "by": "Borges",
