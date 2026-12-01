@@ -258,8 +258,8 @@ test("M6 a mark is written before its pair is recorded", () => {
 
 const SCENE = () => live({ ["Name.s0|" + H]: "follow", "Name.s1|node": "follow", "Other.x|node": "object" }, ["B.b", "B.c"], { 1: "objected", 2: "understood", 3: "in progress", 4: "not sure" });
 const cleanRun = () => { const s = SCENE(); const r = open(s); assert.equal(r.pageMigration.ok && r.skyMigration.ok, true); return s; };
-test("M6 control: the scene writes page marks, bookmarks, the seen set, sky marks, the unplaced record and the seen set again", () => {
-  const s = cleanRun(); assert.equal(s.calls, 10); assert.deepEqual(unplaced(s).marks, { 1: "objected", 3: "in progress" });
+test("M6 control: the scene writes page marks, bookmarks, the seen set, the seen set with the held sky pair, sky marks, the unplaced record and the seen set again", () => {
+  const s = cleanRun(); assert.equal(s.calls, 11); assert.deepEqual(unplaced(s).marks, { 1: "objected", 3: "in progress" });
   assert.deepEqual(seen(s).sky, [["1", "objected"], ["2", "understood"], ["3", "in progress"], ["4", "not sure"]]); assert.deepEqual(seen(s).skyOwed, []);
 });
 test("M6 quota at EACH write, one write refused: ok:false, no throw, and a later run with room ends in the same state as one clean run", () => {
@@ -267,7 +267,8 @@ test("M6 quota at EACH write, one write refused: ok:false, no throw, and a later
   for (let n = 0; n < clean.calls; n++) {
     const s = SCENE(); s.fail = (_k, i) => i === n; const r = open(s);
     const bad = [r.pageMigration, r.skyMigration].filter((x) => !x.ok);
-    assert.ok(bad.length >= 1, "write " + n); for (const x of bad) assert.equal(x.code, "storage-full", "write " + n);
+    /* write 6 is the sky's early write of the seen set: refused once, the last write makes up for it */
+    if (n === 6) { assert.equal(bad.length, 0); assert.equal(s.snapshot(), clean.snapshot()); } else assert.ok(bad.length >= 1, "write " + n); for (const x of bad) assert.equal(x.code, "storage-full", "write " + n);
     s.fail = null; const again = open(s); assert.equal(again.pageMigration.ok && again.skyMigration.ok, true, "retry " + n);
     assert.equal(s.snapshot(), clean.snapshot(), "write " + n);
   }
@@ -315,7 +316,7 @@ test("M6 marks landed but the seen set could not be written: the next run decide
   assert.equal(open(s).pageMigration.ok, false); assert.equal(s.getItem(SEEN), null);
   marksOf(s).clearMark("C.c"); s.fail = null; s.log = [];
   const r = open(s); assert.equal(r.pageMigration.ok, true); assert.equal(r.pageMigration.marks.copied, 1);
-  assert.deepEqual(s.log, [["set", MARK_PREFIX + "C.c"], ["set", SEEN]]); assert.deepEqual(words(s), [["A.a", "followed"], ["C.c", "objected"]]);
+  assert.deepEqual(s.log, [["set", SEEN], ["set", MARK_PREFIX + "C.c"], ["set", SEEN]]); assert.deepEqual(words(s), [["A.a", "followed"], ["C.c", "objected"]]);
 });
 
 /* ---------------- S ---------------- */

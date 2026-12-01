@@ -7,7 +7,7 @@
    A new page pair meeting a stored mark: with the SKY_SENTINEL time, the page word replaces it whatever the two words are, and the mark gets SENTINEL (so it is written also when the words are the same); with the SENTINEL time and another word, the more doubtful word wins (objected, then unsure, then followed), so the order of two page words does not matter; with any other time, it stays. Both stamps are matched as exact text. A copied bookmark gets SENTINEL; a stored bookmark stays as it is. A stored mark or bookmark that marks.js cannot read is never touched and its pair stays undecided.
    An old record that does not parse or has the wrong shape gives nothing and is reported. An entry that cannot become a mark is counted on every run and never recorded.
    THE SEEN SET is {"v":1,"page":[[address,word]],"bookmarks":[name],"sky":[[index,word]],"skyOwed":[[index,word]]}, each list sorted. It is this browser's bookkeeping and no part of a profile. "sky" and "skyOwed" belong to skymigrate.js. A stored value that is not exactly this is NOT an empty set: nothing is copied and it is never overwritten.
-   ORDER OF WRITES: a mark is written before its pair is recorded. After a failed put, the pairs already decided are still recorded when that can be done. If the seen set cannot be written, the report counts them in notRecorded and the next run decides the same pairs again: a mark that is still there is not written again, but one removed in between comes back. That lasts as long as the seen set cannot be written.
+   ORDER OF WRITES: first every pair and bookmarked star that needs no put is decided, and the seen set is written with them; then come the puts, marks before bookmarks; a pair that needs a put is decided only when its put has landed; the seen set is written again at the end. So a failed put, or a put that leaves no room for the seen set, does not leave a pair that needed none undecided (when the first write of the set fails as well, the last one tries again). The first failed put ends the puts: a pair still waiting for one stays undecided, and is new again to the next run even if the reader has meanwhile removed the mark it was to replace. After a failed put, the pairs already decided are still recorded when that can be done. If the seen set cannot be written, the report counts them in notRecorded and the next run decides the same pairs again: a mark that is still there is not written again, but one removed in between comes back. That lasts as long as the seen set cannot be written.
    A seen-set write is read back. A damaged first write is removed; a damaged later write is undone by putting the earlier set back, and if that fails too the damaged value stays, which stops both migrations (better than forgetting what was removed).
    run() never throws: it answers { ok, marks, bookmarks, pending, notRecorded } (and code, message when ok is false). notRecorded is the number of pairs and bookmarked stars that this run decided and that are not in the stored seen set when it ends (all of them when the set cannot be read back); it is 0 when all were recorded or nothing was new. A decided pair counts whether or not it needed a put. marks and bookmarks are { copied, skipped, unreadableStored, recordUnreadable }; copied counts the puts of this run. An unreadable old record does NOT make ok false: the caller reads recordUnreadable. pending lists the addresses of new page marks that this run did not get decided. */
 import { createMarks, isAddress } from "./marks.js";
@@ -166,33 +166,45 @@ export function createPageMigration(options) {
       pending = new Set(markWork.map((w) => w.address));
 
       const decidedMarks = [], decidedBookmarks = [];
+      const decided = { page: decidedMarks, bookmarks: decidedBookmarks };
       let error = null;
       try {
         const marks = createMarks({ storage });
         const held = new Map(markWork.length > 0 ? marks.listMarks().marks.map((m) => [m.address, m]) : []);
+        /* first, everything that needs no put is decided */
+        const markPuts = [], bookmarkPuts = [];
         for (const w of markWork) {
           const now = marks.markState(w.address);
           if (now === "unreadable") { report.marks.unreadableStored += 1; pending.delete(w.address); continue; }
           const cur = held.get(w.address);
           /* a sky-stamped mark gives way to any page word; a page-stamped one only to a more doubtful word */
-          if (now === "none" || (cur && (cur.updated === SKY_SENTINEL || (cur.updated === SENTINEL && DOUBT.indexOf(w.state) > DOUBT.indexOf(cur.state))))) {
-            marks.putMark(w.address, w.state, SENTINEL);
-            report.marks.copied += 1;
-          }
-          decidedMarks.push(w.pair);
-          pending.delete(w.address);
+          if (now === "none" || (cur && (cur.updated === SKY_SENTINEL || (cur.updated === SENTINEL && DOUBT.indexOf(w.state) > DOUBT.indexOf(cur.state))))) markPuts.push(w);
+          else { decidedMarks.push(w.pair); pending.delete(w.address); }
         }
         for (const name of bookmarkWork) {
           const now = marks.bookmarkState(name);
           if (now === "unreadable") { report.bookmarks.unreadableStored += 1; continue; }
-          if (now === "none") { marks.putBookmark(name, SENTINEL); report.bookmarks.copied += 1; }
+          if (now === "none") bookmarkPuts.push(name); else decidedBookmarks.push(name);
+        }
+        /* and recorded before the first put; if this write fails, the one at the end tries again and reports */
+        if (markPuts.length + bookmarkPuts.length > 0 && decidedMarks.length + decidedBookmarks.length > 0) {
+          try { recordSeen(storage, decided); } catch (_e) { /* reported by the last write */ }
+        }
+        for (const w of markPuts) {
+          marks.putMark(w.address, w.state, SENTINEL);
+          report.marks.copied += 1;
+          decidedMarks.push(w.pair);
+          pending.delete(w.address);
+        }
+        for (const name of bookmarkPuts) {
+          marks.putBookmark(name, SENTINEL);
+          report.bookmarks.copied += 1;
           decidedBookmarks.push(name);
         }
       } catch (e) {
         error = e;
       }
       /* after the puts, and also after a failed one: only what was decided is recorded */
-      const decided = { page: decidedMarks, bookmarks: decidedBookmarks };
       try { recordSeen(storage, decided); } catch (e) { notRecorded = countUnrecorded(storage, decided); if (error === null) error = e; }
       return answer(error);
     } catch (e) {

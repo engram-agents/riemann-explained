@@ -1,13 +1,13 @@
 /* skymigrate.js: migration "v0" of the sky page's own marks (key sky.marks, keyed by star INDEX) into the Reader's Desk marks store, and openMarks, the one entry point that runs the page-record migration (pagemigrate.js) and then this one. A plain ES module: it imports marks.js and pagemigrate.js; no timers.
    What it touches: the storage object it is GIVEN, nothing else; no network door and no page access. A migration decides once, when it is made, whether it was given its data (an array of names and a 64-hex hash string): if not, run() waits (reads and writes nothing) and never re-reads its options, so a page that gets its data later makes a NEW migration (openMarks does, on every call). It reads sky.marks and never changes or removes it. That is load-bearing: an entry that is not kept (a shape the sky never writes, an over-cap map, a record the store already holds) survives only in sky.marks, so nothing else may clear sky.marks.
    EVERY CALL RUNS (the sky page goes on writing sky.marks). The seen set of pagemigrate.js holds the (index, word) pairs already decided, apart from the page pairs; a decided pair is never acted on again, so a mark removed through marks.js stays removed. SUNSET: the re-run stays until release 0.3, then becomes run-once.
-   It writes only marks (through marks.js), UNPLACED_KEY and the seen set. A mark is written before its pair is recorded. A run with nothing new writes nothing.
+   It writes only marks (through marks.js), UNPLACED_KEY and the seen set. A mark is written before its pair is recorded. First every pair that needs no put (its star holds a mark) is decided and the seen set is written with those pairs, the held ones listed in skyOwed too; then come the puts, then the unplaced record, then the seen set again. So a failed put, or one that leaves no room for the seen set, does not leave a held pair undecided (when the first write of the set fails as well, the last one tries again). A run with nothing new writes nothing.
    It places marks only when the build's node_order_sha256 is beta 0's (BETA0_SHA) and names is an array: index -> names[index], understood -> followed, not sure -> unsure, objected -> objected, time SKY_SENTINEL (older than every real mark and than SENTINEL, the time of a page-record mark: pagemigrate.js says how the two stamps meet), step null.
    A sky mark NEVER overwrites a mark the store already holds (a mark with the same word and the SKY_SENTINEL time counts as this migration's own work; the same word with any other time, the page stamp included, is held). Everything it cannot place goes into UNPLACED_KEY exactly as read (raw key, raw value); "in progress" is never a mark, so it is kept raw too.
    DECIDED, so recorded: a pair that was placed; a pair whose star holds a mark, whether or not the unplaced record can take it; any other pair once the unplaced record holds it. NOT recorded, so tried again on every run: every pair under a hash that does not match; a pair that is neither placed nor held and that the unplaced record cannot take.
    THE UNPLACED RECORD is written only when the key is missing or holds a record with no marks. A record with marks is never changed (it may be another browser's, loaded from a file). An entry counts as kept by such a record only when the record is usable, names the same build, and holds that index with that word. "in progress" is never placed under any build, so for it a usable record with no build hash, or with beta 0's, counts too. This holds also when the entries offered are over a cap and nothing can be written. In a report, unplaced counts the entries offered in this run that the record holds when the offer ends; notKept counts the offered ones that the record does not keep, and the entries of a shape the sky never writes. While a pair is deferred nothing is offered. An entry already decided is in neither count; so a held one that the record could not keep is counted by the one run that decides it, and an entry that stays undecided is counted again by every run that offers it (one of a wrong shape, by every run).
    If a held pair is recorded before the unplaced record could be written (a failed put), it is listed in skyOwed and a later run with the right data still offers it to the record.
-   openMarks passes the page migration's pending addresses as defer: a sky pair for one of them is left undecided, and the unplaced record waits with it, so the sky's word does not stand where a page mark whose put failed is still to come, and the pair can still reach the record once that mark is there.
+   openMarks passes the page migration's pending addresses as defer: a sky pair for one of them whose star holds NO mark is left undecided (one whose star holds a mark is decided as held, never as the sky's own work, since a page mark is still to come there), and the unplaced record waits with a deferred pair, so the sky's word does not stand where a page mark whose put failed is still to come, and the pair can still reach the record once that mark is there.
    Every storage call that can throw is guarded; run() never throws: a failed run answers { ok:false, code, message, notRecorded }. Every answer, a waiting one too, has notRecorded: the pairs this run newly decided that are not in the stored seen set when it ends (all of them when the set cannot be read back), else 0. A skyOwed entry that could not be cleared is not one of them: its pair is already recorded. */
 import { createMarks, isAddress } from "./marks.js";
 import { createPageMigration, readSeen, recordSeen, countUnrecorded, pairKey, failure, SENTINEL, SKY_SENTINEL } from "./pagemigrate.js";
@@ -140,19 +140,29 @@ export function createSkyMigration(options) {
           const marks = createMarks({ storage });
           const held = new Map(marks.listMarks().marks.map((m) => [m.address, m]));
           const counted = new Set();
-          for (const { k, word, address } of valid) {
-            if (defer.has(address)) { deferred += 1; continue; }
-            const state = WORDS[word];
-            const cur = held.get(address);
+          /* a pair whose star holds a mark (own: the sky's own work) or has just been given one */
+          const decide = ({ k, word, address }, own) => {
             const pair = pairKey(k, word);
-            if (cur ? cur.state === state && cur.updated === SKY_SENTINEL : marks.markState(address) === "none") {
-              if (!cur) { marks.putMark(address, state, SKY_SENTINEL); held.set(address, { address, state, updated: SKY_SENTINEL }); }
-              if (!counted.has(address)) { counted.add(address); placed += 1; }
-            } else {
-              keep(k, word); /* a held mark, readable or not, is never touched */
-              heldNow.push(pair);
-            }
+            if (own) { if (!counted.has(address)) { counted.add(address); placed += 1; } } else { keep(k, word); heldNow.push(pair); } /* a held mark, readable or not, is never touched */
             decided.push(pair);
+          };
+          /* first, everything that needs no put is decided: every pair whose star holds a mark, deferred or not. Only a pair whose star holds nothing is deferred, or waits for a put */
+          const puts = new Map();   /* address -> the pairs that wait for its put, the lowest index first */
+          for (const x of valid) {
+            const cur = held.get(x.address);
+            if (cur || marks.markState(x.address) !== "none") decide(x, !!cur && cur.state === WORDS[x.word] && cur.updated === SKY_SENTINEL && !defer.has(x.address));
+            else if (defer.has(x.address)) deferred += 1;
+            else if (puts.has(x.address)) puts.get(x.address).push(x);
+            else puts.set(x.address, [x]);
+          }
+          /* and recorded before the first put, the held ones as owed; if this write fails, the one at the end tries again and reports */
+          if (puts.size > 0 && decided.length > 0) {
+            try { recordSeen(storage, { sky: decided, skyOwed: heldNow }); } catch (_e) { /* reported by the last write */ }
+          }
+          for (const [address, waiting] of puts) {
+            const state = WORDS[waiting[0].word];
+            marks.putMark(address, state, SKY_SENTINEL);
+            for (const x of waiting) decide(x, WORDS[x.word] === state);
           }
         }
         /* the unplaced record. While a pair is deferred it is not written: written now, it could not take that pair later */
@@ -164,7 +174,7 @@ export function createSkyMigration(options) {
           unplaced = keptEntries.length;
           notKept += pairs.length - unplaced;
           /* under another build nothing is recorded: those pairs stay open for a call with the right data */
-          if (hashOk) { for (const [k, v] of keptEntries) decided.push(pairKey(k, v)); paid = owed; }
+          if (hashOk) { for (const [k, v] of keptEntries) decided.push(pairKey(k, v)); paid = [...owed, ...heldNow]; } /* this run's held pairs were listed as owed if they were recorded early */
           settled = true;
         }
       } catch (e) {

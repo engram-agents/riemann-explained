@@ -241,12 +241,12 @@ test("R4 sky: when the seen set cannot be read back, an owed pair that was alrea
   const r = createSkyMigration({ storage: s, names: NAMES, nodeOrderSha256: BETA0_SHA }).run(); assert.deepEqual([r.ok, r.notRecorded], [false, 1]);
 });
 
-/* one scene, ten writes: 0..2 page marks, 3..4 bookmarks, 5 the page's seen set, 6..7 sky marks, 8 the unplaced record, 9 the sky's seen set */
+/* one scene, eleven writes: 0..2 page marks, 3..4 bookmarks, 5 the page's seen set, 6 the sky's seen set with its held pair (before its puts), 7..8 sky marks, 9 the unplaced record, 10 the sky's seen set */
 const SCENE = () => live({ ["Name.s0|" + H]: "follow", "Name.s1|node": "follow", "Other.x|node": "object" }, ["B.b", "B.c"], { 1: "objected", 2: "understood", 3: "in progress", 4: "not sure" });
-const ONCE = [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [5, 0], [0, 0], [0, 0], [0, 0], [0, 4]];
-const FULL_FROM = [[0, 0], [1, 0], [2, 1], [3, 1], [4, 1], [5, 1], [0, 1], [0, 2], [0, 3], [0, 4]];
-test("R4 control: the scene is still ten writes", () => { const s = SCENE(); open(s); assert.equal(s.calls, 10); });
-for (let n = 0; n < 10; n++) {
+const ONCE = [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [5, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 3]];
+const FULL_FROM = [[0, 0], [1, 0], [2, 1], [3, 1], [4, 1], [5, 1], [0, 1], [0, 0], [0, 1], [0, 2], [0, 3]];
+test("R4 control: the scene is eleven writes", () => { const s = SCENE(); open(s); assert.equal(s.calls, 11); });
+for (let n = 0; n < 11; n++) {
   test("R4 write " + n + " refused once: notRecorded is " + ONCE[n].join(" and "), () => { const s = SCENE(); s.fail = (_k, i) => i === n; assert.deepEqual(lost(open(s)), ONCE[n]); });
   test("R4 storage full from write " + n + ": notRecorded is " + FULL_FROM[n].join(" and "), () => { const s = SCENE(); s.fail = (_k, i) => i >= n; assert.deepEqual(lost(open(s)), FULL_FROM[n]); });
 }
