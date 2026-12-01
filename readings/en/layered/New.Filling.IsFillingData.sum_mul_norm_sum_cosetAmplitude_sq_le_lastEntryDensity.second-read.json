@@ -1,0 +1,43 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "281841142c7bfb609e5e15a5f0063635a5d5e99e22c1ea1fe29e588f91915a95",
+  "steps": [
+    "99be0cc81de7da3eb876a7db46a1253cb46e63eac3284784cdbdc7a1e4142474",
+    "36c9829ff8baca880b42d63fcea08a1c2b3ee9f6df9357a6ac1f445143dfb534",
+    "53acb75dda9b6214b798898a45f3d255593aefd197ae18785f228de87ef77cdf",
+    "465b9ad9d462e46177ca56a5c30c0a4107f82326ff8636fde8e0fb025c03c986",
+    "cb1ed2716246df9818f97befd98e9ad8845ee5b46438e5c7e194835bd224d5f9"
+  ],
+  "uses": [
+    "dd9eca55f7f9a8cc56e1d2f1d1f1d2f3de96db65d03c8228054813379b8cdbb9",
+    "d7a87c3d66a08c5fccfc808a2ed085057524b75562c8ae5593a9423efed9721b",
+    "d63400a093f9ee02a586373813c37a5eeba985051c804e6dcab04e8280df90a6",
+    "b3abf30cbc86a36f342f9624f49a5e9403dd83ccb5581f2ddddf3421c10cb8c6",
+    "e5c7e830a41d9c1ba2a576dcb46509310471b0cc6d0ee47207c6670125dd45ad",
+    "431e4cfd20971278f5d704380488a229e63dcba314adf11557f191ab42daa926",
+    "bc9096566fe1193266eed46a8aef0a56545cc73700a9db2cd49892cb5e3068b7",
+    "dcb8ed8eefc2840e3bb3ec8bbe11f118cfa4b6a33b150417527070585bb46058",
+    "cb5b106d2b991f70c27b5185548a2d3a0eb7aba2e4f74fa157466b30922c06a4",
+    "f8d26884d00029dbac251d0ef157970dcfce11dc1f4c9b4e98f5edc50a8b15d8",
+    "c490002ddb4f54f3ad728f8504a0911f84e67800d69426d2e5fe2b29c1739442",
+    "2fb25350b46cb2a9e141d724aade8313fbbe57d8f8bcc91d3a1621ce9dc38707",
+    "0e193489467ee0992331a03f739ea3c53001dcca0368fb7d77f0f3b5cb7cbf92",
+    "fcabb9db73de9eb89ad8e4a5ae0889d72bee08d8bcc0e6663e3f6c5add30ecf6",
+    "ba84e2e679ff5a73084a38f64f7373591e496927995592e016a77cbc60080a75",
+    "df60d88a9dfc47a00a6591c8e2c0fa3e167dba30ac270658b246dd66f8b264c9",
+    "eed25a8e9498139b0e2fb2d40a24743182b0205222cbc0adc75ca283191a61b6"
+  ],
+  "not_opened": [
+    "5bbeb1d3a1e53ac4bf723a61253a1d1b6647ee8db90147de4a2987f1864efd8d",
+    "9ae9d4370cae5af7af647bb56b533fd2862caf4058f1e0bb217fe61d46e2b386"
+  ],
+  "about": "ce0932a810c67f4c6a8b696da0a31d76400d50a1d41b89bb9a991c2dc3617a9a",
+  "statement": "Let S be an admissible filling over a CM field E (Weil data), 1/M, 1/N, the lattice basis and inverse integral off a finite place set T; G a filling datum at T; Y between its congruence group and integral points; W the Bessel function or cut. Take finitely many (≥ 1) distinct labels (c_i, c′_i, reduction of κ_i, σ_i), σ_i in the floor group with last frame product τ, |τ|_v > N at the infinite places, κ_i in Y at T, translates integral off T, and heads η_p: τ at ϱ, earlier entries and inverses integral off T. If R is the Gram matrix of ρ_p × the orbital integrals of W at w_p σ_i and ρ_p times the head density is r (∏_v (|τ|_v² − N²))^((k−1)/2), then Σ_i r² |Σ_p (coset sum at w_p σ_i)|² ≤ (1 + b⁻⁶) · scaledSiegelConst · Re Σ_{p,q} R_pq · (last entry density at (η_p, η_q) / mass ratio of Y).",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "4dd1297575b5162e0abdd44f92a1bab925fa68e31d1ac14851e5a5dd30068b8a"
+  }
+}
