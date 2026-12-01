@@ -1,0 +1,49 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "a55f15a1f0fd98f7baf1377156917b98a3e285a903cba6b65b23bf036943222e",
+  "steps": [
+    "43cc9f672762df8dcc4fb89f12ff90ff3ffc8967b4b1896c8df33ba6dbedb976",
+    "9b1b1a9dfd76582807c8f44979531970d1370fb56dbd80730c106e81ac4a0412",
+    "563338b85c791285ae36ec988a8cf5f249ad75c4d75a2cc56f0c459516ab9295",
+    "ad36e4c00704a2e72a970c3e1da079157f1128ddb7e1a1dee7e150ef09626f39",
+    "8351fc7611dea2ccaa5ae60a267155a80e5929c48f720fd50069195bfcb91ea2",
+    "a5559fd39bf6870f53d50b84c8123e9d14c74c762db50d1fee89b7adcacbc3c7",
+    "619c9df84dfa1268ff65017b41bd5b835d3d8d33296a45155f08d0fc30a2d7b2",
+    "b884d7895a4e7390368b9b5b538a1e2081ddb927e975c0cc3447ef8ef215fe8c",
+    "6048bfed6a3837bd518762b5eea61b713c32634afc69ad0b41b8cfdb19e9bcaf",
+    "51a92a7a76c08b3cc6b692bda8bd4bc703ad49e6c87be83e02f1b8292ceb145b",
+    "006cc2fc6ea4971da89cdd5a6f984023e59ad812f0b259b2ac8dcfc9e02b6012",
+    "11c1f36defffdfa14f8e1feeb95a8102b5cf315f76f19d5a37717164e50746f8"
+  ],
+  "uses": [
+    "83fcf55da02875830633b5036d6e77aad66410bdffabb1eb655d80ebea520d53",
+    "e6c0933c1b57058095558c20d84e2bb823d492e7c21f146a436a7eb11150d1ed",
+    "bf610184cd3835511baa77c3a1ccb90e68c8480b599936d72c27f4865b4fccd3",
+    "067e068a772e5fe7f936a4544e610161b5c7df616e3f54ce21a8438032ea517a",
+    "f684f213219f916170abddefecd4d3ec59ac33b4793a9de8f5622081ba9fab0e",
+    "db13a39ec49ad777c5055e3c44aecb4ee60bfd10fbea9c6fea5a5ff6cc4bf4e9",
+    "2a255568f99f67b6beea3fea7e85e9eb9c569299583af5a75dca3f81e863c8c9",
+    "01abb8d8e22793c5f9c34274c2999e0d3865d44a8a997cac2d4a09083662b70d",
+    "c3f80fdcfb3ae514ccd01c99565c696de4b5a9403aa7630a8ff5ae1186ebd960",
+    "1d7ae000a34663d807b0dd41f0ca3b592f41a3fd69d68a463b549d2f3c48bdcf",
+    "46e9707e99fe649e216905f94f9cd9d5f97d1a633599e58360c75ed8be54762d",
+    "35108ab04698672c17f3482e211f71defbc68f12d50a959e973ed1e0c916cd67",
+    "452b07955b7eda79bf0c57d9f6e4a412e5d8929196389efc51e342e1ff3dfb29",
+    "ad05923a146fae92e411cefe84eb6fd32e4ff7c7fe6683333c8d7cc6ad89709e",
+    "d385fd323aaa8683913eb60d72e125633cec68f5fd57c4e89ff06b29a33679c6",
+    "fca493488810613eeda8af24424a4b0a41707dc5bf7ca88a68b8b7073511c4aa"
+  ],
+  "not_opened": [
+    "1e57fd00568c7256e5bb02e81fb67660a62db91d639ee78cb14298bbce7b2cc7",
+    "55f203609a6811fc93806aba9a5e56346194bef5e3179710eefbb1f30edb9c55"
+  ],
+  "about": "c32db4bbca1d0fde8390bb05dd344f12246cafc2cac2269d7fad67aa82a7f86a",
+  "statement": "Let p be a prime, R a noetherian ring and K a field, Ω an algebraic closure of ℚ that is an algebra over both, compatibly with R → K, and A the valuation ring of a p-adic place of Ω over K into which R maps, with a p-adic place embedding of Ω. Let W, Y be proper over R and charted over Ω, Y also charted over R, u_i : W → Y finitely many maps, b_i exponents, m_i integers, γ_i in the decomposition group of A. Suppose Σ m_i [Frob^{b_i}(u_i(y))] = 0 at the points y of W over fields of characteristic p that kill the prime of R where the valuation in A is < 1, and each γ_i with b_i is a Weil pair in G_p. Then the decomposition group's representation ρ on Vⁿ(Y) is crystalline, and Σ m_i (u_i)^* ∘ L_i = 0 on Bmax ⊗ Vⁿ(Y), L_i the linear Frobenius of ρ at γ_i and b_i.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "75c558c5d99ff3e8fc13161e099ccf7aff254d3321b7f8b76a078cb65a64f56d"
+  }
+}
