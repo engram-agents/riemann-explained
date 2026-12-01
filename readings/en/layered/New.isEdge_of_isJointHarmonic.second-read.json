@@ -12,20 +12,21 @@
   ],
   "uses": [
     "d1fce5b1fba85b898628890cf3248b8a9c2e476e64412c198a539b969554a507",
-    "867697c3c0085ab75482757adea18eab5e257dff5e926b22b99ec3c2117953f0",
+    "ded585d6927d1374f7160d15eb0d6276e3e67d325e9ecbe03922fcbccf9abed1",
     "c60219e88d78c4607ea4325d0ec852f31dcb242d5e92bb6ba7e9667dd157a49e",
-    "d84d5b84afa1887d0bb45a38fa79d81d199cb845ea708bcdc30a86a0aaf2d325",
+    "22690c5150e3d7cabcd00b986e1551336c7ab154f53d24ad847d40032f252f66",
     "8672053666fcde40931ae550a7b3142362ffbf9166f5eae432bd868b1bd51653",
-    "840798737748a9adfcff5d6a967003f2b7e19a4989afa053e84485b4580fa2a1",
-    "ba6716aab914c6264f5eb6049b0b8597c35f7d1ff88a21bcfa881d83eb7ef62c",
+    "295d372d6567e2de0f1a52a241915e260d58db389e63dd53dca34b02581be3ef",
+    "5e702e36d0418e959d5c1f987071953812b30ef07495629951b452d7a29553eb",
     "7a1f9450db1d5138ccf2fc076e079b9ca06b28bd16f6aee51c134d9b542b7644",
-    "7dca7280f59363ca53042890bd7b61fe9717bd031691c74376a6eb5c94fc574b"
+    "28937b23bf60b170d3a4ad47ffe1ae41ebe8103b6d9952f0e21b38d134e40c48",
+    "6aa8f29d6eb82864d189ecfd945719c89824098d1ff92b5c860952be64471f89"
   ],
   "not_opened": [
     "f2c00114c8873c9485765caba8e5393ff7b880bfafe9960630b89d842eff9d7c",
     "2e7f828feb25e047ceb720089f5acc33a43dac75afd5d076dc9b68a9f1f35dbf"
   ],
-  "about": "67a45e361230ac7e0bbb97d03609de3b221ae70f9cf5ed9250c3af8ed850e5cc",
+  "about": "235977412a233a2a5afa1bf501798416fe6e3e7bf5d51058a3317597df661761",
   "statement": "Let E be a CM field with Weil data, n and n′ nonempty finite index sets with signs s and t, and, at each infinite place w, integers γ w, γ′ w and doubled parameters l w : n → ℤ, l′ w : n′ → ℤ. Suppose that for every w the polynomial Φ w, in variables indexed by n′ × n, is a joint harmonic for FockDualPair.std t s (γ w) (−γ′ w) with parameters l′ w and −l w. Then the Fock vector of ∏_w Φ w, each Φ w in the variables of w, is an edge (IsEdge) for realPairWeil γ γ′ from typeKernel l s to typeKernel l′ t: a half edge from typeKernel l s to typeKernel l′ t and, with the two groups exchanged, a half edge from conj (typeKernel l′ t) to conj (typeKernel l s).",
   "statement_compared": {
     "by": "Borges",
