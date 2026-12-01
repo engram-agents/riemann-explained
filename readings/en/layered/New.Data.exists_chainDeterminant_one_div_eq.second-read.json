@@ -19,7 +19,7 @@
     "951d140f8c58b4a4780ebe8bb37b0cb7b164778c74bdbd1d1b233754ec3312a8"
   ],
   "about": "9bd6142e3b740b218105c417fe66f23e780829916c9dd40c7683673518ae21bc",
-  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ write Z(ϑ) = D.chainDeterminant ϑ and Z_j(ϑ) = D.liftDeterminant ϑ j, and let 1 be the trivial twist. Then there is an integer g such that for every m-fold twist ϑ, Z(1)/Z(ϑ) = (s(ϑ)⁻¹)^ν · ∏_{1 ≤ j ≤ m} Z_j(1)/Z_j(ϑ), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is a real number, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ.",
+  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ let Z(ϑ) = D.chainDeterminant ϑ, the Gram determinant det(u* u) of the chain map u on the target forms, and Z_j(ϑ) = D.liftDeterminant ϑ j, that of the j-th single lift for ϑ^j on the good forms on the hermitian space W_j = D.spaceW j; let 1 be the trivial twist. Then there is an integer g such that for every m-fold twist ϑ, Z(1)/Z(ϑ) = (s(ϑ)⁻¹)^ν · ∏_{1 ≤ j ≤ m} Z_j(1)/Z_j(ϑ), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is a real number, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ, a product of t = D.t ratios of Hecke values at ϑ^(j−i).",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
