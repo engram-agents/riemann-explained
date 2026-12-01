@@ -2,35 +2,36 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "2954bc228927c623324c739064047be7013c46261452406279b9da366d9308d3",
+  "order": "8ba16eba5621d487fb833fc15be2cc8debf5e13777f951fdea25b3b0e92480ee",
   "steps": [
     "f57c3b00f77ec931a116b545064bf57b5379dae507fa70438d44b75a11c46e7e",
     "dbb80562570a2dcddec44e611b825323e3be0114bdde8402c98d634e8dcc2b2b",
-    "f14af54d239f1d808ca1727d19b47371f0883555b337668246dc6a71f4a6fee7"
+    "cd389fecfe4811842e67c575ed11d51a82147aee81f7fe78a59fbe1c3b0ada3b"
   ],
   "uses": [
     "d50ccc0d1260fceb1c8834d81a5c7b3cec55adfc21c0956c2085a2b2e8516294",
-    "2044abf4fe37f8c5a7951d3c009796bb2320c2d0f0c2e8feb97b0ae088e24553",
+    "0f758bcd3318f26620babdf7f51dbcad6c26b4e4b34c79b93c2a7fae7be9d0a6",
     "e0e7b25bedafbd4fa36d23f5cc6f2b09a9e413d981569e0c58529b951b638760",
+    "0ba7851fe78ee7404881e397362eb08419bdc98ba17b7c3b5e6b5875c0b52841",
     "36c4be06132ec11483fc739c2518c7a4ab5c4fde4529a036fc68a87d5d54aa40",
     "e0d16bc826f10f78131edca2af02f1935231eb8fd0079871b7d4bc418b4d8fe9",
-    "4ecc042d72c97d778aeb197cecce6f0ce16e44d85d9a4d4399647317e19efe72",
-    "a292dbeee75d6276011e1d5a09f1a9827f783cf3519e4affcae97c3a6e9563fe",
-    "44fb240e17e20561567b5ad8090b2e7ad40fef7be6202364209eaa8b40a69a76",
-    "87013f0484d31d4d3c2acc8ce55a454ea112e23a1543ee3f5c3f2fa801422ea3",
+    "a42e1e2311f3f189f55a4b8a2d51b57abc763659e70623908afdddadcee865ec",
+    "de9aca692a88051af6d96ae0fe345f4bf69af2f2994b40a8969484236e794ca2",
+    "3991a18879d6fd11e745064f7474ae04b86ccf02f97041fe5d039336bfaa2fd3",
+    "78c3a9582b36252295a81645a8a541e20176384d1da65de758c61a69690b5332",
     "b94f932b7bb9b99f8c36d6b6a4241f78fbd76171f115697216607502135b23e4",
     "26d8c67105eda55ec3291a509d9b44c2c330ad7d7c6cfdba0f45f765988b797d",
-    "4cbaeac8260d4a37db3d62815fa5366bc277d21c0bc364cf671936a1f43ce3fd"
+    "9e90eeb032f3de2f537caa4e511d8f3bb3345b9505995911c7c5f14395a478f1"
   ],
   "not_opened": [
     "bd09cbed0759f837665845d5ea5c88dea542ab690279a99d1cfdd49edc7f213f",
     "6017117d0f110a8ca3d6663e9bae359a293174a282b5a7ef9c2c84ee0b099b31"
   ],
-  "about": "8f8edb0eecb0299e137d865044071388c5f6fae1b499c79f21c9023b2f42d8fe",
-  "statement": "Let the hermitian space V over the CM field E, with grading Y, fit the admissible filling data S (type l, weight kw, central element η), and let ȷ · Y.genericConst = −(M ϖ)⁻¹, with ȷ = WeilData.j, M = S.M and ϖ = S.deltaE. Then there are a real point g₀ of V's unitary group and a linear form t on the functions WeylIndex(κ, kw) → ℂ such that, for every source form ψ (algebraic of weight kw, fixed by S.sourceLevel) and every form y on V's adelic unitary group of type star(typeKernel l ε) and level S.stdPrincipalLevel, the integral over Γ\\G of y times the Poincaré series whose coefficients are the values of ψ at the class representatives, in the coordinates of the Bessel function, equals ∫_{[R]} 𝒲(r) y(r g₀) dr, where R is the Bessel group of Y and 𝒲 = sourceFn t of the translate of ψ by η.",
+  "about": "d0452a1a0af571209cc91050f13b857a74cba678b78dde8bc9f64985cb6b041c",
+  "statement": "Let the hermitian space V over the CM field E (with Weil data), with signs ε and grading Y, fit the admissible filling data S (type l, weight kw, central element η), and let ȷ · Y.genericConst = −(M ϖ)⁻¹, with ȷ = WeilData.j, M = S.M, ϖ = S.deltaE. Then there are a real point g₀ of V's unitary group and a linear form t on the functions WeylIndex(κ, kw) → ℂ such that, for every source form ψ (algebraic of weight (kw, 0), fixed by S.sourceLevel) and every form y on V's adelic unitary group of type star(typeKernel l ε) and level S.stdPrincipalLevel, ∫_{Γ\\G} y · P = ∫_{[R]} 𝒲(r) y(r g₀) dr, where P is the Poincaré series whose coefficients are ψ's values at the class representatives in the Bessel coordinates, R is Y's Bessel group and 𝒲 = sourceFn t of ψ translated by η.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "b6201891fab0374ec916bac194f2b484eff5686bfa7e6149240f3393962ef08d"
+    "sha256": "c5cb487a6b8d536f678e2f6ffa2e08b9a08a0403c6112c623b9dce0dda338e4e"
   }
 }
