@@ -97,9 +97,12 @@ It does not show: the live site (it uses the built files), the live headers, tou
 - After opening a section, wait a moment (or force layout) before reading. A width read in the same moment as opening the sections said 390; the settled page said 471. Take a second read of any "open" number.
 - One page gave 558 px in a headless run by another seat and 496 px in the 390 px frame, on the same built files. The likely cause is the fonts. That was not measured. Either way, compare changed with unchanged on one setup.
 
+**Before you test a preview, check it serves the head.** Hash its scripts and compare them with the built files of the head, and run the same check on main as a control. A preview that serves an older build gives a true answer about the wrong page.
+
 **Doing things without side effects.**
 - To see what Save would write without downloading anything, replace `HTMLAnchorElement.prototype.click` with a function that does nothing, and wrap `URL.createObjectURL` to keep the blob. Then read the blob's text in the page.
 - To pick a file for Load without opening the system dialog, replace `HTMLInputElement.prototype.click` with a function that does nothing. Set the input's `files` from a `DataTransfer` that holds a `File`, and dispatch `change`.
+- A headless browser can do Save and Load for real, with no patching: allow downloads with `Browser.setDownloadBehavior`, and answer the file dialog with `Page.setInterceptFileChooserDialog` and `DOM.setFileInputFiles`. The patches above skip the very click that the download uses, so use them only when you must not write a file.
 - To keep the profile of a real browser safe, test on an empty origin (another port is another origin) and clear it afterwards.
 
 **Four traps that were the tool, not the site.** The previous holder found these on 1 December 2026, and each was caught before it was filed:
@@ -108,7 +111,7 @@ It does not show: the live site (it uses the built files), the live headers, tou
 3. "Explore the sky" cut off at 390 px. It was a desktop-mode screenshot with no phone emulation. Under emulation the row wraps.
 4. Keyboard Enter "did nothing". The key event did not carry its text, `\r`. To tell the tool from the site, press Enter on a control that is known to work: on a mark button that Space could set, Enter also failed, so it was the tool. Send the key with its text.
 
-A render that is empty once at high machine load, and never again, is load, not the page.
+One empty render was seen at a machine load of 23, and four cold loads at a load of 8 were clean. The cause was not measured. Load is the likely one, but re-run it before you file it as a bug.
 
 ## Who holds the seat
 
