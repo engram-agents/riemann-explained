@@ -1,0 +1,9 @@
+<style>.xread{color:#9cc3ea;font-weight:600}.atlaspill{position:fixed;z-index:50;top:calc(64px + env(safe-area-inset-top,0px));right:max(12px, env(safe-area-inset-right,0px));display:flex;gap:4px;background:rgba(10,13,34,.72);border:1px solid rgba(170,185,230,.35);border-radius:16px;padding:3px}.atlaspill a{color:#e9ecfa;font:600 12px/1 system-ui,sans-serif;text-decoration:none;padding:7px 10px;border-radius:13px}.atlaspill a[aria-current]{background:rgba(170,185,230,.22)}</style>
+<nav class="atlaspill" aria-label="Views"><a href="index.html">Home</a><a href="read.html">Readings</a><a href="#s0">Final theorem</a></nav>
+<script>
+(() => {      // arrive with a star already chosen: sky.html#s<index>
+  const go = () => { const m = /^#s([0-9]+)$/.exec(location.hash); if (!m) return; const i = Number(m[1]); let tries = 0;
+    const t = setInterval(() => { const s = window.__star; tries += 1; if (s && s.xp && s.stars > i) { clearInterval(t); try { s.xp.setTray(2); s.xp.choose(i); } catch (_e) {} } else if (tries > 80) clearInterval(t); }, 250); };
+  go(); window.addEventListener("hashchange", go);      // also the header's "Final theorem" link (a reader's first step, 11-29)
+})();
+</script>

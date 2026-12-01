@@ -1,0 +1,11 @@
+[
+ {"id":"O1","name":"ORIENT","data":"view@1","slots":["tray_bar"],"order":{"tray_bar":10},"strings":[],"core":true,"default_on":true,"needs":[]},
+ {"id":"O2","name":"SEE","data":"in_view@1","slots":["tray_list"],"order":{"tray_list":40},"strings":[],"core":true,"default_on":true,"needs":[]},
+ {"id":"O3","name":"FIND","data":"find@1","slots":["tray_bar","tray_list"],"order":{"tray_bar":20,"tray_list":10},"strings":[],"core":false,"default_on":true,"needs":[]},
+ {"id":"O4","name":"CHOOSE","data":"choose@1","slots":["tray_list"],"order":{"tray_list":20},"strings":[],"core":true,"default_on":true,"needs":[]},
+ {"id":"O5","name":"NEIGHBOURS","data":"rests_on@EDG2","slots":["tray_list","sky_layer","key_line"],"order":{"tray_list":30,"sky_layer":20,"key_line":30},"strings":[],"core":false,"default_on":true,"needs":[]},
+ {"id":"O6","name":"JUMP","data":"choose@1","slots":["tray_list"],"order":{"tray_list":31},"strings":[],"core":false,"default_on":true,"needs":["O5"]},
+ {"id":"O7","name":"FLY","data":"view@1","slots":["card_button"],"order":{"card_button":10},"strings":[],"core":false,"default_on":true,"needs":[]},
+ {"id":"O10","name":"OPEN","data":"card@1","slots":["card_button","tray_list"],"order":{"card_button":20,"tray_list":25},"strings":[],"core":true,"default_on":true,"needs":[]},
+ {"id":"O12","name":"A TWELFTH","data":"twelfth@1","slots":["tray_list"],"order":{"tray_list":50},"strings":[],"core":false,"default_on":true,"needs":[]}
+]

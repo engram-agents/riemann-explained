@@ -1,0 +1,3 @@
+Where a result sits is a choice we made: the direction round the centre says which part of the proof it belongs to, and the distance from the centre says how many steps of 'uses' it is from the final theorem.
+After that, a gentle pull moves each result a short way towards the results it uses and the results that use it, so close neighbours often depend on each other, but two results far apart can still be linked.
+Results from the repository's own library folder, which the proof uses, are drawn in the outer clouds.

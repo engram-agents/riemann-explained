@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The proof, from above (prototype)</title>
+<link rel="icon" href="data:,">
+<!--
+  THROWAWAY PROTOTYPE of the bird's-eye view of the proof as a star field: one self-contained page, our own code, no library.
+  Not part of the viewer and not through the gate. Made-up positions unless a data file is given:  index.html?data=stars.json
+
+  THE LOOK, v3 (Ariadne's look v1.2): anything star-shaped is a declaration (no decorative background dots); decoration varies all stars alike.
+    star colour = its kind (theorem #ffd166, lemma #7aa2ff, definition #5eead4, structure #c4a1ff, other #b9bfd0); the HUE belongs to the cloud only
+    size = log of how many results cite it (1.5 to 9 px) and brightness in four steps (40/60/80/100%) by the same number
+    filled disc = an argument, ring = a library result;  a white point in the centre (from 3 px up) = we have read it
+    four-point spikes (fixed screen size) + the name = the main result of a part, and the sun (the final theorem); a cloud = a pre-blurred density image of one part's stars
+    a constellation = a named result and its steps two levels down (at most 12 stars) with the true-use lines; shown only when selected or nearest the centre at box zoom
+    decoration only (all off with reduced motion): the haze, the cloud breathing, the +-5% twinkle of the 200 largest stars, the pulse along a constellation line
+    FALLBACK: a file without stars.kindname AND stars.cites gets v2's look (colour = part, size = uses, brightness = read) and v2's Key lines; the Key is paired with the look.
+
+  DATA SHAPE (arrays of one length N under `stars`; world coordinates roughly -1..1, y up):
+    { "parts":    [ { "name": "..." } ... ],                                            // one per cloud (any number)
+      "lib": 9, "notused": 8,                                                           // OPTIONAL: which clouds are the library and the names the final theorem does not use (absent: 9 and 8); hues go by index modulo the nine-hue palette
+      "stars":    { "x": [..], "y": [..], "kind": [..], "part": [..], "uses": [..], "read": [..], "kindname": [..], "cites": [..] },   // kind 0 argument, 1 library, 2 the final theorem; kindname 0 theorem 1 lemma 2 definition 3 structure 4 other
+      "keys":     [ { "star": i, "name": "..." } ... ],                                // the main result of each part that has one (eight in the real file)
+      "clusters": [ { "star": i, "name": "...", "members": [i..], "edges": [[a,b]..] } ... ] }        // a named result and its steps (<= 12 stars)
+    Samples without a file (prototype only):  ?sample=v3 (default, ten clouds)   ?sample=v2 (no kindname/cites)   ?sample=compact (24 clouds, lib 22 and notused 23 in the data)   ?sample=ring (as v3, the key stars in a tight ring round the sun, as in the real files)   ?sample=ringtight (the ring so tight that no free place is left for the sun's name)
+-->
+<style>
+  :root { --bg:#070b1a; --fg:#e8ecff; --muted:#a3acd0; --chip:#10162d; --chip-b:#2b3560; --focus:#ffd479; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow:hidden; overscroll-behavior:none; }
+  #stage { position:fixed; inset:0; touch-action:none; z-index:0; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #fg { cursor:grab; } #fg.drag { cursor:grabbing; }
+  header { position:fixed; z-index:1; top:0; left:0; right:0; padding:10px 14px 6px 14px; padding-top:calc(10px + env(safe-area-inset-top, 0px)); pointer-events:none; text-shadow:0 0 8px #000, 0 0 2px #000; }
+  header h1 { margin:0; font-size:15px; font-weight:600; letter-spacing:.04em; }
+  header p { margin:2px 0 0; font-size:12px; color:var(--muted); }
+  #chips { position:fixed; z-index:5; left:0; right:0; bottom:0; display:flex; gap:8px; overflow-x:auto; padding:8px 12px 10px 12px; padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px)); scrollbar-width:none; background:linear-gradient(to top, rgba(7,11,26,.94), rgba(7,11,26,0)); }
+  #chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; min-height:44px; padding:0 14px; border-radius:22px; border:1px solid var(--chip-b); background:var(--chip); color:var(--fg); font:inherit; font-size:13px; display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+  .chip i { width:10px; height:10px; border-radius:50%; display:inline-block; background:currentColor; box-shadow:0 0 8px currentColor; }
+  .chip:focus-visible, .btn:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+  .btn { min-width:44px; min-height:44px; border-radius:22px; border:1px solid var(--chip-b); background:var(--chip); color:var(--fg); font:inherit; font-size:13px; cursor:pointer; padding:0 14px; }
+  #tools { position:fixed; z-index:5; right:12px; top:calc(10px + env(safe-area-inset-top, 0px)); display:flex; gap:8px; }
+  header { padding-right:190px; }
+  #keypanel { position:fixed; z-index:7; left:12px; right:12px; max-width:26rem; margin:0 auto; top:calc(62px + env(safe-area-inset-top, 0px)); max-height:calc(100dvh - 140px); overflow:auto; padding:12px 14px; border-radius:14px; border:1px solid var(--chip-b); background:rgba(16,22,45,.97); font-size:13px; display:none; }
+  #keypanel.on { display:block; } #keypanel h2 { margin:0 0 6px; font-size:14px; } #keypanel ul { margin:0 0 10px; padding:0; list-style:none; } #keypanel li { margin:0 0 7px; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  /* the explorer's tray: phone = one tray at the bottom with three heights; 1024 and wider = a side panel */
+  #xtray { box-sizing:border-box; position:fixed; z-index:6; left:0; right:0; bottom:0; display:none; flex-direction:column; background:rgba(12,17,38,.97); border-top:1px solid var(--chip-b); border-radius:14px 14px 0 0; padding-bottom:env(safe-area-inset-bottom, 0px); }
+  body.xp #xtray { display:flex; } body.xp #chips, body.xp #fit, body.xp #card { display:none; } body.xp #made:not([data-warn]) { display:none; } body.xp #made[data-warn] { position:static; padding:2px 12px 0; pointer-events:auto; }
+  #xtray.h0 { height:auto; } #xtray.h1 { height:45dvh; } #xtray.h2 { height:85dvh; }
+  .xline:empty { display:none; } .xchosen #xbar { padding-left:0; padding-right:0; } #xbar { flex:none; display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:6px 10px; } #xbar .xorient { display:flex; align-items:center; gap:8px; flex:1 1 100%; min-width:0; }
+  .xline { font-size:12px; color:var(--muted); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .xfind { flex:1; min-width:0; min-height:40px; border-radius:20px; border:1px solid var(--chip-b); background:var(--chip); color:var(--fg); padding:0 14px; font:inherit; font-size:14px; }
+  #xgrip { flex:none; display:flex; align-items:center; justify-content:center; width:100%; min-height:40px; padding:0; border:0; background:transparent; color:var(--fg); cursor:pointer; } #xgrip:focus-visible { outline:2px solid var(--focus); outline-offset:-3px; } @media (min-width:1024px) { #xgrip { display:none; } }
+  .xsparkle { color:#e8c27a; vertical-align:-2px; flex:none; } .xname .xsparkle { margin-left:6px; } .xbtn .xsparkle { margin-right:6px; }
+  .xbtn, .xgrip { min-width:40px; min-height:40px; border-radius:20px; border:1px solid var(--chip-b); background:var(--chip); color:var(--fg); font:inherit; font-size:13px; padding:0 12px; cursor:pointer; flex:none; }
+  .xbtn:focus-visible, .xgrip:focus-visible, .xrowbtn.inert { cursor:default; } .xrowbtn:focus-visible, .xfind:focus-visible, .xmark:focus-visible { outline:2px solid var(--focus); outline-offset:2px; } .xbtn.on, .xtab.on { border-color:var(--focus); } .xbtn:disabled { opacity:.45; cursor:default; }
+  #xnotes { flex:none; padding:0 12px; } #xbody { flex:1; min-height:0; overflow:auto; padding:0 12px 12px; } #xtray.h0 #xbody { display:none; }
+  .xsec h3 { margin:8px 0 6px; font-size:14px; } .xinfo, .xrepo, .xnote { margin:2px 0 6px; font-size:12px; color:var(--muted); } .xerr { color:#ff8fab; } .xbtns { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; align-items:center; }
+  .xchips { display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; } .xchip { white-space:nowrap; } .xtabs { display:flex; gap:8px; margin:6px 0; }
+  .xlist { list-style:none; margin:0; padding:0; } .xrow { margin:0; } .xrowbtn { width:100%; min-height:48px; text-align:left; display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; background:none; border:0; border-bottom:1px solid rgba(43,53,96,.5); color:var(--fg); font:inherit; font-size:13px; padding:6px 2px; cursor:pointer; }
+  .xname { font-weight:600; min-width:0; flex:1 1 6rem; overflow-wrap:anywhere; } .xmeta { font-size:11px; color:var(--muted); flex-basis:100%; } .xglyph { width:22px; height:0; border-top:2px solid var(--fg); flex:none; } .xglyph.dashed { border-top-style:dashed; }
+  .xmark { min-height:40px; border-radius:20px; border:1px solid var(--chip-b); background:var(--chip); color:var(--fg); font:inherit; font-size:13px; padding:0 10px; }
+  @media (min-width:1024px) { #xtray { left:auto; width:360px; top:0; height:auto !important; border-radius:0; border-top:0; border-left:1px solid var(--chip-b); } body.xp #stage { right:360px; } body.xp #tools { right:372px; } #xtray.h0 #xbody { display:block; } .xgrip { display:none; } }
+  .sw { display:inline-flex; gap:4px; } .sw i { width:10px; height:10px; border-radius:50%; display:inline-block; }
+  #card { position:fixed; z-index:5; left:12px; right:12px; max-width:30rem; margin:0 auto; bottom:calc(66px + env(safe-area-inset-bottom, 0px)); padding:10px 12px 10px 14px; border-radius:14px; border:1px solid var(--chip-b); background:rgba(16,22,45,.94); font-size:13px; display:none; align-items:center; gap:10px; }
+  #card.on { display:flex; }
+  #card div { flex:1; min-width:0; } #card b { font-weight:600; } #card span { color:var(--muted); }
+  #made { position:fixed; z-index:4; right:14px; left:14px; bottom:calc(64px + env(safe-area-inset-bottom, 0px)); font-size:11px; color:var(--muted); pointer-events:none; text-shadow:0 0 6px #000; }
+</style>
+</head>
+<body>
+<header><h1>The proof, from above</h1><p>Drag to move, pinch or scroll to zoom, tap a cloud or a star.</p></header>
+<div id="made">made-up positions (prototype)</div>
+<div id="tools"><button id="keybtn" class="btn" type="button" aria-expanded="false" aria-controls="keypanel">Key</button><button id="fit" class="btn" type="button" aria-label="Show the whole sky">Whole sky</button></div>
+<section id="keypanel" role="region" aria-label="Key to the sky"><h2>Key</h2><ul id="keylist"></ul><button id="keyclose" class="btn" type="button">Close</button></section>
+<div id="stage"><canvas id="bg" aria-hidden="true"></canvas><canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="fg" role="img" aria-label="A sky of about twenty-four thousand stars, one for each result of the proof, in nine coloured clouds, one for each part. The buttons at the bottom fly to each part's major star."></canvas></div>
+<div id="card" role="status" aria-live="polite"><div id="cardtext"></div><button id="flyin" class="btn" type="button" hidden>Fly in</button></div>
+<nav id="chips" aria-label="The major star of each part"></nav>
+<aside id="xtray" class="h0" aria-label="Explorer"><button id="xgrip" type="button" aria-label="Show more of the tray"><svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path id="xgripicon" d="M5 13 L17 5 L29 13"/></svg></button><div id="xbar"></div><div id="xnotes"></div><div id="xbody"></div></aside>
+
+<script>
+"use strict";
+(() => {
+  // the pulse runs from the supporting star (edge end b) toward the star it supports (edge end a): support flows toward the final theorem (Kepler 41708)
+  // v7 (Ariadne's cue table, section 5): on the sky a reader's mark is told by the SHAPE of its ring, not by colour: followed = solid, not sure = dashed, objected = double (also red), in progress = the top half
+  function markRing(c, x, y, r, mark, dpr) {
+    c.save(); c.strokeStyle = mark === "objected" ? RING_RED : RING_INK; c.lineWidth = 2 * dpr; c.setLineDash(mark === "not sure" ? [4 * dpr, 3 * dpr] : []);
+    c.beginPath(); if (mark === "objected") { c.arc(x, y, r * 0.8, 0, 6.2832); c.moveTo(x + r * 1.25, y); c.arc(x, y, r * 1.25, 0, 6.2832); } else if (mark === "in progress") c.arc(x, y, r, Math.PI, 2 * Math.PI); else c.arc(x, y, r, 0, 6.2832);
+    c.stroke(); c.restore();
+  }
+  // v7.3 (Feedback v1.4): a star many readers asked a reading of is lit by four corner brackets, no fill, in the site grey (everyone's, not yours)
+  function markBrackets(c, x, y, r, len, dpr) {
+    c.save(); c.strokeStyle = SITE_INK; c.lineWidth = 1.5 * dpr; c.setLineDash([]); c.beginPath();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.moveTo(x + sx * r, y + sy * (r - len)); c.lineTo(x + sx * r, y + sy * r); c.lineTo(x + sx * (r - len), y + sy * r); }
+    c.stroke(); c.restore();
+  }
+  function pulseDot(ax, ay, bx, by, pu) { return [bx + (ax - bx) * pu, by + (ay - by) * pu]; }
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const SPARKLE_SVG = '<svg class="xsparkle" role="img" aria-label="AI reading available" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3 Q10.8 11.2 19 12 Q10.8 12.8 10 21 Q9.2 12.8 1 12 Q9.2 11.2 10 3 Z"/><path d="M19 2 Q19.4 5.6 23 6 Q19.4 6.4 19 10 Q18.6 6.4 15 6 Q18.6 5.6 19 2 Z"/></svg>', HAND_SVG = '<svg class="xhand" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V11m0-3a1.5 1.5 0 0 1 3 0v5.5c0 3-2 5.5-5 5.5h-1c-2 0-3-1-4.2-2.6L5 14.5a1.5 1.5 0 0 1 2.3-1.9L8 13.5"/></svg>', SITE_INK = "#a09b90", SUN_NAME = "The Riemann hypothesis", RING_INK = "#e8ecff", RING_RED = "#f0a090", HUES = ["#7aa2ff", "#ff8fab", "#ffd166", "#5eead4", "#c4a1ff", "#ff9f6b", "#9be15d", "#66d9ff", "#e2c290"], LIB = "#8a93b8", NOTUSED = "#9a8f86";
+  /* v3 (Ariadne's look v1.2): hue belongs to the CLOUD only; a star's colour is its kind. Fixed screen sizes below are CSS px. */
+  const KIND_HEX = ["#ffd166", "#7aa2ff", "#5eead4", "#c4a1ff", "#b9bfd0"], KIND_NAMES = ["theorem", "lemma", "definition", "structure", "other"];
+  const SIZE_MIN = 1.5, SIZE_MAX = 9, BRIGHT = [0.4, 0.6, 0.8, 1], READ_MIN_PX = 3, SPIKE_ARM = 11, SUN_ARM = 18, TWINKLE_N = 200, TWINKLE_AMP = 0.05;
+  let LIBI = 9, NOTI = 8, V3 = false;                                   // the two special clouds: read from the data (`lib`, `notused`); absent means 9 and 8, as in v2
+  const partHex = (p) => (p === LIBI ? LIB : p === NOTI && V3 ? NOTUSED : HUES[p % HUES.length]);   // any number of clouds: hue by index modulo the palette
+  const $ = (id) => document.getElementById(id);
+  const bg = $("bg"), glc = $("gl"), fg = $("fg"), card = $("card"), cardtext = $("cardtext"), flyin = $("flyin"), chipsEl = $("chips");
+  const bgx = bg.getContext("2d"), fgx = fg.getContext("2d");
+  const gl = glc.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: false });
+  const hex = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+  const rgba = (h, a) => `rgba(${Math.round(hex(h)[0] * 255)},${Math.round(hex(h)[1] * 255)},${Math.round(hex(h)[2] * 255)},${a})`;
+
+  /* ---------- data: made-up unless ?data=URL ---------- */
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const gauss = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.283185307 * r());
+  const KEY_NAMES = ["The first bridge", "The long way round", "Counting the gaps", "The smooth part", "The sharp edge", "The quiet lemma", "Where it bends", "The last estimate", "The bound at the edge"];
+
+  function makeUp() {
+    const r = rng(7), P = 9, parts = [], N = 23800, x = [], y = [], kind = [], part = [], uses = [], read = [], keys = [], clusters = [];
+    const add = (px, py, k, p, u, rd) => { x.push(px); y.push(py); kind.push(k); part.push(p); uses.push(u); read.push(rd); return x.length - 1; };
+    for (let p = 0; p < P; p++) { const a = (p / P) * 6.2832 + 0.35, rad = 0.62 + 0.14 * Math.sin(p * 2.3); parts.push({ name: "Part " + (p + 1), cx: Math.cos(a) * rad * 1.05, cy: Math.sin(a) * rad * 1.75, spread: 0.2 + 0.05 * r() }); }
+    parts.push({ name: "Library", cx: 0.05, cy: -2.0, spread: 0.45 });
+    add(0, 0, 2, 0, 900, 1);                                                                     // the final theorem: the sun
+    for (let p = 0; p < P; p++) {
+      const c = parts[p], keyStar = add(c.cx, c.cy, 0, p, 300 + Math.floor(r() * 400), 1); keys.push({ star: keyStar, name: KEY_NAMES[p] });
+      const nCl = 24 + Math.floor(r() * 12);
+      for (let k = 0; k < nCl; k++) {                          // a named result and its steps two levels down: at most 12 stars
+        const a = r() * 6.2832, d = Math.abs(gauss(r)) * c.spread * 0.95, cx = c.cx + Math.cos(a) * d, cy = c.cy + Math.sin(a) * d * 0.85;
+        const centre = add(cx, cy, 0, p, 15 + Math.floor(r() * r() * 140), r() < 0.8 ? 1 : 0), members = [centre], edges = [], lvl1 = [];
+        const n1 = 2 + Math.floor(r() * 3);
+        for (let m = 0; m < n1; m++) { const aa = r() * 6.2832, dd = 0.012 + r() * 0.012, s = add(cx + Math.cos(aa) * dd, cy + Math.sin(aa) * dd, r() < 0.12 ? 1 : 0, p, Math.floor(r() * r() * 40), r() < 0.7 ? 1 : 0); edges.push([centre, s]); members.push(s); lvl1.push(s); }
+        for (const q of lvl1) { const n2 = Math.floor(r() * 3); for (let m = 0; m < n2 && members.length < 12; m++) { const aa = r() * 6.2832, dd = 0.008 + r() * 0.012, s = add(x[q] + Math.cos(aa) * dd, y[q] + Math.sin(aa) * dd, 0, p, Math.floor(r() * r() * 12), r() < 0.7 ? 1 : 0); edges.push([q, s]); members.push(s); } }
+        clusters.push({ star: centre, name: "Result " + (clusters.length + 1), members, edges });
+      }
+    }
+    while (x.length < N) {                                       // the rest: results of each part that no named result gathers, and the library dust
+      if (r() < 0.07) { const c = parts[9], a = r() * 6.2832, d = Math.abs(gauss(r)) * c.spread * 1.3; add(c.cx + Math.cos(a) * d * 1.5, c.cy + Math.sin(a) * d * 0.6, 1, 9, Math.floor(r() * r() * 25), r() < 0.5 ? 1 : 0); continue; }
+      const p = Math.floor(r() * P), c = parts[p], a = r() * 6.2832, d = Math.abs(gauss(r)) * c.spread * 1.6;
+      add(c.cx + Math.cos(a) * d * 0.9, c.cy + Math.sin(a) * d * 1.25, r() < 0.04 ? 1 : 0, p, Math.floor(r() * r() * 30), r() < 0.6 ? 1 : 0);
+    }
+    return { parts, stars: { x, y, kind, part, uses, read }, keys, clusters };
+  }
+
+  /* v3 samples (made-up, in the real data's shape): ?sample=v3 (default, ten clouds), ?sample=v2 (no kindname/cites: the fallback look), ?sample=compact (24 clouds, lib and notused read from the data) */
+  function makeUp3(kindSample) {
+    const compact = kindSample === "compact", base = makeUp(), S = base.stars, N = S.x.length, r = rng(23);
+    let parts = base.parts, keys = base.keys.slice(0, 8), lib = 9, notused = 8;
+    if (compact) {                                                 // 21 folders + top-level files + Lib + names the final theorem does not use = 24 clouds, laid out on a sunflower spiral
+      const C = 24, cen = []; lib = 22; notused = 23; parts = [];
+      for (let c = 0; c < C; c++) { const a = c * 2.39996, d = 0.12 + 0.82 * Math.sqrt((c + 0.5) / C); cen.push([Math.cos(a) * d * 1.0, Math.sin(a) * d * 0.62]); parts.push({ name: c === lib ? "Lib" : c === notused ? "Not used by the final theorem" : c === 21 ? "Top-level files" : "Folder " + (c + 1) }); }
+      for (let i = 1; i < N; i++) { const c = Math.floor(r() * C), g = Math.abs(gauss(r)) * 0.09, a = r() * 6.2832; S.part[i] = c; S.x[i] = cen[c][0] + Math.cos(a) * g; S.y[i] = cen[c][1] + Math.sin(a) * g * 0.8; S.kind[i] = c === lib ? 1 : (r() < 0.04 ? 1 : 0); }
+      S.x[0] = 0; S.y[0] = 0; S.part[0] = 21; S.kind[0] = 2;
+      keys = []; for (let c = 0; c < 8; c++) { const i = 1 + Math.floor(r() * (N - 1)); S.x[i] = cen[c * 2][0] + 0.01; S.y[i] = cen[c * 2][1] - 0.01; S.part[i] = c * 2; S.kind[i] = 0; keys.push({ star: i, name: ["First bridge", "Long way round", "Counting gaps", "Smooth part", "Sharp edge", "Quiet lemma", "Where it bends", "Last estimate"][c] }); }
+    }
+    const LENS = [28, 30, 21, 23, 36, 25, 27, 26];                // the real key names run to about 36 characters: placeholders of those lengths, so the label placement is tried against them
+    keys.forEach((k, j) => { k.name = ("Key result " + (j + 1) + " placeholder name text for length").slice(0, LENS[j]).trim(); });
+    if (kindSample === "ring" || kindSample === "ringtight") keys.forEach((k, j) => { const a = j * 0.785 + 0.3, d = kindSample === "ring" ? 0.2 + 0.05 * (j % 2) : 0.12; S.x[k.star] = Math.cos(a) * d; S.y[k.star] = Math.sin(a) * d * 1.3; });   // the real layouts: the eight marked stars in a tight ring round the sun
+    const withNames = (o, kn) => { const w = ["thm", "lem", "def", "struct", "aux"]; o.names = []; for (let i = 0; i < N; i++) o.names.push(i === 0 ? "riemannHypothesis" : "Sample." + String(parts[S.part[i]].name || "P").replace(/\W+/g, "") + "." + (kn ? w[kn[i]] : S.kind[i] === 1 ? "lib" : "res") + "_" + i); o.__sample = true; return o; };
+    if (kindSample === "v2") return withNames({ parts, stars: { x: S.x, y: S.y, kind: S.kind, part: S.part, uses: S.uses, read: S.read }, keys, clusters: base.clusters }, null);
+    const kindname = [], cites = [], keyCites = [1, 1, 2, 1, 1, 1, 1, 2];
+    for (let i = 0; i < N; i++) { const u = r(); kindname.push(S.kind[i] === 2 ? 0 : u < 0.065 ? 0 : u < 0.765 ? 1 : u < 0.95 ? 2 : u < 0.97 ? 3 : 4); cites.push(Math.min(1640, Math.floor(Math.pow(r(), 5) * 900 + (r() < 0.002 ? 600 * r() : 0)))); }
+    keys.forEach((k, j) => { cites[k.star] = keyCites[j]; });      // the real key stars are barely cited: the spikes and the name are their only mark
+    cites[0] = 1640; for (let i = 0; i < N; i++) S.read[i] = 0; [0, 1, 2, 3, 4].forEach((j) => { S.read[j === 0 ? 0 : 3 + j * 997] = 1; cites[3 + j * 997] = Math.max(cites[3 + j * 997], 60); });   // five stars read, as in the real data (one is the sun)
+    const out = { parts, stars: { x: S.x, y: S.y, kind: S.kind, part: S.part, uses: S.uses, read: S.read, kindname, cites }, keys, clusters: compact ? [] : base.clusters };
+    if (compact) { out.lib = lib; out.notused = notused; }
+    return withNames(out, kindname);
+  }
+
+  function normalise(raw) {
+    const S = raw.stars; V3 = Array.isArray(S.kindname) && Array.isArray(S.cites);
+    if (Number.isInteger(raw.lib)) LIBI = raw.lib; if (Number.isInteger(raw.notused)) NOTI = raw.notused;
+    const N = S.x.length; let nParts = (raw.parts || []).length; for (let i = 0; i < N; i++) if (S.part[i] + 1 > nParts) nParts = S.part[i] + 1;
+    const parts = Array.from({ length: nParts }, (_, i) => { const p = (raw.parts || [])[i] || {}; return { name: p.name || (i === LIBI ? "Library" : i === NOTI && V3 ? "Not used by the final theorem" : "Part " + (i + 1)), cx: p.cx, cy: p.cy, spread: p.spread }; });
+    const sx = new Float64Array(parts.length), sy = new Float64Array(parts.length), cnt = new Float64Array(parts.length);
+    for (let i = 0; i < N; i++) { const p = S.part[i]; sx[p] += S.x[i]; sy[p] += S.y[i]; cnt[p]++; }
+    parts.forEach((p, i) => { p.n = cnt[i]; if (p.cx == null) { p.cx = sx[i] / Math.max(cnt[i], 1); p.cy = sy[i] / Math.max(cnt[i], 1); } if (p.spread == null) p.spread = 0; });
+    if (parts.some((p) => !p.spread)) { for (let i = 0; i < N; i++) { const p = parts[S.part[i]], d = Math.hypot(S.x[i] - p.cx, S.y[i] - p.cy); if (d > p.spread) p.spread = Math.min(d, 0.8); } parts.forEach((p) => { p.spread = Math.max(p.spread * 0.5, 0.1); }); }
+    return { parts, S, N, keys: raw.keys || [], clusters: (raw.clusters || []).map((c, i) => ({ ...c, name: c.name || ("Result " + (i + 1)) })) };
+  }
+
+  /* ---------- state ---------- */
+  let D, cam = { x: 0, y: 0, k: 1 }, baseK = 1, W = 1, H = 1, glow = [], sel = -1, hov = -1, flight = null, needDraw = true, selCluster = -1, hoverPart = -1, cardPart = -1, clouds = [], drawOn = new Map(), nearCl = -1;
+  const t0 = performance.now(), BOX = 14;       // BOX: the zoom (relative to the whole sky) at which boxes would appear in the viewer
+
+  const stageEl = document.getElementById("stage");
+  function relayout() {                                   // the canvases follow the stage (the explorer's tray takes its room out of the map); the camera is left as it is
+    const w = stageEl.clientWidth || window.innerWidth, h = stageEl.clientHeight || window.innerHeight;
+    for (const c of [bg, glc, fg]) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); }
+    W = bg.width; H = bg.height; if (gl) gl.viewport(0, 0, W, H); needDraw = true;
+  }
+  function resize() { relayout(); fitAll(true); needDraw = true; }
+
+  /* ---------- WebGL stars ---------- */
+  let prog, buf, uCam, uK, uView, uTime, uDpr, uMotion, uBase, uTw, uMin, uLift, nStars = 0;
+  const STRIDE = 10;
+  function initGL() {
+    if (!gl) return false;
+    const vs = `attribute vec2 aPos; attribute float aSize; attribute vec3 aCol; attribute vec4 aKB; // kind, brightness, twinkle phase (negative = none), read (1 = a white centre point)
+      uniform vec2 uCam; uniform float uK, uTime, uDpr, uMotion, uBase, uTw, uMin, uLift; uniform vec2 uView;
+      varying vec3 vCol; varying float vKind, vBright, vRead, vPx;
+      void main(){
+        vec2 p = (aPos - uCam) * uK;
+        gl_Position = vec4(p.x * 2.0 / uView.x, p.y * 2.0 / uView.y, 0.0, 1.0);
+        float zoom = max(uK / uBase, 1.0);
+        float tw = aKB.z < 0.0 ? 1.0 : 1.0 + uMotion * uTw * sin(uTime * (0.5 + aKB.z) + aKB.z * 60.0);
+        gl_PointSize = max(aSize * uDpr * (1.0 + 0.32 * log2(zoom)) * (aKB.x > 1.5 ? 1.0 : tw), uMin * uDpr);
+        float b = aKB.y * tw; vCol = aCol; vKind = aKB.x; vBright = b + (1.0 - b) * uLift; vRead = aKB.w; vPx = gl_PointSize / uDpr;   // exposure: every star lifted toward full by the same fraction, so the four steps keep their order
+      }`;
+    const fs = `precision mediump float; varying vec3 vCol; varying float vKind, vBright, vRead, vPx;
+      void main(){
+        vec2 c = gl_PointCoord * 2.0 - 1.0; float d = length(c); if (d > 1.0) discard;
+        float a;
+        if (vKind < 0.5) a = smoothstep(1.0, 0.5, d) * 0.4 + smoothstep(0.6, 0.0, d) * 0.7;   // an argument: a filled disc with a soft halo
+        else if (vKind < 1.5) a = smoothstep(0.2, 0.0, abs(d - 0.62)) * 0.95;                       // a library result: a ring
+        else { a = pow(1.0 - d, 1.6) * 0.8 + smoothstep(0.22, 0.0, d); }                            // the final theorem: a white sun
+        float al = clamp(a, 0.0, 1.0) * min(vBright * 1.2, 1.0); vec3 col = vCol * vBright * al;
+        if (vRead > 0.5 && vPx >= ${READ_MIN_PX}.0 && vKind < 1.5) { float w = smoothstep(0.3, 0.12, d); col = mix(col, vec3(1.0), w); al = max(al, w); }   // read by us: a white point in the centre, from 3 px up
+        gl_FragColor = vec4(col, al);
+      }`;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    const U = (n) => gl.getUniformLocation(prog, n);
+    uCam = U("uCam"); uK = U("uK"); uView = U("uView"); uTime = U("uTime"); uDpr = U("uDpr"); uMotion = U("uMotion"); uBase = U("uBase"); uTw = U("uTw"); uMin = U("uMin"); uLift = U("uLift");
+    return true;
+  }
+  /* v3: colour = kind; size and brightness = log of cites (1.5 to 9 px, four steps 40/60/80/100 percent); a white centre = read. Without kindname/cites: v2's look. */
+  const sizeSrc = () => (V3 ? D.S.cites : D.S.uses);
+  function uploadStars() {
+    const { S, N } = D, data = new Float32Array(N * STRIDE), rr = rng(11), src = sizeSrc(); let maxLog = 1;
+    for (let i = 0; i < N; i++) maxLog = Math.max(maxLog, Math.log(1 + src[i]));
+    const order = Array.from({ length: N }, (_, i) => i).sort((a, b) => src[b] - src[a]), twinkle = new Set(order.slice(0, TWINKLE_N));     // twinkle: the 200 largest only
+    for (let i = 0; i < N; i++) {
+      const o = i * STRIDE, k = S.kind[i], px = S.part[i], f = Math.log(1 + src[i]) / maxLog;
+      let c, size, bright;
+      if (V3) { c = k === 2 ? [1, 1, 1] : hex(KIND_HEX[S.kindname[i]] || KIND_HEX[4]); size = k === 2 ? 40 : SIZE_MIN + (SIZE_MAX - SIZE_MIN) * f; bright = BRIGHT[Math.min(3, Math.floor(f * 4))]; }
+      else { c = k === 2 ? [1, 1, 1] : hex(partHex(px)); size = k === 2 ? 40 : 2.2 + 7 * f; bright = (S.read[i] ? 1 : 0.55) * (k === 1 ? 0.85 : 1); }   // v2: size = log of uses, brightness: full = read, 55% = not yet
+      data[o] = S.x[i]; data[o + 1] = S.y[i]; data[o + 2] = size; data[o + 3] = c[0]; data[o + 4] = c[1]; data[o + 5] = c[2];
+      data[o + 6] = k; data[o + 7] = bright; data[o + 8] = twinkle.has(i) ? rr() : -1; data[o + 9] = V3 && S.read[i] ? 1 : 0;
+    }
+    buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); nStars = N;
+    const attr = (name, n, off) => { const l = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, STRIDE * 4, off * 4); };
+    attr("aPos", 2, 0); attr("aSize", 1, 2); attr("aCol", 3, 3); attr("aKB", 4, 6);
+  }
+  /* EXPOSURE (Lei: too dim on a phone; fewer stars in view should each be brighter). Driven by the COUNT n of stars in view (Ariadne 41379), not their share, so a smaller edition is not left dim:
+     n >= 11000 (the whole sky of either edition): nothing changes, the whole-sky look stays. Below that every star is lifted toward full by the same fraction
+     t = 0.55 * ln(11000 / n) / ln(11000 / 1500), to T_MAX = 0.55 at 1500 or fewer in view:  brightness' = B + (1 - B) t.
+     The lift is one increasing line for every star, so the four steps keep their order at every zoom, and the dimmest never falls below 0.4 + 0.6 t (0.73 at the most). v2's look has no exposure. */
+  const EXPO_REF_N = 11000, EXPO_MIN_N = 1500, EXPO_MAX = 0.55; let lift = 0, inView = 0;
+  const liftOf = (B, t) => B + (1 - B) * t;
+  function countInView() { const { S, N } = D, hw = W / (2 * cam.k * DPR), hh = H / (2 * cam.k * DPR), x0 = cam.x - hw, x1 = cam.x + hw, y0 = cam.y - hh, y1 = cam.y + hh; let n = 0; for (let i = 0; i < N; i++) { const x = S.x[i], y = S.y[i]; if (x >= x0 && x <= x1 && y >= y0 && y <= y1) n++; } return n; }
+  function exposureTarget(n) { if (!V3 || n >= EXPO_REF_N) return 0; return EXPO_MAX * Math.log(EXPO_REF_N / Math.max(n, EXPO_MIN_N)) / Math.log(EXPO_REF_N / EXPO_MIN_N); }
+  function stepExposure() { inView = countInView(); const target = exposureTarget(inView), d = target - lift; lift = REDUCED || Math.abs(d) < 0.003 ? target : lift + d * 0.12; if (lift !== target) needDraw = true; }
+  function drawStars(time) {
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(prog); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+    gl.uniform2f(uCam, cam.x, cam.y); gl.uniform1f(uK, cam.k * DPR); gl.uniform2f(uView, W, H); gl.uniform1f(uTime, time); gl.uniform1f(uDpr, DPR); gl.uniform1f(uMotion, REDUCED ? 0 : 1); gl.uniform1f(uBase, baseK * DPR);
+    gl.uniform1f(uTw, V3 ? TWINKLE_AMP : 0.08); gl.uniform1f(uMin, V3 ? SIZE_MIN : 1.6); stepExposure(); gl.uniform1f(uLift, lift);
+    gl.drawArrays(gl.POINTS, 0, nStars);
+  }
+
+  /* ---------- clouds: one pre-blurred density image per part ---------- */
+  function buildClouds() {
+    const { S, N, parts } = D; clouds = [];
+    parts.forEach((p, pi) => {
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, n = 0;
+      for (let i = 0; i < N; i++) if (S.part[i] === pi) { x0 = Math.min(x0, S.x[i]); x1 = Math.max(x1, S.x[i]); y0 = Math.min(y0, S.y[i]); y1 = Math.max(y1, S.y[i]); n++; }
+      if (!n) { clouds.push(null); return; }
+      const pad = 0.1, w = (x1 - x0) + pad * 2, h = (y1 - y0) + pad * 2, R = 150, cw = w >= h ? R : Math.max(8, Math.round(R * w / h)), ch = w >= h ? Math.max(8, Math.round(R * h / w)) : R;
+      let g = new Float32Array(cw * ch);
+      for (let i = 0; i < N; i++) if (S.part[i] === pi) { const u = Math.round(((S.x[i] - x0 + pad) / w) * (cw - 1)), v = Math.round((1 - (S.y[i] - y0 + pad) / h) * (ch - 1)); g[v * cw + u] += 1; }
+      const blur = (src, rad) => { const t = new Float32Array(cw * ch), o = new Float32Array(cw * ch), k = 2 * rad + 1;
+        for (let y = 0; y < ch; y++) { let acc = 0; for (let x = -rad; x <= rad; x++) acc += src[y * cw + Math.min(Math.max(x, 0), cw - 1)]; for (let x = 0; x < cw; x++) { t[y * cw + x] = acc / k; acc += src[y * cw + Math.min(x + rad + 1, cw - 1)] - src[y * cw + Math.max(x - rad, 0)]; } }
+        for (let x = 0; x < cw; x++) { let acc = 0; for (let y = -rad; y <= rad; y++) acc += t[Math.min(Math.max(y, 0), ch - 1) * cw + x]; for (let y = 0; y < ch; y++) { o[y * cw + x] = acc / k; acc += t[Math.min(y + rad + 1, ch - 1) * cw + x] - t[Math.max(y - rad, 0) * cw + x]; } }
+        return o; };
+      g = blur(blur(blur(g, 3), 3), 3);                                           // blurred once, here, not every frame (and no canvas filter: Safari lacks it)
+      const sorted = Float32Array.from(g).sort(), top = sorted[Math.floor(sorted.length * 0.985)] || 1, col = hex(partHex(pi));
+      const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const cx = cv.getContext("2d"), im = cx.createImageData(cw, ch);
+      for (let i = 0; i < cw * ch; i++) { const d = Math.min(g[i] / top, 1), a = 0.3 * Math.pow(d, 0.8); im.data[i * 4] = col[0] * 255; im.data[i * 4 + 1] = col[1] * 255; im.data[i * 4 + 2] = col[2] * 255; im.data[i * 4 + 3] = a * 255; }
+      cx.putImageData(im, 0, 0); clouds.push({ img: cv, x0: x0 - pad, y0: y0 - pad, w, h });
+    });
+  }
+
+  /* ---------- camera ---------- */
+  const w2s = (x, y) => [(x - cam.x) * cam.k * DPR + W / 2, H / 2 - (y - cam.y) * cam.k * DPR];
+  const s2w = (px, py) => [(px - W / 2) / (cam.k * DPR) + cam.x, (H / 2 - py) / (cam.k * DPR) + cam.y];
+  function fitAll(snap) {
+    if (!D) return; const { S, N } = D;
+    const sx = Float64Array.from(S.x).sort(), sy = Float64Array.from(S.y).sort(), lo = Math.floor(N * 0.005), hi = Math.min(N - 1, Math.floor(N * 0.995));   // frame the middle 99 percent: a few far stars must not shrink the sky
+    const x0 = sx[lo], x1 = sx[hi], y0 = sy[lo], y1 = sy[hi];
+    baseK = Math.min((W / DPR) / ((x1 - x0) * 1.14), (H / DPR) / ((y1 - y0) * 1.55)); flyTo((x0 + x1) / 2, (y0 + y1) / 2 + 0.02, baseK, snap ? 0 : 900);
+  }
+  function flyTo(x, y, k, ms) {
+    k = Math.max(baseK * 0.7, Math.min(k, baseK * 300));
+    if (REDUCED || !ms) { cam.x = x; cam.y = y; cam.k = k; flight = null; needDraw = true; return; }       // reduced motion: a cut, not a flight
+    flight = { from: { ...cam }, to: { x, y, k }, t: performance.now(), ms };
+  }
+  function stepFlight(now) {
+    if (!flight) return; const u = Math.min((now - flight.t) / flight.ms, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, f = flight.from, t = flight.to;
+    cam.k = Math.exp(Math.log(f.k) + (Math.log(t.k) - Math.log(f.k)) * e); cam.x = f.x + (t.x - f.x) * e; cam.y = f.y + (t.y - f.y) * e; if (u >= 1) flight = null;
+  }
+
+  /* ---------- picking: a grid over world space ---------- */
+  let grid, GR = 96, gx0, gy0, gdx, gdy;
+  function buildGrid() {
+    const { S, N } = D; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let i = 0; i < N; i++) { x0 = Math.min(x0, S.x[i]); x1 = Math.max(x1, S.x[i]); y0 = Math.min(y0, S.y[i]); y1 = Math.max(y1, S.y[i]); }
+    gx0 = x0; gy0 = y0; gdx = (x1 - x0) / GR + 1e-9; gdy = (y1 - y0) / GR + 1e-9; grid = Array.from({ length: GR * GR }, () => []);
+    for (let i = 0; i < N; i++) grid[Math.min(GR - 1, ((S.y[i] - gy0) / gdy) | 0) * GR + Math.min(GR - 1, ((S.x[i] - gx0) / gdx) | 0)].push(i);
+  }
+  function pick(cssX, cssY, radiusCss) {
+    const [wx, wy] = s2w(cssX * DPR, cssY * DPR), rw = radiusCss / cam.k, { S } = D;
+    const c0 = Math.max(0, ((wx - rw - gx0) / gdx) | 0), c1 = Math.min(GR - 1, ((wx + rw - gx0) / gdx) | 0), r0 = Math.max(0, ((wy - rw - gy0) / gdy) | 0), r1 = Math.min(GR - 1, ((wy + rw - gy0) / gdy) | 0);
+    let best = -1, dmin = rw;       // v5.1 (Borges F8, Kepler's ruling): the NEAREST star wins; a bigger star only wins a tie, a star within TIE_PX of the nearest one
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) for (const i of grid[r * GR + c]) { const d = Math.hypot(S.x[i] - wx, S.y[i] - wy); if (d < dmin) { dmin = d; best = i; } }
+    if (best < 0) return -1; const tie = dmin + 3 / cam.k, sz = sizeSrc(); let bs = sz[best];
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) for (const i of grid[r * GR + c]) { if (Math.hypot(S.x[i] - wx, S.y[i] - wy) <= tie && (sz[i] > bs || (sz[i] === bs && i < best))) { best = i; bs = sz[i]; } }
+    return best;
+  }
+  /* from the bird's-eye only the major stars and the sun answer a touch, so a tap on a cloud is a tap on a cloud; the other stars answer from a closer view */
+  function pickAny(cssX, cssY, radiusCss) {
+    if (cam.k / baseK >= 3) return pick(cssX, cssY, radiusCss);
+    const { S } = D; let best = -1, bd = radiusCss * radiusCss; const cand = D.keys.map((k) => k.star).concat(S.kind[0] === 2 ? [0] : []);
+    for (const i of cand) { const [sx, sy] = w2s(S.x[i], S.y[i]), dx = sx / DPR - cssX, dy = sy / DPR - cssY, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+  function cloudAt(cssX, cssY) {
+    const [wx, wy] = s2w(cssX * DPR, cssY * DPR); let best = -1, bd = 1e9;
+    D.parts.forEach((p, i) => { const d = Math.hypot(wx - p.cx, wy - p.cy) / p.spread; if (d < bd) { bd = d; best = i; } });
+    return bd < 1.8 ? best : -1;
+  }
+
+  /* ---------- background: night gradient, haze, clouds ---------- */
+  const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+  function drawBg(time) {
+    const g = bgx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) / 2); g.addColorStop(0, "#070b1a"); g.addColorStop(1, "#0d1230"); bgx.fillStyle = g; bgx.fillRect(0, 0, W, H);
+    bgx.globalCompositeOperation = "source-over";
+    if (!REDUCED) { for (let j = 0; j < 3; j++) { const hx = W * (0.3 + 0.2 * j + 0.05 * Math.sin(time * 0.05 + j)), hy = H * (0.35 + 0.15 * j + 0.04 * Math.cos(time * 0.04 + j * 2)), hr = Math.max(W, H) * 0.55;       // a faint slow haze: decoration
+        const hg = bgx.createRadialGradient(hx, hy, 0, hx, hy, hr); hg.addColorStop(0, "rgba(120,130,220,0.035)"); hg.addColorStop(1, "rgba(120,130,220,0)"); bgx.fillStyle = hg; bgx.fillRect(0, 0, W, H); } }
+    const z = cam.k / baseK, fade = 1 - smooth(4, 10, z) * 0.7;      // the clouds thin as the boxes come
+    D.parts.forEach((p, i) => {
+      const c = clouds[i]; if (!c) return; const sx = (c.x0 - cam.x) * cam.k * DPR + W / 2, sw = c.w * cam.k * DPR, sh = c.h * cam.k * DPR, sy = H / 2 - (c.y0 + c.h - cam.y) * cam.k * DPR;
+      if (sx > W || sx + sw < 0 || sy > H || sy + sh < 0) return;
+      const breath = REDUCED ? 1 : 1 + 0.1 * Math.sin(time * 0.35 + i);                   // breathing: decoration
+      bgx.globalAlpha = Math.min(1, (1 + 0.4 * glow[i]) * breath * fade);                // hover or tap: glow +40%
+      bgx.drawImage(c.img, sx, sy, sw, sh);
+    });
+    bgx.globalAlpha = 1;
+  }
+
+  /* ---------- v3 marks: four-point spikes (fixed screen size) and names, each name kept clear of the others ---------- */
+  let marks = [], labels = [];                                       // last frame: marks = { star, x, y (css px), labelled } for the sun and each key star; labels = { kind: sun|key|cloud, text } written
+  function spike(x, y, arm, col) { const w = arm * 0.14; fgx.beginPath(); fgx.moveTo(x, y - arm); fgx.lineTo(x + w, y - w); fgx.lineTo(x + arm, y); fgx.lineTo(x + w, y + w); fgx.lineTo(x, y + arm); fgx.lineTo(x - w, y + w); fgx.lineTo(x - arm, y); fgx.lineTo(x - w, y - w); fgx.closePath(); fgx.fillStyle = col; fgx.shadowColor = "#000"; fgx.shadowBlur = 3 * DPR; fgx.fill(); fgx.shadowBlur = 0; }
+  function drawMarksV3(nameA) {
+    const { S, parts } = D, boxes = [], FONT = `600 ${12 * DPR}px system-ui, sans-serif`; marks = []; fgx.font = FONT;
+    const LH = 14 * DPR;                                          // a name is one line, or two when no one-line place is left
+    const room = (txt, x, y, align) => { const ls = Array.isArray(txt) ? txt : [txt], w = Math.max(...ls.map((t) => fgx.measureText(t).width)), x0 = align === "left" ? x : align === "right" ? x - w : x - w / 2, top = y - (ls.length - 1) * LH / 2, r = [x0 - 3 * DPR, top - 12 * DPR, x0 + w + 3 * DPR, top + (ls.length - 1) * LH + 5 * DPR];
+      if (r[0] < 2 * DPR || r[2] > W - 2 * DPR || r[1] < 2 * DPR || r[3] > H - 2 * DPR || boxes.some((b) => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1])) return false; boxes.push(r); return true; };
+    const write = (txt, x, y, align, fill) => { const ls = Array.isArray(txt) ? txt : [txt]; fgx.textAlign = align; fgx.shadowColor = "#000"; fgx.shadowBlur = 6 * DPR; fgx.fillStyle = fill; ls.forEach((t, j) => fgx.fillText(t, x, y - (ls.length - 1) * LH / 2 + j * LH)); fgx.shadowBlur = 0; };
+    const halves = (t) => { const sp = [...t].map((c, i) => (c === " " ? i : -1)).filter((i) => i >= 0); if (!sp.length) return [t]; const m = sp.reduce((a, b) => (Math.abs(b - t.length / 2) < Math.abs(a - t.length / 2) ? b : a)); return [t.slice(0, m), t.slice(m + 1)]; };
+    const sun = S.kind.indexOf(2), pts = [];
+    if (sun >= 0) pts.push({ i: sun, arm: SUN_ARM, name: SUN_NAME, col: "rgba(255,255,255,0.98)" });
+    D.keys.forEach((k) => pts.push({ i: k.star, arm: SPIKE_ARM, name: k.name, col: "rgba(255,244,214,0.95)" }));
+    pts.forEach((m) => { const [sx, sy] = w2s(S.x[m.i], S.y[m.i]); m.x = sx; m.y = sy; m.on = sx > -40 && sx < W + 40 && sy > -40 && sy < H + 40; });
+    // Ariadne's ruling (crossing 41338). WHOLE SKY (zoom under 2.5): the sun's name always, then the clouds' names, biggest cloud first; NO key names (the spikes stay, the chips carry the names).
+    // FROM 2.5x: the sun, then the key names, then the clouds' names where room is left. A name is never cut and never over another name; one that fits nowhere is dropped whole, the smallest cloud first.
+    const z = cam.k / baseK, KEYNAMES = z >= 2.5, sunPt = pts.find((m) => m.i === sun); labels = [];
+    pts.forEach((m) => { if (m.on) boxes.push([m.x - m.arm * DPR - 2 * DPR, m.y - m.arm * DPR - 2 * DPR, m.x + m.arm * DPR + 2 * DPR, m.y + m.arm * DPR + 2 * DPR]); });   // the spikes reserve their own room
+    pts.forEach((m) => { if (m.on) spike(m.x, m.y, m.arm * DPR, m.col); });                  // the spikes go down first, so a name is always written over them
+    if (sunPt && sunPt.on) { const m = sunPt, g = (m.arm + 4) * DPR, WH = "rgba(255,255,255,0.95)"; m.labelled = false;
+      for (const [dx, dy, al] of [[0, g + 12 * DPR, "center"], [0, -g - 5 * DPR, "center"], [g, 4 * DPR, "left"], [-g, 4 * DPR, "right"]]) { if (!room(m.name, m.x + dx, m.y + dy, al)) continue; write(m.name, m.x + dx, m.y + dy, al, WH); m.labelled = true; break; }
+      if (!m.labelled) { const w = fgx.measureText(m.name).width, x = Math.min(Math.max(m.x, w / 2 + 4 * DPR), W - w / 2 - 4 * DPR), y = Math.min(Math.max(m.y + g + 12 * DPR, 14 * DPR), H - 6 * DPR);   // no free place among the key spikes: it is written anyway, below the sun, kept inside the view
+        boxes.push([x - w / 2 - 3 * DPR, y - 12 * DPR, x + w / 2 + 3 * DPR, y + 5 * DPR]); fgx.fillStyle = "rgba(7,11,26,0.82)"; fgx.fillRect(x - w / 2 - 5 * DPR, y - 13 * DPR, w + 10 * DPR, 20 * DPR); plateOff = true; write(m.name, x, y, "center", WH); plateOff = false; m.labelled = true; }   // on a dark plate: it crosses key spikes here
+      labels.push({ kind: "sun", text: m.name }); }
+    if (XP && X.chosen >= 0 && X.chosen !== sun) { const i = X.chosen, [cx, cy] = w2s(S.x[i], S.y[i]); if (cx > -40 && cx < W + 40 && cy > -40 && cy < H + 40) { const txt = nameOf(i), g = 14 * DPR, GD = "rgba(255,212,121,0.98)"; let ok = false;
+      for (const [dx, dy, al] of [[g, 4 * DPR, "left"], [-g, 4 * DPR, "right"], [0, -g - 4 * DPR, "center"], [0, g + 12 * DPR, "center"]]) { if (!room(txt, cx + dx, cy + dy, al)) continue; write(txt, cx + dx, cy + dy, al, GD); ok = true; break; }
+      if (!ok) { const w = fgx.measureText(txt).width, x = Math.min(Math.max(cx, w / 2 + 4 * DPR), W - w / 2 - 4 * DPR), y = Math.min(Math.max(cy + g + 12 * DPR, 14 * DPR), H - 6 * DPR); boxes.push([x - w / 2 - 3 * DPR, y - 12 * DPR, x + w / 2 + 3 * DPR, y + 5 * DPR]); fgx.fillStyle = "rgba(7,11,26,0.82)"; fgx.fillRect(x - w / 2 - 5 * DPR, y - 13 * DPR, w + 10 * DPR, 20 * DPR); write(txt, x, y, "center", GD); }   // the chosen star's name is ALWAYS written
+      labels.push({ kind: "chosen", text: txt }); } }
+    const nameKey = (m) => { m.labelled = false; if (!m.on || m === sunPt || (XP && m.i === X.chosen)) return; const g = (m.arm + 4) * DPR, two = halves(m.name);
+      for (const [dx, dy, al, txt] of [[g, 4 * DPR, "left", m.name], [-g, 4 * DPR, "right", m.name], [0, -g - 5 * DPR, "center", m.name], [0, g + 12 * DPR, "center", m.name], [g, 4 * DPR, "left", two], [-g, 4 * DPR, "right", two]]) { if (!room(txt, m.x + dx, m.y + dy, al)) continue; write(txt, m.x + dx, m.y + dy, al, "rgba(255,248,226,0.92)"); m.labelled = true; labels.push({ kind: "key", text: m.name }); break; } };
+    const nameClouds = () => { if (nameA <= 0.02) return; const order = parts.map((p, i) => i).sort((a, b) => parts[b].n - parts[a].n);
+      for (const i of order) { const p = parts[i]; if (!p.n) continue; const c = hex(partHex(i)), lit = `rgba(${Math.round(c[0] * 140 + 115)},${Math.round(c[1] * 140 + 115)},${Math.round(c[2] * 140 + 115)},${0.85 * nameA * (0.8 + 0.2 * glow[i])})`, hw = fgx.measureText(p.name).width / 2 + 6 * DPR;
+        for (const off of [0.9, 0, -0.9]) { const [sx0, sy] = w2s(p.cx, p.cy + p.spread * off); if (sx0 < -100 || sx0 > W + 100 || sy < -30 || sy > H + 30) continue;      // just above the cloud's middle, else on it, else below
+          const sx = Math.min(Math.max(sx0, hw), W - hw); if (room(p.name, sx, sy, "center")) { write(p.name, sx, sy, "center", lit); labels.push({ kind: "cloud", text: p.name }); break; } } } };
+    const nameNeighbours = () => { if (!XP || X.chosen < 0 || !X.uses || !on("O5")) return; for (const [side, col] of [[X.uses.out, "rgba(122,162,255,0.95)"], [X.uses.inn, "rgba(255,209,102,0.95)"]]) for (let k = 0; k < Math.min(side.t.length, 12); k++) { const t = side.t[k], [tx, ty] = w2s(S.x[t], S.y[t]); if (tx < 0 || tx > W || ty < 0 || ty > H) continue; const txt = nameOf(t), g = 8 * DPR; { const [ccx, ccy] = w2s(S.x[X.chosen], S.y[X.chosen]); if (txt === nameOf(X.chosen) && Math.hypot(tx - ccx, ty - ccy) < 40 * DPR) continue; }      // v5.1 (Kepler 41638): the chosen star's name is written once
+        for (const [dx, dy, al] of [[g, 4 * DPR, "left"], [-g, 4 * DPR, "right"]]) { if (room(txt, tx + dx, ty + dy, al)) { write(txt, tx + dx, ty + dy, al, col); labels.push({ kind: "neighbour", text: txt }); break; } } } };
+    if (KEYNAMES) { pts.forEach(nameKey); nameNeighbours(); nameClouds(); } else { nameNeighbours(); nameClouds(); }
+    pts.forEach((m) => { marks.push({ star: m.i, x: m.x / DPR, y: m.y / DPR, labelled: !!m.labelled, on: m.on }); });
+  }
+
+  /* ---------- foreground: names, constellation, selection ---------- */
+  /* v5.1 (Borges F3, Kepler's ruling): every label sits on a dark plate, so edges and rings do not run through its text; the sun's own larger plate (drawMarksV3) is left as it is */
+  let plateOff = false; const fillText0 = CanvasRenderingContext2D.prototype.fillText;
+  function labelText(t, x, y, mw) { if (!plateOff) { const w = fgx.measureText(t).width, a = fgx.textAlign, x0 = a === "left" || a === "start" ? x : a === "right" || a === "end" ? x - w : x - w / 2; fgx.save(); fgx.shadowBlur = 0; fgx.fillStyle = "rgba(7,11,26,0.7)"; fgx.fillRect(x0 - 4 * DPR, y - 11 * DPR, w + 8 * DPR, 15 * DPR); fgx.restore(); } fillText0.call(fgx, t, x, y); }
+  fgx.fillText = (t, x, y) => labelText(t, x, y);
+  function drawFg(time, dt) {
+    fgx.clearRect(0, 0, W, H); const { S, parts } = D, z = cam.k / baseK; drawLayers(time);
+    // part names written over their clouds, fading as the view comes in
+    const nameA = 1 - smooth(2.5, 7, z); if (V3) drawMarksV3(nameA); else if (nameA > 0.02) {
+      fgx.textAlign = "center"; fgx.font = `600 ${12 * DPR}px system-ui, sans-serif`; fgx.shadowColor = "#000"; fgx.shadowBlur = 8 * DPR;
+      parts.forEach((p, i) => { if (i === 9) return; const f = i === 8 ? 1 : 1.9; const [sx0, sy] = w2s(p.cx * f, p.cy * f); if (sx0 < -100 || sx0 > W + 100 || sy < -30 || sy > H + 30) return; fgx.fillStyle = rgba(partHex(i), 0.78 * nameA * (0.8 + 0.2 * glow[i]));
+        const hw = fgx.measureText(p.name).width / 2 + 6 * DPR, sx = Math.min(Math.max(sx0, hw), W - hw);   // the name is kept inside the view, as the sun's is
+        fgx.fillText(p.name, sx, sy); });
+      fgx.shadowBlur = 0;
+    }
+    // each part's major star, named, at the bird's-eye
+    if (!V3 && z >= 2.5) D.keys.forEach((k, i) => { const [sx, sy] = w2s(S.x[k.star], S.y[k.star]); if (sx < -90 || sx > W + 90 || sy < -30 || sy > H + 30) return;
+      fgx.font = `600 ${12 * DPR}px system-ui, sans-serif`; fgx.shadowColor = "#000"; fgx.shadowBlur = 6 * DPR; fgx.fillStyle = "rgba(255,248,226,0.92)";
+      const flip = sx + 10 * DPR + fgx.measureText(k.name).width > W - 6 * DPR;   // a name that would run off the right edge is written to the left of its star
+      fgx.textAlign = flip ? "right" : "left"; fgx.fillText(k.name, flip ? sx - 10 * DPR : sx + 10 * DPR, sy + 4 * DPR); fgx.shadowBlur = 0; });
+    // the sun is named at every zoom: the one star that is the final theorem
+    if (!V3) { const sun = S.kind.indexOf(2); if (sun >= 0) { const [sx, sy] = w2s(S.x[sun], S.y[sun]); if (sx > -90 && sx < W + 90 && sy > -30 && sy < H + 30) {
+      fgx.font = `600 ${12 * DPR}px system-ui, sans-serif`; fgx.textAlign = "center"; fgx.shadowColor = "#000"; fgx.shadowBlur = 6 * DPR; fgx.fillStyle = "rgba(255,255,255,0.95)"; fgx.fillText("The final theorem", Math.min(Math.max(sx, 70 * DPR), W - 70 * DPR), sy + 24 * DPR); fgx.shadowBlur = 0; } } }
+    // the constellation: only the selected result, or the one nearest the centre at box zoom
+    let show = selCluster;
+    if (show < 0 && z >= BOX * 0.55) { let bd = 1e9; D.clusters.forEach((cl, ci) => { const [sx, sy] = w2s(S.x[cl.star], S.y[cl.star]), d = Math.hypot(sx - W / 2, sy - H / 2); if (d < bd) { bd = d; show = ci; } }); if (bd > Math.min(W, H) * 0.42) show = -1; }
+    if (show !== nearCl) { if (show >= 0 && !drawOn.has(show)) drawOn.set(show, { t: performance.now() }); nearCl = show; }
+    if (show >= 0) {
+      const cl = D.clusters[show], st = drawOn.get(show) || { t: performance.now() }, u = REDUCED ? 1 : Math.min((performance.now() - st.t) / 600, 1);   // drawn on in 600 ms
+      const col = partHex(S.part[cl.star]); fgx.lineWidth = Math.max(1.2, 1.2 * DPR); fgx.strokeStyle = rgba(col, 0.75); fgx.beginPath();
+      const n = cl.edges.length, upto = u * n;
+      cl.edges.forEach(([a, b], j) => { if (j >= upto) return; const f = Math.min(upto - j, 1), [ax, ay] = w2s(S.x[a], S.y[a]), [bx, by] = w2s(S.x[b], S.y[b]); fgx.moveTo(ax, ay); fgx.lineTo(ax + (bx - ax) * f, ay + (by - ay) * f); }); fgx.stroke();
+      if (!REDUCED && u >= 1) { const pu = ((performance.now() - st.t - 600) / 1400) % 1; if (pu >= 0) { fgx.fillStyle = "rgba(255,255,255,0.95)"; cl.edges.forEach(([a, b]) => { const [ax, ay] = w2s(S.x[a], S.y[a]), [bx, by] = w2s(S.x[b], S.y[b]), [px, py] = pulseDot(ax, ay, bx, by, pu); fgx.beginPath(); fgx.arc(px, py, 1.8 * DPR, 0, 6.2832); fgx.fill(); }); } }    // one pulse along each line
+      const [cx, cy] = w2s(S.x[cl.star], S.y[cl.star]); fgx.font = `600 ${12 * DPR}px system-ui, sans-serif`; fgx.textAlign = "center"; fgx.fillStyle = rgba(col, 0.95); fgx.shadowColor = "#000"; fgx.shadowBlur = 6 * DPR; fgx.fillText(cl.name, cx, cy - 18 * DPR); fgx.shadowBlur = 0;
+    }
+    const ring = (i, strong) => { const [sx, sy] = w2s(S.x[i], S.y[i]); const r = (12 + (REDUCED ? 0 : 3 * Math.sin(time * 4))) * DPR; fgx.lineWidth = (strong ? 2 : 1.4) * DPR; fgx.strokeStyle = strong ? "rgba(255,212,121,0.95)" : "rgba(255,255,255,0.7)"; fgx.beginPath(); fgx.arc(sx, sy, r, 0, 6.2832); fgx.stroke(); };
+    if (hov >= 0 && hov !== sel) ring(hov, false); if (sel >= 0) ring(sel, true);
+    fg._shown = show;
+  }
+
+  /* ---------- the card ---------- */
+  function showCard(html, canFly) { cardtext.textContent = ""; for (const [t, b] of html) { const e = document.createElement(b ? "b" : "span"); e.textContent = t; cardtext.appendChild(e); } flyin.hidden = !canFly; card.classList.add("on"); $("made").style.visibility = "hidden"; }
+  function hideCard() { card.classList.remove("on"); cardPart = -1; $("made").style.visibility = ""; }
+  const KIND = ["an argument", "a library result", "the final theorem"];
+  function starCard(i) {
+    const { S, parts } = D, cl = D.clusters.find((c) => c.star === i), key = D.keys.find((k) => k.star === i);
+    const title = key ? key.name : (cl ? cl.name : (S.kind[i] === 2 ? SUN_NAME : "A result"));
+    if (V3) { const n = S.cites[i]; showCard([[title, true], [" \u00b7 " + joinFacts([S.kind[i] === 2 ? "the final theorem" : (KIND_NAMES[S.kindname[i]] || "result") + (S.kind[i] === 1 ? " (library)" : ""), parts[S.part[i]].name, `cited by ${n} result${n === 1 ? "" : "s"}`, S.read[i] ? "read by us" : "not read yet"]), false]], false); return; }
+    showCard([[title, true], [` · ${KIND[S.kind[i]] || "a result"} · ${parts[S.part[i]].name} · ${S.uses[i]} result${S.uses[i] === 1 ? " rests" : "s rest"} on it · ${S.read[i] ? "read by us" : "not read yet"}`, false]], false);
+  }
+  const keyOfPart = (p) => D.keys.find((k) => D.S.part[k.star] === p);        // a part's major star (v3: not every part has one)
+  function cloudCard(p) { cardPart = p; const part = D.parts[p], k = keyOfPart(p); showCard([[part.name, true], [` · ${k ? "its major star: " + k.name : "a cloud of results"}`, false]], !!k); }
+
+  /* ---------- interaction ---------- */
+  const ptrs = new Map(); let downAt = null, last = null, pinch = null;
+  fg.addEventListener("pointerdown", (e) => {
+    fg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); flight = null;
+    if (ptrs.size === 1) { downAt = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 }; last = { x: e.clientX, y: e.clientY }; fg.classList.add("drag"); }
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: cam.k }; downAt = null; }
+  });
+  fg.addEventListener("pointermove", (e) => {
+    const p = ptrs.get(e.pointerId); if (!p) { hover(e.clientX, e.clientY, e.pointerType); return; } p.x = e.clientX; p.y = e.clientY;
+    if (ptrs.size === 2 && pinch) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.k * d / pinch.d); needDraw = true; return; }
+    if (ptrs.size === 1 && last) { const dx = e.clientX - last.x, dy = e.clientY - last.y; if (downAt) downAt.moved += Math.abs(dx) + Math.abs(dy); cam.x -= dx / cam.k; cam.y += dy / cam.k; last = { x: e.clientX, y: e.clientY }; needDraw = true; }
+  });
+  const end = (e) => { const was = downAt; ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) { fg.classList.remove("drag"); last = null; }
+    else if (ptrs.size === 1) { const r = [...ptrs.values()][0]; last = { x: r.x, y: r.y }; }      // v5 (Borges F7): the finger left after a pinch carries on from where it is, not from where the gesture began
+   
+    if (was && e.type === "pointerup" && was.moved < 8 && performance.now() - was.t < 450) tap(e.clientX, e.clientY, e.pointerType); downAt = null; };
+  fg.addEventListener("pointerup", end); fg.addEventListener("pointercancel", end);
+  fg.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, cam.k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016))); needDraw = true; }, { passive: false });
+  function zoomAt(cx, cy, k) { k = Math.max(baseK * 0.7, Math.min(k, baseK * 300)); const [wx, wy] = s2w(cx * DPR, cy * DPR); cam.k = k; const [nx, ny] = s2w(cx * DPR, cy * DPR); cam.x += wx - nx; cam.y += wy - ny; }
+  function hover(x, y, type) {
+    if (!D || type === "touch") return;
+    const i = pickAny(x, y, 14); const p = cloudAt(x, y); if (i !== hov || p !== hoverPart) { hov = i; hoverPart = p; needDraw = true; }
+    if (i >= 0 && sel < 0) starCard(i); else if (i < 0 && p >= 0 && sel < 0) cloudCard(p); else if (sel < 0 && cardPart < 0) hideCard();
+  }
+  function tap(x, y, type) {
+    if (!D) return;
+    const i = pickAny(x, y, type === "touch" ? 26 : 14);
+    if (i >= 0) { if (XP) choose(i); else select(i); return; }
+    const p = cloudAt(x, y); if (XP && p >= 0) { flyTo(D.parts[p].cx, D.parts[p].cy, Math.max(cam.k, baseK * 3), 900); return; } sel = -1; selCluster = -1; hoverPart = p; if (p >= 0) cloudCard(p); else hideCard(); needDraw = true;     // tap a cloud: its glow, its name and a Fly in button
+  }
+  function select(i) { sel = i; selCluster = D.clusters.findIndex((c) => c.star === i); starCard(i); needDraw = true;
+    if (D.keys.some((k) => k.star === i) || selCluster >= 0) flightToStar(i); }
+  function flightToStar(i) { const { S } = D, cl = D.clusters.find((c) => c.star === i); let k = baseK * BOX;
+    if (cl) { let r = 0; for (const m of cl.members) r = Math.max(r, Math.hypot(S.x[m] - S.x[i], S.y[m] - S.y[i])); k = Math.max(k, Math.min(0.3 * Math.min(W, H) / DPR / Math.max(r, 0.01), baseK * 200)); }
+    flyTo(S.x[i], S.y[i], k, 900); }
+  flyin.addEventListener("click", () => { const kp = cardPart >= 0 ? keyOfPart(cardPart) : null; if (kp) { const s = kp.star; sel = s; selCluster = -1; starCard(s); flightToStar(s); needDraw = true; } });
+  $("fit").addEventListener("click", () => { sel = -1; selCluster = -1; hideCard(); fitAll(false); });
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") { sel = -1; selCluster = -1; hideCard(); needDraw = true; } });
+
+  /* ---------- the loop ---------- */
+  let lastT = 0;
+  function frame(now) {
+    const time = (now - t0) / 1000, dt = Math.min(now - lastT, 100); lastT = now;
+    if (flight) { stepFlight(now); needDraw = true; }
+    D.parts.forEach((p, i) => { const target = (hoverPart === i ? 1 : 0) + (cardPart === i ? 1 : 0) + (sel >= 0 && D.S.part[sel] === i ? 0.6 : 0), g = glow[i]; glow[i] = g + (target - g) * (REDUCED ? 1 : 0.14); if (Math.abs(glow[i] - target) > 0.01) needDraw = true; });
+    if (!REDUCED || needDraw || drawOn.size) { drawBg(time); if (gl) drawStars(time); drawFg(time, dt); if (XP) updateOrient(); needDraw = false; }
+    requestAnimationFrame(frame);
+  }
+
+  /* ======================= THE EXPLORER (Ariadne's note v1.4; Lei 4:40 PM NY: the operations are a registry, cheap to change) =======================
+     ONE REGISTRY of operations (REGISTRY, one row each: id, name, data, slots, order, strings, core, default_on, needs). Code is written per SLOT, never per operation:
+       tray_bar   the one collapsed line         tray_list  the sections of the tray body         card_button  the buttons for the chosen star
+       sky_layer  what is drawn on the sky       key_line   a line of the Key
+     Each row's code is in IMPL[id] (render functions by slot); a row with no code, or with a data form this page does not know, is hidden with one line, and the rest works.
+     Flags: ?ops=-O9,-O11 switches optional operations off, ?ops=+O11 switches an off-by-default one on; a switched-off operation switches off what needs it; the four core ones cannot be switched off.
+     Operations reach each other ONLY through choose(id), the view (cam, flyTo) and the shared state X; nothing else. Data: the star file, and Sol's EDG1 edge files (?edges=URL of the folder with header.json).
+     The page REFUSES, loudly, edge files whose node_order_sha256 differs from the star file's. No server: the marks stay in the browser. */
+  const KNOWN_DATA = new Set(["view@1", "in_view@1", "find@1", "choose@1", "rests_on@EDG1", "trail@1", "route_home@EDG1", "card@1", "marks@1"]);
+  const REGISTRY = [
+    { id: "O1", name: "ORIENT", data: "view@1", slots: ["tray_bar"], order: { tray_bar: 10 }, strings: ["orient_line", "whole_sky"], core: true, default_on: true, needs: [] },
+    { id: "O2", name: "SEE", data: "in_view@1", slots: ["tray_list"], order: { tray_list: 40 }, strings: ["in_view_heading", "list_more", "key_stars_heading"], core: true, default_on: true, needs: [] },
+    { id: "O3", name: "FIND", data: "find@1", slots: ["tray_bar", "tray_list"], order: { tray_bar: 20, tray_list: 10 }, strings: ["find_label", "find_none", "numbers_refused"], core: false, default_on: true, needs: [] },
+    { id: "O4", name: "CHOOSE", data: "choose@1", slots: ["tray_list"], order: { tray_list: 20 }, strings: ["chosen_none"], core: true, default_on: true, needs: [] },
+    { id: "O5", name: "NEIGHBOURS", data: "rests_on@EDG1", slots: ["tray_list", "sky_layer", "key_line"], order: { tray_list: 30, sky_layer: 20, key_line: 30 }, strings: ["tab_rests_on", "tab_used_by", "key_sky_use_where", "row_outside", "card_used_by", "used_by_outside"], core: false, default_on: true, needs: [] },
+    { id: "O6", name: "JUMP", data: "choose@1", slots: ["tray_list"], order: { tray_list: 31 }, strings: ["row_jump"], core: false, default_on: true, needs: ["O5"] },
+    { id: "O7", name: "FLY", data: "view@1", slots: ["card_button"], order: { card_button: 50 }, strings: ["btn_fly"], core: false, default_on: true, needs: [] },
+    { id: "O8", name: "TRAIL", data: "trail@1", slots: ["tray_bar", "sky_layer"], order: { tray_bar: 5, sky_layer: 10 }, strings: ["btn_back", "btn_clear_trail"], core: false, default_on: true, needs: [] },
+    { id: "O9", name: "HOME", data: "route_home@EDG1", slots: ["sky_layer"], order: { sky_layer: 30 }, strings: ["btn_home", "tab_path", "path_heading", "path_heading_one", "route_home_line", "route_home_line_one", "dist_final", "dist_outside"], core: false, default_on: true, needs: [] },
+    { id: "O10", name: "OPEN", data: "card@1", slots: ["card_button", "tray_list"], order: { card_button: 20, tray_list: 25 }, strings: ["btn_open", "lean_note", "reading_none"], core: true, default_on: true, needs: [] },
+    { id: "O11", name: "PROGRESS LENS", data: "marks@1", slots: ["card_button", "sky_layer", "key_line"], order: { card_button: 40, sky_layer: 40, key_line: 40 }, strings: ["btn_mark", "mark_understood", "mark_not_sure", "mark_objected", "mark_in_progress", "key_sky_lens", "your_mark"], core: false, default_on: false, needs: [] },
+  ];
+  const STR = { orient_whole: "Whole sky", orient_line: "Zoom {z}× · {name}", whole_sky: "Whole sky", in_view_heading: "In view ({n})", key_stars_heading: "Key stars", list_more: "+{n} more", find_label: "Find a name", find_none: "No name matches.",
+    chosen_none: "Tap a star on the sky, or pick one from the list.", tab_rests_on: "Rests on ({n})", tab_used_by: "Used by ({m})", key_sky_use_where: "Lines from the chosen star: blue = what it rests on, gold = what uses it; solid = used in the statement, dashed = used in the proof.",
+    row_outside: "not used by the final theorem", card_used_by: "Used by {m} results", card_used_by_one: "Used by 1 result", route_home_line_one: "1 dependency step from the final theorem", dist_final: "This is the final theorem.", dist_outside: "Not used by the final theorem", your_mark: "Your mark: {w}", used_by_outside: "({k} not used by the final theorem)", row_jump: "Choose", btn_fly: "Fly", btn_back: "Back", btn_clear_trail: "Clear trail", btn_home: "Path to the final theorem", route_home_line: "{n} dependency steps from the final theorem",
+    intro_title: "New here?", intro_line: "This is every result of one formal proof, as a sky. To read it, follow the guided path: it starts with a result the final theorem uses directly.", intro_start: "Start reading", intro_about: "What is this?", intro_download: "Download the reader", intro_dismiss: "Explore the sky", grip_more: "Show more of the tray", grip_less: "Show less of the tray", tab_path: "Path", path_heading: "A shortest path to the final theorem: {n} steps", path_heading_one: "A shortest path to the final theorem: 1 step", more_about: "More about this result", wanted_btn: "Light the most wanted", wanted_stale: "The list of most wanted readings is for another build of the sky, so nothing is lit.", wanted_error: "The most wanted readings could not be loaded just now.", readers_label: "Readers", readers_wait: "not counted yet", req_one: "1 request", req_many: "{n} requests", numbers_refused: "Search by number is off: the numbers in the data file are not usable.", btn_open: "Open this result", lean_note: "The statement in Lean is on this result's page.", reading_none: "No reading of this result yet.", btn_mark: "Mark", mark_understood: "Followed", mark_not_sure: "Not sure", mark_objected: "Objected", mark_in_progress: "In progress", key_sky_lens: "Rings are your own marks: solid followed, dashed not sure, double objected, half in progress.",
+    statement: "statement", proof: "proof", edges_loading: "Loading the uses…", edges_none: "No uses of this kind.", lines_capped: "The sky draws the first 60 of {n}; the list has them all.", hidden_op: "Hidden: {name} needs the data form {data}, which this page does not know.",
+    refused: "The edge files were REFUSED: their node order does not match this star file, so no use is shown.", edges_error: "The edge files could not be read: {why}" };
+  const RESTS_RANK = [0, 0, 3, 2, 1];      // by kindname: theorem 0, lemma 0, definition 3, structure 2, other 1
+  const USE_BLUE = "#7aa2ff", USE_GOLD = "#ffd166", NONE32 = 0xFFFFFFFF, LINES_MAX = 60, LIST_SHOW = 20, TRAIL_MAX = 12;
+  const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : "{" + k + "}"));
+  const mk = (tag, attrs, kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); } for (const c of kids || []) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); return e; };
+
+  /* ---------- the edge files (EDG1) ---------- */
+  const Edges = { header: null, base: null, blocks: new Map(), routes: null, files: null, verify: false, status: "off", why: "" };
+  async function edgeBytes(name) { if (Edges.files) { const b = Edges.files.get(name); if (!b) throw new Error(name + " is missing"); return b.slice(0); } let r = CONFIG.edgesB64 ? { ok: false, status: "b64" } : await fetch(Edges.base + name); if (r.ok) return r.arrayBuffer();
+    const r64 = await fetch(Edges.base + name + ".b64.txt"); if (!r64.ok) throw new Error(name + ": " + r.status);      // v5: a file kept as base64 text (<name>.b64.txt) is decoded to its bytes BEFORE the sha256 check
+    const txt = (await r64.text()).replace(/\s+/g, ""), bin = atob(txt), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); return u.buffer; }
+  async function sha256hex(buf) { const d = await crypto.subtle.digest("SHA-256", buf); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
+  function decodeBlock(buf) {
+    const dv = new DataView(buf); if (buf.byteLength < 12 || dv.getUint32(0, true) !== 0x31474445) throw new Error("not an EDG1 block"); const first = dv.getUint32(4, true), count = dv.getUint32(8, true); let o = 12; const side = () => {
+      const off = new Uint32Array(buf, o, count + 1); o += 4 * (count + 1); const tot = off[count], t = new Uint32Array(buf, o, tot); o += 4 * tot; const f = new Uint8Array(buf, o, tot); o += (tot + 3) & ~3; return { off, t, f }; };
+    const out = side(), inn = side(); if (o !== buf.byteLength) throw new Error("an EDG1 block has " + (buf.byteLength - o) + " bytes it does not account for"); return { first, count, out, inn };
+  }
+  async function openEdges(headerObj, orderSha) {
+    Edges.header = headerObj; Edges.verify = !!(window.crypto && crypto.subtle);
+    if (!headerObj.node_order_sha256 || !orderSha || headerObj.node_order_sha256 !== orderSha) { Edges.status = "refused"; return; }      // the loud refusal: the files are not about this star file
+    if (headerObj.star_file_nodes !== D.N) { Edges.status = "refused"; return; }
+    try { const rb = await edgeBytes("routes.bin"); if (rb.byteLength !== 16 * D.N) throw new Error("routes.bin is " + rb.byteLength + " bytes, not " + 16 * D.N); Edges.routes = [0, 1, 2, 3].map((k) => new Uint32Array(rb, k * 4 * D.N, D.N)); Edges.status = "ok"; }
+    catch (e) { Edges.status = "error"; Edges.why = String(e.message || e); }
+  }
+  async function edgeBlock(b) {
+    if (Edges.blocks.has(b)) return Edges.blocks.get(b); const name = "edges-" + String(b).padStart(3, "0") + ".bin", p = (async () => { const buf = await edgeBytes(name);
+      if (Edges.verify) { const ent = (Edges.header.files || []).find((f) => f.file === name); if (ent && ent.sha256 && (await sha256hex(buf)) !== ent.sha256) throw new Error(name + " does not match its sha256 in header.json"); }
+      return decodeBlock(buf); })(); Edges.blocks.set(b, p); return p;
+  }
+  async function usesOf(i) { const B = Edges.header.block || 256, blk = await edgeBlock((i / B) | 0), j = i - blk.first, lst = (s) => ({ t: s.t.subarray(s.off[j], s.off[j + 1]), f: s.f.subarray(s.off[j], s.off[j + 1]) }); return { out: lst(blk.out), inn: lst(blk.inn) }; }
+
+  /* ---------- the sample's own edges, made up and written in EDG1 bytes (so the decoder is tested on bytes); ?sample=... only ---------- */
+  async function sampleEdges(S, N, names, orderSha, badOrder) {
+    const r = rng(99), users = Array.from({ length: N }, () => []), outside = new Uint8Array(N); for (let i = 1; i < N; i++) if (r() < 0.1) outside[i] = 1;
+    const pick = (i, pool) => Math.min(i - 1, Math.floor(Math.pow(r(), 2.2) * i)); for (let i = 1; i < N; i++) { const n = 1 + Math.floor(r() * 3), seen = new Set();
+      for (let m = 0; m < n; m++) { let j = pick(i); if (outside[i] && !outside[j]) continue; if (!outside[i] && outside[j]) continue; if (!seen.has(j)) { seen.add(j); users[i].push([j, 1 + Math.floor(r() * 3)]); } }
+      if (!users[i].length && !outside[i]) users[i].push([0, 1]); }
+    for (let i = 1; i < N; i += 17) if (outside[i]) { const t = 1 + Math.floor(r() * (N - 1)); if (!outside[t] && t > i && !users[t].some((u) => u[0] === i)) users[t].push([i, 2]); }   // a few users outside the tree of tree stars
+    const outL = Array.from({ length: N }, () => []), inL = Array.from({ length: N }, () => []); users.forEach((us, i) => us.forEach(([j, f]) => { inL[i].push([j, f]); outL[j].push([i, f]); }));
+    const byImp = (a, b) => S.cites[b[0]] - S.cites[a[0]] || a[0] - b[0]; outL.forEach((l) => l.sort(byImp)); inL.forEach((l) => l.sort(byImp));
+    const depth = new Float64Array(N).fill(Infinity), home = new Uint32Array(N).fill(NONE32), homeP = new Uint32Array(N).fill(NONE32), stepsP = new Uint32Array(N).fill(NONE32); depth[0] = 0;
+    for (let i = 1; i < N; i++) { let best = -1, bd = Infinity; for (const [j] of inL[i]) if (depth[j] < bd) { bd = depth[j]; best = j; } if (best >= 0 && bd < Infinity) { depth[i] = bd + 1; home[i] = best; } }
+    for (let i = 1; i < N; i++) { let best = -1, bd = Infinity; for (const [j, f] of inL[i]) if ((f & 2) && depth[j] < bd) { bd = depth[j]; best = j; } if (best >= 0) { homeP[i] = best; stepsP[i] = bd + 1; } }
+    const B = 256, files = new Map(), entries = [], put = async (name, ab) => { files.set(name, ab); entries.push({ file: name, bytes: ab.byteLength, sha256: window.crypto && crypto.subtle ? await sha256hex(ab) : "" }); };
+    const rt = new Uint32Array(4 * N); rt.set(home, 0); rt.set(home, N); rt.set(homeP, 2 * N); rt.set(stepsP, 3 * N); await put("routes.bin", rt.buffer);
+    for (let b = 0; b * B < N; b++) { const first = b * B, count = Math.min(B, N - first), enc = (lists) => { const off = new Uint32Array(count + 1); for (let j = 0; j < count; j++) off[j + 1] = off[j] + lists[first + j].length; const tot = off[count], t = new Uint32Array(tot), f = new Uint8Array((tot + 3) & ~3); let k = 0; for (let j = 0; j < count; j++) for (const [x, fl] of lists[first + j]) { t[k] = x; f[k] = fl; k++; } return [off, t, f]; };
+      const [o1, t1, f1] = enc(outL), [o2, t2, f2] = enc(inL), buf = new ArrayBuffer(12 + 4 * (count + 1) * 2 + 4 * (t1.length + t2.length) + f1.length + f2.length), dv = new DataView(buf); dv.setUint32(0, 0x31474445, true); dv.setUint32(4, first, true); dv.setUint32(8, count, true);
+      let o = 12; for (const [off, t, f] of [[o1, t1, f1], [o2, t2, f2]]) { new Uint32Array(buf, o, count + 1).set(off); o += 4 * (count + 1); new Uint32Array(buf, o, t.length).set(t); o += 4 * t.length; new Uint8Array(buf, o, f.length).set(f); o += f.length; } await put("edges-" + String(b).padStart(3, "0") + ".bin", buf); }
+    if (new URLSearchParams(location.search).get("badhash") === "1") { const e = entries.find((x) => x.file === "edges-000.bin"); if (e && e.sha256) e.sha256 = "f".repeat(64); }
+    const header = { block: B, edition: "sample", format: "EDG1 v1 (made up in the page)", star_file_nodes: N, node_order_sha256: badOrder ? "0".repeat(64) : orderSha, files: entries };
+    Edges.files = files; return header;
+  }
+
+  /* ---------- state, registry, flags ---------- */
+  const X = { chosen: -1, trail: [], tab: "rests", open: false, find: "", tray: 0, marks: {}, uses: null, usesFor: -1, usesErr: "", hidden: [], active: new Set(), wide: false, about: false, wantedOn: false, wanted: { status: "idle", n: new Map(), top: [] } };
+  try { X.marks = JSON.parse(localStorage.getItem("sky.marks") || "{}") || {}; } catch (e) { X.marks = {}; }
+  const saveMarks = () => { try { localStorage.setItem("sky.marks", JSON.stringify(X.marks)); } catch (e) { /* the marks stay for this visit */ } };
+  let registry = REGISTRY;
+  const flagsOf = () => { const raw = new URLSearchParams(location.search).get("ops") || "", off = new Set(), on = new Set(); raw.split(",").map((s) => s.trim()).filter(Boolean).forEach((s) => { if (s[0] === "-") off.add(s.slice(1)); else if (s[0] === "+") on.add(s.slice(1)); }); return { off, on }; };
+  function resolveOps() {
+    const { off, on } = flagsOf(), rows = new Map(registry.map((r) => [r.id, r])), act = new Set(), hidden = []; let changed = true, guard = 0;
+    for (const r of registry) { let a = r.core || (on.has(r.id) || (r.default_on && !off.has(r.id))); if (a && !r.core && !IMPL[r.id]) { a = false; hidden.push(fill(STR.hidden_op, { name: r.name, data: "(no code)" })); }
+      else if (a && !KNOWN_DATA.has(r.data)) { a = false; hidden.push(fill(STR.hidden_op, { name: r.name, data: r.data })); }
+      else if (a && /EDG1/.test(r.data) && Edges.status !== "ok") a = false; if (a) act.add(r.id); }
+    while (changed && guard++ < 20) { changed = false; for (const id of [...act]) { const r = rows.get(id); if (!r.core && (r.needs || []).some((n) => !act.has(n))) { act.delete(id); changed = true; } } }
+    X.active = act; X.hidden = hidden; return act;
+  }
+  const slotItems = (slot) => registry.filter((r) => X.active.has(r.id) && r.slots.includes(slot) && IMPL[r.id] && IMPL[r.id][slot]).sort((a, b) => (a.order[slot] || 0) - (b.order[slot] || 0));
+  const on = (id) => X.active.has(id);
+
+  /* ---------- names and picks ---------- */
+  const repoName = (i) => (D.names ? D.names[i] : "star " + i);
+  const ourName = (i) => { const k = D.keys.find((x) => x.star === i); if (k) return k.name; const c = D.clusters.find((x) => x.star === i); return c ? c.name : D.S.kind[i] === 2 && !D.names ? "The final theorem" : ""; };
+  const nameOf = (i) => (D.display ? D.display[i] + (ourName(i) ? " \u00b7 " + ourName(i) : "") : (i === 0 ? SUN_NAME : ourName(i) || repoName(i)));      // v6: the star file may carry a display field; it names a star everywhere
+  const joinFacts = (parts) => { const seen = new Set(); return parts.filter((t) => { const k = String(t).toLowerCase().replace(/\s+/g, " ").trim(); if (!k || seen.has(k)) return false; seen.add(k); return true; }).join(" \u00b7 "); };      // v7.7 (Ariadne 43917 item 3)
+  const kindWord = (i) => (D.S.kind[i] === 2 ? "the final theorem" : (V3 ? KIND_NAMES[D.S.kindname[i]] || "result" : "result") + (D.S.kind[i] === 1 ? " (library)" : ""));
+  const importance = (i) => (V3 ? D.S.cites[i] : D.S.uses[i]);
+  function inViewIds() { const { S, N } = D, hw = W / (2 * cam.k * DPR), hh = H / (2 * cam.k * DPR), x0 = cam.x - hw, x1 = cam.x + hw, y0 = cam.y - hh, y1 = cam.y + hh, ids = []; for (let i = 0; i < N; i++) { const x = S.x[i], y = S.y[i]; if (x >= x0 && x <= x1 && y >= y0 && y <= y1) ids.push(i); } ids.sort((a, b) => (V3 ? RESTS_RANK[S.kindname[a]] - RESTS_RANK[S.kindname[b]] : 0) || importance(b) - importance(a) || a - b); return ids; }      // v5.1 (Borges F6, Kepler's ruling): theorems and lemmas first, definitions last; citations inside a kind
+  const foldQ = (t) => String(t).toLowerCase().replace(/\s+/g, " ").trim();
+  const natCmp = (a, b) => { const x = a.split("."), y = b.split("."); for (let k = 0; k < Math.max(x.length, y.length); k++) { const d = (k < x.length ? +x[k] : -1) - (k < y.length ? +y[k] : -1); if (d) return d; } return 0; };
+  function findNumbered(text) {      // v7.7 (Ariadne 43917 item 1): the number exactly, then the display label (with or without its kind word), then a number prefix at a dot boundary
+    const f = foldQ(text), out = { exact: [], label: [], prefix: [] }; if (!D.numbers || !f) return out; const m = f.match(/^(?:[a-z]+ )?(\d+(?:\.\d+)*)\.?$/), num = m ? m[1] : null;
+    if (num && D.numIndex.has(num)) out.exact.push(D.numIndex.get(num));
+    if (D.display) for (let i = 0; i < D.N; i++) { if (D.numbers[i] === null) continue; const d = foldQ(D.display[i]); if (d === f || d.replace(/^[a-z]+ (?=\d)/, "") === f) out.label.push(i); }
+    if (num) { const pre = []; for (let i = 0; i < D.N; i++) { const v = D.numbers[i]; if (v !== null && v.startsWith(num + ".")) pre.push(i); } pre.sort((a, b) => natCmp(D.numbers[a], D.numbers[b])); out.prefix = pre; }
+    return out; }
+  function findNames(text) { const q = text.trim().toLowerCase(); if (!q) return []; const N = D.N, seen = new Set(), t0 = [], t1 = [], t2 = []; const nb = findNumbered(text), tn = []; for (const i of [...nb.exact, ...nb.label, ...nb.prefix]) if (!seen.has(i)) { seen.add(i); tn.push(i); }      // v5: OUR titles first (key stars, then clouds), the Lean names after them; each tier by importance
+    for (const k of D.keys) if (k.name.toLowerCase().includes(q)) { t0.push(k.star); seen.add(k.star); } for (const c of D.clusters) if (!seen.has(c.star) && c.name.toLowerCase().includes(q)) { t1.push(c.star); seen.add(c.star); }
+    if (D.names) for (let i = 0; i < N && t2.length < 400; i++) if (!seen.has(i) && D.names[i].toLowerCase().includes(q)) { t2.push(i); seen.add(i); }
+    const byImp = (a, b) => importance(b) - importance(a) || a - b; t0.sort(byImp); t1.sort(byImp); t2.sort(byImp);
+    return [...tn, ...t0, ...t1, ...t2].slice(0, 20).map((i) => ({ id: i, name: nameOf(i), repo: repoName(i), kind: kindWord(i), part: D.parts[D.S.part[i]].name })); }
+  const cloudHere = () => { const [wx, wy] = [cam.x, cam.y]; let best = -1, bd = 1e9; D.parts.forEach((p, i) => { if (!p.n) return; const d = Math.hypot(wx - p.cx, wy - p.cy) / p.spread; if (d < bd) { bd = d; best = i; } }); return bd < 1.8 ? best : -1; };
+
+  /* ---------- the operations that act: choose, fly, home, trail ---------- */
+  function choose(i, opts) {
+    if (!(i >= 0 && i < D.N)) return; X.chosen = i; X.open = false; X.about = false; sel = i; selCluster = D.clusters.findIndex((c) => c.star === i); hideCard();
+    if (on("O8") && X.trail[X.trail.length - 1] !== i) { X.trail.push(i); if (X.trail.length > TRAIL_MAX) X.trail.shift(); } X.uses = null; X.usesFor = i; X.usesErr = ""; X.tab = "rests"; X.route = null; if (!matchMedia("(min-width:1024px)").matches && X.tray < 1) X.tray = 1;      // v5.1 (Borges F4, Kepler's ruling): on a phone a choose opens the tray to about half; the star is kept in the map above it
+    if (on("O5")) usesOf(i).then((u) => { if (X.chosen === i) { X.uses = u; needDraw = true; render(); } }, (e) => { if (X.chosen === i) { X.usesErr = String(e.message || e); render(); } });
+    needDraw = true; render(); keepChosenVisible();
+  }
+  function keepChosenVisible() { if (!XP || X.chosen < 0 || flight) return; const [px, py] = w2s(D.S.x[X.chosen], D.S.y[X.chosen]), m = 48 * DPR; if (px < m || px > W - m || py < m || py > H - m) flyTo(D.S.x[X.chosen], D.S.y[X.chosen], cam.k, 500); }
+  function flyChosen() { if (X.chosen < 0) return; const { S } = D, i = X.chosen; flyTo(S.x[i], S.y[i], Math.max(cam.k, baseK * BOX * 0.6), 900); }
+  function fitPath(path) {
+    if (!path || !path.length) return; const { S } = D, m = 48 * DPR; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, inView = true;
+    for (const i of path) { x0 = Math.min(x0, S.x[i]); x1 = Math.max(x1, S.x[i]); y0 = Math.min(y0, S.y[i]); y1 = Math.max(y1, S.y[i]); const p = w2s(S.x[i], S.y[i]); if (p[0] < m || p[0] > W - m || p[1] < m || p[1] > H - m) inView = false; }
+    if (inView) return;      // the whole path is already in view: the view does not move
+    const k = Math.min(cam.k, 0.82 * Math.min((W / DPR) / Math.max(x1 - x0, 1e-6), (H / DPR) / Math.max(y1 - y0, 1e-6)));      // W and H are the stage's own size, which already excludes the open tray; never zoomed IN
+    flyTo((x0 + x1) / 2, (y0 + y1) / 2, k, 600);
+  }
+  function routeOf(i) { if (!Edges.routes || i < 0) return null; const path = [i]; let c = i, g = 0; while (c !== 0 && g++ < 5000) { const n = Edges.routes[1][c]; if (n === NONE32) return null; path.push(n); c = n; } return c === 0 ? { steps: path.length - 1, path, rule: "fewest uses, ties by importance" } : null; }
+  function clearChoice() { X.chosen = -1; X.uses = null; X.open = false; X.about = false; sel = -1; selCluster = -1; needDraw = true; render(); }
+
+  /* ---------- IMPL: what each operation draws, by slot ---------- */
+  const btn = (text, fn, extra) => { const b = mk("button", { type: "button", class: "xbtn" + (extra ? " " + extra : ""), text }); b.addEventListener("click", fn); return b; };
+  const orientText = () => { const p = cloudHere(), z = Math.round(cam.k / baseK * 10) / 10; return z <= 1.05 ? "" : fill(STR.orient_line, { name: p >= 0 ? D.parts[p].name : "open sky", z }); };
+  function updateOrient() { const el = barEl.querySelector(".xline"); if (!el) return; const t = orientText(); if (el.textContent !== t) el.textContent = t; }      // v5 (Borges F1): the line follows every camera move, pinch, flight and pan
+  $("xgrip").addEventListener("click", () => { X.tray = (X.tray + 1) % 3; render(); });
+  const IMPL = {
+    O1: { tray_bar: () => { const wrap = mk("div", { class: "xorient" }); wrap.appendChild(mk("span", { class: "xline", text: orientText() }));
+        wrap.appendChild(btn(STR.whole_sky, () => { clearChoice(); fitAll(false); }, "xwhole")); return wrap; } },
+    O2: { tray_list: () => { if (X.chosen >= 0 || (on("O3") && X.find.trim())) return null; const ids = inViewIds(), sec = mk("section", { class: "xsec" }); sec.appendChild(mk("h3", { text: fill(STR.in_view_heading, { n: ids.length }) }));
+        const keys = mk("div", { class: "xchips", role: "group", "aria-label": STR.key_stars_heading }); D.keys.forEach((k) => keys.appendChild(btn(k.name, () => { choose(k.star); }, "xchip"))); sec.appendChild(keys);
+        const ul = mk("ul", { class: "xlist" }); ids.slice(0, X.moreInView ? 100 : LIST_SHOW).forEach((i) => ul.appendChild(row(i, null))); sec.appendChild(ul);
+        if (ids.length > LIST_SHOW && !X.moreInView) sec.appendChild(btn(fill(STR.list_more, { n: ids.length - LIST_SHOW }), () => { X.moreInView = true; render(); }, "xmore")); return sec; } },
+    O3: { tray_bar: () => { const inp = mk("input", { type: "search", class: "xfind", placeholder: STR.find_label, "aria-label": STR.find_label, autocomplete: "off", spellcheck: "false" }); inp.value = X.find;
+        inp.addEventListener("input", () => { X.find = inp.value; X.tray = Math.max(X.tray, 1); render(true); }); return inp; },
+      tray_list: () => { const q = X.find.trim(); if (!q) return null; const res = findNames(q), sec = mk("section", { class: "xsec" }); const ul = mk("ul", { class: "xlist" }); res.forEach((r) => ul.appendChild(row(r.id, r.repo !== r.name ? r.repo : null))); sec.appendChild(ul); if (!res.length) sec.appendChild(mk("p", { class: "xnote", text: STR.find_none })); return sec; } },
+    O4: { tray_list: () => { if (X.chosen < 0) return (!(on("O3") && X.find.trim()) && !on("O2")) ? mk("p", { class: "xnote", text: STR.chosen_none }) : null; const i = X.chosen, sec = mk("section", { class: "xsec xchosen" });
+        sec.appendChild(mk("h3", { text: nameOf(i) }));         const lst = X.uses, m = lst ? lst.inn.t.length : null, kOut = lst && Edges.routes ? [...lst.inn.t].filter((t) => Edges.routes[1][t] === NONE32).length : 0;
+        const nUse = on("O5") && m !== null ? m : (V3 ? D.S.cites[i] : null), usedBy = nUse === null ? D.S.uses[i] + " result" + (D.S.uses[i] === 1 ? " rests" : "s rest") + " on it" : fill(nUse === 1 ? STR.card_used_by_one : STR.card_used_by, { m: nUse }) + (on("O5") && m !== null && kOut ? " " + fill(STR.used_by_outside, { k: kOut }) : "");
+        const about = mk("div", { class: "xabout", id: "xabout" });      // behind the tap: the Lean name, the facts line, the Readers row, the Key line about line styles
+        about.appendChild(mk("p", { class: "xrepo", "data-lean": "1", text: repoName(i) }));
+        let info = joinFacts([kindWord(i), D.parts[D.S.part[i]].name, usedBy, D.S.read[i] ? "" : "no reading yet"]);      // v7.8 (Ariadne 44185 b): no 'read by us' here, the sparkle carries it; an empty part is dropped by joinFacts      // v7 (shell words, section 3, line 2): one facts line; the count is the tab's own once the edges are loaded
+        about.appendChild(mk("p", { class: "xinfo", "data-facts": "1", text: info }));
+        if (CONFIG.open) about.appendChild(mk("p", { class: "xnote", "data-lean-note": "1", text: STR.lean_note }));      // v7.7 (Ariadne 43917 item 2): the card says where the Lean statement is; the button keeps its words
+        if (CONFIG.wanted && !D.S.read[i]) {      // Ariadne 42867: raised-hand outline + '{n} requests'; '—' and 'not counted yet' until the list has answered; never 0
+          loadWanted(); const have = X.wanted.status === "ok" && X.wanted.n.has(i), row_ = mk("p", { class: "xinfo xreaders", "data-readers": "1" });
+          row_.appendChild(mk("span", { class: "xrl", text: STR.readers_label + " " })); row_.insertAdjacentHTML("beforeend", HAND_SVG);
+          row_.appendChild(mk("span", { class: "xrv", text: " " + (have ? fill(X.wanted.n.get(i) === 1 ? STR.req_one : STR.req_many, { n: X.wanted.n.get(i) }) : "—") + (have ? "" : (X.wanted.status === "ok" || X.wanted.status === "stale" || X.wanted.status === "error" ? "" : " · " + STR.readers_wait)) }));
+          if (!have) row_.title = STR.readers_wait; about.appendChild(row_);
+        }
+        if (on("O5") && lst) about.appendChild(mk("p", { class: "xnote", "data-keyline": "1", text: STR.key_sky_use_where }));
+        const known = D.depth ? D.depth[i] : (on("O9") && Edges.routes ? (i === 0 ? 0 : (routeOf(i) ? routeOf(i).steps : -1)) : null);      // v7.2: the star file's own depth, for every star, before any edge file has loaded
+        if (known !== null) sec.appendChild(mk("p", { class: "xinfo", "data-dist": "1", text: i === 0 ? STR.dist_final : known < 0 ? STR.dist_outside : fill(known === 1 ? STR.route_home_line_one : STR.route_home_line, { n: known }) }));      // line 3: the distance, in Lei's words
+        const bar = mk("div", { class: "xbtns" }); for (const r of slotItems("card_button")) bar.appendChild(IMPL[r.id].card_button(i)); sec.appendChild(bar);
+        const tap = mk("button", { type: "button", class: "xbtn xmoreabout", "aria-expanded": String(X.about), "aria-controls": "xabout", text: STR.more_about + " " + (X.about ? "▴" : "▾") }); tap.addEventListener("click", () => { X.about = !X.about; render(); const t2 = bodyEl.querySelector(".xmoreabout"); if (t2) t2.focus(); }); sec.appendChild(tap);
+        if (X.about) sec.appendChild(about); return sec; } },
+    O5: { tray_list: () => { if (X.chosen < 0) return null; const sec = mk("section", { class: "xsec xuses" }), lst = X.uses;
+        if (X.usesErr) { sec.appendChild(mk("p", { class: "xnote xerr", text: fill(STR.edges_error, { why: X.usesErr }) })); return sec; } if (!lst) { sec.appendChild(mk("p", { class: "xnote", text: STR.edges_loading })); return sec; }
+        const tabs = mk("div", { class: "xtabs", role: "tablist" }), nOut = lst.out.t.length, nIn = lst.inn.t.length;
+        const rtP = on("O9") && X.chosen !== 0 ? routeOf(X.chosen) : null;
+        for (const [id, text] of [["rests", fill(STR.tab_rests_on, { n: nOut })], ["used", fill(STR.tab_used_by, { m: nIn })], ...(rtP ? [["path", STR.tab_path]] : [])]) { const b = btn(text, () => { X.tab = id; X.moreUses = false; X.route = id === "path" ? routeOf(X.chosen).path : null; if (id === "path" && !matchMedia("(min-width:1024px)").matches) X.tray = 1; render(); needDraw = true; if (id === "path") { fitPath(X.route); showPathList(); } }, "xtab" + (X.tab === id ? " on" : "")); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(X.tab === id)); if (id === "path") b.setAttribute("aria-label", STR.btn_home); b.dataset.tab = id; tabs.appendChild(b); }
+        sec.appendChild(tabs);
+        if (X.tab === "path" && rtP) { sec.appendChild(mk("p", { class: "xinfo xpathhead", text: rtP.steps === 1 ? STR.path_heading_one : fill(STR.path_heading, { n: rtP.steps }) })); const ulp = mk("ul", { class: "xlist", "data-list": "path" }); rtP.path.forEach((q) => ulp.appendChild(row(q, null, 0, false, !on("O6")))); sec.appendChild(ulp); return sec; }
+        const side = X.tab === "rests" ? lst.out : lst.inn, ul = mk("ul", { class: "xlist", "data-list": X.tab }), cap = X.moreUses ? 300 : LIST_SHOW;
+        const ord = Array.from({ length: side.t.length }, (_, k) => k); if (X.tab === "rests" && V3) ord.sort((a, b) => RESTS_RANK[D.S.kindname[side.t[a]]] - RESTS_RANK[D.S.kindname[side.t[b]]] || a - b);      // v5: what a result rests on lists theorems and lemmas first, definitions last; the citation order holds inside a rank
+        for (let q = 0; q < Math.min(ord.length, cap); q++) { const k = ord[q]; ul.appendChild(row(side.t[k], null, side.f[k], X.tab === "used" && Edges.routes && Edges.routes[1][side.t[k]] === NONE32, !on("O6"))); } sec.appendChild(ul);
+        if (!side.t.length) sec.appendChild(mk("p", { class: "xnote", text: STR.edges_none })); if (side.t.length > cap) sec.appendChild(btn(fill(STR.list_more, { n: side.t.length - cap }), () => { X.moreUses = true; render(); }, "xmore"));
+        if (side.t.length > LINES_MAX) sec.appendChild(mk("p", { class: "xnote", text: fill(STR.lines_capped, { n: side.t.length }) })); return sec; },
+      sky_layer: (time) => { if (X.chosen < 0 || !X.uses || X.tab === "path") return; const { S } = D, a = w2s(S.x[X.chosen], S.y[X.chosen]); const draw = (side, col) => { fgx.strokeStyle = col; fgx.lineWidth = 1.3 * DPR;
+          for (const dash of [false, true]) { fgx.setLineDash(dash ? [5 * DPR, 4 * DPR] : []); fgx.beginPath(); for (let k = 0; k < Math.min(side.t.length, LINES_MAX); k++) { const isProof = side.f[k] === 2; if (isProof !== dash) continue; const b = w2s(S.x[side.t[k]], S.y[side.t[k]]); fgx.moveTo(a[0], a[1]); fgx.lineTo(b[0], b[1]); } fgx.stroke(); } fgx.setLineDash([]); };
+        fgx.globalAlpha = 0.85; draw(X.uses.out, USE_BLUE); draw(X.uses.inn, USE_GOLD); fgx.globalAlpha = 1; },
+      key_line: () => ({ text: STR.key_sky_use_where }) },
+    O6: { tray_list: () => null },
+    O7: { card_button: () => btn(STR.btn_fly, () => flyChosen(), "xfly") },
+    O8: { tray_bar: () => { if (!X.trail.length) return null; const w = mk("span", { class: "xtrail" }); if (X.trail.length > 1) w.appendChild(btn(STR.btn_back, () => { X.trail.pop(); const prev = X.trail.pop(); if (prev !== undefined) { choose(prev); flyChosen(); } }, "xback"));
+        w.appendChild(btn(STR.btn_clear_trail, () => { X.trail = []; needDraw = true; render(); }, "xclear")); return w; },
+      sky_layer: () => { if (X.trail.length < 2) return; const { S } = D; fgx.strokeStyle = "rgba(255,248,226,0.35)"; fgx.lineWidth = 1.5 * DPR; fgx.beginPath(); X.trail.forEach((i, k) => { const p = w2s(S.x[i], S.y[i]); if (k) fgx.lineTo(p[0], p[1]); else fgx.moveTo(p[0], p[1]); }); fgx.stroke(); } },
+    O9: {
+      sky_layer: (time) => { if (X.chosen < 0 || !X.route || X.route[0] !== X.chosen) return; const { S } = D, pts = X.route.map((i) => w2s(S.x[i], S.y[i])); fgx.strokeStyle = "rgba(255,255,255,0.7)"; fgx.lineWidth = 1.6 * DPR; fgx.beginPath(); pts.forEach((p, k) => { if (k) fgx.lineTo(p[0], p[1]); else fgx.moveTo(p[0], p[1]); }); fgx.stroke();
+        if (!REDUCED) { const u = (time * 0.6) % 1, seg = u * (pts.length - 1), k = Math.min(Math.floor(seg), pts.length - 2), f = seg - k; fgx.fillStyle = "#fff"; fgx.beginPath(); fgx.arc(pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f, 2.2 * DPR, 0, 6.2832); fgx.fill(); } } },
+    O10: { card_button: (i) => { const ob_ = btn(STR.btn_open, () => { if (CONFIG.open) location.href = CONFIG.open.replace("{i}", String(i)); else { X.open = !X.open; render(); } }, "xopen" + (X.open ? " on" : "")); if (D.S.read[i]) ob_.insertAdjacentHTML("afterbegin", SPARKLE_SVG); return ob_; },
+      tray_list: () => { if (X.chosen < 0 || !X.open) return null; const i = X.chosen, sec = mk("section", { class: "xsec xopenbox" }); sec.appendChild(mk("p", { class: "xinfo", text: nameOf(i) })); sec.appendChild(mk("p", { class: "xnote", text: STR.reading_none })); return sec; } },
+    O11: { card_button: (i) => { const sel_ = mk("select", { class: "xmark", "aria-label": STR.btn_mark }); sel_.appendChild(mk("option", { value: "", text: STR.btn_mark + "…" })); for (const k of ["understood", "not sure", "objected", "in progress"]) sel_.appendChild(mk("option", { value: k, text: STR["mark_" + k.replace(" ", "_")] })); sel_.value = X.marks[i] || ""; if (X.marks[i]) sel_.setAttribute("aria-label", fill(STR.your_mark, { w: STR["mark_" + X.marks[i].replace(" ", "_")] })); sel_.addEventListener("change", () => { if (sel_.value) X.marks[i] = sel_.value; else delete X.marks[i]; saveMarks(); needDraw = true; render(); const ns = bodyEl.querySelector(".xmark"); if (ns) ns.focus(); }); return sel_; },
+      sky_layer: () => { const { S } = D; for (const [k, v] of Object.entries(X.marks)) { const i = +k; if (!(i >= 0 && i < D.N)) continue; const p = w2s(S.x[i], S.y[i]); markRing(fgx, p[0], p[1], 8 * DPR, v, DPR); } },
+      key_line: () => ({ text: STR.key_sky_lens }) },
+  };
+  function row(i, sub, flag, outside, inert) { const li = mk("li", { class: "xrow" }), b = inert ? mk("div", { class: "xrowbtn inert", "data-star": String(i) }) : mk("button", { type: "button", class: "xrowbtn", "data-star": String(i) }); const nm_ = mk("span", { class: "xname", text: nameOf(i) }); if (D.S.read[i]) nm_.insertAdjacentHTML("beforeend", SPARKLE_SVG); b.appendChild(nm_);      // v7.5: an AI reading exists (off the sky only)
+    const meta = [kindWord(i)]; if (flag) meta.push(flag === 2 ? STR.proof : STR.statement); if (outside) meta.push(STR.row_outside); b.appendChild(mk("span", { class: "xmeta", text: joinFacts(sub ? [sub, ...meta] : meta) }));
+    if (flag) { const g = mk("span", { class: "xglyph" + (flag === 2 ? " dashed" : ""), "aria-hidden": "true" }); b.insertBefore(g, b.firstChild); }
+    if (!inert) b.addEventListener("click", () => { choose(i); }); li.appendChild(b); return li; }
+
+  /* ---------- the tray (phone: one tray at the bottom, three heights; 1024 and wider: a side panel) ---------- */
+  const trayEl = $("xtray"), barEl = $("xbar"), bodyEl = $("xbody"), notesEl = $("xnotes");
+  function render(keepFocus) {
+    if (barEl.parentNode !== trayEl) trayEl.insertBefore(barEl, $("made"));      // the bar may sit inside the card (below); put it back before the body is rebuilt
+    if (!XP) return; const ae = document.activeElement, hadFind = ae && ae.classList && ae.classList.contains("xfind"), selStart = hadFind ? ae.selectionStart : 0;
+    barEl.textContent = ""; const gripEl = $("xgrip"); gripEl.setAttribute("aria-label", X.tray >= 2 ? STR.grip_less : STR.grip_more); $("xgripicon").setAttribute("d", X.tray >= 2 ? "M5 5 L17 13 L29 5" : "M5 13 L17 5 L29 13");      // ^ while the tray can open wider, v when it is fully open
+    for (const r of slotItems("tray_bar")) { const e = IMPL[r.id].tray_bar(); if (e) { e.dataset.op = r.id; barEl.appendChild(e); } }
+    bodyEl.textContent = ""; for (const r of slotItems("tray_list")) { const e = IMPL[r.id].tray_list(); if (e) { e.dataset.op = r.id; bodyEl.appendChild(e); } }
+    notesEl.textContent = ""; const notes = X.hidden.slice(); if (X.wantedOn && X.wanted.status === "stale") notes.push(STR.wanted_stale); if (X.wantedOn && X.wanted.status === "error") notes.push(STR.wanted_error); if (D.numbersRefused) notes.push(STR.numbers_refused); if (Edges.status === "refused") notes.push(STR.refused); if (Edges.status === "error") notes.push(fill(STR.edges_error, { why: Edges.why })); for (const n of notes) notesEl.appendChild(mk("p", { class: "xnote xerr", role: "alert", text: n }));
+    const cardEl = X.chosen >= 0 ? bodyEl.querySelector(".xchosen") : null;
+    if (cardEl) { cardEl.appendChild(barEl); trayEl.appendChild($("made")); } else { trayEl.insertBefore($("made"), notesEl); trayEl.insertBefore(barEl, $("made")); }      // v7.6: a chosen star's name, distance and buttons come first, the navigation row under them, the provenance line last
+    trayEl.className = "h" + X.tray; sizeStage(); if (hadFind || keepFocus) { const f = barEl.querySelector(".xfind"); if (f) { f.focus(); try { f.setSelectionRange(selStart, selStart); } catch (e) { /* not a text field */ } } }
+    buildKeyLines();
+  }
+  function buildKeyLines() { const ul = $("keylist"); for (const li of [...ul.querySelectorAll("li[data-xkey]")]) li.remove(); if (!XP) return; if (!$("made").hidden && !$("made").dataset.warn && $("made").textContent) { const li = mk("li", { "data-xkey": "draft" }, [mk("span", { text: $("made").textContent })]); ul.appendChild(li); } for (const r of slotItems("key_line")) { const k = IMPL[r.id].key_line(); if (k) { const li = mk("li", { "data-xkey": r.id }, [mk("span", { text: k.text })]); ul.appendChild(li); } } }
+  let stageBox = "";
+  // v7.7 (Ariadne 43910): the site's navigation pill (.atlaspill, fixed at the top right) must cover no control of the panel; the sky's controls win, so the panel's content starts below the pill's MEASURED box (nothing is added where there is no pill, or on a phone)
+  function showPathList() { if (matchMedia("(min-width:1024px)").matches) return; const t = bodyEl.querySelector(".xfind") || bodyEl.querySelector(".xtabs"); if (t) bodyEl.scrollTop += t.getBoundingClientRect().top - bodyEl.getBoundingClientRect().top - 8; }      // v7.7 (Ariadne 43923): on a phone the Path tab shows its list, not the card above it; the card is one scroll up
+  function clearPill() { const pill = document.querySelector(".atlaspill"); let pad = 0; if (pill && XP && matchMedia("(min-width:1024px)").matches) { const r = pill.getBoundingClientRect(), t = trayEl.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.right > t.left && r.left < t.right && r.bottom > t.top) pad = Math.ceil(r.bottom + 8 - t.top); } trayEl.style.paddingTop = pad > 0 ? pad + "px" : ""; }
+  function sizeStage() { clearPill(); const wide = matchMedia("(min-width:1024px)").matches; stageEl.style.bottom = wide ? "0px" : trayEl.offsetHeight + "px"; const box = stageEl.clientWidth + "x" + stageEl.clientHeight; if (box !== stageBox) { stageBox = box; relayout(); keepChosenVisible(); } }
+  const wantedKey = (n) => n.replace(/^_private\..*?\.0\./, "");      // the same prefix rule as tools/add_read.py
+  let wantedPromise = null;
+  function loadWanted() {
+    if (!CONFIG.wanted) return Promise.resolve(); if (wantedPromise) return wantedPromise;
+    X.wanted.status = "loading";
+    wantedPromise = (async () => {
+      try {
+        const r = await fetch(CONFIG.wanted, { credentials: "omit", cache: "no-store" }); if (!r.ok) throw new Error("status " + r.status);
+        const j = await r.json(); if (!j || j.format !== "galaxy-wanted" || j.v !== 1 || !Array.isArray(j.items) || typeof j.build !== "string") throw new Error("not a galaxy-wanted list");
+        if (!D.orderSha || j.build !== D.orderSha) { X.wanted.status = "stale"; return; }      // a list written for another build would light the wrong stars
+        const at = new Map(); D.names && D.names.forEach((nm, i) => { const k = wantedKey(String(nm)); at.set(k, at.has(k) ? -1 : i); });
+        const n = new Map(), top = [];
+        for (const it of j.items) {
+          if (!it || typeof it.s !== "string" || !Number.isInteger(it.want) || it.want < 1) continue;
+          const i = at.get(wantedKey(it.s)); if (i === undefined || i < 0 || n.has(i) || (D.S.read && D.S.read[i])) continue;      // unknown, doubled or already read: not lit
+          n.set(i, it.want); top.push(i);
+        }
+        X.wanted.n = n; X.wanted.top = top.slice(0, 20); X.wanted.status = "ok";
+      } catch (_e) { X.wanted.status = "error"; }
+    })().then(() => { needDraw = true; XP && render(); });
+    return wantedPromise;
+  }
+  function drawWanted() { if (!X.wantedOn || X.wanted.status !== "ok") return; for (const i of X.wanted.top) { const p = w2s(D.S.x[i], D.S.y[i]); if (p[0] < -40 || p[1] < -40 || p[0] > W + 40 || p[1] > H + 40) continue; markBrackets(fgx, p[0], p[1], 11 * DPR, 4 * DPR, DPR); } }
+  function drawLayers(time) { if (!XP) return; for (const r of slotItems("sky_layer")) IMPL[r.id].sky_layer(time); drawWanted(); }
+  let XP = false;
+  async function startExplorer(d, raw) {
+    const q = new URLSearchParams(location.search); if (q.get("explorer") === "0") return;
+    D.depth = Array.isArray(raw.stars && raw.stars.depth) && raw.stars.depth.length === nStars && raw.stars.depth.every((d) => Number.isInteger(d) && d >= -1) && raw.stars.depth[0] === 0 ? raw.stars.depth : null;
+    D.start = Number.isInteger(raw.start) && raw.start >= 0 && raw.start < nStars ? raw.start : -1; D.download = typeof raw.download === "string" && /^[A-Za-z0-9._\/-]+$/.test(raw.download) && !/^(\/|[A-Za-z]+:|\.\.)|\.\./.test(raw.download) ? raw.download : ""; D.display = Array.isArray(raw.display) && raw.display.length === nStars ? raw.display : null; D.names = raw.names || (raw.stars && raw.stars.name) || null; D.numbers = null; D.numIndex = null; D.numbersRefused = false;
+    if (raw.numbers !== undefined && raw.numbers !== null) { let ok = Array.isArray(raw.numbers) && raw.numbers.length === nStars; const idx = new Map(); if (ok) for (let k = 0; k < nStars; k++) { const v = raw.numbers[k]; if (v === null) continue; if (typeof v !== "string" || !/^\d+(\.\d+)*$/.test(v) || idx.has(v)) { ok = false; break; } idx.set(v, k); } if (ok) { D.numbers = raw.numbers; D.numIndex = idx; } else D.numbersRefused = true; } /* v7.7 (Ariadne 43917 item 1) */ D.orderSha = raw.node_order_sha256 || null; const reg = PUBLISHED ? null : q.get("registry");
+    if (raw.__sample && !D.orderSha) D.orderSha = window.crypto && crypto.subtle ? await sha256hex(new TextEncoder().encode(D.names.join("\n")).buffer) : "sample";
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && XP) clearChoice(); }); window.addEventListener("resize", () => { if (XP) sizeStage(); }); new MutationObserver(() => { if (XP) clearPill(); }).observe(document.body, { childList: true });      // the pill may be added after this page starts
+    if (reg) { try { const r = await fetch(reg); if (r.ok) registry = await r.json(); } catch (e) { console.warn("registry override failed:", e); } }
+    try {
+      if (raw.__sample) { const hdr = await sampleEdges(D.S, D.N, D.names, D.orderSha, q.get("badorder") === "1"); await openEdges(hdr, D.orderSha); }
+      else if ((!PUBLISHED && q.get("edges")) || CONFIG.edges) { Edges.base = ((!PUBLISHED && q.get("edges")) || CONFIG.edges).replace(/\/?$/, "/"); const r = await fetch(Edges.base + "header.json"); if (!r.ok) throw new Error("header.json: " + r.status); await openEdges(await r.json(), D.orderSha); }
+    } catch (e) { Edges.status = "error"; Edges.why = String(e.message || e); }
+    XP = true; document.body.classList.add("xp"); trayEl.insertBefore($("made"), notesEl); resolveOps(); render(); fitAll(true); needDraw = true;
+  }
+  const xpApi = { get on() { return XP; }, X, Edges, get active() { return [...X.active]; }, get hiddenLines() { return X.hidden; }, registry: () => registry, choose, find: findNames, route: routeOf, inView: inViewIds, usesOf, decodeBlock, render, resolveOps, setTray: (h) => { X.tray = h; render(); resize(); }, flyChosen, clearChoice, names: () => labelsX, screen: (i) => { const p = w2s(D.S.x[i], D.S.y[i]); return [p[0] / DPR, p[1] / DPR]; } };
+  let labelsX = [];
+
+  /* ---------- start ---------- */
+  /* BUILD SWITCH: the published form fetches stars.json beside the page, keeps the banner on and says what it shows.
+     tools: `sed 's|const PUBLISHED = false;|const PUBLISHED = true;|' index.html > published/index.html` (nothing else differs between the two forms). */
+  const PUBLISHED = false;
+  const CONFIG = PUBLISHED ? { edges: "edges", edgesB64: true, open: "read.html#s{i}", nav: true, title: "Sky · Riemann Proof Reader", wanted: "/api/wanted", intro: true, introRead: "read.html#s{i}", introAbout: "index.html" } : { edges: "", edgesB64: false, open: "", nav: false, title: "", wanted: "", intro: false, introRead: "", introAbout: "" };      // v5: where the edge files are (a folder beside the page); ?edges=URL overrides it; empty: no edge files, the page works without them. edgesB64: the files are kept as <name>.b64.txt (the page then asks for those first, so no request fails)
+  async function load() {
+    const q = PUBLISHED ? "stars.json" : new URLSearchParams(location.search).get("data"); let raw = null;
+    if (q) { try { const r = await fetch(q); if (!r.ok) throw new Error(r.status); raw = await r.json(); if (PUBLISHED) $("made").textContent = "prototype \u00b7 real positions from the built proof \u00b7 star names are drafts"; else $("made").hidden = true; }
+             catch (e) { console.warn("data file failed, using made-up positions:", e); $("made").dataset.warn = "1"; if (PUBLISHED) $("made").textContent = "the data file did not load: MADE-UP positions and names"; } }
+    if (!raw) $("made").dataset.warn = "1"; const rawUse = raw || makeUp3(PUBLISHED ? "v3" : (new URLSearchParams(location.search).get("sample") || "v3")), dd = normalise(rawUse); dd.raw = rawUse; return dd;
+  }
+  /* the Key: its lines are paired with the look, so a file without kindname/cites (v2's look) never shows v3's lines, and the other way round */
+  /* KEY_LAYOUT BEGIN (built from key-layout.txt by build_key.py; one string, not typed twice) */ const KEY_LAYOUT = ["Where a result sits is a choice we made: the direction round the centre says which part of the proof it belongs to, and the distance from the centre says how many steps of 'uses' it is from the final theorem.", "After that, a gentle pull moves each result a short way towards the results it uses and the results that use it, so close neighbours often depend on each other, but two results far apart can still be linked.", "Results from the repository's own library folder, which the proof uses, are drawn in the outer clouds."]; /* KEY_LAYOUT END */
+  const KEY_V3 = [["Colour is the kind of result:", KIND_HEX], ["Bigger and brighter: cited by more results."], ["Filled: an argument. Ring: a library result."], ["A white point in the middle: we have read it."], ["Four rays: the main result of its part."], ["The clouds are the parts, named on the sky."], ["A white point in a star on the sky, and the sparkle in lists and on the button: an AI reading exists."], ...KEY_LAYOUT.map((t) => [t])];
+  const KEY_V2 = [["Colour is the part (the library is grey-blue)."], ["Size: how many results rest on it."], ["Filled: an argument. Ring: a library result."], ["Brighter: read by us. Dimmer: not read yet."], ["The white sun in the middle: the final theorem."], ["A cloud: the stars of one part."], ...KEY_LAYOUT.map((t) => [t])];
+  function buildKey() {
+    const lines = V3 ? KEY_V3 : KEY_V2, ul = $("keylist"), texts = []; ul.textContent = "";
+    for (const [t, sw] of lines) { const li = document.createElement("li"), s = document.createElement("span"); s.textContent = t; li.appendChild(s); texts.push(t);
+      if (sw) { const g = document.createElement("span"); g.className = "sw"; sw.forEach((c, j) => { const i = document.createElement("i"); i.style.background = c; i.title = KIND_NAMES[j]; g.appendChild(i); }); li.appendChild(g); const n = document.createElement("span"); n.textContent = KIND_NAMES.join(", ") + "."; n.style.color = "var(--muted)"; li.appendChild(n); texts.push(KIND_NAMES.join(", ") + "."); } ul.appendChild(li); }
+    return texts;
+  }
+  const setKey = (on) => { $("keypanel").classList.toggle("on", on); $("keybtn").setAttribute("aria-expanded", String(on)); };
+  $("keybtn").addEventListener("click", () => setKey(!$("keypanel").classList.contains("on"))); $("keyclose").addEventListener("click", () => setKey(false));
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") setKey(false); });
+  load().then((d) => {
+    D = d; glow = d.parts.map(() => 0);
+    if (!initGL()) { document.body.insertAdjacentHTML("beforeend", "<p style='position:fixed;top:40%;left:0;right:0;text-align:center'>This browser has no WebGL.</p>"); return; }
+    uploadStars(); buildGrid(); buildClouds(); resize(); window.addEventListener("resize", resize);
+    d.keys.forEach((k) => { const pi = d.S.part[k.star];
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.setAttribute("aria-label", "Fly to " + k.name + " in " + d.parts[pi].name);
+      const dot = document.createElement("i"); dot.style.color = partHex(pi); b.appendChild(dot); b.appendChild(document.createTextNode(k.name));
+      b.addEventListener("click", () => { cardPart = -1; sel = k.star; selCluster = -1; starCard(k.star); flightToStar(k.star); needDraw = true; }); chipsEl.appendChild(b); });
+    const keyTexts = buildKey(); fg.setAttribute("aria-label", `A sky of ${d.N.toLocaleString("en")} stars, one for each result of the proof, in ${d.parts.filter((p) => p.n).length} coloured clouds. ${V3 ? "Stars with four rays are the main result of a part. " : ""}The buttons at the bottom fly to each part's major star.`);
+    window.__star = { joinFacts, pulseDot, markRing, markBrackets, select, cam, flyTo, D, pick: pickAny, cloudAt, get stars() { return nStars; }, get shown() { return fg._shown; }, get z() { return cam.k / baseK; }, get mode() { return V3 ? "v3" : "v2"; }, keyLines: keyTexts, get marks() { return marks; }, get labels() { return labels; }, get exposure() { return { n: inView, t: lift, target: exposureTarget(inView), steps: BRIGHT.map((B) => liftOf(B, lift)) }; }, get special() { return { lib: LIBI, notused: NOTI }; }, partHex };
+    requestAnimationFrame(frame);
+    startExplorer(d, d.raw).then(() => { window.__star.xp = xpApi; arrive(); showIntro(); });
+    if (CONFIG.nav) {      // v6, one-site form: the three links that lead out of the sky
+      const st = mk("style", { text: ".sitepill{display:flex;flex-wrap:wrap;gap:4px;width:max-content;max-width:100%;margin-top:8px;background:rgba(10,13,34,.72);border:1px solid rgba(170,185,230,.35);border-radius:16px;padding:3px;pointer-events:auto;text-shadow:none}.sitepill a{color:#e9ecfa;font:600 12px/1 system-ui,sans-serif;text-decoration:none;padding:9px 11px;border-radius:13px}" });
+      const nav = mk("nav", { class: "sitepill", "aria-label": "Views" }); for (const [t, h] of [["Home", "index.html"], ["Readings", "read.html"], ["Final theorem", "#s0"]]) nav.appendChild(mk("a", { href: h, text: t }));
+      document.head.appendChild(st); document.querySelector("header").appendChild(nav);
+    }
+    if (CONFIG.title) document.title = CONFIG.title;      // shell words, section 1: Sky · Riemann Proof Reader
+    const introSeen = () => { try { return localStorage.getItem("sky.intro") === "1"; } catch (_e) { return false; } };      // the one flag: no reader data
+    const showIntro = () => { if (CONFIG.intro && !/^#s[0-9]+$/.test(location.hash) && !introSeen()) {      // v7 (Ariadne, Where to start v1.1): a card for a first visit; never on a star's own page
+      const st2 = mk("style", { text: "#intro{box-sizing:border-box;position:fixed;z-index:60;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;background:#0d1230;border-top:1px solid rgba(170,185,230,.45);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));color:#e9ecfa;font:14px/1.45 system-ui,sans-serif;box-shadow:0 -8px 24px rgba(0,0,0,.5)}#intro h2{margin:0 0 6px;font-size:16px}#intro p{margin:0 0 10px}#intro .ibtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#intro a,#intro button{font:600 14px/1 system-ui,sans-serif;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;border:1px solid rgba(170,185,230,.5);background:transparent;color:#e9ecfa;text-decoration:none;cursor:pointer}#intro .go{background:#e9ecfa;color:#0d1230}@media (min-width:1024px){#intro{left:16px;right:auto;bottom:16px;width:340px;border:1px solid rgba(170,185,230,.45);border-radius:14px}}" });
+      const box = mk("section", { id: "intro", role: "dialog", "aria-label": STR.intro_title }); box.appendChild(mk("h2", { text: STR.intro_title })); box.appendChild(mk("p", { text: STR.intro_line }));
+      const row_ = mk("div", { class: "ibtns" });
+      if (CONFIG.introRead && D.start >= 0) row_.appendChild(mk("a", { class: "go", href: CONFIG.introRead.replace("{i}", String(D.start)), text: STR.intro_start }));
+      if (CONFIG.introAbout) row_.appendChild(mk("a", { href: CONFIG.introAbout, text: STR.intro_about }));
+      if (D.download) row_.appendChild(mk("a", { href: D.download, text: STR.intro_download }));
+      const gone = () => { try { localStorage.setItem("sky.intro", "1"); } catch (_e) {} box.remove(); st2.remove(); removeEventListener("keydown", esc); }, esc = (e) => { if (e.key === "Escape") gone(); };
+      const x = mk("button", { type: "button", text: STR.intro_dismiss }); x.addEventListener("click", gone); row_.appendChild(x); box.appendChild(row_); addEventListener("keydown", esc);
+      document.head.appendChild(st2); document.body.appendChild(box);
+    } };
+    if (CONFIG.wanted) {
+      const wb = mk("button", { id: "wantedbtn", class: "btn", type: "button", "aria-pressed": "false", text: STR.wanted_btn });
+      wb.addEventListener("click", () => { X.wantedOn = !X.wantedOn; wb.setAttribute("aria-pressed", String(X.wantedOn)); needDraw = true; if (X.wantedOn) loadWanted().then(() => render()); else render(); });
+      $("tools").appendChild(wb);
+    }
+    const arrive = () => { const m = /^#s([0-9]+)$/.exec(location.hash); if (!m) return; const i = Number(m[1]); if (i < nStars && window.__star.xp) { window.__star.xp.setTray(2); window.__star.xp.choose(i); } };      // arrive with a star already chosen: page#s<index>
+    addEventListener("hashchange", arrive);
+  });
+})();
+</script>
+</body>
+</html>
