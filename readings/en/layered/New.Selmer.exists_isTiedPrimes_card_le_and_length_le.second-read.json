@@ -12,17 +12,17 @@
     "26861ced41dcea2a1162000d6179176170b6e7d50c35b0e887d08677bc3fc477"
   ],
   "uses": [
-    "1f02c5c16167c647ac31dacd4ed9ed1ccb9647820bce6d6da007361f7e9b41f1",
-    "5ae8e6a4c9fb3006e121cd85f4e90318fe881914ee01833170cbba32508fe1e4",
+    "f9cb6b958a7fad3246d4e0b096062844e6f873f476f8fdec1c6fa20d3cdeeb2a",
+    "ceb1f52132a7b920d3b6221f61cabe64ec7a2c6c3e2ad74f011e4554d9d52f41",
     "389cf8867f4ba81c9dbab4afb644637714f45305ec46e23a4e5c1a4fb334366b",
     "fb2847850c4a54c944535836615f442d7612f3bfd1606396eb40072caa2cc190",
     "1ede4e3ca099f08c167d565388e86f5ddb3477f7bb240841d39b60ead3680449",
-    "c90c11808b618339f65e9d25efc29687bbe55826b2dc5d9fdfb71e3de62ad5a2",
-    "0620909b10cb3d6423dc670ea080fe3ccd351041e03c054e3e6b5af2c9e0c46d",
-    "9932d1796c667fb63426b848642e4468c179ee047205fc1b383194ee7d47aad2",
+    "9a4206c4691e98a461ef43d8588af750f883810fdc64293401d8dc2a50fe863b",
+    "fa444cda548d1f5821899a0de993995cb27f6691049d0174b4cb74d2e9c67017",
+    "292daa1993206b1e6e26376edba090d98cd367f881a34b3a35b92e24425e930c",
     "21d4e1776b6427d5aa1fa84e21115e45a0a8ed59d379ec3042d8bbe37ac8558b",
     "a470edfe06d4ffada886beb82ea1336f4ad465e8c05a110e4cd357d67b1fc6e0",
-    "570fae5e676567de82c16d83bf9f75643ae4f89d3774970a9114e0a09b596aac",
+    "19f26aa92df3cd3d5fc2246aedf5ffd9051f857ab584278303716af59709a4ed",
     "e7f0a6996e50be2b4fdd83d8aea762cb4cfac9b0307353c244babd738cccfcb5"
   ],
   "not_opened": [
@@ -30,10 +30,10 @@
     "7966a21fee0de45415a737341afc27247e38463640f633c9dd70a37ce9648f8f"
   ],
   "about": "2de7136156294bfd8016cce7e8638ca505d88fa1af87e815549cb42c89dc6d69",
-  "statement": "Let E be a CM field, ℓ a prime, O the integers of a finite extension of ℚ_ℓ with normalized valuation v (v(ϖ) = 1 for a uniformiser ϖ), S₀ a finite set of finite places, g₀ in Gal(Ω/E) inertial at a place of S₀ prime to ℓ, and W a neighbourhood of g₀. Let T_i be finitely many Selmer data for S₀ and g₀, of ranks n_i, and let the residue field of O have more than 2 n_i v(ℓ^μ) + 1 elements for each i. Then there is s such that every L > μ has a set Q of at most s tied primes for S₀, W and L, whose first prime has its Frobenius element in W and slope 0, and where every nonzero slope for T_i comes with Frobenius elements acting trivially on T_i modulo ℓ^μ, such that each tied Selmer group of T_i modulo ℓ^μ has length over O at most the global term plus the places term of T_i.",
+  "statement": "Let E be a CM field, ℓ a prime, O the integers of a finite extension of ℚ_ℓ with normalized valuation v (v(ϖ) = 1 for a uniformiser ϖ), S₀ a finite set of finite places, g₀ in Gal(ℚ̄/E) inertial at a place of S₀ prime to ℓ, and W a neighbourhood of g₀. Let T_i be finitely many Selmer data for S₀ and g₀, of ranks n_i, and for a natural number μ let the residue field of O have more than 2 n_i v(ℓ^μ) + 1 elements for each i. Then there is s such that every L > μ has a set Q of at most s tied primes for S₀, W and L: the first prime has its Frobenius element in W and slope 0, and each nonzero slope for T_i has the Frobenius element and its conjugate inverse acting trivially on T_i modulo ℓ^μ; and each tied Selmer group of T_i modulo ℓ^μ has O-length at most the global plus places terms of T_i.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "c78d350b8a81021ece5e8398628952689dc8526bab11d9b229f1426ee3989987"
+    "sha256": "37315797bafa7def21676e868a5ba8d6074db35af65bde727ed59a99cddac1ab"
   }
 }
