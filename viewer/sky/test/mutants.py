@@ -1,5 +1,5 @@
 """Mutants of the sky page (explorer.html): each is ONE exact-once text replacement, run against the cells named for it in test_explorer.py.
-A mutant is KILLED only when its run prints a FAIL line. A run that stops without one (a crash, a timeout the cells did not turn into a FAIL line) is STOPPED, which is
+A mutant is KILLED only when its run prints a FAIL line other than "FAIL page start" (a page that is merely slow under load looks the same as a page the mutant broke). A run that stops without such a line (a crash, a timeout, only a page-start line) is STOPPED, which is
 not a kill and makes the exit status 1: the number this file reports is the number of FAIL-line kills. A mutant whose target is not in the page exactly once is REFUSED.
 Nothing is written inside the repository: each mutated page is a file in a temporary folder, handed to the cells as SKY_PAGE.
 
@@ -29,7 +29,7 @@ M = [
  ("the line puts the name first again", 'orient_line: "Zoom {z}× · {name}"', 'orient_line: "{name} · zoom {z}×"', "zoomed in on a cloud"),
  ("the layout sentences left out of the Key", 'exists."], ...KEY_LAYOUT.map((t) => [t])];', 'exists."]];', "layout Key"),
  ("v6 the home button says Home again", 'btn_home: "Path to the final theorem"', 'btn_home: "Home"', "v7.5 labels"),
- ("the chosen star named twice again", "if (txt === nameOf(X.chosen) && Math.hypot(tx - ccx, ty - ccy) < 40 * DPR) continue;", "", "Kepler 41638"),
+ ("the chosen star named twice again", "if (txt === nameOf(X.chosen) && Math.hypot(tx - ccx, ty - ccy) < 40 * DPR) continue;", "", "v5.1: the chosen star's name"),
  ("the long name pushes the mark up again", ".xname { font-weight:600; min-width:0; flex:1 1 6rem;", ".xname { font-weight:600; min-width:0;", "v5.1 row"),
  ("the Key button under the side panel again", " body.xp #tools { right:372px; }", "", "v5.1 Key button"),
  ("the pulse runs a to b again", "return [bx + (ax - bx) * pu, by + (ay - by) * pu]; }", "return [ax + (bx - ax) * pu, ay + (by - ay) * pu]; }", "v5.1 pulse"),
@@ -66,7 +66,7 @@ M = [
  ("v7 the distance line says routes again", 'route_home_line: "{n} dependency steps from the final theorem"', 'route_home_line: "One of the shortest routes: {n} steps to the final theorem"', "HOME"),
  ("v7 the final theorem has no own line", "i === 0 ? STR.dist_final :", "false ? STR.dist_final :", "v7 card"),
  ("v7.1 star 0 is named the final theorem again", '(S.kind[i] === 2 ? SUN_NAME : "A result")', '(S.kind[i] === 2 ? "The final theorem" : "A result")', "v7 star 0"),
- ("v7 the facts line says cited by again", 'usedBy = nUse === null ? ', 'usedBy = nUse === null || true ? "cited by " + D.S.cites[i] + " results" : ', "v7 card"),
+ ("v7 the facts line says cited by again", 'fill(nUse === 1 ? STR.card_used_by_one : STR.card_used_by, { m: nUse })', '"cited by " + nUse + " results"', "v7.5 card: the top of the card"),
  ("v7.2 stars.depth is ignored", "const known = D.depth ? D.depth[i] :", "const known = false ? D.depth[i] :", "v7.2 depth"),
  ("v7.2 a depth list of the wrong length is used", "raw.stars.depth.length === nStars && ", "", "v7.2 depth"),
  ("v7.2 depth entries are not validated", "raw.stars.depth.every((d) => Number.isInteger(d) && d >= -1) && ", "", "v7.2 depth"),
@@ -150,7 +150,9 @@ def run(args):
         page = os.path.join(d, "explorer.html"); open(page, "w", encoding="utf-8").write(s.replace(old, new))
         pr = subprocess.run([sys.executable, CELLS, "--only", only], capture_output=True, text=True, env={**os.environ, "SKY_PAGE": page})
     red = [l for l in pr.stdout.splitlines() if l.startswith("FAIL")]
-    if red: return ("KILLED", name, red[0][:90])
+    real = [l for l in red if not l.startswith("FAIL page start")]
+    if real: return ("KILLED", name, real[0][:90])
+    if red: return ("STOPPED", name, "only a 'page start' FAIL line (the page did not start in time: re-run it alone on an idle machine)")
     if pr.returncode != 0: return ("STOPPED", name, "no FAIL line; the run stopped: " + (pr.stderr.strip().splitlines() or ["?"])[-1][:70])
     return ("SURVIVED", name, "")
 kills = bad = 0

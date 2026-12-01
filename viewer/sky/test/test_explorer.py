@@ -279,7 +279,7 @@ with sync_playwright() as pw:
         check(f"v5 F7 {w}x{h}: a pinch zooms, then the finger left moves the sky by exactly its own 6 px", c0["k"] > k0 * 1.5 and abs(moved - 6) < 0.6, f"k {k0}->{c0['k']}, moved {moved:.2f} px"); pg.close()
 
 
-    # v5.1 rulings (Kepler 41593): F8 the nearest star wins, F3 a plate behind every label, F4 the tray opens on a phone after a choose, F6 the In view list ranks kinds
+    # v5.1 rulings: F8 the nearest star wins, F3 a plate behind every label, F4 the tray opens on a phone after a choose, F6 the In view list ranks kinds
     pg = Pg(p, "sample=v3", 390, 844)
     r = pg.ev("""(() => { const D = window.__star.D, S = D.S, st = window.__star, sz = (i) => (S.cites ? S.cites[i] : S.uses[i]), W = (i) => 1 + Math.log(1 + sz(i)) / 2;
       for (let a = 1; a < 600; a++) { st.flyTo(S.x[a], S.y[a], (st.cam.k / st.z) * 60, 0); const k = st.cam.k, scr = (i) => [(S.x[i] - S.x[a]) * k, -(S.y[i] - S.y[a]) * k];
@@ -318,7 +318,7 @@ with sync_playwright() as pw:
     check("v5.1 layout Key: Sol's three sentences, word for word from key-layout.txt, are in the Key", kl[-3:] == SENT and all(any(x in t for t in shown) for x in SENT), str(kl[-3:])[:160]); pg.close()
 
 
-    # Kepler 41638: the chosen star's name once; a long name keeps the line-style mark beside it; the Key button is not under the side panel
+    # the chosen star's name once; a long name keeps the line-style mark beside it; the Key button is not under the side panel
     worst = []
     for w, h, ki in ((390, 844, 0), (390, 844, 1), (1280, 800, 0), (1280, 800, 1), (1280, 800, 2), (360, 640, 2)):
         pg = Pg(p, "sample=v3", w, h, reduced=True); pg.page.add_init_script("""(() => { const L = window.__log = []; const P = CanvasRenderingContext2D.prototype, ft = P.fillText, cr = P.clearRect; P.fillText = function (t) { L.push(t); return ft.apply(this, arguments); }; P.clearRect = function () { L.push("§"); return cr.apply(this, arguments); }; })()""")
@@ -332,7 +332,7 @@ with sync_playwright() as pw:
             const frames = window.__log.join("\u0001").split("§").filter(f => f.length); frames_n += frames.length; worst = Math.max(worst, ...frames.map(f => f.split("\u0001").filter(t => t === name).length)); }
           return { frames: frames_n, maxPerFrame: worst }; })()""" % (ki, ki, ki))
         worst.append((w, ki, r["maxPerFrame"])); pg.close()
-    check("v5.1 Kepler 41638: the chosen star's name is written once in a frame, even with a neighbour of the same name a few px away (390, 1280, 360; three key stars)", all(m <= 1 for _, _, m in worst) and any(m == 1 for _, _, m in worst), str(worst))
+    check("v5.1: the chosen star's name is written once in a frame, even with a neighbour of the same name a few px away (390, 1280, 360; three key stars)", all(m <= 1 for _, _, m in worst) and any(m == 1 for _, _, m in worst), str(worst))
     pg = Pg(p, "sample=v3", 390, 844)
     r = pg.ev("""(async () => { const xp = window.__star.xp, D = window.__star.D; let c = -1; for (let i = 1; i < D.N && c < 0; i++) { const u = await xp.usesOf(i); if (u.out.t.length) c = i; }
       D.names[xp.usesOf ? (await xp.usesOf(c)).out.t[0] : 0] = 'A very long name for a result that rests on another one, long enough to wrap onto a second line in the tray'; xp.setTray(2); xp.choose(c); await new Promise(r => setTimeout(r, 600));
@@ -342,17 +342,17 @@ with sync_playwright() as pw:
     r = pg.ev("""(() => { const k = document.getElementById('keybtn').getBoundingClientRect(), t = document.getElementById('xtray').getBoundingClientRect(), top = document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2); return { kr: k.right, tl: t.left, hit: top === document.getElementById('keybtn') }; })()""")
     check("v5.1 Key button: at 1280 it sits left of the side panel and is the topmost thing at its centre", r["kr"] <= r["tl"] and r["hit"], str(r)); pg.close()
 
-    # Kepler 41708: the pulse runs from the supporting star (edge end b) toward the star it supports (edge end a)
+    # the pulse runs from the supporting star (edge end b) toward the star it supports (edge end a)
     pg = Pg(p, "sample=v3", 390, 844)
     r = pg.ev("""(() => { const f = window.__star.pulseDot; return { q: f(0, 0, 10, 0, 0.25), s: f(0, 0, 10, 0, 0), e: f(0, 0, 10, 20, 1) }; })()""")
     src_draw = "[px, py] = pulseDot(ax, ay, bx, by, pu)" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read() and "fgx.arc(px, py, 1.8 * DPR" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     check("v5.1 pulse: the dot starts on the supporting end (b), arrives on the supported end (a), and the sky draws it through that rule", r["q"] == [7.5, 0] and r["s"] == [10, 0] and r["e"] == [0, 0] and src_draw, str({k: r[k] for k in ("q", "s", "e")}) + " draw=" + str(src_draw)); pg.close()
-    # Kepler 41708: with a star chosen and its lines drawn, the tray repeats the Key's blue/gold and solid/dashed words (one string); with nothing chosen it does not
+    # with a star chosen and its lines drawn, the tray repeats the Key's blue/gold and solid/dashed words (one string); with nothing chosen it does not
     pg = Pg(p, "sample=v3", 390, 844)
     r = pg.ev("""(async () => { const xp = window.__star.xp, D = window.__star.D; let c = -1; for (let i = 1; i < D.N && c < 0; i++) { const u = await xp.usesOf(i); if (u.out.t.length) c = i; }
       const none = document.querySelectorAll('#xbody [data-keyline]').length; xp.setTray(2); xp.choose(c); await new Promise(r => setTimeout(r, 700)); const closed = document.querySelectorAll('#xbody [data-keyline]').length; document.querySelector('.xmoreabout').click(); await new Promise(r => setTimeout(r, 300));
       const el = document.querySelector('#xbody [data-keyline]'); return { c, none, closed, n: document.querySelectorAll('#xbody [data-keyline]').length, text: el && el.textContent, key: window.__star.keyLines.join(' | ') }; })()""")
-    check("v5.1 tray (moved behind 'More about this result' by Lei's rule, Ariadne 43061): a chosen star with lines shows the Key's line-style words once when the tap is open, not while it is closed; none chosen shows none", r["c"] > 0 and r["none"] == 0 and r["closed"] == 0 and r["n"] == 1 and r["text"] and "solid" in r["text"] and "dashed" in r["text"] and r["text"] == "Lines from the chosen star: blue = what it rests on, gold = what uses it; solid = used in the statement, dashed = used in the proof." and r["text"] in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read(), str(r)[:300]); pg.close()
+    check("v5.1 tray (moved behind 'More about this result' by Lei's rule): a chosen star with lines shows the Key's line-style words once when the tap is open, not while it is closed; none chosen shows none", r["c"] > 0 and r["none"] == 0 and r["closed"] == 0 and r["n"] == 1 and r["text"] and "solid" in r["text"] and "dashed" in r["text"] and r["text"] == "Lines from the chosen star: blue = what it rests on, gold = what uses it; solid = used in the statement, dashed = used in the proof." and r["text"] in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read(), str(r)[:300]); pg.close()
     # fixture on disk: the sample's star file, its edge files as bytes and as base64 text, a published copy of the page
     pg = Pg(p, "sample=v3", 390, 844)
     dump = pg.ev("""(() => { const D = window.__star.D, raw = JSON.parse(JSON.stringify(D.raw)); delete raw.__sample; raw.names = D.names; raw.node_order_sha256 = D.orderSha;
@@ -384,7 +384,7 @@ with sync_playwright() as pw:
     for w, h in ((390, 844), (360, 640), (320, 568), (1280, 800)):
         pq = Pg(p, "", w, h, path="test/fx5/pub.html")
         bad = pq.ev("""(() => { const R = (e) => e.getBoundingClientRect(), pill = R(document.querySelector('nav.sitepill')), out = []; const others = [...document.querySelectorAll('header h1, header p, #tools button, #keybtn, .xfind')].filter((e) => e.offsetParent !== null || e.id === 'keybtn'); for (const e of others) { const r = R(e); if ((r.width && r.height || e.classList.contains('xfind')) && !(r.right <= pill.left || r.left >= pill.right || r.bottom <= pill.top || r.top >= pill.bottom)) out.push((e.id || e.tagName) + ':' + Math.round(r.left) + ',' + Math.round(r.top)); } if (pill.right > innerWidth + 0.5 || pill.left < -0.5) out.push('pill outside the window'); return out; })()""")
-        check(f"v7 pill {w}x{h}: the site pill sits under the hint and overlaps nothing in the header, the tools or the 'Find a name' box (Mira 11-30, Kepler 11-30), and stays inside the window", bad == [], str(bad))
+        check(f"v7 pill {w}x{h}: the site pill sits under the hint and overlaps nothing in the header, the tools or the 'Find a name' box (seen on the live site 2026-11-30), and stays inside the window", bad == [], str(bad))
         fb = pq.page.query_selector(".xfind"); (pq.page.click("#intro button") if pq.page.query_selector("#intro") else None); pq.page.click(".xfind", timeout=4000) if fb else None
         check(f"v7 pill {w}x{h}: the 'Find a name' box exists and takes a click (it gets the focus)", fb is not None and pq.ev("document.activeElement && document.activeElement.classList.contains('xfind')"), str(fb)); pq.close()
     pn = Pg(p, "sample=v3", 390, 844); check("v6 pill: the plain form has no pill", pn.ev("document.querySelectorAll('nav.sitepill').length") == 0, ""); pn.close()
@@ -452,8 +452,8 @@ with sync_playwright() as pw:
     intro_file(start=999999, download=None); pc = Pg(p, "", 390, 844, path="test/fx5i/pub.html"); pc.settle(250)
     check("v7 intro: a start star outside the star file is ignored (no Start reading button)", "Start reading" not in pc.ev("document.getElementById('intro').innerText"), pc.ev("document.getElementById('intro').innerText")); pc.close()
     pz = Pg(p, "sample=v3&explorer=0", 390, 844, wait=False); pz.page.wait_for_function("!!(window.__star && window.__star.select)", timeout=20000); pz.ev("window.__star.select(0)"); pz.settle(300)
-    check("v7 star 0: its card is named 'The Riemann hypothesis' and the sun's plate on the sky uses the same name (Ariadne 42706)", pz.ev("document.getElementById('cardtext').textContent").startswith("The Riemann hypothesis") and 'name: SUN_NAME' in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read(), pz.ev("document.getElementById('cardtext').textContent")[:80]); pz.close()
-    # v7.2: the card's distance from stars.depth, for every star, with no edge file loaded (Ariadne 42839)
+    check("v7 star 0: its card is named 'The Riemann hypothesis' and the sun's plate on the sky uses the same name", pz.ev("document.getElementById('cardtext').textContent").startswith("The Riemann hypothesis") and 'name: SUN_NAME' in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read(), pz.ev("document.getElementById('cardtext').textContent")[:80]); pz.close()
+    # v7.2: the card's distance from stars.depth, for every star, with no edge file loaded
     pd = Pg(p, "", 390, 844, path="test/fx5/pub.html")
     depth = pd.ev("(() => { const xp = window.__star.xp, n = window.__star.stars, out = []; for (let i = 0; i < n; i++) { if (i === 0) { out.push(0); continue; } const r = xp.route(i); out.push(r ? r.steps : -1); } return out; })()")
     pd.close()
@@ -558,7 +558,7 @@ with sync_playwright() as pw:
     pj = Pg(p, "", 390, 844, path="test/fx5w/pub.html", pre=serve(listing([{"s": "_private.Other.0." + plain, "want": 4}]))); pj.page.click("#intro button") if pj.page.query_selector("#intro") else None
     pj.page.click("#wantedbtn"); pj.settle(600)
     check("v7.3 filter: a list item that itself carries a _private.<module>.0. prefix is found too (the prefix is removed on both sides)", X_(pj, "top") == [k_], str(X_(pj, "top"))); pj.close()
-    # v7.4: Lei's two frictions on the narrow card (12:01 PM, Ariadne 43061)
+    # v7.4: Lei's two frictions on the narrow card (12:01 PM)
     for w, h in ((390, 844), (360, 640), (320, 568)):
         ph = Pg(p, "sample=v3", w, h); ph.ev("window.__star.xp.setTray(1)"); ph.settle(300)
         g = ph.ev("""(() => { const R = (e) => e.getBoundingClientRect(), g = R(document.getElementById('xgrip')), t = R(document.getElementById('xtray')), out = []; for (const e of document.querySelectorAll('#xbar button, #xbar input, #xbody button, #xbody input, #xbody select')) { const r = R(e); if (r.width && r.height && !(r.bottom <= g.top + 0.5 || r.top >= g.bottom - 0.5)) out.push((e.className || e.tagName) + '@' + Math.round(r.top)); } return { cx: (g.left + g.right) / 2, tcx: (t.left + t.right) / 2, top: g.top, ttop: t.top, w: g.width, hgt: g.height, shares: out, firstbar: Math.min(...[...document.querySelectorAll('#xbar > *')].map((e) => R(e).top)), bottom: g.bottom }; })()""")
@@ -621,7 +621,7 @@ with sync_playwright() as pw:
         if tgt2 > 0 or w >= 390: check(f"v7.5 path {w}x{h}: when the whole path is already in view (a path of 1 or more steps, every star at least 52 px inside the stage, beyond the 48 px margin) the Path tab does not move the camera", tgt2 > 0 and c0 == c1, str((tgt2, c0, c1)))
         pp.close()
 
-    # v7.6 (Ariadne 43282, the pictures): the top of the tray is the star; navigation under the card; provenance last
+    # v7.6 (the pictures): the top of the tray is the star; navigation under the card; provenance last
     pt6 = Pg(p, "sample=v3", 390, 844); pt6.ev("window.__star.xp.setTray(2)")
     nav0 = pt6.ev("(() => { const t = document.getElementById('xtray'); return [...t.children].map((e) => e.id || e.className); })()")
     check("v7.6 tray: with no star chosen the tray keeps its order: handle, navigation bar, the 'made-up' line, notes, body", nav0.index("xgrip") < nav0.index("xbar") < nav0.index("made") < nav0.index("xbody"), str(nav0))
@@ -676,7 +676,7 @@ with sync_playwright() as pw:
         if what == "zoom": check("v7.5 path fit: when the path is out of view the fit never zooms IN (the zoom after is not above the zoom before) and the whole path is then in the stage", out0 and k1 <= k0 * 1.02 and vis7, str((k0, k1, out0, vis7, fi)))
         else: check("v7.5 path fit: from a close view the fit is limited by the stage's own height as well as its width, so a tall path lies inside the stage above the tray (path height over width " + "{:.2f}".format(fi["ratio"]) + ")", vis7 and fi["ratio"] > 0.9, str((k0, k1, vis7, fi)))
         pf7.close()
-    # v7.7 (Ariadne 43910, Kepler's live walk): the site's navigation pill (fixed, top 64, right 12, z 50, 320 x 34) must cover no control of the panel or the tools; the pill's own links stay clickable
+    # v7.7 (a live walk): the site's navigation pill (fixed, top 64, right 12, z 50, 320 x 34) must cover no control of the panel or the tools; the pill's own links stay clickable
     PILL = "document.addEventListener('DOMContentLoaded', () => { const d = document.createElement('nav'); d.className = 'atlaspill'; d.innerHTML = '<a href=#a>Atlas</a> <a href=#b>Readings</a>'; d.style.cssText = 'position:fixed;top:64px;right:12px;z-index:50;display:flex;gap:8px;width:320px;height:34px;box-sizing:border-box;padding:6px;background:#222;color:#fff'; document.body.appendChild(d); });"
     HIT7 = """(() => { const out = [], sel = '#xtray button, #xtray input, #xtray select, #tools button, .atlaspill a'; for (const e of document.querySelectorAll(sel)) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; const cx = r.left + r.width / 2, cy = r.top + r.height / 2; if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) continue; const tr = document.getElementById('xtray').getBoundingClientRect(), inTray = e.closest('#xtray'); if (inTray && (cy < tr.top || cy > tr.bottom)) continue; const b = inTray && inTray.querySelector('#xbody'); if (b && b.contains(e)) { const br = b.getBoundingClientRect(); if (cy < br.top || cy > br.bottom) continue; } const top = document.elementFromPoint(cx, cy); if (!(top === e || e.contains(top))) out.push((e.className || e.tagName) + ' @' + Math.round(cx) + ',' + Math.round(cy) + ' hit ' + (top && (top.className || top.tagName))); } return { bad: out, n: document.querySelectorAll(sel).length, pill: !!document.querySelector('.atlaspill') }; })()"""
     for w_, h_ in ((1280, 900), (1600, 1000), (390, 844)):
@@ -699,7 +699,7 @@ with sync_playwright() as pw:
     pl7.ev("(() => { const d = document.createElement('nav'); d.className = 'atlaspill'; d.innerHTML = '<a href=#a>Atlas</a> <a href=#b>Readings</a>'; d.style.cssText = 'position:fixed;top:64px;right:12px;z-index:50;display:flex;gap:8px;width:320px;height:34px;box-sizing:border-box;padding:6px;background:#222;color:#fff'; document.body.appendChild(d); })()"); pl7.settle(500)
     hl7 = pl7.ev(HIT7)
     check("v7.7 pill (late): a pill added after the page started is cleared as well, and with no pill the panel adds no padding", not hl7["bad"] and hl7["pill"] and hl7["n"] > 4 and Pg(p, "sample=v3", 1280, 900).ev("document.getElementById('xtray').style.paddingTop") == "", str(hl7)); pl7.close()
-    # v7.7 item 2 (Ariadne 43917): the card says where the Lean statement is, behind 'More about this result' and only where a result page exists; the button keeps its words
+    # v7.7 item 2: the card says where the Lean statement is, behind 'More about this result' and only where a result page exists; the button keeps its words
     for form, kw, want in (("published", dict(path="test/fx5/pub.html"), True), ("plain", dict(), False)):
         pl_ = Pg(p, "" if want else "sample=v3", 390, 844, **kw)
         if pl_.page.query_selector('#intro'): pl_.page.click('#intro button'); pl_.settle(150)
@@ -709,7 +709,7 @@ with sync_playwright() as pw:
         shown = pl_.ev("(() => { const n = document.querySelector('#xbody [data-lean-note]'); return !!n && n.getBoundingClientRect().height > 0; })()")
         btn = pl_.ev("[...document.querySelectorAll('#xbody .xbtns button')].map((b) => b.textContent.trim()).join('|')")
         check(f"v7.7 Lean line ({form}): " + ("'The statement in Lean is on this result\\'s page.' is inside 'More about this result' (hidden until the tap) and the first button still reads 'Open this result'" if want else "with no result page to point to the line is not there"), (note == "The statement in Lean is on this result's page." and closed and shown and btn.startswith("Open this result")) if want else (note is None), str((note, closed, shown, btn))); pl_.close()
-    # v7.7 item 3 (Ariadne 43917): one phrase per fact; no two parts of a ' . ' line are equal once case and spacing are folded
+    # v7.7 item 3: one phrase per fact; no two parts of a ' . ' line are equal once case and spacing are folded
     pj = Pg(p, "sample=v3", 390, 844)
     jf = pj.ev("[window.__star.joinFacts(['lemma', 'Not used by the final theorem', 'not  used by the final theorem ', 'cited by 0 results']), window.__star.joinFacts(['a', '', 'A', 'b'])]")
     check("v7.7 facts line (unit): a part equal to an earlier one once case and spacing are folded is dropped, an empty part too, and the order and the first spelling are kept", jf == ["lemma \u00b7 Not used by the final theorem \u00b7 cited by 0 results", "a \u00b7 b"], str(jf)); pj.close()
@@ -726,7 +726,7 @@ with sync_playwright() as pw:
     dup = [l for l in lines if l and len({x.strip().lower() for x in l.split(' \u00b7 ')}) != len(l.split(' \u00b7 '))]
     same = [l for l in lines if l and l.split(' \u00b7 ')[0].lower() in [x.lower() for x in l.split(' \u00b7 ')[1:2]]]
     check("v7.7 facts line (page): with every part named like a kind word, no star's facts line repeats a phrase (and the lines are not empty)", len(lines) > 20 and all(lines) and not dup, str((len(lines), dup[:3], lines[:3]))); pq.close()
-    # v7.7 item 1 (Ariadne 43917, data contract 43998): search by number
+    # v7.7 item 1 (data contract): search by number
     def mkfx(name, edit):
         d_ = os.path.join(ROOT, "test", name); shutil.rmtree(d_, ignore_errors=True); shutil.copytree(os.path.join(ROOT, "test", "fx5"), d_)
         r_ = json.load(open(os.path.join(d_, "stars.json"))); n_ = len(r_["stars"]["x"]); edit(r_, n_); json.dump(r_, open(os.path.join(d_, "stars.json"), "w")); return d_
@@ -752,7 +752,7 @@ with sync_playwright() as pw:
         if pb_.page.query_selector('#intro'): pb_.page.click('#intro button'); pb_.settle(150)
         pb_.ev("window.__star.xp.render()"); pb_.settle(200)
         check(f"v7.7 search by number (refused): {label} makes the page refuse the field, say so in one line and keep search by number off (loud, not guessed)", sk(pb_, "4.6.16") == [] and "Search by number is off" in pb_.ev("document.getElementById('xnotes').textContent") and not pb_.errs, str((sk(pb_, "4.6.16"), pb_.ev("document.getElementById('xnotes').textContent")[:120], pb_.errs[:2]))); pb_.close()
-    # v7.7 item 4 (Ariadne 43923): on a phone the Path tab shows its list above the fold (the list is what the reader acts on), and the card is one scroll up
+    # v7.7 item 4: on a phone the Path tab shows its list above the fold (the list is what the reader acts on), and the card is one scroll up
     for w_, h_ in ((390, 844), (320, 568)):
         pv = Pg(p, "sample=v3", w_, h_)
         if pv.page.query_selector('#intro'): pv.page.click('#intro button'); pv.settle(150)
@@ -767,7 +767,7 @@ with sync_playwright() as pw:
     tw = pw.ev("(() => { const xp = window.__star.xp; for (let i = 5; i < 3000; i++) { const r = xp.route(i); if (r && r.steps >= 4) return i; } return -1; })()")
     pw.ev(f"window.__star.xp.choose({tw})"); pw.settle(500); soft_click(pw.page, ".xtab[data-tab=path]"); pw.settle(800)
     check("v7.7 path list (desktop, a short window so the panel could scroll): the side panel is not scrolled by the Path tab (the card stays where it is)", pw.ev("document.getElementById('xbody').scrollTop") == 0, str(pw.ev("document.getElementById('xbody').scrollTop"))); pw.close()
-    # v7.8 (Ariadne 44185 a): nothing lies over a control in the scrolling body, at the top and at the end of the scroll, and the made-up line is below the body (the picture showed the Whole sky button cut by the body's edge: the card is longer than the tray, which is scrolling, not an overlay)
+    # v7.8 (a): nothing lies over a control in the scrolling body, at the top and at the end of the scroll, and the made-up line is below the body (the picture showed the Whole sky button cut by the body's edge: the card is longer than the tray, which is scrolling, not an overlay)
     for w_, h_ in ((390, 844), (320, 568)):
         pe = Pg(p, "sample=v3", w_, h_)
         if pe.page.query_selector('#intro'): pe.page.click('#intro button'); pe.settle(150)
@@ -777,7 +777,7 @@ with sync_playwright() as pw:
             pe.ev(f"(() => {{ const b = document.getElementById('xbody'); b.scrollTop = {pos8}; }})()"); pe.settle(250)
             rows8.append(pe.ev("""(() => { const b = document.getElementById('xbody'), br = b.getBoundingClientRect(), bad = [], mk = document.getElementById('made'), mr = mk ? mk.getBoundingClientRect() : null; let n = 0; for (const e of b.querySelectorAll('button, input, select')) { const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; if (r.width < 2 || cy < br.top + 1 || cy > br.bottom - 1) continue; n++; const top = document.elementFromPoint(cx, cy); if (!(top === e || e.contains(top))) bad.push((e.className || e.tagName) + ' hit ' + (top && (top.id || top.className || top.tagName))); } return { n, bad, madeBelow: !mr || mr.height === 0 || mr.top >= br.bottom - 1 }; })()"""))
         check(f"v7.8 controls {w_}x{h_}: with More about open, at the top and at the end of the body's scroll, the element at the centre of every control that shows in the body is that control, and the made-up line is below the body (not over it)", all(r["n"] > 2 and not r["bad"] and r["madeBelow"] for r in rows8), str(rows8)); pe.close()
-    # v7.8 (Ariadne 44185 b): the facts line does not say 'read by us' (the sparkle on Open this result says it); a result with no reading still says 'not read yet'
+    # v7.8 (b): the facts line does not say 'read by us' (the sparkle on Open this result says it); a result with no reading still says 'not read yet'
     pr8 = Pg(p, "sample=v3", 390, 844)
     if pr8.page.query_selector('#intro'): pr8.page.click('#intro button'); pr8.settle(150)
     two8 = pr8.ev("(() => { const D = window.__star.D, o = { r: -1, u: -1 }; for (let i = 5; i < D.N && (o.r < 0 || o.u < 0); i++) { if (D.S.read[i] && o.r < 0) o.r = i; if (!D.S.read[i] && o.u < 0) o.u = i; } return o; })()")

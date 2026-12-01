@@ -147,9 +147,9 @@ WEBSITE_BUILT_SKY_BYTES = 117960
 
 
 class Acceptance(unittest.TestCase):
-    """The move changes no byte (docs/LAYOUT.md, plan P2: lift and shift first)."""
+    """The move changes no byte (docs/LAYOUT.md, plan P2: lift and shift first). The two constants above were recorded from the website's own build at the move; a later change to the page updates them in its own PR."""
 
-    def test_the_built_sky_page_is_byte_identical_to_what_the_website_builds_today(self):
+    def test_the_built_sky_page_equals_the_recorded_build_of_the_website_at_the_move(self):
         import make_sky
         built = make_sky.page().encode("utf-8")
         got = (hashlib.sha256(built).hexdigest(), len(built))
@@ -167,6 +167,13 @@ class Acceptance(unittest.TestCase):
             with open(os.path.join(HERE, "..", "..", "data", "galaxy", name), "rb") as f:
                 have = hashlib.sha256(f.read()).hexdigest()
             self.assertEqual(have, line_sha[0], "%s: the file has sha256 %s, its provenance line says %s" % (name, have, line_sha[0]))
+
+    def test_every_file_in_data_galaxy_has_a_provenance_line(self):
+        folder = os.path.join(HERE, "..", "..", "data", "galaxy")
+        named = {re.match(r"\| `([^`]+)`", r).group(1) for r in read(PROVENANCE).splitlines() if r.startswith("| `")}
+        files = {f for f in os.listdir(folder) if f != "PROVENANCE.md" and not f.startswith(".")}
+        self.assertEqual(files - named, set(), "a file in data/galaxy/ has no provenance line")
+        self.assertEqual(named - files, set(), "a provenance line names a file that is not in data/galaxy/")
 
 
 if __name__ == "__main__":

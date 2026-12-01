@@ -37,8 +37,8 @@ one test case.
 follow it; do not copy them: `lean-map` lives in `viewer/graph/`, `readings-view` in `viewer/read/`, and `profile` in
 the shared modules.
 
-**Today versus after the move.** "The move" is bringing the Galaxy's remaining code into this repository. `viewer/sky/`, `viewer/home/`, `viewer/read/`, `viewer/shared/`, `tools/galaxy/` and
-`data/galaxy/` do not exist yet: their source is in the website repository (`tools/galaxy/`) or on a team member's machine. Each
+**Today versus after the move.** "The move" is bringing the Galaxy's remaining code into this repository. `viewer/sky/` and `data/galaxy/` have moved. `viewer/home/`, `viewer/read/`, `viewer/shared/` and
+`tools/galaxy/` do not exist yet: their source is in the website repository (`tools/galaxy/`) or on a team member's machine. Each
 moves in its own PR, which updates this table and keeps the built bytes identical. Until then this table says where
 a part WILL live, so a new part is started in the right place.
 

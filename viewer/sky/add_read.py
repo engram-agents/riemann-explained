@@ -8,7 +8,7 @@ A star file's `names[i]` is the Lean name of star i; a private declaration is li
 It REFUSES (exit 2, nothing written) when: a reading has no `s`; two readings share an `s`; a reading's `s` names no star; any two stars carry one name (after the prefix is removed; the join would be a guess); the star file has no names list of the right length; cids are present on some entries only, or two entries share a cid number.
 Prints one line per kind of finding and a summary; `index-drift` counts readings whose own `i` differs from the star found by name (the flag would have pointed at the wrong star)."""
 import json, re, sys
-PRIVATE = re.compile(r"^_private\..*?\.0\.")      # the star file lists a private declaration as _private.<module>.0.<name> (820 of 23,832 on the real file, Sol 11-30); a reading names it without the prefix
+PRIVATE = re.compile(r"^_private\..*?\.0\.")      # the star file lists a private declaration as _private.<module>.0.<name> (820 of 23,832 on the real file, 2026-11-30); a reading names it without the prefix
 def key(name): return PRIVATE.sub("", name, count=1)
 
 def build(raw, readings):
@@ -21,7 +21,7 @@ def build(raw, readings):
     if not isinstance(readings, list) or not readings: raise ValueError("the readings list is empty or not a list")
     where = {}
     for i, name in enumerate(names): where.setdefault(key(name), []).append(i)
-    for k_, hs in where.items():      # Ariadne 42937: ANY two stars that strip to one name are refused, whether or not a reading names them
+    for k_, hs in where.items():      # ANY two stars that strip to one name are refused, whether or not a reading names them
         if len(hs) > 1: raise ValueError(f"the name {k_} belongs to {len(hs)} stars ({names[hs[0]]} and {names[hs[1]]}): the join would be a guess")
     seen, found, drift = set(), [], 0
     for k, r in enumerate(readings):
