@@ -1,0 +1,41 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "326aacde9af9183518ac9e4c427ed101014d84376226b3377fb8b5931561435b",
+  "steps": [
+    "03cb82406cb1c48d958cab3d71d5156e05b08f622c57134726612a1b92bcca04",
+    "f1b6c3231563734f5e2110bdbdc2af28ee8ed429bdaf9747f0b34816881c1203",
+    "05d59b5b2675e7566c05660a4880a134814f68912c6adfc7d35de697f260958d",
+    "a588083415f7fb6093417636561f497436dd9ec8067ad95a6ae66bfe50b6bbf0",
+    "db1e02a1d69ab5dc4e228a63dc47c304cf4459324631fc960a68a9c1bf720c80",
+    "5dc8ead57c000c3600ee5bcee8976d00dae1c54ba26cd32bda9a2ac9ca7665e2",
+    "702201721719589ba587de34ed5db9001c3842017ef4b664a7f100ad3cca345d",
+    "595e7435dfe98770de6f3a55897e21a4b03894476b540364692f526ce3bb93fa"
+  ],
+  "uses": [
+    "51c3e46d3575295b588cd050328c57c51beb2294c32a862c72424567f253756a",
+    "8e7449c406b49367346d9320229f519fcfcf283c2cac33ea68d249c5274cc7ea",
+    "5f6f0d11b264377565ab20bf11ccaf488554962c28d830c08377f1b8f876b899",
+    "004d2ba2943dc25ec4b46dd614586e1d1cf6b1b50f5dac74035937e06a0021dc",
+    "921409e5828e72b461dab2cfc93983e01cedd1f8145aaa72d5b9d76e2819868a",
+    "f4af542583cc67394cff110715fd20878e71a0ebfc4e6351ac5934c9ef0c7cc6",
+    "403af3c9b96c46ae0fbd2166b56a009500bb99997db680da15bf6deca75a3c49",
+    "d249811e91fe7bf21544b2a86946b01b18747f5e79f714e9834309f19fb29dad",
+    "612a8cc389e54680ba89f2a39826ea5eaba99923011b953afa992ded328b5496",
+    "c8ed3cb5951ffcf1c626311e9084ba0d6fe26422e125710e2f07ccabc409cf8f",
+    "a8cc40e9382207759f0462504fb78ccca21326ae1ed189dc6fc63963c1f3c64f",
+    "4c13ff41b063b782d915d8531b84043c9f27a3a8f8a486a46b7c47b5fe329604"
+  ],
+  "not_opened": [
+    "b781d4958cd1fd15071b50f67b7f3b5dbef7dd7bb1d75ba3243f1340e1f3632c",
+    "82f6491115a9d45e0750e475dd15a99d8c272760866500421f3449118952a4d6"
+  ],
+  "about": "bc2805d03b747e3b9e13c7ea4080e4d3ddf7feb4ad0bd9686ec9c5936dd06ba4",
+  "statement": "Let O = (W, I_n) be a descent pair that fits the parameter l₀, with residue characters nontrivial at the twist places, and let Ξ be a form on U(I_n) killed by the hyperplane sums at the chosen places, by the theta descent to W, and by the Hecke polynomial at the lift root for a split place off the level. Let I_n = I_m ⊕ I_l with 2 rk W + 2m + 3 < n. Then for every vector ζ, character b of U(1), g in U(W)(𝔸), h₁ in U(I_m)(𝔸), finite γ supported on the level places, and datum φ on Hom(W, I_l) that is the vacuum off the level places and their conjugates, the integral over [U(I_l)] of the conjugate theta kernel of (W, I_l) at φ and (g, h₂), twisted by b, times the matrix coefficient of Ξ at ζ at (h₁, h₂) γ, is zero.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "da6ad8ae267a08f03f86da88887f5ec9db6caecf784b58db1fc978275160fb52"
+  }
+}
