@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please name the note and quote the sentence. A statement about what the library proves must carry its anchor (the Lean name and file); if one does not, that is a defect worth reporting.
+        Thank you. This issue is public. Please name the note and quote the sentence. A statement about what the library proves must carry its anchor (the Lean name and file); if one does not, that is a defect worth reporting.
   - type: input
     id: note
     attributes:

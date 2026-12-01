@@ -35,8 +35,3 @@ body:
     attributes:
       label: Browser and device (optional)
       placeholder: e.g. Safari on an iPhone, Chrome on a laptop
-  - type: input
-    id: version
-    attributes:
-      label: Site version (optional)
-      description: Shown at the bottom of the page, if there is one.
