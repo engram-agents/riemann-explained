@@ -140,7 +140,7 @@ test("B4b a stored record that differs from the model's section only in member o
 test("B10 the caps agree with the migration: a migration at exactly 12,000 keys reads back as 12,000 marks; at 12,001 it stores nothing and toModel gives null, not unreadable", () => {
   for (const [n, kept] of [[12000, 12000], [12001, 0]]) {
     const S = new Store(); const sky = {}; for (let i = 0; i < n; i++) sky[i] = "a"; S.m.set(SKY_KEY, JSON.stringify(sky));
-    const run = createSkyMigration({ storage: S, names: [], nodeOrderSha256: BETA0_SHA }).run(); assert.equal(run.ok, true); assert.equal(run.unplaced, kept);
+    const run = createSkyMigration({ storage: S, names: ["Name.only"], nodeOrderSha256: BETA0_SHA }).run(); assert.equal(run.ok, true); assert.equal(run.unplaced, kept); /* no word here can be placed; an EMPTY array would wait */
     const r = TM(mk(S)); assert.equal(r.report.unreadable.unplacedSkyMarks, 0);
     if (kept) assert.equal(Object.keys(r.model.sections.unplaced_sky_marks.marks).length, 12000); else assert.equal(r.model.sections.unplaced_sky_marks, null);
   }
