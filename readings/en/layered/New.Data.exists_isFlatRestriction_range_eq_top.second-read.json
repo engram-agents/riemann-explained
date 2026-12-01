@@ -2,31 +2,31 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "bd5494bd50817ee2b69c6f7b2b1ba372bd87417209f5cedb3ce69869d1d70a9f",
+  "order": "02c67d37b78f58af88f8402e2f5913620ae1e6f4266cd2a1b76e9dc4b67652ee",
   "steps": [
     "5e40b68f455e0d0de9734117f9db66d3e941cc0152159b7baacf02482d2a55e7",
     "1f98f25397949213693dd713f4e0aba31df850de80568532063f35ed16a49455",
-    "b9a782f188fae591fb9f789c4f3ea88388f33f0c494e9bbebde26e3249e41123"
+    "014bf3496b9cf4e551142de4b74bb25886818eb7a65db03e25cefcf9db1c017c"
   ],
   "uses": [
     "b89f50ab4b8ec56a68499d2cfeb36f75d810ada184e17fc21ddee583a1df0a2b",
-    "ad09348b0b64940ac334e481697c4f67557a99692b61a9bd316dd33a4f5c6ba0",
+    "2bb6c051b2d1fd12a935d0df6efd708a3056fa75c958bfc120ef8c6c71768768",
     "c8a273c9ecdd955efa2d0ba1bd7c70c7255cfb6cfe740c5016fd8761dc129931",
     "c3e3ca9b2d2ccca01ead7b7887f04eac0ad4ed06adeb6a545437f7405fb2b35e",
     "0e70326cdc7a77cd640fcc53bed5eabeb6ace09e690eeab0de01a0e5d266d762",
     "fdbc4061fe5bb434e3b9772e99f1b15269b669587c38c1effd0b0705398d6de7",
-    "2eccef5c0e301e10236f19575c7ebd016b08f09ca4a9c2a8ca21fd5ee55524e3",
+    "d70af6ffcf3c7b729ac6fe04dc473f6fbf54b38df9a04cffd7de60dcec61e472",
     "9a644f67dd5d0ce0598237b0f659fee4edba7eb4dae460f3946122cf1e03bb1d"
   ],
   "not_opened": [
     "621529251609a19ab4c0f38b85a1477c82e378548a35fa0c128b635f2fe40fec",
     "11d3a8faafe4924cf11768aee085406d7e009113a397d08f215210390a9650b3"
   ],
-  "about": "df013159a39152193530509c1652864787e4170f26df830f2eb89f5a3548c75d",
-  "statement": "Let D be data with m = D.m lifts, Y₀ = D.spaceY 0, Ỹ^0_0 the orthogonal sum of Y₀ and a line, Ỹ^m_0 the definite space and 𝔟 = π_M^(D.natB). Then there are a real point g of the unitary group of Ỹ^0_0 and a linear map r from the forms of level 𝔟 on Ỹ^m_0 to the forms on Y₀ of level J_M (finite integral points congruent to 1 modulo every prime divisor of π_M) such that r is a restriction map at g (IsFlatRestriction g r: for every φ, every m-fold twist with modulus Q and every form y on Y₀ of level π_M Q, the Petersson product of y and r φ equals the integral of conj(y(h)) · (Θ^♭ φ)(h g) over U(Y₀)) and r is onto.",
+  "about": "b25bd8c65edd2de4ded825968eabb79544d00a5d7983da433d9ddbdccf60cb62",
+  "statement": "Let D be data with m = D.m lifts, Y₀ = D.spaceY 0, Ỹ^0_0 the orthogonal sum of Y₀ and a line, Ỹ^m_0 the definite space, π_M = D.piM, 𝔟 = π_M^(D.natB), and Θ^♭ = D.transposedChain 1 true 0, the composite of the transposed theta lifts. Then there are a real point g of the unitary group of Ỹ^0_0 and a linear map r from the forms of level 𝔟 on Ỹ^m_0 to the forms on Y₀ of level J_M (finite integral points congruent to 1 modulo every prime divisor of π_M) such that r is a restriction map at g (IsFlatRestriction g r: for every φ, every m-fold twist with modulus Q and every form y on Y₀ of level π_M Q, the Petersson product of y and r φ equals the integral of conj(y(h)) · (Θ^♭ φ)(h g) over U(Y₀)) and r is onto.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "c8d5aec081f42b7017c9076ac7f15fbfd2bea195e90213e63d062aebd8dd3e4b"
+    "sha256": "10ed97a14317c2d3bf7dbf0e07e5ba029410dcd86f69ada0f5cee263d03e3882"
   }
 }
