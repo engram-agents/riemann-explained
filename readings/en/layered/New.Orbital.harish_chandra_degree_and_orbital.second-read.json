@@ -1,0 +1,31 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "dffdd48eb53b097145c019e06762af8042b1ec817a5da170c39bad1909c7f8de",
+  "steps": [
+    "27e876bdd26f2a234c4330ffece5348adee284fda31b1e21a1ca6c6c4f13964a"
+  ],
+  "uses": [
+    "9397461ea915696fcf2eedd25cdbc5cae223dde70a4fa14408bb0cdddbca0acb",
+    "a5d2c8bbfe690ae9fc544e88e4923479979cd06f827c6ed283319c7557599a9d",
+    "07cc129a71b1b46a80dab62e9f9a97133e6d4b0982bb51fcb0edc296d39eb364",
+    "9dde4c594e74080bedbd80e95864b8f32901fd4558878921735dfe1e53196f71",
+    "5974590287f6d772c73973e073399f4d41c7dfbf07eb3036dc6a9de40c1727cd",
+    "581d861e3c32defed0d1eb7cb26672a3a34cfc85845b7c5acb16b4f5d378d153",
+    "a337b26e25620da2b9662bdc16ef681e631ae5b896fd598e6e4c6d68125cba5b",
+    "2b10f2df13c1df9ce5c8e23770351c2763d7f15de1e003587769e715daa3e4a0",
+    "99b785e2ec0aa1ddf891ee1f5027834a051086db41ceaabc7d3a22336f1a88ad"
+  ],
+  "not_opened": [
+    "30c217a2a4926ac0d26a0bf74791e7b64dec865b9b5915b43d16a2b3d712e499",
+    "112a07e8b2a2a60c76f3de7ab5264da0768c941282edc253b8b97e6a6891305e"
+  ],
+  "about": "0d52560ae996ce275ff2adb2156fa63b67e59c31034df9ca225bda1550d33e6d",
+  "statement": "Let n ≥ 1 indices carry signs ε_i = ±1, giving U(diag ε) = U(p, q), and let l = 2λ be a Harish-Chandra parameter with gap 500 n³ + 10 n⁵: distinct entries of the parity of n − 1, and |λ_i − λ_j| ≥ 500 n³ + 10 n⁵ when ε_i ≠ ε_j. Then (a) the formal degree deg_λ, the reciprocal of ∫ |c_λ|² over U(diag ε), equals Weyl's dimension polynomial at λ; and (b) for every u : n → S¹ with distinct entries, (−1)^m Σ_σ ∫ deg_λ conj(c_λ(g⁻¹ diag(u ∘ σ) g)) dg over all permutations σ equals #{σ : ε ∘ σ = ε} times the conjugate of the character of U(n) of highest weight λ − ρ at diag(u), m the number of pairs (i, j) with ε_i = 1, ε_j = −1.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "05c99aad42fab70bb9bdaac27ebeb2c3a0d2124ddb57d270aab71088dee18b82"
+  }
+}
