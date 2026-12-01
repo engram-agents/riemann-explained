@@ -2,12 +2,12 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "94e00eab93f1d3cefb2b3ed08a555a95033b21f279afab76ad890d2cdb041fd7",
+  "order": "eec733a685fbe19b52e30eb10f6529ad673500f9c78c97a3d9f88a4b7a31b626",
   "steps": [
     "be13af656972ff840d3a994fcfc0e8d609db8f9903ea158f8fd7e230541fd32a",
     "b95c3e2288c0438e2881f8288ad0bbf3648f7302c5c41a63c652fe4ec50d19fd",
     "581b0704f728fd3ab00c67551a96a831d4d4d92dbc1141a7c916a8d47a540bd4",
-    "d448aabc85207c42ee5ed972ff9fc9da31d4b4e15d57341ab73460b22ae878d7"
+    "424eb869daa16b7f5c7d7ad4a434af39c631a04112f4f3bcd289f0c43de259dc"
   ],
   "uses": [
     "082ddb0104d2b736f45fcc66f0192c8df736b837a6ff77c6f1392c2cd4a9976d",
@@ -15,9 +15,9 @@
     "c7cb88abc36dd9b47d1286fd5c2ce160afb03266884eca4533ab1fb1718edfe4"
   ],
   "not_opened": [
-    "9e3692ba80f385f02985e53050595501e46e01c1a9013a613cf2edff95245a6b"
+    "b5498315c5096e3b1f82ac0e1af2d7b4fb1415ba464ba42613e6efdfd14aada0"
   ],
-  "about": "c9b8b04002086e534b85adef64a3f4ccb5fc46d0800c96a6c1a39619bcf41d21",
+  "about": "15c6a16fc2d28f379da4f7406fb3cea02219bed80680e45b503292ae1479ac06",
   "statement": "Let z be a complex number and E, G ≥ 0 be reals. If ‖z‖ ≤ 2 Re z + 12 E² and ‖z‖ ≤ G², then ‖z‖ ≤ 2 Re z + 6 E G.",
   "statement_compared": {
     "by": "Borges",
