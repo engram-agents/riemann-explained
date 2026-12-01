@@ -6,7 +6,7 @@
      sky.marks            a JSON object; star index -> "understood" | "not sure" | "objected" | "in progress"
    CONTRACT M (the page records)
      M1  follow -> followed, question -> unsure, object -> objected; split at the LAST "|"; "<s>|<hash12>" -> "<s>~<hash12>", "<s>|node" -> "<s>"; every copied mark and bookmark carries the 1970 sentinel time.
-     M2  every call runs it; a stored seen set of (address, word) pairs and bookmarked stars decides what is new. A removal stays removed; a pair written later is copied; a changed word is a new pair.
+     M2  every call runs it; a stored seen set of (address, word) pairs and bookmarked stars decides what is new. A recorded pair is never acted on again (so it brings no removal back; the known limit that follows is in migrate_limits.test.mjs); a pair not yet recorded, a changed word not seen before included, is acted on.
      M3  a new pair meeting a stored sentinel-time mark with another word: the more doubtful word wins (objected > unsure > followed). A stored mark with a real time stays. Either way the pair is recorded. A held bookmark is recorded.
          (A stored mark with the sky's earlier stamp takes any page word: migrate_rulings.test.mjs.)
      M4  the old keys are never changed or removed; an unreadable stored record is never touched (its pair stays undecided); an old record that does not parse or has the wrong shape gives nothing and is reported; a bad entry is skipped and counted.
