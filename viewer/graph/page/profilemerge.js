@@ -2,11 +2,12 @@
    mergeProfile(current, incoming) is a pure function of two reader models. It never throws: a refusal is { ok:false, code, message }, a success { ok:true, model, counts }.
    Kept sections: the current one wins over the file's, and the file's others are added while their raw texts fit in KEPT_MAX_TOTAL. The reserved section local_readings (see profile.js) follows the same rule, except that it is outside that total: it takes no room from it and is never counted as over it (its own limit is held by the writer's read-back in the dry write below).
    Nothing is keyed by a star or an id in a plain object: every lookup table is a Map. The contract and its cells live in test/profilemerge.test.mjs, those of local_readings in test/profile_fixtures.test.mjs. */
-import { MESSAGES, KEPT_MAX_TOTAL, MARK_WORDS, compareTimes, writeProfile } from "./profile.js";
+import { MESSAGES, KEPT_MAX_TOTAL, MARK_WORDS, SECTION_VERSIONS, compareTimes, writeProfile } from "./profile.js";
 
 const OPENED_MAX = 20;
+const MAPS_MAX = 50;
 const DEPTH_MAX = 64;
-const KNOWN = ["marks", "notes", "bookmarks", "opened", "stopped", "settings", "unplaced_sky_marks"];
+const KNOWN = ["marks", "notes", "bookmarks", "opened", "stopped", "settings", "unplaced_sky_marks", "maps"];
 const inKeptTotal = (name) => name !== "local_readings";
 
 const isPlain = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
@@ -47,7 +48,15 @@ function itemsOf(model, name) {
   if (!isPlain(sec) || !Array.isArray(sec.items)) throw new Error("bad section " + name);
   return sec.items;
 }
+/* the maps of a model; the section is absent when there are none */
+const mapsOf = (model) => {
+  const sec = model.sections.maps;
+  if (sec === undefined || sec === null) return [];
+  if (!isPlain(sec) || !Array.isArray(sec.maps)) throw new Error("bad section maps");
+  return sec.maps;
+};
 const hasContent = (model, name) => {
+  if (name === "maps") return mapsOf(model).length > 0;
   const sec = model.sections[name];
   if (name === "stopped") return sec !== null && sec !== undefined;
   if (name === "unplaced_sky_marks") return sec !== null && sec !== undefined;
@@ -73,7 +82,7 @@ function mergeKeyed(curItems, incItems, keyOf, decide, by, log) {
 }
 
 async function merge(current, incoming) {
-  const counts = { add: 0, update: 0, unchanged: 0, noteConflicts: 0, marksSameTime: 0, markValueChanges: 0, openedCut: 0, keptAdded: 0, keptSkipped: 0, unreadableLeft: 0, keptOverCap: 0, unplacedSkyMarksSkipped: 0, bySection: { marks: bucket(), notes: bucket(), bookmarks: bucket(), opened: bucket(), stopped: bucket(), unplaced_sky_marks: bucket() } };
+  const counts = { add: 0, update: 0, unchanged: 0, noteConflicts: 0, marksSameTime: 0, markValueChanges: 0, openedCut: 0, keptAdded: 0, keptSkipped: 0, unreadableLeft: 0, keptOverCap: 0, unplacedSkyMarksSkipped: 0, mapsAdded: 0, mapsOverCap: 0, maps: bucket(), bySection: { marks: bucket(), notes: bucket(), bookmarks: bucket(), opened: bucket(), stopped: bucket(), unplaced_sky_marks: bucket() } };
   const sections = {};
 
   /* kept sections first: they decide which incoming known sections are loaded at all */
@@ -116,6 +125,27 @@ async function merge(current, incoming) {
     if (compareTimes(it.added, slot.rec.added) < 0) { slot.rec = copy(it); return "update"; }
     return "unchanged";
   }, counts.bySection.bookmarks) };
+
+  /* maps: key = id; the newer updated wins whole, and at the same instant the lower canonical text [stars, name] wins, so the load order never decides. Nothing here removes a map. If the maps new to this computer would take the total over MAPS_MAX, none of them is loaded (none chosen silently) and the number left out is counted; the maps already held still update. */
+  {
+    const by = counts.maps;
+    const held = mapsOf(current);
+    const fileMaps = blocked.has("maps") ? [] : mapsOf(incoming);
+    const heldIds = new Set(held.map((m) => m.id));
+    const fresh = new Set();
+    for (const m of fileMaps) if (!heldIds.has(m.id)) fresh.add(m.id);
+    const over = held.length + fresh.size > MAPS_MAX;
+    if (over) counts.mapsOverCap = fresh.size;
+    const canonical = (m) => JSON.stringify([m.stars, m.name]);
+    const list = mergeKeyed(held, over ? fileMaps.filter((m) => heldIds.has(m.id)) : fileMaps, (m) => m.id, (slot, it) => {
+      const c = compareTimes(it.updated, slot.rec.updated);
+      if (c > 0 || (c === 0 && canonical(it) < canonical(slot.rec))) { slot.rec = copy(it); return "update"; }
+      return "unchanged";
+    }, by);
+    counts.mapsAdded = by.add;
+    list.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    if (list.length > 0) sections.maps = { v: current.sections.maps ? current.sections.maps.v : SECTION_VERSIONS.maps, maps: list };
+  }
 
   /* notes: key = id; a different text or anchor is a conflict and nothing is dropped */
   {
