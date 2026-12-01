@@ -1,0 +1,37 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "39ec04e37844af141a9a68d7f94d8c4bb5ac76c146d5f05c320ab65a8dad3a93",
+  "steps": [
+    "70fee2d3acd9662684789e596e7efc4d76410a40c1ede67415694f11f9610ae9",
+    "0d8268cd395b2b2323bb10fcd20e647f0bc9624d0bcd2ed54f0ea2e635019f12",
+    "add4596a960a9da92b0d257766a88630add27a8e4db621f06b5b3f7e440e9643",
+    "f95a417fd4f9282a7d24294e365af19481c9a8e8acba0fa312bdc9117fac3659"
+  ],
+  "uses": [
+    "fa4753997431cfb9186028036985d3381a88ade5d5b1d7ac6616d2e5fa608c31",
+    "fe1620c9dc85f3d19671c8f917daf58452879dd34518c552aaf7d2b45f3049d8",
+    "000437665d6675db5bc39573f58bf916ad33768f0a889ae69083a6f91c1c5231",
+    "4f81af4add384e110486457c5f95f48afdb602db707ab60434b8406d982b2c77",
+    "7544ac583e782bc580eed891e1f06001deb48c5d1eddc26c729e818dcd1926f2",
+    "b393a43804910d9c3dea59b63c83be9b8f9231a76b8cd496b068567c8c8d2fbe",
+    "eb15f1d72343b2dbc47f902c39478f197ddad3dfff1772456eba554f0c09dbf6",
+    "a72134f0ec75fd6dd534a103c3fa0d076144eafffb0f93456e4c5a934255d672",
+    "0509e6db368e98d4adc4f46e68fe2c9f529a1adaac8dfb4c743854eb96b4ac86",
+    "8cdcf2f069518c0d546cc3c5b24bc2602c633de8a3fb04fb83130ef43935718b",
+    "c29bf07140a702823a069ac22aae3b6b8d99459f37f5c2ae1b653b129d819f0f",
+    "e7178af3c2a0844640207dc517bb476d7f5b97cbfc1b26ec69aae6071b3c530f"
+  ],
+  "not_opened": [
+    "f13cb361b5736e9271a8c9331482f6c3d110f9546d5c34b9e99554414ce70561",
+    "03ef2af99c5f4d00eba8145312d09502252e8e199b67da4a58f383ee39a954fc"
+  ],
+  "about": "537d4895d500afa3dde07b5c818d03873cfc25204bce4c3fa5586ab7e1c08ef5",
+  "statement": "Let X be a Bessel system for a shape with n = ϱ + 1 frame vectors, size and decay parameters B and f, full Bessel function W valued in a space with basis I, and degree deg. Let 8r ≤ P (r the rank of G₁), B⁵ ≤ P and 0 < c, and let every Y within P⁻⁶ of the frame matrix Z satisfy c ≤ gramDiscReal Y and be bounded in the cell for P. Let A be compact, of operator norm at most P²⁰, Ω ⊆ A a set in the frame-fixing unipotent subgroup 𝖴⁰, s and every τ(h, v) in the Bessel subgroup, μ the fixer measure for c, and K = P^(2000 n²) |I| / deg. Then, with γ_Z the Gram section of Z, X₀ the positive part, h ∈ U(X₀) and v ∈ 𝖴⁰, the kernels W_i(s γ_Z (v h)⁻¹ y) conj W_j(τ(h, v) y), integrated on A, are an L² contraction from (μ(U(X₀) × Ω))⁻¹ K times the density 1_A ‖W‖² to μ conditioned on U(X₀) × Ω.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "63d2fa24c8e01f7544cdb8f4d4823ee037afe7ab0151fcb11d180fed4c4f6c97"
+  }
+}
