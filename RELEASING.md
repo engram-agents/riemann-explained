@@ -82,7 +82,10 @@ This is a human-run checklist. The release builder ticks each step in the releas
 4. **Security.**
    - List every PR in this release that changed scripts, storage, the website's Worker or the content security policy.
    - Show that each one has a security-seat approval.
-5. **QA.** List every PR in this release that carries the `needs-qa` or `qa-after-merge` label, each with its **QA pass** (docs/QA.md). Nothing is tagged or published while a PR in it carries `qa-after-merge` without a QA pass on the merged page.
+5. **QA** (docs/QA.md).
+   - List every PR in this release that carries the `needs-qa` or `qa-after-merge` label, each with its **QA pass** on the head that merged. A `needs-qa` PR has its pass before it merged; a `qa-after-merge` PR has its pass on the merged page.
+   - Nothing is tagged or published while any PR in the list lacks its pass.
+   - The website PR that publishes the release (step 9) also waits for a QA pass, and after it is live the QA seat makes its short pass (Home, the sky, a reading, Save then Load), recorded in the release PR.
 6. **Build** the site and the zip from the recorded inputs (section 0): the merged head of this repository, the named commits of the other repositories, and the input folders whose manifest hashes are recorded. Record the zip's sha256 in the release PR.
 7. **Tag** `vX.Y.Z` on this repository's merged commit and push the tag. The tag alone does not pin the release (section 0); the release PR's record does.
 8. **GitHub release** for the tag. Use the version's changelog section as its notes. Attach the zip and its `.sha256`.
