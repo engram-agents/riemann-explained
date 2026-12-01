@@ -1,0 +1,32 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "e4101f88c97b3bf9506f4dbe9a7c9e91d7df6ce93b11ed1b785c19c9f2c8b5fc",
+  "steps": [
+    "18fa705a8c7314878a9b0fc21632a02de146b1b3f9d9993340c6b72a3278ff2f",
+    "bfec2a9ac04757e5b0e81cb1a25d5e2ab4d410c59b43efbbc67caaec37f81b8a",
+    "eef591d7bd90c477b89ede720529d17da51f8644ea5fb565c0eea3482363094a",
+    "cfcdb76b2c7ed4863e16827744b49ed2df13d918cfd911a7300599a8b2a56f6f"
+  ],
+  "uses": [
+    "f489010712f1622c8a7b4bd7f781f82120570219c3887951554c4505f73fc174",
+    "00e35afbde705c71a3f17ec46d643bdcee35b9b12ee3351dbbbf204801edc642",
+    "209a5ef876cdc2848d487bb14bdb3eee7be143c25388acc082f837e345ed4da4",
+    "6072b80dc701f349d0caa9c49d2b87746b1bf6cae83bae9ed551a276fa296c74",
+    "98709b6f6604ce9f5f35c3912bdd4d228880b26a9be5da268a3b11dbfe26197e",
+    "6ab76134cf17c2e689e0cb07b804a44d2547dbbc47b6c51a9ac956da02e40795",
+    "9b2246ca175b5c0ec357ae32b123a496d690fff265b12b9b27a27517d4de5dbc"
+  ],
+  "not_opened": [
+    "77dacd02f0a6313d2a5b188c9933c8baba148c3d1d08f7f6df3c31c877530301",
+    "40ffbc0b68ece122caa6c0dbe7350407dd0f09cdb525551947217de1cf44ba19"
+  ],
+  "about": "fd98098dca2261483a5dd24bba8aa6bf11d2d2dbff0cf7bf67f8f24d6f4e3109",
+  "statement": "Let D be admissible data and j a lift index, with W_j the hermitian space of lift j and V° the definite space. The period lift Θ° = c′_1 glue_1* Θ_1, the linear map from the good forms on W_j to tuples of forms on V° (one copy for each choice i) given by the theta lift at the trivial twist, the adjoint of the gluing map and the twist factor c′_1, is injective.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "98d5b6957bf004d21da9b3a20b1d36a288b9d0dc514a152065e4f420bc1790b8"
+  }
+}
