@@ -604,6 +604,11 @@ def _gather_kit(sky, pub, src, name):
             "steps": step_ranges(lines, a, b)}
 
 
+FREE_LETTER = ("FREE LETTER: before a letter takes a new meaning in this reading, check it is free in all three: "
+               "the notation table (readings/en/notation.json), this reading's own code spans, and the Lean source "
+               "(the lemma, its data and their fields, such as `D.r`).")
+
+
 def _print_kit(sky, kit):
     """Step 2 of `kit`: print the kit."""
     lines, a, b, steps, uses, defs = kit["lines"], kit["a"], kit["b"], kit["steps"], kit["uses"], kit["defs"]
@@ -626,11 +631,6 @@ def _print_kit(sky, kit):
     print("\nNOTATION (definitions the proof unfolds or names): " + ", ".join("%s [%s]" % (sky.public(s), sky.display(s)) for s, _f, _r in defs))
     print("\nUSED BY: " + ", ".join("%s [%s]" % (sky.public(s), sky.display(s)) for s, _f in kit["used_by"][:12]))
     print("\n" + FREE_LETTER)
-
-
-FREE_LETTER = ("FREE LETTER: before a letter takes a new meaning in this reading, check it is free in all three: "
-               "the notation table (readings/en/notation.json), this reading's own code spans, and the Lean source "
-               "(the lemma, its data and their fields, such as `D.r`).")
 
 
 def _build_skeleton(sky, kit, ck):
@@ -1188,7 +1188,9 @@ def _t_letter(tmp):
     code, out, err = _run(["kit", "New.Top.main_thm", "--pub", pub, "--src", src, "--out", os.path.join(tmp, "o")])
     _eq(code, 0, "kit exits 0 (stderr %r)" % err)
     _eq(out.count(FREE_LETTER), 1, "the FREE LETTER line is printed once")
-    _true(out.index("USED BY") < out.index(FREE_LETTER), "it comes after USED BY")
+    _true(out.rindex("\nUSED BY:") < out.index(FREE_LETTER), "it comes after USED BY")
+    tail = out[out.index(FREE_LETTER) + len(FREE_LETTER):].split("\n")
+    _true(all(not ln.strip() or ln.startswith("SKELETON written") for ln in tail), "it is the last block of the kit (only the SKELETON line follows)")
     for w in ("notation table", "code spans", "Lean source"):
         _true(w in FREE_LETTER, "the line names the %s" % w)
 
