@@ -1,0 +1,37 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "91912d9bf40704979772e7ef1f2fb64265cd964ab3f86307c5b2a31bf460c160",
+  "steps": [
+    "8cf4909e9fed3660fa03497ed839270eae68f883548ed48b36f4208938d1ceeb",
+    "dca8aae7d2e88eebce4a7fc7c00f007440423fc37ddf74e3a69d5055fa1a1a95",
+    "cc2bfe3979b604fe48416c9801ac5973aa77407e00e82925de50d716ac4f930e",
+    "d1dfcd432bac8dc723fad9d12d0c5995bf2de2df200f70e13afb00565f3aafe2",
+    "2233bef4bd5a1fcfa9010f5c542e23ff86f5402bfcf64d5a2c1940971d49201a",
+    "b9d39671490063e4b8977ef35374e11fa672078bff819b9126706d438ea15bdb"
+  ],
+  "uses": [
+    "6fc4663a7ca55e90872bad34ad3062cf4f75feccce842fb2b44b0eb18d191214",
+    "a3e1b2affe4ebd34fd3f4536c4e07976b35cf7852f0d644193c828d25a6e158a",
+    "61042bbb767efa771323b2446decd8e4e45122975d451b1521dbb15a291bbdee",
+    "b288e572b63a981218dd6fd6e66c3ada7cb2ba5e3448ba48e4a83db215411a97",
+    "84998742430692f2210fd2d6a9249bf57b1994106f02d9e32075d2425ad8eb91",
+    "e2984bc2ae6b9d8c2745718ed62916fb50ea353a30523cd96616f8bfb597d889",
+    "d66632326394b135bb5e5c499ddba5f211e55693beaad9278ca37363bbcf85b4",
+    "ad826ab96f034be4e3ead8e05fa5fe5d187c55588728c4b61287ded10d4e4973",
+    "0e4c2de67ee727a5bc46d9d6bb712a28bb31f27153138bc2d6731208a78948b7",
+    "8c5c1f187a44477f24f6bda9a587c8025b2247ee3e53908eded234df356c053c"
+  ],
+  "not_opened": [
+    "db88f3f1042e934dd44f8d2361a0fedeec71869bfae1b4cce3541a8ff72e11e9",
+    "0ba6562c4b717912aa13ce9080fa94397c1e2f89f6b6a32dd621643d33bb53e7"
+  ],
+  "about": "fe18cadb0431225d8b26ee519f3ebdb4bc44ec2fa93585a35963cb5252b1c056",
+  "statement": "Let E be a CM field with a primitive 5040th root of unity and f infinite places, S filling data of shape 𝔰 over E with S.IsAdmissible and size parameter b, n = 𝔰.n and k = 𝔰.k the rank of X₀. Let c be a class, and r, l whole numbers with l ≤ n³ and r + l = k. Then the sum, over all classes c′ and all pairs (γ, γ′) in boundedDiscNearPairs l c c′ (near pairs over one agreeing block (c, s, c′) whose common subspace has dimension k − l and whose pairDiscriminant is at most b^(n³ f)), of pairDiscriminant(c, c′, γ, γ′)^(−k), is at most the number of elements of S.reducedImage besselS, times the sum of (discriminant r L)^(−k) over L in ClassBoundedDiscLattice c r (lattices of rank r in the lattice of c in X₀ with discriminant at most b^(n³ f)), times S.tailScale = b^(k f/4), in [0, ∞].",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "ad5cb2e1cb57073b6889f213613fa99eb6c85b4830c1f43c32c3da3c90125581"
+  }
+}
