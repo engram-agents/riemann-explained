@@ -1,0 +1,28 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "a9d50fe1efb018e79182a6bdb145631b7eb734af63c91ad81869ca05a3d3ac93",
+  "steps": [
+    "492b9deaa65e2bb0d2f24cb3483f90406c79da46adda161a757849118b9ecc18",
+    "cd6a184a0b7c41c3218a5831108fd38a506fb1bcf23fd6b3c0c3fc470e73fbc8"
+  ],
+  "uses": [
+    "0dac71fcbc39bedeab03ff63c64c61cc6bd7993147e860e0fcebc718e8c160cc",
+    "2f21bcf8acd45b1eb00f0ee88975ed7dd497623f04d422cafb63925f6a870a5a",
+    "6ae81f03103db4482e10e9ed7fd6b2ad144cbd77cdb87b0d7f8fd4d0b32fabc0",
+    "be35c196e8bd33e6d4208f463987eff3ead250c4b78de7ae0babb69909346c9e",
+    "f5d8b842226c62f767109c1dd8846625cd4ec968b27c9db4c11d4f4bbf14be6e"
+  ],
+  "not_opened": [
+    "a28815a88d0a110bc670e21061301b3270f7a74f849a4a1736bad5eb9fccb24a",
+    "951d140f8c58b4a4780ebe8bb37b0cb7b164778c74bdbd1d1b233754ec3312a8"
+  ],
+  "about": "9bd6142e3b740b218105c417fe66f23e780829916c9dd40c7683673518ae21bc",
+  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ write Z(ϑ) = D.chainDeterminant ϑ and Z_j(ϑ) = D.liftDeterminant ϑ j, and let 1 be the trivial twist. Then there is an integer g such that for every m-fold twist ϑ, Z(1)/Z(ϑ) = (s(ϑ)⁻¹)^ν · ∏_{1 ≤ j ≤ m} Z_j(1)/Z_j(ϑ), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is a real number, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "a2002f5ef85ac89ea590f9d2f1f02dc97d3ed9cbde244a0b79cb1579ecefbe17"
+  }
+}
