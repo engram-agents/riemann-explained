@@ -43,7 +43,7 @@ A pull request with the label carries a short block in its description:
 
 ```
 ## QA: what to try
-Where: <how to see it: the command you ran to build the page, or the address once published>
+Where: <a preview address if there is one; otherwise the command you ran to build the page and the tools it needs>
 1. <a step a visitor would take>  ->  <what should happen>
 2. ...
 Also unchanged: <one nearby thing that must still work>
@@ -55,12 +55,13 @@ Three to five steps are enough. Name the one nearby thing most likely to break.
 
 1. Follows the steps in a desktop window (about 1280 px wide) and at phone width (about 390 px wide).
 2. Tries the nearby thing, then one thing the author did not list.
-3. Before reporting something as broken, rules out its own tools: repeats it by hand in a real browser, or on the unchanged page, and reports it only if it is broken there too and not on the unchanged page.
+3. Before reporting something as broken, rules out its own tools, in one of two ways: repeats it by hand in a real browser; or runs the same tools on the unchanged page, and reports it only if it is broken on the changed page and not on the unchanged one.
+   A finding of the kind "nothing happens" also needs a positive control: the same tools are shown to see the thing happen somewhere (another control of the same kind that works), because a tool that is blind to it looks the same on both versions.
 4. Comments on the pull request with one of:
    - **QA pass**
    - **QA: broken**, with what was done, what happened and what was expected. Something a visitor cannot do, or data a visitor would lose, is broken.
 
-   Either comment says how it was measured: which browser, a real window or a headless run, a real phone, phone emulation or a narrow window, and mouse, touch or keyboard.
+   Either comment names the commit it was measured at (the short sha), since a pass is for a head and the merge seat checks it against the head it merges, and says how it was measured: which browser, a real window or a headless run, a real phone, phone emulation or a narrow window, and mouse, touch or keyboard.
 5. Files anything smaller (a misaligned label, a stale word, a duplicate control) as an issue with the form "Something on the site is broken", and adds the component's label by hand (the table in [LAYOUT.md](LAYOUT.md)); the form itself only sets `bug`. A small finding does not hold the pull request.
 
 ## How it fits the merge
