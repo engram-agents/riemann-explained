@@ -14,17 +14,17 @@
     "fc02fb3b97978c86d21bd2f2546c320f0a11ef8e83748a4844baf6bf24a26c3a",
     "c39c33c1e3bfc0d5bca1cb931e0499c035672c044261164dc2db95dc2f455f0a",
     "fe01d512b7e81bb008e7e6ea4fd8b69d0f02a5b485fb1710558e4cf8718960ce",
-    "42fdb0660350965544a9aa413a18548783ce2af111ca6d7443f494540b8c9d4d",
+    "c21a8b691e741a68fcd600a55c645ac8ae18c0433bc49abbd79ab922455af945",
     "f2a9bd53f4f292a00b0bd643a64bb6098a034dd881a2f973df38b0c1fcc27934",
-    "37022e7a5318d2797e1347fac8f8fbbab3a3768533f2ba21067235b359029f82",
+    "3e4af2d2352a8a45da1329adff79edc52d1d5a3f4b857952556e9d5280fdac97",
     "a15377e5fd7a3540800e72183291b208393b5d2b1fc15d309dadc79a8cb2562c",
     "48893960d0eea09352f99daf109c135d3602b41f01077d7c07731142c02421c4",
     "a7e0404abf55886eb09456d3355557089708725f5b83cdd943d7740816953e90",
     "693a248527e87fca3d0290cb8ad76799516a63f5f6d089f4e4cc2dcadd6bed9e",
     "c7f5665fe9f8c76e9afecf4141fc3ca6c5ff8960abda88421b3de942d815e243",
-    "0f177bfa49b973257b1068d98b9ef48396d19d01456627ba597c1c9e7d0fdb0e",
+    "39a8fab63271579a20ba7dcf53411e043739ebc9976997208eb6cc7aad914785",
     "8dde98f6e22b4ca3be56155e87b7a170a2500661a783b6e19fdad6ebe4e22e88",
-    "c22af996543982fc2905dbc8dbd1110c0d6f317df3d35bde036ec23dd4778d27",
+    "020056c4a43451b44a978572ae7e3093b52227809feea979d06a984fdee2ecc6",
     "5834069cf2df64fe58892473018e74f09f521175828446d55f87d89c7b44e726",
     "e784f336586426feff20731e98a211a30e725e2955aa370f1d330fb3863da522",
     "3d34b15cb2bbcdb2e9ec7e0cbae278d606930d61ea451cf43b28ac8c18d1df7a"
@@ -33,6 +33,11 @@
     "bac274d2664eeea92715db0d97e00d56c311c263ef4449ac92dca36919fe7e62",
     "7d3e085774d0d892fa149aeefc8d20955e27f50ca25a8f80c4d5ddd1a132ef8d"
   ],
-  "about": "c293a0909bb76f863f99cba964b6170593f1589d06dbd3795cd8c13702e64c79",
-  "statement": "Let E be a CM field containing ℚ(i√d₀), with base infinite place v₀ and CM type Φ; r odd; ξ a finite-dimensional complex representation of GL_r(E); naturals l_1, …, l_r, m; q_σ integer polynomials in r variables (σ : E → ℂ), with q_σ = genericSchur l for σ = Φ v₀, and (−X_0)^m for its conjugate and every other Φ v; 𝔑 a neat level. Suppose for y ∈ GL_r(E) with separable charpoly, tr ξ(y⁻¹) = ∏_σ q_σ(coefficients of degree < r of ∏(X − λ), λ the roots of σ(charpoly y)). Let φ be a test eigenform of level 𝔑 with coefficients in ξ and Hecke eigenvalues θ at the safe places. Then for every j, θ occurs with parameter (Σ_σ deg q_σ) + 1 in weight l_j + m(r − 1 + r(n − 1)), n the number of infinite places: every combination p of tauHecke words with p(θ) = 1 has a Hecke multiple b p not null there."
+  "about": "2af3045c59f7d9648a5118994e79fb87887a3f933e493561828656ebb0753562",
+  "statement": "Let E be a CM field containing ℚ(i√d₀), with base infinite place v₀ and CM type Φ; r odd; ξ a finite-dimensional complex representation of GL_r(E); naturals l_1, …, l_r, m; q_σ integer polynomials in r variables (σ : E → ℂ), with q_σ = genericSchur l for σ = Φ v₀, and (−X_0)^m for its conjugate and every other Φ v; 𝔑 a neat level. Suppose for y ∈ GL_r(E) with separable charpoly, tr ξ(y⁻¹) = ∏_σ q_σ(coefficients of degree < r of ∏(X − λ), λ the roots of σ(charpoly y)). Let φ be a test eigenform of level 𝔑 with coefficients in ξ and Hecke eigenvalues θ at the safe places. Then for every j, θ occurs with parameter (Σ_σ deg q_σ) + 1 in weight l_j + m(r − 1 + r(n − 1)), n the number of infinite places: every combination p of tauHecke words with p(θ) = 1 has a Hecke multiple b p not null there.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "97358cfd75e872062f4d8cd585841c9f3773776fa7261a81874ff4985faf418a"
+  }
 }
