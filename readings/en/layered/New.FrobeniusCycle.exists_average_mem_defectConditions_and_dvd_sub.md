@@ -1,0 +1,24 @@
+## What this proof uses
+- Standing assumptions: a valuation domain `O` of characteristic `0`; a Frobenius cycle `T` with `N` letters over a local ring `W`, prime `p = w²` and residue field of `P^N` elements; forms with `k` variables and degree `n` in each letter, given by their coefficients, on which `g ∈ GL_k(W)` acts by `ρ(g)`. {lean New.FrobeniusCycle.letterRep} {lean New.Exponents} {lean New.FrobeniusCycle.P}
+- The hypotheses: `p` is not a unit in `O`, `1 ≤ r < k`, `N = 2ℓ`, `N k (ℓ + 2) n + n + k < P^ℓ`, and `b`, `b′` form an edge pairing: `⟨h, h′⟩ = ∑_β h′_β b_β h_β` makes `ρ(g)` and `ρ(gᵀ)` adjoint, and `b b′ = p^(N c₀)` with `c₀ = k² log_p P^N`. {lean New.FrobeniusCycle.exists_average_mem_defectConditions_and_dvd_sub} {lean New.FrobeniusCycle.IsEdgePairing} {lean New.FrobeniusCycle.multinomialExponent}
+- The conclusion (3.6.342): for every `c` a matrix `Av` has values in the defect conditions (next line) modulo `w^c` above `3 c*` along `(r − 1, r)`, `c* = 3 k c`, and `⟨Av h, h′⟩ ≡ p^(N c₀) ⟨h, h′⟩` modulo `w^c` for every `h` and every `h′` in the halfway lattices of all edges from the origin. {lean New.FrobeniusCycle.exists_average_mem_defectConditions_and_dvd_sub} {lean New.defectThreshold} {lean New.FrobeniusCycle.allEdgesForms}
+- The defect conditions: for `g` in the Levi subgroup of the blocks of sizes `r` and `k − r`, `w^c` divides the coefficient in `ρ(g) Av h` of each monomial whose defect at some letter, its weighted degree for the root `(r − 1, r)`, exceeds `3 c*`. {lean New.FrobeniusCycle.defectConditions} {lean New.FrobeniusCycle.defectWeight}
+- Averages (3.6.198, 3.6.146): if the residue field of `W` has at least `D + k` elements and `D < p^f`, then for any weights and threshold some form `I` on polynomials in a `k × k` matrix is Levi-invariant, kills monomials of row weight above it, and is `p^(k² f)` times evaluation at `1` modulo `J` on those of degree `≤ D` whose conjugates have such coefficients in `J`. {lean New.Average.exists_isAverage} {lean New.Average.IsAverage}
+- The partial averages (3.6.338): `Av_J` substitutes `N` generic matrices, one for each letter, and applies an average `I_j` in the copies `j ∈ J` and `p^(c₀)` times the evaluation at `1` in the others. {lean New.FrobeniusCycle.partialAverage}
+- No average (3.6.339): `Av_∅ = p^(N c₀)` times the identity. {lean New.FrobeniusCycle.partialAverage_empty}
+- All averages (3.6.340): if `N n k (ℓ + 2) ≤ P^ℓ`, `ℓ ≤ N` and each `I_j` is an average for the Levi subgroup through the `j`-th embedding, with root weights, threshold `2 c* P^ℓ` and scale `p^(c₀)`, then `Av_univ h` lies in the defect conditions modulo `w^c` above `3 c*`. {lean New.FrobeniusCycle.partialAverage_univ_mulVec_mem_defectConditions}
+- One more average (3.6.341): under the same conditions, with the averages taken up to the degree `N n k (ℓ + 2) P^ℓ` and `b`, `b′` an edge pairing, `⟨Av_{J ∪ {j}} h, h′⟩ ≡ ⟨Av_J h, h′⟩` modulo `w^c` for `j ∉ J` and `h′` in the halfway lattices of all edges from the origin. {lean New.FrobeniusCycle.pow_dvd_pairing_partialAverage_insert_sub}
+
+## Proof
+1. The size hypothesis gives `N n k (ℓ + 2) ≤ P^ℓ`, and `N = 2ℓ` gives `ℓ ≤ N`. {lean lines 589-589}
+2. Put `D = N n k (ℓ + 2) P^ℓ`. Then `D + k < P^ℓ · P^ℓ = P^N`, as `N = 2ℓ`; so `D` is below `p` to the power `N log_p P`. {lean lines 590-598}
+3. As `P^N ≥ D + k`, for each letter `j` averages (3.6.198) with `f = N log_p P`, so that `p^(k² f) = p^(c₀)`, give an average `I_j` through the `j`-th embedding, with root weights, threshold `2 c* P^ℓ`, scale `p^(c₀)` and degree bound `D`. {lean lines 599-604}
+4. Take `Av = Av_univ`; all averages (3.6.340) put its values in the defect conditions. {lean lines 605-606}
+5. For the pairing, induct over subsets `J`: the congruence holds for `Av_∅` by 3.6.339, and one more average (3.6.341) keeps it when `J` grows by one letter; at `J` = all letters it is the claim. {lean lines 607-616}
+
+## About this proof
+This builds the averaging operator for one edge. In each of the `N` copies of a generic matrix it applies an average for the Levi subgroup of the blocks of sizes `r` and `k − r`. The size hypothesis makes the residue field large enough for these averages to exist up to the degree `D = N n k (ℓ + 2) P^ℓ`. With every copy averaged the values lie in the defect conditions (3.6.340). Starting from `p^(N c₀)` times the identity (3.6.339), replacing one evaluation at `1` by an average at a time changes the pairing with the forms in the halfway lattices of all edges from the origin only by multiples of `w^c` (3.6.341). Its user is the local input at one edge (3.6.436).
+
+## Not opened
+- The proofs of 3.6.198, 3.6.339, 3.6.340 and 3.6.341.
+- The definitions of the Frobenius cycle, the substitution of generic matrices, the defect weights, the averages, the halfway lattices and the multinomial exponent, beyond the words above.
