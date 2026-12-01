@@ -2,18 +2,18 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "abe4c6e4a7d138a873624f2f7da495fb2620ae899dc27d9e8635614490b8dfa0",
+  "order": "41b353c8b00924bf331bdd1f16b109d287268305be689406c4eb2da2da6f3336",
   "steps": [
     "e840a188cac74080defa5dc7bb8d83c11af2d8c8e19b06fefa4966c4bb7744a4",
     "02e870064b83b5327e22ca234de36532b3883a6e313e93dc723f57703f3bf3ad",
     "42c20a671fc7051fedf92878708cac4a57aa0752f6f6fbea64a118ec3bb64942",
     "483d7fd8cfd24bf3a8dbeab8b57e5b4ad551b303018f2419da5a38692a20c5d8",
-    "2f93ed2db6cc72fdac4e4b7d0bb95cb3c4ea71fd5dfcf1fa1886a657cd379547",
+    "928bf69522970d470e52da7d80cd8f51c2febd3acf19dd6b12ef0a7436ee9841",
     "bc2e80ac258d5f88ea9c554b6daa02c8d963972b61c6b79efe1aec3611d567f5",
-    "b7ac59b7bd149da608e39b78aa362ba250566852df99861d6d01ed23944683af",
+    "16f0f2e17831ca9fd3c22c3fd9cfc42859b9fa0199fb43c1f38f921653bf8fc3",
     "9dcfcc26d245b1d7faeb72e70dba4a14ebb583ee78ce8ad41794e4575f3cb292",
-    "f415491ed6360cfb5f5d69fe067daa45c87f0e948aa56d0581faf2356c909442",
-    "37631a5cdf7bc972a317e8aa06de03268e9f50f2bc82d79a31e5074c42dc0177"
+    "1bbcc4b7fa2527a127ca0a6cb118961b0e7160600cd2e4014da723c33b2e5cc2",
+    "fc9aa58f0f718912385bb2e6ef7b54bc39ed7a6668145f95ad06792df85a83ef"
   ],
   "uses": [
     "3abfe56b72ea3a7fbf78feda5b4f68f637e66bc995f3cc636efe46c6ccc1dcd5",
@@ -28,30 +28,30 @@
     "b2dfaf7edb84a29c2c14f60e094eef340efaf4376923e1ae113ba3ba17c0a230",
     "41132798b71f1fb9b1f6067991e8cd1d2da3a873e777356f77a13641e8c679ec",
     "68e48aa86ca0c54e1f76e255aaff73e147e3636a5eaf637b584af942a7073079",
-    "a03eec1e577c635639969352c7192923ec11dd0d241dcb081566620a632518df",
-    "0820801ee0429740b371fbef567a2bb4a2997adcd2c0d60f9231c9dcf5f56674",
+    "b72268e075f073f4353bab7afea0007df9ecc4892a859bfc88de263397c725ce",
+    "8dae01436ecde4268600b40f96fa0f92e4219c53d697b2c03374c1ea7ed34ede",
     "10b7a38f1f801a6721697f3099ac6d8d0c4935eb0d2442badc35bba2dccee291",
     "a145bfa3dbdd9840573c9756d6163960006c0f3448a0816c47335eff3a17de13",
-    "8e9f2603ef7d148c8a1a9dd84c6a7fe0cd84323a23288375df690eaffbeb62f0",
+    "ac7ce966a48004b412b02dfbc503dd65dc9222084c0181dd8652eabc7e3c6edb",
     "bd94f97e4f8f197148bf8b9cdb0de9325d3ba848fc67c85fa0f36abd670da16d",
-    "00916e00704ed23b52e426f95a5704f2a6c108659a1608543372b9ec42704f7c",
-    "9618992c69711e05f88f3353dbf5bc0b4fd6fc62d2b0db3e71d8a8efd895c036",
+    "a5508a4efa9a078af40e595edd048e5f4e9f4c9b64bbd12e6c8b18ebb21d81a0",
+    "43c3b436a3d46bcd1e331750d568b3182b2f1cb9ff34cb4d9d74593d80b7224b",
     "199b6bad329888770674e3356d5c26834b6049aa0183a6f8d61df9555046fe3d",
     "bc338e706993d766cd37405af64883768b4109930e20d93b58d25bb2a16f1cd0",
-    "8a406e50a5052714d6480e3295b05e4c06624e0ca1a64385a05521d6a5ae88c2",
-    "4eae92aba4ae0cf6ce5d6b6e83442f97ff33b03d2ce3dd81e9ec686bcb9254bb",
-    "1020f23593fa6dad5441646eb67395c8c44fcd38cf5921a5155381dca9b347f0",
+    "54836b3051815b30b9271118462d0bea0cfdfcbd99589a6d765fb01b0282f7a6",
+    "cde6adb038aa6aea6272878de76d047a6a12674e591ba413a4948c66c1c67f13",
+    "8e2dbbb88c7d7b72813dbe5a5978ab34b5c5cf843ccdedc9afa9703f835b4c46",
     "6a1f077c8d1307946ce3d7bd69750c2a4e2a0cdb351b9663c507654ff44ac15b"
   ],
   "not_opened": [
     "4eee7ff881b989df2cd64a8759c6a4b54196386150e8f6ad8420c003cd7d11a2",
     "4a6aeee87624bafd913671d3b3814290fd8b92fbdbf34ee28016f6335ce54c1f"
   ],
-  "about": "a53adde0e42f4e994428da6f8cf15e1a4eccf510e3433eb5efc6aee3878652b4",
-  "statement": "For a step E′/E for μ, σ ≠ 1, a form f of weight κ over E, local data α, r, L, F and α′, r′, L′, F′ (retractions at Z, above Z ∪ Z̄, Hecke functions, r⁻¹ L, r′⁻¹ L′ equal under base change, (F j ∘ r, F′ j ∘ r′) matching above Z at level K for j ∈ P) and a transfer level 𝓛 for f, Z, X, K, r′⁻¹ L′: if the operators commute, each F (o i) times each F j, j ∈ P, is some F k, k ∈ P, the same k for F′, and F j₀, j₀ ∈ P, has nonzero trace around f on the generalised θ-eigenspace of the F (o i), then some g ≠ 0 of weight κ′, the base change of κ, over E′ is 𝓛-fixed, an L′-fixed θ-eigenvector of the F′ (o i) in the image under F′ j₀ of an L′-fixed vector, a spherical eigenvector at split places off Z ∪ Z̄ where 𝓛 is maximal, and has f's eigenvalues at split w ∈ X at the split places above w.",
+  "about": "425e824a857a0e82bfc79ea880c1fd345f07343bec40f35ed692a2066fac2db0",
+  "statement": "For a step E′/E for μ, σ ≠ 1, a form f of weight κ over E, local data α, r, L, F and α′, r′, L′, F′ (retractions at Z, above Z ∪ Z̄, Hecke functions, r⁻¹ L, r′⁻¹ L′ equal under base change, (F j ∘ r, F′ j ∘ r′) matching above Z at level K for j ∈ P) and a transfer level 𝓛 for f, Z, X, K, r′⁻¹ L′: if the operators commute, each F (o i) times each F j, j ∈ P, is some F k, k ∈ P, the same k for F′, and F j₀, j₀ ∈ P, has nonzero trace around f on the generalised θ-eigenspace of the F (o i), then some g ≠ 0 over E′ is 𝓛-fixed, an L′-fixed θ-eigenvector of the F′ (o i) in the image under F′ j₀ of an L′-fixed vector, a spherical eigenvector at split places off Z ∪ Z̄ where 𝓛 is maximal, and, at each split w ∈ X where f is a spherical eigenvector, has f's eigenvalues at the split places above w.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "7a2c7cd91b27c374f20e28f431770125655df85bb1e427528fd8f752ef134231"
+    "sha256": "74d1cca6ab11554f4b6ade0909be605ca8803a7ca850685f6a92d3010222ad76"
   }
 }
