@@ -1,0 +1,43 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "2a014fb2cbe6883da2101a94fd4c1539477aee7e32df05356ecd7bf40ccd52b2",
+  "steps": [
+    "000af0f16d9ab129ad2553a7fd780631523fc93b04b13706b350058d82d04f05",
+    "727e046feaeb8e238a37536546702cbeb2ceed6b047f9758be4208178b7abba0",
+    "b8c1eb2fe071c661382328746ccfc41d969f062fbedf013c3fc16d00e5471cdb",
+    "c714cdaa2b022169e0654e7edacc8a7d9ae3c21bf275a9adfe971d6d5b7e0f9d",
+    "c4e4f1079f2123dd012130632405fb6946084d34beeb9787a8beeddc7f995986"
+  ],
+  "uses": [
+    "4633cf7100dfcb93d6ef818020ab23936b574fb97dc501f9a1623bfe07ea0da0",
+    "96244fe5113a28021ed6094366c380559f0a5d067b22a2f1009dd94dc9654402",
+    "a2ff0d3967027ce519e2448068289578197601390485d7f55d07a0b7645df18e",
+    "3fb73bfd1b0617faecec992f51d11a228b45c7af6b03103df55d1edc99f122ee",
+    "b1e11ac52253c9771d7a0d3bc79700f94d90c3efff3dcf04e8e156ad570e8b0b",
+    "15d4f0e18ba1cdcbd4218a19fc61ef71f4757b15ca5cd50d717aefab28f60e9f",
+    "b6aabae553eea08e7094dbc7bb3f91481c60f25b8ad57f43645fb82374768a15",
+    "8283a809548fa19685ec2ab62a39e78b1a71758b4e9487812e0664d0180aad7d",
+    "b2162d8a46da4251d683ca92270873b4aa1ee012e02ccf4a01ff4e5253d59bb8",
+    "610932d7f2eb674ee3f1e98bd03bb608df42fa0b296af452d2ca41fab2adebd3",
+    "51cb84f4325080dbe651a3bf0340c555a991338d2b68b43fd4d0a1c4d3009058",
+    "972600b41077dbf1520db93b6260e269367381b5f87f09bbe5a80820abcb17f9",
+    "6fc17698e44fad4e65fab21866fded07c872738c44e29401dec2fab30f2b8375",
+    "cdd0683aae64e24db811cc0eb07bf6777ed2b170986492f7aa3906bb288bb015",
+    "a81affb1bbdc97d030d8a2c88224000bff00fae58031d0ad8052b08f5c1ca75f",
+    "a3f55cc16df57a20fb8665c1c90dce675a006d155d2944b9e4090b9297fe9067",
+    "1c54fdb8969ad30990f82fef8e361bd59c020554235ad1d03e2731e04d9bb883"
+  ],
+  "not_opened": [
+    "2f1e81d858eb9f762300782a6159be0ffdcdde0ed7aebb769c3a147163c89de1",
+    "d5c0e6c111d25ff47b4e28fc4a6a3d2909e91b5da153c6587b4ea6d0cebf26a4"
+  ],
+  "about": "f999908f505d0eb12d4df0de295c7d50e6d8ee97939ded686d578b2b8d68cf15",
+  "statement": "Let W′, V′ be hermitian spaces over a CM field E with Weil data off which base-adapted splittings A, X split a hyperbolic plane, leaving W, V, with rk W even, fixed rows of the standard data and weights μ. There are C_β > 0, for β true and false, such that each split tame character of weight μ, with character ν, ramified at S, has ε_β with |ε_β| = C_β, and for every Schwartz v, integral y at S, idele u, g in U(W) with u = 1 or rk V = rk W, some 𝒵 analytic on ℝ makes the constant term along A at (u, g) of the theta integral of (W′, V′) on the plane datum of v, y equal 𝒵(rk V − rk W/2 + 1), and for x ≥ 1 makes 𝒵(x) (β true), 𝒵(1 − x) (β false) equal ε_β |α₀|^x ∏_{w ∈ S} q_w^(x − 1/2) L^S(x, ν) times the theta integral of (W, V) at g of v's cone integral for β and y's standard row datum.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "46e8051b5d10ef492514508c319ab1cf7eb383e710cf39cb198e31120a88806f"
+  }
+}
