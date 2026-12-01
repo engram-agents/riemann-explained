@@ -1,0 +1,45 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "94bd58ee9b077d580cb30291f542ab48228b3ef4db6ec4e28f52615dc07b3daa",
+  "steps": [
+    "99ce633a688e9ecf776015f2e39a5f529109eb97578f7402fde23e382f7c9b28",
+    "79de19315afbec664a19550c65598bfc68ea8963a73944aae4e4fdccd9201138",
+    "db2a3aca11aa8c2ecba0b0656ad0025df9036a2c5d79f790f7dcbdd9313c453a",
+    "46ff8c355c8765f29b12850e07d40d3cf686b8abe333ef81ea905bc2d8a9199b",
+    "717b886fb784080c95f8aa0c33cb3fc261b7f475e47c5fbb0a2d81fddc76aa16",
+    "6438745e15bd351ea966f1e3b6e83ca70988364f0b9b5435662b7f448f2f66f5"
+  ],
+  "uses": [
+    "3b4026fb392a33d9128ed5097134fb96f0f1db0661b6b4dcf172239e5075950f",
+    "e91afd1400c5698a1313c886343a3d628b36e03927ae9690b6267956fa943515",
+    "7ff8e32c74ca55b1181e472a7dcc9d5697b1fe28d46f3bd8909828d87f7224d6",
+    "a23d65ea5983353064dc4e486c1266f76c7659d7a2ab5fbaf1aa88a3967be30c",
+    "3ff74b22509a7da362e6d0572b2816f2a39dba5c4226a4ac38cc3dd8168510fa",
+    "7230b9008e656acdd59d95b726d0bcaac73dac078bd38da40eb45f7a6a5911c6",
+    "69c8f9bb39c00175143d9352d949027d98d1cf62eea8da6eb6b7e7b540520146",
+    "b3e266d5e38d1b4bc8c082089b7206344f270b4599707fe2d2a76ce68901548d",
+    "34f9e3729870d1db0e79a08aad12ffd68fc74b5a3233ccc2982e577bd695476f",
+    "c562a0f993a137ae52312bb8a6cb28964dfe98489eb8d037f97376dde2d19755",
+    "c724f11e2d2c962ce775e0b8bf979b3b09c82d0f998b2f69f622cdea5bd98558",
+    "5cdd8f9bdded901181ebf4881e42371da21d07c5f84f16fb86949b88562dfa2e",
+    "2dc5da649d10eba45887661b770b8cf741182dcdde55255ef7cf323c3045aec8",
+    "10ef3f4e6a338b353f03e69f15dc0a98c70b8b39e9df525cfc4ece98c396a407",
+    "25bf0cc189bb8dce2f65710370a4a29b50084171cee64f66552ace63bef40b4c",
+    "40c7db6bdfe4a35afa4b607a3fa77e2153028ec00e33686b0019dc833bcb205f",
+    "1e0e28263408d2afd8988aec61502d2ba0b2dbc1b11efef98f63b7f28af0b842",
+    "69826e4b7075d02af89a94c6b04b91d830280297008bb0b27852b45e1b1108ed"
+  ],
+  "not_opened": [
+    "863456a45643de5fbd0df78fd1240fe815919a59eccb3ab6cbb46242547a3b4d",
+    "60ba8e175b90c74f96c57df3b0aa0c3e916762777aaa4ce963bc44f300746e35"
+  ],
+  "about": "47d2e1456123e9ff18b96110ff3545181fced324ee590128121a0426a8e3c017",
+  "statement": "Let E be a CM field (CMBase E: base infinite place v₀, CM type Φ), r odd, ξ a representation of GL_r(E) on a finite-dimensional complex space W, l_1, …, l_r and m whole numbers, j an index, and q_σ integer polynomials in r variables (σ : E → ℂ) with tr ξ(y⁻¹) = ∏_σ q_σ(coefficients of the polynomial whose roots are those of σ(charpoly y)) for y with separable characteristic polynomial, q_{Φ v₀} = genericSchur l, and q_σ = (−X_0)^m at the conjugate of Φ v₀ and at Φ v for v ≠ v₀. Let 𝔑 be neat and f a regular element of the Hecke algebra of level 𝔑 of type (J, χ) at a split place w₀, χ a cuspidal type on J, h-null with parameter Σ_σ deg q_σ + 1, h = m(r − 1 + r(n − 1)) + l_j, n the number of infinite places. Then f has trace 0 on the definite forms of level 𝔑 with coefficients in ξ.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "2b42a9c4f822d7fbef32ea618d313ee76a28d2487e6a60d5173c4f889a1fb877"
+  }
+}
