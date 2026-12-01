@@ -1,0 +1,41 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "dc148264977023b4bc2102e246f563fed7d8d83bb6ffc04cfad17a3da471c1d7",
+  "steps": [
+    "77f1aafc0bdcdd2cabee6b563b3906bf992ef413b0e4fd2bcef4549b0604e529",
+    "2a3301a5282f810d51f2f4dd3d4c72e3f7ff3f99cb1d2edc36e8b4920e55c953",
+    "274cf02abda4ecc8d802e41230a4ffec1da0830640fcddfcc12a5cb98659791c",
+    "e0b55a19ec521820170b00cc774d5bd716f15363823f83983ecd59754fc7ba40",
+    "24cfb1f782d7961703e0afb893a1648869ba3209e0a7614d8dff5998cddef548",
+    "9ea645e75b595b0fb2ec1c50c8f935d8cae85bd9e14a3815a3b976c7d5435ccc",
+    "88daff9237e393344cdcb8c876d1ccaf9e24759eb1af99c9b238d85d11abcd4c"
+  ],
+  "uses": [
+    "c80a85d736872022a97f98c6315dd9e37eb179b1bd0bebbbe4eacf108adf5c83",
+    "cf729bcfb2a8931efcbd797d4b65cc20a84143c26834a254bc578eab0453c6ca",
+    "b08c333300398a3fdf0d1339da8ed5e4e3e73cc185db744aa46a47e881398d40",
+    "1d8a2369932986beb725ed463fc12942b353b36c14626b4f00eafca98bfed853",
+    "681d94aa68cef853c2a0161fbe1831b645561fb4e4a32ddd8593dfd9fb8ce6e6",
+    "a176f103d676d8cad0d8370d9187e5652ebeee56d555c2925c5a74bb71717061",
+    "70da5359b111b516b8303cf3039818834e9bc6381014cec3825e13afa58b8c78",
+    "ff1db753e8a80996db237cd87cc9b6e28fb28538f5f884dbf6b4669c47574f3e",
+    "8d3f9147d23b74193866e928a5cb17b7dede1156d618514a82fed33c81f3eee4",
+    "19940090609bed26343fca283b4bb22fc071edc4e45f701430703f589e9ab83d",
+    "92e890481d34414e3022566849465c62eebd91564ebccc71ff750f1c2aa60108",
+    "749d181535b44a9ae0a9f9a43e57ba7b881d0b4f74dfa1d4d7dae22155211cad",
+    "8e3dcf658b1c392ecd4835731e7b4646381f32d700d7a8d3ea6575b576e86952"
+  ],
+  "not_opened": [
+    "ef3d0829b0b596956c12b0f1aa26de1708a471a27d54ab39ce3365015abedcd5",
+    "797256064aba3e9ceeef8d4663bca08541f53abd1a0edf64bfff2d842fc52de3"
+  ],
+  "about": "d3e38f5418f198df6946e429e1022614061c4ed73086671fea0ec05aeb6c5640",
+  "statement": "Let S be admissible filling data of shape 𝔰 over a CM field E with a primitive root of unity of order 5040, let B ≥ 0, and for all classes c, c′ let P(c, c′) be a set of near pairs (γ, γ′) over c, c′. Suppose each such pair, whose common lattice has discriminant disc and corank l, has reals η > 0 and D with (disc · η)² at most the product of the level gauges of γ and γ′, D at least the second moments of both cell ranks, and τ^(l+6) D η^(−k) ≤ B, where τ = b^(kf/4) is the tail scale, with b the size parameter and f the number of infinite places, and k the rank of X₀. Then the sum over all c, c′ and all pairs in P(c, c′) of the products size(γ) · size(γ′) of the term sizes is at most τ B.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "c62b5354be53f53fb46b5150087cb9804289359e134a73e9553e6911c664944a"
+  }
+}
