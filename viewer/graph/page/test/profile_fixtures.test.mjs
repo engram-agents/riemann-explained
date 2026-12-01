@@ -324,6 +324,14 @@ test("A5 local_readings must be a plain object with a whole-number v of at least
   }
 });
 
+test("A5 under a later current version an older local_readings is not migrated: its text is kept as it is (the version table is replaced through the reader's test option)", () => {
+  const raw = '{ "v":1 ,"old":true }';
+  const r = readProfile(fileOf([[LR, raw]]), { versions: { ...SECTION_VERSIONS, local_readings: 2 } });
+  assert.equal(r.ok, true, r.ok ? "" : r.code);
+  assert.deepEqual(keptOf(r.profile), [entry(LR, "reserved", raw)]);
+  assert.deepEqual(r.report.migrated, []); assert.deepEqual(r.report.newerSections, []);
+});
+
 test("A6 the whole-file checks reach inside local_readings: repeated name, forbidden name, depth, byte-order mark, 10 MiB", () => {
   BAD(fileOf([[LR, '{"v":1,"a":{"b":1,"b":2}}']]), "duplicate-key");
   BAD(fileOf([[LR, '{"v":1,"v":1}']]), "duplicate-key");
