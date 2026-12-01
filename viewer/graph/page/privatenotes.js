@@ -6,7 +6,12 @@
    importFile that throws propagates exactly as it threw (the module does not catch it or turn it into a NotesError).
    Import is trusted by choice: validation guards against malformed files, not against a file the reader chose on purpose, which may replace a note by carrying a later "updated".
    The "updated" time of a note moves strictly forward, so a clock that is behind never hides an edit from the ifUpdated guard.
-   exportUnreadable() hands back, in a file that cannot be imported, the stored records this module cannot read, byte for byte. */
+   exportUnreadable() hands back, in a file that cannot be imported, the stored records this module cannot read, byte for byte.
+   THE RECENT LIST AND THE STOPPED PLACE follow the same rule as a note: a stored value that is there but that the reader rejects is "unreadable", never "absent", and no write replaces or removes it
+   (NotesError "unreadable", the stored bytes untouched, nothing else written). recentState() / stoppedState() say which of none / unreadable / ok a key is in; recent() and stopped() still answer [] / null for the first two.
+   The recent list is judged as ONE value: a single entry the reader rejects (a time not spelled with Z, a step of another shape, no statement) makes the whole list unreadable, as it already made recent() answer []; a list is never kept in part.
+   The reader accepts what it accepted before: no new spelling of a time or a step. A value is repaired by hand (or by a later build), not by this one.
+   exportAll() leaves the "recent" member out of its file when the list is unreadable (it would say "no recent entries"), and says recentUnreadable: true. importFile() imports the notes and stops with import-stopped (fault "unreadable") rather than merge entries over an unreadable list. */
 
 export const NOTE_PREFIX = "rdesk.v1.note.";
 export const RECENT_KEY = "rdesk.v1.recent";
@@ -272,10 +277,34 @@ export function createDesk(opts = {}) {
     const s = readStored(id);
     return s.state === "ok" ? s.rec : null;
   }
-  function readRecent() {
+  /* the recent list as stored: {state:"none"} | {state:"bad"} | {state:"ok", list}; ONE entry the reader rejects makes the whole list bad */
+  function readRecentStored() {
     const raw = readItem(RECENT_KEY);
-    if (raw === null || raw === undefined) return [];
-    try { return parseRecentList(JSON.parse(raw)); } catch (_e) { return []; }
+    if (raw === null || raw === undefined) return { state: "none" };
+    try { return { state: "ok", list: parseRecentList(JSON.parse(raw)) }; } catch (_e) { return { state: "bad" }; }
+  }
+  function readRecent() {
+    const s = readRecentStored();
+    return s.state === "ok" ? s.list : [];
+  }
+  /* the stopped place as stored: {state:"none"} | {state:"bad"} | {state:"ok", place} */
+  function readStoppedStored() {
+    const raw = readItem(STOPPED_KEY);
+    if (raw === null || raw === undefined) return { state: "none" };
+    try {
+      const o = JSON.parse(raw);
+      if (!isObj(o) || !isTime(o.at)) return { state: "bad" };
+      const a = parseAnchor({ statement: o.statement, pin: o.pin, step: o.step });
+      return { state: "ok", place: { statement: a.statement, pin: a.pin, step: a.step, at: o.at } };
+    } catch (_e) { return { state: "bad" }; }
+  }
+  /* a write that would replace or remove a stored recent list / stopped place this module cannot read refuses first, like putNote for a note */
+  const recentRefusal = () => fail("unreadable", "The stored recent list here cannot be read, so it was left as it is.");
+  function guardRecent() {
+    if (readRecentStored().state === "bad") throw recentRefusal();
+  }
+  function guardStopped() {
+    if (readStoppedStored().state === "bad") throw fail("unreadable", "The stored stopped place here cannot be read, so it was left as it is.");
   }
 
   function addNote(anchor, text) {
@@ -364,25 +393,36 @@ export function createDesk(opts = {}) {
     need();
     if (!isObj(arg) || !isStr(arg.statement)) throw fail("bad-anchor", "markOpened needs a statement id.");
     const step = refOrThrow(arg.step);
-    const list = readRecent().filter((e) => e.statement !== arg.statement);
+    const had = readRecentStored();
+    if (had.state === "bad") throw recentRefusal();
+    const list = (had.state === "ok" ? had.list : []).filter((e) => e.statement !== arg.statement);
     list.unshift({ statement: arg.statement, step, at: clock() });
     writeItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX)));
   }
   function recent() { need(); return readRecent(); }
+  /* a stored recent list that is not there vs one that is there but cannot be read; never carries the stored text */
+  function recentState() {
+    need();
+    const s = readRecentStored();
+    if (s.state === "ok") return { state: "ok", recent: s.list };
+    return { state: s.state === "bad" ? "unreadable" : "none" };
+  }
   function setStopped(anchor) {
     need();
     const a = anchorOrThrow(anchor);
+    guardStopped();
     writeItem(STOPPED_KEY, JSON.stringify({ statement: a.statement, pin: a.pin, step: a.step, at: clock() }));
   }
   function stopped() {
-    const raw = readItem(STOPPED_KEY);
-    if (raw === null || raw === undefined) return null;
-    try {
-      const o = JSON.parse(raw);
-      if (!isObj(o) || !isTime(o.at)) return null;
-      const a = parseAnchor({ statement: o.statement, pin: o.pin, step: o.step });
-      return { statement: a.statement, pin: a.pin, step: a.step, at: o.at };
-    } catch (_e) { return null; }
+    const s = readStoppedStored();
+    return s.state === "ok" ? s.place : null;
+  }
+  /* a stored stopped place that is not there vs one that is there but cannot be read; never carries the stored text */
+  function stoppedState() {
+    need();
+    const s = readStoppedStored();
+    if (s.state === "ok") return { state: "ok", stopped: s.place };
+    return { state: s.state === "bad" ? "unreadable" : "none" };
   }
 
   /* ---- put-APIs (profile part D): store exactly what a merge decided; no clock, no id source ---- */
@@ -437,6 +477,7 @@ export function createDesk(opts = {}) {
       throw fail("bad-recent", "This recent list is not valid, so nothing was saved.");
     }
     need();
+    guardRecent();
     const text = JSON.stringify(out);
     if (readItem(RECENT_KEY) !== text) putVerified(RECENT_KEY, text);
     return clone(out);
@@ -455,6 +496,7 @@ export function createDesk(opts = {}) {
       }
     }
     need();
+    guardStopped();
     if (out === null) {
       const had = readItem(STOPPED_KEY);
       if (had !== null && had !== undefined) {
@@ -472,8 +514,10 @@ export function createDesk(opts = {}) {
   function exportAll() {
     need();
     const { notes, unreadable } = listNotes();
-    const file = JSON.stringify({ format: FORMAT, v: FORMAT_VERSION, exported: clock(), notes, recent: readRecent() }, null, 2);
-    return { file, count: notes.length, unreadable };
+    const rs = readRecentStored();
+    const doc = { format: FORMAT, v: FORMAT_VERSION, exported: clock(), notes };
+    if (rs.state !== "bad") doc.recent = rs.state === "ok" ? rs.list : [];
+    return { file: JSON.stringify(doc, null, 2), count: notes.length, unreadable, recentUnreadable: rs.state === "bad" };
   }
   /* the stored records the module cannot read, raw and untouched, in a file that is NOT importable; same rule as listNotes' unreadable count */
   function exportUnreadable() {
@@ -588,6 +632,10 @@ export function createDesk(opts = {}) {
   function stopImport(cause, saved, plannedIds, extraNote) {
     const all = saved.length + plannedIds.length;
     const total = extraNote ? saved.length : all;
+    if (cause.code === "unreadable") {
+      return fail("import-stopped", `Import stopped: saved ${saved.length} of ${total} notes. The stored recent list here cannot be read, so it was left as it is. All notes were saved, but the recent list was not merged.`,
+        { fault: cause.code, saved: saved.slice(), notSaved: plannedIds.slice(), total: all, recentOnly: !!extraNote });
+    }
     const why = cause.code === "storage-full" ? "The browser's storage is full." : "The browser would not store or confirm a write.";
     const tail = extraNote ? "All notes were saved, but the recent list was not saved." : "Notes already saved are kept.";
     return fail("import-stopped", `Import stopped: saved ${saved.length} of ${total} notes. ${why} ${tail} Importing the same file again finishes it safely (nothing is duplicated).`,
@@ -625,6 +673,8 @@ export function createDesk(opts = {}) {
       }
     }
     try {
+      /* entries to merge into a list this module cannot read would replace it: refused (with nothing to merge, nothing is written, as before) */
+      if (file.recent.length > 0) guardRecent();
       const mine = readRecent();
       const merged = mergeRecent(mine, file.recent);
       const next = JSON.stringify(merged);
@@ -638,6 +688,6 @@ export function createDesk(opts = {}) {
     return out;
   }
 
-  return { addNote, updateNote, getNote, noteState, deleteNote, listNotes, attachNote, markOpened, recent, setStopped, stopped, putNote, putRecent, putStopped, exportAll, exportUnreadable, previewImport, importFile };
+  return { addNote, updateNote, getNote, noteState, deleteNote, listNotes, attachNote, markOpened, recent, recentState, setStopped, stopped, stoppedState, putNote, putRecent, putStopped, exportAll, exportUnreadable, previewImport, importFile };
 }
 export { parseNote as parseNoteRecord };

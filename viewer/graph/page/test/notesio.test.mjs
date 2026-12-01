@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 import { makeFakeDoc } from "./fakedoc.mjs";
 import * as dom from "../dom.js";
 import { createDesk, NOTE_PREFIX, NotesError } from "../privatenotes.js";
-import { createNotesIO } from "../notesio.js";
+import { createNotesIO, STOPPED_UNREADABLE } from "../notesio.js";
 
 const KEYS = ["exportButton", "importButton", "importTrust", "countAdded", "countNewer", "countUnchanged", "countConflicts", "importNothing", "importConfirm", "importCancel", "importDone",
   "importStopped", "stoppedWhyFull", "stoppedWhyOther", "stoppedKept", "stoppedRecent", "stoppedRetry", "stoppedListSaved", "stoppedListNotSaved",
@@ -299,4 +299,25 @@ test("N24 Confirm works again after an import finished and after one that threw:
   await choose(m.io, j(f)); const btn = cls(status(m.io), "notes-confirm")[0]; await assert.rejects(fire(btn, "click"), /desk bug/);
   await fire(btn, "click"); await settle(); assert.equal(calls, 2); assert.deepEqual(ptexts(status(m.io)), [S.importDone]);
   await choose(m.io, j(exportOf(3))); await fire(cls(status(m.io), "notes-confirm")[0], "click"); await settle(); assert.equal(calls, 3);
+});
+
+/* ---- the import stop for an unreadable stored recent list (issue 400): its own sentence, true, and no retry ---- */
+test("N15 an import stopped with fault unreadable shows the saved-of-total line, the unreadable sentence, then the saved list: no browser-would-not-store line, no kept / recent-only line, no retry line", async () => {
+  const f = exportOf(2, true); const st = new Store(); st.m.set("rdesk.v1.recent", "[{not json"); const m = mk(st);
+  await choose(m.io, j(f)); await fire(cls(status(m.io), "notes-confirm")[0], "click"); await new Promise((r) => setTimeout(r, 0));
+  const p = ptexts(status(m.io)); assert.equal(p[0], fillS("importStopped", { saved: 2, total: 2 })); assert.equal(p[1], STOPPED_UNREADABLE); assert.equal(p[2], S.stoppedListSaved);
+  for (const k of ["stoppedWhyFull", "stoppedWhyOther", "stoppedKept", "stoppedRecent", "stoppedRetry"]) assert.ok(!p.includes(S[k]), k);
+  for (const x of f.notes) assert.ok(textOf(status(m.io)).includes(x.text), x.text);
+  assert.equal(st.m.get("rdesk.v1.recent"), "[{not json"); assert.equal(m.calls.changed, 1, "the notes were imported");
+});
+test("N15 the sentence is plain and true: the recent list stored here cannot be read, it was left as it is, the notes in the file were imported; it does not say to try again", () => {
+  assert.match(STOPPED_UNREADABLE, /recent list/); assert.match(STOPPED_UNREADABLE, /cannot be read/); assert.match(STOPPED_UNREADABLE, /left as it is/); assert.match(STOPPED_UNREADABLE, /notes in the file were imported/);
+  assert.doesNotMatch(STOPPED_UNREADABLE, /again|retry|try/i);
+});
+test("N15 a page may inject its own sentence (strings.stoppedUnreadable); the other faults keep their sentences by fault", async () => {
+  const f = exportOf(1, true); const st = new Store(); st.m.set("rdesk.v1.recent", "5"); const m = mk(st, { opts: { strings: { ...S, stoppedUnreadable: "PAGE-OWN-SENTENCE" } } });
+  await choose(m.io, j(f)); await fire(cls(status(m.io), "notes-confirm")[0], "click"); await new Promise((r) => setTimeout(r, 0));
+  assert.equal(ptexts(status(m.io))[1], "PAGE-OWN-SENTENCE");
+  const st2 = new Store(); st2.failAfter = 1; const m2 = mk(st2); await choose(m2.io, j(exportOf(3))); await fire(cls(status(m2.io), "notes-confirm")[0], "click"); await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(ptexts(status(m2.io)).slice(1, 4), [S.stoppedWhyFull, S.stoppedKept, S.stoppedRetry]);
 });

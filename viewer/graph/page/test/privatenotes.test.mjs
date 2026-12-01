@@ -1138,7 +1138,7 @@ test("U10 (reviewer r1, decided) exportUnreadable validates the clock like the o
       A bad record is NotesError "bad-note" before any write. It writes exactly one key NOTE_PREFIX + id with the canonical JSON text (key order v, id, created, updated, anchor, text, copy_of when present), verified (read back; a write that did not stick is storage-unavailable, a quota error storage-full).
       It never asks the clock or the id source, and it does not move `updated` forward. The same record already stored: no write. A DIFFERENT readable record under that id is replaced exactly (the caller decided). A stored record that cannot be read is never changed: NotesError "unreadable", bytes untouched. It returns a copy of the record.
    P2 putRecent(list): a list of at most RECENT_MAX entries { statement, step (null or {lang,key}), at }, no statement twice, in the order given; anything else is NotesError "bad-recent" before any write. It writes the canonical JSON text of the list under RECENT_KEY, verified; the same text already stored: no write. An empty list stores "[]".
-   P3 putStopped(value): value is null, or { statement, pin, step, at } as stopped() returns it (a valid anchor and an ISO time at); anything else is NotesError "bad-stopped" before any write. null removes the key (no write when it is not there). Otherwise the canonical JSON text { statement, pin, step, at } is written, verified; the same text already stored: no write; whatever was stored (even garbage) is replaced, it is reading history, not text the reader wrote.
+   P3 putStopped(value): value is null, or { statement, pin, step, at } as stopped() returns it (a valid anchor and an ISO time at); anything else is NotesError "bad-stopped" before any write. null removes the key (no write when it is not there). Otherwise the canonical JSON text { statement, pin, step, at } is written, verified; the same text already stored: no write; a stored readable value is replaced; one the reader cannot read is NOT (issue 400: NotesError "unreadable", the bytes left, see privatenotes_unreadable.test.mjs).
    P4 only the one key of each put is written or removed; notes, recent, stopped and foreign keys are otherwise untouched. */
 const NOTE_REC = (n = 5, extra = {}) => ({ v: 1, id: ID(n), created: T1, updated: T2, anchor: A("st-a"), text: "hello", ...extra });
 const noClock = { now: () => { throw new Error("the clock must not be asked"); }, randomId: () => { throw new Error("the id source must not be asked"); } };
@@ -1200,13 +1200,14 @@ test("P2 putRecent: at most 20 distinct statements, exact text, empty list is []
     assert.equal(codeSync(() => desk.putRecent(bad)), "bad-recent", JSON.stringify(bad));
   assert.equal(storage.snapshot(), before); assert.equal(storage.writes, writes);
 });
-test("P3 putStopped: exact text, null removes (and writes nothing when there is none), a bad value is bad-stopped before any write, garbage already there is replaced", () => {
+test("P3 putStopped: exact text, null removes (and writes nothing when there is none), a bad value is bad-stopped before any write, garbage already there is refused and left", () => {
   const { storage, desk } = mk(noClock); const v = { statement: "st-a", pin: "pin1", step: null, at: T1 };
   assert.deepEqual(desk.putStopped(v), v); assert.equal(storage.getItem(STOPPED_KEY), JSON.stringify(v)); assert.deepEqual(desk.stopped(), v);
   const w = storage.writes; desk.putStopped(v); assert.equal(storage.writes, w);
   const withStep = { statement: "st-a", pin: "pin1", step: stepOf("2", H("a")), at: T2 }; desk.putStopped(withStep); assert.deepEqual(desk.stopped(), withStep);
   desk.putStopped(null); assert.equal(storage.getItem(STOPPED_KEY), null); assert.equal(desk.stopped(), null); const w2 = storage.writes; desk.putStopped(null); assert.equal(storage.writes, w2);
-  storage.m.set(STOPPED_KEY, "{garbage"); desk.putStopped(v); assert.deepEqual(desk.stopped(), v);
+  storage.m.set(STOPPED_KEY, "{garbage"); assert.equal(codeSync(() => desk.putStopped(v)), "unreadable"); assert.equal(storage.getItem(STOPPED_KEY), "{garbage"); assert.equal(desk.stopped(), null);
+  storage.m.set(STOPPED_KEY, JSON.stringify(v)); desk.putStopped(v); assert.deepEqual(desk.stopped(), v);
   const before = storage.snapshot(), writes = storage.writes;
   for (const bad of [undefined, 5, "x", [], {}, { ...v, at: "yesterday" }, { ...v, statement: 5 }, { ...v, pin: undefined }, { ...v, extra: 1 }, { ...v, step: { lang: "en" } }]) assert.equal(codeSync(() => desk.putStopped(bad)), "bad-stopped", JSON.stringify(bad));
   assert.equal(storage.snapshot(), before); assert.equal(storage.writes, writes);
