@@ -165,7 +165,7 @@ export function setValue(node, text) {
   node.value = text;
 }
 
-/* The page's THIRD, tiny factory: the ONE link from the Reader's Desk to the map, written as an absolute path on our own origin (Kepler 42016, 42024).
+/* The page's THIRD, tiny factory: the ONE link from the Reader's Desk to the map, written as an absolute path on our own origin.
    A statement is ROUTE_FILES + "#" + id; a step is ROUTE_FILES + "#" + id + "~" + the first 12 hex of the step's text_sha256. el() is not changed and still refuses this href. */
 export const ROUTE_FILES = "/riemann-galaxy/lean/";
 const HEX64 = /^[0-9a-f]{64}$/;
