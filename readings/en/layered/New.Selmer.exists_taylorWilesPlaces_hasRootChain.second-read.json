@@ -17,14 +17,14 @@
     "4e83f13f46d3838bccb9376fb09771990449dabb70ac53b0170ce4b820d310c1",
     "6eeb19d5346a66deecbe5f3117ab8b8ea7b48f57801a53c105f2dc21ea6f63dd",
     "27ac56d1896fa11c3aa61ab3230b63763135c7910359f8e9c9ae737caad511b2",
-    "aa8e51285cdba85568bda17a0f3efb680a12b93b31d4591dd12676c0791c47ed",
-    "5fc6b4446c1c139c92f250cea1631dd0f68c5f90cc7636c294bd08fdbce60560",
+    "5f22c4f38e3068711d7f7d1965555db312ab0dde9bd3cd373a938c177582d613",
+    "251f6e75b3c69f7b989355886f9a8d3b0a3a0cdd24c71d51097b4af001c62697",
     "39cab515347abc9c907dbbc4af12dcd24c2d0ca76dcf4d8b5a58a73b3821d516",
-    "873731da7313febdf9a0b5e084765dd28d6281fa3cbbd8e2601b12b998a2b2b5",
+    "89a7cce48990a947ba70bc80b33c8b88912bf3ec5d41d58fc88a763b43379c89",
     "be7ee7ec2cc303b21720ff8fe7889a562ae3710cd9290aa4f810693c8c0d7c7b",
     "33b01d8a2d8616a2485513b764ac6c98d7255ae1c67f13fdf7dda0bb4a861c06",
     "4b6316679a64a6c57380e6f331f0c5e02f90a26f0e49805de2a7ff9e59a16939",
-    "011d5e26f99ca092572b7890c83b6710df5b1db803069ffaa982f624dbef9571",
+    "b92c39531a41ad8f7a8c27b053e4a845180f7763357af83789786a55b7952d01",
     "92f7ebcebc34d7fc4972511d3e99647e7b66a66880022baf1773b3d61d2ed70c",
     "89b7549b1bf84f63bb56c4c4493d88ac2fb61d5e4693f5bdf4ca36715248d10f",
     "43ce7dbf4c379b283a39a0c6862789365c6ef4e89f03b90ed23ab120e28bf0ce",
@@ -35,10 +35,10 @@
     "4c84ee395c973f9cd41740c8278a678fe4a0b74e69a004438a95ceb53a88d460"
   ],
   "about": "8b3c2315ce604556cd836b5ab3532ed7cfb9032d3716d7dc84fe4840c4eabe7f",
-  "statement": "For data D, CM field E, H = D.r^8, ℓ prime, O a lift-setting descent pair of rank difference r_O, ϑ an auxiliary twist off bad places, B base data with integral normalised characteristic polynomials, and z₀ a system with normalised trace ψ·tr R + Σ_{s<r_O} (cyc⁻¹)^s, ψ the character of ϑ⁻¹, R main-summand-like. Let g₁ generate Gal(Ω/E) topologically mod ker cyc, h ∈ ℕ, cyc(g₁)^b − 1 ∣ ℓ^h for 0 < b < 5 D.r, and ℓ ≤ H² or h = 0. Then there exist a finite linear order J, monotone ty : J → (0, r_O) such that for each ν > 0 some Taylor–Wiles places w_j of level ℓ^ν (a) form a prime triangle for g₁⁻¹ with bounds H h, H^22 h; (b) avoid bad places and the base level; (c) carry f_j ∈ ℤ_ℓ[X], f_j(1) = 1, such that each weak lift of B near z₀ has Hecke polynomial at w_j with a root chain for f_j.",
+  "statement": "For data D, CM field E, H = D.r^8, ℓ prime, O a lift-setting descent pair, rank difference r_O, ϑ an auxiliary twist off bad places, B base data with integral normalised characteristic polynomials, and z₀ a system of normalised trace ψ·tr R + Σ_{s<r_O} cyc^{−s}, ψ the character of ϑ⁻¹, R main-summand-like. Let g₁ generate Gal(Ω/E) topologically mod ker cyc, h ∈ ℕ, cyc(g₁)^b − 1 ∣ ℓ^h for 0 < b < 5D.r, and ℓ ≤ H² or h = 0. Then there are a finite linear order J and monotone ty: J → (0, r_O) with, for each ν > 0, some Taylor–Wiles places w_j of level ℓ^ν (a) form a prime triangle for g₁⁻¹, bounds H h, H^22 h; (b) avoid bad places and base level; (c) carry f_j over the integers of ℚ̄_ℓ, f_j(1) = 1, such that every weak lift of B near z₀ has at w_j a Hecke polynomial with a root chain for f_j.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "e275bd6e820f836802ac62df5aa8a2b85aa7c4f9435bb338471caf5c83c57c92"
+    "sha256": "153d85e6c548d633b0031d094db541fc5a31aade3e116675ed613c468dc1b71c"
   }
 }
