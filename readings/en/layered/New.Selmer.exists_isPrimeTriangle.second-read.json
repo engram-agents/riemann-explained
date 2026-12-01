@@ -1,0 +1,46 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "c80ce7b7899c5cb8ee953bb8597af53793a4615ad901ad1e96185b96276bc095",
+  "steps": [
+    "1230575f25ff65704ba8d3617125743e54ac3df1dd96dd6090069dba646e0f5c",
+    "05ca769e2dc6f19132101f30df745b4fcd9c41df35b7254a622b8a2545e2082f",
+    "ce4e342f2f32ee3da0d445035d5cf56d3663c4c46d1fdac22d4964e2e9c18204",
+    "cdda9481d31f0be873cbe374aeb1c99fde033532ab0e0539e86d5087ccfedc68",
+    "371fe769a6f6841a2b01238d03fd7f120489126ad256077d5d7746a47f8a562a",
+    "fae4c67be92e0935374cb1f979349c7a59945b55561f7ff4783bde49c3425b5d",
+    "bef3b595d496d0d97eff67fe537dc1d065825cce9db3bc6cad9bd04c5fd71412"
+  ],
+  "uses": [
+    "777872a850dfc848c4a47fa3793276e6c23288fba60d0913ab3f9ee123e5a841",
+    "9c44b35e71c70dce53d52690b795447fd26265705bf0509cb310a143e94aa419",
+    "8773b515b554fd8337e46f066e8de2a372c2215e505efe6753e641356358b6f7",
+    "62c2cd3e3ad16527d9a3dfe9ab84976d55384effeedd5f413ba33193273ab349",
+    "c29b11583f0454d9f88676fd1df848fe5d2ea25f5b4a5c266e1bb55abe5c47a5",
+    "9b9ba57b5037c915a0ad1f0bba269a4fc4541a82e411a064a6e1b9476ee85fcc",
+    "69647ab6dc5b667e48c39d6dbee97a804d017b2195ff8483700f5d7244ab07df",
+    "c76134d942991ddb064379ae6d4143ff89971377ffa29356b622400224100fa4",
+    "7cef562482ed86b3313dcaf263947570767db5f3855db5341eee7bc4bdd70c5a",
+    "1fd5cfa0510babf56a2ab7e3afd023e1333f5136229985cf2dabf94ee182b357",
+    "3f5bc2d85d75646eb77fe47c8319d8e060f40006a305b45398cf9bb1b1c21dc4",
+    "3b5910cf3d4c9d14bc10b8e0a50527ee43e02c84c7fc38dfb9d8d15469db62f6",
+    "ce054b6a22f2c18a75df7186f13ceddcdd3b5f2b52d78ed5734d583ff7dc0660",
+    "6489fed68c9d78faa1d083cec83a5ecd0c5cf2f4e9d2e301719e7cce5756e19b",
+    "fc7bd7b69165585ed6006c3ab1390df3c50cc5120b825b8b32253fc0b2445ef5",
+    "d9ab29d8a2b97562471dcc4ae557cbc0e3ab9dce688c9747e7eb3a478c299590",
+    "31a1edc4c8abadb6ca60d0ec7928aa8784110805a26aa774a438118ebdc56673",
+    "e093b82a9406b266d33dab1ba20a81bc201d5a528a65037ebe2cfdcf0be89ea5"
+  ],
+  "not_opened": [
+    "603ea937197e937f64d30c3aa55a1f93d72c40f347ab0349e67e388f74a2d341",
+    "e783da6e768766c515fdfd734f823cd5ed693a3533079f085e2bd636d53bc5db"
+  ],
+  "about": "cd2b7c09cecb019759a22805084263b283efe9ce48587aa1d5fbea69cf4b06e3",
+  "statement": "Let ℓ be a prime, cyc the ℓ-adic cyclotomic character, and E a CM field with a primitive 5040th root of unity and at least four infinite places, inside the cyclotomic field of level m > 0, with m + k < y. Let γ generate Gal(Ω/E), Ω the algebraic closure of ℚ, topologically modulo the kernel of cyc, with cyc(γ)^b − 1 dividing ℓ^h for 0 < b < k, let ℓ ≤ y² or h = 0, and for all ν and g let some δ with cyc(δ) = 1 be such that W contains most Frobenius data near δ^{ℓ^ν} g. Then there are a finite linear order J and a monotone map ty from J to the exponents 0 < s < k such that, for every ν > 0, some Taylor-Wiles places of level ℓ^ν indexed by J, with Frobenius data in W, form a prime triangle for γ⁻¹, k and ty with bounds y h and y^22 h.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "252d81158e2dbde43ae84532d8061b4b4d652900dfabfda3a05fdbeb72ad298b"
+  }
+}
