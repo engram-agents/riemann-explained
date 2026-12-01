@@ -3,6 +3,7 @@
    The unplaced-sky-marks record (rdesk.v1.unplaced_sky_marks) is judged by the profile reader's own rules and written only when the store holds no record with marks (an empty record carries nothing to protect and is replaced): the STORE WINS, and a record that cannot be read is never overwritten.
    createProfileStore({ storage, maps }) -> { toModel(), apply(model) }. The page's own maps (nameOf, idOf, hashOf, refOf, anchorOf) are passed in; this module never builds them.
    A call to a map that throws, or answers something unusable, means "unknown": the item is counted in notPlaced, never thrown and never dropped from the store.
+   THE MAPS (star maps v1.3, section 5): one key per map, rdesk.v1.map.<id>, read into the model's maps section (present only when there is a map). A key that holds no valid map, as the profile reader judges it, is counted in report.unreadableMaps and never changed. apply writes the model's maps back as those keys, one verified write each, and judges each against the stored one like merge does (the later updated stays; at the same instant the lower canonical text of [stars, name]); the answers are result.mapsWritten, result.mapsSkipped (a stored key it cannot read, left as it is) and result.mapsKeptNewer, apart from written, skipped and keptNewer, whose keys are fixed. Cells: test/maps_store.test.mjs.
    apply plans first, then probes for room with one scratch key (always removed), then writes through the put-APIs. The plan removes no key (recent and stopped are replaced whole; recent is cut to 20). A write of the kept or the unplaced-sky-marks record that does not stick is undone: the old bytes are put back, and the key is removed when it had none or when they will not go back. The contract and its cells live in test/profilestore.test.mjs.
    APPLY NEVER REPLACES A STORED VALUE THIS BUILD CAN READ WITH AN OLDER ONE. A stored stopped place or recent list that privatenotes.js cannot read is "unreadable", not absent, here and in the pages' own writes (the rule for a note): apply plans nothing for that part, leaves its bytes as they are and counts it in result.skipped.opened / result.skipped.stopped (when the model carries something for it); toModel counts it in report.unreadable.opened / .stopped and returns the rest. Cells: test/profilestore_unreadable.test.mjs. A load is previewed for a person, so another tab may write after toModel; apply judges each item against the store as it reads it while planning, with the times compared as merge compares them (compareTimes). Left as it is stored: a mark with a strictly later time, or at the same instant a more doubtful word; a note whose text or anchor differs and whose time is the same or later (with the same text and anchor, a later one); a bookmark added earlier; a stopped place with a strictly later time; an opened entry, with its step, that is strictly later than the model's for that statement. result.keptNewer = { marks, bookmarks, notes, opened, stopped } counts them; nothing is planned for them. NOT COVERED: what another tab REMOVED is written back (there are no removal records). The unplaced-sky-marks record and the kept record keep their own rules, both told in this comment; this build has no setting to store. Cells: test/profilestore_newer.test.mjs.
    THE KEPT RECORD: NOTHING IN IT IS DELETED BY A LOAD (a later build may have left what this one cannot use). Cells: test/profilestore_kept.test.mjs.
@@ -18,6 +19,8 @@ const KEPT_KEY = "rdesk.v1.profile.kept";
 const UNPLACED_KEY = "rdesk.v1.unplaced_sky_marks";
 const UNPLACED_MAX_BYTES = 262144;
 const PROBE_KEY = "rdesk.v1.profile.probe";
+/* one key per map; the same prefix as maps.js (this module may import only marks.js, privatenotes.js and profile.js, so it is written here and a cell holds the two equal) */
+const MAP_PREFIX = "rdesk.v1.map.";
 const MAP_NAMES = ["nameOf", "idOf", "hashOf", "refOf", "anchorOf"];
 const DRY_SAVED = "2026-01-01T00:00:00.000Z";
 const TOO_BIG = "This browser does not have room for this profile, so nothing was loaded. Delete some notes here and try again, or load the file in a different browser.";
@@ -153,6 +156,36 @@ export function createProfileStore(options) {
       return { state: "ok", sec: r.profile.sections.unplaced_sky_marks || null, raw };
     } catch (_e) { return bad; }
   }
+  /* the map a stored text holds for this id, judged by the profile reader as a one-map section; null when it is not a valid map or the reader would drop anything of it */
+  function parseMap(raw, id) {
+    let o;
+    try { o = JSON.parse(raw); } catch (_e) { return null; }
+    if (!isObj(o) || o.v !== 1 || o.id !== id) return null;
+    const { v: _v, ...rest } = o;
+    let text;
+    try { text = '{"format":"rdesk-profile","v":1,"saved":"2026-01-01T00:00:00.000Z","sections":{"maps":{"v":1,"maps":[' + JSON.stringify(rest) + "]}}}"; } catch (_e) { return null; }
+    const r = readProfile(text);
+    if (!r.ok || r.report.unreadable !== 0 || r.report.dropped.fields !== 0 || !r.profile.sections.maps || r.profile.sections.maps.maps.length !== 1) return null;
+    return r.profile.sections.maps.maps[0];
+  }
+  /* every rdesk.v1.map.* key: { items (valid maps, in id order), unreadable (keys that hold no valid map) } */
+  function readMaps() {
+    const keys = [];
+    try {
+      const n = storage.length;
+      for (let i = 0; i < n; i++) { const k = storage.key(i); if (typeof k === "string" && k.startsWith(MAP_PREFIX)) keys.push(k); }
+    } catch (_e) { const e = new Error("listing failed"); e.code = "storage-unavailable"; throw e; }
+    const items = [];
+    let unreadable = 0;
+    for (const key of keys) {
+      const raw = storage.getItem(key);
+      if (raw === null || raw === undefined) continue;
+      const m = parseMap(raw, key.slice(MAP_PREFIX.length));
+      if (m === null) unreadable += 1; else items.push(m);
+    }
+    items.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    return { items, unreadable };
+  }
   const unplacedText = (sec) => JSON.stringify({ v: sec.v, node_order_sha256: sec.node_order_sha256, marks: sec.marks });
 
   /* every part of the store EXCEPT the kept record, as model sections, with the counts of what could not be read or placed */
@@ -195,8 +228,11 @@ export function createProfileStore(options) {
     }
     const u = readUnplaced();
     if (u.state === "bad") unreadable.unplacedSkyMarks = 1;
+    const storedMaps = readMaps();
     const sections = { marks: { v: 1, items: markItems }, notes: { v: 1, items: ln.notes }, bookmarks: { v: 1, items: bookmarkItems }, opened: { v: 1, items: openedItems }, stopped, settings: { v: 1, values: {} }, unplaced_sky_marks: u.sec };
-    return { sections, unreadable, notPlaced };
+    /* the maps section exists in a model only when there is a map */
+    if (storedMaps.items.length > 0) sections.maps = { v: 1, maps: storedMaps.items };
+    return { sections, unreadable, notPlaced, unreadableMaps: storedMaps.unreadable };
   }
 
   const modelOf = (sections, kept, proof) => ({ v: 1, saved: null, written_by: "", proof, sections, kept, order: [], unreadable: [] });
@@ -220,14 +256,14 @@ export function createProfileStore(options) {
   function toModel() {
     if (!storage) return refuse("storage-unavailable", "This browser is not letting the page keep marks or notes, so nothing could be read.");
     try {
-      const { sections, unreadable, notPlaced } = readOwn();
+      const { sections, unreadable, notPlaced, unreadableMaps } = readOwn();
       const k = readKept();
       const c = carry(sections, k);
       /* what is held is never blamed for a rest of the store that cannot be written: then this refuses */
       const model = modelOf(sections, c.kept, c.proof);
       if (!writable(model)) return refuse("bad-model");
       unreadable.kept = k.state === "bad" ? 1 : c.held.sections.length + (c.held.proof ? 1 : 0);
-      return { ok: true, model, report: { unreadable, notPlaced, held: c.held } };
+      return { ok: true, model, report: { unreadable, notPlaced, held: c.held, unreadableMaps } };
     } catch (e) {
       const c = codeOf(e, "bad-model");
       return refuse(c === "storage-unavailable" ? c : "bad-model", messageOf(e) || undefined);
@@ -291,6 +327,21 @@ export function createProfileStore(options) {
         if (have === "unreadable") { skipped.bookmarks += 1; continue; }
         if (have === "set" && compareTimes(JSON.parse(readRaw(key)).created, b.added) < 0) { keptNewer.bookmarks += 1; continue; }
         if (!sameData(readRaw(key), rec)) plan.push({ part: "bookmarks", key, text: JSON.stringify(rec), run: () => marks.putBookmark(b.star, b.added) });
+      }
+      /* maps: one key each; judged like merge judges them (the later updated stays; at the same instant the lower canonical text [stars, name]); a stored key that holds no valid map is left as it is */
+      let mapsSkipped = 0, mapsKeptNewer = 0;
+      for (const m of sec.maps ? sec.maps.maps : []) {
+        const key = MAP_PREFIX + m.id;
+        const had = readRaw(key);
+        if (had !== null) {
+          const old = parseMap(had, m.id);
+          if (old === null) { mapsSkipped += 1; continue; }
+          const c = compareTimes(old.updated, m.updated);
+          if (c > 0) { mapsKeptNewer += 1; continue; }
+          if (c === 0 && JSON.stringify([old.stars, old.name]) <= JSON.stringify([m.stars, m.name])) continue;
+        }
+        const rec = { v: 1, id: m.id, destination: m.destination, name: m.name, stars: m.stars, created: m.created, updated: m.updated };
+        if (!sameData(had, rec)) plan.push({ part: "maps", key, text: JSON.stringify(rec), run: () => verifiedWrite(key, JSON.stringify(rec)) });
       }
       for (const n of sec.notes.items) {
         const key = NOTE_PREFIX + n.id;
@@ -406,17 +457,18 @@ export function createProfileStore(options) {
       /* ---- APPLY ---- */
       const written = { marks: 0, bookmarks: 0, notes: 0, opened: 0, stopped: 0, kept: 0, unplacedSkyMarks: 0 };
       const saved = [];
+      let mapsWritten = 0;
       for (let i = 0; i < plan.length; i++) {
         const p = plan[i];
         try {
           const before = readRaw(p.key);
           p.run();
-          if (readRaw(p.key) !== before) { written[p.part === "unplaced" ? "unplacedSkyMarks" : p.part] += 1; saved.push(p.key); }
+          if (readRaw(p.key) !== before) { if (p.part === "maps") mapsWritten += 1; else written[p.part === "unplaced" ? "unplacedSkyMarks" : p.part] += 1; saved.push(p.key); }
         } catch (e) {
           return { ok: false, code: codeOf(e, "storage-unavailable"), message: messageOf(e) || NOT_SAVED, saved, notSaved: plan.slice(i).map((x) => x.key) };
         }
       }
-      return { ok: true, written, notPlaced, skipped, keptNewer, probed, keptUnreadable: kept0.state === "bad", keptNotWritten, unplacedSkyMarksSkipped: unplacedSkipped, unplacedUnreadable: u0.state === "bad" };
+      return { ok: true, written, notPlaced, skipped, keptNewer, mapsWritten, mapsSkipped, mapsKeptNewer, probed, keptUnreadable: kept0.state === "bad", keptNotWritten, unplacedSkyMarksSkipped: unplacedSkipped, unplacedUnreadable: u0.state === "bad" };
     } catch (e) {
       const c = codeOf(e, "bad-model");
       return refuse(c === "storage-unavailable" ? c : "bad-model", messageOf(e) || undefined);

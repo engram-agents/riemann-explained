@@ -7,7 +7,7 @@
           "bad-section" (a KNOWN section whose "v" is not a whole number >= 1, that is not an object, whose "items" is not an array (settings: whose "values" is not an object), see RP5), "missing-migration" (a known section older than the current version with no migration step on the way), "kept-too-big" (see RP8). A bad ITEM never refuses the file (Ariadne 42917): see RP5 and RP6.
           Every message is a non-empty plain sentence taken from the frozen map MESSAGES[code] (one source for Mira's words); it holds no file text, no path, no stack. MESSAGES["newer-envelope"] is EXACTLY: "This file uses a newer profile format. Update the reader and try again. Nothing in this browser or in the file was changed."
           A refusal leaves nothing changed: the function is pure.
-     RP2  Known sections and their version-1 shapes (SECTION_VERSIONS = { marks:1, notes:1, bookmarks:1, opened:1, stopped:1, settings:1 }); each is REBUILT field by field from a whitelist, never copied:
+     RP2  Known sections and their version-1 shapes (SECTION_VERSIONS = { marks:1, notes:1, bookmarks:1, opened:1, stopped:1, settings:1, maps:1 }); each is REBUILT field by field from a whitelist, never copied:
             marks     { v, items:[ { star, step, mark, updated } ] }   star = a Lean name (marks.js isAddress(star) is true and star has no "~"), step = null or exactly 12 lower-case hex, mark = "followed" | "not sure" | "objected", updated = an ISO time
             notes     { v, items:[ <the store's note record> ] }       each item must pass the STORE's own validator (privatenotes.js export parseNoteRecord; unknown fields inside a note record are the store's business and are dropped by it)
             bookmarks { v, items:[ { star, added } ] }
@@ -53,7 +53,7 @@ const secs = (o) => JSON.stringify(o);
 test("RP10a exports: exactly the contract's names (part B adds writeProfile); SECTION_VERSIONS, MESSAGES frozen; the newer-envelope sentence is verbatim", () => {
   assert.deepEqual(Object.keys(pr).sort(), ["ENVELOPE_V", "KEPT_MAX_EACH", "KEPT_MAX_TOTAL", "LOCAL_READINGS_MAX", "MARK_WORDS", "MESSAGES", "SECTION_VERSIONS", "compareTimes", "readProfile", "writeProfile"]);
   assert.equal(ENVELOPE_V, 1); assert.equal(KEPT_MAX_EACH, 262144); assert.equal(KEPT_MAX_TOTAL, 1048576);
-  assert.deepEqual({ ...SECTION_VERSIONS }, { marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1, unplaced_sky_marks: 1, local_readings: 1 }); assert.ok(Object.isFrozen(SECTION_VERSIONS)); assert.ok(Object.isFrozen(MESSAGES));
+  assert.deepEqual({ ...SECTION_VERSIONS }, { marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1, unplaced_sky_marks: 1, maps: 1, local_readings: 1 }); assert.ok(Object.isFrozen(SECTION_VERSIONS)); assert.ok(Object.isFrozen(MESSAGES));
   assert.equal(MESSAGES["newer-envelope"], "This file uses a newer profile format. Update the reader and try again. Nothing in this browser or in the file was changed.");
   for (const c of ["bad-input", "too-big", "bom", "not-json", "too-deep", "not-object", "no-sections", "duplicate-key", "forbidden-key", "bad-section-name", "scanner-disagree", "wrong-format", "newer-envelope", "bad-section", "missing-migration", "kept-too-big"]) assert.ok(typeof MESSAGES[c] === "string" && MESSAGES[c].length > 10, c);
 });

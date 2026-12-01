@@ -1,6 +1,6 @@
 /* Profile format v1: the released fixtures, kept for good, and the reserved section local_readings. Written BEFORE the code (contract-first).
    FIXTURES (test/fixtures/profile/)
-     B1  one file per released section version, <section>-v<n>.json, and profile-release-v1.json with every section of version 1 and one unknown section. A released fixture is NEVER edited: a new version gets a new file.
+     B1  one file per released section version, <section>-v<n>.json, and profile-release-v1.json with every section of version 1 and one unknown section. A released fixture is NEVER edited: a new version gets a new file. maps joined format v1 before release (2026-12-01): profile-release-v1.json was created that day and no reader had a v1 file yet.
      B2  every fixture loads with the values written below, drops nothing and lists nothing as unreadable; load, writeProfile, load gives the same model (the order of the members is not compared: the writer has its own) and every kept section keeps the fixture's own bytes; a load into an empty store, then a save from the store, keeps everything the store can hold (not saved, written_by or the order).
      B3  coverage: for every name in SECTION_VERSIONS and every version from 1 to the current one the fixture file exists and holds that section at that version. A new version without a fixture is red, and so is a deleted fixture.
      B4  frozen: the sha256 of every fixture is written here.
@@ -84,6 +84,16 @@ const EXPECT = {
   "settings-v1.json": plain(only("settings", { v: 1, values: {} })),
   "unplaced_sky_marks-v1.json": plain(only("unplaced_sky_marks", { v: 1, node_order_sha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", marks: { 17: "followed", 402: "objected", 11903: "not sure" } })),
   "local_readings-v1.json": plain(EMPTY(), { kept: [entry(LR, "reserved", LOCAL_SINGLE)] }),
+  "maps-v1.json": plain(only("maps", { v: 1, maps: [
+    { id: "Demo.hidden_helper", destination: "Demo.hidden_helper", name: "A private lemma I keep returning to", stars: ["Demo.hidden_helper"], created: "2026-11-30T20:00:00.000Z", updated: "2026-11-30T20:00:00.000Z" },
+    { id: "Demo.zeta_symmetric", destination: "Demo.zeta_symmetric", name: "Why zeta is symmetric", stars: [ZETA, GAMMA, "Demo.hidden_helper"], created: "2026-11-29T08:00:00.000Z", updated: "2026-12-01T08:30:00.000Z" }
+  ] }), { saved: "2026-12-01T09:00:00.000Z" }),
+  "profile-with-maps-v1.json": plain({
+    ...EMPTY(),
+    marks: { v: 1, items: [{ star: ZETA, step: null, mark: "followed", updated: "2026-12-01T08:00:00.000Z" }] },
+    bookmarks: { v: 1, items: [{ star: GAMMA, added: "2026-11-12T08:00:00.000Z" }] },
+    maps: { v: 1, maps: [{ id: GAMMA, destination: GAMMA, name: "Gamma has no zeros", stars: [GAMMA, STRIP], created: "2026-11-28T10:00:00.000Z", updated: "2026-11-28T10:00:00.000Z" }] }
+  }, { saved: "2026-12-01T09:15:00.000Z", written_by: "Reader's Desk (example)" }),
   "profile-release-v1.json": {
     saved: "2026-11-28T16:40:00.000Z",
     written_by: "Reader's Desk (example)",
@@ -102,6 +112,10 @@ const EXPECT = {
         { star: GAMMA, added: "2026-11-12T08:00:00.000Z" },
         { star: STRIP, added: "2026-11-25T19:30:00.000Z" }
       ] },
+      maps: { v: 1, maps: [
+        { id: "Demo.hidden_helper", destination: "Demo.hidden_helper", name: "A private lemma I keep returning to", stars: ["Demo.hidden_helper"], created: "2026-11-26T20:00:00.000Z", updated: "2026-11-26T20:00:00.000Z" },
+        { id: "Demo.zeta_symmetric", destination: "Demo.zeta_symmetric", name: "Why zeta is symmetric", stars: [ZETA, GAMMA, "Demo.hidden_helper"], created: "2026-11-25T08:00:00.000Z", updated: "2026-11-28T08:30:00.000Z" }
+      ] },
       opened: { v: 1, items: [
         { star: ZETA, last: "2026-11-28T16:39:00.000Z" },
         { star: STRIP, last: "2026-11-27T12:00:00.000Z" },
@@ -119,10 +133,12 @@ const EXPECT = {
 const FROZEN = {
   "bookmarks-v1.json": "8c72013a8e81c5939d9c29d32949e8093bb5564af53170ba4c6447c8af0a458d",
   "local_readings-v1.json": "aab4d0426ce0920980c1d29eef7acda149f9925335747e4e2879dcb6f8f55055",
+  "maps-v1.json": "e6a9f11534f3e7df5c78f4174b3287915ef2267b89e082c06ddda25c2db01fd9",
   "marks-v1.json": "810aba3a3d55689003a770e6e7ee3ccfff07a15b90aa9e39b9bd701428b578ec",
   "notes-v1.json": "44673ca84655a95ba788df7d80587f80e2fbf2da89c904e4d00cf9a45c92eb4c",
   "opened-v1.json": "c74485a19b1794229aad105bc73e8330da4c56771ccd2b626ffe25f71fcd8881",
-  "profile-release-v1.json": "a46fb30eec2b945e183d4a7e90c86f56222cbe517035e1145bc04fa35036d871",
+  "profile-release-v1.json": "13cb8a1444ddf8c220ff308d0b13c58780604862aceea9070544622e04e70806",
+  "profile-with-maps-v1.json": "55ee41398f1132a01ea99d2cf1258fe390c44000ed7cb8d8fca8512023b086e6",
   "settings-v1.json": "c4d216f153f9123ae158b8ae1a76ebcebf988bc128e017b416cb83118f483e18",
   "stopped-v1.json": "1492af392b849f6d64c752f84c02bc1236d2e6f25e46a6285b2073fbcd682ce5",
   "unplaced_sky_marks-v1.json": "7a2959289aff985c113b0bd45c8d31743954d11dfa8173ac7a457b9e4d8c0b38"
@@ -174,12 +190,12 @@ for (const [name, want] of Object.entries(EXPECT)) {
   test("B2 load " + name + ": the values item by item, nothing dropped, nothing unreadable", () => {
     const { profile: p, report } = OK(fixtureText(name));
     assert.equal(p.v, 1); assert.equal(p.saved, want.saved); assert.equal(p.written_by, want.written_by); assert.deepEqual(p.proof, want.proof);
-    assert.deepEqual(Object.keys(p.sections).sort(), Object.keys(EMPTY()).sort());
+    assert.deepEqual(Object.keys(p.sections).sort(), Object.keys(want.sections).sort());   // maps is optional: in a model only when the fixture holds one
     for (const s of ["marks", "notes", "bookmarks", "opened"]) {
       assert.equal(p.sections[s].v, 1, s); assert.equal(p.sections[s].items.length, want.sections[s].items.length, s);
       want.sections[s].items.forEach((it, i) => assert.deepEqual(p.sections[s].items[i], it, s + " item " + i));
     }
-    for (const s of ["stopped", "settings", "unplaced_sky_marks"]) assert.deepEqual(p.sections[s], want.sections[s], s);
+    for (const s of ["stopped", "settings", "unplaced_sky_marks", "maps"]) assert.deepEqual(p.sections[s], want.sections[s], s);
     assert.deepEqual(keptOf(p), want.kept);
     assert.deepEqual(report.dropped, { fields: 0, items: 0, inProgress: 0 }); assert.equal(report.unreadable, 0); assert.deepEqual(p.unreadable, []);
     assert.deepEqual(report.unknownSections, want.unknown); assert.deepEqual(report.newerSections, []); assert.deepEqual(report.migrated, []);

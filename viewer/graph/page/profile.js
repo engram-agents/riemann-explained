@@ -2,6 +2,7 @@
    It reads one string and touches nothing else: no storage, no network, no page. readProfile(text, opts) never throws. A refusal is { ok:false, code, message, section?, index? }; a success is { ok:true, profile, report }.
    The contract and its cells live in test/profile.test.mjs. Writing a profile, merging, and the bridge to the store are later parts.
    The text is parsed once, by scanProfile (profilescan.js). This module works on that parsed value and on each member's raw slice, and parses nothing itself.
+   The section `maps` (star maps v1.3, section 5) is a list whose array is named `maps`, with its own limits (2 MiB of raw text, 200 stars, 50 maps held at a Load). It is OPTIONAL: it is in a model, and written, only when it holds a map, so a file with none reads and writes as it did before. Maps are held in id order. Cells: test/maps_profile.test.mjs.
    One known section is RESERVED, local_readings (a later feature stores a reader's own readings there): this build neither shows it nor reads it for meaning. It must be a versioned object like any known section, and is then carried like a kept section (its raw text, written back byte-equal) with reason "reserved" ("newer" when its v is above the current one). It has its own limit, LOCAL_READINGS_MAX: neither KEPT_MAX_EACH nor KEPT_MAX_TOTAL applies to it, it takes nothing from that total, and it is never listed as unknown. Its cells live in test/profile_fixtures.test.mjs. */
 import { isAddress } from "./marks.js";
 import { parseNoteRecord, MAX_NOTE_CHARS } from "./privatenotes.js";
@@ -13,7 +14,7 @@ export const KEPT_MAX_TOTAL = 1048576;
 /* the limit of the local_readings section's raw text, in UTF-8 bytes */
 export const LOCAL_READINGS_MAX = 2097152;
 /* each released version of a section has a fixture in test/fixtures/profile/ that is never edited */
-export const SECTION_VERSIONS = Object.freeze({ marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1, unplaced_sky_marks: 1, local_readings: 1 });
+export const SECTION_VERSIONS = Object.freeze({ marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1, unplaced_sky_marks: 1, maps: 1, local_readings: 1 });
 /* one source for every refusal sentence; none holds file text, a path or a stack */
 export const MESSAGES = Object.freeze({
   "bad-input": "The profile input is not in the expected form: reading needs the text as a string and a whole number of bytes; saving needs a profile object, a list of kept sections, and a valid save time.",
@@ -39,7 +40,12 @@ export const MESSAGES = Object.freeze({
 });
 
 /* the known sections that are read into model.sections; the reserved one is not among them */
-const SECTION_NAMES = ["marks", "notes", "bookmarks", "opened", "stopped", "settings", "unplaced_sky_marks"];
+const SECTION_NAMES = ["marks", "notes", "bookmarks", "opened", "stopped", "settings", "unplaced_sky_marks", "maps"];
+/* a section that is in a model only when it holds something: with none it is absent, so a file with no maps reads exactly as it did before maps existed */
+const OPTIONAL = ["maps"];
+const MAPS_MAX_BYTES = 2097152;
+const MAPS_MAX_STARS = 200;
+const MAPS_NAME_MAX = 60;
 const RESERVED = "local_readings";
 const OPENED_MAX = 20;
 const NOTE_KEYS = ["v", "id", "created", "updated", "anchor", "text", "copy_of"];
@@ -104,18 +110,20 @@ export function compareTimes(a, b) {
   return x < y ? -1 : x > y ? 1 : 0;
 }
 /* an item the reader could not load: it is listed, with its data spelled canonically, and nothing else is affected. The original spacing of an item is not kept. */
+/* maps in id order (UTF-16 code-unit order, the order the stores list by) */
+const byId = (items) => items.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 const unreadableItem = (section, index, reason, item) => ({ section, index, reason, text: JSON.stringify(item) });
 
 /* Each known section is REBUILT field by field from a whitelist, never copied: an unknown field, or anything the file smuggled in beside the known ones, cannot reach the model. */
-function itemsOf(value, name) {
-  if (!hasOwn(value, "items") || !Array.isArray(value.items)) throw refuseAt("bad-section", name);
-  return value.items;
+function itemsOf(value, name, key = "items") {
+  if (!hasOwn(value, key) || !Array.isArray(value[key])) throw refuseAt("bad-section", name);
+  return value[key];
 }
 /* shape(it) returns the rebuilt item, null for an "in progress" mark (dropped, counted apart) or undefined for a malformed one (unreadable) */
-function eachItem(value, name, fields, shape, report, unreadable) {
+function eachItem(value, name, fields, shape, report, unreadable, key = "items") {
   const out = [];
-  const items = itemsOf(value, name);
-  report.dropped.fields += extraKeys(value, ["v", "items"]);
+  const items = itemsOf(value, name, key);
+  report.dropped.fields += extraKeys(value, ["v", key]);
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
     const kept = isPlain(it) ? shape(it) : undefined;
@@ -154,7 +162,8 @@ function place(entries, report) {
 const FIELDS = {
   marks: ["star", "step", "mark", "updated"],
   bookmarks: ["star", "added"],
-  opened: ["star", "last"]
+  opened: ["star", "last"],
+  maps: ["id", "destination", "name", "stars", "created", "updated"]
 };
 const BUILDERS = {
   marks(value, report, cur, un) {
@@ -217,6 +226,20 @@ const BUILDERS = {
     report.dropped.fields += extraKeys(value, ["v", "node_order_sha256", "marks"]);
     return { v: cur, node_order_sha256: hash, marks: out };
   },
+  /* a list like bookmarks whose array is named `maps`; raw is the member's own text, so the byte cap is measured on the text as it stands in the file. Over the cap, only this section is unreadable (null, listed). With no map loaded it reads as null: the section is then absent from the model. */
+  maps(value, report, cur, un, raw) {
+    if (utf8Length(raw) > MAPS_MAX_BYTES) { un.push(unreadableItem("maps", -1, "bad-item", value)); return null; }
+    const entries = eachItem(value, "maps", FIELDS.maps, (it) => {
+      if (typeof it.id !== "string" || it.id !== it.destination || !isStar(it.destination)) return undefined;
+      const stars = it.stars;
+      if (!Array.isArray(stars) || stars.length > MAPS_MAX_STARS || !stars.every(isStar) || new Set(stars).size !== stars.length || !stars.includes(it.destination)) return undefined;
+      if (!shownText(it.name, MAPS_NAME_MAX) || it.name === "" || !isTime(it.created) || !isTime(it.updated)) return undefined;
+      return { id: it.id, destination: it.destination, name: it.name, stars: stars.slice(), created: it.created, updated: it.updated };
+    }, report, un, "maps");
+    const items = place(resolveDuplicates(entries, (m) => m.id, (m) => m.updated, "maps", un), report);
+    if (items.length === 0) return null;
+    return { v: cur, maps: byId(items) };
+  },
   settings(value, report, cur) {
     if (!hasOwn(value, "values") || !isPlain(value.values)) throw refuseAt("bad-section", "settings");
     // no setting exists yet: every key inside values is an unknown field
@@ -266,7 +289,7 @@ function read(text, opts) {
   try {
     const env = readEnvelope(scan.parsed, report);
     const sections = {};
-    for (const n of SECTION_NAMES) sections[n] = emptySection(n, versions && hasOwn(versions, n) ? versions[n] : SECTION_VERSIONS[n]);
+    for (const n of SECTION_NAMES) if (!OPTIONAL.includes(n)) sections[n] = emptySection(n, versions && hasOwn(versions, n) ? versions[n] : SECTION_VERSIONS[n]);
     const kept = [];
     const order = [];
     const unreadable = [];
@@ -295,7 +318,8 @@ function read(text, opts) {
       if (value.v > cur) { report.newerSections.push(m.name); keep(m.name, "newer", m.raw); continue; }
       if (value.v < cur) value = migrate(value, m.name, value.v, cur, migrations, report);
       const un = [];
-      sections[m.name] = BUILDERS[m.name](value, report, cur, un, m.raw);
+      const built = BUILDERS[m.name](value, report, cur, un, m.raw);
+      if (OPTIONAL.includes(m.name) && built === null) delete sections[m.name]; else sections[m.name] = built;
       // file order: this section's entries by position (bad items and duplicate losers interleave); sort is stable
       un.sort((x, y) => x.index - y.index);
       unreadable.push(...un);
@@ -322,11 +346,16 @@ export function readProfile(text, opts) {
 }
 
 /* ---- PART B: writing a profile file. The text is built, then read back with readProfile; anything that does not come back exactly is refused. ---- */
-const KNOWN_ORDER = ["marks", "notes", "bookmarks", "opened", "stopped", "settings", "unplaced_sky_marks"];
+const KNOWN_ORDER = ["marks", "notes", "bookmarks", "maps", "opened", "stopped", "settings", "unplaced_sky_marks"];
 /* single-value sections: null or absent writes no member */
 const SINGLE = ["stopped", "unplaced_sky_marks"];
 /* a well-formed unplaced_sky_marks with no marks is never written (it reads back as null): the writer treats it as absent */
 const isEmptyUnplaced = (v) => isPlain(v) && v.v === 1 && hasOwn(v, "marks") && isPlain(v.marks) && Object.keys(v.marks).length === 0 && hasOwn(v, "node_order_sha256") && (v.node_order_sha256 === null || (typeof v.node_order_sha256 === "string" && HEX64.test(v.node_order_sha256))) && extraKeys(v, ["v", "node_order_sha256", "marks"]) === 0;
+
+/* a maps section with no map is never written (it reads back as absent): the writer treats it as absent. A written section lists its maps by id. */
+const isEmptyMaps = (v) => isPlain(v) && v.v === 1 && Array.isArray(v.maps) && v.maps.length === 0 && extraKeys(v, ["v", "maps"]) === 0;
+const absentMaps = (v) => v === undefined || v === null || isEmptyMaps(v);
+const inIdOrder = (v) => (isPlain(v) && Array.isArray(v.maps) ? { ...v, maps: byId(v.maps) } : v);
 
 const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
 /* plain data: an object or array with the ordinary prototype (or none); a Map, Set, RegExp, Date or class instance is not */
@@ -377,7 +406,8 @@ function write(profile, opts) {
       if (keptNames.has(n)) continue;
       const v = hasOwn(src, n) ? src[n] : undefined;
       if (SINGLE.includes(n) && (v === null || v === undefined || (n === "unplaced_sky_marks" && isEmptyUnplaced(v)))) continue;
-      const t = JSON.stringify(v);
+      if (n === "maps" && absentMaps(v)) continue;
+      const t = JSON.stringify(n === "maps" ? inIdOrder(v) : v);
       if (typeof t !== "string") return null;
       members.push(JSON.stringify(n) + ":" + t);
     }
@@ -400,7 +430,7 @@ function write(profile, opts) {
   for (const n of KNOWN_ORDER) {
     const given = hasOwn(sections, n) ? sections[n] : undefined;
     /* an absent single-value section means none, like null */
-    const asRead = SINGLE.includes(n) && (given === undefined || (n === "unplaced_sky_marks" && isEmptyUnplaced(given))) ? null : given;
+    const asRead = n === "maps" ? (absentMaps(given) ? undefined : inIdOrder(given)) : SINGLE.includes(n) && (given === undefined || (n === "unplaced_sky_marks" && isEmptyUnplaced(given))) ? null : given;
     if (!sameValue(asRead, bp.sections[n])) return refuseWrite("bad-model");
   }
   if (!sameValue(proof === undefined ? null : proof, bp.proof)) return refuseWrite("bad-model");

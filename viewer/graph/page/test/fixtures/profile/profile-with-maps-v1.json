@@ -1,0 +1,33 @@
+{
+  "format": "rdesk-profile",
+  "v": 1,
+  "saved": "2026-12-01T09:15:00.000Z",
+  "written_by": "Reader's Desk (example)",
+  "sections": {
+    "marks": {
+      "v": 1,
+      "items": [
+        { "star": "Demo.zeta_symmetric", "step": null, "mark": "followed", "updated": "2026-12-01T08:00:00.000Z" }
+      ]
+    },
+    "bookmarks": {
+      "v": 1,
+      "items": [
+        { "star": "Demo.gamma_never_zero", "added": "2026-11-12T08:00:00.000Z" }
+      ]
+    },
+    "maps": {
+      "v": 1,
+      "maps": [
+        {
+          "id": "Demo.gamma_never_zero",
+          "destination": "Demo.gamma_never_zero",
+          "name": "Gamma has no zeros",
+          "stars": ["Demo.gamma_never_zero", "Demo.strip_symmetry"],
+          "created": "2026-11-28T10:00:00.000Z",
+          "updated": "2026-11-28T10:00:00.000Z"
+        }
+      ]
+    }
+  }
+}
