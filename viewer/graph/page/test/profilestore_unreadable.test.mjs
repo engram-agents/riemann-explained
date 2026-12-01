@@ -149,3 +149,27 @@ test("P5 after the value is repaired by hand the load writes it", () => {
   s.storage.m.set(RECENT_KEY, JSON.stringify([entry("st-a")])); s.storage.m.set(STOPPED_KEY, JSON.stringify(stoppedVal()));
   const r = AP(s, MODEL()); assert.deepEqual(r.skipped, SKIP0); assert.equal(r.written.opened, 1); assert.equal(r.written.stopped, 1);
 });
+
+/* a value that turns unreadable AFTER apply planned and BEFORE it writes that part (another tab, a later build): the put refuses, and apply STOPS there:
+   ok false, code "unreadable", saved = what was written before, notSaved = that part and every later one (a readable part behind it is not written: as for any failed put); the corrupted bytes stay. */
+class FlipStore extends Store {
+  constructor() { super(); this.afterKey = null; this.flipKey = null; this.flipTo = null; }
+  setItem(k, v) { super.setItem(k, v); if (k === this.afterKey) this.m.set(this.flipKey, this.flipTo); }
+}
+test("P6 a recent list that turns unreadable between planning and its write: ok false, code unreadable, saved and notSaved say where it stopped, the bytes stay, the later part is not written", () => {
+  const st = new FlipStore(); const s = mk(st); st.m.set(RECENT_KEY, JSON.stringify([entry("st-a")]));
+  st.afterKey = MARK_PREFIX + "Demo.m"; st.flipKey = RECENT_KEY; st.flipTo = RECENT_BAD["one time has an offset"];
+  const r = s.store.apply(MODEL());
+  assert.equal(r.ok, false); assert.equal(r.code, "unreadable");
+  assert.deepEqual(r.saved, [MARK_PREFIX + "Demo.m"]); assert.deepEqual(r.notSaved, [RECENT_KEY, STOPPED_KEY]);
+  assert.equal(st.m.get(RECENT_KEY), RECENT_BAD["one time has an offset"]); assert.equal(st.m.has(STOPPED_KEY), false, "the stopped place behind it is not written");
+});
+
+test("P6 a stopped place that turns unreadable between planning and its write: the same, with the recent list already saved", () => {
+  const st = new FlipStore(); const s = mk(st); st.m.set(STOPPED_KEY, JSON.stringify(stoppedVal()));
+  st.afterKey = RECENT_KEY; st.flipKey = STOPPED_KEY; st.flipTo = STOPPED_BAD["the time has an offset"];
+  const r = s.store.apply(MODEL());
+  assert.equal(r.ok, false); assert.equal(r.code, "unreadable");
+  assert.deepEqual(r.saved, [MARK_PREFIX + "Demo.m", RECENT_KEY]); assert.deepEqual(r.notSaved, [STOPPED_KEY]);
+  assert.equal(st.m.get(STOPPED_KEY), STOPPED_BAD["the time has an offset"]);
+});

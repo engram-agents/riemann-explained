@@ -299,8 +299,9 @@ export function createDesk(opts = {}) {
     } catch (_e) { return { state: "bad" }; }
   }
   /* a write that would replace or remove a stored recent list / stopped place this module cannot read refuses first, like putNote for a note */
+  const recentRefusal = () => fail("unreadable", "The stored recent list here cannot be read, so it was left as it is.");
   function guardRecent() {
-    if (readRecentStored().state === "bad") throw fail("unreadable", "The stored recent list here cannot be read, so it was left as it is.");
+    if (readRecentStored().state === "bad") throw recentRefusal();
   }
   function guardStopped() {
     if (readStoppedStored().state === "bad") throw fail("unreadable", "The stored stopped place here cannot be read, so it was left as it is.");
@@ -392,8 +393,9 @@ export function createDesk(opts = {}) {
     need();
     if (!isObj(arg) || !isStr(arg.statement)) throw fail("bad-anchor", "markOpened needs a statement id.");
     const step = refOrThrow(arg.step);
-    guardRecent();
-    const list = readRecent().filter((e) => e.statement !== arg.statement);
+    const had = readRecentStored();
+    if (had.state === "bad") throw recentRefusal();
+    const list = (had.state === "ok" ? had.list : []).filter((e) => e.statement !== arg.statement);
     list.unshift({ statement: arg.statement, step, at: clock() });
     writeItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX)));
   }

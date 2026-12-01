@@ -333,11 +333,11 @@ export function createProfileStore(options) {
           if (!sameData(readRaw(RECENT_KEY), list)) plan.push({ part: "opened", key: RECENT_KEY, text: JSON.stringify(list), run: () => desk.putRecent(list) });
         }
       }
-      if (sec.stopped !== null && sec.stopped !== undefined && desk.stoppedState().state === "unreadable") skipped.stopped += 1;   /* the stored place is left as it is */
-      else if (sec.stopped !== null && sec.stopped !== undefined) {
+      if (sec.stopped !== null && sec.stopped !== undefined) {
         const s = sec.stopped;
         const old = desk.stopped();
-        if (old !== null && compareTimes(old.at, s.at) > 0) keptNewer.stopped += 1;
+        if (desk.stoppedState().state === "unreadable") skipped.stopped += 1;   /* the stored place is left as it is */
+        else if (old !== null && compareTimes(old.at, s.at) > 0) keptNewer.stopped += 1;
         else {
           const anchor = ask("anchorOf", s.star, s.step);
           if (!isObj(anchor) || !checkAnchor({ statement: anchor.statement, pin: anchor.pin, step: anchor.step })) notPlaced.stopped += 1;

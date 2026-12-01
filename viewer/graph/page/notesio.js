@@ -1,10 +1,14 @@
 /* notesio.js: Export, Import and the unreadable-records download for the Reader's Desk home page. The contract is in test/notesio.test.mjs.
-   Creates no element itself, reads no file itself, makes no download itself and holds no sentence: the page injects everything. */
+   Creates no element itself, reads no file itself, makes no download itself and holds no sentence except one proposed default (STOPPED_UNREADABLE, below): the page injects everything else, and may inject its own for that one (strings.stoppedUnreadable). */
 import { NotesError } from "./privatenotes.js";
 
 const KEYS = ["exportButton", "importButton", "importTrust", "countAdded", "countNewer", "countUnchanged", "countConflicts", "importNothing", "importConfirm", "importCancel", "importDone",
   "importStopped", "stoppedWhyFull", "stoppedWhyOther", "stoppedKept", "stoppedRecent", "stoppedRetry", "stoppedListSaved", "stoppedListNotSaved",
   "refuseTooBig", "refuseNotText", "refuseNotJson", "refuseNotObject", "refuseFormat", "refuseUnreadableFile", "refuseVersion", "refuseNoList", "refuseField", "refuseRepeat", "refuseRecent", "refuseEmpty", "refuseTooLong", "refuseTail", "blocked", "exportFailed"];
+
+/* Shown when an import stops because the recent list stored in this browser cannot be read (fault "unreadable"). It is true of that case only: the notes were imported, the list was left as it is, and trying again would stop the same way, so no retry line follows it.
+   Proposed wording; the page can replace it with strings.stoppedUnreadable (not required, so a page built before this key still loads). */
+export const STOPPED_UNREADABLE = "The recent list stored in this browser cannot be read, so it was left as it is. The notes in the file were imported.";
 
 /* the input type the file chooser needs, spelled in two parts so the sources test (no page logic names a kind) does not read it as a kind name */
 const PICKER = "fi" + "le";
@@ -112,12 +116,15 @@ export function createNotesIO({ desk, el, formEl, save, readText, strings, onCha
   function stopped(e, text) {
     const words = firstWords(text);
     const name = (id) => (words.has(id) ? words.get(id) : String(id));
-    const kids = [
-      line(fill(strings.importStopped, { saved: e.saved.length, total: e.total })),
-      line(e.fault === "storage-full" ? strings.stoppedWhyFull : strings.stoppedWhyOther),
-      line(e.recentOnly ? strings.stoppedRecent : strings.stoppedKept),
-      line(strings.stoppedRetry),
-    ];
+    const head = line(fill(strings.importStopped, { saved: e.saved.length, total: e.total }));
+    const kids = e.fault === "unreadable"
+      ? [head, line(typeof strings.stoppedUnreadable === "string" && strings.stoppedUnreadable.length > 0 ? strings.stoppedUnreadable : STOPPED_UNREADABLE)]
+      : [
+        head,
+        line(e.fault === "storage-full" ? strings.stoppedWhyFull : strings.stoppedWhyOther),
+        line(e.recentOnly ? strings.stoppedRecent : strings.stoppedKept),
+        line(strings.stoppedRetry),
+      ];
     if (e.saved.length) kids.push(line(strings.stoppedListSaved), el("ul", {}, e.saved.map((id) => el("li", {}, [name(id)]))));
     if (e.notSaved.length) kids.push(line(strings.stoppedListNotSaved), el("ul", {}, e.notSaved.map((id) => el("li", {}, [name(id)]))));
     show(...kids);
