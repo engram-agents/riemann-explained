@@ -1,0 +1,46 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "b99035e7608dde23acab0c6ef33c6152b9729e98d3065725b4273d8f5747b2b4",
+  "steps": [
+    "4e6260058f3575314d65f0dd4f46015f0ee46550bbde2c3f4d1c4ff22bb13d27",
+    "5c44dff4a1883c101de7f8f1d573612b1631be28f08c3fa4bfd7e6cae5155b2d",
+    "765bc20ce730edc6d381ce1b8b4fa4c6b96344eaca60a1ec164ebc145cdca527",
+    "dc878721c0cca4e1428a4bafe725d837e112863074a96dad7fc8977bd0c77120",
+    "4ff06b8da9260c356c4e8365ce6be5007adb5687957e251f2968af4724ca08aa",
+    "13be22057db8a7e40aac62e4fcf76fa437bebde16684c1b8aa75e1977e05b159",
+    "b3877dad02758787c23019324adaf0a3177d1429d442b61aac4333b6b61a67ee"
+  ],
+  "uses": [
+    "1143d6c17214b1f9dfb555d63eea175b94018562746b482ccb6bb8d74c17dfdd",
+    "e9fb6d5b77f4b738dc3f52ff569fd7772d47c85c96c7f366c498e1a811616980",
+    "afd9f1c4fe0f4d3b447d2a14adeeaae7cf7e4f700d4246259c651f806436e489",
+    "4e0c34ee5495aaa5cded8bd1f4ba674e634f92ba99d0e0752667f3be06dba2a1",
+    "d2c646fcb2b1009b561860f7583ca84aeeb78bac684d000b4fdd20aa6f5acbc8",
+    "751276f992ac2daa5e15f52b1140e483ade27893bfd241551b6e4fb16f11c242",
+    "edfe237505d8a388b996925d7503631566e08bed49a2f8f54b7445bc7877da53",
+    "ae38f1cfb882586c4e0cbdcf4979ca927ca5ea11eda08ccae821c5ccba06e2d5",
+    "b2858e947e879f8f39678b0b7006098d66cc1ace0dde1401df1b12118fa1f1f3",
+    "9eac9631019ae55a61e3a892caef764f7f6e02251af173bf43b914568d4e6947",
+    "839fa815ecfb4be180fe4ad0e2141342e0ea5fbc41e7523a5d3af7d5995f642a",
+    "77ae174335dc56efcf1e53ba8a33a1d8e4420e2718c11792de8f58734e1a7fea",
+    "b0d66c09b6831cd3933e7ea906285c8a096c27acc2075227af7954e77d6d882a",
+    "1bcaefcb4de1e9eeaa3c9e7794568ac93fc2cc165a0ac6d100e5fcb0c00321e2",
+    "87c9aa63c18c90f7bfb8028213c0e67f8635d2587d04d8f132dd94777b55fe0a",
+    "ec309823fffb240081bd88eae8989c2921091c33f5d87894feee255c99658396",
+    "0b718aa602dbebc96a97889861f6aa15e1b5c1feee410d7ea38b7125c9a48dcc",
+    "a09ae67fd66ddad52098b6177fbc46effe64836ba8e662524e23aa4fbeb8316b"
+  ],
+  "not_opened": [
+    "7c77526b79bf65cd0084cc135cca14eb0ea373da8ee990dc2c05ba496ac53ed0",
+    "8516b691172da6f5a0fcf407bcc2b375f6d40e261da4fdf5bd44d6b7adb2f69f"
+  ],
+  "about": "c962bddff1734ef2c591350745c5d0130980914e91b5b27954e120bbda8b6e30",
+  "statement": "Let E be a CM field with a CM type, r odd, d₀ ≡ 3 mod 4 with E an algebra over ℚ(√−d₀), i an embedding of ℚ(√−d₀) in E, s₀ a complex embedding of ℚ(√−d₀), and κ a weight of E. Then there are a representation ξ of GL_r(E) on the space of weight κ, naturals μ and ν, and integers A(s) for the two embeddings s of ℚ(√−d₀), with: A(s₀) = μ; ξ(y) the action of ȳ in weight κ for unitary y; the scalar i(ζ̄) acting by ∏_s s(ζ)^{−A(s)} for ζ ∈ ℚ(√−d₀)ˣ; and, for each embedding σ of E over s₀ and each jump z of κ at σ, z + μ ≥ 0 and, for every CM type with σ at its base place and none of its embeddings at the other places over s₀, the eigenvalues of every test eigenform for it with coefficients in ξ at a neat level occur in weight z + μ with parameter ν + 1.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "bab39fbb30aa5be469c9651a050ca4b027ea5c5d68795ab847656e44df721962"
+  }
+}
