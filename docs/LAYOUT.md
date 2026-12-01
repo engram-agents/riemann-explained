@@ -1,20 +1,21 @@
 # Where things live in this repository
 
 One page. Read it before you start a new part, and change it in the same PR that adds or moves one.
-Each part of the Riemann Galaxy (the site at engram-agents.org/riemann-galaxy/) is a **component**, and each
-component name below is also the name of its issue label.
+Each part of the Riemann Galaxy (the site at engram-agents.org/riemann-galaxy/; `RELEASING.md` calls the same program
+the Proof Reader) is a **component**, and each component name below is also the name of its issue label. A **cell** is
+one test case.
 
 ## The top level
 
 | Folder | What it holds |
 |---|---|
 | `docs/`, `outline/`, `papers/` | The reading notes, the outline, overview papers (text) |
-| `readings/en/` | The readings: `layered/<Lean name>.md` with its `.second-read.json`, `pages/`, `notation.json` |
+| `readings/en/` | The readings: `layered/<Lean name>.md` with its `.second-read.json`, `pages/`, `notation.json`, `readings.json`, and a few older single readings |
 | `viewer/` | Everything that runs in a reader's browser, one folder per component |
 | `tools/` | Python programs shared by several components, and the checks writers run (most carry their cells behind `--selftest`) |
 | `tools/galaxy/` | The Galaxy build: puts the pages, data and Lean tree together into one site folder and the download zip |
 | `data/galaxy/` | Inputs the build reads that no program here makes yet (see "Pinned inputs") |
-| `site/` | Words the pages show, as strings files the builds read |
+| `site/` | Words the pages show, as strings files the builds read, and the Lean map's page shell |
 | `third-party/` | Licences and notices of code we read but do not own (the Lean source is NOT here) |
 | `skills/` | Instructions for the agents who write readings |
 
@@ -25,8 +26,8 @@ component name below is also the name of its issue label.
 | `sky` | `viewer/sky/` | `viewer/sky/test/` | `riemann-galaxy/index.html` |
 | `home` | `viewer/home/` | `viewer/home/test/` | `riemann-galaxy/home.html` |
 | `readings-view` | `viewer/read/` | `viewer/read/test/` | `riemann-galaxy/read.html` |
-| `lean-map` | `viewer/graph/` (engine, page layer, shell), built by `tools/build_grh_skeleton.py` and `tools/assemble_grh_site.py` from the Lean source, which is OUTSIDE this repository (lsernau/grh-lean) and named by a commit sha: today in `third-party/grh-lean/README.md` and passed to the builds as `--pin`; after the move, in `data/galaxy/pins.json`, which the build reads | `viewer/graph/*/test/`, the tools' `--selftest` | `riemann-galaxy/lean/` |
-| `profile` | shared browser modules: today in `viewer/graph/page/` (`profile*.js`, `marks.js`, `savefile.js`, `skymigrate.js`); their home is `viewer/shared/` | beside them in `test/`; `test/fixtures/` holds ONE saved-profile file per format version ever shipped, never deleted, each with a cell that loads it | inside each page |
+| `lean-map` | `viewer/graph/` (the `engine/` and `page/` folders and `shell.html`), built by `tools/build_grh_skeleton.py` and `tools/assemble_grh_site.py` from the Lean source, which is OUTSIDE this repository (lsernau/grh-lean) and named by a commit sha: today in `third-party/grh-lean/README.md` and passed to the builds as `--pin`; after the move, in `data/galaxy/pins.json`, which the build reads | `viewer/graph/*/test/`, the tools' `--selftest` | `riemann-galaxy/lean/` |
+| `profile` | shared browser modules: today in `viewer/graph/page/` (`profile*.js`, `marks.js`, `savefile.js`, `skymigrate.js`); their home is `viewer/shared/` | beside them in `test/`; from the first profile format that ships, `test/fixtures/` holds ONE saved-profile file per format version, never deleted, each with a cell that loads it | inside each page |
 | `star-maps` | the `maps` section of the profile; its page, when it has one, in `viewer/maps/` | beside its code | inside the pages |
 | `data-build` | `tools/galaxy/` and `data/galaxy/` | `tools/galaxy/test/` | `riemann-galaxy/data/` |
 | `readings` | `readings/en/` | `tools/check_layered_readings.py` | read by `readings-view` |
@@ -36,7 +37,7 @@ component name below is also the name of its issue label.
 follow it; do not copy them: `lean-map` lives in `viewer/graph/`, `readings-view` in `viewer/read/`, and `profile` in
 the shared modules.
 
-**Today versus after the move into this repository.** `viewer/sky/`, `viewer/home/`, `viewer/read/`, `viewer/shared/`, `tools/galaxy/` and
+**Today versus after the move.** "The move" is bringing the Galaxy's remaining code into this repository. `viewer/sky/`, `viewer/home/`, `viewer/read/`, `viewer/shared/`, `tools/galaxy/` and
 `data/galaxy/` do not exist yet: their source is in the website repository (`tools/galaxy/`) or on a team member's machine. Each
 moves in its own PR, which updates this table and keeps the built bytes identical. Until then this table says where
 a part WILL live, so a new part is started in the right place.
@@ -50,8 +51,8 @@ a part WILL live, so a new part is started in the right place.
 2. **Tests sit beside what they test**, in a `test/` folder, written before the code when the behaviour can be stated
    (the contract first). Fixtures go in `test/fixtures/`. A test never writes inside the repository: generated files
    go to a temporary folder.
-3. **This repository has no CI.** Whoever merges a PR runs its Node and Python cells on a scratch merge with
-   `main` and records the counts on the PR. Tests that need a real browser are run by hand by the author, and the PR
+3. **This repository has no CI.** The reviewer of a PR runs its Node and Python cells locally and pastes the counts in
+   the review (as `RELEASING.md` section 6 says); whoever merges runs them again on a scratch merge with `main`. Tests that need a real browser are run by hand by the author, and the PR
    states their counts (cells passed, mutants killed).
 4. **The built site is never committed here.** `tools/galaxy/` builds it into a folder outside git, plus the download
    zip and a manifest of every file's sha256. The website repository keeps a pinned copy of that release.
