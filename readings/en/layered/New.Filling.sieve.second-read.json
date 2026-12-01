@@ -1,0 +1,45 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "09ac3f10d771cf67cbc2b9fb41d7f427239c93c017e7f44504321a0f8c5e923f",
+  "steps": [
+    "23bb2c5152875f1441c709b5a1aa895ca01171f1296fdc04c42bb5e7dc9fd113",
+    "f05d9c1a076f13fadf58f23487198ecb4537ee94238111d2cae940668ab9e0d4",
+    "bc21295a2d027bc3ee5d17a36cf3b4adf586bbe67bf4c9004d63bfebd786b326",
+    "4c355655556d8c769ea1ef9520780d1c27771f90fa240c3a82af1e3d8f42e903",
+    "4504ad6a42a0e23d5ea5914f2180b1f052cdc53b5635b127c39e6142129279fa"
+  ],
+  "uses": [
+    "47e3ed22578f620f3706ac0fd319e60405b778bb6092c7e3f7e88ebe877f9944",
+    "a8cb3cfb7aa1f5ce6ec161767385846993dca8c16832ab6736c19499866659a2",
+    "37a707b3e883d78c2347afe809110e4f5f365d460ecc9c5caa66ed8ee4dc0be0",
+    "59cc570cce694943cc7e78b97e8c801379993b5a4df0ac99f03ad5faadf8e3ce",
+    "81c4ee208675e1998e3ba3c165ea89df868843354ce8e9c7f70ffd9381287a44",
+    "5981607e73b96e26e41281894fa847cb9bf565d45066d3acd4dee4d48f7568dc",
+    "06aad4bac27f63254e1a03b438c1d5f67d4e703c14ccd620807fa04be2d1d236",
+    "a352b2cd2667bd44119c05706d11a5f212f7b0ffd9b2e95e4e93dd3e099edf90",
+    "24bc2b3d4752ac6ae8a894e6422d0bf10d3e8db32c3ac95f4819fe5654364649",
+    "ced21655fab2d9d69fefcf9b1f3f88841a659660cd60a1d5a0983b3eb90b78cd",
+    "7ccabb61812ada6368ee596a73285c1a3c552473301e71096a7de8fd2abb95c6",
+    "a38540eca095be09e0565f573de62bf5ec8ee52ed162787a2f4eebd6b364b47f",
+    "1adb826158e25994a056fdefd10b33786abfaf961ab924e9d6984770f68db38e",
+    "11d715f8db126763136c062c892a8f1ead6159bb09ee0c377776b64bc0ad6924",
+    "d323a3a89ee0fda05c82588a73db23b4b3cee87fc7885db5d18c13991b56de58",
+    "4979a00638f4f44622c9b05cf3f63193d77c98cba33a838cebdd0567c5ff4a45",
+    "0f8d529a1eeb038a9cbf9cf515eaf4c48cb5deaefa3b371d303b4d7fa8e39470",
+    "980e19820abed16a5e413190beeb44a30a38a7c76eabe0421a4373a941a3d97d",
+    "20ff5232aee61010cbfc1b884dc5f956dd8a13c7b2280a85fcf3fb8f2736a1ef"
+  ],
+  "not_opened": [
+    "eaae1550dbde53bc4aa4ee3f5a3cd1c1eb39e761974275eaac92990de86db19f",
+    "1a397b53fbf3fc37a5740dff93d14d2008d4c9313c714ff4381a0f0a6a1d49e1"
+  ],
+  "about": "335ab4c9430b6ebf0d01e1842d87b7b5e260ff3a4faa585117a77d38884a02ee",
+  "statement": "Let S be admissible filling data over a CM field E, with size b, level M and prime N, shape parameters k, ϱ and n = ϱ + 1, f infinite places, and T a finite set of finite places. Let A be a finite set of units with τ, 1/τ integral off T, U ⊆ A, 1/M integral off T, and J_T a sieve system of length ϱ at T (entries read as units, map back w ↦ (1/M)(1/w), character charOnPlaces T, mass bound mass_T, weights finHeadWeight n⁶, decay frequencyDecay). Then the real part of Σ_{τ∈U} Σ_{p,q : Fin ϱ → A} of ∏_v bandLimit_n of the Bessel systems at v times J_{T,n} at the heads (p, τ, 1, …), (q, τ, 1, …), scaled at v by frameScaleSq(v, j) = m_v^{2(ϱ−j)}/N (m_v = realM v) and read as units at T, is at most ∏_{j<n} poissonConst_j times ((∏_v (1 + b⁻¹⁰)/deg_v) mass_T + b^(2403 n⁹ f) decayConst).",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "b3b814323df114e16c0a66356b10180f0f96ded080e08aa01673d213903ad186"
+  }
+}
