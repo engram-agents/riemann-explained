@@ -23,7 +23,7 @@
     "90960e3fa575fdcc606e2ea1784079279b692ec317f920adf99a40c7f3fe599b",
     "f312ee7c2128faf18f927474d0c8009c73c6f90f70ad10f23fcc96afd15b387b",
     "e2c2508e707d61f1d2ff5f82d7306f504290791aa57dec2b7612bcb5b5a24bf9",
-    "e06ec70ffc749022a88ca247adb6e70f56fe4cc07e0aced1a64ea96e85aa1a36",
+    "f8d44942550cecad6ceaeb3fb28198108ddff541ac7876cbca66299012d59d9a",
     "2e96c2ef517a51bbec096a831d4cc6e89e02726cfa0d8b5ad998dc16cd943b15",
     "11e732c606aa896ded431744bd5f7535a1cf9c29d1da1024e25489da5f683b98",
     "451f6a771b7ec3269fa09a40be4aa7f61c529e8a8dfdfee108a99440f1bc7bb5"
@@ -33,10 +33,10 @@
     "c14a94134e21d91b4cf2b4cc381729f2f0c86d7fe04a662aaa09acc6989b79ea"
   ],
   "about": "dbb37554fb9e23518007e80d3f0363d39ee5565d869500f75c154e7f5c46f5db",
-  "statement": "For ℓ prime, P one place from each conjugate pair above ℓ, split, unramified; π an idele uniformising P, a unit elsewhere, ππ̄ = ℓ; ω an integral adele, a unit above ℓ; λ factors 1 or δ, δδ̄ = 1, δ = 1 above ℓ, ω̄λ integral, ωλ on the rows of V⁻. D is a double lift V → V′ → V″ where the point of V′ spans its lattice for A, π, u′, neighbour vectors lift for u, λ, δ and denominators match through λ. Then D's finite evaluation is admissible: for some C and all n prime to ℓ and y with row denominators ω on V⁻ and ω̄ on V″ away from n, it maps the vacuum's y-translate to a finite sum of C · gluedTranslate(τ₁, τ₂) with ω̄τ₁, ω̄τ₂ integral away from n, its coefficients integral away from n up to a factor set by ω and sizes and, for every proposition Q that holds, of absolute sum ≤ 1 under Aut(ℂ).",
+  "statement": "For ℓ prime, P one place from each conjugate pair above ℓ, split of degree one, unramified; π an idele uniformising P, a unit elsewhere, ππ̄ = ℓ; ω integral, a unit above ℓ; λ factors 1 or δ, δδ̄ = 1, δ = 1 above ℓ, ω̄λ integral, ωλ on the rows of V⁻. D is a double lift V→V′→V″ where V′'s point spans its lattice for A, π, u′, neighbour vectors lift for u, λ, δ and denominators match through λ. Then D's finite evaluation is admissible: for some C and all n prime to ℓ and y with row denominators ω on V⁻ and ω̄ on V″ away from n, it maps the vacuum's y-translate to a finite sum of C · gluedTranslate(τ₁, τ₂) with ω̄τ₁, ω̄τ₂ integral away from n, its coefficients integral away from n up to a factor set by ω and sizes, and, for every proposition Q that holds, of absolute sum ≤ 1 under Aut(ℂ).",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "48a5dc76928c5de5e1531da0de5976a9ce0a066ea38e946d331a35f91b703081"
+    "sha256": "6617b6b4198825272ce26c40de0fd2722f3e038b30fcffaf2c672616ec6fa72e"
   }
 }
