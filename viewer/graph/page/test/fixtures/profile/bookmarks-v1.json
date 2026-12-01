@@ -1,0 +1,14 @@
+{
+  "format": "rdesk-profile",
+  "v": 1,
+  "saved": "2026-11-20T09:15:00.000Z",
+  "sections": {
+    "bookmarks": {
+      "v": 1,
+      "items": [
+        { "star": "Demo.gamma_never_zero", "added": "2026-11-12T08:00:00.000Z" },
+        { "star": "Demo.zeta_symmetric", "added": "2026-11-15T21:05:00.000Z" }
+      ]
+    }
+  }
+}

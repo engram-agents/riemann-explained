@@ -1,0 +1,15 @@
+{
+  "format": "rdesk-profile",
+  "v": 1,
+  "saved": "2026-11-20T09:15:00.000Z",
+  "sections": {
+    "marks": {
+      "v": 1,
+      "items": [
+        { "star": "Demo.zeta_symmetric", "step": null, "mark": "followed", "updated": "2026-11-18T08:00:00.000Z" },
+        { "star": "Demo.zeta_symmetric", "step": "5d41402abc4b", "mark": "not sure", "updated": "2026-11-19T10:30:00Z" },
+        { "star": "Demo.gamma_never_zero", "step": null, "mark": "objected", "updated": "2026-11-19T17:45:12.5Z" }
+      ]
+    }
+  }
+}

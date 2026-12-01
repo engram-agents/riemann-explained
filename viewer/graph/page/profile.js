@@ -1,7 +1,8 @@
 /* profile.js, PART A: reading a profile file (profile design v1.3, sections 2 and 4). A plain ES module: a leaf, no build step, no timers, no module state.
    It reads one string and touches nothing else: no storage, no network, no page. readProfile(text, opts) never throws. A refusal is { ok:false, code, message, section?, index? }; a success is { ok:true, profile, report }.
    The contract and its cells live in test/profile.test.mjs. Writing a profile, merging, and the bridge to the store are later parts.
-   The text is parsed once, by scanProfile (profilescan.js). This module works on that parsed value and on each member's raw slice, and parses nothing itself. */
+   The text is parsed once, by scanProfile (profilescan.js). This module works on that parsed value and on each member's raw slice, and parses nothing itself.
+   One known section is RESERVED, local_readings (a later feature stores a reader's own readings there): this build neither shows it nor reads it for meaning. It must be a versioned object like any known section, and is then carried like a kept section (its raw text, written back byte-equal) with reason "reserved" ("newer" when its v is above the current one). It has its own limit, LOCAL_READINGS_MAX: neither KEPT_MAX_EACH nor KEPT_MAX_TOTAL applies to it, it takes nothing from that total, and it is never listed as unknown. Its cells live in test/profile_fixtures.test.mjs. */
 import { isAddress } from "./marks.js";
 import { parseNoteRecord, MAX_NOTE_CHARS } from "./privatenotes.js";
 import { scanProfile, MAX_BYTES } from "./profilescan.js";
@@ -9,7 +10,10 @@ import { scanProfile, MAX_BYTES } from "./profilescan.js";
 export const ENVELOPE_V = 1;
 export const KEPT_MAX_EACH = 262144;
 export const KEPT_MAX_TOTAL = 1048576;
-export const SECTION_VERSIONS = Object.freeze({ marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1, unplaced_sky_marks: 1 });
+/* the limit of the local_readings section's raw text, in UTF-8 bytes */
+export const LOCAL_READINGS_MAX = 2097152;
+/* each released version of a section has a fixture in test/fixtures/profile/ that is never edited */
+export const SECTION_VERSIONS = Object.freeze({ marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1, unplaced_sky_marks: 1, local_readings: 1 });
 /* one source for every refusal sentence; none holds file text, a path or a stack */
 export const MESSAGES = Object.freeze({
   "bad-input": "The profile input is not in the expected form: reading needs the text as a string and a whole number of bytes; saving needs a profile object, a list of kept sections, and a valid save time.",
@@ -30,14 +34,18 @@ export const MESSAGES = Object.freeze({
   "bad-section": "A section of the profile file has a missing or invalid version, or is not an object.",
   "missing-migration": "A section of the profile file is older than this reader knows, and it cannot be brought up to date.",
   "kept-too-big": "The profile file carries sections this reader does not know, and they are too large to keep safely.",
+  "local-readings-too-big": "The local readings in this profile file are too large to keep, so the file was not read.",
   "internal": "The profile file could not be read because of an internal error."
 });
 
+/* the known sections that are read into model.sections; the reserved one is not among them */
 const SECTION_NAMES = ["marks", "notes", "bookmarks", "opened", "stopped", "settings", "unplaced_sky_marks"];
+const RESERVED = "local_readings";
 const OPENED_MAX = 20;
 const NOTE_KEYS = ["v", "id", "created", "updated", "anchor", "text", "copy_of"];
 const TOP_KEYS = ["format", "v", "saved", "written_by", "proof", "sections"];
-const MARK_WORDS = ["followed", "not sure", "objected"];
+/* the mark words, from least to most doubtful: merge and the store both settle a tie by this order */
+export const MARK_WORDS = Object.freeze(["followed", "not sure", "objected"]);
 const HEX12 = /^[0-9a-f]{12}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const SKY_KEY = /^[0-9]{1,6}$/;
@@ -90,6 +98,11 @@ const refuseAt = (code, section) => new Refuse(code, section);
 
 /* a time as a comparable text, for any number of fraction digits: the part before the fraction has a fixed width, and the fraction keeps no trailing zeros, so text order is time order and "…:00Z", "…:00.0Z" and "…:00.000Z" are equal */
 const timeKey = (t) => t.replace(/(?:\.(\d+))?Z$/, (_m, f) => "." + (f || "").replace(/0+$/, ""));
+/* -1, 0 or 1 as a is earlier than, the same instant as, or later than b. THE comparison of two times: merge and the store use it too */
+export function compareTimes(a, b) {
+  const x = timeKey(String(a)), y = timeKey(String(b));
+  return x < y ? -1 : x > y ? 1 : 0;
+}
 /* an item the reader could not load: it is listed, with its data spelled canonically, and nothing else is affected. The original spacing of an item is not kept. */
 const unreadableItem = (section, index, reason, item) => ({ section, index, reason, text: JSON.stringify(item) });
 
@@ -261,17 +274,24 @@ function read(text, opts) {
     // a kept section is carried as the member's raw text and never read again, so what it holds cannot change the model or fail the file
     const keep = (name, reason, raw) => {
       const bytes = utf8Length(raw);
-      if (bytes > KEPT_MAX_EACH) throw refuseAt("kept-too-big", name);
-      keptTotal += bytes;
-      if (keptTotal > KEPT_MAX_TOTAL) throw refuseAt("kept-too-big", name);
+      if (name === RESERVED) {
+        /* its own limit only: it takes nothing from the total of the others */
+        if (bytes > LOCAL_READINGS_MAX) throw refuseAt("local-readings-too-big", name);
+      } else {
+        if (bytes > KEPT_MAX_EACH) throw refuseAt("kept-too-big", name);
+        keptTotal += bytes;
+        if (keptTotal > KEPT_MAX_TOTAL) throw refuseAt("kept-too-big", name);
+      }
       kept.push({ name, reason, raw, bytes });
     };
     for (const m of scan.members) {
       order.push(m.name);
-      if (!SECTION_NAMES.includes(m.name)) { report.unknownSections.push(m.name); keep(m.name, "unknown", m.raw); continue; }
+      if (m.name !== RESERVED && !SECTION_NAMES.includes(m.name)) { report.unknownSections.push(m.name); keep(m.name, "unknown", m.raw); continue; }
       const cur = versions && hasOwn(versions, m.name) ? versions[m.name] : SECTION_VERSIONS[m.name];
       let value = scan.parsed.sections[m.name];
       if (!isPlain(value) || !isWhole(value.v)) throw refuseAt("bad-section", m.name);
+      /* the reserved section is never migrated: nothing here reads its content, so its text stays as it is */
+      if (m.name === RESERVED && value.v <= cur) { keep(m.name, "reserved", m.raw); continue; }
       if (value.v > cur) { report.newerSections.push(m.name); keep(m.name, "newer", m.raw); continue; }
       if (value.v < cur) value = migrate(value, m.name, value.v, cur, migrations, report);
       const un = [];

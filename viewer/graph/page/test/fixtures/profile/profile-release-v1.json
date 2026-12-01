@@ -1,0 +1,71 @@
+{
+  "format": "rdesk-profile",
+  "v": 1,
+  "saved": "2026-11-28T16:40:00.000Z",
+  "written_by": "Reader's Desk (example)",
+  "proof": { "repo": "example-org/example-proof", "commit": "0123456789abcdef0123456789abcdef01234567" },
+  "sections": {
+    "marks": {
+      "v": 1,
+      "items": [
+        { "star": "Demo.zeta_symmetric", "step": null, "mark": "followed", "updated": "2026-11-21T08:00:00.000Z" },
+        { "star": "Demo.zeta_symmetric", "step": "5d41402abc4b", "mark": "not sure", "updated": "2026-11-22T09:00:00.000Z" },
+        { "star": "Demo.gamma_never_zero", "step": null, "mark": "objected", "updated": "2026-11-23T10:00:00.000Z" }
+      ]
+    },
+    "notes": {
+      "v": 1,
+      "items": [
+        {
+          "v": 1,
+          "id": "0f1e2d3c4b5a69780f1e2d3c4b5a6978",
+          "created": "2026-11-21T08:05:00.000Z",
+          "updated": "2026-11-24T08:05:00.000Z",
+          "anchor": { "statement": "st-zeta_symmetric", "pin": "4f2a9c1", "step": null },
+          "text": "Symmetry about the line Re s = ½ — \"obvious\" only after step 2."
+        },
+        {
+          "v": 1,
+          "id": "aabbccddeeff00112233445566778899",
+          "created": "2026-11-21T08:05:00.000Z",
+          "updated": "2026-11-22T08:05:00.000Z",
+          "anchor": {
+            "statement": "st-zeta_symmetric",
+            "pin": "4f2a9c1",
+            "step": { "lang": "en", "key": "2.1", "text_sha256": "5d41402abc4b2a76b9719d911017c5925d41402abc4b2a76b9719d911017c592", "first_words": "Apply the reflection formula to both" }
+          },
+          "text": "An older wording of the same note, kept as a copy.",
+          "copy_of": "0f1e2d3c4b5a69780f1e2d3c4b5a6978"
+        }
+      ]
+    },
+    "bookmarks": {
+      "v": 1,
+      "items": [
+        { "star": "Demo.gamma_never_zero", "added": "2026-11-12T08:00:00.000Z" },
+        { "star": "Demo.strip_symmetry", "added": "2026-11-25T19:30:00.000Z" }
+      ]
+    },
+    "opened": {
+      "v": 1,
+      "items": [
+        { "star": "Demo.zeta_symmetric", "last": "2026-11-28T16:39:00.000Z" },
+        { "star": "Demo.strip_symmetry", "last": "2026-11-27T12:00:00.000Z" },
+        { "star": "Demo.gamma_never_zero", "last": "2026-11-26T07:00:00.000Z" }
+      ]
+    },
+    "stopped": { "v": 1, "star": "Demo.zeta_symmetric", "step": "5d41402abc4b", "at": "2026-11-28T16:39:30.000Z" },
+    "settings": { "v": 1, "values": {} },
+    "unplaced_sky_marks": {
+      "v": 1,
+      "node_order_sha256": null,
+      "marks": { "5": "followed", "88": "objected" }
+    },
+    "local_readings": {  "v" :1,
+	"readings":[ {"id":"r-1","title":"Μια ανάγνωση ✓ 𝜁",
+	   "lines":["she wrote \"}\" and then \"{\"","brackets ]]] }}} [[[ stay text","tab\there"],
+	   "numbers":[ 1.0, 10e-1, 100 ,-0 ]} ],
+	"note" :"caf\u00e9 = café, \ud835\udf01 = 𝜁"   },
+    "zz_later_idea": {"v":3,  "x" : [ 1.0,"}" ,{ "y":"\u007b" } ]   }
+  }
+}

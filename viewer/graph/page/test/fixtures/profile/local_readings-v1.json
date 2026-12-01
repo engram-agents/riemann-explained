@@ -1,0 +1,12 @@
+{
+  "format": "rdesk-profile",
+  "v": 1,
+  "saved": "2026-11-20T09:15:00.000Z",
+  "sections": {
+    "local_readings": {"v":1,   "readings" : [
+        { "title":"Une lecture — \"à la main\"", "body":"Let {s} be complex; the set { z : |z| < 1 } ] } stays inside a string.",
+          "weight" : 1.50 , "scale":2E+3, "zero": -0.0 }
+      ],
+      "path":"a\/b\\c", "accent":"\u00e9 and é" , "empty" : { } }
+  }
+}
