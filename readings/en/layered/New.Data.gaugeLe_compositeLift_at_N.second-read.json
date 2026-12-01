@@ -1,0 +1,38 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "ffcf221795477e66ab237637c6a028e80921f80791c9232e9516d13ce0f5717a",
+  "steps": [
+    "a1c8462d16a130b13d796cc92a4b68551983b9e4193916f605da484cfd7f185c",
+    "c54b4f9fe63a98779d415441e18390f99a082e46d80b359bfa9f6b7cbe9188c2",
+    "4f994abdf2a094799bba7ee9638df4c1fd1adb46a12c4679c00373357554bcbc",
+    "67acb7530886933d9aa06d10f1cd875a9d0f2b273715e51e4f8a29f9da129e69"
+  ],
+  "uses": [
+    "c038473564cbb7709d32e41065ca4e4c4f6a6c8389d89f52c8bf8ad735f7a543",
+    "8e5e2c7d5f266e768451d40754a9a2c2412ba9f8d68b232386ba08a1acbff109",
+    "2467f9cc9b700d9da326f7bd5d48e5d19bd1c302a742e10b6776e86ebed12b4d",
+    "f4f9cbf9dcc0bcdfc1b5103083ed1da2744dcf9a6f41b1eb11344c742b0ccc24",
+    "c9e911aef16563466a7978a32cd0d79b5a61223d74e8809f32c6f0f674edc333",
+    "f94eadc322c6d077256d06585db07b64e9f8a8eda350a65c617c27eec978a16b",
+    "40381affff725d9bf2612be9887f1170c0f37c173cfd2133ce14eca1a9aac14d",
+    "da80d9daec684bca37234ca47ee69941d72f7d4f9321026b86b131ddf7728f55",
+    "3d5e38f5b8cb0d136ecb18d075a843b1e8f18e5ef65586595aae0f215f65351a",
+    "6026ea10273c55592b95149d439f8b2d7f35e748cedd8194d4d9d7c9efa7f390",
+    "456596d2cf8448b6d48df0d4e6e69e832e06842eb2901dd9fd5f4c69fbe90ed2",
+    "2a264abdffb232fe8a4394309f223305376dfb233e48742ee616a49488db3048",
+    "4d3937df6bab3711ca001f57b720ce02ce6f4ced768cd07db2fd151cc557f8e6"
+  ],
+  "not_opened": [
+    "960a24d4e8e406ca1eb7211d918ac0064ae563e95d2c4b00fa640e8077ec3470",
+    "16200e4bfceacf262e5fe67c6971a188120d92c931d01694ea1d3061d48e9ff7"
+  ],
+  "about": "3b70b2c5123d30b038ed3d9b9213dd84443a577526737326c153db2c5d778e1a",
+  "statement": "Let D be data for parameters P, with prime level N and a ring map ιₚ : ℂ → ℂ_N (PadicPlace D.N); let m = D.m = 2 (ϱ + 1) be the number of lifts, f the number of infinite places of E and b the weight. Let ϑ be a twist, Ψ a chain datum for ϑ (IsChainDatum ϑ Ψ), and φ a ramified source form that is up-integral: Up^(ϱ + 1) φ, Up = upOperator at the places above N, is a source form of gauge at most 1 at δ_0, the point that is diag(1, …, 1, N) at the places above N dividing π (π π̄ = N) and 1 at the others. Then the composite lift F of φ satisfies GaugeLe 1 (N^(2 m f b)): for every point g, every coordinate of g⁻¹ · ιₚ(F(g)) has N-adic absolute value at most N^(2 m f b).",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "9f27294ec91e99cc871e111c1e1cbd184977f4c317265bc3ea5eabe5f94b80b4"
+  }
+}
