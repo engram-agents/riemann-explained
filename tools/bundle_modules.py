@@ -41,6 +41,9 @@ Every refusal case has a control: a near-miss text that must be bundled, so a to
   function or class, and not imported), DUPLICATE-EXPORT, EXPORT-SYNTAX (any other shape), NO-EXPORT (a module with none).
  Statement shape: NO-SEMICOLON, COMMENT-IN-STATEMENT (a comment inside a statement that is rewritten whole would be
   lost), NOT-AT-TOP-LEVEL (inside brackets, or not at the start of a statement).
+ Output: NAME-IN-OUTPUT: the bundle would hold the one string NOT_IN_OUTPUT, a team member's name. The refusal names
+  the module's file and the first line there that holds it. It is checked last, on what would be written; no option
+  turns it off. The exact string only: other names, references and other spellings pass.
  Text: ENCODING (not UTF-8, a byte order mark, a carriage return, a `#!` line), LEX (a string, comment, template,
   regular expression or bracket that does not close, or a backslash outside them).
 
@@ -58,7 +61,9 @@ Every refusal case has a control: a near-miss text that must be bundled, so a to
  4 the self-test failed, nothing done. A normal run first runs the planted cases. --selftest also runs HIST, which
  builds DESK_MODULES from `git show` of CLOSEST_COMMIT in the repository this file is in and compares the SHA-256 with
  CLOSEST_SHA256; without that history it prints `SKIP HIST` with the reason. CLOSEST_SHA256 is not read back from the
- tool: it is the SHA-256 of the website's copy with the two references put back as the source has them.
+ tool: it is the SHA-256 of the website's copy with the two references put back as the source has them. Those old
+ references hold the refused name, so HIST compares the bytes from before that check (assemble), and also requires
+ that bundle() refuses the same modules: the command line cannot write them.
 """
 
 import sys
@@ -84,6 +89,10 @@ HEADER = "/* modules.js: the Reader's Desk modules of riemann-explained, bundled
 CLOSEST_COMMIT = "ea000790c626fb35e4ce8244d80bb16850c6389a"
 SOURCE_DIR = "viewer/graph/page"
 CLOSEST_SHA256 = "6d4fc49f995337024acf7f555bc473f0c89fadc8fbb51efec2ca8cac7139ad95"
+
+# A team member's name. A bundle is published, so one that holds this exact string is refused. This is the only such
+# string; it is not a pattern for names or references.
+NOT_IN_OUTPUT = "Kepler"
 
 USAGE = "usage: bundle_modules.py SRC_DIR OUT_FILE [--modules NAME,NAME,...]\n       bundle_modules.py --selftest"
 
@@ -465,8 +474,9 @@ class Module:
         return j + 1
 
 
-def bundle(src_dir, modules):
-    """The bundle as bytes, or Refusal."""
+def assemble(src_dir, modules):
+    """[(module file, its section)] in list order, or Refusal. NOT what may be written: see bundle(). Only HIST calls
+    this besides bundle()."""
     if not modules:
         raise Refusal("MODULE-LIST", src_dir, 0, "the module list is empty")
     paths = {}
@@ -480,12 +490,28 @@ def bundle(src_dir, modules):
     for m in modules:
         if not os.path.isfile(paths[m]):
             raise Refusal("MISSING-MODULE", paths[m], 0, "the module `%s` is listed but its file is missing" % m)
-    out, done = [HEADER + "\n"], {}
+    sections, done = [], {}
     for m in modules:
-        section = Module(m, paths[m], read_module(paths[m]), modules, done)
-        out.append(section.section())
-        done[m] = {exported for exported, _local, _line in section.exports}
-    return "".join(out).encode("utf-8")
+        module = Module(m, paths[m], read_module(paths[m]), modules, done)
+        sections.append((paths[m], module.section()))
+        done[m] = {exported for exported, _local, _line in module.exports}
+    return sections
+
+
+def join(sections):
+    return (HEADER + "\n" + "".join(section for _path, section in sections)).encode("utf-8")
+
+
+def bundle(src_dir, modules):
+    """The bundle as bytes, as it may be written, or Refusal. The command line writes nothing but what this returns."""
+    sections = assemble(src_dir, modules)
+    for path, section in sections:
+        if NOT_IN_OUTPUT in section:
+            # the line in the module's file, which a rewritten statement above it can make differ from the output's
+            lines = enumerate(read_module(path).split("\n"), 1)
+            line = next((number for number, text in lines if NOT_IN_OUTPUT in text), 0)
+            raise Refusal("NAME-IN-OUTPUT", path, line, "the bundle would hold the name `%s`" % NOT_IN_OUTPUT)
+    return join(sections)
 
 
 # --- the self-test. Expected values are literals, never computed by the code under test. ---
@@ -556,6 +582,11 @@ _DM = ["dep", "m"]
 _IMP = "import { A } from \"./dep.js\";"
 # Refusals: id -> (code, files, list, refused file, refused line, control files, control list, text the control's bundle holds)
 REFUSALS = {
+    # The one string a written bundle may not hold: the team member's name "Kepler". It sits below a two-line import,
+    # so the module's line (4) is not the output's. The control keeps a numbered parenthesis without the name.
+    "NAME-IN-OUTPUT": ("NAME-IN-OUTPUT", {"dep": _DEP, "m": "import {\n  A } from \"./dep.js\";\n\n// why (Kepler 12)\nexport const OK = A;\n"},
+                       _DM, "m.js", 4, {"dep": _DEP, "m": "import {\n  A } from \"./dep.js\";\n\n// why (see 12, 34)\nexport const OK = A;\n"},
+                       _DM, "// why (see 12, 34)\n"),
     "UNLISTED": ("UNLISTED-IMPORT", _use(_IMP), ["m"], "m.js", 1, _use(_IMP), _DM, "const { A } = __dep;"),
     "LATER": ("LATER-IMPORT", _use(_IMP), ["m", "dep"], "m.js", 1, _use(_IMP), _DM, "const { A } = __dep;"),
     "SELF": ("LATER-IMPORT", _use("import { OK } from \"./m.js\";"), ["m"], "m.js", 1, _use(_IMP), _DM, "const { A } = __dep;"),
@@ -692,6 +723,10 @@ def case_cli(base):
             return "%r: exit %r, wanted %d" % (args[1:], rc, want)
         if read() != b"before\n" or sorted(os.listdir(work)) != ["modules.js"]:
             return "%r: something was written" % (args[1:],)
+    named = _plant(base, {"dep": "// Kepler\n" + _DEP})
+    rc = run([named, out, "--modules", "dep"], selftested=True)
+    if rc != 1 or read() != b"before\n" or sorted(os.listdir(work)) != ["modules.js"]:
+        return "a module holding the name RF-NAME-IN-OUTPUT refuses: exit %r, or something was written" % rc
     with open(os.path.join(good, "dep.js"), "rb") as f:
         if f.read() != _DEP.encode("utf-8"):
             return "a source file was changed"
@@ -741,10 +776,20 @@ def history_case(base):
         if pr.returncode != 0:
             return "FAIL", "git show of %s at %s failed" % (m, CLOSEST_COMMIT)
         files[m] = pr.stdout
-    got = hashlib.sha256(bundle(_plant(base, files), list(DESK_MODULES))).hexdigest()
+    d = _plant(base, files)
+    got = hashlib.sha256(join(assemble(d, list(DESK_MODULES)))).hexdigest()
     if got != CLOSEST_SHA256:
-        return "FAIL", "at %s the bundle's SHA-256 is %s, recorded %s" % (CLOSEST_COMMIT, got, CLOSEST_SHA256)
-    return "ok", "at %s the bundle's SHA-256 is the recorded one (two comment lines from the website's copy)" % CLOSEST_COMMIT[:12]
+        return "FAIL", "at %s the assembled SHA-256 is %s, recorded %s" % (CLOSEST_COMMIT, got, CLOSEST_SHA256)
+    # these old modules hold the refused name, so what the equality above covers may not be written
+    try:
+        bundle(d, list(DESK_MODULES))
+    except Refusal as e:
+        if (e.code, os.path.basename(e.path), e.line) != ("NAME-IN-OUTPUT", "dom.js", 168):
+            return "FAIL", "at %s bundle() refused otherwise: %s" % (CLOSEST_COMMIT, e)
+    else:
+        return "FAIL", "at %s bundle() did not refuse the name" % CLOSEST_COMMIT
+    return "ok", ("at %s the assembled SHA-256 is the recorded one (two comment lines from the website's copy); "
+                  "writing it is refused (NAME-IN-OUTPUT dom.js:168)" % CLOSEST_COMMIT[:12])
 
 
 def _quietly(fn):

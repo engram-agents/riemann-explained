@@ -319,6 +319,10 @@ two imports that bind one name, and a listed module with no file. A refusal is o
 and the construct, and nothing is written. Two modules may export the same name, unless one module imports both under
 that name. It is a scanner, not a JavaScript parser; the docstring says what it does not see.
 
+It also refuses a bundle that would hold one team member's name, because the bundle is published. The tool names that
+one string, and so does its test cell `RF-NAME-IN-OUTPUT`. It looks for that exact string only. The refusal names the
+module's file and line. No option turns this off.
+
 **It does not reproduce the website's current `modules.js` byte for byte, and no commit of this repository does.** The
 closest source is commit `ea000790c626` on the branch `origin/luria/marks`, which is not on main. There the output
 differs from the website's file in two comment lines only. In the source, each of those lines holds a short reference
@@ -327,7 +331,8 @@ the website's current file. The first line of its output is the website's own an
 here has a script of that name in its tree. Newer modules give a different file, because the modules have changed.
 
 `python3 -I -B tools/bundle_modules.py --selftest` runs the planted cases. It also builds the seven modules from the
-closest commit with `git show` and compares the result with a recorded SHA-256. Where that commit cannot be read, for
+closest commit with `git show` and compares the result with a recorded SHA-256. Those old modules hold the refused
+name, so the test compares the bytes from before that check, and also checks that writing them is refused. Where that commit cannot be read, for
 example in a copy with no git history or in a clone without that branch, it prints `SKIP HIST` and `NOT CHECKED`, and
 the other cases still decide the exit status. Exit status: 0 written; 1 refused, nothing written; 2 usage error, or an
 input or output that cannot be read or written; 4 the self-test failed, nothing done.

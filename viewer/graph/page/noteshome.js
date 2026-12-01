@@ -55,7 +55,7 @@ export function createNotesHome(opts = {}) {
     if (p.note.copy_of) meta.push(el("span", {}, [strings.importedCopy]));
     const mark = p.mark === "ambiguous" ? strings.markAmbiguous : p.mark === "suggested" ? fill(strings.markSuggested, "key", p.suggestedKey) : p.mark === "step-gone" ? strings.markStepGone : null;
     if (mark !== null) meta.push(el("span", {}, [mark]));
-    // the stored step hash goes along whenever the note has a step anchor, marked or not: the map says what a hash that matches none or several means (Kepler 42042); a statement note sends none. A step KEY is never passed.
+    // the stored step hash goes along whenever the note has a step anchor, marked or not: the map says what a hash that matches none or several means; a statement note sends none. A step KEY is never passed.
     const hash = p.note.anchor.step ? p.note.anchor.step.text_sha256 : undefined;
     return el("li", {}, [el("p", { class: "note-first" }, [firstLine(p.note.text)]), el("p", { class: "note-meta" }, meta), makeLink(p.statement, strings.rowOpen, hash)]);
   }
