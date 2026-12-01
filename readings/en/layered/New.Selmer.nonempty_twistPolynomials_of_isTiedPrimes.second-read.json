@@ -2,40 +2,41 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "69eb2b216e4c7835120efcdfbe3a7ece8631ae8fe82501cbdf7afafe5f9d08f4",
+  "order": "6c1497234edc3df7ac15e228d33f7ac77ffeaae70e92244471b20bf89fb02c8e",
   "steps": [
     "348accdff7fa02bd2231f5ce1ed813278db16b10e8c7ceb86485c6d9017bcd75",
     "cee46c043f52a5167a06f8fda6d5c990b6762ff5b702497befd8359df0363269",
     "01ca59d55808b99a1a605603e33b002e2871cc68fd2540a61fd4c29a9c146263",
     "16b6cd6ce97c295bb65a4700f7c0b64d773e089626bb2de719fa2207502d814a",
     "b1732c9795e0e05ba92358eee8d0b5aa0fdbb64d729944b4c52caa94bd7d8513",
-    "f2bc565eea02bf0f7585b788e5f0da9fb8fb3e8381599bf7cf67fa0afff49264"
+    "05201dc71fe6d28c234bd0fcf6e0ddf4d50aed628f9827ca7fe75886ec9af903",
+    "480dead600f1da66676236789e42470db1de278f8f95f44053b56fdcdd0eb9b5"
   ],
   "uses": [
-    "7d3cd86a2246f6eb7c15dc3b94947e2f0c99deff9f942c6bfacf064049781e11",
+    "cd71d184db8f6e8afd2e99a6b3a7b57d0286a059c095fc0465601b4b31be36c6",
     "9fac7978ea61c8474527f2bec745419ea52e12a9197da57be5ea70d1e667da4d",
     "eb720efe33fb1109de6a121b7f090e46fec3e24a64c5e9faaea99dbddac92c08",
     "3f42145bbe94badca2beed7ba63dcf0be79413ddf8e7b8d91ea0f25178356213",
     "64d78d729e53f7d44cb5b2a5713a0e8f94f70318f119c2d246a4a817047a06fb",
     "544af6d0e990beb9e0f0b1c62059e84d9ba0173c0748c098845ba96785d36ba3",
-    "7bbe9bd42ce59576d39e8b5a16b1f2dfd631f69100580f5a7b67e339c0ae99c4",
-    "4839b65061876381097cf251a73d92393ec1792048047caf7d7d0c337ce9300b",
+    "537b8cabdaa2a1493f113558e2478cb9368eb337e483bf20497ae73c48f70cf2",
+    "03a87845915b036662c92cefdc238b41701a66ba315e85b28f9509f2a1f8bc6f",
     "0bad066cae4aa7ff372c122d8c68a93e270d8d46eb6954663d43badad0fb2c33",
-    "fb68883e6cc601263e7ffc4011320bda37758cd7ec8d7536537483659b863e01",
-    "1e17fc4bcda54285c4d4033382629ed4501063ca953b72608c12fe392e4fa688",
+    "5e83b9732ed479346b0dfd62a83c32c7f74f7b3e9732af3e07cb463f12257408",
+    "430ccca107b36a890b2c4263cb5e37f7766f59fcd148098d1d19e97e24df3e1a",
     "70c830d35de943fee43e64dc18a56534a0c0d42429d1fafaad8657e1060878e1",
-    "d1f9bf7d8f3ffc9f272bd167b49d4ed6f927d9413edb82d2b65fe29f48d62800",
-    "0df4afdd680342c34e5b1ec59ea845a9f3c0250a4ac029d2b8da46a5262703d6"
+    "1cc3d04c0244496f6bb332ff65796ceb78f719f517024093cce6581f24e51d03",
+    "ace81655dc8484c12670c03c0e083d4b7d64b8d4d9674636b996dcd3308c4c00"
   ],
   "not_opened": [
-    "8d1927fbea458f1afbc99426d70d91bd06489f9f3a17d118957d4c393327ddcf",
+    "adea5d3b521f63677128c8af963e3a78b8893f1640db5f1fdfb18ae574bc78e4",
     "9d66e616c8f85dfbeab3a8801f40fb222c5e630fc5b72bfc3a04ab958cc978b2"
   ],
-  "about": "51e5a979513d4645a8fc0e0c30e4386726f9471586069458dc1dc2ee61d78b31",
-  "statement": "Let T_i be Selmer data over O and Y_k Stickelberger systems, and Q a set of tied primes for W and L with first prime P₀, where trivial means trivial on T_i modulo ℓ^μ. Suppose each T_i has tied Selmer group at Q modulo ℓ^μ of length at most its global plus places term, the Frobenius φ of P₀ and its conjugate inverse act on each T_i modulo ℓ^μ as g₀ and its conjugate inverse do, and v(ϑ(φ) − ϑ(g₀)) ≥ μ′ for each system's character ϑ. Let μ > β_T + 1 (normalised) and μ′ > β_Y + 1, let c ≥ 1 bound the ranks of the data and the numbers of exponents of the systems, and let s₀ ≥ 1, 2 c #Q ≤ s₀, s₀ δ < 1, μ < L and μ, μ′ ≤ L δ. Then twist polynomials exist for s₀, δ and L, δ ≥ 0 rational.",
+  "about": "bd8f6dbdcaabf64523c2455fd6533bd127502983ac57e3fb94bbb2b39ae702ae",
+  "statement": "Let δ ≥ 0 be rational, T_i Selmer data over O and Y_k Stickelberger systems, and Q a set of tied primes for W and L with first prime P₀, where trivial means trivial on T_i modulo ℓ^μ. Suppose each T_i has tied Selmer group at Q modulo ℓ^μ of length at most its global plus places term, the Frobenius φ of P₀ and its conjugate inverse act on each T_i modulo ℓ^μ as g₀ and its conjugate inverse do, and v(ϑ(φ) − ϑ(g₀)) ≥ μ′ for each system's character ϑ. Let μ > β_T + 1 (normalised) and μ′ > β_Y + 1, let c ≥ 1 bound the ranks of the data and the numbers of exponents of the systems, and let s₀ ≥ 1, 2 c #Q ≤ s₀, s₀ δ < 1, μ < L and μ, μ′ ≤ L δ. Then twist polynomials exist for s₀, δ and L.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "f4c38b128e910468cd0ed77c374262dd627ec2bf2b0682653c764e3fd44ad069"
+    "sha256": "a72dcb0f10cfad15a8cd1ec95f3f6d7a613788a95fe643429545be29919da05f"
   }
 }
