@@ -1,0 +1,43 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "96625e2c2dc8b5ac7ee24c8aedc40c05b04692e5038977e1d78155d494ca3485",
+  "steps": [
+    "4e195d094155b37e9403803403068e421945c0bbb38815fe923a9b60e47052cb",
+    "f1b6c3231563734f5e2110bdbdc2af28ee8ed429bdaf9747f0b34816881c1203",
+    "05d59b5b2675e7566c05660a4880a134814f68912c6adfc7d35de697f260958d",
+    "a588083415f7fb6093417636561f497436dd9ec8067ad95a6ae66bfe50b6bbf0",
+    "db1e02a1d69ab5dc4e228a63dc47c304cf4459324631fc960a68a9c1bf720c80",
+    "5dc8ead57c000c3600ee5bcee8976d00dae1c54ba26cd32bda9a2ac9ca7665e2",
+    "702201721719589ba587de34ed5db9001c3842017ef4b664a7f100ad3cca345d",
+    "595e7435dfe98770de6f3a55897e21a4b03894476b540364692f526ce3bb93fa"
+  ],
+  "uses": [
+    "fe293b7481418da1e95611b148b874f54f948a0133f6f96d7730a22bca2a4399",
+    "0fc3e5feec0cac3ef532f8ccdcf515b78d2785d95ac8aebb781267dd419fad0a",
+    "f01f27fa0cd315c0cbd08136e97cac9ad53c83f1f075ee31a1c6ee5f15fd60bc",
+    "004d2ba2943dc25ec4b46dd614586e1d1cf6b1b50f5dac74035937e06a0021dc",
+    "b2eeabcd49f7878bd6582d717e4f863c2022fd1814459040133c7b9cfd7e842c",
+    "f4af542583cc67394cff110715fd20878e71a0ebfc4e6351ac5934c9ef0c7cc6",
+    "403af3c9b96c46ae0fbd2166b56a009500bb99997db680da15bf6deca75a3c49",
+    "773b30d815ec04ae3f8803f633bb8433dcc8c993168f68fe99f08333023dbfac",
+    "612a8cc389e54680ba89f2a39826ea5eaba99923011b953afa992ded328b5496",
+    "13b6b50bb996c665fbef4f49ee504b4a99cdb7d934e0a319a2cdbc91a4af3465",
+    "73492408030f60d9fd09edeaf96c5e915fc4bced672b9d0e9cf0dcdffb0bfb47",
+    "51eaea5794508ca4a04059f4a9c5b5fc1a427d6bbd7bf62c1e8778105bcd98c5",
+    "a8cc40e9382207759f0462504fb78ccca21326ae1ed189dc6fc63963c1f3c64f",
+    "4c13ff41b063b782d915d8531b84043c9f27a3a8f8a486a46b7c47b5fe329604"
+  ],
+  "not_opened": [
+    "b781d4958cd1fd15071b50f67b7f3b5dbef7dd7bb1d75ba3243f1340e1f3632c",
+    "82f6491115a9d45e0750e475dd15a99d8c272760866500421f3449118952a4d6"
+  ],
+  "about": "bc2805d03b747e3b9e13c7ea4080e4d3ddf7feb4ad0bd9686ec9c5936dd06ba4",
+  "statement": "Let O = (W, I_n) be a descent pair, W of rank at least 1, that fits l₀, with residue characters nontrivial at the twist places. Let the form Ξ on U(I_n) be killed by the hyperplane sums at the chosen places, by the theta descent to W, and by the Hecke polynomial at the lift root for a split place w with neither w nor its conjugate a level place. Let I_n = I_m ⊕ I_l, 2 rk W + 2m + 3 < n, and call P the level places and their conjugates. Then for every vector ζ, character b of U(1), g in U(W)(𝔸), h₁ in U(I_m)(𝔸), finite γ with component 1 off P, and datum φ on Hom(W, I_l) that is the vacuum off P, the integral over [U(I_l)] of the conjugate theta kernel of (W, I_l) at φ and (g, h₂), twisted by the character of W and by b, times the matrix coefficient of Ξ at ζ at (h₁, h₂) γ, is zero.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "19f089c8d1ad9c4e6ea9f574e322c06230e658ea809b41f4ac48a08d371454ac"
+  }
+}
