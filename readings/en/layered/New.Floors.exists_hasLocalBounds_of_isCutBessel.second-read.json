@@ -2,32 +2,32 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "bd467face6c331213fe8f2e4749a7bbd9a52dffcbfef1576be5917c4f3886443",
+  "order": "0ea5f028e676d7a1a828fc1015ced008c112a495f2e1ec11cac2433dcbb70129",
   "steps": [
     "08f2fc19f2078737654605c99caaa0a92ac7c6e83cf1728d29e5be73ee169a75",
     "3dfc2045767eda649c9daf82de4e17b78f15a0ea651522b16a55c4dbdd96de70",
     "2ca31b3c82f537339c157ff50498f6254f25b82ff11144e1bd0ed34a6f98e1a0",
     "2b9fb22c6238d6b718b4011e1ea2e4803490f54c412e96f50a100be6c64c13bb",
-    "b19eaec343b304484d9a6da22961dfc0843ee11a815db4956fcd5e3c97998a74",
-    "fc0cbadb74e58885a51d62defafaeed3635c5a4c06e0d071991b994e76ea9476",
-    "9c67af7b665881799e73cac371216e439cda75b4a0ab9f0141e6ed9e1c55cacf",
+    "2c102a69d454fd2b44440c4247c4c578fc1000f0261b22c2f1ed03323242cd37",
+    "b18eb0cccd99431e3b37cf21c94e62b868dda2c652e782fa4fbe5473a31b4bd2",
+    "da185abafb77a4d0fbdbbf00f37f186c08131770f0a773eb8c22eb99f180e03d",
     "addfd92595cc55ff4a7009097715fc91d945f7f89ea51a3b1051b4d77ad4fafa",
     "72923932248867dec5375e4e511a8a1350d24193315b8e7a35400f542a6c146e",
     "8449ad6a7c82fd6ada15a9881d35ba78dd8db3a2fe06691ed2daa05ef285d9ba"
   ],
   "uses": [
-    "dfb7636a616fd7363b729c3136f0547d45e2b1264406bc326d2efe6a4fb895f5",
-    "2aad725b5c3ab00004fa9f42783c6d0345fae5e32bd6adf1fb7e0eb5c779f1f6",
+    "11d31db6abc8d414a12213fa23f0b6b7906d9ac21e35cb7fcd7c146b22aae94e",
+    "a1f24b620834ec681b8bb7c71c85610fda41df2ed2dd52d85f5f5144ab74d896",
     "677d1e935e8b0c8090d611d00d9fde907cbe2ab64a1a98eec8a9d61f4a276beb",
     "6b186773832cf3aaf4e1e830a1e8cab5be8b03190e52f22377c306e57a0f9003",
-    "cba0712dd70992399d740864a92a2179a4b0e6a715001e1b690bf7d6ba8851e5",
+    "72dd5fb35bebc65b4fc7d8bfed65830f67d0a22be7d1ffa28c84d4dcb73fb19f",
     "a685994211804bce168a212aa5e7f79504192824c6a2a66a8a754662b08535f8",
     "a7fe5507cbe156b03f946f04ea3a431c7ecd89897cbea9630348aa81472afdcd",
-    "651e19c2280abfe91b680ef92db41dc81c68cf52e1c247bdce7a44ec69435f6a",
+    "de5d70154fb3b3e29751d8e7286dd9649264e1fd8ebd76874974a8ea94ac6f34",
     "74c7e647d74c8b1b30c8f6959a9a9604551fed6f6722dbcc3262ac1717bd8ed2",
     "36b1337ede0f960062ae835b1d02406887c17f65b833f47de3037e6d2b3d2c84",
     "070430dca2c5453a563cab74f78f00bfd4aa296801c19b341a294fe7ce487541",
-    "04770ce0fc8b7b18b9c7c693d461defb85c69da04a738ea95d290ce4597e0a28",
+    "30d24e39a1cc4531210f1c8b3a2f3c6366b6d3db97ceb216c9a63668de1fc215",
     "5f5cc8252000f77daa428f6643cf9ff944d17fded0dfe00c9c3de2caac94cdd1",
     "7b9cee5fe064c7d4c70f5648d774adc9f3108f4ca143dc4c7c2bb9fbd620e390",
     "f1fc2daffdc82c1e61f2fe4aef741158c803cc4820cb96a02c125648e8258026",
@@ -39,13 +39,13 @@
   ],
   "not_opened": [
     "38b06cc59d943c33fcfc6e68cb8976717bde55acc072117273f8c363e93cba9d",
-    "2eb6f1722cc892262b0a644a3a5ce8155e30928e08140afa971c7e43acbf38ab"
+    "e225cd7c309e07da920df449d34888b30a5460eacfc1852ff3049fbe1a528e66"
   ],
-  "about": "96fd5855b2eb873223b54d4c722fe17396be2431128940c2de83e16d80792914",
-  "statement": "Let 𝔰 be a shape with ϱ hyperbolic planes, n = ϱ + 1, and G₁ of rank r; let I be a nonempty finite set and F the cut of W, ℂ^I-valued functions on G₁, for an irreducible representation of U(k), with base b, decay rate f ≥ 4000n, box radius ρ and exponent s, where ρ, s, b satisfy the size hypotheses of a real place. Let deg > 0, let the matrix coefficient of W have squared L² norm at most |I|²/deg, let deg · Θ ≤ b^(4r²) with Θ the scaled volume ratio, and for every T ≥ 1 let deg times the volume of the g with ‖g‖ ≤ T be at most T^(9r²) b^(99r²). Then some forms J_i(p, q) on pairs of sequences in ℂˣ have local bounds for b, F and deg: they form a sieve system with bottom bound (1 + b⁻¹⁰)/deg, and the top form J_n compares with normalised orbital integrals of F.",
+  "about": "3d104dea5dcc2389026088a98a95f1a7bc924f7f8e2ce3f850d526c8bba68def",
+  "statement": "Let 𝔰 be a shape with ϱ hyperbolic planes, n = ϱ + 1, G₁ of rank r; let I be a nonempty finite set and F the cut of W, continuous ℂ^I-valued functions on G₁, for an irreducible unitary representation of the k × k unitary group U(k), with base b, decay rate f ≥ 4000n, box radius ρ and exponent s, where ρ, s, b satisfy the size hypotheses of a real place. Let deg > 0, let the matrix coefficient of W have squared L² norm at most |I|²/deg, let deg · Θ ≤ b^(4r²) with Θ the scaled volume ratio, and for every T ≥ 1 let deg times the volume of the g with ‖g‖ ≤ T be at most T^(9r²) b^(99r²). Then forms J_i(p, q) on pairs of sequences in ℂˣ have local bounds for b, F and deg: a sieve system with bottom bound (1 + b⁻¹⁰)/deg, and the top form J_n compares with normalised orbital integrals of F.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "15147cf48b96eb8c5b28c9357870ea15e81cb98a78b690849e4b20bb3005b8ce"
+    "sha256": "42307053645a52858aeb73b5fc2c279bdde22ea0cb47ecca5460d5aa41ed5739"
   }
 }
