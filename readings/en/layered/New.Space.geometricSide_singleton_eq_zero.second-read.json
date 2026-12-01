@@ -1,0 +1,34 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "51719931b95334ee56cf964e5ac0738dd1b71ace2045c2762f5045698be73a61",
+  "steps": [
+    "1fb6eade65275d3948a4a37686fae10a05311ba44a1d9e737b83061eb686ff02",
+    "b5b720229cb8a573668480120a87a6fad7d4af570dcba9f7486f09b15a1b1fd2"
+  ],
+  "uses": [
+    "49942ff686bf69849deaf1a0044d3fbc2da218cfdd2ae88ca1b00a72225f72bc",
+    "408b94de1447ae8f0a13c8259949371c8cd89f433b72b2c5471281c47446dfac",
+    "1aac08bd33c818c7ba9d6100cb46fa75cca0c3e12a1bbf400caaf59889f9cc73",
+    "ca55dc0d98189c6abec93c14bb322eb0352bf71da9fe3a50e7e6f9c5569d8539",
+    "4dbb9bb4d8fcb2158dca58d7cadd979f71d928f2c6bbcb756f0101d4443cfd82",
+    "af29680e5ae6d9598b30d31a0304ac231bbc01e69b9045666ffe27410a792ddf",
+    "3366a01b5baebe459599c6d3f82c784e2a9dd7acd3b6c95234123833cc5a178b",
+    "aff3743b27fac52f7ff5a2579d3f2df4018ac5560b67098454ed38e7822cff87",
+    "8f2b37466c37be691e32c7dae9bfe672f3456e8b4600bd2d96515c0fdc9bec4f",
+    "16664bc9962d3ee6a63fc680ee68735d81bfd9f815354c7f3a51bc040ade7dff",
+    "a82542c4adad5568b054ced750bbec844ea80e75d8904e63616b394180b26d8c"
+  ],
+  "not_opened": [
+    "bb6357d680a3019a53f958727c18807ae2d6cb69fc7e7f38f926be46c290f9df",
+    "c6ec90e997bcdf6b0ba87061905fe35119c1e60d51fc80e2653972bbd9ee26aa"
+  ],
+  "about": "7a4cbbfad34ee0b106cae4858baf9990d235bdf923494af0e0cfba58427f80af",
+  "statement": "Let V be a hermitian space over a CM field E indexed by a nonempty finite set n, and k a cusp kernel of order B ≥ 13 |n|³ at the infinite places. Let w be a split finite place and w′ a finite place, let φ be a test function on the finite adelic unitary group that is cuspidal at w and such that at every point where φ is not 0 the component at w′ is integral with 0 a simple root of its characteristic polynomial modulo w′, and let R ∈ E[X] not be irreducible. Then the part of the geometric side given by R, the integral over [G] of the sum over the rational points with characteristic polynomial R, vanishes at φ.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "b5c093d1e2c452bec3debb60b10569616518b1a35b18da9b9adf2371a02653d4"
+  }
+}
