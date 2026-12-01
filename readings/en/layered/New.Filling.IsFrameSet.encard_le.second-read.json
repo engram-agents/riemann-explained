@@ -2,9 +2,9 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "89bb803a7c4b8e2ced161faf909169f6e107020f90ee65c3fe6c0f81c52322fc",
+  "order": "bba596452a07c435c9bd24c94913169764940c9647deefd7b0b9e19ac6d743a6",
   "steps": [
-    "39e31796244fba2d141a4dc115c9787c2bd80d8779e2ba780cadfeca9e27dd53",
+    "125aa7f4e45cc93b6ae0ec69dceaa742270c7a157353c62a98c3e366bc1d302f",
     "a818348da47f211996b1c87db9ff24737dd2ee83a5cc33dd083e89d9fc7958d1",
     "f055f3b91bb3d105280c5b07998523f2f286f0915ebbb2de954134a232ae903f",
     "d16acf0b3562225d2110e7a5294d239141fa1c8e55c1616a5bef3c28c518bc76",
@@ -19,8 +19,8 @@
     "cf7f91305bc63d7bd6f69193bce26b74825558e70cbe99efe55e42d0a81c727a",
     "9d0843087474a0c2d9a89e530b46cc92c9d1190f9572de9732d10f29ec38c5d3",
     "fc10acd376df1e1b65e710e5b08b73474b7fdfd07aafae62194bc02a3692dd37",
-    "65da046c99e3545fabe7d9adb220053508b8a1e2592382eaeeac3ea4839578d7",
-    "d83b3e0acd836e22fab0c7948b6184866432831c068ea76ddbe6eb3b46782d6b",
+    "df2a6384c1ff4193c63e4066be98f4de2db81b6bda2e41309ed42d7ef909b411",
+    "f374cb9409844162e9d3d253dd2ca5dde1da53dcc342fd65f640e9d6518cbfd3",
     "334fe78aac4d3307136da9257714b3e6d018deb53e53627e7bd06743a113f7e9"
   ],
   "not_opened": [
@@ -28,10 +28,10 @@
     "7624ae96456afbe64ecefe9a68890f595ad042d3112d21f9b6eb0438a33ad012"
   ],
   "about": "df49eb5f2c81209a79d992ee9612333ed6fb4f537af18c92fb16cc60dae3a746",
-  "statement": "Let E be a CM field with a primitive 5040th root of unity and f infinite places, and S filling data of shape 𝔰 over E with S.IsAdmissible and size parameter b; ϱ = 𝔰.ϱ, n = ϱ + 1 and k = 𝔰.k. Let c be a class and B a frame set for c (S.IsFrameSet c B) each of whose terms (c′, γ) has a cell rank j ∈ {0, …, ϱ + 1}. Let r and l be whole numbers with r + l = k, and L a lattice of rank r in S.classLatticeX₀ c with discriminant r L at most S.discriminantBound = b^(n³ f) and L ⊆ S.termLattice c c′ γ for every (c′, γ) in B. Then B has at most b^(2000 n⁶ (l + 1) f) elements.",
+  "statement": "Let E be a CM field with a primitive 5040th root of unity and f infinite places, and S filling data of shape 𝔰 over E with S.IsAdmissible and size parameter b; ϱ = 𝔰.ϱ, n = ϱ + 1 and k = 𝔰.k. Let c be a class and B a frame set for c (S.IsFrameSet c B) each of whose terms (c′, γ) has a cell rank j ∈ {0, …, ϱ + 1}, which may depend on the term. Let r and l be whole numbers with r + l = k, and L a lattice of rank r in S.classLatticeX₀ c with discriminant r L at most S.discriminantBound = b^(n³ f) and L ⊆ S.termLattice c c′ γ for every (c′, γ) in B. Then B has at most b^(2000 n⁶ (l + 1) f) elements.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "f2aabbd3a0c7eb8f62054194baa191fc08c3cb70b24464979c1364ec8b6248cc"
+    "sha256": "ebe9b69a39e88bf07869140e7d84a6932ed370d09bbc0f76544ad2573c0bf78c"
   }
 }
