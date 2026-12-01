@@ -1,0 +1,38 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "a5040b04bb9b94107d5801d1fbac2d1db6d6abdc6634a96fb79f1df91961d9ab",
+  "steps": [
+    "a8c2b8278352f1de56524ab2f8f3531b7ed9d79cb81b15cd52ac4ab143b5b662",
+    "6514db68dc94a01f817a784e0a6273a2aee4b1860de91bda36a60084414bd060",
+    "94f87817e7f16fa96d72f338d08ef467d5bf9cb5f62683d573e542973fe5db4b",
+    "bccec75156e75d144a759cbf9a1b11bb177fea998081bed45bd5d6579746d5fd"
+  ],
+  "uses": [
+    "49f09da7f448eb97d555cb7cd21b51c3ae9a55dc761b95f69488516dd8f52cfa",
+    "f265833e528128b0cc741a4ee01467135b2a8b8837b54173baf5a4d8bf8f1a8e",
+    "0841db9ca7d92484202201b4e44a1520b2e13576ba43ab94ead8781fe74b6b87",
+    "68472102f08762fb39d1c9f9b4e82c9a420d46bdf9f816a92f77906c905ced90",
+    "519453996a065051807089ce9a3538a4cd2bf390fb134e417babff7a2cbe2a5b",
+    "3b1ad48f94763d8e48bd44718d218c72afb7470f489051dd2a438ec7a36bb434",
+    "386b33ae2769f03e1dc370e349fda8673a286ccdf567a5873fc57260d27113b0",
+    "2150faae264cb91fe96d4f6ba7fb1324ea4bae5c80b98b52bb72453c08d8a66f",
+    "3e3c1b278ef828a6a2019e8118642d5791745ed6488c861920cc83ea02359326",
+    "ff1357a6afab2ceda31736c453e4cc7aa6defe20a6e298424dc8ddb279c3dd5b",
+    "966d2537b92f46e8792a4d1db9a04e535ebc00f28df977c170cc746c59350083",
+    "79c4c6434790a8e89eefc820cd2a44d362a7317678a8d3507e48e2ee9e946b2f",
+    "ae67c00c81c52a2242df9631ffac57fa52f8e5a989a8f2a2c8ead33c0b077188"
+  ],
+  "not_opened": [
+    "b37e74f6ecb3528be460da8ec9ac842971bab542b8cb6ff0a5f789680302ca4b",
+    "72954211bfbf5f76f0489b20e388bf3caca3acb893d027374da04ba9c54c7de2"
+  ],
+  "about": "e58de68e5cb04fe0e27e1ac442fb796320f7d0d58980535153226ef20be6b5d4",
+  "statement": "Let 𝔰 be a shape with group G₁ and positive summand indexed by κ, r the size of its matrices, n = ϱ + 1, and Z a complex n × n matrix. Suppose 8r ≤ P, 0 < c, and every Y within P⁻⁶ of Z has c ≤ gramDiscReal Y and IsBoundedInCell Y P. Let V w : G₁ → ℂ^I, I finite, for the words w over a finite alphabet L, satisfy HasDerivWords V Λ, with 0 ≤ Λ and |L| Λ ≤ P^44; let each V w be measurable with ‖V w‖ left invariant under besselS, and let K bound ∫ ‖V w‖² for besselQuotMeasure for every word of length at most 2n². Then the integral of ‖V [] (gramSection Z · (u · embedH h)⁻¹)‖² over the (h, u) ∈ U(κ) × besselU0 with ‖u‖ ≤ P^20 (fixerBall), for the measure fixerMeasure c, is at most P^(550 n²) K.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "22571c04a398498bf4bb54b8f019868ac284de449409b6f90698b69d0a3bd6fd"
+  }
+}
