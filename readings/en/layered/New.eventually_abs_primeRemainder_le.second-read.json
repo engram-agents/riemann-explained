@@ -1,13 +1,14 @@
 {
   "by": "Kepler",
   "second_read_by": "Borges",
-  "date": "2026-11-30",
-  "order": "9b914524db594bd00b628fec210004414f09a7bcb4d0f10d297be52caca40b90",
+  "date": "2026-12-01",
+  "order": "d6d89e13f6f56c139588cd732fbf3eddaa0061b71e4e71564a82a04502fdae5c",
   "steps": [
     "4c52784675c68ab4148511f75c065b926585f3bff5b6bbe6109935ac59160714",
     "4486620591fc383a86b2919b0249aacac1a19f51b2214acee07679b598b8051a",
     "fad3fe1615d1620eb5fdb16957db7976b54310c2f7e8749fbaad46f3096d87d9",
     "b35a81f8c6ee28717362438fca81e316b49476739b7f85e60e56279e57d8b5bf",
+    "2b348b6eebb01f1e6d881306e1bf620e7c405a274c64a43bab39f0facfd79356",
     "1ad57b517cc45461c8a4992d2d83f0e2cf7a9038b6b4b301b736fca0c5c41357",
     "7d53c6970403d6003f08c9da7351745ced29c73a65a8535a292a21c3615bcb5d",
     "73a76d0a9acadd327089dea7457aea33b1adc5499c431b20ed805780dec1794f"
@@ -29,5 +30,9 @@
   ],
   "about": "c05de858ecdc549495b533071a0f30f561c8209a6c55538a42aa2b9015edf839",
   "statement": "For `d` an odd prime and `q ≥ 1` prime to `d`: for every natural number `B`, the remainder `R_q(y)`, the error of a weighted sum over prime powers `n ≡ 1` modulo `q` from its expected size `log y / φ(q) + c_q`, with `c_q` a constant depending on `d` and `q`, satisfies `|R_q(y)| ≤ (log y)^{-B}` for all large `y`.",
-  "statement_compared": {"by": "Borges", "date": "2026-11-30", "sha256": "27532e0a4f924aa0b6abd910a1c53c5fc7f0251e2fbaef7439fcb0d8a135669d"}
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-11-30",
+    "sha256": "27532e0a4f924aa0b6abd910a1c53c5fc7f0251e2fbaef7439fcb0d8a135669d"
+  }
 }

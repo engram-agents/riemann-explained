@@ -17,9 +17,10 @@
    1. By the transform of the remainder, the transform of `R` is `(G_q(s)/s - c_q)/(s - 1)` for `Re s > 2`. {lean lines 221-223}
    2. Since `G_q(1)` is real, `c_q = G_q(1) = F(1)`. {lean lines 223-223}
 2. The Tauberian theorem, applied to `R` and `F` with `A = 26`, gives `|R_q(e^v)| ≤ v^{-B}` for all large `v`. {lean lines 224-226}
-   1. `R` is Lipschitz: `|R(v) - R(u)| ≤ 26 (v - u)` for `0 ≤ u ≤ v ≤ u + 1`. {lean lines 226-226} {ai}
+   1. `R` is measurable: the Lean unfolds `R(v) = R_q(e^v)` into finite sums over `1 ≤ n ≤ ⌊e^v⌋` of `λ(n)` times powers of `n`, divided by powers of `e^v`, minus `v / φ(q)` and the constant `c_q`. {lean lines 225-225}
+   2. `R` is Lipschitz: `|R(v) - R(u)| ≤ 26 (v - u)` for `0 ≤ u ≤ v ≤ u + 1`. {lean lines 226-226} {ai}
       Why the count is smoothed. The sum in `R_q` is `∑ λ(n) (1/n - 1/y)`, not `∑_{n ≤ y} λ(n)`. The smoothing makes `R_q` an integral of the unsmoothed count error, `R_q(y) = ∫_1^y ℰ_q(t) t^{-2} dt - c_q` for `y ≥ 1`, and so Lipschitz in `log y`, which the Tauberian theorem needs.
-   2. For all large `l`, at every `s` with `Re s ≥ 1 - l^{-26}` and `|s| ≤ e^l`, `F` is complex differentiable and `|F(s)| ≤ l^{26}`. {lean lines 226-226} {ai}
+   3. For all large `l`, at every `s` with `Re s ≥ 1 - l^{-26}` and `|s| ≤ e^l`, `F` is complex differentiable and `|F(s)| ≤ l^{26}`. {lean lines 226-226} {ai}
       Where the arithmetic enters: only here. Behind this bound is a region `Re s ≥ 1 - l^{-25}`, `|s| ≤ e^l` free of zeros of each `E_ψ` and of each twisted `E_{ψ χ_K}`, with the bound `2 l^{25}` for the logarithmic derivative there. The exponent `26` in place of `25` absorbs a constant depending on the number of characters mod `q`.
 3. Putting `v = log y` gives `|R_q(y)| ≤ (log y)^{-B}` for all large `y`. {lean lines 227-228}
 
