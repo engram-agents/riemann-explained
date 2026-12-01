@@ -1,0 +1,32 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "dffdd48eb53b097145c019e06762af8042b1ec817a5da170c39bad1909c7f8de",
+  "steps": [
+    "27e876bdd26f2a234c4330ffece5348adee284fda31b1e21a1ca6c6c4f13964a"
+  ],
+  "uses": [
+    "b1c1d42e55faf7e7d186fc05d9a837038482a782c6d0e32a9b5b7c080866c7fe",
+    "381dbcb7119ee62a4fe246e916545362ab7f1f3c40bc5555f7a7c7c2b6223081",
+    "d0e0977493f56144edc01cfeef74f0c1ca40c3a4337b8dc7dbc7d3138e1935d7",
+    "51ced2222c7f1661a70d57f981905a47e4506b1af21933ddf20400f8f10b8ee8",
+    "fe78b15585d5456db49dbe89e10246f3c73419911c4852d046d150638fc13472",
+    "8c6bf7617ffd944b10fa3258a24c141be79a7e03a0abc52eb610407c9434918d",
+    "38c42cfd7e610aa4c319d7ef6b636f3bf6045e1e0db1b83995a716b88df9e680",
+    "9e0b6d00007c298a64383dba966eaedcf8eefb367eed435802ba19214789a7e6",
+    "2b10f2df13c1df9ce5c8e23770351c2763d7f15de1e003587769e715daa3e4a0",
+    "814c17d37492260c6ffc4940b6bad9277a30ae879397daae6bdc2dae50625d4d"
+  ],
+  "not_opened": [
+    "30c217a2a4926ac0d26a0bf74791e7b64dec865b9b5915b43d16a2b3d712e499",
+    "112a07e8b2a2a60c76f3de7ab5264da0768c941282edc253b8b97e6a6891305e"
+  ],
+  "about": "8f61f5ddecaf5acdb8a938cf421a7cd8723a388028205d9f8a1d14594ad761ab",
+  "statement": "Let n ≥ 1 indices carry signs ε_i = ±1, p of them +1, giving U(diag ε) = U(p, q), and let l = 2λ be a Harish-Chandra parameter with gap 500 n³ + 10 n⁵: distinct entries of the parity of n − 1, and |λ_i − λ_j| ≥ 500 n³ + 10 n⁵ when ε_i ≠ ε_j. Then (a) the formal degree deg_λ, the reciprocal of ∫ |c_λ|² over U(diag ε), equals Weyl's dimension polynomial at λ; and (b) for every u ∈ (S¹)^n with distinct entries, (−1)^m Σ_σ ∫ deg_λ conj(c_λ(g⁻¹ diag(u ∘ σ) g)) dg over all permutations σ equals #{σ : ε ∘ σ = ε} times the conjugate of the character of U(n) of highest weight λ − ρ at diag(u), ρ half the sum of the roots e_i − e_j with λ_i > λ_j, m the number of pairs (i, j) with ε_i = 1, ε_j = −1.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "69ab7cd8e0278c4a9b013d751632647978fc9fd205473ce34f1ecf05b7139a1b"
+  }
+}
