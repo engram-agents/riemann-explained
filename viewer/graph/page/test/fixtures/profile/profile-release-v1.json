@@ -46,6 +46,27 @@
         { "star": "Demo.strip_symmetry", "added": "2026-11-25T19:30:00.000Z" }
       ]
     },
+    "maps": {
+      "v": 1,
+      "maps": [
+        {
+          "id": "Demo.hidden_helper",
+          "destination": "Demo.hidden_helper",
+          "name": "A private lemma I keep returning to",
+          "stars": ["Demo.hidden_helper"],
+          "created": "2026-11-26T20:00:00.000Z",
+          "updated": "2026-11-26T20:00:00.000Z"
+        },
+        {
+          "id": "Demo.zeta_symmetric",
+          "destination": "Demo.zeta_symmetric",
+          "name": "Why zeta is symmetric",
+          "stars": ["Demo.zeta_symmetric", "Demo.gamma_never_zero", "Demo.hidden_helper"],
+          "created": "2026-11-25T08:00:00.000Z",
+          "updated": "2026-11-28T08:30:00.000Z"
+        }
+      ]
+    },
     "opened": {
       "v": 1,
       "items": [
