@@ -1,0 +1,38 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "3f4020d1ffcda44c5022633025a8b994fb9b35734f68d003fe743d9be04d2dbc",
+  "steps": [
+    "7af57ed7faaa1e90063c61db1c0d22154528b625cfe6ea26f61637381d7d71f7",
+    "c3200f5c60d67481e834c81407732d758ea778e0dcb0a2a04b83fdef511ec2a1",
+    "21a3ee149c8bc1f6a51026c93970fefdf6068db2ba1e7e3f54f9c308e468e99b",
+    "2022570a077d1e1ba91dc69ea39b44df3f2e860b8d75e353b0446e3796abe073",
+    "c24017bbc39bd65ae64db99a275bd1a4b7501ea6b7e2f9ab31168ce24d0f974a"
+  ],
+  "uses": [
+    "fc02fb3b97978c86d21bd2f2546c320f0a11ef8e83748a4844baf6bf24a26c3a",
+    "c39c33c1e3bfc0d5bca1cb931e0499c035672c044261164dc2db95dc2f455f0a",
+    "fe01d512b7e81bb008e7e6ea4fd8b69d0f02a5b485fb1710558e4cf8718960ce",
+    "7aa0343c38dfe9c1980c5dc2cef615c5927632069701f8d17ba5740e84b6a470",
+    "f2a9bd53f4f292a00b0bd643a64bb6098a034dd881a2f973df38b0c1fcc27934",
+    "37022e7a5318d2797e1347fac8f8fbbab3a3768533f2ba21067235b359029f82",
+    "a15377e5fd7a3540800e72183291b208393b5d2b1fc15d309dadc79a8cb2562c",
+    "d09f6d5ca989ed3a37e650680623612f3db984b23c121cfb7e478186fbf2d4e2",
+    "a5d8b074444d626ad9edddf9e3803d8f8cee1cfb3ae5283fd3216e8d2853757d",
+    "693a248527e87fca3d0290cb8ad76799516a63f5f6d089f4e4cc2dcadd6bed9e",
+    "03c0779b8643b2f010b0dc90d8d5d39afe86bc0467ab19b442829e1ce212afe9",
+    "0f177bfa49b973257b1068d98b9ef48396d19d01456627ba597c1c9e7d0fdb0e",
+    "a34fc94a2df6c3127392a03c2c7968f2015ad11af0ceb12c011fc8c08d990123",
+    "7638956b615e244dfc5f8e9f86d1a1414a95be458700febd2f537cb058f846dd",
+    "12f0d3da80472fbbefdebbb703a96e25b5d48b9657015e4c4bb96d617ced0378",
+    "e784f336586426feff20731e98a211a30e725e2955aa370f1d330fb3863da522",
+    "3d34b15cb2bbcdb2e9ec7e0cbae278d606930d61ea451cf43b28ac8c18d1df7a"
+  ],
+  "not_opened": [
+    "adf0c19ad4379eecbc11cadc831c17ee736c8201b54eccd34fe23733ad1dcdd8",
+    "7d3e085774d0d892fa149aeefc8d20955e27f50ca25a8f80c4d5ddd1a132ef8d"
+  ],
+  "about": "a71c6a4e21afd018d8923393b0211f681b2258273704d6ed91027ca937263705",
+  "statement": "Let E be a CM field containing ℚ(i√d₀), with base infinite place v₀ and CM type Φ; r odd; ξ a representation of GL_r(E) on a finite-dimensional ℂ-space; naturals l_1, …, l_r, m; q_σ integer polynomials in r variables (σ : E → ℂ), with q = genericSchur l at Φ v₀ and (−X_0)^m at its conjugate and at every other Φ v; 𝔑 a neat level. Suppose tr ξ(y⁻¹) = ∏_σ q_σ(lower coefficients of ∏(X − λ), λ over the roots of σ(charpoly y)) whenever charpoly y is separable. Let φ be a test eigenform of level 𝔑 with coefficients in ξ and Hecke eigenvalues θ at the safe places. Then for every j, θ occurs with parameter Σ_σ deg q_σ + 1 in weight l_j + m(r − 1 + r(n − 1)), n the number of infinite places of E: every combination p of tauHecke words with p(θ) = 1 has a Hecke multiple b p not null there."
+}
