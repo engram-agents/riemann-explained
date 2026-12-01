@@ -2,20 +2,20 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-01",
-  "order": "cd508ededc35f82de8479b03d00d2834d3e97f2a6d33b637008a536c8ab3b83c",
+  "order": "0309c9aca277a6f1b8845cd82c78715a814dd32567bd13e120c10d9e0a0f864b",
   "steps": [
     "0eb62f7100aec46a8cd280bb07d6b9f189fb8e3b0803de9593fa4b26e5d9f9bb",
     "f184cdd2feb310ea5c438f17dd1e1cd61ab624f5deae3d28fb4426598d55d893",
     "a60d38a201bbbfe5ec519599ea8c3ccf19b60d6a16c42716dd3a72136a625a03",
-    "c0cefd2698998c4085fea79cef8daff7d8eb90aa9388b3473d549a87d0be2dcf",
+    "453971e96530724d6529151c573ee6bde9c3a6bc7538fae9af8a038a88eb1e22",
     "0d5c2e50d921f477213c667f39b4c117843ba485279fc91cb6674afd9d1a6d19"
   ],
   "uses": [
-    "316f81e83885de1229215ae4f1b3ad93fadb2bc28be93d5dbdec805ef7d43e33",
-    "0f7a6821b91c45c608b2ba6e48b0ceed897e71526b2bcb71eda0e546424a7a19",
-    "bb637374c782e89c38c640fe23e0ba618bf3ec93d461cd686d89ae4d050a04e2",
+    "f3661d724f0c1483759b1a6216db198da132e4fe7257a8b680eb3719d2b4ee73",
+    "5d1b106b89c27b58d7c7e1e6b75ac0159ea864c06e1effa9905a2a466387a9f3",
+    "2652eb1f1608205a818af138c3b915e250cb945015689516c6939455643f78c8",
     "8ba5e6375af84505028eb374c67a4f4a5cbe8f3a6934c7f2f3aef808dab589f8",
-    "c3d881a236c63bfddccfcb71ecb9f7d7618a2d732d561b230226e21f37844c76",
+    "967458b5e31d5089bf7a66f01a0ad3615c0b14b3eb5b87b0754f79d85f91eb65",
     "70ca636e295153f637e752f79a7f8354854aa561014c4e8f2e929f37f15ccd8d",
     "ae8e9a790398e35f344a33c20b03ed34ed3bae1e1165a05b5d52ffabb4bbfe0b",
     "004994db78ee014a2109a7651f2aa81ec1fe783b18169311d735c45f11825b37",
@@ -25,7 +25,7 @@
     "b2edb86b896d19de212d47c57beb66e2c12149e872d5d79655e12be8094697ec",
     "8fef231658c2112f45f57779cf5393159f98b549ace95bbcfb4f303c7f8d5803"
   ],
-  "about": "847f56b2d1334f6e0df1f24146f80f850817f2944c611abe1ea1ff434c10367e",
+  "about": "7c306e1d1b45ebf18d748ffbfad495e167de5b533b315b506e8967ae024439a5",
   "statement": "Let E be a CM field, ℓ a prime, O the integers of a finite extension of ℚ_ℓ, S₀ a finite set of finite places, g₀ ∈ Gal(ℚ̄/E), and T_i finitely many Selmer data for S₀ and g₀ of ranks n_i. Let μ < L, V_i(g) hold exactly when g acts trivially on T_i modulo ℓ^μ, ϖ a uniformiser with ϖ^m ∣ ℓ^μ, O's residue field have more than 2 n_i m + 1 elements for each i, and Q be a set of tied primes for S₀, V, W ⊆ Gal(ℚ̄/E) and L with first prime P₀ and data ξ. Then some set Q′ of tied primes for the same S₀, V, W, L and P₀, with data ξ′, has #Q′ ≤ #Q + total(Q, ξ), the total being the sum over i and 1 ≤ k ≤ m of the lengths of the tied Selmer groups of T_i for Q modulo ϖ^k, and for each i the tied Selmer group of T_i for Q′ modulo ϖ^m has length at most the global term plus the places term of T_i.",
   "statement_compared": {
     "by": "Halley",
