@@ -1,0 +1,38 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "74e5d732f55c07ba7ae94c4016a0be88668dba9c545597fb87032e48ed83cbca",
+  "steps": [
+    "2fcab1cfc8f8d06572be2b670afe0f4047a0ab3998e1f863213491cd94101292",
+    "c8182db0ef8d2cdb01a8369e4812a79d7c84551f046a9c99ab9dc693b006c4cd",
+    "368c971595aaac7cc0448e79fe0e1f62ab95ec5b8c9d9c5963133b47d41882cc",
+    "ea71df03b8c80c688ce5f8357bbf7a4d4e60c6d43ba699d13b7da6332afcdf06"
+  ],
+  "uses": [
+    "1d8dbf95a92a35ecfda958b2ae9b74363b5cb7e5130b0c361ff5d200854d1db3",
+    "9bb74896c1d710d6f908c6491e479325de9bce0dc0c70adc3078ec71d1c4088d",
+    "1aadbdb9990e088c8d63492b43821fd2327312e254115903891e9aeb4de50485",
+    "62ae98e175a311af2542e6ffa99b97ffda8e2c5fc5c373d81d9ed8668fad1923",
+    "20611ebf190df56cd8c96c6655717b5fa577024feecdb3ab82722d737047808d",
+    "0706ac1374637883df2a93db1145599681909c2fb479c57f5ee8e1a2c72c4323",
+    "046273a741773820f66090e67bb30cc4281994b0d007e1c2d0a1af73c88338fc",
+    "cb7ecd8ec36f7c60f050ae02b827c80d4e6fecb9e1214e90985876c6ea2711dc",
+    "8e29d81e248ffa82a1a22a6c4f328845a9a77ed051e83346d79f9eaa9e8c2046",
+    "7d65fdc577ccb6c10ef0e340572d1deff0ff51ae48d12d460db165e9a8010c59",
+    "a7618135c0774d6c09374d304a08c88e01d087524b72ca10fa6ac7c13dcef1fa",
+    "9d6685599943239ce55d0348f77dca2b7981224702757b169c6364c77279c68a",
+    "8930fc29a5bcca98c227142c20df1b6492d5808d2347a4dac024d1beb069649c"
+  ],
+  "not_opened": [
+    "68962d6bccb09ce1b2c6b4df04843b4a681d5232d4310e594e43acfff8686428",
+    "afa3241ef1499749494b7abd735c689a24e24c3a53e2ba44c61319f647f8edf4"
+  ],
+  "about": "085f304d4cf5762d9ced60cfdb654886d43c3eedb6947ebc412008140bab4b10",
+  "statement": "Let D be base data on a space of rank n, c its stabiliser common multiple, Q_j (j ∈ J) auxiliary places off the base level with ℓ^ν ∣ q_j − 1, 𝕋 the Hecke algebra of level Q, and χ a character, 1 at the tame generators, twisting the systems' Galois representations. Let u ≠ 0, A, δ₀ ∈ 𝕋 and n₀ an integer of ℚ̄_ℓ, and suppose that at each Q_j every base-level system where A δ₀ ≠ 0 has a Hecke polynomial with a root chain for polynomials e_j, q_j, 1/χ(φ_j) at the Frobenius φ_j, and u. Let 2 n! (n₀ c²)^{#J+1} divide ℓ^ν, and let 𝒟 ∈ 𝕋[α] have (δ₀ − n₀) 𝒟 in the tied ideal. If l is a base-level form with h l integral for a natural h, and y a form of level Q with A δ₀ l = n₀ A y, δ₀ y = n₀ y and 𝒟_S y = 0 for all S ≠ J, then h c A^{#J+1} 𝒟_J y is integral, 𝒟_S the coefficient of ∏_{j∈S} α_j.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "fb1a21c4434ea63c6f14da4bc15b566c9d336d2689063f7d1d47590841b38372"
+  }
+}
