@@ -1,0 +1,31 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "f16068cd5dfbaad47d73bfb376852cb875238b0d72cb614123221c110a6e538b",
+  "steps": [
+    "0d20e477575606f6cc1d5555dc64140235c9293666e9ef895450161a251110cc",
+    "2b75ed79026e5100dae0fb383e1f4445b714fae20576fec09375a89e7821ce25",
+    "bbfc67dc5b11dcde673f113817866c31e44aa447683dec4647cdedfdb9f8e7ca"
+  ],
+  "uses": [
+    "24c7cb1f88dd6e13732642c07209b359b9663e43f67bcc3f5024ef2781e305f0",
+    "d4f419ea76cc53f03ffe227d2017c86beb8f4c4ea5333b474cef7b95dd68445a",
+    "d5f01f29611ff2157cf877a78542d8ec0820be6b232db6d968e4d8c12396d46f",
+    "c6f65828fcb680da28ee8f3207b7fac18313013baa49e198c85fc60dde4ffc6d",
+    "5f29d481af4315cd9fb72805ea5f71812a426f83f9ca9e936584a8f0d9519f83",
+    "03827321c74e92cddb9ea4a7f78dd6293298b30e1159e65696ad0b41bc13b513",
+    "21445497e82eae73a0129b2fff800e0287a162da49b83a621ecbff5a70f1596f"
+  ],
+  "not_opened": [
+    "333857f962ece35c836e50c092ecf8efd383182a1fe7d4b8bb4ce527e69ca998",
+    "fe467c5ffa3a08460f7c650983210aedab3da29e180cd3b128fdeaf0d08ceb03"
+  ],
+  "about": "816bc2396b8b9fe92b9e95d89d3bba94679c5a332fb970c5f6b0e05d151b2c38",
+  "statement": "Let T be a Selmer datum over O, the ring of integers of a finite extension of ℚ_ℓ, for a CM field E, a finite set S₀ of finite places and an element g₀, and i an index of the slopes. Let Q be a set of tied primes for S₀, V, W and L with first prime P₀ and data ξ, where V_i(g) holds exactly when g acts trivially on T modulo ℓ^μ, with μ < L, and let ϖ be a uniformiser with ϖ^m ∣ ℓ^μ. Suppose that for all 1 ≤ k ≤ m and every new auxiliary prime P for i with data l, each member of the tied Selmer group of T for Q modulo ϖ^k takes at P's Frobenius element φ and at φ^{-c} the values at its tame generator γ and at γ^{-c} of a class with the ties of Q that may also ramify at P and P̄. Then the tied Selmer group of T for Q modulo ϖ^m has length at most the global term plus the places term of T.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "0675bf8db77e388453cd2bdce7f3abd98e8c5bd5c74774abb50810f9b53e5f3e"
+  }
+}
