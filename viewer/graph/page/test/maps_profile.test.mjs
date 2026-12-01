@@ -4,6 +4,7 @@
      A1  SECTION_VERSIONS.maps is 1; a good section is read as it is, in id order.
      A2  an item is REBUILT from the six fields; any other field is dropped and counted in report.dropped.fields (for a loaded item only).
      A3  per item, each of these makes THAT map unreadable (listed, counted) and the rest loads: id != destination; destination not a star key; stars not an array / an element not a star key / a duplicate star / more than 200 stars; name not a string / under 1 or over 60 code points / a control character; created or updated not a time.
+     A3b a map whose stars do not contain its destination is unreadable like the other per-map bounds (stars: [] and a list of other stars alike); one that holds it, in any place, loads.
      A4  the same id twice: the later updated loads and the other is unreadable (duplicate); equal updated: both unreadable.
      A5  the section's raw text over 2,097,152 bytes: the whole section is unreadable (counted), the file loads, nothing of it reaches the model. Exactly 2,097,152 loads.
      A6  no maps section reads as today: no `maps` key in model.sections.
@@ -58,6 +59,8 @@ const BAD_ITEMS = [
   ["destination is empty", { id: "", destination: "" }],
   ["destination holds a control character", { id: "Name.\u0001", destination: "Name.\u0001" }],
   ["stars is not an array", { stars: "Name.a" }],
+  ["stars is empty (it must hold the destination)", { stars: [] }],
+  ["stars does not hold the destination", { stars: ["Name.x"] }],
   ["stars holds a number", { stars: ["Name.a", 5] }],
   ["stars holds a step address", { stars: ["Name.a", "Name.b~0123456789ab"] }],
   ["stars holds a duplicate", { stars: ["Name.a", "Name.b", "Name.a"] }],
@@ -79,9 +82,14 @@ for (const [what, over] of BAD_ITEMS) {
 }
 
 test("A3 the bounds are inclusive: 200 stars and a 60 code point name load; 1 code point loads", () => {
-  const r = OK(fileOf([mapOf("Name.a", { stars: stars(200), name: "\u{1F600}".repeat(60) }), mapOf("Name.b", { name: "x" })]));
+  const r = OK(fileOf([mapOf("Name.a", { stars: ["Name.a", ...stars(199)], name: "\u{1F600}".repeat(60) }), mapOf("Name.b", { name: "x" })]));
   assert.deepEqual(ids(r), ["Name.a", "Name.b"]); assert.equal(r.report.unreadable, 0);
   assert.equal(r.profile.sections.maps.maps[0].stars.length, 200);
+});
+
+test("A3b stars that hold the destination load, wherever it stands in the list (control)", () => {
+  const r = OK(fileOf([mapOf("Name.a", { stars: ["Name.x", "Name.a"] }), mapOf("Name.b", { stars: ["Name.b", "Name.x"] })]));
+  assert.deepEqual(ids(r), ["Name.a", "Name.b"]); assert.equal(r.report.unreadable, 0);
 });
 
 test("A3 an unreadable map is listed with its section, its index and its data as text", () => {
@@ -168,7 +176,7 @@ test("B10 a non-empty section is written right after bookmarks, sorted by id, st
 test("B10 the writer refuses a maps section that would not read back: an id other than the destination, a 201st star, a bad name, a stray field, a newer v", () => {
   const p = OK(fileOf(undefined)).profile;
   const put = (m) => ({ ...p, sections: { ...p.sections, maps: { v: 1, maps: [m] } } });
-  for (const over of [{ id: "Name.q" }, { stars: stars(201) }, { name: "" }, { name: "a\u0001" }, { updated: "x" }, { extra: 1 }]) assert.equal(BADW(put({ ...mapOf("Name.a"), ...over })).code, "bad-model", JSON.stringify(Object.keys(over)));
+  for (const over of [{ id: "Name.q" }, { stars: stars(201) }, { stars: [] }, { stars: ["Name.x"] }, { name: "" }, { name: "a\u0001" }, { updated: "x" }, { extra: 1 }]) assert.equal(BADW(put({ ...mapOf("Name.a"), ...over })).code, "bad-model", JSON.stringify(Object.keys(over)));
   assert.equal(BADW({ ...p, sections: { ...p.sections, maps: { v: 2, maps: [mapOf("Name.a")] } } }).code, "bad-model");
 });
 

@@ -154,6 +154,25 @@ test("M8 a stored map that cannot be read is never overwritten or removed", () =
   }
 });
 
+test("M6 listMaps: equal updated lists by id ascending, whatever the storage order", () => {
+  const s = new Store();
+  for (const id of ["Demo.c", "Demo.a", "Demo.d", "Demo.b"]) startMap(s, id, T1, id);
+  assert.deepEqual([...s.m.keys()].map((k) => k.slice(13)), ["Demo.c", "Demo.a", "Demo.d", "Demo.b"], "stored out of id order");
+  assert.deepEqual(listMaps(s).maps.map((m) => m.id), ["Demo.a", "Demo.b", "Demo.c", "Demo.d"]);
+});
+
+test("M6b a stored map whose stars lack its destination is unreadable: counted, never listed, never changed (stars [] and other stars)", () => {
+  for (const stars of [[], ["Demo.b"]]) {
+    const s = new Store(); startMap(s, "Demo.ok", T0, "ok");
+    const raw = JSON.stringify({ v: 1, id: "Demo.a", destination: "Demo.a", name: "n", stars, created: T0, updated: T0 });
+    s.m.set(KEY("Demo.a"), raw);
+    const l = listMaps(s);
+    assert.deepEqual(l.maps.map((m) => m.id), ["Demo.ok"], JSON.stringify(stars)); assert.equal(l.unreadable, 1);
+    NO(addStar(s, "Demo.a", "Demo.x", T1), "unreadable"); NO(deleteMap(s, "Demo.a"), "unreadable"); NO(startMap(s, "Demo.a", T1, "n"), "unreadable");
+    assert.equal(s.getItem(KEY("Demo.a")), raw);
+  }
+});
+
 test("M8 a full store and a store that drops the write: the answer says so and the old bytes stay", () => {
   const s = new Store(); startMap(s, "Demo.a", T0, "A");
   const before = s.getItem(KEY("Demo.a"));

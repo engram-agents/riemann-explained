@@ -59,6 +59,8 @@ const BAD_KEYS = [
   ["no v", "Name.b", JSON.stringify(mapOf("Name.b"))],
   ["id is not the key's", "Name.b", JSON.stringify({ v: 1, ...mapOf("Name.other") })],
   ["id differs from destination", "Name.b", JSON.stringify({ v: 1, ...mapOf("Name.b", { destination: "Name.c" }) })],
+  ["stars is empty", "Name.b", JSON.stringify({ v: 1, ...mapOf("Name.b", { stars: [] }) })],
+  ["stars does not hold the destination", "Name.b", JSON.stringify({ v: 1, ...mapOf("Name.b", { stars: ["Name.x"] }) })],
   ["201 stars", "Name.b", JSON.stringify({ v: 1, ...mapOf("Name.b", { stars: Array.from({ length: 201 }, (_x, i) => "S." + i) }) })],
   ["name is empty", "Name.b", JSON.stringify({ v: 1, ...mapOf("Name.b", { name: "" }) })],
   ["updated is not a time", "Name.b", JSON.stringify({ v: 1, ...mapOf("Name.b", { updated: "x" }) })],
@@ -98,6 +100,23 @@ test("S4 apply judges each map: newer stored stays, older is replaced, equal tim
   assert.equal(s.storage.getItem(KEY("Name.bad")), "{nope"); assert.ok(got("Name.fresh"));
   assert.equal(r.mapsKeptNewer, 1); assert.equal(r.mapsSkipped, 1); assert.equal(r.mapsWritten, 3);
   assert.equal(canon(mapOf("Name.x", { name: "A" })) < canon(mapOf("Name.x", { name: "B" })), true);
+});
+
+test("S4b equal updated and equal [stars, name], only created differs: the STORED map stays, as merge keeps it (nothing written)", () => {
+  const s = mk();
+  put(s, mapOf("Name.a", { created: T0 })); put(s, mapOf("Name.b", { created: T1 }));
+  const before = s.storage.snapshot(), w = s.storage.writes;
+  const r = AP(s, M([mapOf("Name.a", { created: "2026-11-01T00:00:00.000Z" }), mapOf("Name.b", { created: T2 })]));
+  assert.equal(s.storage.snapshot(), before, "the stored bytes stay"); assert.equal(s.storage.writes, w, "no write");
+  assert.equal(r.mapsWritten, 0); assert.equal(r.mapsKeptNewer, 0); assert.equal(r.mapsSkipped, 0);
+});
+
+test("S7b a NEW map whose write comes back as other bytes is not-saved and the key is absent afterwards (the undo's first branch)", () => {
+  const s = mk(); const raw = s.storage.setItem.bind(s.storage);
+  s.storage.setItem = (k, v) => raw(k, k === KEY("Name.n") ? String(v) + " " : v);
+  const r = s.store.apply(M([mapOf("Name.n")]));
+  assert.equal(r.ok, false); assert.equal(r.code, "not-saved");
+  assert.equal(s.storage.getItem(KEY("Name.n")), null, "no damaged bytes stay"); assert.deepEqual(held(s), []);
 });
 
 test("S5 a map made by maps.js is read by toModel; the model writes into a file and reads back", () => {
@@ -142,6 +161,6 @@ test("S7 a write that does not stick is not-saved and the key is as it was; no r
   const r = s.store.apply(M([mapOf("Name.a", { name: "new", updated: T2 })]));
   assert.equal(r.ok, false); assert.equal(r.code, "not-saved");
   s.storage.drop = null; assert.equal(s.storage.snapshot(), before, "the old bytes came back");
-  const t = mk(new Store(200)); const big = M([mapOf("Name.a", { name: "x".repeat(60), stars: Array.from({ length: 20 }, (_x, i) => "Name.s" + i) })]);
+  const t = mk(new Store(200)); const big = M([mapOf("Name.a", { name: "x".repeat(60), stars: ["Name.a", ...Array.from({ length: 19 }, (_x, i) => "Name.s" + i)] })]);
   const r2 = t.store.apply(big); assert.equal(r2.ok, false); assert.equal(r2.code, "too-big-for-this-browser"); assert.equal(t.storage.m.size, 0);
 });

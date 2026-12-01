@@ -232,7 +232,7 @@ const BUILDERS = {
     const entries = eachItem(value, "maps", FIELDS.maps, (it) => {
       if (typeof it.id !== "string" || it.id !== it.destination || !isStar(it.destination)) return undefined;
       const stars = it.stars;
-      if (!Array.isArray(stars) || stars.length > MAPS_MAX_STARS || !stars.every(isStar) || new Set(stars).size !== stars.length) return undefined;
+      if (!Array.isArray(stars) || stars.length > MAPS_MAX_STARS || !stars.every(isStar) || new Set(stars).size !== stars.length || !stars.includes(it.destination)) return undefined;
       if (!shownText(it.name, MAPS_NAME_MAX) || it.name === "" || !isTime(it.created) || !isTime(it.updated)) return undefined;
       return { id: it.id, destination: it.destination, name: it.name, stars: stars.slice(), created: it.created, updated: it.updated };
     }, report, un, "maps");
