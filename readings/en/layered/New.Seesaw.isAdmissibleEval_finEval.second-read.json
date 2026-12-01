@@ -1,0 +1,40 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "2e9fee9cf353d279248a382cd1bd65b7086a611c611e40d344104968616b6ec8",
+  "steps": [
+    "b3e1bacaf70e375612c8c5697c631bcfe14f35ab46f7cc20419685495ed4bbc8",
+    "d4da4b618384f0ccb210f7ccd0e17b0b4cb04ac5327fc1cd3d0d7b1297a595bb",
+    "e015b6c3c74540ae6467d2158516a0c59cd8d418fa05a6234923ffbd5fc0f38e",
+    "7cceb710ef80e4d6ffbeb9f62a1ee4978b8fbbb09aae0c60fdef98190838aa27",
+    "4ee0a2b02e78399c6369ac99d7954ae33e0a32749422e0e0cab073d7849e43af"
+  ],
+  "uses": [
+    "94e8bc393daa67dec5c5c41a00637d85d054d3dbe8213c630614abd7bd35ff4d",
+    "757b97d3b764cc61d8ca02ac0db429b5e0434cdccde796b206d9f35533df2067",
+    "b2c10e7cd566a69ae049beb621b9129ecc0894c88b593b78810f9d4c77194128",
+    "060cc3345001caa85f32758e632668a777520ea553bec21e066c8c2c796023f4",
+    "7a02ae080c81267b1ff82d59ef3ad26d0050c1826b8450c4ffe07c0065402f27",
+    "d029a8ce1d572db9147600f7fb9cff23fbd2fce4436396c40388a5f7e51a25d2",
+    "fc365c7e8313c28c735e26327689c7b0d1cef36eb89c94dbe5b49efab5c34fc7",
+    "63bd0e75acbee0de6a12fffe24941d7a5eea4b0533ead492ba1994d6e453f7ee",
+    "90960e3fa575fdcc606e2ea1784079279b692ec317f920adf99a40c7f3fe599b",
+    "f312ee7c2128faf18f927474d0c8009c73c6f90f70ad10f23fcc96afd15b387b",
+    "85d163bddc81c80b6f7353eb04a5d087d61b6e0a1a0e77e9c6b9b7341e7480b4",
+    "e06ec70ffc749022a88ca247adb6e70f56fe4cc07e0aced1a64ea96e85aa1a36",
+    "0dc884cc9f316c9e1dc1969451003c8ee8a68ede00c55f33ae840936eb86e394",
+    "451f6a771b7ec3269fa09a40be4aa7f61c529e8a8dfdfee108a99440f1bc7bb5"
+  ],
+  "not_opened": [
+    "9b69319f57e43654b0eb8bb8189141bf6ad44f1d487cecd349458e1ebb10a828",
+    "c14a94134e21d91b4cf2b4cc381729f2f0c86d7fe04a662aaa09acc6989b79ea"
+  ],
+  "about": "dbb37554fb9e23518007e80d3f0363d39ee5565d869500f75c154e7f5c46f5db",
+  "statement": "Let ℓ be prime, P with its conjugates the places above ℓ, split of degree one, unramified, π an idele uniformising P, a unit elsewhere, π π̄ = ℓ, λ factors 1 or δ, trivial above ℓ, with denominators at most ω, ω̄ for an integral adele ω. Let D be a double lift V → V′ → V″ where the point of V′ spans its lattice for A, π, u′, neighbour vectors lift for u, λ, δ and denominators match through λ. Then D's finite evaluation is admissible: for some C, for n prime to ℓ and y with row denominators ω on V and ω̄ on V″ away from n, it maps the vacuum's y-translate to a finite combination of C · gluedTranslate(τ₁, τ₂), ω̄τ₁, ω̄τ₂ integral away from n, with coefficients integral away from n up to a factor fixed by ω and, if a chosen proposition holds, of absolute sum ≤ 1 under every automorphism of ℂ.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "b4253aa00fec7717a22668f446a28026cbedea5aabd0d15337920318ff176117"
+  }
+}
