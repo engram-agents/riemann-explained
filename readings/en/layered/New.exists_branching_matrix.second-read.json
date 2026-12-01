@@ -20,17 +20,17 @@
     "ee6b7ebc378f3f58fc7084a2db03a8d67e8a51cda22ccbfacfa9c1b0ab3927b5",
     "b72fd12f938b6fcb104fda8a7b46923dc158a582ef4a12d9424993b80b4d6318",
     "68dcbd981a11aab005d16dd58e5123ef6faebce54303506b0b6a0b0e27cb2d11",
-    "d2b328af5ad0cecc459ed75bf0a6ce8158c497a33755d828dbf16f3dc059a866"
+    "137545f225cabe15c28be6a51ddd61c7474d04271d4b8549b4647ceb947626b7"
   ],
   "not_opened": [
     "17e42a3a921255c2d8461c5d9e1e84ebb3af83fde1156d79d2a7677536400e25",
     "1f32ee438925aa5f26a831aa7b929dcc27070ab47698771bac3d264bfdbdb650"
   ],
-  "about": "dfe07e898418514f0bd1acd3045931a9613b563abe56badd161786d7711c4a55",
-  "statement": "Let Φ be finite and, at each τ, n τ a set of r τ rows and ι τ : n τ ⊕ Unit ≃ m τ. Let γ, λ′, λ₀ be column counts, λ = γ + λ′, with λ₀ τ h = λ′ τ h + γ τ (h + 1) for 0 < h < r τ and λ′ τ h = 0 for h < q, and ε, ε₀ : Φ → ℤ with ε₀ τ = ε τ + λ′ τ (r τ). Let ρ = det^ε times the Weyl representation of λ, ρ₀ = det^ε₀ times that of λ₀, and w τ = Σ_{0 < h ≤ r τ} γ τ h. Then some integral B has: (a) over every field of characteristic 0, B ρ(y) = ∏_τ s τ^(w τ + ε τ) ρ₀(g) B when y τ = diag(g τ, s τ), g τ invertible, s τ ≠ 0; (b) for natural L ≥ Σ_τ Σ_{q ≤ h < r τ} h λ₀ τ h and complex ξ, the squared Gram norm of B ξ is at most ((L^L)^3)² times that of ξ; (c) every complex T with T ρ(y) = ρ₀(g) T, for every tuple g of unitary matrices and some y with blocks diag(g τ, 1), is a multiple of B.",
+  "about": "d3d8e9befc0340c6aa1bd117f6d6048f51439f2876a0577ae3a55e41201c3852",
+  "statement": "Let Φ be finite and, at each τ, n τ a set of r τ rows and ι τ : n τ ⊕ Unit ≃ m τ. Let γ, λ′, λ₀ be column counts, λ = γ + λ′, with λ₀ τ h = λ′ τ h + γ τ (h + 1) for 0 < h < r τ and λ′ τ h = 0 for h < q ∈ ℕ, and ε, ε₀ : Φ → ℤ with ε₀ τ = ε τ + λ′ τ (r τ). Let ρ = det^ε times the Weyl representation of λ, ρ₀ = det^ε₀ times that of λ₀, and w τ = Σ_{0 < h ≤ r τ} γ τ h. Then some integral B has: (a) over every field of characteristic 0, B ρ(y) = ∏_τ s τ^(w τ + ε τ) ρ₀(g) B when y τ = diag(g τ, s τ), g τ invertible, s τ ≠ 0; (b) for natural L ≥ Σ_τ Σ_{q ≤ h < r τ} h λ₀ τ h and complex ξ, the squared Gram norm of B ξ is at most ((L^L)^3)² times that of ξ; (c) every complex T with T ρ(y) = ρ₀(g) T, for every tuple g of unitary matrices and some y with blocks diag(g τ, 1), is a multiple of B.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "94517cff51c771ea9a76537dce20a48a3e825c017e7d86c334e3fb5e07005078"
+    "sha256": "eb4c7f311298055167eb78f988b7daccca5ea7d5052b1ed88a088b1b4642128e"
   }
 }
