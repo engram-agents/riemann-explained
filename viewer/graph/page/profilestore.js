@@ -4,7 +4,7 @@
    createProfileStore({ storage, maps }) -> { toModel(), apply(model) }. The page's own maps (nameOf, idOf, hashOf, refOf, anchorOf) are passed in; this module never builds them.
    A call to a map that throws, or answers something unusable, means "unknown": the item is counted in notPlaced, never thrown and never dropped from the store.
    apply plans first, then probes for room with one scratch key (always removed), then writes through the put-APIs. The plan removes no key (recent and stopped are replaced whole; recent is cut to 20). A write of the kept or the unplaced-sky-marks record that does not stick is undone: the old bytes are put back, and the key is removed when it had none or when they will not go back. The contract and its cells live in test/profilestore.test.mjs.
-   APPLY NEVER REPLACES A STORED VALUE THIS BUILD CAN READ WITH AN OLDER ONE. A stored stopped place or recent list that privatenotes.js cannot read counts as absent, here and in the pages' own writes, and can be replaced. A load is previewed for a person, so another tab may write after toModel; apply judges each item against the store as it reads it while planning, with the times compared as merge compares them (compareTimes). Left as it is stored: a mark with a strictly later time, or at the same instant a more doubtful word; a note whose text or anchor differs and whose time is the same or later (with the same text and anchor, a later one); a bookmark added earlier; a stopped place with a strictly later time; an opened entry, with its step, that is strictly later than the model's for that statement. result.keptNewer = { marks, bookmarks, notes, opened, stopped } counts them; nothing is planned for them. NOT COVERED: what another tab REMOVED is written back (there are no removal records). The unplaced-sky-marks record and the kept record keep their own rules, both told in this comment; this build has no setting to store. Cells: test/profilestore_newer.test.mjs.
+   APPLY NEVER REPLACES A STORED VALUE THIS BUILD CAN READ WITH AN OLDER ONE. A stored stopped place or recent list that privatenotes.js cannot read is "unreadable", not absent, here and in the pages' own writes (the rule for a note): apply plans nothing for that part, leaves its bytes as they are and counts it in result.skipped.opened / result.skipped.stopped (when the model carries something for it); toModel counts it in report.unreadable.opened / .stopped and returns the rest. Cells: test/profilestore_unreadable.test.mjs. A load is previewed for a person, so another tab may write after toModel; apply judges each item against the store as it reads it while planning, with the times compared as merge compares them (compareTimes). Left as it is stored: a mark with a strictly later time, or at the same instant a more doubtful word; a note whose text or anchor differs and whose time is the same or later (with the same text and anchor, a later one); a bookmark added earlier; a stopped place with a strictly later time; an opened entry, with its step, that is strictly later than the model's for that statement. result.keptNewer = { marks, bookmarks, notes, opened, stopped } counts them; nothing is planned for them. NOT COVERED: what another tab REMOVED is written back (there are no removal records). The unplaced-sky-marks record and the kept record keep their own rules, both told in this comment; this build has no setting to store. Cells: test/profilestore_newer.test.mjs.
    THE KEPT RECORD: NOTHING IN IT IS DELETED BY A LOAD (a later build may have left what this one cannot use). Cells: test/profilestore_kept.test.mjs.
    toModel judges the stored entries one by one, in stored order: an entry is carried when the writer accepts the rest of the store, the proof if it was carried, the entries carried so far and this one; otherwise it is held back. (When the writer accepts everything together, everything is carried without that pass.) The proof is judged first, beside the rest of the store alone. What is held stays in storage and is left out of the model (so out of a file saved from it); report.unreadable.kept counts it and report.held = { sections: [names], proof } says which. When the rest of the store cannot be written by itself, toModel refuses.
    apply only ADDS to a stored record that parses, and judges nothing about it: the stored text stays as it is, except that model entries whose name is not stored are put at the end of its list, and the model's proof goes in when none is stored (a proof with an empty text is never written). Under a stored name the stored entry wins; result.keptNotWritten names the model entries left unwritten whose text differs. With nothing to add the key is not rewritten.
@@ -157,7 +157,7 @@ export function createProfileStore(options) {
 
   /* every part of the store EXCEPT the kept record, as model sections, with the counts of what could not be read or placed */
   function readOwn() {
-    const unreadable = { marks: 0, bookmarks: 0, notes: 0, kept: 0, unplacedSkyMarks: 0 };
+    const unreadable = { marks: 0, bookmarks: 0, notes: 0, kept: 0, unplacedSkyMarks: 0, opened: 0, stopped: 0 };
     const notPlaced = { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 };
     const lm = marks.listMarks();
     unreadable.marks = lm.unreadable;
@@ -173,6 +173,8 @@ export function createProfileStore(options) {
     const ln = desk.listNotes();
     unreadable.notes = ln.unreadable;
 
+    if (desk.recentState().state === "unreadable") unreadable.opened = 1;
+    if (desk.stoppedState().state === "unreadable") unreadable.stopped = 1;
     const stored = desk.recent().slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     const openedItems = [];
     const seen = new Set();
@@ -263,7 +265,7 @@ export function createProfileStore(options) {
       const kept0 = readKept();
       const sec = model.sections;
       const notPlaced = { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 };
-      const skipped = { marks: 0, bookmarks: 0, notes: 0 };   /* stored records that cannot be read: left as they are, counted */
+      const skipped = { marks: 0, bookmarks: 0, notes: 0, opened: 0, stopped: 0 };   /* stored records that cannot be read: left as they are, counted */
       const keptNewer = { marks: 0, bookmarks: 0, notes: 0, opened: 0, stopped: 0 };   /* stored items left as they are because the model's would be older */
 
       /* ---- PLAN: for each part the puts that would change storage, in apply order ---- */
@@ -303,7 +305,9 @@ export function createProfileStore(options) {
         if (!sameData(readRaw(key), n)) plan.push({ part: "notes", key, text: JSON.stringify(n), run: () => desk.putNote(n) });
       }
       /* opened: the model's mapped items, then the stored entries nothing maps to; newest first, cut to the limit */
-      {
+      if (desk.recentState().state === "unreadable") {
+        if (sec.opened.items.length > 0) skipped.opened += 1;   /* the stored list is left as it is, whole */
+      } else {
         const stored = desk.recent();
         const byStatement = new Map();   /* statement -> its newest stored entry */
         for (const e of stored) if (!byStatement.has(e.statement) || compareTimes(e.at, byStatement.get(e.statement).at) > 0) byStatement.set(e.statement, e);
@@ -329,7 +333,8 @@ export function createProfileStore(options) {
           if (!sameData(readRaw(RECENT_KEY), list)) plan.push({ part: "opened", key: RECENT_KEY, text: JSON.stringify(list), run: () => desk.putRecent(list) });
         }
       }
-      if (sec.stopped !== null && sec.stopped !== undefined) {
+      if (sec.stopped !== null && sec.stopped !== undefined && desk.stoppedState().state === "unreadable") skipped.stopped += 1;   /* the stored place is left as it is */
+      else if (sec.stopped !== null && sec.stopped !== undefined) {
         const s = sec.stopped;
         const old = desk.stopped();
         if (old !== null && compareTimes(old.at, s.at) > 0) keptNewer.stopped += 1;

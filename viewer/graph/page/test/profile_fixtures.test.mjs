@@ -204,9 +204,9 @@ for (const [name, want] of Object.entries(EXPECT)) {
     const loaded = OK(fixtureText(name)).profile;
     const s = mk();
     const a = AP(s, loaded);
-    assert.deepEqual(a.notPlaced, { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 }); assert.deepEqual(a.skipped, { marks: 0, bookmarks: 0, notes: 0 });
+    assert.deepEqual(a.notPlaced, { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 }); assert.deepEqual(a.skipped, { marks: 0, bookmarks: 0, notes: 0, opened: 0, stopped: 0 });
     const r = TM(s);
-    assert.deepEqual(r.report.unreadable, { marks: 0, bookmarks: 0, notes: 0, kept: 0, unplacedSkyMarks: 0 });
+    assert.deepEqual(r.report.unreadable, { marks: 0, bookmarks: 0, notes: 0, kept: 0, unplacedSkyMarks: 0, opened: 0, stopped: 0 });
     const back = OK(WR(r.model)).profile;
     const by = (key) => (x, y) => (key(x) < key(y) ? -1 : key(x) > key(y) ? 1 : 0);
     /* the store keeps no order for marks, bookmarks and notes; recent is newest first, which is the order of the fixtures */
