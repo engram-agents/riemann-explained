@@ -2,33 +2,34 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-01",
-  "order": "c235e142032a17486ade233b6e1843f8702dfe2d408b560552e9b61bc265a98e",
+  "order": "5fc94d969c594c72039e518ed05b9b9220cad1284d3d257d5c76a71b0208d73e",
   "steps": [
     "238864ac0c0e3b652eb760d9c1d6f93b248f7608abbfc1fee82b913c9de3b6d0",
-    "f8273a9de9311b809e24f25b50030f0cb0da3e5152f928e24dc15334cf4fe552",
+    "3a14d1c7484d2d6438710eab57d4c22a77a02b2a39242f19d4a41ebb07b257c9",
     "8bbf5eedd48f9612202b0be165c67cef839016618cec2c63176634f439269ca9",
     "16d88d21394f6ce91dcc470901fd1c319827a069711418f31cb6ee9973e66bdf"
   ],
   "uses": [
     "60266c3077792af9ace823ab5dadf1df580da3db9c96c8040cd04d3d7ab441f2",
-    "59fe9f189d131babf34a8d34ece1fc8bcb5d0bd75a24dcd4cd42316bb22c2e02",
+    "f379aaff4c7ae1d578b309f3e89159163c430fac8a50c51b4e19dcf4a902fb3e",
+    "7f6677f47c191212569b0f687937a4ca0b932e6809497115322c37de215bc36e",
     "c1e7e815761af0d10785e9d4a83b6f26e844bfe829eab2a13dbb821d466a05a3",
     "d1180ee9d7ffdfe3eccb3864acad72c18aa9bf539d7e33215f88059f970ba7bc",
     "76f18738ec6814a3c008b32d789924970ab8d1003f8c9f2ab54aef7ee49217aa",
     "9b28a4fb4846c15fe7b35666ef4c53bb0482c69375b5e6b6cdcc561fd46b7ba5",
-    "8842db1743eb941738da5e68e0dcc97fdfb564dc34f15c55aaadc041e41a50df",
+    "77eef37089d2fd4e99dfb5bd9d277298f27ae60e85201ef27a1703221bff3d18",
     "d4ed47bdcd7250a5106740a884e96d5e791881eac05dae7eab946c13eec27d02",
     "ff4d96a711ad14b07933a72d48c8b7823eeab3cb29f9de6277b6cb0569649631"
   ],
   "not_opened": [
-    "590e101384238ea52e9aeee526e8562cda4eb9598f026f25ed33d188c0556680",
+    "2acb0a8ed5de658add80cbd5a6cc991f5b3ee5568905f6ea53e1339a0ae235e4",
     "2189aaff72ed3572298809d6cf5239a981d1e73ddf9e545b8654cc2afc3ab94f"
   ],
   "about": "2c7b06f55dd043945ddb04f7892977af53c2c580c026f7e9a58a57e70bcb4b84",
-  "statement": "Let n, m be nonempty finite index sets with signs ε on n and η on m, l and k doubled Harish-Chandra parameters for U(ε) and U(η), S a group, π : S → U(ε) × U(η) a homomorphism with π(s) = (g, g′), and φ a function on S such that (π, φ) is a Laplace datum for a real B and placements of a finite set X in n and m. Let l and k have gaps 500|n|³ + h and 500|m|³ + h and entries of absolute value at most L, let |n| + |m| + L ≤ β, log β ≥ 1 and T = (|n| + |m|)² log β, and let δ T ≤ 10⁻¹². If g − 1 and g′ − 1 have Frobenius norm at most δ, then Laplace's integrand θ(s) = c_l(g) · conj(c_k(g′)) · exp(−φ(s)), with c_l, c_k the discrete series coefficients, satisfies ‖θ(s)‖ ≤ 2 Re θ(s) + 12 exp(−100 T).",
+  "statement": "Let n, m be nonempty finite index sets with signs ε on n and η on m, l and k doubled Harish-Chandra parameters for U(ε) and U(η), S a group, π : S → U(ε) × U(η) a homomorphism with π(s) = (g, g′), and φ a function on S such that (π, φ) is a Laplace datum for a real B and placements of a finite set X in n and m. Let l and k have gaps 500|n|³ + h and 500|m|³ + h and entries of absolute value at most L, for whole numbers h and L, let |n| + |m| + L ≤ β, log β ≥ 1 and T = (|n| + |m|)² log β, and let δ be real with δ T ≤ 10⁻¹². If s ∈ S and g − 1, g′ − 1 have Frobenius norm at most δ, then Laplace's integrand θ(s) = c_l(g) · conj(c_k(g′)) · exp(−φ(s)), with c_l, c_k the discrete series coefficients, satisfies ‖θ(s)‖ ≤ 2 Re θ(s) + 12 exp(−100 T).",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "daa7ae0ab3445df4398d38b1e85991503867664f6de4a72d173e986e3a9aa3d3"
+    "sha256": "75bbe1b4d0921235b0d30f1cd2667acbe4952e0ee1ff4679281a1b106e085da5"
   }
 }
