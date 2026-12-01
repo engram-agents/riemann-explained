@@ -1,0 +1,33 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "c4344918453da7ad0ad69837888be59930df9083a7a688e9650369fbe3db0bce",
+  "steps": [
+    "2c9645979eb89e4615cb40c7e210c1a62fb1a8dc9b7453a7bbab958026326ba0",
+    "28445c3a2dd15dcbf5e85bc3e6be4710345ef0001d84a9d4eb43c510256c9d20",
+    "5656187b7bfed28caadaf8c90f2ad9b952a1196f2af0e0f4988abf73a453fe04",
+    "347ac7cf3a1ec986d8cf3e2a032745e074b45e9014d991d525cf87528c0dda62"
+  ],
+  "uses": [
+    "403b7b6387dc76e2d179db41059eb04424edd9441e729eabcb390ee33592d676",
+    "66ebf3173bafb38d6f3e806df1c3ac3d71c8864b29921ebf7bde826a5c27fb55",
+    "945f2cea1685b056f573ae72466622535f4c24220f48af9ecf2d13ce6cb06125",
+    "0fe7ee12fb702b59b861ff580a7367fe1994856343a59faab6a0a2379bedba10",
+    "6c6baaed99877093e3ae419b2fdc5fb151a6cf1894368fe1d10a961ce79deba9",
+    "f404b1a88e593ff28fdfbb1a8eda31541709398401d133d948dcd2904302af58",
+    "fd4ae0ee003155ae7190aaadbb1a9108c6669b7cfb99322f5316e4d202c04279",
+    "30307e190f6a7ddf6a73c210ade872e4880927017ecfb5cf91d41e6bdce66e40"
+  ],
+  "not_opened": [
+    "6bfce306c231008f10c2c8227085c5d430997feb3613bcea81f812d161981003",
+    "cdd356b9c0fd525bd27ffb092470cc8bd2f8a1c25a2d683468295446e170b81d"
+  ],
+  "about": "c639f43e2bb151d9efce1311120b234ced16317224233dfadb0771b8c0ff3d65",
+  "statement": "Let E be a CM field with a primitive 5040th root of unity and f infinite places, and S filling data of shape 𝔰 over E with S.IsAdmissible and size parameter b; n = 𝔰.n and k = 𝔰.k. Let c be a class, t a label in S.reducedImage besselS, and r, l whole numbers with r + l = k. Let L be a lattice of rank r in S.classLatticeX₀ c (the lattice of c in X₀) with discriminant r L at most S.discriminantBound = b^(n³ f). Then the set of terms p = (c′, γ) with S.IsNearTermAt c t p and L ⊆ S.termLattice c c′ γ has at most b^(2000 n⁶ (l + 1) f) elements.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "46f525ffa095faf08b40e52f263615c97d15c04a955027dc2b2ff24a041c0056"
+  }
+}
