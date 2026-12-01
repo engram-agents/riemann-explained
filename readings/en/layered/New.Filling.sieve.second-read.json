@@ -35,7 +35,7 @@
     "eaae1550dbde53bc4aa4ee3f5a3cd1c1eb39e761974275eaac92990de86db19f",
     "1a397b53fbf3fc37a5740dff93d14d2008d4c9313c714ff4381a0f0a6a1d49e1"
   ],
-  "about": "c218d3f498e3a7f41f9662a46533a15dce582c9d6b8a971fc99c04d571763d20",
+  "about": "9d9b0ceb7eb94b245e4e7483d4d3a9802de75c277f063f908a6b100b37686805",
   "statement": "Let S be admissible filling data over a CM field E, with size b, level M and prime N, shape parameters k, ϱ and n = ϱ + 1, f infinite places, and T a finite set of finite places. Let A be a finite set of units with τ, 1/τ integral off T, U ⊆ A, 1/M integral off T, and J_T a sieve system of length ϱ at T (entries read as units, map back w ↦ (1/M)(1/w), character charOnPlaces T, mass bound mass_T, weights finHeadWeight n⁶, decay frequencyDecay). Then the real part of Σ_{τ∈U} Σ_{p,q : Fin ϱ → A} of (∏_v bandLimit_n of the Bessel systems at v) · J_{T,n} at the heads (p, τ, 1, …), (q, τ, 1, …), scaled at v by frameScaleSq(v, j) = m_v^{2(ϱ−j)}/N (m_v = realM v) and read as units at T, is at most (∏_{j<n} poissonConst_j) · ((∏_v (1 + b⁻¹⁰)/deg_v) · mass_T + b^(2403 n⁹ f) · decayConst).",
   "statement_compared": {
     "by": "Borges",

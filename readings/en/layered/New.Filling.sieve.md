@@ -27,7 +27,7 @@
 5. The density bound (4.6.92), with the decay bound (4.6.97) and the weights (4.6.111), gives `(∏_{j<n} poissonConst_j)(B₀ + 2nΓε)`; as `2n ≤ b^{n⁹ f}` and `1 + 400 + 2002 = 2403`, this is the claim. {lean lines 1197-1204}
 
 ## About this proof
-This is the global sieve for the pairs of heads that Siegel's step produces. The forms at `T` and the band limits of the Bessel functions at the infinite places multiply into one sieve system on global heads (4.6.12). Summed over pairs of heads with a common last entry in `U`, the top forms are nonnegative densities (4.6.86). The density bound (4.6.92) bounds their sum by the product of the constants `poissonConst` times the mass bound plus `2nΓε`, where `ε` bounds the summed decay (4.6.97) and `Γ` the squared sums of the weights (4.6.111). Its user is 4.6.220 (`sum_norm_sum_cosetAmplitude_sq_le`).
+This is the global sieve for the pairs of heads that Siegel's step produces. The forms at `T` and the band limits of the Bessel functions at the infinite places multiply into one sieve system on global heads (4.6.12). Summed over pairs of heads with a common last entry in `U`, the top forms are nonnegative densities (4.6.86). The density bound (4.6.92) bounds the sum over `A`, hence over `U`, by `(∏_{j<n} poissonConst_j) · (B₀ + 2nΓε)`, where `ε` bounds the summed decay (4.6.97) and `Γ` bounds the squared sums of the weights relative to the product of the `poissonConst` (4.6.111). Its user is 4.6.220 (`sum_norm_sum_cosetAmplitude_sq_le`).
 
 ## Not opened
 - The proofs of 4.6.12, 4.6.86, 4.6.92, 4.6.97 and 4.6.111.
