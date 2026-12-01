@@ -59,6 +59,9 @@ CONTRACT (cases, prefix RK-; the cases were written before the code and are run 
               groups, `not a star of the sky` for names starting `New.` and `outside the development (Mathlib or other)` for the rest, each
               with up to 3 `did you mean` star names whose full name ends with `.` + the written name (sorted), and a final line saying the host
               build decides. The statement id (the file stem) not being a star IS a refusal.
+ RK-LETTER    `kit` prints one FREE LETTER line, the fixed text FREE_LETTER, as its last block after USED BY: a letter new to a reading is
+              checked against the notation table, the reading's own code spans and the Lean source (a letter can pass the first two and
+              still be a field of the data, such as `D.r`).
  RK-DOC       `doc` prints, per name, the display name, `file:first-last` and the whole doc-string; a name that is not a star prints
               `NOT A STAR` and the exit status is 1.
  RK-READONLY  Nothing is ever written under --pub or --src (an --out folder inside either is refused); the self-test hashes a fixture
@@ -622,6 +625,12 @@ def _print_kit(sky, kit):
             print("- %s %s [%s] (%s:%s)\n    %s" % (mark, sky.public(s), sky.display(s), rec[0], rec[1], first_sentences(doc_of(rec[3])) or "(no doc-string)"))
     print("\nNOTATION (definitions the proof unfolds or names): " + ", ".join("%s [%s]" % (sky.public(s), sky.display(s)) for s, _f, _r in defs))
     print("\nUSED BY: " + ", ".join("%s [%s]" % (sky.public(s), sky.display(s)) for s, _f in kit["used_by"][:12]))
+    print("\n" + FREE_LETTER)
+
+
+FREE_LETTER = ("FREE LETTER: before a letter takes a new meaning in this reading, check it is free in all three: "
+               "the notation table (readings/en/notation.json), this reading's own code spans, and the Lean source "
+               "(the lemma, its data and their fields, such as `D.r`).")
 
 
 def _build_skeleton(sky, kit, ck):
@@ -1171,6 +1180,17 @@ def _null_world(root, nulls):
         recs[i] = None
     _write(p, json.dumps(recs))
     return pub, src
+
+
+@_case("RK-LETTER")
+def _t_letter(tmp):
+    pub, src, _o = _make_world(os.path.join(tmp, "w"))
+    code, out, err = _run(["kit", "New.Top.main_thm", "--pub", pub, "--src", src, "--out", os.path.join(tmp, "o")])
+    _eq(code, 0, "kit exits 0 (stderr %r)" % err)
+    _eq(out.count(FREE_LETTER), 1, "the FREE LETTER line is printed once")
+    _true(out.index("USED BY") < out.index(FREE_LETTER), "it comes after USED BY")
+    for w in ("notation table", "code spans", "Lean source"):
+        _true(w in FREE_LETTER, "the line names the %s" % w)
 
 
 @_case("RK-NULLREC")
