@@ -1,0 +1,40 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "f8042a82feabb76b45a63f1005e7e7543c9f6f82b928092143c1bc0a4d4a00e8",
+  "steps": [
+    "438ea79767107e0b0f9450a04a75495944db5f2cf0f20e55459658716d55e843",
+    "00e98ddf1e51ef909006cc183be31f462549126a01f5bf29a31b0f3f7780ee83",
+    "16eee58010952c1eeadf22e0f56a3786fcb1f589aa7c3319b5f8d2be170615d9",
+    "1b5356c00998006abec2458c895c000195cdf9bdafb63f352de1a550480f24e9",
+    "06425751e506044b0bc4402a8f824809c5166d68577dc5e9092c663f53b6f870"
+  ],
+  "uses": [
+    "1df668b16adde46853948628b81765e85d4cbcb368275ad295968c1b25a20138",
+    "ddb92d00d766d174f8d45e0efb71121f20a9ec6a55a28bef274cc15dee7a861d",
+    "92b51370d5bddd4ba0ec7afc7270b58b6af4a573211d18129710493036552a58",
+    "d8e456a43c0fbdf775a4509aa18c5abd8392d677cad3877cad32deb783d828ad",
+    "d42ef25de427ee3c2243033d9d53ddbc4e0bb2a6ff8482f32e48595cb1aceba7",
+    "58819b7a19857cba3cfdd8ab6c1ebcb66b96e43d30270dad863c232d45870fc2",
+    "1c23fafaafdc3e23b5d9183b2f8346cae1d72608f892a7ae8c94ec2df785af76",
+    "aaafb5a4a76aa844a08543bc96c5317b78e2f18937d5747defd3e09d2a93b97e",
+    "33167b0be842cca8dffeaa7d59302504e7167b819f93e0a7a6fa4419cac2bdfb",
+    "75124199407b1b61a1518e99c424b0ae36e0b53dc94a93d7ec438c57ba2bb349",
+    "466622116cafdda034fbd2da66ccc8edce08a487d1482265725fb0c2b9c7dd19",
+    "5db7286d5d4360708a271e33617ff008783c2802a705d50e02dfc9549ed1a7a8",
+    "6f80d95c1361452c60d9c687b741a03c7c255bc724e1113501e209cf143909a1",
+    "d5caea9465cf2ebcd397559a9d5dc74ef03866d6637bf872754079ff46dfc35e"
+  ],
+  "not_opened": [
+    "8ffe5edda0f2621771ed23b1a0da5d9fcb53a136a50a59c1b6527b29bb0b3857",
+    "8455614219866a65baf9346699c1581509b90c4e54d942fb94ad9f25c864620e"
+  ],
+  "about": "f1177623ee40af44521785424d1af81bb252862ba57f81a67bb55500e0186a1e",
+  "statement": "Let D be admissible data with m lifts, and for an m-fold twist ϑ let N(ϑ) be the product of the norms of the places of its modulus. Then there are numbers c ϑ ≠ 0 and, independent of ϑ, a real C and an integer q with ‖c ϑ‖² = C N(ϑ)^q f(ϑ)² for every ϑ, f the product of turnRatio i j over i, j < m, such that the first path, through (0, 0), transfers periods to the last path, through (m, m), with bound vectorCountBound^(m²) and numbers c: for every function w from the twists to ℕ, path data Ψ′ on the first path with bound w(ϑ) give path data Ψ on the last path with bound vectorCountBound(ϑ)^(m²) w(ϑ), and for every Ξ on the triples, Ψ proportional to Ξ implies Ψ′ proportional to Ξ / c.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "e30b600835f424e836673da6e18fa9be981b2f3571be9daf8336b6601ae61e8f"
+  }
+}
