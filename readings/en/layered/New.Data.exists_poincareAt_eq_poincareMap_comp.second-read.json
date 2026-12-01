@@ -1,0 +1,31 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "1cc38175147b2ed53308c28c58dba0073c1d2c38741e6831e926d9f25a88e1bd",
+  "steps": [
+    "2bd5c1c026e7346481247b8c2df3daadac280b38b5b1cc2a7d1b99b5dbb625af",
+    "5599f6f8b04d9633230c8754bb139a655eba61e68d4a2fa3c6df3810913e62af"
+  ],
+  "uses": [
+    "2a2d010f602ca3f2a1d4cc9c75c56a3ecd525fdfacf3d4be1acb4ddf8f516a71",
+    "36b449c28e3d00dec7c51c9b6081d1dd36beebe038b68b6ac87305f0ca954901",
+    "11430747b571e251e429e47e8bf1adf6d0be9a353865b143801ed7df872fb0aa",
+    "2ebba145ee49df18a058183f2020daf2ede45d37cd1a89f9cfff3c54c52875b4",
+    "d02127f0a00eb63ed7bf043055d91ba9f56d6213ff0d5e956b85b570c0c1cef6",
+    "5a5e9af6647f5648c74be9bd0e72fa2df6a48cd4b9cc53523a99fbbe8ea54679",
+    "95600f0b15891b234a97a54034a567a7714c22da423cb0525cf6eb16a8c849f1",
+    "a42a3227bb0ec29aad1be5c0a7ac0b78af396fd2fac1637b7aef182cf2f06b59"
+  ],
+  "not_opened": [
+    "9b192e0cda218b3adff0b412da4f42a8bc61b7e58c293e66e476637e61452690",
+    "4a9cf8c7c1d00368a787b60c0848f9b6875942af50cfef648f8cfc65f79b3059"
+  ],
+  "about": "90a0c77c819229fdbf97ed749ea8c12abafbb32f57205b722d47edc765216a2b",
+  "statement": "Let D be data for the parameters P. There are a real point g of the unitary group of Y₀ and a linear form t on the functions WeylIndex(X₀, columnCount) → ℂ (the values of source forms) such that the Poincaré map 𝒫 = D.poincareAt g t, which sends a source form φ to the form on Y₀ whose Petersson product with each principal form y on Y₀ is the Bessel period of φ at g, equals the composite: first D.sourceFormCoords (translate φ by the central element latticeScale 0, then take its values at the class representatives in the coordinates of the Bessel function), then the Poincaré series map of the filling data fitted to Y₀.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "bcb6f72821d1d243b105c54bd71842a8227d9ce48ebfbf342a856018ffc00bfb"
+  }
+}
