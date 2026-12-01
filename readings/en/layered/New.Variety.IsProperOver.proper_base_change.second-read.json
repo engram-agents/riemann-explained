@@ -1,0 +1,39 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "d596a6ce6b62b5df639da38d100ed2b2d22838e3a4f65e1da5e6f8b1b24d27dd",
+  "steps": [
+    "97839828c51f9bf0e8c514810ba1f14e2e7d8ab1aee497539cd0f44854c3be76",
+    "88138cd69d4874d61e51f767d8706e77d347f9dcc8694f1cb30a5572e7e28bb7",
+    "be8585a3df3849ed72dd3ede976185b769b6156347afa74363aaed868a11d10b",
+    "86676a52a192aab6631ccc893f8e6bcda57d554d9c4fe000982ae74d05b14fa1",
+    "f5fe988ced489d71a5bc0fcd1f6b26be69eb0f5c7b54772e4f3471716f88cf03",
+    "66e6bf2a5683d40d11f803562db3de8cbdaa97343e9bab5c066397221d271f35"
+  ],
+  "uses": [
+    "60b09aa72e06c1378de345f1c861301a7dd1f76f4120fc8f2d48a791d5b2d5b6",
+    "f52f61162866bce08b623b6c2605e603a6907cf0d8e55bf4e38435d648feeef1",
+    "1fd21a9cee9e75c022401681d46a2d8d2dacb16328f49309341c0998b5156ba5",
+    "a1ddd8faf9ffaf0394a442b4c3992f5fb4030cf501ac22c5781f81879b6e66a3",
+    "f0b933e4e23e6387655cab2279aa40d054021920493fb5a45ccb0d82c2bc4492",
+    "da10ae1706dc17bee5a64adc3cf2bf358e048fb07fd2f93b0002f6957f0deb94",
+    "5c59982c54a524b1c4209a8e513ffaf6db906237c683f0b8adb470a78fad75fb",
+    "73def2b42017ad354cd5b1a7989040279c97bd98e756b63500c66f04fc5ea2f8",
+    "68387c2bc4658c722fd1b21c794b5c989823c2c1b5e7d978ffb991e002cb9e57",
+    "4cc6e68fbcf62b83672993d446e1a7e4b83940fab7b47c272946a391cdb13e52",
+    "0c4fb36867638d004ba30b7d45cc9b26e2d89c4d25ed810f07c65c9b0af43c93",
+    "506fb7723b37fb59dbfeee1c7e48f4442deff2be2b6ea9cad3fa3cc1ae1f2359"
+  ],
+  "not_opened": [
+    "0350dc596d21cf31b0d4390c1dc36b9c8453829cad7d7ddba307cbd3a7e21d8c",
+    "b21ea669cc2319379fc7e80e4e8b0864930f3762851e1bc3ebcf879355662800"
+  ],
+  "about": "ccc87acb5b38a4ef926363e68ea2da0e69ab9ba9fed5141093e20b39a9bfb3da",
+  "statement": "Let ℓ be a prime and A an absolutely integrally closed local domain in which, of any two elements, one divides the other, and in which ℓ is a unit. If Y is a functor from rings to sets with a proper structure map to the functor of points of A, then the inclusion into Y of its closed fibre, the points whose structure map kills the maximal ideal of A, induces isomorphisms in every degree on cohomology computed on test rings with locally constant coefficients in ℤ/ℓ.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "5ed4da001a8a9b5cc924091e54b8ae65132ec26355369af0b460edf550988a05"
+  }
+}
