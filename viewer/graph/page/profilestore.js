@@ -3,8 +3,12 @@
    The unplaced-sky-marks record (rdesk.v1.unplaced_sky_marks) is judged by the profile reader's own rules and written only when the store holds no record with marks (an empty record carries nothing to protect and is replaced): the STORE WINS, and a record that cannot be read is never overwritten.
    createProfileStore({ storage, maps }) -> { toModel(), apply(model) }. The page's own maps (nameOf, idOf, hashOf, refOf, anchorOf) are passed in; this module never builds them.
    A call to a map that throws, or answers something unusable, means "unknown": the item is counted in notPlaced, never thrown and never dropped from the store.
-   apply plans first, then probes for room with one scratch key (always removed), then writes through the put-APIs. No key is ever removed (recent and stopped are replaced whole; recent is cut to 20). The contract and its cells live in test/profilestore.test.mjs.
-   A KEPT RECORD THIS BUILD CANNOT CARRY IS NEVER DESTROYED (a later build may have left it). toModel and apply share one judgement, judgeKept. A stored record cannot be carried when it does not parse; or the writer refuses the record and its proof ON THEIR OWN (beside empty sections); or it is fine on its own, and the rest of the store can be written without it but not with it (it holds a newer form of a section the store also has, or the two together pass the size limit). When the rest of the store cannot be written by itself, that is not held against the record. toModel leaves such a record out of the model and counts it in report.unreadable.kept; apply never writes over it: a plan that would write the kept part is refused with "unreadable-kept" before anything is written, and any other plan goes on and answers keptUnreadable. Cells: test/profilestore_kept.test.mjs. */
+   apply plans first, then probes for room with one scratch key (always removed), then writes through the put-APIs. The plan removes no key (recent and stopped are replaced whole; recent is cut to 20). A write of the kept or the unplaced-sky-marks record that does not stick is undone: the old bytes are put back, and the key is removed when it had none or when they will not go back. The contract and its cells live in test/profilestore.test.mjs.
+   THE KEPT RECORD: NOTHING IN IT IS DELETED BY A LOAD (a later build may have left what this one cannot use). Cells: test/profilestore_kept.test.mjs.
+   toModel judges the stored entries one by one, in stored order: an entry is carried when the writer accepts the rest of the store, the proof if it was carried, the entries carried so far and this one; otherwise it is held back. (When the writer accepts everything together, everything is carried without that pass.) The proof is judged first, beside the rest of the store alone. What is held stays in storage and is left out of the model (so out of a file saved from it); report.unreadable.kept counts it and report.held = { sections: [names], proof } says which. When the rest of the store cannot be written by itself, toModel refuses.
+   apply only ADDS to a stored record that parses, and judges nothing about it: the stored text stays as it is, except that model entries whose name is not stored are put at the end of its list, and the model's proof goes in when none is stored (a proof with an empty text is never written). Under a stored name the stored entry wins; result.keptNotWritten names the model entries left unwritten whose text differs. With nothing to add the key is not rewritten.
+   A record that does not parse, or has the wrong shape, is never overwritten: a plan that would write the kept part is refused with "unreadable-kept" before anything is written, and any other plan goes on and answers keptUnreadable.
+   When this build's version of a section it reads moves up (or it starts to read a new name; local_readings, which is never read, aside), a stored entry of that name that the build now understands will be held back, so the first version bump needs code that moves it into the live section. */
 import { createMarks, isAddress, MARK_PREFIX, BM_PREFIX } from "./marks.js";
 import { createDesk, checkAnchor, NOTE_PREFIX, RECENT_KEY, STOPPED_KEY, RECENT_MAX } from "./privatenotes.js";
 import { writeProfile, readProfile, MESSAGES } from "./profile.js";
@@ -38,6 +42,55 @@ function canon(v, depth = 0) {
 function sameData(storedText, value) {
   if (storedText === null || storedText === undefined) return false;
   try { return canon(JSON.parse(storedText)) === canon(value); } catch (_e) { return false; }
+}
+
+/* ---- growing a stored kept record without respelling it. The text given has passed JSON.parse, so these only find places in valid JSON. ---- */
+const JSON_SPACE = " \t\n\r";
+const skipSpace = (t, i) => { while (i < t.length && JSON_SPACE.includes(t[i])) i += 1; return i; };
+/* i is at an opening quote; the index just after the closing one */
+function stringEnd(t, i) {
+  for (i += 1; t[i] !== '"'; i += 1) if (t[i] === "\\") i += 1;
+  return i + 1;
+}
+/* i is at the first character of a value; the index just after it */
+function valueEnd(t, i) {
+  if (t[i] === '"') return stringEnd(t, i);
+  if (t[i] !== "{" && t[i] !== "[") { while (i < t.length && !(JSON_SPACE + ",}]").includes(t[i])) i += 1; return i; }
+  let depth = 0;
+  do {
+    if (t[i] === '"') { i = stringEnd(t, i); continue; }
+    if (t[i] === "{" || t[i] === "[") depth += 1;
+    else if (t[i] === "}" || t[i] === "]") depth -= 1;
+    i += 1;
+  } while (depth > 0);
+  return i;
+}
+/* the record's own text with the entries put at the end of its "kept" list (which holds `count` now) and, when proof is given, the proof put where "proof" stands, or added as the last member. Of a repeated member the last counts, as for JSON.parse. */
+function grownRecord(text, count, entries, proof) {
+  const at = new Map();
+  let i = skipSpace(text, skipSpace(text, 0) + 1);
+  while (text[i] !== "}") {
+    const nameEnd = stringEnd(text, i);
+    const start = skipSpace(text, skipSpace(text, nameEnd) + 1);
+    const end = valueEnd(text, start);
+    at.set(JSON.parse(text.slice(i, nameEnd)), { start, end });
+    i = skipSpace(text, end);
+    if (text[i] === ",") i = skipSpace(text, i + 1);
+  }
+  const edits = [];   // { start, end, put }
+  if (entries.length > 0) {
+    const close = at.get("kept").end - 1;
+    edits.push({ start: close, end: close, put: (count > 0 ? "," : "") + entries.map((e) => JSON.stringify(e)).join(",") });
+  }
+  if (proof !== null) {
+    const had = at.get("proof");
+    edits.push(had ? { start: had.start, end: had.end, put: JSON.stringify(proof) } : { start: i, end: i, put: ',"proof":' + JSON.stringify(proof) });
+  }
+  /* from the back, so that the earlier places stay where they are */
+  edits.sort((a, b) => b.start - a.start);
+  let out = text;
+  for (const e of edits) out = out.slice(0, e.start) + e.put + out.slice(e.end);
+  return out;
 }
 
 export function createProfileStore(options) {
@@ -144,31 +197,34 @@ export function createProfileStore(options) {
   }
 
   const modelOf = (sections, kept, proof) => ({ v: 1, saved: null, written_by: "", proof, sections, kept, order: [], unreadable: [] });
-  const emptySections = () => ({ marks: { v: 1, items: [] }, notes: { v: 1, items: [] }, bookmarks: { v: 1, items: [] }, opened: { v: 1, items: [] }, stopped: null, settings: { v: 1, values: {} }, unplaced_sky_marks: null });
   const writable = (model) => writeProfile(model, { saved: DRY_SAVED }).ok;
 
-  /* THE ONE JUDGEMENT of the stored kept record, shared by toModel and apply (see the header). It answers what readKept answers; "bad" also for a record that parses but cannot be carried. ownSections() gives the rest of the store, and is asked for only when there is something to carry. */
-  function judgeKept(ownSections) {
-    const k = readKept();
-    if (k.state !== "ok" || (k.kept.length === 0 && k.proof === null)) return k;
-    const cannot = { state: "bad", kept: [], proof: null, raw: k.raw };
-    /* the record and its proof on their own */
-    if (!writable(modelOf(emptySections(), k.kept, k.proof))) return cannot;
-    /* beside the rest of the store: held against the record only when the rest can be written without it */
-    const own = ownSections();
-    if (!writable(modelOf(own, k.kept, k.proof)) && writable(modelOf(own, [], null))) return cannot;
-    return k;
+  /* what of a readable kept record goes into the model beside the rest of the store (own): { kept, proof, held: { sections, proof } } (see the header) */
+  function carry(own, k) {
+    const held = { sections: [], proof: false };
+    /* the usual case, in one trial: when the writer accepts everything together, everything is carried */
+    if (writable(modelOf(own, k.kept, k.proof))) return { kept: k.kept, proof: k.proof, held };
+    const proof = k.proof !== null && writable(modelOf(own, [], k.proof)) ? k.proof : null;
+    held.proof = k.proof !== null && proof === null;
+    const kept = [];
+    for (const e of k.kept) {
+      if (writable(modelOf(own, [...kept, e], proof))) kept.push(e);
+      else held.sections.push(e.name);
+    }
+    return { kept, proof, held };
   }
 
   function toModel() {
     if (!storage) return refuse("storage-unavailable", "This browser is not letting the page keep marks or notes, so nothing could be read.");
     try {
       const { sections, unreadable, notPlaced } = readOwn();
-      const k = judgeKept(() => sections);
-      if (k.state === "bad") unreadable.kept = 1;
-      const model = modelOf(sections, k.kept, k.proof);
+      const k = readKept();
+      const c = carry(sections, k);
+      /* what is held is never blamed for a rest of the store that cannot be written: then this refuses */
+      const model = modelOf(sections, c.kept, c.proof);
       if (!writable(model)) return refuse("bad-model");
-      return { ok: true, model, report: { unreadable, notPlaced } };
+      unreadable.kept = k.state === "bad" ? 1 : c.held.sections.length + (c.held.proof ? 1 : 0);
+      return { ok: true, model, report: { unreadable, notPlaced, held: c.held } };
     } catch (e) {
       const c = codeOf(e, "bad-model");
       return refuse(c === "storage-unavailable" ? c : "bad-model", messageOf(e) || undefined);
@@ -201,8 +257,9 @@ export function createProfileStore(options) {
   function apply(model) {
     if (!storage) return refuse("storage-unavailable", "This browser is not letting the page keep marks or notes, so nothing was loaded.");
     try {
-      if (!isObj(model) || !writeProfile(model, { saved: DRY_SAVED, writtenBy: "x".repeat(80) }).ok) return refuse("bad-model");
-      const kept0 = judgeKept(() => readOwn().sections);   /* judged on the store as it is before anything is written */
+      /* the writer does not look at a kept entry's reason, but a stored entry without one makes the whole record unreadable */
+      if (!isObj(model) || !writeProfile(model, { saved: DRY_SAVED, writtenBy: "x".repeat(80) }).ok || !model.kept.every((k) => typeof k.reason === "string")) return refuse("bad-model");
+      const kept0 = readKept();
       const sec = model.sections;
       const notPlaced = { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 };
       const skipped = { marks: 0, bookmarks: 0, notes: 0 };   /* stored records that cannot be read: left as they are, counted */
@@ -259,10 +316,27 @@ export function createProfileStore(options) {
           if (!sameData(readRaw(STOPPED_KEY), value)) plan.push({ part: "stopped", key: STOPPED_KEY, text: JSON.stringify(value), run: () => desk.putStopped(value) });
         }
       }
-      if (model.kept.length > 0 || model.proof !== null) {
-        const rec = { v: 1, proof: model.proof === undefined ? null : model.proof, kept: model.kept.map((k) => ({ name: k.name, reason: k.reason, raw: k.raw })) };
-        const text = JSON.stringify(rec);
-        if (readRaw(KEPT_KEY) !== text) plan.push({ part: "kept", key: KEPT_KEY, text, run: () => verifiedWrite(KEPT_KEY, text) });
+      /* kept: a stored record that parses only grows; with none stored the model's is written; an unreadable one is planned like that too, and the plan is then refused below */
+      const keptNotWritten = [];
+      {
+        /* a proof with an empty text is not written: readKept would call the whole record unreadable */
+        const modelPin = model.proof && isStr(model.proof.repo) && isStr(model.proof.commit) ? model.proof : null;
+        const entryOf = (k) => ({ name: k.name, reason: k.reason, raw: k.raw });
+        let text = null;
+        if (kept0.state === "ok") {
+          const there = new Map();   // stored name -> the texts stored under it
+          for (const e of kept0.kept) there.set(e.name, (there.get(e.name) || new Set()).add(e.raw));
+          const add = [];
+          for (const k of model.kept) {
+            if (!there.has(k.name)) add.push(entryOf(k));
+            else if (!there.get(k.name).has(k.raw)) keptNotWritten.push(k.name);
+          }
+          const addPin = kept0.proof === null ? modelPin : null;
+          if (add.length > 0 || addPin !== null) text = grownRecord(kept0.raw, kept0.kept.length, add, addPin);
+        } else if (model.kept.length > 0 || modelPin !== null) {
+          text = JSON.stringify({ v: 1, proof: modelPin, kept: model.kept.map(entryOf) });
+        }
+        if (text !== null && readRaw(KEPT_KEY) !== text) plan.push({ part: "kept", key: KEPT_KEY, text, run: () => verifiedWrite(KEPT_KEY, text) });
       }
 
       /* the unplaced-sky-marks record: the store wins; written only into an empty key, and last in the plan */
@@ -275,7 +349,7 @@ export function createProfileStore(options) {
         else if (u0.state === "bad" || unplacedText(u0.sec) !== text) unplacedSkipped = Object.keys(uSec.marks).length; /* the number of the file's marks that were not loaded */
       }
 
-      /* a stored kept key that cannot be read or carried is never overwritten: a plan that would write kept refuses; any other plan goes on and says the key was left as it is */
+      /* an unreadable stored kept key is never overwritten: a plan that would write kept refuses; any other plan goes on and says the key was left as it is */
       if (kept0.state === "bad" && plan.some((p) => p.part === "kept")) return refuse("unreadable-kept", "The saved profile sections in this browser cannot be read, so nothing was loaded.");
 
       /* ---- PROBE: one scratch key of the size the plan needs at its PEAK: the puts land one at a time in plan order, so the room is the highest running total, not the net ---- */
@@ -311,7 +385,7 @@ export function createProfileStore(options) {
           return { ok: false, code: codeOf(e, "storage-unavailable"), message: messageOf(e) || NOT_SAVED, saved, notSaved: plan.slice(i).map((x) => x.key) };
         }
       }
-      return { ok: true, written, notPlaced, skipped, probed, keptUnreadable: kept0.state === "bad", unplacedSkyMarksSkipped: unplacedSkipped, unplacedUnreadable: u0.state === "bad" };
+      return { ok: true, written, notPlaced, skipped, probed, keptUnreadable: kept0.state === "bad", keptNotWritten, unplacedSkyMarksSkipped: unplacedSkipped, unplacedUnreadable: u0.state === "bad" };
     } catch (e) {
       const c = codeOf(e, "bad-model");
       return refuse(c === "storage-unavailable" ? c : "bad-model", messageOf(e) || undefined);
