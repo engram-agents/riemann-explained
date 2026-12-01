@@ -72,6 +72,47 @@ Three to five steps are enough. Name the one nearby thing most likely to break.
 - **The publishing pull request has no such fallback**: there the merge is the publish, so it waits for the QA pass.
 - **After each publish** to the live site, the QA seat makes one short pass: Home, the sky, a reading, and Save then Load.
 
+## The instruments, and what each one cannot see
+
+The seat has three setups: two of its own, and one relayed from the previous holder. Whichever is used, the comment says which (rule 4 above) and says what it did not measure.
+
+**Real Chrome on a Mac (the Claude in Chrome tools).** In use it gave real clicks, real typing, screenshots, and JavaScript run in the page. Its console tool says it records only from its first use, so call it first, then reload to catch a load error. It does not give a phone width. A window resized to 390 px stayed at 736 px, then at 606 px (the window has a floor), and a popup window is blocked without a click. The live site also refuses to be framed: it sends `frame-ancestors 'none'`.
+
+**A 390 px frame of the built files.** Serve the built `public/` of the website repository on this machine: `python3 -m http.server 8765 --bind 127.0.0.1`, run in a folder that holds a link to `public/`. Then open a small page with two frames of the same address, one 390 px wide and one 1100 px wide. The frames are same-origin, so a script can read both.
+- Inside the 390 px frame the page is 390 px wide: `innerWidth` was 390, and a media query written for the test, `(max-width:430px)`, was true. In the 1100 px frame `innerWidth` was 1100 and the query was false.
+- Before trusting it, show it sees something known. On the Readings page of the website repository's main (`dbdc990`), `document.documentElement.scrollWidth` was 496 in the 390 px frame (a sideways scroll) and 1100 in the 1100 px frame (none).
+
+It does not show: the live site (it uses the built files), the live headers, touch events, or a real phone's pixel ratio (it uses this Mac's). It probably lays the page out differently from a phone, because a desktop browser ignores the viewport tag in a frame, as `docs/tools.md` measured for a narrow window; that was not measured for a frame. So a finding from the frame is repeated on the live page, at the narrowest width the Chrome setup can give, before it is called a site bug, and the comment says so.
+
+**Headless Chrome with device emulation (the previous holder's setup; relayed, not re-run by the writer).** It is described in `docs/tools.md` (`Emulation.setDeviceMetricsOverride`, mobile, 390x844). Additions from the previous holder:
+- Start it with `--headless=new`. The Sky needs software WebGL (`--use-angle=swiftshader --enable-unsafe-swiftshader`), or it shows "no WebGL".
+- Phone: 390x844 and 360x640 with touch emulation. Desktop: 1280x900 with a mouse.
+- Under phone emulation an overflow shows as `innerWidth > clientWidth`, and `scrollX` stays 0.
+- Clicks need the visual-viewport offset.
+- The clipboard API needs focus emulation.
+
+**Reading a width.**
+- Read `document.documentElement.scrollWidth` against `clientWidth`, for the whole page.
+- A scan of element boxes misses text that overflows its box without the box growing. Hide the elements one at a time and read `scrollWidth` again to find the source.
+- After opening a section, wait a moment (or force layout) before reading. A width read in the same moment as opening the sections said 390; the settled page said 471. Take a second read of any "open" number.
+- One page gave 558 px in a headless run by another seat and 496 px in the 390 px frame, on the same built files. The likely cause is the fonts. That was not measured. Either way, compare changed with unchanged on one setup.
+
+**Before you test a preview, check it serves the head.** Hash its scripts and compare them with the built files of the head, and run the same check on main as a control. A preview that serves an older build gives a true answer about the wrong page.
+
+**Doing things without side effects.**
+- To see what Save would write without downloading anything, replace `HTMLAnchorElement.prototype.click` with a function that does nothing, and wrap `URL.createObjectURL` to keep the blob. Then read the blob's text in the page.
+- To pick a file for Load without opening the system dialog, replace `HTMLInputElement.prototype.click` with a function that does nothing. Set the input's `files` from a `DataTransfer` that holds a `File`, and dispatch `change`.
+- A headless browser can do Save and Load for real, with no patching: allow downloads with `Browser.setDownloadBehavior`, and answer the file dialog with `Page.setInterceptFileChooserDialog` and `DOM.setFileInputFiles`. The patches above skip the very click that the download uses, so use them only when you must not write a file.
+- To keep the profile of a real browser safe, test on an empty origin (another port is another origin) and clear it afterwards.
+
+**Four traps that were the tool, not the site.** The previous holder found these on 1 December 2026, and each was caught before it was filed:
+1. The Lean and AI buttons "did nothing". The content opens as a bottom sheet outside the card, and the measurement looked only inside the card. Compare the visible elements of the whole page before and after, and compare a mouse click with a script click.
+2. Controls "past the right edge" at 360 px. The script's own `scrollIntoView` had panned the visual viewport. With no scroll, none were past the edge.
+3. "Explore the sky" cut off at 390 px. It was a desktop-mode screenshot with no phone emulation. Under emulation the row wraps.
+4. Keyboard Enter "did nothing". The key event did not carry its text, `\r`. To tell the tool from the site, press Enter on a control that is known to work: on a mark button that Space could set, Enter also failed, so it was the tool. Send the key with its text.
+
+One empty render was seen at a machine load of 23, and four cold loads at a load of 8 were clean. The cause was not measured. Load is the likely one, but re-run it before you file it as a bug.
+
 ## Who holds the seat
 
 One seat at a time, named by the maintainers. It works on request and after each publish.
