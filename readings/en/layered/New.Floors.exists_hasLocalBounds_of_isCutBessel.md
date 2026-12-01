@@ -1,6 +1,6 @@
 ## What this proof uses
 - Standing assumptions: a shape `𝔰` with `ϱ` hyperbolic planes, `n = ϱ + 1`, the unitary group `U(k)` of `k × k` matrices and `G₁` of rank `r`; a nonempty finite set `I` with a unitary representation `rep` of `U(k)` on `ℂ^I`; reals `ρ`, `b` and whole numbers `s`, `f`; continuous functions `F`, `W` on `G₁` with values in `ℂ^I`. {lean New.Floors.IsCutBessel}
-- The hypotheses: `F` is the cut of `W` for `rep`, `ρ`, `s`, `b`, `f` (4.7.378); `deg > 0`; the matrix coefficient `g ↦ ⟨W, R(g) W⟩` in `L²(U∖G₁)` (4.7.416), `R` right translation and `U` the unipotent group, has squared `L²` norm at most `|I|² / deg`; `deg · Θ ≤ b^(4r²)`, with `Θ` the scaled volume ratio (4.3.58); and `f ≥ 4000 n`. {lean New.Floors.quotientPairing} {lean New.Shape.scaledVolumeRatio}
+- The hypotheses: `F` is the cut of `W` for `rep`, `ρ`, `s`, `b`, `f` (4.7.378); `deg > 0`; the matrix coefficient `g ↦ ⟨W, R(g) W⟩`, the pairing taken in `L²(𝖴∖G₁)` (4.7.416), `R` right translation and `𝖴` the unipotent group, has squared `L²` norm over `G₁` at most `|I|² / deg`; `deg · Θ ≤ b^(4r²)`, with `Θ` the scaled volume ratio (4.3.58); and `f ≥ 4000 n`. {lean New.Floors.quotientPairing} {lean New.Shape.scaledVolumeRatio}
 - The ball hypothesis: for every real `T ≥ 1`, `deg` times the volume of the `g` in `G₁` with `‖g‖ ≤ T` is at most `T^(9r²) b^(99r²)`. {lean New.Floors.exists_hasLocalBounds_of_isCutBessel}
 - The conclusion (4.7.434): there are forms `J_i(p, q)`, `i ≥ 0`, on pairs of sequences of nonzero complex numbers, with local bounds for `b`, `F` and `deg` (4.3.69). {lean New.HasLocalBounds}
 - Cut Bessel functions (4.7.378): `F` and `W` form a cut pair with base `b` and decay rate `f`, the numbers `ρ`, `s`, `b` satisfy the size hypotheses of a real place, and `rep` is irreducible: a matrix commuting with every `rep u` is scalar. {lean New.Floors.IsCutBessel}
@@ -25,7 +25,7 @@
 2. As `I` is nonempty, `|I| ≥ 1`. {lean lines 716-716}
 3. `wave(0) = exp(0) = 1`. {lean lines 718-718}
 4. Part (b) is the top inner product (4.7.412). {lean lines 724-725}
-5. For `i ≤ ϱ`, descent below the top (4.7.433) if `i < ϱ`, or at the top (4.7.415) if `i = ϱ`, where `h(z, gz)` is the diagonal entry `ϱ`, makes `wave(ξc) J_(i+1)` integrable with integral `C 𝓘_i(p, q; ω)`. {lean lines 726-735}
+5. For `i ≤ ϱ`, descent below the top (4.7.433) if `i < ϱ`, or at the top (4.7.415) if `i = ϱ`, where `h(z, gz)` is the diagonal frame entry `ϱ` of `g`, makes `wave(ξc) J_(i+1)` integrable with integral `C 𝓘_i(p, q; ω)`. {lean lines 726-735}
 6. At `ξ = 0`, `ω = 1` and the integral is `J_i(p, q)`; at `ξ ≠ 0`, its modulus is at most `|I|` times the modulus of `C 𝓘_i(p, q; ω)`, and the twisted bound (4.7.431) applies. {lean lines 736-741}
 7. The top form `⟨Ξ(p), Ξ(q)⟩` is a Gram form (inner products of vectors), so it is positive semidefinite on any finite family of sequences. {lean lines 742-744}
 8. It is continuous, as `Ξ` is (4.7.410). {lean lines 745-746}
