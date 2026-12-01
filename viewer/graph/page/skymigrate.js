@@ -79,14 +79,14 @@ export function createSkyMigration(options) {
     /* the key count is compared first, so a map over the cap is never serialised; then the text; then what the store already holds */
     const kept = entries.size;
     if (kept === 0 || kept > UNPLACED_MAX_KEYS) return [];
-    const sorted = [...entries].sort((a, b) => Number(a[0]) - Number(b[0]) || (a[0] < b[0] ? -1 : 1));
-    const text = JSON.stringify({ v: 1, node_order_sha256: recordHash, marks: Object.fromEntries(sorted) });
+    const offered = [...entries];
+    const text = JSON.stringify({ v: 1, node_order_sha256: recordHash, marks: Object.fromEntries(offered) });
     if (utf8Length(text) > UNPLACED_MAX_BYTES) return [];
     /* the migration never overwrites a record with marks (Load may have put the other browser's there) */
     const have = storage.getItem(UNPLACED_KEY);
-    if (have === null || have === undefined || isEmptyRecord(have)) { writeChecked(UNPLACED_KEY, text); return sorted; }
+    if (have === null || have === undefined || isEmptyRecord(have)) { writeChecked(UNPLACED_KEY, text); return offered; }
     const keeps = keeperOf(have, recordHash);
-    return sorted.filter(([k, v]) => keeps(k, v));
+    return offered.filter(([k, v]) => keeps(k, v));
   }
 
   function run() {
