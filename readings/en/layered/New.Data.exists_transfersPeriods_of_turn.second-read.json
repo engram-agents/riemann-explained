@@ -1,0 +1,35 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "85c032ff5fe9976a1945cc3229ef9f448cc7bb2eba2d3a3f1c9ae098bb0adcc4",
+  "steps": [
+    "2ef42de5fd98f40ebd85ede2fe02084ae44084e48c7141c7ae6b4e6e762b0ad3",
+    "e5f3255184a29ecae518649c66a063934f9352b080236dbad0dc8f05ab6b9939",
+    "f7e6727cc63a314a42f4f314b4634b8a5efbc29617c11e1d00a0aed2cceb45a7",
+    "47f7d310b04e775174ace6f7650f9a9832e40a8375ad733e44620756f0ed6999"
+  ],
+  "uses": [
+    "a10a43b67fb45f1e06f4fd3e83576eb7f0c9c054b955b49148e243cb01f4a351",
+    "ce32519470794183ce3ac9d279b41990b33de481a8015ecb6eee69dd255d0ae3",
+    "dea70ab2767893faadf996ac88cc44114edb622d36eac363a35ecc63f736eb19",
+    "3022c7807e53bf536f15fe799d05f61e58a68b94114b269ac34d0618ab5679c2",
+    "141ce64f334a40216c73bdcd1a3bf36e16b3281f5f2ecfc0ab9ad021dd856ffd",
+    "1c23fafaafdc3e23b5d9183b2f8346cae1d72608f892a7ae8c94ec2df785af76",
+    "8f8606ea45fa9bfc2d87d3f875635afe86c151af04c71388b7f405e6ed5b1465",
+    "d94a817dc0a8563dc5bbe6cd297535ca0bf4ca8fd969ed7b214ae79cd88b57ad",
+    "6ebfe480c22eb1ece55c368ea1341de2f232c825fe45dfe8c3d181cad4937eb6",
+    "39619324745554971fd0e980ed0ec1d056cf98ca4907a45dd852506b57d87f97"
+  ],
+  "not_opened": [
+    "3f0164616a652d6b9fd3dcf004a463192f5584a30b260aa8488d3af9b08600f1",
+    "11e554cd41e7b89241404c7093d19fb89dece726037e7dcc5a22fe0a325ec82d"
+  ],
+  "about": "8a842907f2e934f32a7ec26f02ba865709a4f9e34f197a53e8664ba8cd372c91",
+  "statement": "Let D be admissible data with m lifts and, for an m-fold twist ϑ, let N(ϑ) be the product of the norms of the places of its modulus. For i, j < m there are numbers c ϑ ≠ 0 with ‖c ϑ‖² = C N(ϑ)^q turnRatio i j ϑ² for every m-fold twist ϑ, with a real C and an integer q independent of ϑ, such that for every turn at (i, j) from a path Γ′ to a path Γ, both from (m, 0) to (0, m) through the two grids, Γ′ transfers periods to Γ with bound vectorCountBound and numbers c: path data Ψ′ on Γ′ give path data Ψ on Γ with the bound on the number of roots of unity in a value multiplied by vectorCountBound, and Ψ ∝ Ξ implies Ψ′ ∝ Ξ / c.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "2c27883d91c6bdbcdd30a41e49c636d0ffad1f3947aeb9082d3cb33d722dfefa"
+  }
+}
