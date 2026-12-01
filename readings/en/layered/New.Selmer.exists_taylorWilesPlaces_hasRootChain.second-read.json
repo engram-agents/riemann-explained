@@ -1,0 +1,42 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "d95e1da24a9d937d4ba837e018a6bdd6bce5735d86f52563a37b527b79f637b8",
+  "steps": [
+    "6f44fb219550f265407160e1fafbd4d87273fc7b16f50c89431d0593608af9b0",
+    "5f06dd7e65ab8897f8b811b8ab1b647ab3ad4af32de349519050dae3671a48be",
+    "97319283f6af033f13693ac44f96853c5e2e2b0ddaa83edb5eeca3b301b767a5",
+    "effc8367132e8e3fc2d6b0c9acbd9ef85641bbe764d9d0a40c972d7248dc66fc"
+  ],
+  "uses": [
+    "b076a89a5eb9a9a5a3155630b5f51e3df8ada8d157ff3e7910d8b751c0b94a21",
+    "2c27e5ad5c6bdbcb8a51dbae317505315eaa184537f1fd7e8656a86574fbda11",
+    "85b44fd1c5dc9bcf05e7af4586f11ac1f82f3f416c96f27369445b867fb2caa4",
+    "57caa7cd77ab5786c9df558552ac65f9a19825e2325e2719599e1bdd016aebb6",
+    "c5e10b559032135b1168f2b4c5806a0fbd48d39ecdc9a5ae84b1a10ef3b3146f",
+    "d79d87f5dcb4bad64cdbf794d50f8082d1d0af97d27f43bd2204fa7e9679b02f",
+    "3a9b59962e509bd68400343093af29d47a7ce5d1fb9a31b8f16d0d0209f4f34a",
+    "39cab515347abc9c907dbbc4af12dcd24c2d0ca76dcf4d8b5a58a73b3821d516",
+    "678be16da7c4f4180f97b31a5ed2e57903a6b5979ae47dacd1e7ab6d6502e342",
+    "be7ee7ec2cc303b21720ff8fe7889a562ae3710cd9290aa4f810693c8c0d7c7b",
+    "34ff18d74767addf6fa17cd25ba55b5d4bb09864f4818ecb44a97d16ebd23854",
+    "4b6316679a64a6c57380e6f331f0c5e02f90a26f0e49805de2a7ff9e59a16939",
+    "a0648b9219540c3526d9a1e54f3d40efff54962e49298e7773befeb7a4229e8f",
+    "a89c93506cb956c3aba1f8f47fe537bdcaba0a7e2a29cd52238b06a6ff9c6f1e",
+    "89b7549b1bf84f63bb56c4c4493d88ac2fb61d5e4693f5bdf4ca36715248d10f",
+    "3c4cd01976e5997ee777a7c70d44ee8ade4790da632d45c188515973a5b0b6e0",
+    "3b65c2d4b1856a703991b5b4fbd14db122f75e3f7ae3fdd774580471f096a23a"
+  ],
+  "not_opened": [
+    "86945dfcc67092c00a3a7244b644d054b0f4d68839193590fdb939512e359143",
+    "4c84ee395c973f9cd41740c8278a678fe4a0b74e69a004438a95ceb53a88d460"
+  ],
+  "about": "f23f925d2a658b7dec298595b8d79301c3715ffcf7ab3b225c6f228251f083a1",
+  "statement": "Let D be data, E its CM field, H = D.r^8, ℓ prime, O a descent pair in a lift setting, rank difference r_O, ϑ an auxiliary twist off the bad places, B base data with integral normalised characteristic polynomials, and z₀ a system whose normalised trace is ψ·tr R + Σ_{s<r_O} cyc⁻¹^s, ψ the character of ϑ⁻¹, R main-summand-like. Let g₁ generate Gal(Ω/E) modulo ker cyc, with cyc(g₁)^b − 1 ∣ ℓ^h for 0 < b < 5 D.r, and ℓ ≤ H² or h = 0. Then there are a finite linear order J and monotone ty : J → (0, r_O) such that for every ν > 0 some Taylor–Wiles places w_j of level ℓ^ν (a) form a prime triangle for g₁⁻¹ with bounds H h, H^22 h; (b) avoid the bad places and base level; (c) carry integral f_j, f_j(1) = 1, such that the Hecke polynomial at w_j of every weak lift near z₀ has a root chain for f_j.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "0cc7faaf705bb10b33f2249b8abd7f7b60f9c9061c6924d523ff7742156a200e"
+  }
+}
