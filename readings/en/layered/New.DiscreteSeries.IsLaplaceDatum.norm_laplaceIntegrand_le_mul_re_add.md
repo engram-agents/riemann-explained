@@ -15,12 +15,12 @@
 ## Proof
 1. As `n` is nonempty, `|n| + |m| ≥ 1`; with `log β ≥ 1`, this gives `T ≥ 1`. {lean lines 327-329}
 2. Take `ρ = 10⁻¹³ / T`, so `T ρ = 10⁻¹³`, and split on whether the noncompact parts `y`, `y′` of `g`, `g′` (their entries joining indices of opposite signs) have `‖y‖² + ‖y′‖² ≤ ρ²`. {lean lines 330-332}
-3. If so, `0 < ρ ≤ 1/6`, and localization (8.1.43) gives an `s′` with `θ(s′) = θ(s)` at which both components of `π(s′) − 1` have Frobenius norm at most `4 ρ`. {lean lines 333-340}
+3. If so, `0 < ρ ≤ 1/6` (as `T ≥ 1`), and localization (8.1.43) gives an `s′` with `θ(s′) = θ(s)` at which both components of `π(s′) − 1` have Frobenius norm at most `4 ρ`. {lean lines 333-340}
 4. Near the identity (8.1.223) at `s′`, with `δ = 4 ρ` and `δ T = 4 · 10⁻¹³ ≤ 10⁻¹²`, gives the claim. {lean lines 341-342}
 5. Otherwise, away from the maximal compact subgroup (8.1.217), `‖θ(s)‖ ≤ exp(−100 T)`; as `−Re θ(s) ≤ ‖θ(s)‖`, `‖θ(s)‖ − 2 Re θ(s) ≤ 3 ‖θ(s)‖ ≤ 3 exp(−100 T) ≤ 12 exp(−100 T)`. {lean lines 343-347}
 
 ## About this proof
-This is the cone of Laplace's method: up to the constant error `12 exp(−100 T)`, every value of `θ` has real part at least half its norm. The proof splits on how far `π(s)` is from the maximal compact subgroups, measured by its noncompact parts. Far from them, the large gap makes `θ` itself smaller than `exp(−100 T)` (8.1.217). Near them, localization (8.1.43) moves `s` to a point `s′` with the same value at which `π(s′)` is close to the identity, and there the near-identity estimate (8.1.223) gives the cone. The threshold `ρ = 10⁻¹³ / T` is small enough for both. Its user is the cone with a decaying error (8.1.227).
+This is the cone of Laplace's method: at every `s`, `‖θ(s)‖ − 2 Re θ(s)` is at most the constant `12 exp(−100 T)`. The proof splits on how far `π(s)` is from the maximal compact subgroups, measured by its noncompact parts. Far from them, `θ` itself is at most `exp(−100 T)`, since `h` is large against `T` (8.1.217). Near them, localization (8.1.43) moves `s` to a point `s′` with the same value at which `π(s′)` is close to the identity, and there the near-identity estimate (8.1.223) gives the cone. The threshold `ρ = 10⁻¹³ / T` is exactly the value the bound away from them asks for, and small enough for localization and the estimate near the identity. Its user is the cone with a decaying error (8.1.227).
 
 ## Not opened
 - The proofs of localization (8.1.43), of the estimate near the identity (8.1.223) and of the bound away from the maximal compact subgroup (8.1.217).
