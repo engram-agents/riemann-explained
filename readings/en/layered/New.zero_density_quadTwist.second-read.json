@@ -2,14 +2,14 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-01",
-  "order": "5aaaddc3705172d22cc46eb0fc9d8977ed34be30bf88885f025f8da4ed9a2cd6",
+  "order": "266dd0f7e17e7014d883196b1e18b79c1481e308bac82c3ea501a836a2cfa29a",
   "steps": [
     "253058a2cbe44f71860d2b0a4552c206c6e31002eae84c258fd9847e375de137",
     "b0a7d994c501800a17b3f44e7d67f88370a246c3e0ed0637b7fbed370ed8bc73",
-    "911d2dc736ba305205f70efde5c6d3fa44e3a586e4c8a5069d6b47466d73227a",
+    "a1c290291f6e7e55864a4ad8750b6a8ce88f5002ce7154300fc13e1db8f29fe0",
     "af5be1a14e10ca24ae147b8779e90abfbcf09ede132bb79fd80f5fe261cfd103",
-    "2b2ea9322385b32d1f297534fabf37fb34bb2563261bd6dc6bdf1586047fbfa9",
-    "b9a27d0ea74281a8a56b96f09aebdb8c09e8df824f132a16e93102886a1b3a22",
+    "3417a1b233f36631d16aefbe666b9d83e025869f9b594c155deddeba2a730ef9",
+    "673c0617380c112dadacec6684c1235e44b03b4dfbaf6606a39f5385b7c3e083",
     "c710b83f573c5d092e1401c5618291338d4fdae7890baa063344b32b1674645a"
   ],
   "uses": [
@@ -17,21 +17,21 @@
     "ea6b6918dcfd8d2f9f7ae753d28a75261ec821fac3dfe4db4f9c269780180f89",
     "67273650868021e9f35442ee70a310eaf7e8b049d26877da7415eb0170ccfb6d",
     "2ac68174bde3432a67691806c08cf02a3935bcbee3ed3110bc2b67308bbef2d0",
-    "9003f50d64a57f045f08e6a8afd7931304483fbe3e1f501e1b24840a955aca5d",
-    "2fdebf2af5273bb1edc7a6580a785f0e2113300eb9b3bc300bb49b792fcb4dcc",
-    "21af66e948706cdca90eff12316de950adf587d3642b134da71a7be957f49251",
-    "cb71a297726f4d890a0a5ae341a746d9d36867a047d8cb33d11f1253bd326c69",
-    "14e326cd1beedb6ba63e30edf9e30f212462427ada68ca21ba2d97e192ceace6"
+    "e05d655c2021f81e9342c12bd3bc79a75f26ba9f958aa9d061e541b430252c3e",
+    "4bbebefc31155f3fcfe2fbcc024eaa09aea2796e8b2a820193986b2b9b340a2e",
+    "9c85c22cb31916e1448b8b64095a0d85b90dbb809ba14f10d3d382cfc8d2a37c",
+    "4e604040093283515f9c9b8b500841d484ec8fc49ded38a47a125a2047b9e345",
+    "e7f5c1ebbd3ffb9d31fd4f179dba8187746b6318d5e3247b1b4085cbd3a618d5"
   ],
   "not_opened": [
-    "f546ab7cd4e8f32361bdc95d76b978e7e10858398de29cd4dbfbaae239b0da4c",
+    "260775d3eea74228ca20a05ae7805ff54b15dea839f2cc27dd36cf948986ab7f",
     "4a477f8a40a7d9b49f7d18add705ae170f825b9d3c9a32532504c96cc3d36a02"
   ],
-  "about": "540e74d7a5b24dce28bdd5e06122e96dbfc6306a31949f52e52e19d035b8b5fc",
-  "statement": "Let N ≥ 1 be a whole number, δ > 0 and H real numbers, β = 1/2 + 9δ, and a a class mod N such that every prime d ≡ a mod N has d ≡ 7 mod 8 and is prime to N. Call a prime d bad if d ≡ a mod N and, for some Dirichlet character ξ mod N, the L-function of quadTwist ξ d vanishes at some complex s with β ≤ re s and |im s| ≤ H; here quadTwist ξ d is ξ (·/d), the product of ξ and the Legendre symbol (·/d), a character mod N d. Then the number of bad primes d ≤ X is O(X^(1 − δ/2)) as X → ∞.",
+  "about": "4444d46b793f85c6081ce57f6ad81635a832cba99ef533fb7739b59d4ca1a724",
+  "statement": "Let N ≥ 1 be a whole number, δ > 0 and H real numbers, β = 1/2 + 9δ, and a a class mod N such that every prime d ≡ a mod N has d ≡ 7 mod 8 and is prime to N. Call a prime d bad if d ≡ a mod N and, for some Dirichlet character ξ mod N, the (analytically continued) L-function of quadTwist ξ d vanishes at some complex s with β ≤ re s and |im s| ≤ H; here quadTwist ξ d is ξ (·/d), the product of ξ and the Legendre symbol (·/d), a character mod N d. Then the number of bad primes d ≤ X is O(X^(1 − δ/2)) as X → ∞.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "edbd6e9ab613d2b99d37921b29f1af1f480cf8a64c0963d35b64c1b365a49704"
+    "sha256": "5e746ad682c59a67429e2bca74fab00215e2ed31ffd1836248c4995aa9f47f5c"
   }
 }
