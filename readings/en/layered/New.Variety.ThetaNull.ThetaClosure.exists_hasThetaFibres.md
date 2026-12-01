@@ -16,8 +16,8 @@
 - Landing: for a local ring, a point lands in an open set exactly when the image of its closed point lies in it. {lean New.landsIn_iff_mem} {lean New.LandsIn}
 
 ## Proof
-1. The theta family from dense points applies to `C`, with `S = C`, the bundles `c ω` and the tori at the `y (j i)`. {lean lines 318-346}
-   1. `C` is locally of finite type over the noetherian `R`, so locally noetherian, and the complex point of `C` at every `b` lies over `Φ v₀` on `𝓞 E`. {lean lines 320-326}
+1. The theta family from dense points applies to `C`, with `S = C`, the bundles `c ω` and the tori at all the `y b`, of which the points at the `y (j i)` are dense. {lean lines 318-346}
+   1. `C` is reduced, being a reduced closure, and locally of finite type over the noetherian `R`, so locally noetherian; and the complex point of `C` at every `b` lies over `Φ v₀` on `𝓞 E`. {lean lines 320-326}
    2. For each point `z`, take an arc to a good prime through a dense point, and let `z₀` be the closed point of the arc, over the residue field of `v`. {lean lines 327-329}
    3. Good reduction along that arc: the `c ω` cut out some set at `z₀`, and their charts cover `z₀` in the peak pattern. {lean lines 330-337}
    4. `z` specialises to `z₀`. {lean lines 338-341}
