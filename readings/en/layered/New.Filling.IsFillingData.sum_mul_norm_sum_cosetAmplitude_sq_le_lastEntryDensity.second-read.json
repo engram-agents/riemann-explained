@@ -15,24 +15,24 @@
     "2426fcc129ce8ae7fa5b2de421297b2ead8ba6ca2814f54416711639dacfc13b",
     "d63400a093f9ee02a586373813c37a5eeba985051c804e6dcab04e8280df90a6",
     "1920a8d47d5d08280ed19e57744d1027aa65ffab46e1f55ad011462b0143f02f",
-    "4a74cce4373ac073a2bb03a88429a4f2a90359958837b444c2d7fa298034c02a",
+    "181a06e5c0b6374cb542adb67ebae889b7127601fe3b5fcdfb8de2b680df001d",
     "431e4cfd20971278f5d704380488a229e63dcba314adf11557f191ab42daa926",
-    "833651fde858b9ba82425eb22117ef75060fc154b1f43ba2a768ac50d9239321",
+    "915f5dda3da5efc52d266404b762ef2de4f12ef70a0b00d23080a259deabe0ff",
     "0aa456b15a732df1b4df9b396e1fa0ee2c4ca42fff86deaf3fe86f1ee653b6ac",
     "cb5b106d2b991f70c27b5185548a2d3a0eb7aba2e4f74fa157466b30922c06a4",
     "55f29fdc7be879294651e419f0967fcb579569866e8d6be1d2ae46a3042aab97",
     "c490002ddb4f54f3ad728f8504a0911f84e67800d69426d2e5fe2b29c1739442",
     "839aff2acb873b99fb8ad3fc1bf9414e780e915f50c8bac425557ca6d23b9227",
     "0e193489467ee0992331a03f739ea3c53001dcca0368fb7d77f0f3b5cb7cbf92",
-    "681cd325b53472950e0408a8cc35b1db2e134c29d070976d76a50c9fa36c6bba",
+    "52c648e57baac71c8d68477704a8be3d72e7f88adc7c79c1044f1c94dd0a2ab4",
     "8608959b05b1188958cae8a32dde342fe398247e92ea8d861a1149e8a6e50301",
-    "df60d88a9dfc47a00a6591c8e2c0fa3e167dba30ac270658b246dd66f8b264c9",
+    "7cb5c7b40cf5b7591ed462124df2ed5b93e0b2a361422fe65f627dff1a05d037",
     "52138c5806adaaa01b3df05b63d523de85c35a1fa57fc93c03fa533ec48112a9"
   ],
   "not_opened": [
-    "5bbeb1d3a1e53ac4bf723a61253a1d1b6647ee8db90147de4a2987f1864efd8d",
+    "e5588cc1d6b8c8111810d901d5497ada14091391175481e85a100c7fb990e039",
     "9ae9d4370cae5af7af647bb56b533fd2862caf4058f1e0bb217fe61d46e2b386"
   ],
-  "about": "c9fb9a7def3a033d389878883d0998224cfd7afd377a501c6de918fc5a8e64c9",
-  "statement": "S: admissible filling over CM field E (Weil data); T: conjugation-stable finite place set, integral place structure, 1/M, 1/N, lattice basis, inverse integral off T; G: filling datum at T; congruence group ≤ Y ≤ integral isometries; W: Bessel function or cut. Finitely many (≥ 1) distinct labels (c_i, c′_i, reduction of κ_i, σ_i): σ_i in floor group, last frame product τ, |τ|_v > N ∀ infinite v, κ_i in Y at T, translates integral off T; finitely many heads η_p (Weyl elements w_p): τ at ϱ, earlier entries, inverses integral off T. If ∀ i R = Gram(ρ_p × orbital integral of W at w_p σ_i) and ρ_p × head density = r (∏_v (|τ|_v² − N²))^((k−1)/2), ρ_p, r real, then Σ_i r² |Σ_p coset sum(w_p σ_i)|² ≤ (1 + b⁻⁶) · scaledSiegelConst · Re Σ_{p,q} R_pq · last entry density(η_p, η_q) / mass ratio of Y."
+  "about": "58ba57a1146409673eef92297b0d2636bee3c8c071bc365f811cd63defe3e1d8",
+  "statement": "S: admissible filling over CM field E (Weil data); T: conjugation-stable finite place set, integral place structure, 1/M, 1/N, lattice basis^±1 integral off T; G: filling datum at T; congruence group ≤ Y ≤ integral isometries; W: Bessel function or cut. Finitely many (≥ 1) distinct labels i = (c_i, c′_i, reduction of κ_i, σ_i): σ_i rational in floor group, last frame product τ, |Φ_v τ| > N ∀ v | ∞, κ_i in Y at T, translates integral off T; finitely many heads η_p, Weyl elements w_p: τ at ϱ, earlier entries^±1 integral off T. If ∀ i R = Gram(ρ_p·orbital integral of W at w_p σ_i) and ρ_p·head density = r (∏_v (|Φ_v τ|² − N²))^((k−1)/2), ρ_p, r ∈ ℝ, then Σ_i r² |Σ_p coset sum of label i at w_p σ_i|² ≤ (1 + b⁻⁶) scaledSiegelConst Re Σ_{p,q} R_pq last entry density(η_p, η_q) / mass ratio of Y."
 }
