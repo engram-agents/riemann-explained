@@ -2,13 +2,13 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "c80ce7b7899c5cb8ee953bb8597af53793a4615ad901ad1e96185b96276bc095",
+  "order": "e61d9263a2cb583c5f95ff2293a68ec59d6201a4411588774bb58aa9208a2237",
   "steps": [
     "1230575f25ff65704ba8d3617125743e54ac3df1dd96dd6090069dba646e0f5c",
     "05ca769e2dc6f19132101f30df745b4fcd9c41df35b7254a622b8a2545e2082f",
-    "ce4e342f2f32ee3da0d445035d5cf56d3663c4c46d1fdac22d4964e2e9c18204",
+    "32b532bb739d82c62265de5cb7f4b22205c315ba747073e5a0b578f14b00fb3c",
     "cdda9481d31f0be873cbe374aeb1c99fde033532ab0e0539e86d5087ccfedc68",
-    "371fe769a6f6841a2b01238d03fd7f120489126ad256077d5d7746a47f8a562a",
+    "7c58f2373d6d23480b6da7ce52cd0cae72fd4d659d488c2ce52d8adf714cdd46",
     "fae4c67be92e0935374cb1f979349c7a59945b55561f7ff4783bde49c3425b5d",
     "bef3b595d496d0d97eff67fe537dc1d065825cce9db3bc6cad9bd04c5fd71412"
   ],
@@ -27,20 +27,21 @@
     "3b5910cf3d4c9d14bc10b8e0a50527ee43e02c84c7fc38dfb9d8d15469db62f6",
     "ce054b6a22f2c18a75df7186f13ceddcdd3b5f2b52d78ed5734d583ff7dc0660",
     "6489fed68c9d78faa1d083cec83a5ecd0c5cf2f4e9d2e301719e7cce5756e19b",
-    "fc7bd7b69165585ed6006c3ab1390df3c50cc5120b825b8b32253fc0b2445ef5",
+    "f3d7403814c922ef46c4dadb9199791ada200f8f7690554c05b298f5594a0835",
+    "e5a4964f1ac27acabf9b06f09eadf666029ea7411630f9e635bb91dec79cd105",
     "d9ab29d8a2b97562471dcc4ae557cbc0e3ab9dce688c9747e7eb3a478c299590",
-    "31a1edc4c8abadb6ca60d0ec7928aa8784110805a26aa774a438118ebdc56673",
+    "ef866aea934b954c4da18366d33afc14830db36313600e2442adbdd95124941c",
     "e093b82a9406b266d33dab1ba20a81bc201d5a528a65037ebe2cfdcf0be89ea5"
   ],
   "not_opened": [
     "603ea937197e937f64d30c3aa55a1f93d72c40f347ab0349e67e388f74a2d341",
     "e783da6e768766c515fdfd734f823cd5ed693a3533079f085e2bd636d53bc5db"
   ],
-  "about": "cd2b7c09cecb019759a22805084263b283efe9ce48587aa1d5fbea69cf4b06e3",
-  "statement": "Let ℓ be a prime, cyc the ℓ-adic cyclotomic character, and E a CM field with a primitive 5040th root of unity and at least four infinite places, inside the cyclotomic field of level m > 0, with m + k < y. Let γ generate Gal(Ω/E), Ω the algebraic closure of ℚ, topologically modulo the kernel of cyc, with cyc(γ)^b − 1 dividing ℓ^h for 0 < b < k, let ℓ ≤ y² or h = 0, and for all ν and g let some δ with cyc(δ) = 1 be such that W contains most Frobenius data near δ^{ℓ^ν} g. Then there are a finite linear order J and a monotone map ty from J to the exponents 0 < s < k such that, for every ν > 0, some Taylor-Wiles places of level ℓ^ν indexed by J, with Frobenius data in W, form a prime triangle for γ⁻¹, k and ty with bounds y h and y^22 h.",
+  "about": "9ee152fbc7cbe30ff07158db2e33c217e51e4ff0ccc5b2d5b65ddd1c77f58fdd",
+  "statement": "Let ℓ be a prime, cyc the ℓ-adic cyclotomic character, and E a CM field with a primitive 5040th root of unity and at least four infinite places, inside the algebraic closure Ω of ℚ and the cyclotomic field of level m > 0, with m + k < y. Let γ generate Gal(Ω/E) topologically modulo the kernel of cyc, with cyc(γ)^b − 1 dividing ℓ^h for 0 < b < k, let ℓ ≤ y² or h = 0, and for all ν and g let some δ with cyc(δ) = 1 be such that a set W of Frobenius data contains most Frobenius data near δ^{ℓ^ν} g. Then there are a finite linear order J and a monotone map ty from J to the exponents 0 < s < k such that, for every ν > 0, some Taylor-Wiles places of level ℓ^ν indexed by J, with Frobenius data in W, form a prime triangle for γ⁻¹, k and ty with bounds y h and y^22 h.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "252d81158e2dbde43ae84532d8061b4b4d652900dfabfda3a05fdbeb72ad298b"
+    "sha256": "339cdce75bc09d72c57504e165ba74e8b3d75a25413d49482ef3be134068f511"
   }
 }
