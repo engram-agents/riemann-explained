@@ -31,7 +31,7 @@
     "790e3fff8496d8627843e57d0b6da46e3f7cfdbce588ad2da6a156397ca38836",
     "2bd8a0b3b64e468c2b4a059ee82a7a1048e9a41a1d19cd1eee53e0ce946410f0",
     "bc83b11fe5ddafa3ab8bfeb03b117c4723c368ebe9738ee224f78b8b4c220f58",
-    "3893eaa408c8f7cfb57b9a47a34c0a508530ff028a3cbe45156d61c80c4f926b",
+    "021eb5e3d375d959e480d0de52c43f8017fa2cd0db2ab807fba98f142ec838dc",
     "55c004d02e2f2979497d325ee22924c4dd0ade926990070d36642b2fe6dfaa48",
     "a7b7356b08a7b5ea243d51a52ecfc636bc6be78c793055d4dfd2374a320f87ff",
     "1a007aee03d76941b5bb2359acd615ab16937ce1c24ae509cfc3400f9f4b0f10",
@@ -43,11 +43,11 @@
     "d4944575cfc49d869c1793cefb759f4f056eff8bf187e053302c4b37a34c4f04",
     "d5a256267f5fb1d2169f202f6da1826b7815a15734ab401c6795a09198f0a401"
   ],
-  "about": "982af16a973212f3e5d727de30f07f8883c3268274ea6b830915bb904304f939",
-  "statement": "Let O be a DVR with valuation v, u_z (z ∈ finite Y) G-representations over O, 𝒥 a trace ideal over an O-algebra S of families Y → L[X_j] for ties τ_k, φ_k, ε_j, p ≠ 0. On 𝓧 ∋ π let u_z be a block ρ_z (ρ_π spanning) plus m characters ξ_n, ξ_0 = 1, ε_j(ξ_n(φ_k)) ≡ 1 mod p; γ_z a scalar y_z on ρ_z (y_z − 1 a unit), 1 on the characters; α ∈ G, C ∈ O with ∏_{l≠n}(ξ_n(α)−ξ_l(α)) | C; the Frac(O)/O-valued ρ_π-cocycles obeying the relations of the u_z(g) − 1, zero at τ_k, γ_π, of length ≤ b₀; ξ_n(δ_w) = 1, o_w(X)(X − 1) killing u_z(δ_w); every module of ξ_n-character cocycles of triangle cost b_n along the j of (monotone) type n, detected by one finite s. Then some c ∈ O with v(c) ≤ b₀ + Σ b_n + m(Σ v(o_w(1)) + 2#s v(C)) + (#J+1) v(C) is a common Ribet element at π for all det Σ ω_g(u_z(g) − 1).",
+  "about": "34aa7f2738c48dcde9de440f528a8c625208ff9fcde4e22d932a7b85753e18cc",
+  "statement": "Let O be a DVR with valuation v, u_z (z ∈ finite Y) G-representations over O, 𝒥 a trace ideal over an O-algebra S of families Y → L[X_j] for ties τ_k, φ_k, ε_j, p ≠ 0. On 𝓧 ∋ π let u_z be a block ρ_z (ρ_π spanning) plus m characters ξ_n, ξ_0 = 1, ε_j(ξ_n(φ_k)) ≡ 1 mod p; γ_z a scalar y_z on ρ_z (y_z − 1 a unit), 1 on the characters; α ∈ G, C ∈ O with ∏_{l≠n}(ξ_n(α)−ξ_l(α)) | C; the Frac(O)/O-valued ρ_π-cocycles obeying the relations of the u_z(g) − 1, zero at τ_k, γ_π, of length ≤ b₀; ξ_n(δ_w) = 1, o_w(X)(X − 1) killing all u_z(δ_w); every module of ξ_n-character cocycles of triangle cost b_n along the j of (monotone) type n, detected by one finite s. Then a c ∈ O with v(c) ≤ b₀ + Σ b_n + m(Σ v(o_w(1)) + 2#s v(C)) + (#J+1) v(C) is a common Ribet element at π for all det Σ ω_g(u_z(g) − 1).",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "8d148bc4f5096d60db784b859ddd125927ae9f71294ebe0883faee58cbee9ad2"
+    "sha256": "3c7b9141f3a37c4b6c4148831672526405eb3efa0ee452b3cb0b45bfeadb4bf0"
   }
 }
