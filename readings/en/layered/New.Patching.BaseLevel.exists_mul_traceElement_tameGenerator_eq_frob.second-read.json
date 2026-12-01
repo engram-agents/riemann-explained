@@ -2,19 +2,19 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-01",
-  "order": "8771ad03d0095f03e9ae7a6687b222560b8f49bdd298f22a2d7d72d6dd00fab8",
+  "order": "ed6568c0244ce8ab66329e8e3fd285ba0b6e46431c418b4f08572a0896cfdce0",
   "steps": [
     "b05ec9246c412165e32d5b46388899da5d5832a7d11830fc3b8d0e2e114480cb",
     "177e45f61be51d5f5cba9b36215ac386109b3326e0e04684c4e886227fc4831b",
     "0cc5da71fcfd71a522536ef257cb2c01467f34f25c3f618d528c42f0592ae29b",
     "6ae226f15b6577c0ed53f6a96e65b495078aa01acdc4323f86218968a0e9471a",
     "48cca000033f684c39eda70ab8ce9a8ae7b6393817ef28280812387dd34dd35a",
-    "037a4276298adc3fa7768b60465fc473540efa8dce7c26545adff579cb31400d",
+    "2df88266af7b739a4006bd9b45a3a431397599d37c3b9f7f0b65d298a3f49e7e",
     "e8aea452a285489ac5a483d3933be2032a72967197aa734299f490a51696a042",
     "47efc0e5c57647b4b9b125e42043db8443ca9056581a05d52eb930112ae8acb0"
   ],
   "uses": [
-    "e49f3598e7ece1021cccb693e88d1b64cccd4b8dcd9d4c70dfa6482211b28a50",
+    "8de80aadbb0c58f8362721407a7ced0c8c7c18a41608d884dfe459ab82db66d9",
     "dc674ac01646bd710028aa983420e1e13c2afebf8fe5e7fed0e66622a2e0c7cf",
     "c2085747766cf32a11a218add7101f75a2d361fbb7d0d5742e6e070cc25d7131",
     "a5afc97d6c7916db6af6a960c876a0179cc1e285fba9e054bfc743fceb0466e9",
@@ -24,15 +24,15 @@
     "bdb5866500cd3a1f00c810f509acf1269d1cdc1a8815b56861de005d7a803d40",
     "04952ca91c80bef85100f0707336100a013572adc89407def9f0dfcddc4a99f9",
     "7c3c49161e335b402854260dc6c8064a5a46edbdb6e528fcfc1a007ecbe42e84",
-    "53a162af244b5e0abb62a2e92266d4223a6ab27dde160b49689ca1d72281a38f",
+    "079cf45ad98d75ac59e9ceeacc12be223cbbdcdfe2854afd5bad3f5711e73e1d",
     "937ad6f07c2121de3259fbf7187cc3bf30128b22c6ca13f35a2fd94cff2d809f",
     "20dad4c04c1cde0d845cb6dab85a138d849b25b8cc3aa698da8d91f3222098b8",
-    "c920d724392055166981921536f79043496380740580a4305fe5138c419c9f81",
+    "88e468cc98c4e9fb826ad9363f77b741b88c09891a04bebf7b3b8312a23cb783",
     "fece3c4e5d26e907e9133af4df5095810ed46ccfa01875a9f1b64812122e226c",
     "5408d30cb2174fc594136ab97343d522ac773c700388d56adecfe047e8f473d2",
     "0b4b9ae356132591b1abd0755f072ff45b6d05d3c95493faef9acad1149336d2",
     "73d28dc6d4c494cd84ad5d8bbe5a8cfec9653562a15f5827d0e5e263408878cb",
-    "0a9834b546c2d4598419d6f6e9ba4513bd0e403283f1e31b4524c50f664a9a7e",
+    "46f38f02f9cc2f6b1029c2f01aa32dc42a7e14d4a467ae1d6a552d71b38b9464",
     "97ef33420319e75fb2a3b2e23328c1cbadc86a59c5b10c32c216e62a1779e6ae",
     "36f965d52e3e3dee546ff6d4a57edcbd9fca213a87a1e395b44ecc324b6735fc",
     "878b99a649e8b55426157c7896cbc7cdcfb5cab3606a8e5a459506f019418a97",
@@ -42,11 +42,11 @@
     "f9e905dc1ca5eda5279c5519c7059091f5cc9f2b554b5121cfc2222a073d355d",
     "c0037d09b2e8f37801d731fb80764864ef7c18eb7a114f1f319373d2b077a402"
   ],
-  "about": "499a17159d78952fcd126b8af6edf3b776379fa0b16a47f8fb4ed622f55ba3ef",
-  "statement": "Let ℓ be prime, D base data on the standard rank-n space over a CM field E, c a common multiple of its stabiliser orders, and Q_i (i ∈ J) places off the base level, no two equal or conjugate, with ℓ^ν ∣ q_i − 1. Let N z twist z.galRep by a character a, 1 at the tame generators; tr[P(h) g] = tr P(N z h) N z g. At w = Q_j (with γ, φ, q), let u ≠ 0, H ∈ EllAdicIntegers[X], δ in the Hecke algebra, and F(X/a(φ)) = (X − 1)⋯(X − q^(u−1)) S, S ∣ H, for the Hecke polynomial F at w of base systems with δ ≠ 0. Let σ reduce mod ℓ^ν/(2 n!); Nm_j, Nm sum over GL_n(𝔽_w) at j and ∏_i GL_n(𝔽_{Q_i}). Then some ∂ ∈ D.localOperators Q j has Nm_j tr[(γ − 1) g] = 0 and σ(∂ tr[(γ − 1) g]) = σ(Nm_j tr[(φ − 1) H(φ) g]) for all g, and each h ∈ GL_n(𝔽_w) has integral Z with σ(c ∂ (h − 1)) = σ(Nm_j Z) and δ Nm Z = 0.",
+  "about": "d43333b6b7ec4d798f01b9c1b145eb14ada9fb122d9405a66077a841eeba1561",
+  "statement": "Let ℓ be prime, ℂ ≅ ℚ̄_ℓ, E a CM field with Weil data, D base data on its standard rank-n space (n ≥ 1), c divisible by its stabiliser orders, finitely many places Q_i off the base level, no two equal or conjugate, ℓ^ν ∣ q_i−1. N z = a·z.galRep, a a character 1 at tame generators; tr[P(η) g] = tr(P(N z η) N z g). At w = Q_j (γ, φ, q), let u ≠ 0, H ∈ EllAdicIntegers[X], δ ∈ the Hecke algebra, and each base system with δ ≠ 0 have Hecke polynomial F at w, F(X/a(φ)) = ∏_{k<u}(X−q^k) S, S ∣ H. σ, a ring map on integral operators, kills T if 2n!T ∈ ℓ^ν·integral; Nm_j, Nm sum over GL_n(𝔽_w) at j, ∏_i GL_n(𝔽_{Q_i}). Some ∂ ∈ D.localOperators Q j has Nm_j tr[(γ−1)g] = 0 and σ(∂ tr[(γ−1)g]) = σ(Nm_j tr[(φ−1)H(φ)g]) ∀ g, and each h ∈ GL_n(𝔽_w) an integral Z with σ(c∂(h−1)) = σ(Nm_j Z) and δ Nm Z = 0.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "b530d20cfa5b0509c53d0a2d6aa090cd9ea8ba533e0d2f0a8398d1424dffd4d7"
+    "sha256": "ef528d0fc8d88e81f0b483aaa8d768089c1aabcfb1d88ddeac8182337c438347"
   }
 }
