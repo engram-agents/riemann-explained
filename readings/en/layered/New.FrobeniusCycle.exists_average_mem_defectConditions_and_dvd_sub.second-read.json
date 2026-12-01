@@ -1,0 +1,35 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "a4ea5d2397e333b7844005f97e8587366549eec46abbd891f662bb20569a8255",
+  "steps": [
+    "a9238cba2bdc365055949f3886cdcb0b0dde9a3ebe12c63f8f679ec87da87009",
+    "25e0c8ed88479b6d7accbe1fa6950148d03089362b5feeedb8bd294e7d43c15a",
+    "04fbd84f97976304db62f1c2f11de1ea995ca3eab602f63c2521cd5b906fc2f5",
+    "10ee107dca56fd2cb0dd3f517c4871fffa402147f249e37ab1c0bcc69a110d4d",
+    "2b0f89d43c35ab55a1f47714943289750388f585b3ba99bfbda2eafee557aff4"
+  ],
+  "uses": [
+    "66cbbb17c9934dca08854a88fbd30dad29306696485e066eb7859edc2b0d792f",
+    "f924894f11f6bfe1820041c8045e2a066e68c4b525aaa8341f3e2bac3ff64054",
+    "63e9d8fc0500e6994b2baecd912d8961010d58ad5126a3fd94c6d5ed6682d658",
+    "0dd03b0da0a348a92be46fee02a0b47e343f43d0cacfd532326146b99a2b3a9a",
+    "7b520af6792c65eca5e4d303ebe5f65e4edc8df9fa8b8de2952fe2b0a687a524",
+    "4add4cdfaacde3fcea0c4658eeb96c84116c146e1420ae0ba68b712c6f69ad6a",
+    "b08cba1536cdf1b342d09673628dc2d7d94aeff77d850cfe14a810fc2e45a64f",
+    "f0eef20347fa804bc63349826fb0a024b02ab59cc5c2627da8187315bdb117c3",
+    "a17cd416671ec5281e1d69fa45bc5ed1e132e33d709e9bd38b421b20ca6f9f26"
+  ],
+  "not_opened": [
+    "29305d5268eeb6ae85d65c171e9b98d11f42d3a37f6fc471c181c334f97bcd0f",
+    "7518379d70d265baf70c6ee84d244de76abdf2d0c0f5a0a3d67dc7672a96a313"
+  ],
+  "about": "8d6bf9ce470ddaa8faebe72f0c52cf7a863c7db85cde86a1f330d663ebbf0980",
+  "statement": "Let O be a valuation domain of characteristic 0 and T a Frobenius cycle with N = 2ℓ letters over a local ring W, with prime p = w² not a unit in O and residue field of P^N elements, P a power of p. Let 1 ≤ r < k and N k (ℓ + 2) n + n + k < P^ℓ, and let b, b′ form an edge pairing on coefficient vectors of forms in N groups of k variables of degree n, with b b′ = p^(N c₀), c₀ = k² log_p P^N. Then for every c there is a matrix Av on these vectors such that: for every h and every g in the Levi subgroup of the blocks of sizes r and k − r, w^c divides each coefficient of ρ(g) Av h at a monomial whose defect along (r − 1, r) at some letter exceeds 9 k c; and ⟨Av h, h′⟩ ≡ p^(N c₀) ⟨h, h′⟩ modulo w^c for every h and every h′ in the halfway lattices of T.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "840bf29656bae01f5df131bb562538ee81ec85bc6f3fd941f78cf9319ee09688"
+  }
+}
