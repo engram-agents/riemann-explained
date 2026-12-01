@@ -1,0 +1,33 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "33277ff8424d19c07f0758600d63ec360b31e375a0ad744dee681b66fae6e53d",
+  "steps": [
+    "49b179f3c6cbc1113eed7c7fe2972fc7ea2bd495b506d7552fff1d7e3c932291",
+    "611e9f75e3da7ed114284d449eab685bfdd800d8486dc111df3791fef6baf376",
+    "00ad897cc1f10ad03a6eea8301f6670566f2d0962f1be85d7715b77aafdd1ba0"
+  ],
+  "uses": [
+    "7b2ac7bb631b6e843c7fb546ecda14296847e2bfd05f318592648fbb48493c7c",
+    "329953c03255a50f347a588a733e694e7a9eab9859f9a8112004ac09bf841a8e",
+    "180e2fc23e9ace2cac77e9485826ee6f4547092a8e4647c85781cbab6ccaa469",
+    "85520d75828144c57e51f02feba8815ed1b81565387b94bfa27aed68ffd1063b",
+    "3b291a631bdf01118bf451ecba32aeb556e97e7e331558ec5a36a1c187b55517",
+    "305bd33a1456bedca0731087627b54ac2fe63b6046fd33a72d2270d87ebae76e",
+    "1a1dd8be3c1130ba146bca2d847c0aebd55b8a850f51cc3fd4d096bd3c7332c2",
+    "bf85b4f149f6352d6f7e0a600c347f3dd83c360b360b5a73b1600dfef80b1424",
+    "b524df0789058bd39f4b1faacaede247fb1dc4f2360b228a7cf09feca1538b6b"
+  ],
+  "not_opened": [
+    "944797a764803bebb195fa27b82a7fdff3ee0accdb79e14c665f7238c95dc4ac",
+    "f5fd2c6a66141e4ebce3d841ffd061445d1de95d1360083a52d0ef806cf63e3c"
+  ],
+  "about": "f1d9ed4c9d7fa39efba3ee93a9353ee8b3be112c6b33fed078f65f2131379237",
+  "statement": "Let T be a Selmer datum over O, the ring of integers of a finite extension of ℚ_ℓ, for a CM field E, a finite set S₀ of finite places and an element g₀, and i an index of the data. Let Q be a set of tied primes for S₀, V, W and L with first prime P₀ and data ξ, where V_i(g) holds exactly when g acts trivially on T modulo ℓ^μ, with μ < L, and let q ∣ ℓ^μ. Suppose that some member of the tied Selmer group of T for Q modulo q has a value with a unit coordinate, and that for every new auxiliary prime P for i with data l each member takes at P's Frobenius element φ and at φ^{-c} the values at its tame generator γ and at γ^{-c} of a class with the ties of Q that may also ramify at P and P̄. Then that group has length at most the global term plus the places term of T.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "a55645fd3d3254d875e4b174c65f4157fcca5d0bfcc1bd3d8db424033cce3e37"
+  }
+}
