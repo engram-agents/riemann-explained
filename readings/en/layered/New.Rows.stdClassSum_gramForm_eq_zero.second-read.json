@@ -19,8 +19,8 @@
     "fcdf01ac2d1622408147551ab30a45a7ee43dd345bf4b4f24a5e79adc6364700",
     "c946a8fcad5a079ccf1e7d12a87e201ff9ffbff9c857e0811bbbcc9a5f2c162e",
     "7cc69808bdfe047a0d734087da1fd3cb8d02648b7a0c552afd1e8a52faca3185",
-    "18ef6540b14985f8cc9243691fafa10c3d25cce057298ee21c0fd59e20ab30ce",
-    "77008f60daff60a2363d5d0de47257395204429f446146b496e5d6f6b626daa3",
+    "b29b9cead9406d9fd01a7eede88844f1cba7786248871c716612e44936008624",
+    "147f819a1952165dcd60e1905a3ac0f9307603c3c65276bd3628c18e8df9f652",
     "7faf1c12f47448a4f2ec185ee72e7093c25c23949397fef33114247f357ac107",
     "eb504b3ba05327e2115abf83d9c9999b71c1ad39a15a67e614e0001d296acaab",
     "aa4a57eef1e691a1c3c1f482cd14f3403e436b5511b75aea832f47b74e08b1ed",
@@ -28,9 +28,9 @@
     "c1597eb21fa62c86fb479ee6f9c4ee6adc2f5d5db7729d6aa8835360421a5726",
     "cff53eb24fd10fec4ad486da2b4aaecbe7467376151e94dbbe13aa988763fe5e",
     "605f1d57305cb06fd9eae7e3f3cf13b26f97f1055e7894669100db02397cc0e9",
-    "eeb5175e0a4e8022fcb1f04355ff01d18e4192e802cb5abfb1c3cbbf8c9995d2",
+    "6ab708277055950e7cd44629cb68c4168e300ec5311c2eed42bf44e2a7a0e207",
     "62da8207af768cba1081abd818e25a4f8a5f5fb0d49aaeca6b5369951e7b8544",
-    "105909287f4401dfa636ac7a0992dd7f2e62f03842b5db0c63b8c48f1e9577dd",
+    "6f4ec497a513efa1317c61b36aeec3f8a7d2d71c0fa868cbcec729fb34f8e417",
     "5f1580afc7d338915c3d15d87de762a1214cc1d9766be49917d05c837b929d14"
   ],
   "not_opened": [
@@ -38,10 +38,10 @@
     "413e136a14add54d4c78a1d9206eb9224c977c9d0f835df5f147b0834f10afab"
   ],
   "about": "a1ede51fb4bd57a940756a215df04d7dc0ad99297c887bf277cf608ca6ab525a",
-  "statement": "Let O = (W ≠ 0, I_n) be a descent pair fitting a parameter on W, residue characters nontrivial at twist places, P its level places and conjugates. Let Ξ on U(I_n) be killed by hyperplane sums at the chosen places, theta descent to W and Hecke polynomial at lift root at one split place off P. I_n = I_m ⊕ I_l, 2 rk W + 2m + 3 < n, C conjugate-linear, equivariant for real U(I_l), finite h₁ ∈ U(I_m) and ξ ∈ U(I_n), ξ trivial off P. Let ϑ on finite U(I_l) have for each j: c_j, g_j ∈ U(W), b_j a character of [U(1)], datum φ_j vacuum off P with u⁻¹ϑ(h)_j = c_j conj θ_j(g_j, u, h) for all real u and h, θ_j the (W, I_l) theta kernel at φ_j twisted by W's character and b_j. Then f(h) = ⟨C(ϑ h), Ξ((h₁, h) ξ)⟩ is left invariant under rational points with class sum 0 at levels fixing f on the right.",
+  "statement": "Let O = (W ≠ 0, I_n) be a descent pair fitting a parameter on W, residue characters nontrivial at twist places, P its level places and conjugates. Let Ξ on U(I_n) be killed by hyperplane sums at the chosen places, theta descent to W and Hecke polynomial at lift root at one split place off P. I_n = I_m ⊕ I_l, 2 rk W + 2m + 3 < n, C conjugate-linear, equivariant for real U(I_l), finite h₁ ∈ U(I_m) and ξ ∈ U(I_n), ξ trivial off P. Let ϑ on finite U(I_l) have for each j: c_j, g_j ∈ U(W)(𝔸), b_j a character of [U(1)], datum φ_j vacuum off P with u⁻¹ϑ(h)_j = c_j conj θ_j(g_j, u, h) for all real u and h, θ_j the (W, I_l) theta kernel at φ_j twisted by W's character and b_j. Then f(h) = ⟨C(ϑ h), Ξ((h₁, h) ξ)⟩ is left invariant under rational points with class sum 0 at levels fixing f on the right.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "0cbb8e4528bb622e00778b56c59e83f0ee9fc92a525ce85290c438d929b8a4e5"
+    "sha256": "a771fbcf0690a88d2da0afdce7c5047790bee5889a0d02cfb5877c5e46112ddf"
   }
 }
