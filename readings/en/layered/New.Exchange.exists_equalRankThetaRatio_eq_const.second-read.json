@@ -2,33 +2,30 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-01",
-  "order": "2a173e70956f9397ad9d355a037b32f84fdd488d9a0aff65e387bce7e7e88723",
+  "order": "8c07bcb24442ea0909a7e169d617291ad89064bce0184e1c5eb63a8a6dde8b6e",
   "steps": [
     "2b1159a1f3205cd8c8a298b456e6856a7f4d35ea21a45095c69fc96af7cb3e6e",
-    "d8f3c29d6c76f248c4eeba0cf6de23b1f7525a12dbda63493107aaccb42ca0f3",
+    "19fa901e99f8954976496ef5d766c9851e249d1b6941379cc06e66252589dd02",
     "b54208ba58477f152911cb9cc32e134d0f2756903d4e854acf2567f700df667d",
-    "bb6dcd13e1efb71b695e71396398801655d6d741f1fe1855b2dd9e653a76a431"
+    "f260cc955b6556d3bf6570377aa085c08fba54a788480d53144be26cbc117716"
   ],
   "uses": [
     "77b01208863fc4cf9a4d7dc7f015dc2e69f51e2f73c77c9cef51a4c07cdd968c",
     "6ecf678744c6d8203f028177d56005a5d63fefcabf7682ab1fcba299d6107ad0",
-    "71d40e2b4236cec6ad22a4ca9a3b368b9c3c4ad46e72ec0fb35582c019d0f08a",
-    "875c9cb893859916a0a91f5e8c9ebade5fcea1a97961c55abad19517ed14e062",
+    "9b710c1a0f9adade13ac9363bfaa3e247667a98e59702ab0924295dbbd8c4684",
+    "c1934360cd4b53add8e8dc0b48bb3766993a05d01a3189bb7e99d587dc32e22a",
+    "b2087faf13abbdf9afc7d7a14af564645b8b66b420d1ccdeeef5263e8d006782",
     "62bf8b3ec819b19fd345dd3b0fa17b1809d2e3a1510f6cc7fd88051c9e2a6c86",
     "4993829eebac602b0ce95c9b995b037536a1bb2dd81123b45d6b6d4773c14d7e",
     "92787a7019dd5335d2c4644a9dd59670311bdc42ae566d3a8d26adedf219917e",
     "83a28d19a3412c4c5aee3828d5798fb99fd00d161e5b1afc5176f206812ded67",
+    "0901b2c5a149e5015de604bccdd4c82faf67a5fdd07b4d94f346c8b9a7172742",
     "87c3fa80755b2e4effc5541da824ec433bc37d56f84f4921aa0b305771c850b1"
   ],
   "not_opened": [
-    "f3733994a3d59a11006de64579f2891343005fd4174dc87ecda539a7615dd66f",
-    "ae69888b21bd23291cb6629d4052d05845fa24a22954a59806801fb782b5e554"
+    "20bbab4f1d97052d8f2a37d14282b87bec9488a28ceadb1af05bc170d64fc16e",
+    "fdfd579068f6ceec02498ee18cbe88ad397400fbfb5683a72a86ddbb7d73d21f"
   ],
-  "about": "f8e5193d070fcef349b5ec550d47ce626873f5edea374173259e2ffc4f7c64db",
-  "statement": "Let W be a hermitian space over a CM field E with Weil data, with q negative signs and rank 2k + 2q, and let μ be weights at the infinite places with k ≤ μ at each. Then there are a Schwartz vector v (all Fock moments finite) for (H ⊕ W, H ⊕ W), H a hyperbolic plane, and a real C ≠ 0 such that for every split tame character 𝔠 of weight μ, |I(v)(1)|² / L_*(k + q + 1) = C. Here I(v) is the theta integral of the pair (H ⊕ W, H ⊕ W) at v and the datum χ⁻¹(det) on the integral invertible matrices at the ramified places, χ the semilocal character of 𝔠, and L_*(m) = ∏_{w ∈ S} (#𝔽_w)^{m²} ∏_{1 ≤ i ≤ m} |L^S(i, ν)|², with ν the character of 𝔠, S its ramified places and #𝔽_w the size of the residue field at w.",
-  "statement_compared": {
-    "by": "Halley",
-    "date": "2026-12-01",
-    "sha256": "56afeed5b7ce86283f115eb7b46f06235cee81b87bb9d207ed2f2341bb9a087c"
-  }
+  "about": "05c8ebf3d5d2d4d2219e72766d567d740796edb3cd7d6332c13e5f4f7df3777b",
+  "statement": "Let W be a hermitian space over a CM field E with Weil data, with q negative signs and rank 2k + 2q for a natural number k, and let μ be weights at the infinite places with k ≤ μ at each. Then there are a Schwartz vector v (all Fock moments finite) for (H ⊕ W, H ⊕ W), H a hyperbolic plane, and a real C ≠ 0 such that for every split tame character 𝔠 of weight μ, |I(v)(1)|² / L_*(k + q + 1) = C. Here I(v) is the theta integral of this pair at v with both characters ν⁻¹υ^{k+q+1} (υ that of the Weil data), the datum χ⁻¹(det) on the integral invertible matrices at the ramified places and the vacuum elsewhere, χ the semilocal character of 𝔠, and L_*(m) = ∏_{w ∈ S} (#𝔽_w)^{m²} ∏_{1 ≤ i ≤ m} |L^S(i, ν)|², with ν the character of 𝔠, S its ramified places and #𝔽_w the residue field size at w."
 }
