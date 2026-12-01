@@ -2,21 +2,15 @@
    mergeProfile(current, incoming) is a pure function of two reader models. It never throws: a refusal is { ok:false, code, message }, a success { ok:true, model, counts }.
    Kept sections: the current one wins over the file's, and the file's others are added while their raw texts fit in KEPT_MAX_TOTAL. The reserved section local_readings (see profile.js) follows the same rule, except that it is outside that total: it takes no room from it and is never counted as over it (its own limit is held by the writer's read-back in the dry write below).
    Nothing is keyed by a star or an id in a plain object: every lookup table is a Map. The contract and its cells live in test/profilemerge.test.mjs, those of local_readings in test/profile_fixtures.test.mjs. */
-import { MESSAGES, KEPT_MAX_TOTAL, writeProfile } from "./profile.js";
+import { MESSAGES, KEPT_MAX_TOTAL, MARK_WORDS, compareTimes, writeProfile } from "./profile.js";
 
 const OPENED_MAX = 20;
 const DEPTH_MAX = 64;
-/* marks from least to most doubtful */
-const DOUBT = ["followed", "not sure", "objected"];
 const KNOWN = ["marks", "notes", "bookmarks", "opened", "stopped", "settings", "unplaced_sky_marks"];
 const inKeptTotal = (name) => name !== "local_readings";
 
 const isPlain = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const refuse = (code) => ({ ok: false, code, message: MESSAGES[code] });
-
-/* a time as a comparable text, for any number of fraction digits (the same rule the reader uses) */
-const timeKey = (t) => String(t).replace(/(?:\.(\d+))?Z$/, (_m, f) => "." + (f || "").replace(/0+$/, ""));
-const cmpTime = (a, b) => { const x = timeKey(a), y = timeKey(b); return x < y ? -1 : x > y ? 1 : 0; };
 
 /* a deep copy of plain data, depth-limited; anything else is an error (caught in mergeProfile as bad-model) */
 function copy(v, depth = 0) {
@@ -106,12 +100,12 @@ async function merge(current, incoming) {
   const markKey = (m) => m.star + "\u0000" + (m.step === null ? "" : m.step);
   sections.marks = { v: v("marks"), items: mergeKeyed(itemsOf(current, "marks"), incItems("marks"), markKey, (slot, it) => {
     /* the newer time wins whatever the word; at equal time the more doubtful word wins */
-    const c = cmpTime(it.updated, slot.rec.updated);
+    const c = compareTimes(it.updated, slot.rec.updated);
     const same = slot.rec.mark === it.mark;
     if (c > 0) { slot.rec = copy(it); if (same) return "unchanged"; counts.markValueChanges += 1; return "update"; }
     if (c === 0 && !same) {
       counts.marksSameTime += 1;
-      if (DOUBT.indexOf(it.mark) > DOUBT.indexOf(slot.rec.mark)) slot.rec = copy(it);
+      if (MARK_WORDS.indexOf(it.mark) > MARK_WORDS.indexOf(slot.rec.mark)) slot.rec = copy(it);
       return null;
     }
     return "unchanged";
@@ -119,7 +113,7 @@ async function merge(current, incoming) {
 
   /* bookmarks: the earlier added stays */
   sections.bookmarks = { v: v("bookmarks"), items: mergeKeyed(itemsOf(current, "bookmarks"), incItems("bookmarks"), (b) => b.star, (slot, it) => {
-    if (cmpTime(it.added, slot.rec.added) < 0) { slot.rec = copy(it); return "update"; }
+    if (compareTimes(it.added, slot.rec.added) < 0) { slot.rec = copy(it); return "update"; }
     return "unchanged";
   }, counts.bySection.bookmarks) };
 
@@ -135,10 +129,10 @@ async function merge(current, incoming) {
       if (slot === undefined) { const s = { rec: copy(it) }; slots.push(s); table.set(it.id, s); by.add += 1; continue; }
       const cur = slot.rec;
       if (cur.text === it.text && same(cur.anchor, it.anchor)) {
-        if (cmpTime(it.updated, cur.updated) > 0) { slot.rec = { ...cur, updated: it.updated }; by.update += 1; } else by.unchanged += 1;
+        if (compareTimes(it.updated, cur.updated) > 0) { slot.rec = { ...cur, updated: it.updated }; by.update += 1; } else by.unchanged += 1;
         continue;
       }
-      const incomingWins = cmpTime(it.updated, cur.updated) > 0;
+      const incomingWins = compareTimes(it.updated, cur.updated) > 0;
       const other = incomingWins ? cur : it;
       const copyId = await copyIdFor(other);
       if (incomingWins) slot.rec = copy(it);
@@ -155,10 +149,10 @@ async function merge(current, incoming) {
     const log = [];
     const by = counts.bySection.opened;
     const list = mergeKeyed(itemsOf(current, "opened"), incItems("opened"), (o) => o.star, (slot, it) => {
-      if (cmpTime(it.last, slot.rec.last) > 0) { slot.rec = copy(it); return "update"; }
+      if (compareTimes(it.last, slot.rec.last) > 0) { slot.rec = copy(it); return "update"; }
       return "unchanged";
     }, { add: 0, update: 0, unchanged: 0 }, log);
-    list.sort((a, b) => cmpTime(b.last, a.last) || (a.star < b.star ? -1 : a.star > b.star ? 1 : 0));
+    list.sort((a, b) => compareTimes(b.last, a.last) || (a.star < b.star ? -1 : a.star > b.star ? 1 : 0));
     if (list.length > OPENED_MAX) { counts.openedCut = list.length - OPENED_MAX; list.length = OPENED_MAX; }
     /* only an incoming item whose star survived the cut is counted */
     const left = new Set(list.map((o) => o.star));
@@ -173,7 +167,7 @@ async function merge(current, incoming) {
     const by = counts.bySection.stopped;
     if (is === null) sections.stopped = cs === null ? null : copy(cs);
     else if (cs === null) { sections.stopped = copy(is); by.add += 1; }
-    else if (cmpTime(is.at, cs.at) > 0) { sections.stopped = copy(is); by.update += 1; }
+    else if (compareTimes(is.at, cs.at) > 0) { sections.stopped = copy(is); by.update += 1; }
     else { sections.stopped = copy(cs); by.unchanged += 1; }
   }
   sections.settings = copy(current.sections.settings);

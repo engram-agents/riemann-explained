@@ -30,7 +30,7 @@
      RP7  An opened list longer than 20 keeps the first 20 and counts the rest in report.dropped.items. Nothing else drops whole items except RP3 and RP7.
      RP8  BOUNDS ON KEPT SECTIONS: each kept section's raw text may be at most 256 KiB (262144 bytes) and all kept sections together at most 1 MiB (1048576 bytes); above either the file is refused: code "kept-too-big", never truncated. Exactly at the limit is accepted.
      RP9  Versions. A known section with v BELOW its current version is migrated step by step through opts.migrations[section][from] (each a pure function value -> value at from+1), then validated at the current shape; a missing step is "missing-migration"; report.migrated lists { section, from, to }. A migration that throws, or returns a non-object, is "missing-migration" too (never a throw). With the default tables nothing is older than v1, so a v:0 known section is "bad-section".
-     RP10 Hygiene of the source: profile.js imports only profilescan.js, marks.js (isAddress) and privatenotes.js (parseNoteRecord); it holds none of: JSON.parse, eval(, Function(, innerHTML, document, window, localStorage, fetch(, import(, require(, href, createElement, setAttribute, "<a ", "src=". Exports exactly: readProfile, SECTION_VERSIONS (frozen), ENVELOPE_V, MESSAGES (frozen), KEPT_MAX_EACH, KEPT_MAX_TOTAL, LOCAL_READINGS_MAX (the reserved section local_readings: its contract and cells are in profile_fixtures.test.mjs). */
+     RP10 Hygiene of the source: profile.js imports only profilescan.js, marks.js (isAddress) and privatenotes.js (parseNoteRecord); it holds none of: JSON.parse, eval(, Function(, innerHTML, document, window, localStorage, fetch(, import(, require(, href, createElement, setAttribute, "<a ", "src=". Exports exactly: readProfile, SECTION_VERSIONS (frozen), ENVELOPE_V, MESSAGES (frozen), KEPT_MAX_EACH, KEPT_MAX_TOTAL, LOCAL_READINGS_MAX (the reserved section local_readings: its contract and cells are in profile_fixtures.test.mjs), and MARK_WORDS (frozen) with compareTimes, which merge and the store share. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -51,7 +51,7 @@ const BAD = (text, code, opts) => { const r = readProfile(text, opts); assert.eq
 const secs = (o) => JSON.stringify(o);
 
 test("RP10a exports: exactly the contract's names (part B adds writeProfile); SECTION_VERSIONS, MESSAGES frozen; the newer-envelope sentence is verbatim", () => {
-  assert.deepEqual(Object.keys(pr).sort(), ["ENVELOPE_V", "KEPT_MAX_EACH", "KEPT_MAX_TOTAL", "LOCAL_READINGS_MAX", "MESSAGES", "SECTION_VERSIONS", "readProfile", "writeProfile"]);
+  assert.deepEqual(Object.keys(pr).sort(), ["ENVELOPE_V", "KEPT_MAX_EACH", "KEPT_MAX_TOTAL", "LOCAL_READINGS_MAX", "MARK_WORDS", "MESSAGES", "SECTION_VERSIONS", "compareTimes", "readProfile", "writeProfile"]);
   assert.equal(ENVELOPE_V, 1); assert.equal(KEPT_MAX_EACH, 262144); assert.equal(KEPT_MAX_TOTAL, 1048576);
   assert.deepEqual({ ...SECTION_VERSIONS }, { marks: 1, notes: 1, bookmarks: 1, opened: 1, stopped: 1, settings: 1, unplaced_sky_marks: 1, local_readings: 1 }); assert.ok(Object.isFrozen(SECTION_VERSIONS)); assert.ok(Object.isFrozen(MESSAGES));
   assert.equal(MESSAGES["newer-envelope"], "This file uses a newer profile format. Update the reader and try again. Nothing in this browser or in the file was changed.");

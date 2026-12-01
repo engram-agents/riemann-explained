@@ -44,7 +44,8 @@ const RESERVED = "local_readings";
 const OPENED_MAX = 20;
 const NOTE_KEYS = ["v", "id", "created", "updated", "anchor", "text", "copy_of"];
 const TOP_KEYS = ["format", "v", "saved", "written_by", "proof", "sections"];
-const MARK_WORDS = ["followed", "not sure", "objected"];
+/* the mark words, from least to most doubtful: merge and the store both settle a tie by this order */
+export const MARK_WORDS = Object.freeze(["followed", "not sure", "objected"]);
 const HEX12 = /^[0-9a-f]{12}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const SKY_KEY = /^[0-9]{1,6}$/;
@@ -97,6 +98,11 @@ const refuseAt = (code, section) => new Refuse(code, section);
 
 /* a time as a comparable text, for any number of fraction digits: the part before the fraction has a fixed width, and the fraction keeps no trailing zeros, so text order is time order and "…:00Z", "…:00.0Z" and "…:00.000Z" are equal */
 const timeKey = (t) => t.replace(/(?:\.(\d+))?Z$/, (_m, f) => "." + (f || "").replace(/0+$/, ""));
+/* -1, 0 or 1 as a is earlier than, the same instant as, or later than b. THE comparison of two times: merge and the store use it too */
+export function compareTimes(a, b) {
+  const x = timeKey(String(a)), y = timeKey(String(b));
+  return x < y ? -1 : x > y ? 1 : 0;
+}
 /* an item the reader could not load: it is listed, with its data spelled canonically, and nothing else is affected. The original spacing of an item is not kept. */
 const unreadableItem = (section, index, reason, item) => ({ section, index, reason, text: JSON.stringify(item) });
 

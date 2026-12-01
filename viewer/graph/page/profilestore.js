@@ -4,6 +4,7 @@
    createProfileStore({ storage, maps }) -> { toModel(), apply(model) }. The page's own maps (nameOf, idOf, hashOf, refOf, anchorOf) are passed in; this module never builds them.
    A call to a map that throws, or answers something unusable, means "unknown": the item is counted in notPlaced, never thrown and never dropped from the store.
    apply plans first, then probes for room with one scratch key (always removed), then writes through the put-APIs. The plan removes no key (recent and stopped are replaced whole; recent is cut to 20). A write of the kept or the unplaced-sky-marks record that does not stick is undone: the old bytes are put back, and the key is removed when it had none or when they will not go back. The contract and its cells live in test/profilestore.test.mjs.
+   APPLY NEVER REPLACES SOMETHING IN THE STORE WITH SOMETHING OLDER. A load is previewed for a person, so another tab may write after toModel; apply judges each item against the store as it reads it while planning, with the times compared as merge compares them (compareTimes). Left as it is stored: a mark with a strictly later time, or at the same instant a more doubtful word; a note whose text or anchor differs and whose time is the same or later (with the same text and anchor, a later one); a bookmark added earlier; a stopped place with a strictly later time; an opened entry, with its step, that is strictly later than the model's for that statement. result.keptNewer = { marks, bookmarks, notes, opened, stopped } counts them; nothing is planned for them. NOT COVERED: what another tab REMOVED is written back (there are no removal records). The unplaced-sky-marks record and the kept record keep their own rules, both told in this comment; this build has no setting to store. Cells: test/profilestore_newer.test.mjs.
    THE KEPT RECORD: NOTHING IN IT IS DELETED BY A LOAD (a later build may have left what this one cannot use). Cells: test/profilestore_kept.test.mjs.
    toModel judges the stored entries one by one, in stored order: an entry is carried when the writer accepts the rest of the store, the proof if it was carried, the entries carried so far and this one; otherwise it is held back. (When the writer accepts everything together, everything is carried without that pass.) The proof is judged first, beside the rest of the store alone. What is held stays in storage and is left out of the model (so out of a file saved from it); report.unreadable.kept counts it and report.held = { sections: [names], proof } says which. When the rest of the store cannot be written by itself, toModel refuses.
    apply only ADDS to a stored record that parses, and judges nothing about it: the stored text stays as it is, except that model entries whose name is not stored are put at the end of its list, and the model's proof goes in when none is stored (a proof with an empty text is never written). Under a stored name the stored entry wins; result.keptNotWritten names the model entries left unwritten whose text differs. With nothing to add the key is not rewritten.
@@ -11,7 +12,7 @@
    When this build's version of a section it reads moves up (or it starts to read a new name; local_readings, which is never read, aside), a stored entry of that name that the build now understands will be held back, so the first version bump needs code that moves it into the live section. */
 import { createMarks, isAddress, MARK_PREFIX, BM_PREFIX } from "./marks.js";
 import { createDesk, checkAnchor, NOTE_PREFIX, RECENT_KEY, STOPPED_KEY, RECENT_MAX } from "./privatenotes.js";
-import { writeProfile, readProfile, MESSAGES } from "./profile.js";
+import { writeProfile, readProfile, compareTimes, MARK_WORDS, MESSAGES } from "./profile.js";
 
 const KEPT_KEY = "rdesk.v1.profile.kept";
 const UNPLACED_KEY = "rdesk.v1.unplaced_sky_marks";
@@ -263,6 +264,7 @@ export function createProfileStore(options) {
       const sec = model.sections;
       const notPlaced = { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 };
       const skipped = { marks: 0, bookmarks: 0, notes: 0 };   /* stored records that cannot be read: left as they are, counted */
+      const keptNewer = { marks: 0, bookmarks: 0, notes: 0, opened: 0, stopped: 0 };   /* stored items left as they are because the model's would be older */
 
       /* ---- PLAN: for each part the puts that would change storage, in apply order ---- */
       const plan = [];   // { part, key, text, run }
@@ -271,24 +273,41 @@ export function createProfileStore(options) {
         const state = m.mark === "not sure" ? "unsure" : m.mark;
         const rec = { v: 1, at: address, state, updated: m.updated };
         const key = MARK_PREFIX + address;
-        if (marks.markState(address) === "unreadable") { skipped.marks += 1; continue; }
+        const have = marks.markState(address);
+        if (have === "unreadable") { skipped.marks += 1; continue; }
+        if (have !== "none") {
+          const old = JSON.parse(readRaw(key));
+          const c = compareTimes(old.updated, m.updated);
+          if (c > 0 || (c === 0 && MARK_WORDS.indexOf(old.state === "unsure" ? "not sure" : old.state) > MARK_WORDS.indexOf(m.mark))) { keptNewer.marks += 1; continue; }
+        }
         if (!sameData(readRaw(key), rec)) plan.push({ part: "marks", key, text: JSON.stringify(rec), run: () => marks.putMark(address, state, m.updated) });
       }
       for (const b of sec.bookmarks.items) {
         const rec = { v: 1, at: b.star, created: b.added };
         const key = BM_PREFIX + b.star;
-        if (marks.bookmarkState(b.star) === "unreadable") { skipped.bookmarks += 1; continue; }
+        const have = marks.bookmarkState(b.star);
+        if (have === "unreadable") { skipped.bookmarks += 1; continue; }
+        if (have === "set" && compareTimes(JSON.parse(readRaw(key)).created, b.added) < 0) { keptNewer.bookmarks += 1; continue; }
         if (!sameData(readRaw(key), rec)) plan.push({ part: "bookmarks", key, text: JSON.stringify(rec), run: () => marks.putBookmark(b.star, b.added) });
       }
       for (const n of sec.notes.items) {
         const key = NOTE_PREFIX + n.id;
-        if (desk.noteState(n.id).state === "unreadable") { skipped.notes += 1; continue; }
+        const have = desk.noteState(n.id);
+        if (have.state === "unreadable") { skipped.notes += 1; continue; }
+        if (have.state === "ok") {
+          const old = have.note;
+          const c = compareTimes(old.updated, n.updated);
+          const differs = old.text !== n.text || canon(old.anchor) !== canon(n.anchor);
+          if (c > 0 || (c === 0 && differs)) { keptNewer.notes += 1; continue; }
+        }
         if (!sameData(readRaw(key), n)) plan.push({ part: "notes", key, text: JSON.stringify(n), run: () => desk.putNote(n) });
       }
       /* opened: the model's mapped items, then the stored entries nothing maps to; newest first, cut to the limit */
       {
         const stored = desk.recent();
-        const byStatement = new Map(stored.map((e) => [e.statement, e]));
+        const byStatement = new Map();   /* statement -> its newest stored entry */
+        for (const e of stored) if (!byStatement.has(e.statement) || compareTimes(e.at, byStatement.get(e.statement).at) > 0) byStatement.set(e.statement, e);
+        const refOf = (step) => (step ? { lang: step.lang, key: step.key } : null);
         const entries = [];
         const used = new Set();
         for (const o of sec.opened.items) {
@@ -297,7 +316,10 @@ export function createProfileStore(options) {
           if (used.has(id)) { notPlaced.openedDuplicates += 1; continue; }
           used.add(id);
           const had = byStatement.get(id);
-          entries.push({ statement: id, step: had && had.at === o.last && had.step ? { lang: had.step.lang, key: had.step.key } : null, at: o.last });
+          /* the stored entry's time against the model's: 1, the stored one is newer and stays whole; 0, one instant, and the stored step stays with it */
+          const c = had ? compareTimes(had.at, o.last) : -1;
+          if (c > 0) keptNewer.opened += 1;
+          entries.push({ statement: id, step: c >= 0 ? refOf(had.step) : null, at: c > 0 ? had.at : o.last });
         }
         if (entries.length > 0) {
           for (const e of stored) if (!used.has(e.statement)) entries.push({ statement: e.statement, step: e.step ? { lang: e.step.lang, key: e.step.key } : null, at: e.at });
@@ -309,11 +331,15 @@ export function createProfileStore(options) {
       }
       if (sec.stopped !== null && sec.stopped !== undefined) {
         const s = sec.stopped;
-        const anchor = ask("anchorOf", s.star, s.step);
-        if (!isObj(anchor) || !checkAnchor({ statement: anchor.statement, pin: anchor.pin, step: anchor.step })) notPlaced.stopped += 1;
+        const old = desk.stopped();
+        if (old !== null && compareTimes(old.at, s.at) > 0) keptNewer.stopped += 1;
         else {
-          const value = { statement: anchor.statement, pin: anchor.pin, step: anchor.step === undefined ? null : anchor.step, at: s.at };
-          if (!sameData(readRaw(STOPPED_KEY), value)) plan.push({ part: "stopped", key: STOPPED_KEY, text: JSON.stringify(value), run: () => desk.putStopped(value) });
+          const anchor = ask("anchorOf", s.star, s.step);
+          if (!isObj(anchor) || !checkAnchor({ statement: anchor.statement, pin: anchor.pin, step: anchor.step })) notPlaced.stopped += 1;
+          else {
+            const value = { statement: anchor.statement, pin: anchor.pin, step: anchor.step === undefined ? null : anchor.step, at: s.at };
+            if (!sameData(readRaw(STOPPED_KEY), value)) plan.push({ part: "stopped", key: STOPPED_KEY, text: JSON.stringify(value), run: () => desk.putStopped(value) });
+          }
         }
       }
       /* kept: a stored record that parses only grows; with none stored the model's is written; an unreadable one is planned like that too, and the plan is then refused below */
@@ -385,7 +411,7 @@ export function createProfileStore(options) {
           return { ok: false, code: codeOf(e, "storage-unavailable"), message: messageOf(e) || NOT_SAVED, saved, notSaved: plan.slice(i).map((x) => x.key) };
         }
       }
-      return { ok: true, written, notPlaced, skipped, probed, keptUnreadable: kept0.state === "bad", keptNotWritten, unplacedSkyMarksSkipped: unplacedSkipped, unplacedUnreadable: u0.state === "bad" };
+      return { ok: true, written, notPlaced, skipped, keptNewer, probed, keptUnreadable: kept0.state === "bad", keptNotWritten, unplacedSkyMarksSkipped: unplacedSkipped, unplacedUnreadable: u0.state === "bad" };
     } catch (e) {
       const c = codeOf(e, "bad-model");
       return refuse(c === "storage-unavailable" ? c : "bad-model", messageOf(e) || undefined);
