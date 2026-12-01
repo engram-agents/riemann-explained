@@ -1,5 +1,7 @@
 # Contributing
 
+Before you start a new part of the code, read [docs/LAYOUT.md](docs/LAYOUT.md): where each component lives, its tests, and the rules for adding one.
+
 Corrections are the most useful contribution: open an issue that names the note and the sentence (see the README).
 
 ## Before pushing a note (for writers)
