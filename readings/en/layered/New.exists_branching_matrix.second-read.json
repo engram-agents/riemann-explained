@@ -1,0 +1,36 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "3c605ea9025d966ba88f265c4cb655a47d980c4afcf66914a448b22304ea7048",
+  "steps": [
+    "287f3889c7b352bf50c3363cd688cf2ec4a4559d499065df8b63d26ca4a67a5f",
+    "3e981ad953d74a04c6dc53c9fcf97eafbfd50fea6f61e4fe67e02f04654c1af9",
+    "c7d9941bae2b26ec74a18854ba5c8d0c7c340048611d990deb9eb93e82880953",
+    "c4b7488c58901e8c9eb605a7cb2db0c03166b4cc2dd7f5ebbaebd97d7e1e72fe"
+  ],
+  "uses": [
+    "f617b64871caca705a6f49fe1edff2dc3e3c4cfee886481783321106ca85dec8",
+    "63c358f18039829d1b61f3abf1e63041b4a03f35137e7ab05a2b32e2b60491d8",
+    "f1283f8c06683f264c45f4dbf9f1e801327ec4eab078477671ed4f173548dbcd",
+    "2feec7c412cb783bd889bf4543e7467a7581ebbbfd960d31f3646a96c9d32514",
+    "388dc20c6c64bfe55350b51daf3900df7e77c4ccb6328795712b67876a4badab",
+    "78730b7750d7ce9ecacd805635c1b61024c98805a747136359c09077fa766c56",
+    "008d176bda8817a5728de23edd763c1448649c6e91ad6a7795293267b7a03ee0",
+    "ee6b7ebc378f3f58fc7084a2db03a8d67e8a51cda22ccbfacfa9c1b0ab3927b5",
+    "b72fd12f938b6fcb104fda8a7b46923dc158a582ef4a12d9424993b80b4d6318",
+    "68dcbd981a11aab005d16dd58e5123ef6faebce54303506b0b6a0b0e27cb2d11",
+    "137545f225cabe15c28be6a51ddd61c7474d04271d4b8549b4647ceb947626b7"
+  ],
+  "not_opened": [
+    "17e42a3a921255c2d8461c5d9e1e84ebb3af83fde1156d79d2a7677536400e25",
+    "1f32ee438925aa5f26a831aa7b929dcc27070ab47698771bac3d264bfdbdb650"
+  ],
+  "about": "d3d8e9befc0340c6aa1bd117f6d6048f51439f2876a0577ae3a55e41201c3852",
+  "statement": "Let Φ be finite and, at each τ, n τ a set of r τ rows and ι τ : n τ ⊕ Unit ≃ m τ. Let γ, λ′, λ₀ be column counts, λ = γ + λ′, with λ₀ τ h = λ′ τ h + γ τ (h + 1) for 0 < h < r τ and λ′ τ h = 0 for h < q ∈ ℕ, and ε, ε₀ : Φ → ℤ with ε₀ τ = ε τ + λ′ τ (r τ). Let ρ = det^ε times the Weyl representation of λ, ρ₀ = det^ε₀ times that of λ₀, and w τ = Σ_{0 < h ≤ r τ} γ τ h. Then some integral B has: (a) over every field of characteristic 0, B ρ(y) = ∏_τ s τ^(w τ + ε τ) ρ₀(g) B when y τ = diag(g τ, s τ), g τ invertible, s τ ≠ 0; (b) for natural L ≥ Σ_τ Σ_{q ≤ h < r τ} h λ₀ τ h and complex ξ, the squared Gram norm of B ξ is at most ((L^L)^3)² times that of ξ; (c) every complex T with T ρ(y) = ρ₀(g) T, for every tuple g of unitary matrices and some y with blocks diag(g τ, 1), is a multiple of B.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "eb4c7f311298055167eb78f988b7daccca5ea7d5052b1ed88a088b1b4642128e"
+  }
+}
