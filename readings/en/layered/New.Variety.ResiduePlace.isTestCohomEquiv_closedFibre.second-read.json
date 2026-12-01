@@ -1,0 +1,38 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-01",
+  "order": "d4629743d24f11072f32d1e552673a39866059ccd553b1cc24ffdcc5af6d99f6",
+  "steps": [
+    "92bce81c6f298c391bcd3591d283da040436c57a348249ed3a71e096962a3aa9",
+    "e2870bede173a4accc183b983b79c1c4f2f39487625ea3c18b3c827e513bee80",
+    "2fb17c7c047eba26a96a8f0fcc76ef1d56301f2033a5d1b488a81ec20e3a0f44",
+    "bd3e3b953a8f3b67e9686b17701ca73b3d97f86ef7fb864074f29970c5d682d0"
+  ],
+  "uses": [
+    "c6f843798e02998aa798e0f14226f326ac6b1c1c95f0bd3f8c09439266fa8057",
+    "7d606bb5347f69d5aed821e4e2a9626382593f32b6bb1d3c8e6f7c990f9daeb2",
+    "0a940bdf056294ce640f3e5f9604b3f62520fe167e1e34d29386dc800f09ed81",
+    "0c1a879d1c5bf9722e2e66a8a1eb6d113a3166e95f4ea659b9c6ce6a92412aa8",
+    "ae5bfd6dc521b0a937dcd85b81749c0140a80c630c486c304c8a6e308683a72b",
+    "c0f31a7569ea932510b13de6a1bc6236b0155da934a60a0bda36dd3d7fea97dc",
+    "97addd227501036a82be92eecc928f2c3b75e8ead5464e0c4b6165659b74b270",
+    "f106ef64c236209711cbc1cd6230ee04d5018c0bfb3114bb526b821d60fcfb2b",
+    "e70d82c179d77406299f03713401f917e27d963e108e546f17d61a3e5fa07460",
+    "54fc458d1fa53ca80038c602e30d9b9c8cf827621494c4388e911f1722aa992c",
+    "57cd0723e8684a6755c213e17916c158fa8fef3823b941f8cf3d6995ec43aa7f",
+    "d4f9f49867a9ce20e18d969f5c3c33d5239aa43710b0d07bc2c4de4b3ce29d80",
+    "9341f50517d2680b789563b25057ed9add720fb020982bc566a694159a306fea"
+  ],
+  "not_opened": [
+    "3e7f6b0e3b26c396380444b865a58e1da4919e38a0c70757aff80ec63be348c2",
+    "a21afcca897538d98ba857e16938619702cc196946a64e5b7a05e228c4ba64e3"
+  ],
+  "about": "76f4d7e70483a53f2c51a72058e33fd883dfc450f76c0c1f69b5aed304f9f599",
+  "statement": "Let ℓ be a prime and A an absolutely integrally closed local domain in which, of any two elements, one divides the other, with ℓ a unit in A. Let Y be a functor from commutative rings to sets with s : Y → h_A, P a ring, ξ ∈ Y(P), and z a valuative lift of ξ, with space of places W and map placeSpaceMap z : W → Y. Let W₀ be the preimage under placeSpaceMap z of the closed fibre zeroPoints s (maximal ideal of A), the points whose structure map kills the maximal ideal. Then the inclusion W₀ → W induces isomorphisms on cohomology with coefficients ZMod ℓ on test rings (IsTestCohomEquiv).",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-01",
+    "sha256": "e621e8bfff2c330cda84b41d6bd65a3346032d9c2c83a38566ca8a7514c16e04"
+  }
+}
