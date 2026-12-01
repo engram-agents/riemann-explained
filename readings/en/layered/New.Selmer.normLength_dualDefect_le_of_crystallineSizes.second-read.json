@@ -1,0 +1,47 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "7ec35f919524f5a27f6f67675bca5da75f5fb20861cb3f9361dbac78c52cc581",
+  "steps": [
+    "091d4b47899b6e9812c0320a07a9b2363a255c6edf3646ec9df1d9fd2fdcc759",
+    "f46d204cf4cb641147fd2eaf49384fc331f8593edb7f1984ffc9ba3d12fad866",
+    "b72ff28c461163f2484b49aaee50a28d3cf884a4f7e9059eac0a3bbe69b93611",
+    "0274acd0386fcbc98ac439df80e371cca099dea75f22b4a562246c5fed061c14",
+    "ad486f2e4cf1af6f5114ef96136032d925705338a7f05f423bc68307557255e7",
+    "565f6258cf8a3894b12eac0dd787b41bccee976e5e2dc198762e156c681b1e0a"
+  ],
+  "uses": [
+    "79c1b315a6af5d1cbae0a19e3259f507874b470bb6a3807d8be60c6f1a84d7c1",
+    "f0dea3e3727bce9f4ac309c178d4bdf40ca50e0bc8723700c21828e1460b05ab",
+    "3c9a176eeba3b293870ab03055360c502a6f3b7c0bd2b7f7db017b8bfa3bb938",
+    "dc5eab6fe55af032ac75216e6bbb92960e9a59ebed8e10c46a66fc99c22c32da",
+    "47ae20b3cbf055c8274a456c6683fc67ff63f51d56eedfb2653590c1b8be5a8d",
+    "0a6720502d598a6d075099aa3f6e01bc1fdb09938d8026178fbc9beb87d39079",
+    "1e527768c661e3b743dce30a1b5f6a420853247d0e05ad5ebe2e3fea0d07fd11",
+    "232a2a1e949b6404f856b20ec79b965004d92c5cd978d66f1c27f3937ce50245",
+    "0bab984f64c16296155c06ed9cd3ec3d2e168566cf58edcb038b891fb064ec27",
+    "a48bae2543760b61c55128ea0155ff41a15b87d45a0c55916e284b5be5ff5f43",
+    "f79e1c5e1a76e96bc718c3065282baa23e7717b75fc2045e20b605e804010b84",
+    "d643bf9cbf940dc0b34309e76dfc00e71b7cf208df00a2d7fd1a828eb01723be",
+    "7b88eacb483a8f7e3da740f2bc713437f167bbc0698f18660abee08f11015ba5",
+    "53a407f6b5016565e4eefc6d0615cf4b825367756e33a122c6f9d5c5c91942b9",
+    "92a60f76e6e9a6cd051611888a49c7210418bbd30bfc919ee2cb1fa2bcd3f63f",
+    "c3915e93b212ffda5d9a5590f0971b3871c56c6868b934948609a3f7edbd4d81",
+    "428e9bd80edc46a0f2f923b806530451e5073ec4129174a4ad0aee9e31d8162f",
+    "231fb76cf3566440fc160a1b92bf19f78c4ab646f70561eaadc678a99b98f191",
+    "b32ae18af7b57325ef54bc1acdb2d97b600532da4f74f530710e1f6ebd11b84b",
+    "5b4af9157c03fe3d884e0c457dabb9e31ac98a4fdf690a530aa9b44965a6a3c2"
+  ],
+  "not_opened": [
+    "3cb6b54c4ab8141de80e3f0829ca38a09faa1e3152ac3e9b61d559f7818d9402",
+    "df7915591edd69d49e1a349bdd9f40e42a786be53894de6b613b82bdb2b05159"
+  ],
+  "about": "e139e4b6dd15dea073b80623acf41136f7bf92549092f99a30432512ad27250f",
+  "statement": "Let Γ → G_ℓ be an open embedding, O the integers of a finite Galois K/ℚ_ℓ, L a Γ-lattice over O; each g: O → ℂ_ℓ is thick or thin, sign ε g, finite U g, U′ g. Let 0 < Q, Q² + WQ + m ≪ h, h³ ≪ G, h³G ≪ b, Qη ≪ h³, 2 log(4b) < m, δ < η; A = b + δ (thick) or G + δ (thin), U g ⊆ [−η,η] ∪ −ε g·[A,A+W], U′ g with +ε g; L crystalline, jumps in U′; negative members of U g, U′ g ≤ −h/2 and ≤ μ jumps of L per g in [−η,η], or all U′ g ⊆ [−η,0]; a Kummer chart of Γ, ef = [G_ℓ : Γ], e ≤ h, ζ^(ℓ^f − 1) = 1, unramified and ℓ ≥ 7, or ℓ ≤ Q, sgn constant; thickness T(gζ), sign sgn(gζ) at thick g (all g if Q < ℓ); if ℓ ≤ Q, no three T-letters ≤ log_ℓ h³ apart along z ↦ z^ℓ. If y ≥ 10⁵(rank L·⌊2λ/Q⌋·m + μλ), λ the crystalline loss, the crystalline defect of L for jumps in U, len(O/ℓ) = 1, is ≤ [G_ℓ : Γ]·y.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "8977ed95b250b5b1df502c1467896aa294221dbc04957b1fbe8ed94bf1c5eab7"
+  }
+}
