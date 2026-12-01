@@ -31,5 +31,10 @@
     "c69dde07a7fa67b8689dd3c1f7ac50b0ec02cbdd706001d794d71ee105a7cb68"
   ],
   "about": "0659b4bb7db6d96e2d5609e0c5d0037f66462e008aa7c1ff85ee73dd0198cc23",
-  "statement": "ℓ prime, ℂ ≅ ℚ̄_ℓ; D base data over CM field E (Weil data), rank n standard space, c the stabiliser-order multiple; finitely many places Q_j off base level, no two equal or conjugate, ℓ^ν | q_j − 1; 𝕋 the Hecke algebra at Q; ρ_z isotypic space z's Galois representation twisted by integral χ, 1 at tame generators γ_j; u ≠ 0; H_j ∈ (integers of ℚ̄_ℓ)[X]; δ₀ ∈ 𝕋. If at each Q_j each base system with δ₀ ≠ 0 has Hecke polynomial F, F(X/χ(φ_j)) = (X − 1)⋯(X − q_j^{u−1}) S, S | H_j in ℂ[X], φ_j Frobenius, and the ring map σ on integral operators kills T if 2 n! T ∈ ℓ^ν · integral operators, then ∃ integral 𝒩_S, Y_S (S ⊆ J): 𝒩_S commute with 𝕋, 𝒩_∅ = Nm (Σ over ∏ GL_n(𝔽_{Q_j})), Y_∅ = δ^{#J}, δ = c² δ₀, σ(Σ_S 𝒩_{Sᶜ} P_S) = 0 for tied-ideal P (P_S: ∏_S α_j-coefficient), σ(δ^{#J} 𝒩_S) = σ(Y_S Nm)."
+  "statement": "ℓ prime, ℂ ≅ ℚ̄_ℓ; D base data over CM field E (Weil data), rank n standard space, c the stabiliser-order multiple; finitely many places Q_j off base level, no two equal or conjugate, ℓ^ν | q_j − 1; 𝕋 the Hecke algebra at Q; ρ_z isotypic space z's Galois representation twisted by integral χ, 1 at tame generators γ_j; u ≠ 0; H_j ∈ (integers of ℚ̄_ℓ)[X]; δ₀ ∈ 𝕋. If at each Q_j each base system with δ₀ ≠ 0 has Hecke polynomial F, F(X/χ(φ_j)) = (X − 1)⋯(X − q_j^{u−1}) S, S | H_j in ℂ[X], φ_j Frobenius, and the ring map σ on integral operators kills T if 2 n! T ∈ ℓ^ν · integral operators, then ∃ integral 𝒩_S, Y_S (S ⊆ J): 𝒩_S commute with 𝕋, 𝒩_∅ = Nm (Σ over ∏ GL_n(𝔽_{Q_j})), Y_∅ = δ^{#J}, δ = c² δ₀, σ(Σ_S 𝒩_{Sᶜ} P_S) = 0 for tied-ideal P (P_S: ∏_S α_j-coefficient), σ(δ^{#J} 𝒩_S) = σ(Y_S Nm).",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "a2fdff6809dbb30735e77d1d4bd9f2fc88244a92aa6868399930e95e8e343bf9"
+  }
 }
