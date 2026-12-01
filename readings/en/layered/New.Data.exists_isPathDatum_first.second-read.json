@@ -2,19 +2,20 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "ce19537a116e5354dbd9979cd7f362c6218b96f0ab02e7cc12750a502524400a",
+  "order": "6b2339f73508cb62e33b3785581da857248ae7c7a1275ad053acc7bd681a0a2c",
   "steps": [
-    "bf5a92e815e2f81e2ed97c18acb7026bd5b4754de7d34845c9e6e37da5f33adb",
+    "277ddc74774a3d3693b9f04f7675cc76b97313c54039450599d5ce1a908ad1a5",
     "2c1e5fa660b75e0b5fc1d66fb79ddcdc8f52839f74c6563edda30f63500b7b6f",
     "a16f43e9a935f5d2fd572afb359ded72a9c493e6f3ab3ec7dfdc75662cf5356e"
   ],
   "uses": [
-    "994463248fe74e69e670681ff5aa19a523c804030e4666e336ed05fc7e08900c",
-    "a99bd3aeaa9153b4c3ed048d348fda5b4eb2347205148015b44e435b35cf4d52",
-    "a2ef8111cf0395e8c151fb26ba0a9c30a4eeab64e0b4459212b3f1125fd3a20e",
-    "33bc2c857298b90a9465aeadba18f55174f6f796ed289b6351093ebbc3bb324d",
+    "65a4560f9549dab4c6127c0acc5d8c4ece75d8ae7883857dae49f5de909c4c50",
+    "adbf47ec097c8694a689e6e260bd708ec675061afdf0141e4f378c918f7d82e1",
+    "5efe0622e8c6b9ff3974f56256bab28f2ea3c7fc103a6e6ca076fa5f22f18d11",
+    "62c886c2a539e5bfad452ee8f3f5a1ba041b7e270b5e578ae93593797765818a",
+    "16e84dafc155fff429959ed7c86e56ebc540799340a5806cebb418a52b2e13fa",
     "9a46d144c3497b1e7cf4037610e6659b8c0caccfee64acb10cc986811df2296e",
-    "1872c4a4f26bc5eebc8a700c95fa106e8e3447793cf6b08635feb584cef3d367",
+    "c3e3ca9b2d2ccca01ead7b7887f04eac0ad4ed06adeb6a545437f7405fb2b35e",
     "86747e07bfb1540ce55b87157a50ed6a706e012139aa4c41e68d0c01141231c6",
     "aba25139252bfff1503d1cd93918fd5d0fe6ff519a95fc1c5cc4f20e22692ad1"
   ],
@@ -23,10 +24,10 @@
     "74ec58eae7b91ba0cc94e8f06b106cb94798b2d9ffc504ed6a8cf9626a324f15"
   ],
   "about": "0c6bb351893703be3c0e502e6cc25e3ea47aee4dcd92adbff23df3efda7be6b8",
-  "statement": "For the data D, with m = D.m, there are functions Ψ_ϑ, one for each m-fold twist ϑ, of the tuples of matrices on the edges of the grid, each a path datum on the first path with bound c_ϑ^{2m}: it depends only on the matrices of the path's edges, is fixed by admissible node families up to the edge characters, vanishes unless the vertical edges carry matrices with left inverses, and its values are sums of at most c_ϑ^{2m} roots of unity. There are also a real point g of U(Ỹ^0_0), a constant α and a linear map r from the forms of level 𝔟 on Ỹ^m_0 onto the forms on Y₀ of level J_M, such that for every ϑ, conjugate form y′ on Y_m and φ of level 𝔟, the integral of y′ times the chain of theta lifts of r φ up to m equals α times the grid period of Ψ at g on (ϑ, y′, φ).",
+  "statement": "For the data D, with m = D.m, there are functions Ψ_ϑ, one for each m-fold twist ϑ, of tuples of matrices, each a path datum on the first path with bound c_ϑ^{2m}, c_ϑ the edge-matrix count bound of ϑ: it depends only on the matrices of the path's edges, is fixed by admissible node families up to the edge characters, vanishes unless its vertical edges carry matrices with left inverses, and its values are sums of at most c_ϑ^{2m} roots of unity. There are also a real point g of U(Ỹ^0_0), a constant α and a linear map r from the forms of level 𝔟 on Ỹ^m_0 onto the forms on Y₀ of level J_M, such that for every ϑ, conjugate form y′ on Y_m and φ of level 𝔟, the integral of y′ times the chain of theta lifts of r φ up to m equals α times the grid period of Ψ at g on (ϑ, y′, φ).",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "757678a406643150277c72c5bf42d91d0bf00c152c93c5b5ae70030328bdf3df"
+    "sha256": "aeb171a3021e405d0eae7164406a26b1a2f4d3418132d2b6213e82d3744dce97"
   }
 }
