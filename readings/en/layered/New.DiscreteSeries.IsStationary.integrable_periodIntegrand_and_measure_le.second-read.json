@@ -1,7 +1,7 @@
 {
   "by": "Borges",
   "second_read_by": "Halley",
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "order": "aefe7dad11cb32d2bcd9bbf034d20407428e122367096df19debcab1a7a6224c",
   "steps": [
     "ad90881a49e92755d12560acf016f949d25ce01f1a52333e8531fc3bc91c09c6",
@@ -12,7 +12,7 @@
   "uses": [
     "407e7aaf09f9c2dfe34a306c34359bdf841aa850d58985ddc4946dda3ca2ac91",
     "e3d5c88a88af3a2ec8a642cdefaad2f079e4d02b5c9087a608cd015b2a6a2f1f",
-    "c1d80ce02aa730baa9c5acff7af7f1397fd4746ada82cb051d3746a9b9ae2d35",
+    "ecc6834a1d5483e1f4eff13545306ff512a89f55c11640866a510f3cfbd25f1c",
     "bbcb7a837a61833d4aca1097551a36a9f46f8c3df9ff5cd82fdfdff126aa9ef8",
     "497aefeeae7e7fcdc549f2ee5867f29bfde7f16d9fba8a6d42d3624b3de2b692",
     "b807269ec614dc8817a5d91769e2223eb0f9e120d3be09559960205b8f55270f",
@@ -32,10 +32,10 @@
     "2e0f0ea946ad6b17796d8d3febdacf0488505e86560fed780af987f9e55d4604"
   ],
   "about": "3c9f3a2ad36690feb53b2c946a1ecdf4802d8e7424eb2d0b7f19d4b7f63b3954",
-  "statement": "Let l and k be doubled Harish-Chandra parameters for unitary groups U(ε) and U(η) on index sets n and nonempty m, with weights μ, μ′ of their lowest K-types, and let (v, i₀) be a stationary position of U(η) in U(ε) for them, i₀ the identity on common coordinates X. Let l be steep for B ≥ 1; on X let η = +1 and μ′ = 0; let μ′ ≥ 0, and μ′ ≤ 3B if η takes both signs. Let l and k have large gap h and entries bounded by L, with β ≥ 10¹², β ≥ |n| + |m| + L and h ≥ 10³⁰((|n| + |m|)² log β)³. Then for every right invariant measure ν on the group R of the position, finite on compact sets, the period integrand θ, of the discrete series coefficients at g and i₀† g i₀, is ν-integrable, and the volume of the g in R with ‖g‖ ≤ β + 1 and ‖i₀† g i₀‖ ≤ β + 1 is at most β^(20(|n| + |m|)²) times |∫_R θ dν|.",
+  "statement": "Let l and k be doubled Harish-Chandra parameters for unitary groups U(ε) and U(η) on nonempty index sets n and m, with weights μ, μ′ of their lowest K-types, and let (v, i₀) be a stationary position of U(η) in U(ε) for them, i₀ the identity on common coordinates X. Let l be steep for B ≥ 1, η = +1 and μ′ = 0 on X, μ′ ≥ 0, and μ′ ≤ 3B if η takes both signs. Let l and k have large gap h and entries of absolute value at most L, with β ≥ 10¹², β ≥ |n| + |m| + L and h ≥ 10³⁰(q log β)³, q = (|n| + |m|)². Then for every right invariant measure ν on the position's group R, finite on compact sets, the period integrand θ, of the discrete series coefficients at g and i₀† g i₀, is ν-integrable, and the volume of the g ∈ R with operator norms ‖g‖, ‖i₀† g i₀‖ ≤ β + 1 is at most β^(20q) times |∫_R θ dν|.",
   "statement_compared": {
     "by": "Halley",
-    "date": "2026-11-30",
-    "sha256": "40888f46a3097690bb5ffc9e1ad1f72cf3b7063f61e6d6236ea11bf327890e9c"
+    "date": "2026-12-01",
+    "sha256": "0c541295480d887a31b575c3aea196823434681367603b004ed6bc48df74757c"
   }
 }

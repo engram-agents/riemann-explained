@@ -1,7 +1,7 @@
 {
   "by": "Borges",
   "second_read_by": "Halley",
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "order": "e299924047682d38def0b677a6b55bd1a95f077d4cefa8644ba29ca736fe70bb",
   "steps": [
     "9d866b37a3a2e2ecb857023568251be06475b957322e70fbfe8ec934b17b5d36",
@@ -13,7 +13,7 @@
   "uses": [
     "60266c3077792af9ace823ab5dadf1df580da3db9c96c8040cd04d3d7ab441f2",
     "751176b5c6d4fae5620aedb94c2afec8c424a693c7561409e77bee3d976e41e4",
-    "a7dfb5c7875e30c3996d08012f9e738a2b6bb92a169b1ef15e49af930df28bac",
+    "1642c4cc0eca80f58877b1f3917a450c42051a22921cab8bcfcfe66c6f9b56c2",
     "8db3895adf245520997f0d175215cad9bbe24ba43281d1cf5aa0851912ee7246",
     "d1180ee9d7ffdfe3eccb3864acad72c18aa9bf539d7e33215f88059f970ba7bc",
     "055305d5678f72527a2e19003239731c493a79ca417ca7299cb7afec5557d95c",
@@ -29,10 +29,10 @@
     "6affd2016a41b6635e7f8b6f6988c21f6f0108da7cee71bda944ffee5bb3d60d"
   ],
   "about": "4f2740978ffb7fbf7182a1d4c52bab8f14b1e3b91f8d2ddf643822b0ec7be655",
-  "statement": "Let l and k be doubled Harish-Chandra parameters for unitary groups U(ε) and U(η) on nonempty index sets n and m, with large gap h and entries bounded by L, h and L whole numbers. Let a homomorphism π: S → U(ε) × U(η), π(s) = (g, g′), on a group S, and φ: S → ℂ form a Laplace datum for B ≥ 1 and placements of a finite set X in n and m. Let β be real, |n| + |m| + L ≤ β, log β ≥ 1 and h ≥ 10³⁰(q log β)³, q = (|n| + |m|)². Then for every s Laplace's integrand θ(s) = c_l(g) conj(c_k(g′)) exp(−φ(s)), c_l and c_k the discrete series coefficients of l and k, has ‖θ(s)‖ ≤ 2 Re θ(s) + 6 β^(−50q) (2/‖g ⊕ g′‖)^(9q), with g ⊕ g′ the block sum in U(ε ⊕ η) and the operator norm.",
+  "statement": "Let l and k be doubled Harish-Chandra parameters for unitary groups U(ε) and U(η) of sign vectors ε, η on finite nonempty index sets n and m, with large gap h and entries bounded by L in absolute value, h and L whole numbers. Let a homomorphism π: S → U(ε) × U(η), π(s) = (g, g′), on a group S, and φ: S → ℂ form a Laplace datum for B ≥ 1 and placements of a finite set X in n and m. Let β be real, |n| + |m| + L ≤ β, log β ≥ 1 and h ≥ 10³⁰(q log β)³, q = (|n| + |m|)². Then for every s Laplace's integrand θ(s) = c_l(g) conj(c_k(g′)) exp(−φ(s)), c_l and c_k the discrete series coefficients of l and k, has ‖θ(s)‖ ≤ 2 Re θ(s) + 6 β^(−50q) (2/‖g ⊕ g′‖)^(9q), with g ⊕ g′ the block sum in U(ε ⊕ η) and the operator norm.",
   "statement_compared": {
     "by": "Halley",
-    "date": "2026-11-30",
-    "sha256": "6bb9f91dbdbc6dddc3dc0f1c4fa04a31ab964a7a68c7854289eecc837953b5a7"
+    "date": "2026-12-01",
+    "sha256": "40ec7b7b559180daa2a996605d9c98034f04739c7e211803d18bbefb9134b9e4"
   }
 }
