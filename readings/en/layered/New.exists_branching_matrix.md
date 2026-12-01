@@ -1,0 +1,24 @@
+## What this proof uses
+- Standing assumptions: a finite set `Φ`; at each `τ ∈ Φ` a finite row set `n τ`, with `r τ` rows, and a row set `m τ` with one row more (`ι τ : n τ ⊕ {∗} ≃ m τ`); column counts `γ`, `λ′`, `λ₀ : Φ → ℕ → ℕ` (`γ τ h` columns of height `h`) and `λ = γ + λ′`; integers `ε τ`, `ε₀ τ`; a height `q`. {lean New.exists_branching_matrix} {lean New.rankAt}
+- The hypotheses: `λ₀ τ h = λ′ τ h + γ τ (h + 1)` for `0 < h < r τ`; `λ′ τ h = 0` for `h < q`; `ε₀ τ = ε τ + λ′ τ (r τ)`. So the columns of `γ` lose a box, those of `λ′` keep theirs, and those of height `r τ` that keep it become powers of `det`. {lean New.exists_branching_matrix}
+- Weyl modules: `WeylIndexFamily n λ` indexes a basis of the Weyl module with column counts `λ`; `schur λ z` is the Schur matrix of a family `z` of matrices, and `weylRep λ ε g = (∏_τ det(g τ)^(ε τ)) schur λ g`. {lean New.WeylIndexFamily} {lean New.schur} {lean New.weylRep}
+- Blocks and weights: `blockScalar ι g s` is `diag(g τ, s τ)` at each `τ`, reindexed by `ι τ`; `diagramWeight (rankAt m) γ (τ, 0)` is the number of columns of `γ` at `τ` with height `h`, `0 < h < |m τ|`. {lean New.GL.blockScalar} {lean New.diagramWeight}
+- Gram norms: `weylNormSq ξ` is the real part of `ξ* G ξ`, `G` the integer Gram matrix, a squared norm, and it is `≥ 0`. {lean New.weylNormSq} {lean New.weylNormSq_nonneg}
+- Spanning: `A` spans the branching maps (`SpansBranchingMaps ι ε₀ ε A`) if every complex `T` with `T weylRep λ ε y = weylRep λ₀ ε₀ g T`, for every tuple `g` of unitary matrices and some `y` with blocks `diag(g τ, 1)`, is a multiple of `A`. {lean New.SpansBranchingMaps}
+- A hook number (`exists_smul_weylKernel_mul_eq_toPoly`): for counts `γ₁`, `λ′`, `λ₀` with `λ′` zero below `q` and `λ₀ τ h = λ′ τ h + γ₁ τ h` for `0 < h < r τ`, some integer `c > 0`, at most `(L^L)^3` whenever `L ≥ Σ_τ Σ_{q ≤ h < r τ} h λ₀ τ h`, times a product of minor polynomials for `γ₁` and `λ′` is the polynomial of an integral `η`. {lean New.GL.exists_smul_weylKernel_mul_eq_toPoly}
+- An integral matrix (`exists_int_branching_of_weylKernel`): from such `c` and `η`, an integral `B` whose evaluation row gives `c` times the branching vector (evaluation), and, over every field of characteristic `0`, `B schur λ (diag(g, s)) = χ schur λ₀ g B` with `χ = ∏_τ s τ^(diagramWeight (rankAt m) γ (τ, 0)) det(g τ)^(λ′ τ (r τ))` (equivariance). {lean New.GL.exists_int_branching_of_weylKernel}
+- Spanning from equivariance (`spansBranchingMaps_of_equivariant`): if `c ≠ 0`, `B` has evaluation, equivariance holds over `ℂ` with `s = 1`, and `ε₀ τ = ε τ + λ′ τ (r τ)`, then `B` spans the branching maps. {lean New.GL.spansBranchingMaps_of_equivariant}
+- The norm bound (`weylNormSq_mulVec_le_of_equivariant`): under the first hypothesis, if `B` has evaluation and equivariance over `ℂ` with `s = 1`, then `weylNormSq(B ξ) ≤ c² weylNormSq ξ` for every complex `ξ`. {lean New.GL.weylNormSq_mulVec_le_of_equivariant}
+
+## Proof
+1. Write `λ = γ + λ′`. The hook number, for `γ₁ τ h = γ τ (h + 1)`, gives `c > 0` with `c ≤ (L^L)^3` for every bound `L`, and an integral `η`; the integral-matrix lemma then gives `B` with evaluation and equivariance. {lean lines 489-494}
+2. Over `ℂ` with `s = 1`, equivariance reads `B schur λ (diag(g, 1)) = ∏_τ det(g τ)^(λ′ τ (r τ)) schur λ₀ g B`; with evaluation, `c ≠ 0` and `ε₀ = ε + λ′(r)`, spanning from equivariance gives the theorem's property (c). {lean lines 495-501}
+3. For the theorem's property (a) over a field of characteristic `0`: with `g τ` invertible, `s τ ≠ 0` and `y τ = diag(g τ, s τ)`, `det(y τ) = det(g τ) s τ`, so multiplying equivariance by `∏_τ det(y τ)^(ε τ)` and using `ε₀ = ε + λ′(r)` gives the stated identity. {lean lines 502-512}
+4. For the theorem's property (b): `L` bounds the boxes, so `c ≤ (L^L)^3`, and the norm bound gives `weylNormSq(B ξ) ≤ c² weylNormSq ξ ≤ ((L^L)^3)² weylNormSq ξ`, as `weylNormSq ξ ≥ 0`. {lean lines 513-519}
+
+## About this proof
+This is the integral form of the branching rule from `GL(n + 1)` to `GL(n)`: for column counts `λ = γ + λ′` on the larger group and `λ₀` on the smaller one, an integral matrix intertwines the two Weyl modules along `diag(g, s)`, has squared Gram norm at most `((L^L)^3)²`, and spans the complex maps equivariant for the unitary block group, so the multiplicity is at most one. The matrix comes from a polynomial identity: a hook number `c` times a product of minor polynomials has integral coordinates, and `c` bounds the norm. Its users are 3.2.431 (`exists_isBranchingMap`) and 5.5.324 (`exists_isBranchingPairing`).
+
+## Not opened
+- The proofs of the hook number, the integral-matrix lemma, spanning from equivariance and the norm bound.
+- The definitions of the Weyl module basis, the Schur matrix, the minor polynomials (`weylKernel`), `toPoly`, the branching vector, the evaluation row and the Gram matrix, beyond the words above.

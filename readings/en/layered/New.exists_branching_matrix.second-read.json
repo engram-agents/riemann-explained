@@ -1,0 +1,35 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "23cb882f5919c0f5ee9f730940c2bd46cc93cb6b51d14f04f3f060032d0680e4",
+  "steps": [
+    "69c96b774a7dacb7dea1f6e20b37f76adb7dbc8f76355a712009a982f3507385",
+    "89de63b3e7f06ce168a27f5943cf00d1d9c98113c57a6b4dd810023130cdc722",
+    "c7d9941bae2b26ec74a18854ba5c8d0c7c340048611d990deb9eb93e82880953",
+    "0f448ee89ef5cda92362f2ab70c888e5f2f4157a27e02865975594220f3522c4"
+  ],
+  "uses": [
+    "f617b64871caca705a6f49fe1edff2dc3e3c4cfee886481783321106ca85dec8",
+    "63c358f18039829d1b61f3abf1e63041b4a03f35137e7ab05a2b32e2b60491d8",
+    "f1283f8c06683f264c45f4dbf9f1e801327ec4eab078477671ed4f173548dbcd",
+    "449371ec76a8f361ce78d7eb3e939e1751b043b05d4510f885ff57435852a7ba",
+    "388dc20c6c64bfe55350b51daf3900df7e77c4ccb6328795712b67876a4badab",
+    "78730b7750d7ce9ecacd805635c1b61024c98805a747136359c09077fa766c56",
+    "008d176bda8817a5728de23edd763c1448649c6e91ad6a7795293267b7a03ee0",
+    "46946d2994536c8a5ac7b631dd10729059c76bd9598f924a59cbe553c103ef35",
+    "68dcbd981a11aab005d16dd58e5123ef6faebce54303506b0b6a0b0e27cb2d11",
+    "1e80495da91d7343f59ef503ccfe89845eae9294fc3a42b2471f2f6bf724e06b"
+  ],
+  "not_opened": [
+    "17e42a3a921255c2d8461c5d9e1e84ebb3af83fde1156d79d2a7677536400e25",
+    "1f32ee438925aa5f26a831aa7b929dcc27070ab47698771bac3d264bfdbdb650"
+  ],
+  "about": "40aa5bcf910ca954317fc74c540c0451b1b473b4e010ea3f804e8909fe67114c",
+  "statement": "Let Φ be finite; at each τ let n τ be a finite row set with r τ rows and m τ one with a row more (ι τ : n τ ⊕ Unit ≃ m τ). Let γ, λ′, λ₀ be column counts and λ = γ + λ′, with λ₀ τ h = λ′ τ h + γ τ (h + 1) for 0 < h < r τ and λ′ τ h = 0 for h < q, and ε, ε₀ : Φ → ℤ with ε₀ τ = ε τ + λ′ τ (r τ). Then an integral matrix B from the Weyl module of λ on m to that of λ₀ on n has: (a) over every field of characteristic 0, B ρ(y) = ∏_τ s τ^(w τ + ε τ) ρ₀(g) B when y τ = diag(g τ, s τ) with g τ invertible and s τ ≠ 0, with ρ = weylRep λ ε, ρ₀ = weylRep λ₀ ε₀ and w τ = diagramWeight (rankAt m) γ (τ, 0); (b) weylNormSq(B ξ) ≤ ((L^L)^3)² weylNormSq ξ (Gram norms) for every complex ξ whenever Σ_τ Σ_{q ≤ h < r τ} h λ₀ τ h ≤ L; (c) SpansBranchingMaps ι ε₀ ε B.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "d7a9c6e0d02bf105ceebd218abd5b3a275933de5854d4fd80f7405cd1dae921a"
+  }
+}
