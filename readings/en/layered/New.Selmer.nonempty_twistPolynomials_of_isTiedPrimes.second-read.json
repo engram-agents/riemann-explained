@@ -2,7 +2,7 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-01",
-  "order": "6c1497234edc3df7ac15e228d33f7ac77ffeaae70e92244471b20bf89fb02c8e",
+  "order": "5f7cbc54fb08ebb1b29306f0f2b78de973c1520050d16a9dcd624e8170a0d585",
   "steps": [
     "348accdff7fa02bd2231f5ce1ed813278db16b10e8c7ceb86485c6d9017bcd75",
     "cee46c043f52a5167a06f8fda6d5c990b6762ff5b702497befd8359df0363269",
@@ -10,7 +10,7 @@
     "16b6cd6ce97c295bb65a4700f7c0b64d773e089626bb2de719fa2207502d814a",
     "b1732c9795e0e05ba92358eee8d0b5aa0fdbb64d729944b4c52caa94bd7d8513",
     "05201dc71fe6d28c234bd0fcf6e0ddf4d50aed628f9827ca7fe75886ec9af903",
-    "480dead600f1da66676236789e42470db1de278f8f95f44053b56fdcdd0eb9b5"
+    "7794ec9b87010e93a0b2a5e9259877550e779f642028231ec0869bef81877918"
   ],
   "uses": [
     "cd71d184db8f6e8afd2e99a6b3a7b57d0286a059c095fc0465601b4b31be36c6",
@@ -19,7 +19,7 @@
     "3f42145bbe94badca2beed7ba63dcf0be79413ddf8e7b8d91ea0f25178356213",
     "64d78d729e53f7d44cb5b2a5713a0e8f94f70318f119c2d246a4a817047a06fb",
     "544af6d0e990beb9e0f0b1c62059e84d9ba0173c0748c098845ba96785d36ba3",
-    "537b8cabdaa2a1493f113558e2478cb9368eb337e483bf20497ae73c48f70cf2",
+    "56d2f86f569219b4121ecc6bcb81614aed19844bd121babcdc90284c4e35216e",
     "03a87845915b036662c92cefdc238b41701a66ba315e85b28f9509f2a1f8bc6f",
     "0bad066cae4aa7ff372c122d8c68a93e270d8d46eb6954663d43badad0fb2c33",
     "5e83b9732ed479346b0dfd62a83c32c7f74f7b3e9732af3e07cb463f12257408",
@@ -33,10 +33,10 @@
     "9d66e616c8f85dfbeab3a8801f40fb222c5e630fc5b72bfc3a04ab958cc978b2"
   ],
   "about": "bd8f6dbdcaabf64523c2455fd6533bd127502983ac57e3fb94bbb2b39ae702ae",
-  "statement": "Let δ ≥ 0 be rational, T_i Selmer data over O and Y_k Stickelberger systems, and Q a set of tied primes for W and L with first prime P₀, where trivial means trivial on T_i modulo ℓ^μ. Suppose each T_i has tied Selmer group at Q modulo ℓ^μ of length at most its global plus places term, the Frobenius φ of P₀ and its conjugate inverse act on each T_i modulo ℓ^μ as g₀ and its conjugate inverse do, and v(ϑ(φ) − ϑ(g₀)) ≥ μ′ for each system's character ϑ. Let μ > β_T + 1 (normalised) and μ′ > β_Y + 1, let c ≥ 1 bound the ranks of the data and the numbers of exponents of the systems, and let s₀ ≥ 1, 2 c #Q ≤ s₀, s₀ δ < 1, μ < L and μ, μ′ ≤ L δ. Then twist polynomials exist for s₀, δ and L.",
+  "statement": "Let δ ≥ 0 be rational, T_i Selmer data over O and Y_k Stickelberger systems, and Q a set of tied primes for W and L with first prime P₀, where trivial means trivial on T_i modulo ℓ^μ. Suppose each T_i has tied Selmer group at Q modulo ℓ^μ of length at most its global plus places term, the Frobenius φ of P₀ and its conjugate inverse act on each T_i modulo ℓ^μ as g₀ and its conjugate inverse do, and v(ϑ(φ) − ϑ(g₀)) ≥ μ′ for each system's character ϑ. Let μ > β_T + 1 (normalised) for each datum and μ′ > β_Y + 1 for each system, let c ≥ 1 bound the ranks of the data and the numbers of exponents of the systems, and let s₀ ≥ 1, 2 c #Q ≤ s₀, s₀ δ < 1, μ < L and μ, μ′ ≤ L δ. Then twist polynomials exist for s₀, δ and L.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-01",
-    "sha256": "a72dcb0f10cfad15a8cd1ec95f3f6d7a613788a95fe643429545be29919da05f"
+    "sha256": "03e666bfe42e6a82ab906f791ccc79f2ee2da5bb03e6004d09060b8117b1640a"
   }
 }
