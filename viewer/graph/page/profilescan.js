@@ -333,7 +333,7 @@ function scan(text, opts) {
   return { ok: true, parsed, members, sectionsStart, sectionsEnd };
 }
 
-/* opts.byteLength: the file's size in bytes (default: the UTF-8 length of text). opts.tokenizer: TEST-ONLY, replaces the built-in tokenizer for the sections members so a test can inject a faulty one. opts.walker: TEST-ONLY, a function (text) => facts that replaces the built-in whole-file walk for the COUNTS (names, containers) only; it can only add refusals, never remove one the built-in walk decided. */
+/* opts.byteLength: the file's size in bytes (default: the UTF-8 length of text). opts.tokenizer: TEST-ONLY, replaces the built-in tokenizer for the sections members so a test can inject a faulty one. opts.walker: TEST-ONLY, a callback taking the text and returning facts, that replaces the built-in whole-file walk for the COUNTS (names, containers) only; it can only add refusals, never remove one the built-in walk decided. */
 export function scanProfile(text, opts) {
   try {
     return scan(text, opts);
