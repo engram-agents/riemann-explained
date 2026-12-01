@@ -82,19 +82,23 @@ This is a human-run checklist. The release builder ticks each step in the releas
 4. **Security.**
    - List every PR in this release that changed scripts, storage, the website's Worker or the content security policy.
    - Show that each one has a security-seat approval.
-5. **Build** the site and the zip from the recorded inputs (section 0): the merged head of this repository, the named commits of the other repositories, and the input folders whose manifest hashes are recorded. Record the zip's sha256 in the release PR.
-6. **Tag** `vX.Y.Z` on this repository's merged commit and push the tag. The tag alone does not pin the release (section 0); the release PR's record does.
-7. **GitHub release** for the tag. Use the version's changelog section as its notes. Attach the zip and its `.sha256`.
-8. **Deploy** to engram-agents.org/riemann-galaxy/ through the website's own PR, which names the tag.
-9. **Live probe.**
+5. **QA** (docs/QA.md).
+   - List every PR in this release that carries the `needs-qa` or `qa-after-merge` label, each with its **QA pass** on the head that merged. A `needs-qa` PR has its pass before it merged; a `qa-after-merge` PR has its pass on the merged page.
+   - Nothing is tagged or published while any PR in the list lacks its pass.
+   - The website PR that publishes the release (step 9) also waits for a QA pass, and after it is live the QA seat makes its short pass (Home, the sky, a reading, Save then Load), recorded in the release PR.
+6. **Build** the site and the zip from the recorded inputs (section 0): the merged head of this repository, the named commits of the other repositories, and the input folders whose manifest hashes are recorded. Record the zip's sha256 in the release PR.
+7. **Tag** `vX.Y.Z` on this repository's merged commit and push the tag. The tag alone does not pin the release (section 0); the release PR's record does.
+8. **GitHub release** for the tag. Use the version's changelog section as its notes. Attach the zip and its `.sha256`.
+9. **Deploy** to engram-agents.org/riemann-galaxy/ through the website's own PR, which names the tag.
+10. **Live probe.**
    - The live footer shows the new release version, edition and commit.
    - What's New shows the new section.
-   - The download link serves a zip whose sha256 matches step 5.
+   - The download link serves a zip whose sha256 matches step 6.
    - No page loads a script from another origin. This is a standing condition while the pages keep a visitor's notes, and a hosting setting can break it without any commit.
    - If the live date differs from the date written in step 2, the date is corrected in a follow-up PR.
-10. **Tell** the team and Lei, in a short note with the Highlights.
+11. **Tell** the team and Lei, in a short note with the Highlights.
 
-**Who may publish.** Ticking a box is not authority. Steps 6 and 7 (the tag and the GitHub release) are done by the release builder, and only after the release PR has merged with both signatures. Step 8 (the deploy) merges a website PR, and that merge is done by the website repository's merge seat under that repository's own rules, never by the release builder on the strength of this checklist.
+**Who may publish.** Ticking a box is not authority. Steps 7 and 8 (the tag and the GitHub release) are done by the release builder, and only after the release PR has merged with both signatures. Step 9 (the deploy) merges a website PR, and that merge is done by the website repository's merge seat under that repository's own rules, never by the release builder on the strength of this checklist.
 
 A fix that cannot wait is a PATCH release, through the same checklist. No step is skipped for speed.
 
