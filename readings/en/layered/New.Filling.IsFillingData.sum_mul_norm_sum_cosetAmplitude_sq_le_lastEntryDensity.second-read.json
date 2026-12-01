@@ -34,5 +34,10 @@
     "9ae9d4370cae5af7af647bb56b533fd2862caf4058f1e0bb217fe61d46e2b386"
   ],
   "about": "58ba57a1146409673eef92297b0d2636bee3c8c071bc365f811cd63defe3e1d8",
-  "statement": "S: admissible filling over CM field E (Weil data); T: conjugation-stable finite place set, integral place structure, 1/M, 1/N, lattice basis^±1 integral off T; G: filling datum at T; congruence group ≤ Y ≤ integral isometries; W: Bessel function or cut. Finitely many (≥ 1) distinct labels i = (c_i, c′_i, reduction of κ_i, σ_i): σ_i rational in floor group, last frame product τ, |Φ_v τ| > N ∀ v | ∞, κ_i in Y at T, translates integral off T; finitely many heads η_p, Weyl elements w_p: τ at ϱ, earlier entries^±1 integral off T. If ∀ i R = Gram(ρ_p·orbital integral of W at w_p σ_i) and ρ_p·head density = r (∏_v (|Φ_v τ|² − N²))^((k−1)/2), ρ_p, r ∈ ℝ, then Σ_i r² |Σ_p coset sum of label i at w_p σ_i|² ≤ (1 + b⁻⁶) scaledSiegelConst Re Σ_{p,q} R_pq last entry density(η_p, η_q) / mass ratio of Y."
+  "statement": "S: admissible filling over CM field E (Weil data); T: conjugation-stable finite place set, integral place structure, 1/M, 1/N, lattice basis^±1 integral off T; G: filling datum at T; congruence group ≤ Y ≤ integral isometries; W: Bessel function or cut. Finitely many (≥ 1) distinct labels i = (c_i, c′_i, reduction of κ_i, σ_i): σ_i rational in floor group, last frame product τ, |Φ_v τ| > N ∀ v | ∞, κ_i in Y at T, translates integral off T; finitely many heads η_p, Weyl elements w_p: τ at ϱ, earlier entries^±1 integral off T. If ∀ i R = Gram(ρ_p·orbital integral of W at w_p σ_i) and ρ_p·head density = r (∏_v (|Φ_v τ|² − N²))^((k−1)/2), ρ_p, r ∈ ℝ, then Σ_i r² |Σ_p coset sum of label i at w_p σ_i|² ≤ (1 + b⁻⁶) scaledSiegelConst Re Σ_{p,q} R_pq last entry density(η_p, η_q) / mass ratio of Y.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "8276f5dcd732bc509e9d3106677776146dc2e614f857f452e0354b441b2c8881"
+  }
 }
