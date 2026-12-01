@@ -2,34 +2,35 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-01",
-  "order": "23cb882f5919c0f5ee9f730940c2bd46cc93cb6b51d14f04f3f060032d0680e4",
+  "order": "3c605ea9025d966ba88f265c4cb655a47d980c4afcf66914a448b22304ea7048",
   "steps": [
-    "69c96b774a7dacb7dea1f6e20b37f76adb7dbc8f76355a712009a982f3507385",
-    "89de63b3e7f06ce168a27f5943cf00d1d9c98113c57a6b4dd810023130cdc722",
+    "287f3889c7b352bf50c3363cd688cf2ec4a4559d499065df8b63d26ca4a67a5f",
+    "3e981ad953d74a04c6dc53c9fcf97eafbfd50fea6f61e4fe67e02f04654c1af9",
     "c7d9941bae2b26ec74a18854ba5c8d0c7c340048611d990deb9eb93e82880953",
-    "0f448ee89ef5cda92362f2ab70c888e5f2f4157a27e02865975594220f3522c4"
+    "c4b7488c58901e8c9eb605a7cb2db0c03166b4cc2dd7f5ebbaebd97d7e1e72fe"
   ],
   "uses": [
     "f617b64871caca705a6f49fe1edff2dc3e3c4cfee886481783321106ca85dec8",
     "63c358f18039829d1b61f3abf1e63041b4a03f35137e7ab05a2b32e2b60491d8",
     "f1283f8c06683f264c45f4dbf9f1e801327ec4eab078477671ed4f173548dbcd",
-    "449371ec76a8f361ce78d7eb3e939e1751b043b05d4510f885ff57435852a7ba",
+    "2feec7c412cb783bd889bf4543e7467a7581ebbbfd960d31f3646a96c9d32514",
     "388dc20c6c64bfe55350b51daf3900df7e77c4ccb6328795712b67876a4badab",
     "78730b7750d7ce9ecacd805635c1b61024c98805a747136359c09077fa766c56",
     "008d176bda8817a5728de23edd763c1448649c6e91ad6a7795293267b7a03ee0",
-    "46946d2994536c8a5ac7b631dd10729059c76bd9598f924a59cbe553c103ef35",
+    "ee6b7ebc378f3f58fc7084a2db03a8d67e8a51cda22ccbfacfa9c1b0ab3927b5",
+    "b72fd12f938b6fcb104fda8a7b46923dc158a582ef4a12d9424993b80b4d6318",
     "68dcbd981a11aab005d16dd58e5123ef6faebce54303506b0b6a0b0e27cb2d11",
-    "1e80495da91d7343f59ef503ccfe89845eae9294fc3a42b2471f2f6bf724e06b"
+    "d2b328af5ad0cecc459ed75bf0a6ce8158c497a33755d828dbf16f3dc059a866"
   ],
   "not_opened": [
     "17e42a3a921255c2d8461c5d9e1e84ebb3af83fde1156d79d2a7677536400e25",
     "1f32ee438925aa5f26a831aa7b929dcc27070ab47698771bac3d264bfdbdb650"
   ],
-  "about": "40aa5bcf910ca954317fc74c540c0451b1b473b4e010ea3f804e8909fe67114c",
-  "statement": "Let Φ be finite; at each τ let n τ be a finite row set with r τ rows and m τ one with a row more (ι τ : n τ ⊕ Unit ≃ m τ). Let γ, λ′, λ₀ be column counts and λ = γ + λ′, with λ₀ τ h = λ′ τ h + γ τ (h + 1) for 0 < h < r τ and λ′ τ h = 0 for h < q, and ε, ε₀ : Φ → ℤ with ε₀ τ = ε τ + λ′ τ (r τ). Then an integral matrix B from the Weyl module of λ on m to that of λ₀ on n has: (a) over every field of characteristic 0, B ρ(y) = ∏_τ s τ^(w τ + ε τ) ρ₀(g) B when y τ = diag(g τ, s τ) with g τ invertible and s τ ≠ 0, with ρ = weylRep λ ε, ρ₀ = weylRep λ₀ ε₀ and w τ = diagramWeight (rankAt m) γ (τ, 0); (b) weylNormSq(B ξ) ≤ ((L^L)^3)² weylNormSq ξ (Gram norms) for every complex ξ whenever Σ_τ Σ_{q ≤ h < r τ} h λ₀ τ h ≤ L; (c) SpansBranchingMaps ι ε₀ ε B.",
+  "about": "dfe07e898418514f0bd1acd3045931a9613b563abe56badd161786d7711c4a55",
+  "statement": "Let Φ be finite and, at each τ, n τ a set of r τ rows and ι τ : n τ ⊕ Unit ≃ m τ. Let γ, λ′, λ₀ be column counts, λ = γ + λ′, with λ₀ τ h = λ′ τ h + γ τ (h + 1) for 0 < h < r τ and λ′ τ h = 0 for h < q, and ε, ε₀ : Φ → ℤ with ε₀ τ = ε τ + λ′ τ (r τ). Let ρ = det^ε times the Weyl representation of λ, ρ₀ = det^ε₀ times that of λ₀, and w τ = Σ_{0 < h ≤ r τ} γ τ h. Then some integral B has: (a) over every field of characteristic 0, B ρ(y) = ∏_τ s τ^(w τ + ε τ) ρ₀(g) B when y τ = diag(g τ, s τ), g τ invertible, s τ ≠ 0; (b) for natural L ≥ Σ_τ Σ_{q ≤ h < r τ} h λ₀ τ h and complex ξ, the squared Gram norm of B ξ is at most ((L^L)^3)² times that of ξ; (c) every complex T with T ρ(y) = ρ₀(g) T, for every tuple g of unitary matrices and some y with blocks diag(g τ, 1), is a multiple of B.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "d7a9c6e0d02bf105ceebd218abd5b3a275933de5854d4fd80f7405cd1dae921a"
+    "sha256": "94517cff51c771ea9a76537dce20a48a3e825c017e7d86c334e3fb5e07005078"
   }
 }
