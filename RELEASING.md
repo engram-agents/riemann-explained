@@ -8,7 +8,7 @@ Owners: the Galaxy website lane. The lane lead (Ariadne) decides what goes in a 
 
 ## 0. Where a release comes from (today, and the goal)
 
-**Today the Proof Reader is built from more than one place** (measured 2026-12-01). This repository holds the reading modules under `viewer/`, the readings, and the modules bundler (`tools/bundle_modules.py`). The website repository holds the build script and its helpers (`tools/galaxy/build_beta.py`, `loader.js`, `pack_data.py`), the page scripts, and the vendored Lean tree with its pin (`review/lean.pin.json`). Some build inputs are in no repository yet: the atlas data (`stars.json`, `meta.json`, the Lean data, the edge data), which does not rebuild from sources, and is pinned by its manifests. So a tag in this repository alone does not pin what a visitor gets. Plan P2 ("one repository") moves the build and its inputs here.
+**Today the Proof Reader is built from more than one place** (measured 2026-12-01). This repository holds the reading modules under `viewer/`, the readings, and the modules bundler (`tools/bundle_modules.py`). The website repository holds the build script and its helpers (`tools/galaxy/build_beta.py`, `loader.js`, `pack_data.py`), the page scripts, and the vendored Lean tree with its pin (`review/lean.pin.json`). The build's input folder is in no repository yet. Three of its parts do not rebuild from sources: `stars.json`, `meta.json` and `edges/` (the website's `tools/galaxy/README.md` says the same). The input folder is pinned by its manifests. So a tag in this repository alone does not pin what a visitor gets. The team's plan is to move the build and its inputs into this repository (its step P2, "one repository").
 
 **So every release records, in its release PR:**
 - the commit of every repository the build reads or runs from (this repository, the website repository);
@@ -17,7 +17,7 @@ Owners: the Galaxy website lane. The lane lead (Ariadne) decides what goes in a 
 
 The footer's `build {commit7}` is this repository's commit; the release PR holds the rest.
 
-**The goal, NOT yet true:** everything a visitor gets rebuilds from tagged commits of this repository. Done so far: the build script is in a repository (the website's), and the modules bundler is here. Next: plan P2 moves the build and its inputs here, and the website keeps only the built release (plan P3). Each release PR says how far this has come.
+**The goal, NOT yet true:** everything a visitor gets rebuilds from tagged commits of this repository. Done so far: the build script is in a repository (the website's), and the modules bundler is here. Next: the build and its inputs move here (step P2), and then the website keeps only the built release, copied from here (step P3). Each release PR says how far this has come.
 
 ## 1. Three numbers
 
@@ -111,7 +111,7 @@ This repository has no CI yet. Until it does, the reviewer of each PR runs `tool
 
   A `No changelog:` line in the PR description lets the PR pass. The peer reviewer judges whether its reason is true.
 
-  **Limit:** much of the page code is outside this repository today (section 0), so a visitor-visible change made there does not trip this check. Until that code moves into a repository, the reviewer of any PR that changes it asks for the changelog line by hand, in this repository.
+  **Limit:** much of the page code is in the website repository, not this one, today (section 0), so a visitor-visible change made there does not trip this check. Until that code moves into this repository, the reviewer of any PR that changes it asks for the changelog line by hand, in this repository.
 - **Changelog shape.** The check fails when:
   - `CHANGELOG.md` does not parse into an `Unreleased` section followed by released sections;
   - versions are not strictly descending, or a version appears twice;
