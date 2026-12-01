@@ -167,7 +167,7 @@ export function setValue(node, text) {
 
 /* The page's THIRD, tiny factory: the ONE link from the Reader's Desk to the map, written as an absolute path on our own origin (Kepler 42016, 42024).
    A statement is ROUTE_FILES + "#" + id; a step is ROUTE_FILES + "#" + id + "~" + the first 12 hex of the step's text_sha256. el() is not changed and still refuses this href. */
-export const ROUTE_FILES = "/review/files/";
+export const ROUTE_FILES = "/riemann-galaxy/lean/";
 const HEX64 = /^[0-9a-f]{64}$/;
 
 /* routeHref(id, textSha256?) -> the href. The id is checked first (the same rule as hashFor); only `undefined` means no hash. */
