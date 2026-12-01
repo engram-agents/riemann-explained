@@ -2,13 +2,13 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-01",
-  "order": "a87d1a76311fc1819647f1ad3943bb3c2f8f2feb99a3c24c5663f7de527759af",
+  "order": "8d8d3c180657fbfb0c811ad5f96c2ea71b952f3d69bee225526a018ce028e4b4",
   "steps": [
     "f12f298dffbe9681dc8c618c44c19f67e72133a33b48adbf5585996185c05fd1",
-    "bdc932270e7142a5fda370c89344713db40d95cb5f127c44837ec7a83fd89c8b",
+    "05c787fb70bd25b06d7dc357d6a5efa0a747d8fd86844657c27a0f51b65f3ca6",
     "908807a7b13b733adf699af941fb552e0a0469ebd53b2cd4375467ac27229278",
     "8b9faae27d61d47acad58ff6207917e92ca7fcd4f94348e16f37b06d180c3ec5",
-    "11a35d0e08bdd40b0f4d56b9a0a1721c36cddb12e7070d346d9a42efb03f127c",
+    "aa6538a00c590922519baed906de299c4f5f44c9bda0e8a045a53e5df14df2e2",
     "ef9983ced7524dace5e6e44e4d7c3c842cb746edd0b81fdb03598b029c06237a"
   ],
   "uses": [
@@ -28,11 +28,11 @@
     "586dc85043fbabb55dc3721c2f9c3b7483f2b98f0f409f920ea174c2882b5538",
     "a56d4c3ee5f73f3d7c38610ffe0bc4b0116054aa2aaaa900d1741a2c6d8d34ce"
   ],
-  "about": "527774d082cfe701ead6d9fcd73e85c2addc7815fc519299f39a76f79f414197",
-  "statement": "Let E be a CM field with a primitive 5040th root of unity and f infinite places, S admissible filling data of shape 𝔰 over E with prime N, T a set of rational elements stable under the rational unipotent group on both sides, j ≤ ϱ + 1, classes c, c′ and a reduction s. Suppose every element of T has cell rank j, |𝗀(γ)| ≤ N^f · minorNorm j γ for every γ ∈ T (𝗀 = termDisc, |·| the product over the infinite places), and no element of T over (c, s, c′) has cell rank 0. Then the norm of the cut amplitude sum of T over (c, s, c′) is at most the sum, over the γ ∈ T over (c, s, c′) that are near and the chosen element of their double coset U⁰_c γ U⁰_c′, of ν · orbitBound j (maxGauge j c c′ γ), ν the unipotent covolume and U⁰_c the rational unipotents of c fixing the frame.",
+  "about": "8caa6f58e137145441e625b92750ad0d36c83f96358534947294475b6a6d98e7",
+  "statement": "Let E be a CM field with a primitive 5040th root of unity and f infinite places, S admissible filling data of shape 𝔰 over E with prime N, T a set of rational elements stable under the rational unipotent group on both sides, j ≤ ϱ + 1, classes c, c′ and a reduction s. Suppose every element of T has cell rank j, |𝗀(γ)| ≤ N^f · minorNorm j γ for every γ ∈ T (𝗀 = termDisc, |·| the product over the infinite places), and no element of T over (c, s, c′) has cell rank 0. Then the norm of the cut amplitude sum of T over (c, s, c′) is at most the sum, over the γ ∈ T over (c, s, c′) that are near and the chosen element of their double coset U⁰_c γ U⁰_c′, of ν · orbitBound j (maxGauge j c c′ γ), ν the unipotent covolume and U⁰_c the level-M rational unipotents of c fixing the frame.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "1961843cf6469c1317f3f9a124dcbbb86a33efabe47ee650600a384da96a1b47"
+    "sha256": "c5b439c9e51218da5f960d7dc6562e1c978d11348fa07439970f0e12514ac734"
   }
 }

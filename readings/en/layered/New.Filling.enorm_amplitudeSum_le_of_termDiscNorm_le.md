@@ -13,14 +13,14 @@
 
 ## Proof
 1. Let `X` be the set of `γ ∈ T` over `(c, s, c′)`. For each `γ` choose `u_γ ∈ U⁰_c` and `v_γ ∈ U⁰_c′` with `u_γ γ v_γ` the chosen element of the double coset `U⁰_c γ U⁰_c′`. {lean lines 597-602}
-2. Write `γ̂ = u_γ γ v_γ`. It lies in `X`: in `T` as `T` is stable, and over `(c, s, c′)` as `u_γ` is over `(c, 1, c)` and `v_γ` over `(c′, 1, c′)` (4.4.100), so `γ ↦ γ̂` maps `X` to itself. {lean lines 603-611}
+2. Write `γ̂ = u_γ γ v_γ`. It lies in `X`: in `T` as `T` is stable, and over `(c, s, c′)` as `u_γ` is over `(c, 1, c)` and `v_γ` over `(c′, 1, c′)` by the congruence condition of `U⁰_c`, `U⁰_c′`, and products multiply the reductions (4.4.100); so `γ ↦ γ̂` maps `X` to itself. {lean lines 603-611}
 3. For `δ ∈ X`, the sum of the cut majorants over the `γ ∈ X` with `γ̂ = δ` is at most the summand at `δ`. If that sum is `0` there is nothing to show; otherwise some such `γ` has a nonzero majorant. {lean lines 612-619}
 4. That `γ` is near (4.5.519), so `δ = γ̂` is near (4.4.187), and `δ` is the chosen element of its double coset, which is that of `γ`. As `γ` has cell rank `j` but not `0`, `j ≠ 0`. {lean lines 620-624}
-5. Every `γ` with `γ̂ = δ` lies in `U⁰_c δ U⁰_c′`, so the sum is at most the sum of the majorants over that double coset, which the orbit bound (4.5.464) at `δ` bounds by `ν · orbitBound j (maxGauge j c c′ δ)`. {lean lines 625-636}
+5. Every `γ` with `γ̂ = δ` lies in `U⁰_c δ U⁰_c′`. As `δ ∈ X` has cell rank `j` and meets the bound, and `j ≠ 0`, the orbit bound (4.5.464) at `δ` bounds the sum of the majorants over that double coset by `ν · orbitBound j (maxGauge j c c′ δ)`. {lean lines 625-636}
 6. The norm of the block is at most the sum of the norms of the amplitudes over `X`, hence of their majorants (4.4.315); group this sum by the value of `γ̂` and bound each group by step 3. {lean lines 637-641}
 
 ## About this proof
-This is Schur's test for one block, at a cell rank `j ≥ 1` where `|𝗀|` is at most the minor term `N^f · minorNorm j`. Each term is sent to the chosen element of its double coset under the frame-fixing unipotent groups, and the block is bounded orbit by orbit. A whole orbit counts only if one of its terms has a nonzero majorant; that term is near, so its chosen element is a near chosen term, and the orbit bound (4.5.464) gives its share. Its user is the orbit bound at every cell rank (4.5.521).
+This is Schur's test for one block, at a cell rank `j` with no rank-`0` term over `(c, s, c′)`, so `j ≥ 1` whenever the block has a term, and where `|𝗀|` is at most the minor term `N^f · minorNorm j`. Each term is sent to the chosen element of its double coset under the frame-fixing unipotent groups, and the block is bounded orbit by orbit. A whole orbit counts only if one of its terms has a nonzero majorant; that term is near, so its chosen element is a near chosen term, and the orbit bound (4.5.464) gives its share. Its user is the block bound at every cell rank (4.5.521), which applies it where `|𝗀| ≤ N^f · minorNorm j`.
 
 ## Not opened
 - The proof of the orbit bound (4.5.464).
