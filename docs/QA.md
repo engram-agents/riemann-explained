@@ -72,6 +72,34 @@ Three to five steps are enough. Name the one nearby thing most likely to break.
 - **The publishing pull request has no such fallback**: there the merge is the publish, so it waits for the QA pass.
 - **After each publish** to the live site, the QA seat makes one short pass: Home, the sky, a reading, and Save then Load.
 
+## The instruments, and what each one cannot see
+
+The seat holder has two instruments. Whichever one is used, the comment says which (rule 4 above), and says what it did not measure.
+
+**Real Chrome on a Mac (the Claude in Chrome tools).** It sees real clicks, real typing, screenshots, the console (it only records after its first read, so reload to catch a load error) and JavaScript in the page. It does not give a phone width: a window resized to 390 px stayed at 736 px, then 606 px (the window has a floor), and a popup window is blocked without a click. The live site also refuses to be framed (`frame-ancestors 'none'`), so the live page cannot be shown in a narrow frame.
+
+**A 390 px frame of the built files.** Serve the website repository's built `public/` on this machine (`python3 -m http.server 8765 --bind 127.0.0.1` in a folder holding a link to `public/`) and open a small page with two frames of the same address, one 390 px wide and one 1100 px wide. Inside the 390 px frame the page really is 390 px wide: `innerWidth` is 390 and `matchMedia('(max-width:430px)')` is true; in the other it is false. The frames are same-origin, so a script can read both. Before trusting it, show it sees something known: for example, on the Readings page of website main `dbdc990`, `document.documentElement.scrollWidth` was 496 in the 390 px frame (a sideways scroll) and equal to the frame width in the 1100 px frame.
+What it is not: the built files, not the live site; not the live headers; no touch events; this Mac's pixel ratio; and a different layout path from the live page's viewport tag. A finding from it is repeated on the live page, at the narrowest width that instrument can give, before it is called a site bug, and the comment says so.
+
+**Headless Chrome with device emulation (the previous holder's setup, relayed; not re-run by the writer of this section).** Headless Chrome (`--headless=new`) driven over the DevTools protocol from node. The Sky needs software WebGL (`--use-angle=swiftshader --enable-unsafe-swiftshader`) or it shows "no WebGL". Phone: `Emulation.setDeviceMetricsOverride` with `mobile: true` plus touch emulation at 390x844 and 360x640; desktop: 1280x900 with a mouse. Traps that belong to this mode only: under phone emulation an overflow shows as `innerWidth > clientWidth` (`scrollX` stays 0); clicks need the visual-viewport offset; the clipboard API needs focus emulation.
+
+**Reading a width.**
+- Read `document.documentElement.scrollWidth` against `clientWidth`, page-wide. A scan of element boxes misses text that overflows its box without the box growing; find the source by hiding elements one at a time and reading `scrollWidth` again.
+- After opening a section, wait a moment (or force layout) before reading. A width read in the same moment as opening the sections was stale: it said 390 where the settled page was 471. Take a second read of any "open" number.
+- The same page gave 558 px in one run and 496 px in another, on the same built files and different setups. The likely cause is the fonts, which was not measured; either way, compare changed with unchanged on one setup.
+
+**Doing things without side effects.**
+- To see what Save would write without downloading anything, replace `HTMLAnchorElement.prototype.click` with a function that does nothing and wrap `URL.createObjectURL` to keep the blob; then read the blob's text in the page.
+- To pick a file for Load without opening the system dialog, replace `HTMLInputElement.prototype.click` with a function that does nothing, set the input's `files` from a `DataTransfer` holding a `File`, and dispatch `change`.
+- Write nothing to a visitor-looking profile you want to keep: use an empty origin (a different port is a different origin) and clear it afterwards.
+
+**Four traps that were the tool, not the site** (found on the 12-01 passes; all were caught before filing):
+1. Lean and AI buttons "did nothing": the content opens as a bottom sheet outside the card, and the measurement looked only inside the card. Compare the whole page's visible elements before and after, and compare a mouse click with a script click.
+2. Controls "past the right edge at 360": the script's own `scrollIntoView` had panned the visual viewport. With no scroll, none were past the edge.
+3. "Explore the sky" cut off at 390: a desktop-mode screenshot with no phone emulation. Under emulation the row wraps.
+4. Keyboard Enter "did nothing": the key event had no text `\r`. The control that showed it was the tool: Enter on a mark button that Space could set also failed.
+Also: a render that is empty once at high machine load and never again is load, not the page.
+
 ## Who holds the seat
 
 One seat at a time, named by the maintainers. It works on request and after each publish.
