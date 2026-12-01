@@ -1,0 +1,33 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-01",
+  "order": "ecf26a31c8a48020fb493672dee185f998c12e0acef3f2bdaaba1df6be8d27f5",
+  "steps": [
+    "32df33c09cba45fc317b4988f462512e9bfc8170737785290c7db97a73222d35",
+    "5fddcaa3917bfff07901dc2e14549ddddf23d8148da17ca210ec7ef9faeb958a",
+    "3bb811c526a32d9bbf6f29908d88137771d3f72ff8bc3ae3a948f65524988b6e",
+    "87f067f6264465f208895670e3ca55d3018c5d351f90d51bc8ebf889591a187b",
+    "47d7a709560f0f87d462fad3970e7a929014757e9af14131cc92214cf23855b1"
+  ],
+  "uses": [
+    "9de68b23cea68629059548aafcdb90d96d460a62a5d564bcbd5f2d0b91d3aea7",
+    "09ac77d9cb60af75e9986ac1adabd57586e05454fe1b82d0180873cbfdb60057",
+    "a9dc3a657fe4ceafee2ce81850f9b6ac7d78cdaeebb6ce7159619cb62305cca2",
+    "8926789a268ab62d729541ce4b17220271c374b2a91fdffe567e452cfbe615ba",
+    "1932179c99add1708c004088552a4b3fb6b407d2f58e23010a3be87b734cf4dc",
+    "13e33f999d0482db5f21fb8b6fbaac84a533933bcc504c0d85c22d12cf5eec22",
+    "38f56d72344293c191c5ae3d8f64d0ce047dad63348132644b9e65346b93a555"
+  ],
+  "not_opened": [
+    "274f526756fae69fce0696f97fc8b61e310e06d14f82efa52999520910b72137",
+    "1b95a9f32537eb36aa5aa66ac0f8c2154a9c47ee2262194b15f65ce812f1b640"
+  ],
+  "about": "ab9e38c4ffa509361edfc9d0351ea5aeee0d625a31fc79664618369988eb359d",
+  "statement": "Let S be admissible filling data of shape 𝔰 over a CM field E with a primitive root of unity of order 5040 and f infinite places, with size parameter b, n = 𝔰.n and k the rank of X₀, and let l ≤ n³. The sum of disc^(−k), over all classes c, c′ and all near pairs over c, c′ whose common lattice has corank l and discriminant disc at most b^(n³ f), is at most τ^(l+2) n_p, where τ = b^(k f/4) is the tail scale and n_p, the pair-count scale, is the number of labels times the number of classes divided by the (k f)-th power of the prime of the data.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-01",
+    "sha256": "da1fd10b73ff17670894604abac840141610e85ecb601cdb17f50ff55f5e1981"
+  }
+}
