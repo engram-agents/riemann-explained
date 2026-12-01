@@ -311,11 +311,16 @@ noteshome. A module must be listed after every module it imports from. Each modu
 `const __name = (() => { ... })();` section. An import becomes a `const { ... } = __other;` line. The word `export` is
 taken off a declaration. An `export { ... };` list is removed. Each section ends by returning what the module exports.
 Nothing else in a module's text changes, except that a missing final newline is added.
+The file it writes also has one `"use strict";` line as the first statement inside each section, because an ES module
+runs in strict mode. It never puts that line at the top of the file, because that would also change the scripts that a
+page puts after this one. The text without those lines is called the assembly.
 
 It reads only some forms: named imports from `./name.js`, also with `as`; `export const` with one name; exported
 functions and classes; and `export { a, b as c };`. It refuses every other form of import or export. It also refuses an
 import from a module that is not listed or is listed later, an import of a name that the other module does not export,
-two imports that bind one name, and a listed module with no file. A refusal is one line that names the file, the line
+two imports that bind one name, and a listed module with no file. It refuses to remove an `export { ... };` list when
+that would join the lines around it into one statement. It refuses `this` anywhere but in a class body or a method,
+because elsewhere `this` can mean something else in the bundle. A refusal is one line that names the file, the line
 and the construct, and nothing is written. Two modules may export the same name, unless one module imports both under
 that name. It is a scanner, not a JavaScript parser; the docstring says what it does not see.
 
@@ -324,7 +329,7 @@ one string, and so does its test cell `RF-NAME-IN-OUTPUT`. It looks for that exa
 module's file and line. No option turns this off.
 
 **It does not reproduce the website's current `modules.js` byte for byte, and no commit of this repository does.** The
-closest source is commit `ea000790c626` on the branch `origin/luria/marks`, which is not on main. There the output
+closest source is commit `ea000790c626` on the branch `origin/luria/marks`, which is not on main. There the assembly
 differs from the website's file in two comment lines only. In the source, each of those lines holds a short reference
 in parentheses that the website's file does not have. The tool does not remove it. So do not expect the tool to give
 the website's current file. The first line of its output is the website's own and names `build_bundle.py`; no commit
@@ -332,7 +337,9 @@ here has a script of that name in its tree. Newer modules give a different file,
 
 `python3 -I -B tools/bundle_modules.py --selftest` runs the planted cases. It also builds the seven modules from the
 closest commit with `git show` and compares the result with a recorded SHA-256. Those old modules hold the refused
-name, so the test compares the bytes from before that check, and also checks that writing them is refused. Where that commit cannot be read, for
+name, so the test compares the assembly, from before that check, and also checks that writing them is refused. With
+`node` on the PATH it also runs one small planted module, to show that a write which strict mode refuses does fail in
+the written file; without `node` it prints `SKIP STRICT-NODE`. Where that commit cannot be read, for
 example in a copy with no git history or in a clone without that branch, it prints `SKIP HIST` and `NOT CHECKED`, and
 the other cases still decide the exit status. Exit status: 0 written; 1 refused, nothing written; 2 usage error, or an
 input or output that cannot be read or written; 4 the self-test failed, nothing done.

@@ -7,7 +7,13 @@ on a branch, not on main). There the tool's output differs from the website's co
 source each holds a short parenthetical reference that the website's copy does not have. The tool does not remove it.
 The first line is the website's own and names `build_bundle.py`, a script that is in no commit's tree here.
 
-THE OUTPUT. The header line (HEADER), then for each module, in the order of the list:
+TWO STEPS. The ASSEMBLY (assemble, join) is what is compared with the website's copy. What the command WRITES (bundle)
+is the assembly plus one line, `"use strict";`, as the first statement of each section's function, and nothing else:
+an ES module runs in strict mode, so a write it would refuse with an error must not pass unseen in the bundle. The line
+is never at the top of the file, where it would also govern a script that a page puts after this one. Without those
+lines the written bytes are the assembly.
+
+THE ASSEMBLY. The header line (HEADER), then for each module, in the order of the list:
     const __NAME = (() => {
     <the module's text, with its import and export statements rewritten>
     <one empty line>
@@ -37,10 +43,16 @@ Every refusal case has a control: a near-miss text that must be bundled, so a to
   bundle's `const` is not), IMPORT-SYNTAX (empty list, a quoted name, or any other shape).
  Export forms refused: DEFAULT-EXPORT, STAR-EXPORT, REEXPORT-FROM, MUTABLE-EXPORT (`export let`, `export var`, or a
   list naming one: an importer of the bundle would keep the first value, an ES import follows the later ones),
+  REMOVAL-JOINS (removing an `export { ... };` would let a line before it that has no `;` run on into a next line that
+  starts with ( [ ` + - or /; lists that are removed too count for neither side),
   DESTRUCTURE-EXPORT, MULTI-DECLARATOR, UNDECLARED-EXPORT (a list naming nothing declared at top level with const,
   function or class, and not imported), DUPLICATE-EXPORT, EXPORT-SYNTAX (any other shape), NO-EXPORT (a module with none).
  Statement shape: NO-SEMICOLON, COMMENT-IN-STATEMENT (a comment inside a statement that is rewritten whole would be
   lost), NOT-AT-TOP-LEVEL (inside brackets, or not at the start of a statement).
+ `this`: THIS-OUTSIDE-METHOD. A `this` is accepted only inside a class body, or inside a method written `name(...) {`
+  with the `{` on the line of the `)` (arrow functions inside those included). Everywhere else it is refused: at the
+  module's top level and in arrows there (a module's is `undefined`; in a section of the bundle it is the page's global
+  object, strict or not), and in a plain `function`, also where that one would behave the same in both (a constructor).
  Output: NAME-IN-OUTPUT: the bundle would hold the one string NOT_IN_OUTPUT, a team member's name. The refusal names
   the module's file and the first line there that holds it. It is checked last, on what would be written; no option
   turns it off. The exact string only: other names, references and other spellings pass.
@@ -49,16 +61,24 @@ Every refusal case has a control: a near-miss text that must be bundled, so a to
 
  Reading the code: comments, strings, template text and regular expressions are skipped, so `import` or `export` inside
  one is left alone, and so is a property named so (`a.export`, `{ import: 1 }`).
- LIMIT: this is a scanner, not a JavaScript parser. Whether `/` starts a regular expression is decided from the token
- before it, and after `)` it is always division. It does not check that the modules are valid JavaScript, does not see a
- top-level `await` (a syntax error in the bundle), and does not see an exported function or class that is assigned
- again later. Of a top-level declaration it reads the first name only, so an import that collides with a later
- declarator or with a destructured name is not seen. A module runs in strict mode and the bundle, a plain script, does not add "use strict".
+ LIMIT: this is a scanner, not a JavaScript parser, and it does not check that the modules are valid JavaScript.
+ - Whether `/` starts a regular expression is decided from the token before it; after `)` it is always division. A
+   misread `/` can silently rewrite text inside a string (an `export ` there is taken off and its name returned), or
+   hide a second declarator of an `export const`, which is then not returned and MULTI-DECLARATOR does not fire.
+ - `of` used as an identifier does the same: the `/` after it is read as a regular expression, which can hide a
+   declarator.
+ - A top-level `await` is not seen: the output is written and does not parse.
+ - An exported function or class that is assigned again later is not seen: the importer keeps the first one.
+ - Of a top-level declaration it reads the first name only, so an import that collides with a later declarator or with
+   a destructured name is not seen.
+ - A `this` in a computed member name of a class (`[this.x]() {}`) is read as inside the class and accepted.
 
  Command line: bundle_modules.py SRC_DIR OUT_FILE [--modules NAME,NAME,...]     (python3 -I -B)
                bundle_modules.py --selftest
  Exit 0 written; 1 refused, nothing written; 2 usage error, or an input or output that cannot be read or written;
- 4 the self-test failed, nothing done. A normal run first runs the planted cases. --selftest also runs HIST, which
+ 4 the self-test failed, nothing done. A normal run first runs the planted cases, which need only Python. --selftest
+ also runs STRICT-NODE, which runs a planted module with `node` (a dropped write to a frozen array must fail in the
+ written bundle and pass in the assembly; without `node` on PATH it prints `SKIP STRICT-NODE`), and HIST, which
  builds DESK_MODULES from `git show` of CLOSEST_COMMIT in the repository this file is in and compares the SHA-256 with
  CLOSEST_SHA256; without that history it prints `SKIP HIST` with the reason. CLOSEST_SHA256 is not read back from the
  tool: it is the SHA-256 of the website's copy with the two references put back as the source has them. Those old
@@ -75,7 +95,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 
 DESK_MODULES = ("privatenotes", "dom", "marks", "savefile", "notesio", "noteeditor", "noteshome")
@@ -93,6 +112,9 @@ CLOSEST_SHA256 = "6d4fc49f995337024acf7f555bc473f0c89fadc8fbb51efec2ca8cac7139ad
 # A team member's name. A bundle is published, so one that holds this exact string is refused. This is the only such
 # string; it is not a pattern for names or references.
 NOT_IN_OUTPUT = "Kepler"
+
+# An ES module runs in strict mode and a plain script does not, so each written section says so itself.
+STRICT = "\"use strict\";"
 
 USAGE = "usage: bundle_modules.py SRC_DIR OUT_FILE [--modules NAME,NAME,...]\n       bundle_modules.py --selftest"
 
@@ -120,6 +142,8 @@ _PUNCT = re.compile(r"\.\.\.|\?\.(?!\d)|\+\+|--|[{}()\[\];,.<>+\-*/%&|^!~?:=@#]"
 # after one of these words a `/` starts a regular expression
 _BEFORE_EXPRESSION = {"return", "typeof", "instanceof", "in", "of", "new", "delete", "void", "throw", "case", "do", "else", "yield", "await"}
 _OPENER_OF = {"}": "{", ")": "(", "]": "["}
+# a `function` or `class` on the line after one of these words is an expression, not a declaration
+_WANTS_EXPRESSION = {"typeof", "new", "void", "delete", "await", "in", "instanceof", "extends"}
 
 
 def _regex_may_start(tokens):
@@ -249,6 +273,7 @@ class Module:
         self.edits = []      # (start, end, replacement), in text order
         self.exports = []    # (exported name, local name, line), in order of appearance
         self.listed = []     # (local name, line) of every `export { ... }` entry, checked once all declarations are known
+        self.removed = []    # (first token, token after) of every `export { ... };`
         self.imported = {}   # local name -> the module it comes from
         self.declared = {}   # top-level name -> keyword
 
@@ -272,25 +297,102 @@ class Module:
         t = self.at(j)
         return t if t.kind == "word" else None
 
+    def starts_statement(self, i):
+        """Can token i begin a statement? A new line is not enough after a token that wants an expression."""
+        if i == 0:
+            return True
+        prev = self.tokens[i - 1]
+        if prev.text in (";", "}", "export"):
+            return True
+        if not self.tokens[i].first:
+            return False
+        if prev.kind == "punct":
+            return prev.text in (")", "]", "++", "--")
+        return not (prev.kind == "word" and prev.text in _WANTS_EXPRESSION)
+
     def note_declaration(self, i):
         """Remember a name declared at top level (the first declarator only)."""
         t = self.tokens[i]
         if t.depth != 0 or t.kind != "word" or t.text not in ("const", "let", "var", "function", "class") or self.after_dot(i):
             return
-        if i and not (t.first or self.tokens[i - 1].text in (";", "}", "export", "async")):
+        before_async = t.text == "function" and i and self.tokens[i - 1].text == "async" and self.tokens[i - 1].line == t.line
+        if not self.starts_statement(i - 1 if before_async else i):
             return
         name = self.declaration_name(i)
         if name is None:
             return
         if name.text in self.imported:
             self.refuse("COLLISION", name, "`%s` is declared here and also imported from __%s" % (name.text, self.imported[name.text]))
-        self.declared[name.text] = t.text
+        if self.declared.get(name.text) not in ("let", "var"):   # once seen as mutable, a name stays so
+            self.declared[name.text] = t.text
+
+    def check_this(self):
+        """Refuse a `this` unless the nearest thing around it that gives `this` a meaning is a class body or a method."""
+        open_now, opener_of, class_bodies, wanted = [], {}, set(), []   # wanted: depths of `class` words still without a body
+        for i, t in enumerate(self.tokens):
+            if t.kind in ("tmpl", "tmplopen") and t.text.startswith("}"):
+                open_now.pop()
+            elif t.kind == "punct" and t.text in _OPENER_OF:
+                opener_of[i] = open_now.pop()
+            if t.kind == "word" and t.text == "class" and not self.after_dot(i) and not self.is_key(i):
+                wanted.append(t.depth)
+            elif t.text == "{" and wanted and wanted[-1] == t.depth:
+                wanted.pop()
+                class_bodies.add(i)
+            elif t.kind == "word" and t.text == "this" and not self.after_dot(i) and not self.is_key(i):
+                self.this_is_bound(t, open_now, opener_of, class_bodies)
+            if t.kind == "tmplopen" or (t.kind == "punct" and t.text in _OPENER_OF.values()):
+                open_now.append(i)
+
+    def is_key(self, i):
+        return i > 0 and self.tokens[i - 1].text in ("{", ",") and self.at(i + 1).text == ":"
+
+    def this_is_bound(self, tok, open_now, opener_of, class_bodies):
+        for k in reversed(open_now):
+            if k in class_bodies:
+                return
+            if self.tokens[k].text == "(" and self.parameters_of_function(k):
+                self.refuse("THIS-OUTSIDE-METHOD", tok, "`this` in the parameters of a plain function")
+            if self.tokens[k].text != "{" or k == 0 or self.tokens[k - 1].text != ")":
+                continue   # an arrow, a template, brackets or an object literal: `this` is the one outside
+            paren = opener_of[k - 1]
+            if self.parameters_of_function(paren):
+                self.refuse("THIS-OUTSIDE-METHOD", tok, "`this` in a plain function")
+            if self.parameters_of_method(paren, k):
+                return
+        self.refuse("THIS-OUTSIDE-METHOD", tok, "`this` at the module's top level (or in an arrow function or a block there)")
+
+    def parameters_of_function(self, paren):
+        """Is the `(` at token `paren` the one of `function (`, `function name(` or `function* name(`?"""
+        before = [self.tokens[j].text if j >= 0 else "" for j in (paren - 1, paren - 2, paren - 3)]
+        return before[0] == "function" or before[:2] == ["*", "function"] or before[1] == "function" or before[1:] == ["*", "function"]
+
+    def parameters_of_method(self, paren, brace):
+        """`name(...) {` with the `{` on the line of the `)`: only a method reads so, once functions and the statements
+        that take a parenthesis are set aside. With the `{` on a later line it may be a call followed by a block."""
+        if paren == 0 or self.tokens[brace].line != self.tokens[brace - 1].line:
+            return False
+        name = self.tokens[paren - 1]
+        if name.text == "]":
+            return True
+        return name.kind in ("word", "str", "num") and name.text not in ("if", "for", "while", "switch", "catch", "with", "await")
+
+    def check_removals(self):
+        """A removed `export { ... };` must not let the statement before it run on into the one after it."""
+        gone = {j for first, after in self.removed for j in range(first, after)}
+        for first, after in self.removed:
+            before = next((self.tokens[j] for j in range(first - 1, -1, -1) if j not in gone), None)
+            then = next((self.tokens[j] for j in range(after, len(self.tokens)) if j not in gone), None)
+            if before is not None and then is not None and before.text != ";" and then.text[0] in "([`+-/":
+                self.refuse("REMOVAL-JOINS", self.tokens[first],
+                            "without this `export { ... };` the line before it, with no `;`, runs on into `%s`" % then.text[0])
 
     def section(self):
         bundle_names = {"__" + m for m in self.modules}
         for i, t in enumerate(self.tokens):
             if t.kind == "word" and t.text in bundle_names and not self.after_dot(i):
                 self.refuse("BUNDLE-NAME", t, "the identifier `%s` is what the bundle calls a module's section" % t.text)
+        self.check_this()
         i, other_code = 0, False
         while i < len(self.tokens):
             t = self.tokens[i]
@@ -314,6 +416,7 @@ class Module:
             else:
                 other_code = True
                 i = self.export_statement(i)
+        self.check_removals()
         self.check_exports()
         body = self.text
         for start, end, new in reversed(self.edits):
@@ -471,6 +574,7 @@ class Module:
         if not self.text[line_start:start].strip() and not self.text[end:line_end].strip():
             start, end = line_start, min(line_end + 1, len(self.text))   # the statement stands alone: its lines go
         self.edits.append((start, end, ""))
+        self.removed.append((i, j + 1))
         return j + 1
 
 
@@ -502,6 +606,13 @@ def join(sections):
     return (HEADER + "\n" + "".join(section for _path, section in sections)).encode("utf-8")
 
 
+def make_strict(section):
+    """The section with STRICT as the first statement of its function. Never at the top of the file: there it would
+    also govern whatever script a page puts after this one."""
+    opening, rest = section.split("\n", 1)
+    return "%s\n%s\n%s" % (opening, STRICT, rest)
+
+
 def bundle(src_dir, modules):
     """The bundle as bytes, as it may be written, or Refusal. The command line writes nothing but what this returns."""
     sections = assemble(src_dir, modules)
@@ -511,7 +622,7 @@ def bundle(src_dir, modules):
             lines = enumerate(read_module(path).split("\n"), 1)
             line = next((number for number, text in lines if NOT_IN_OUTPUT in text), 0)
             raise Refusal("NAME-IN-OUTPUT", path, line, "the bundle would hold the name `%s`" % NOT_IN_OUTPUT)
-    return join(sections)
+    return join([(path, make_strict(section)) for path, section in sections])
 
 
 # --- the self-test. Expected values are literals, never computed by the code under test. ---
@@ -568,6 +679,14 @@ EXACT["OUT-DECOYS"] = (
     {"m": _DECOYS + "export const Q = 1;\n"},
     ["m"],
     _H + "const __m = (() => {\n" + _DECOYS + "const Q = 1;\n\nreturn { Q };\n})();\n")
+
+
+# `/` after a property named like a keyword is division. Read as a regular expression, it would not close.
+_PROPERTY_SLASH = "const o = { in: 4, return: 6 };\nconst half = o.in / 2; const s = \"a/b\";\nconst third = o?.return / 3; const u = \"c/d\";\n"
+EXACT["OUT-KEYWORD-PROPERTY"] = (
+    {"m": _PROPERTY_SLASH + "export const Q = 1;\n"},
+    ["m"],
+    _H + "const __m = (() => {\n" + _PROPERTY_SLASH + "const Q = 1;\n\nreturn { Q };\n})();\n")
 
 
 def _use(line, head=""):
@@ -632,6 +751,63 @@ REFUSALS = {
     "EXPORT-LET": ("MUTABLE-EXPORT", _own("export let n = 0;"), ["m"], "m.js", 2, _own("let n = 0;"), ["m"], "let n = 0;"),
     "EXPORT-VAR": ("MUTABLE-EXPORT", _own("export var n = 0;"), ["m"], "m.js", 2, _own("export const n = 0;"), ["m"], "return { OK, n };"),
     "LIST-OF-LET": ("MUTABLE-EXPORT", _own("export { n };", "let n = 0;\n"), ["m"], "m.js", 3, _own("export { n };", "const n = 0;\n"), ["m"], "return { OK, n };"),
+    "LIST-OF-VAR": ("MUTABLE-EXPORT", _own("export { n };", "var n = 0;\n"), ["m"], "m.js", 3,
+                    _own("export { n };", "function n() {}\n"), ["m"], "return { OK, n };"),
+    # a later line that reads like a declaration of the same name must not make the recorded `let` forgotten
+    "LET-KEPT": ("MUTABLE-EXPORT", _own("export { n };", "let n = 0;\nif (OK)\nfunction n() {}\n"), ["m"], "m.js", 5,
+                 _own("export { n };", "const n = 0;\nfunction f() { f();\n  let n = 2; }\n"), ["m"], "return { OK, n };"),
+    "LET-THEN-NAMED-EXPRESSION": ("MUTABLE-EXPORT", _own("export { n };", "let n = 0;\nconst held =\nfunction n() {};\n"), ["m"], "m.js", 5,
+                                  _own("export { n };", "const n = 0;\nconst held =\nfunction n() {};\n"), ["m"], "return { OK, n };"),
+    # `n` is a later declarator, which is not recorded, so a function EXPRESSION of that name must not count
+    "LATER-LET-THEN-EXPRESSION": ("UNDECLARED-EXPORT", _own("export { n };", "let a, n = 0;\nconst held =\nfunction n() {};\n"), ["m"], "m.js", 5,
+                                  _own("export { n };", "const a = 0\nfunction n() {}\n"), ["m"], "return { OK, n };"),
+    "LATER-LET-THEN-ASYNC-EXPRESSION": ("UNDECLARED-EXPORT", _own("export { n };", "let a, n = 0;\nconst held = async function n() {};\n"),
+                                        ["m"], "m.js", 4, _own("export { n };", "const a = 0;\nasync function n() {}\n"), ["m"], "return { OK, n };"),
+    # (after a `;`, so that the line reads as a statement and only its depth says it is not the module's)
+    "UNDECLARED-NESTED": ("UNDECLARED-EXPORT", _own("export { ghost };", "function f() { f();\n  const ghost = 2; }\n"), ["m"], "m.js", 4,
+                          _own("export { ghost };", "function f() {\n}\nconst ghost = 2;\n"), ["m"], "return { OK, ghost };"),
+    "UNDECLARED-EXPRESSION": ("UNDECLARED-EXPORT", _own("export { ghost };", "const held = function ghost() {};\n"), ["m"], "m.js", 3,
+                              _own("export { ghost };", "const held = 1; function ghost() {}\n"), ["m"], "return { OK, ghost };"),
+    "ASYNC-LINEBREAK": ("EXPORT-SYNTAX", _own("export async\nfunction f() {}"), ["m"], "m.js", 2,
+                        _own("export async function f() {}"), ["m"], "return { OK, f };"),
+    # removing a list must not join the line before it to the line after it
+    "JOIN-PAREN": ("REMOVAL-JOINS", _own("export { f };\n(function () {})();", "const f = () => OK\n"), ["m"], "m.js", 3,
+                   _own("export { f };\n(function () {})();", "const f = () => OK;\n"), ["m"], "const f = () => OK;\n(function"),
+    "JOIN-BRACKET": ("REMOVAL-JOINS", _own("export { f };\n[1].length;", "const f = OK\n"), ["m"], "m.js", 3,
+                     _own("export { f };\nuse([1]);", "const f = OK\n"), ["m"], "const f = OK\nuse"),
+    "JOIN-TEMPLATE": ("REMOVAL-JOINS", _own("export { f };\n`x`.trim();", "const f = OK\n"), ["m"], "m.js", 3,
+                      _own("export { f };\n'x'.trim();", "const f = OK\n"), ["m"], "const f = OK\n'x'"),
+    "JOIN-PLUS": ("REMOVAL-JOINS", _own("export { f };\n+f;", "const f = OK\n"), ["m"], "m.js", 3,
+                  _own("export { f };\n!f;", "const f = OK\n"), ["m"], "!f;"),
+    "JOIN-MINUS": ("REMOVAL-JOINS", _own("export { f };\n-f;", "const f = OK\n"), ["m"], "m.js", 3,
+                   _own("export { f };\n-f;", "const f = OK;\n"), ["m"], "const f = OK;\n-f;"),
+    "JOIN-SLASH": ("REMOVAL-JOINS", _own("export { f };\n/x/.test(\"x\");", "const f = {}\n"), ["m"], "m.js", 3,
+                   _own("export { f };\n// x", "const f = {}\n"), ["m"], "const f = {}\n// x"),
+    # the `;` of a list that is itself removed protects nothing
+    "JOIN-TWO-LISTS": ("REMOVAL-JOINS", _own("export { f };\nexport { f as g };\n[1].length;", "const f = OK\n"), ["m"], "m.js", 3,
+                       _own("export { f };\nexport { f as g };", "function f() {}\n"), ["m"], "return { OK, f, g: f };"),
+    # `this` outside a class body or a method
+    "THIS-TOP": ("THIS-OUTSIDE-METHOD", _own("const g = this;"), ["m"], "m.js", 2,
+                 _own("const o = { this: 1 }; const g = o.this + \"this\"; // this `this`"), ["m"], "o.this"),
+    "THIS-ARROW": ("THIS-OUTSIDE-METHOD", _own("const f = () => this;"), ["m"], "m.js", 2,
+                   _own("class C { f = () => this; }"), ["m"], "f = () => this;"),
+    "THIS-ARROW-BLOCK": ("THIS-OUTSIDE-METHOD", _own("const f = () => {\n  return this;\n};"), ["m"], "m.js", 3,
+                         _own("class C {\n  m(a = this.d) {\n    return () => {\n      return this;\n    };\n  }\n}"), ["m"], "return this;"),
+    "THIS-FUNCTION": ("THIS-OUTSIDE-METHOD", _own("function f() {\n  return this;\n}"), ["m"], "m.js", 3,
+                      _own("const o = {\n  a: 1,\n  f() {\n    return this.a;\n  },\n  get b() { return this.a; },\n};"), ["m"], "return this.a;"),
+    "THIS-FUNCTION-IN-METHOD": ("THIS-OUTSIDE-METHOD", _own("class C {\n  m() {\n    return function* named() { return this; };\n  }\n}"),
+                                ["m"], "m.js", 4, _own("class C extends mix(Object) {\n  *m() {\n    return [this];\n  }\n  async [Symbol.for(\"k\")]() { return this; }\n}"),
+                                ["m"], "*m() {"),
+    "THIS-PARAMETER": ("THIS-OUTSIDE-METHOD", _own("function f(a = this) {}"), ["m"], "m.js", 2,
+                       _own("class C { constructor(a) { super(a); this.a = `${this.b}`; } }"), ["m"], "`${this.b}`"),
+    "THIS-TEMPLATE": ("THIS-OUTSIDE-METHOD", _own("const s = `a ${ this } b`;"), ["m"], "m.js", 2,
+                      _own("const s = `a this ${ OK } this`;"), ["m"], "`a this"),
+    "THIS-CONTROL-BLOCK": ("THIS-OUTSIDE-METHOD", _own("if (OK) {\n  this.x = 1;\n}"), ["m"], "m.js", 3,
+                           _own("class C {\n  m(a) {\n    if (a) {\n      this.x = a ? this : null;\n    }\n  }\n}"), ["m"], "a ? this : null"),
+    "THIS-FOR-AWAIT": ("THIS-OUTSIDE-METHOD", _own("async function f(a) {\n  for await (const x of a) {\n    this.x = x;\n  }\n}"),
+                       ["m"], "m.js", 4, _own("class C { async f(a) { for await (const x of a) { this.x = x; } } }"), ["m"], "for await"),
+    "THIS-BLOCK-AFTER-CALL": ("THIS-OUTSIDE-METHOD", _own("OK.toString()\n{\n  this.x = 1;\n}"), ["m"], "m.js", 4,
+                              _own("class C { static { this.x = 1; } }"), ["m"], "static { this.x = 1; }"),
     "DESTRUCTURE": ("DESTRUCTURE-EXPORT", _own("export const { a, b } = OK;"), ["m"], "m.js", 2, _own("const { a, b } = OK;"), ["m"], "const { a, b }"),
     "DESTRUCTURE-ARRAY": ("DESTRUCTURE-EXPORT", _own("export const [a] = [1];"), ["m"], "m.js", 2, _own("export const a = [1];"), ["m"], "return { OK, a };"),
     "MULTI-DECL": ("MULTI-DECLARATOR", _own("export const a = f(1, 2),\n  b = 2;"), ["m"], "m.js", 2,
@@ -664,10 +840,49 @@ REFUSALS = {
 
 def case_exact(base, cid):
     files, mods, want = EXACT[cid]
-    got = bundle(_plant(base, files), mods)
+    got = join(assemble(_plant(base, files), mods))   # the rewrites; what is written is OUT-STRICT's business
     if got != want.encode("utf-8"):
         return "output differs: %r" % got.decode("utf-8", "replace")
     return None
+
+
+def case_strict_lines(base):
+    """What is written: the assembly plus one directive as the first statement of each section, and nowhere else."""
+    d = _plant(base, {"one": "/* one */\nexport const A = 1;\n", "two": "import { A } from \"./one.js\";\nexport const B = A;\n"})
+    written = bundle(d, ["one", "two"])
+    want = _H + ("const __one = (() => {\n\"use strict\";\n/* one */\nconst A = 1;\n\nreturn { A };\n})();\n"
+                 "const __two = (() => {\n\"use strict\";\nconst { A } = __one;\nconst B = A;\n\nreturn { B };\n})();\n")
+    if written != want.encode("utf-8"):
+        return "the written bytes differ: %r" % written.decode("utf-8", "replace")
+    lines = written.split(b"\n")
+    at = [i for i, text in enumerate(lines) if text == b"\"use strict\";"]
+    if len(at) != 2 or any(not (lines[i - 1].startswith(b"const __") and lines[i - 1].endswith(b" = (() => {")) for i in at):
+        return "the directive is not exactly the first statement of each section: lines %r" % at
+    if b"\n".join(text for i, text in enumerate(lines) if i not in at) != join(assemble(d, ["one", "two"])):
+        return "without those lines the written bytes are not the assembly"
+    return None
+
+
+# A write that a sloppy script drops without a word. (`push` on a frozen array throws in either mode, so it shows nothing.)
+_FROZEN = ("const LOG = Object.freeze([\"old\"]);\nexport function save(note) {\n  try { LOG[0] = note; } catch (_e) { return \"failed\"; }\n"
+           "  return \"saved\";\n}\n")
+
+
+def strict_node_case(base):
+    """(status, text). Runs the written bundle and, as the control, the assembly without the directive."""
+    node = shutil.which("node")
+    if node is None:
+        return "SKIP", "NOT CHECKED: `node` is not on PATH; run --selftest where it is"
+    d = _plant(base, {"m": _FROZEN})
+    for what, data, want in (("written", bundle(d, ["m"]), "failed"), ("assembly", join(assemble(d, ["m"])), "saved")):
+        try:
+            pr = subprocess.run([node, "-"], input=data + b"process.stdout.write(__m.save(\"new\"));\n", capture_output=True,
+                                cwd=base, timeout=60)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            return "FAIL", "node did not run: %s" % e
+        if pr.returncode != 0 or pr.stdout.decode("utf-8", "replace") != want:
+            return "FAIL", "the %s bundle: exit %d, printed %r, wanted %r; %r" % (what, pr.returncode, pr.stdout, want, pr.stderr[-300:])
+    return "ok", "a dropped write fails in the written bundle and passes unseen in the assembly"
 
 
 def case_refusal(base, cid):
@@ -710,7 +925,7 @@ def case_cli(base):
             return f.read()
 
     rc = run([good, out, "--modules", "dep"], selftested=True)
-    if rc != 0 or read() != (_H + "const __dep = (() => {\nconst A = 1;\nconst B = 2;\n\nreturn { A, B };\n})();\n").encode("utf-8"):
+    if rc != 0 or read() != (_H + "const __dep = (() => {\n\"use strict\";\nconst A = 1;\nconst B = 2;\n\nreturn { A, B };\n})();\n").encode("utf-8"):
         return "a good run: exit %r" % rc
     with open(out, "wb") as f:
         f.write(b"before\n")
@@ -752,6 +967,7 @@ def planted_cases(base):
     for cid in REFUSALS:
         yield "RF-" + cid, lambda c=cid: case_refusal(base, c)
         yield "RF-" + cid + ".control", lambda c=cid: case_control(base, c)
+    yield "OUT-STRICT", lambda: case_strict_lines(base)
     yield "RF-LIST-EMPTY", lambda: case_empty_list(base)
     yield "CLI", lambda: case_cli(base)
     yield "DEFAULT-LIST", lambda: case_default_list(base)
@@ -809,13 +1025,14 @@ def selftest(verbose):
     total = failed = skipped = 0
     try:
         cases = list(planted_cases(base))
+        outside = {"HIST": history_case, "STRICT-NODE": strict_node_case}   # need git or node; may SKIP
         if verbose:
-            cases.append(("HIST", None))
+            cases.extend((cid, None) for cid in outside)
         for cid, fn in cases:
             total += 1
             try:
                 if fn is None:
-                    status, text = history_case(base)
+                    status, text = outside[cid](base)
                 else:
                     problem = _quietly(fn)
                     status, text = ("ok", "") if problem is None else ("FAIL", problem)
