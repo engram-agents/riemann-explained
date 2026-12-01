@@ -2,22 +2,22 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-01",
-  "order": "39a491517372323bb04ace8e4ea36f91eec644e73e5e65ceb2572089f7b8cd0b",
+  "order": "bfec5eb2c4f621b78ec15502840973d27dba2b66972601eff4337d0bb04a76f9",
   "steps": [
     "36e7c5cd8294e329838487e3eb9814fff6096859912b97b88cf0d6bd896c8fc8",
     "15015fc40fc01688e5a3faed4753a1437bafc97eeee39437eafde11dde631e71",
-    "0c3900a32f53e13f833b362ce72fc089bfa0a688db70517105a09067f085984f",
+    "5351e3f5b358d7d9941ec5199778071e4629efee5ceac8d7622aa8156559c2d9",
     "820fa01b8c44b07a0f6a31363d62a22a21908f44e4a7579204074ad5e4c965e0"
   ],
   "uses": [
     "ac6975a5bdd8ba8ef91f104a9c34b794117e4f88399b1f09b3a78c45457334a3",
     "fad45a80ffd857c0ddaa0fe5bde445954277aad42975ff5f5f22a4f2bb2bab26",
-    "617ee265837f2b559db945a9443424856d3c7764e889208a61b5bf7a4545aaeb",
+    "ef035b0d9d4fe47a1fa139ad3482e3312836d56906038d551842c1282783728a",
     "d7bac0bc5e6bb7c220a7c90d0842ec85ff9ff5ae226aa6402658d3faf7da4b2f",
-    "882e161822ab00cd8b2e866f4e42caabe98f82f31e22de4d5363515e4446f6f2",
+    "7468085a8eacd5204caefaec7f8b71e23b513df6eeed2912b54cfbdd58f1e9a7",
     "7cc318ae4460f767ffccba06e441253a177bfd564fa9a13a52054684518e7efa",
     "ebc578fb209feb5e0bebeb7bcd26b10dba3c47e61eedc005d645dddf3a6943b1",
-    "a70a1a910cdac0a18c462fcb7740061cb9dfd69904fd26459a16b19fb465ef41",
+    "b03c1234053261f2d383d4208d24fb50bddbce10c68f5985e55f9951c5f58fd5",
     "03d761232ef4e1279bf37e5e1a495c4e4b2edea457db59b01d8d4f81f240ff90",
     "7ec0a4470eb94584a52047b9c8e9cd87243ddaf3ace04d01d36f8b2a86c27f6a",
     "d44317a7a7368736b5fd64f2ed43b9a42f319aec52c2982f64532f97c52299d6"
@@ -26,11 +26,11 @@
     "149c4122b8554cbd253bfd54b920038a5d103b1cacf7e77799c1975b37d3d19b",
     "4b178d43694c379d877854514260e6595ce3a6582af00238f2d1d51016f0bdc5"
   ],
-  "about": "5aadb99ea77207e9d4b565f737bdafb1c124921038a8d6706b9548b65548f6da",
-  "statement": "Let S be an admissible filling over a CM field E with Weil data and 1/M, 1/N, the lattice basis, its inverse integral off a conjugation-stable finite set T of places; let G be a filling datum at T, Y a group between its congruence group and integral points. For finitely many distinct labels (c_i, c′_i, reduction of n_i, σ_i) with σ_i in the floor group, last frame product τ_i with |τ_i|² > N² at all infinite places, n_i in Y at T, class-representative translates integral off T, and a finite set T₀ of units integral off T with their inverses, r² times the sum over i of the squared norms of the sums over ϱ-tuples p in T₀ of the coset sums of the cut function at w_(p, τ_i) σ_i is at most (1 + b⁻⁶) · scaledSiegelConst times the real part of the top sum, r the normalising constant for k − 1.",
+  "about": "790d7cb7a4855c09c44adfb676732f0d9d66f933b2c254d005931e77595c0227",
+  "statement": "Let S be an admissible filling over a CM field E with Weil data and 1/M, 1/N, the lattice basis, its inverse integral off a conjugation-stable finite set T of finite places; let G be a filling datum at T, Y a group between its congruence group and integral points. For finitely many distinct labels (c_i, c′_i, reduction of κ_i, σ_i) with σ_i in the floor group, last frame product τ_i with |τ_i|² > N² at all infinite places, κ_i in Y at T, class-representative translates integral off T, and a finite set T₀ of units integral off T with inverses, r² times the sum over i of the squared norms of the sums over ϱ-tuples p in T₀ of the coset sums of the cut function at w_(p, τ_i) σ_i is at most (1 + b⁻⁶) · scaledSiegelConst times the real part of the top sum, r the normalising constant for k − 1.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-01",
-    "sha256": "0ca70cf87e019ae4b07d997c09baee6926969a1e794a2f4e322aa8618cb06916"
+    "sha256": "c3bbf40c282d0d1f0f19dc4eae927615c2a01341b16ddde0c6b76163b7879ef4"
   }
 }
