@@ -3,7 +3,8 @@
    The unplaced-sky-marks record (rdesk.v1.unplaced_sky_marks) is judged by the profile reader's own rules and written only when the store holds no record with marks (an empty record carries nothing to protect and is replaced): the STORE WINS, and a record that cannot be read is never overwritten.
    createProfileStore({ storage, maps }) -> { toModel(), apply(model) }. The page's own maps (nameOf, idOf, hashOf, refOf, anchorOf) are passed in; this module never builds them.
    A call to a map that throws, or answers something unusable, means "unknown": the item is counted in notPlaced, never thrown and never dropped from the store.
-   apply plans first, then probes for room with one scratch key (always removed), then writes through the put-APIs. No key is ever removed (recent and stopped are replaced whole; recent is cut to 20). The contract and its cells live in test/profilestore.test.mjs. */
+   apply plans first, then probes for room with one scratch key (always removed), then writes through the put-APIs. No key is ever removed (recent and stopped are replaced whole; recent is cut to 20). The contract and its cells live in test/profilestore.test.mjs.
+   A KEPT RECORD THIS BUILD CANNOT CARRY IS NEVER DESTROYED (a later build may have left it). toModel and apply share one judgement, judgeKept. A stored record cannot be carried when it does not parse; or the writer refuses the record and its proof ON THEIR OWN (beside empty sections); or it is fine on its own, and the rest of the store can be written without it but not with it (it holds a newer form of a section the store also has, or the two together pass the size limit). When the rest of the store cannot be written by itself, that is not held against the record. toModel leaves such a record out of the model and counts it in report.unreadable.kept; apply never writes over it: a plan that would write the kept part is refused with "unreadable-kept" before anything is written, and any other plan goes on and answers keptUnreadable. Cells: test/profilestore_kept.test.mjs. */
 import { createMarks, isAddress, MARK_PREFIX, BM_PREFIX } from "./marks.js";
 import { createDesk, checkAnchor, NOTE_PREFIX, RECENT_KEY, STOPPED_KEY, RECENT_MAX } from "./privatenotes.js";
 import { writeProfile, readProfile, MESSAGES } from "./profile.js";
@@ -100,59 +101,73 @@ export function createProfileStore(options) {
   }
   const unplacedText = (sec) => JSON.stringify({ v: sec.v, node_order_sha256: sec.node_order_sha256, marks: sec.marks });
 
+  /* every part of the store EXCEPT the kept record, as model sections, with the counts of what could not be read or placed */
+  function readOwn() {
+    const unreadable = { marks: 0, bookmarks: 0, notes: 0, kept: 0, unplacedSkyMarks: 0 };
+    const notPlaced = { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 };
+    const lm = marks.listMarks();
+    unreadable.marks = lm.unreadable;
+    const markItems = [];
+    for (const m of lm.marks) {
+      const i = m.address.lastIndexOf("~");
+      const star = i < 0 ? m.address : m.address.slice(0, i);
+      markItems.push({ star, step: i < 0 ? null : m.address.slice(i + 1), mark: m.state === "unsure" ? "not sure" : m.state, updated: m.updated });
+    }
+    const lb = marks.listBookmarks();
+    unreadable.bookmarks = lb.unreadable;
+    const bookmarkItems = lb.bookmarks.map((b) => ({ star: b.address, added: b.created }));
+    const ln = desk.listNotes();
+    unreadable.notes = ln.unreadable;
+
+    const stored = desk.recent().slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    const openedItems = [];
+    const seen = new Set();
+    for (const e of stored) {
+      const name = nameOf(e.statement);
+      if (name === null) { notPlaced.opened += 1; continue; }
+      if (seen.has(name)) { notPlaced.openedDuplicates += 1; continue; }
+      if (openedItems.length >= RECENT_MAX) { notPlaced.openedPastLimit += 1; continue; }
+      seen.add(name);
+      openedItems.push({ star: name, last: e.at });
+    }
+    let stopped = null;
+    const st = desk.stopped();
+    if (st) {
+      const name = nameOf(st.statement);
+      if (name === null) notPlaced.stopped += 1;
+      else stopped = { v: 1, star: name, step: st.step && typeof st.step.text_sha256 === "string" ? st.step.text_sha256.slice(0, 12) : null, at: st.at };
+    }
+    const u = readUnplaced();
+    if (u.state === "bad") unreadable.unplacedSkyMarks = 1;
+    const sections = { marks: { v: 1, items: markItems }, notes: { v: 1, items: ln.notes }, bookmarks: { v: 1, items: bookmarkItems }, opened: { v: 1, items: openedItems }, stopped, settings: { v: 1, values: {} }, unplaced_sky_marks: u.sec };
+    return { sections, unreadable, notPlaced };
+  }
+
+  const modelOf = (sections, kept, proof) => ({ v: 1, saved: null, written_by: "", proof, sections, kept, order: [], unreadable: [] });
+  const emptySections = () => ({ marks: { v: 1, items: [] }, notes: { v: 1, items: [] }, bookmarks: { v: 1, items: [] }, opened: { v: 1, items: [] }, stopped: null, settings: { v: 1, values: {} }, unplaced_sky_marks: null });
+  const writable = (model) => writeProfile(model, { saved: DRY_SAVED }).ok;
+
+  /* THE ONE JUDGEMENT of the stored kept record, shared by toModel and apply (see the header). It answers what readKept answers; "bad" also for a record that parses but cannot be carried. ownSections() gives the rest of the store, and is asked for only when there is something to carry. */
+  function judgeKept(ownSections) {
+    const k = readKept();
+    if (k.state !== "ok" || (k.kept.length === 0 && k.proof === null)) return k;
+    const cannot = { state: "bad", kept: [], proof: null, raw: k.raw };
+    /* the record and its proof on their own */
+    if (!writable(modelOf(emptySections(), k.kept, k.proof))) return cannot;
+    /* beside the rest of the store: held against the record only when the rest can be written without it */
+    const own = ownSections();
+    if (!writable(modelOf(own, k.kept, k.proof)) && writable(modelOf(own, [], null))) return cannot;
+    return k;
+  }
+
   function toModel() {
     if (!storage) return refuse("storage-unavailable", "This browser is not letting the page keep marks or notes, so nothing could be read.");
     try {
-      const unreadable = { marks: 0, bookmarks: 0, notes: 0, kept: 0, unplacedSkyMarks: 0 };
-      const notPlaced = { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 };
-      const lm = marks.listMarks();
-      unreadable.marks = lm.unreadable;
-      const markItems = [];
-      for (const m of lm.marks) {
-        const i = m.address.lastIndexOf("~");
-        const star = i < 0 ? m.address : m.address.slice(0, i);
-        markItems.push({ star, step: i < 0 ? null : m.address.slice(i + 1), mark: m.state === "unsure" ? "not sure" : m.state, updated: m.updated });
-      }
-      const lb = marks.listBookmarks();
-      unreadable.bookmarks = lb.unreadable;
-      const bookmarkItems = lb.bookmarks.map((b) => ({ star: b.address, added: b.created }));
-      const ln = desk.listNotes();
-      unreadable.notes = ln.unreadable;
-
-      const stored = desk.recent().slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-      const openedItems = [];
-      const seen = new Set();
-      for (const e of stored) {
-        const name = nameOf(e.statement);
-        if (name === null) { notPlaced.opened += 1; continue; }
-        if (seen.has(name)) { notPlaced.openedDuplicates += 1; continue; }
-        if (openedItems.length >= RECENT_MAX) { notPlaced.openedPastLimit += 1; continue; }
-        seen.add(name);
-        openedItems.push({ star: name, last: e.at });
-      }
-      let stopped = null;
-      const st = desk.stopped();
-      if (st) {
-        const name = nameOf(st.statement);
-        if (name === null) notPlaced.stopped += 1;
-        else stopped = { v: 1, star: name, step: st.step && typeof st.step.text_sha256 === "string" ? st.step.text_sha256.slice(0, 12) : null, at: st.at };
-      }
-      const k = readKept();
+      const { sections, unreadable, notPlaced } = readOwn();
+      const k = judgeKept(() => sections);
       if (k.state === "bad") unreadable.kept = 1;
-      const u = readUnplaced();
-      if (u.state === "bad") unreadable.unplacedSkyMarks = 1;
-      const build = (kept, proof) => ({
-        v: 1, saved: null, written_by: "", proof,
-        sections: { marks: { v: 1, items: markItems }, notes: { v: 1, items: ln.notes }, bookmarks: { v: 1, items: bookmarkItems }, opened: { v: 1, items: openedItems }, stopped, settings: { v: 1, values: {} }, unplaced_sky_marks: u.sec },
-        kept, order: [], unreadable: []
-      });
-      let model = build(k.kept, k.proof);
-      if (!writeProfile(model, { saved: DRY_SAVED }).ok && (k.kept.length > 0 || k.proof !== null)) {
-        /* a kept record that parses but that the writer would refuse is as good as unreadable */
-        unreadable.kept = 1;
-        model = build([], null);
-      }
-      if (!writeProfile(model, { saved: DRY_SAVED }).ok) return refuse("bad-model");
+      const model = modelOf(sections, k.kept, k.proof);
+      if (!writable(model)) return refuse("bad-model");
       return { ok: true, model, report: { unreadable, notPlaced } };
     } catch (e) {
       const c = codeOf(e, "bad-model");
@@ -187,7 +202,7 @@ export function createProfileStore(options) {
     if (!storage) return refuse("storage-unavailable", "This browser is not letting the page keep marks or notes, so nothing was loaded.");
     try {
       if (!isObj(model) || !writeProfile(model, { saved: DRY_SAVED, writtenBy: "x".repeat(80) }).ok) return refuse("bad-model");
-      const kept0 = readKept();
+      const kept0 = judgeKept(() => readOwn().sections);   /* judged on the store as it is before anything is written */
       const sec = model.sections;
       const notPlaced = { opened: 0, openedDuplicates: 0, openedPastLimit: 0, stopped: 0 };
       const skipped = { marks: 0, bookmarks: 0, notes: 0 };   /* stored records that cannot be read: left as they are, counted */
@@ -260,7 +275,7 @@ export function createProfileStore(options) {
         else if (u0.state === "bad" || unplacedText(u0.sec) !== text) unplacedSkipped = Object.keys(uSec.marks).length; /* the number of the file's marks that were not loaded */
       }
 
-      /* an unreadable stored kept key is never overwritten: a plan that would write kept refuses; any other plan goes on and says the key was left as it is */
+      /* a stored kept key that cannot be read or carried is never overwritten: a plan that would write kept refuses; any other plan goes on and says the key was left as it is */
       if (kept0.state === "bad" && plan.some((p) => p.part === "kept")) return refuse("unreadable-kept", "The saved profile sections in this browser cannot be read, so nothing was loaded.");
 
       /* ---- PROBE: one scratch key of the size the plan needs at its PEAK: the puts land one at a time in plan order, so the room is the highest running total, not the net ---- */
