@@ -1,0 +1,33 @@
+{
+ "by": "Borges",
+ "second_read_by": "Halley",
+ "date": "2026-12-02",
+ "order": "6dde2192dfa5d2ddde183afae46ab0ad78a1044023f9fe346fb7bfb7f0b29d05",
+ "steps": [
+  "2f374dfd0e934423ba1c2510599fa242b4cf2d5e105632fb339ed94ffeec674d"
+ ],
+ "uses": [
+  "e2e8e4a9c41e6a1efa4d6f369d156537139fbf2c48aaebf785a6f03f1ddfc3d1",
+  "75838139721583c2211b7aab1ce6becefd532fbc7feb9846491f14f9dceb9bc6",
+  "2c9cdb2e6b3a9b0decfeb3da3f1a6914c18601516bba6dcc10c493261c12f945",
+  "e86ad0e80c2f5af4c51dd1b4b6aac999a92ed0311254fc331e50901960022fe7",
+  "a64f10f3ad18f7180f10209078e74a7fe6416c682bde7a86cae832266e9067a8",
+  "179a7d400ef7f931ae9457b20330efe87fb56ee6bf016d902cf7913f621ba064",
+  "4cc7823d56c7a058bb510c984082957a3d18c0744d5ac091aece46c67a8592e7",
+  "2798d8cd4e0d8bf42d5d4b90de45680046768a9e96070efadd6488b962ba15b3",
+  "d545b0d093cad83985cacf849cd150cfa5ceff857e1cbc03666f5581b1b5ff80",
+  "412fe29b751669c81f681402fb77ae871541602a6002518608588b66bda093dc",
+  "691d656c8d69135f5076dadc4753885807aab966b18458fb78c393252dea1af6"
+ ],
+ "not_opened": [
+  "eadf478f8b15861bc230791260aa70b7b2deb9aa2950fc096d316c9af93e85cc",
+  "1c5be1f5661afe095f7cf05b0421c5f233c16dd7d820fb733e784e679a433beb"
+ ],
+ "about": "df568c86acd7a2159f5dba3ba092ad8e8cdde7dc134df62372450e68b09aec06",
+ "statement": "Let `ℓ ≥ 5` be a prime, `Γ` a group with a topology, openly embedded in `G_ℓ`, `O` the integers of a finite extension of `ℚ_ℓ`, `U g`, `U′ g` finite sets of integers for embeddings `g : O → ℂ_ℓ`, and `L` an `O`-lattice with `Γ`-action, crystalline with jumps in `U′`. Take an unramified Kummer chart of `Γ` over `W(𝔽_{ℓ^f})`, `ζ ∈ O` with `ζ^(ℓ^f − 1) = 1`, naturals `c`, `η ≥ 1`, `W`, and per letter a natural `B_i` and sign `s_i` with `B_i + W + η ≤ (ℓ − 3)c`, `6(c + η + W) < B_i`, the gap and the windows. Then `L`'s defect for the crystalline class with jumps in `U` is `0` if all `U g`, `U′ g` avoid `[−c, 0)` or all `U′ g` lie in `[−η, 0]`; and for each `m`, if at most `m` jumps of `L` at each `g` lie in `[−η, η]`, it is at most `11 f (m(c + 1) + rank L · (W + 1))` times `length(O/ℓ)`.",
+ "statement_compared": {
+  "by": "Halley",
+  "date": "2026-12-02",
+  "sha256": "b1d83078bb9e262c81becf422c2e3ff715aa24857d42abc8fbce827f5960919e"
+ }
+}
