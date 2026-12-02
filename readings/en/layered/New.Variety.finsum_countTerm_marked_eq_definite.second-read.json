@@ -7,12 +7,12 @@
     "3e42581c4c8cb49bc6d6bba64c0ee8f3ccae758c313e1679ebc3158356a4e874"
   ],
   "uses": [
-    "a55993594fd09a78e1b5c2fb0956afd271d7ed5f977ce1305312219de9f46982",
+    "91cde731fd78f0bbe261f27930f53873c04b1aeeaf462fdfee19060a627ebd5d",
     "e52b70d1cb18f96a9768cfbaabebe8f3d905f2c9c5fd3c95e869d8b106c356a6",
     "2c2edce740b4bc786e5eef980e3a22dfce922da52b88a49e3062dd7475f15837",
     "2c89cbda6f9633f3793666d616b3805ccf4565b4ab9dc2716b82fe3cd4a91b9c",
     "f1c1cfe02a735051f5e44df2bac6877a86326c8b0b78c9dc774cea449a2a6d71",
-    "cb620ef4ea1c773690aefb7a1d3a4a70b93c47621fc40973cff728079160d7c6",
+    "de10117b227ecaa7814a3008c7c0c2d637be3464cb9ea579e47b1610de6e931b",
     "85c9029e585185de81abf604f49f774b901c23ccd4ee9753a2f6a0ab16a7cba0",
     "0697e9893f24054a148a0ef0165b507846b1c0321cbe4fcf3ebda049c8844326",
     "e1661016a2e9d308910b881c14bd3054266f94f11a405f5369fbc96aff05c10e",
@@ -22,11 +22,11 @@
     "6c1dbd0420e43a1e141f12d0d2385ee3bb7a289760d6d90f1906bc1f783cc0ff",
     "21c2e0bba6c7449f7d48fa3f622f40ea49f8a1e5b10272aadd5d5fcbb331af2e"
   ],
-  "about": "213a85ea06ae7299808ba60b963be9d6e3a1596095781184b0e5249dda741a16",
+  "about": "0695d47f58b4e69f2014ddd9dcea634894d84e32b5a14171097bde669f2b4176",
   "statement": "Let E be a CM field with complex embeddings and a base place, n a finite index set with |n| odd, and 𝔑 a neat level in the integers of E. Let f in the Hecke algebra of level 𝔑 be regular (f(g⁻¹y⁻¹g) ≠ 0 with y ∈ GL_n(E), g finite-adelic, only if y has separable characteristic polynomial) and of cuspidal type (J, χ) at a finite place w₀ ≠ w̄₀: χ is a character of J ≤ GL_n(E_{w₀}), nontrivial on J ∩ (1 + π M_n (1 − π)) for every idempotent π ≠ 0, 1 over E_{w₀}, and in every representation f sends vectors of level 𝔑 to vectors on which J acts by χ through conjAtSplit w₀. Suppose that with weight 1 the marked terms and the definite terms are each nonzero on finitely many GL_n(E)-orbits of marked triples. Then for every weight ω the marked and the definite terms have equal sums over all orbits.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-02",
-    "sha256": "c08ef1ba03810f822fed237b1b7ea237c517cd6459652ef77216fc4c9721e37a"
+    "sha256": "6732c71929beb158d4d9892e06e79217e762fa0c13ba90118b88896cbbc77808"
   }
 }
