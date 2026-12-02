@@ -14,15 +14,15 @@
   "uses": [
     "012e4e1961412e6fa3dd2f2c83279b2b3ff77cfb91a1a64833a6e450e146c24d",
     "d875893d9266d909fbb1d3cf4f01c8b1ab0d14dea3dc6695d018844d2dba0961",
-    "4ef85108c3c7888c6c3df4bfeba9fe9d81090eecc74e46b449181b4e4b84d62c",
-    "01eb33edec0cce1481b2bf0b9fe0a7bc69e067c76302fa92f52f55954a9507dc",
+    "1e5b3c16192baa5a5c8780bf8853ed544e6177bb2ac657e8b7276429dcdbf769",
+    "82eb73dfc1147d90ba67d98b2c2ee3c5b22be99520e06e29ba53475e41e8f489",
     "758991eefd5231c3dc9e01b5ade4680c6a7ecd235647bdef6b3d11278badf43a",
     "2188dd6c245ac48b2fba6a3275c8c4541625443e4313e43ae937e141d886065e",
     "75191eaba411c7f8bf165154c53ca0bf4309dc247b816ef2ac4d1922d0a61f9b",
-    "eac890c6c717ba98e99fd4735fcf54ac670b7c02f0805ce81723db6f454c0ba5",
-    "baea20904e53bcca011fb2c520a8637102370324ddae07542e0077aa68cd009a",
+    "24799985298d3105d3dfacc0c71e07bd240d1fc0ffdd35a9624b11caff60c253",
+    "4ae27b2c87169a7ac393e9a92a3c72891d6fda40f94d290df21126d3d5e7f3de",
     "2e52fb9ac501bd9b3807bf33a4d9ff06fee1f3623e70463e1603b79229404fda",
-    "b3eecb21980d0e8c2b4cc7aa4acfb0be8fa04bb5a05956a98f98014b575400c4",
+    "23046dfd5bccb3a8d60364873f401ea9ca128caf58fd2a4120e37ac02a823fa9",
     "2ca9d5c482fe4944900fb0532d48ccdd771a5d0e907225788fbe9873fa3bfbb3",
     "72750a64a0352fc07eb3a4b523775c659fa60b2b50b266975becf4a1a69247d2"
   ],
@@ -31,10 +31,10 @@
     "60475df22f5d4fe26b3d9c6d8ea3f7b704785b0d210b98ce51f01903be66ad90"
   ],
   "about": "cbac3801655fd4eddfd0f84215bd32a954a7ec9b0eb4b1c589de77d30670af20",
-  "statement": "Let E be a CM field with a primitive 5040th root of unity and f infinite places, S admissible filling data over E with size parameter b and level M, ϱ its number of hyperbolic planes, n = ϱ + 1, and r + l = k, the rank of X₀. Let B be a frame set for a class c whose terms all have cell rank j and matrix of products Z. Let L, spanned by the columns of y g with y over E of r independent columns and g ∈ GL_r(𝔸f E), lie in Λ ∩ X₀ and in the term lattice L_γ of every term. Let μ be M times the leading minor of order j of Z and μ′ = S.frameModulus j Z, as ideles, and [·] the generalised index. Then B has at most disc(L)^(2ϱ) [μ]^(l n) b^(366 n⁴ f) [μ′]^(n ϱ) terms.",
+  "statement": "Let E be a CM field with a primitive 5040th root of unity and f infinite places, S admissible filling data over E with size parameter b and level M, ϱ its number of hyperbolic planes, n = ϱ + 1, and r + l = k, the rank of X₀. Let B be a frame set for a class c whose terms all have cell rank j and matrix of products Z. Let L, spanned by the columns of y g with y over E of r independent columns and g ∈ GL_r(𝔸f E), lie in Λ ∩ X₀, the lattice of c in X₀, and in the term lattice L_γ of every term, and let disc(L) be its discriminant. Let μ be M times the leading minor of order j of Z and μ′ = S.frameModulus j Z, as ideles, and [·] the generalised index. Then B has at most disc(L)^(2ϱ) [μ]^(l n) b^(366 n⁴ f) [μ′]^(n ϱ) terms.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-02",
-    "sha256": "51b88647693939a513707162e43f9b809e4ebf688b7c2f3c77c6a29c99df6268"
+    "sha256": "7914c29d28fc0ccc235adeebc937014d55c1656f912f93e72c27254de490aa1b"
   }
 }
