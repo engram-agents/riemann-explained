@@ -1,0 +1,31 @@
+## What this proof uses
+- Standing assumptions: data `D` with prime level `N` and the chosen embedding `ιₚ` of `ℂ` into `ℂ_N`; `m = 2 (ϱ + 1)` lifts, `f` infinite places of `E`, weight `b`; a tame character `ϑ` (1.3.242); `X_j` the hermitian spaces of the chain, `Σ_N` the set of conjugates of the places above `N` that `ιₚ` induces, and `π` the integer of `E` with `π π̄ = N`. {lean New.Data.doubleLiftChain_gluedDoubleLiftDatum_eq_smul_chain} {lean New.Data.f} {lean New.Data.b} {lean New.Data.ϱ} {lean New.Data.TameChar} {lean New.Data.nonInducedPlaces}
+- Lifts at `N`: for `v` in the finite part of the Weil representation of `Hom (X_j, X_{j+1})` and a function `Ψ` of matrices at `Σ_N`, `Θ_j Ψ` is the theta lift for `ϑ` from forms on `X_j` to forms on `X_{j+1}` by `v` with `Ψ`, written in bases of the lattices `L_j` and `L_{j+1}`; with `Ψ` the direct datum it is the direct lift. {lean New.Data.liftAtN} {lean New.Data.schrodingerOpAtN} {lean New.IsSplitLevel.directDatum}
+- Chains: `chain` composes the `m` lifts with data `Φ_j`; `doubleLiftChain` composes `ϱ + 1` pairs of lifts, the `i`-th pair `X_{2i} → X_{2i+1} → X_{2i+2}` with one datum in the tensor product of the two Weil spaces. {lean New.chain} {lean New.doubleLiftChain}
+- The factors: `γ_j` is the ratio of the values of the lift character at `diag (1, …, 1, N)` on `X_j` and on `X_{j+1}`; `β_i` (`gluedFactor`) is the product of two such values, on `X_{2i+2}` at the places of `Σ_N` prime to `π` and on `X_{2i}` at those dividing `π`; `Up` is `upOperator` at `Σ_N`. {lean New.Data.upCommutationFactor} {lean New.Data.gluedFactor} {lean New.IsSplitLevel.upOperator}
+- Primitive vectors: the vectors modulo `N` at `Σ_N` that are non-zero at every place; on `X_{2i+1}` their number is a natural number. {lean New.IsSplitLevel.primitiveVectors}
+- The number of lifts (3.2.446): `m = 2 ϱ + 2`. {lean New.Data.m_eq_two_mul_varrho_add_two}
+- Ranks (1.3.173): the ranks `n j` of the `X_j` increase with `j`. {lean New.Data.n_mono}
+- Character sizes (3.2.408): for `k ≤ k′`, the `N`-adic size of the character `g ↦ χ (det g) |det g|^(−k′/2)` at `diag (1, …, 1, N)` is at most that of the one with `k`, whatever the sizes of the two matrices. {lean New.IsSplitLevel.norm_detCharAt_diagN_anti}
+- The glued factor (3.4.225): for `i ≤ ϱ`, `|ιₚ β_i| ≤ N^(2 f b)`. {lean New.Data.norm_gluedFactor_le}
+- The lift law (3.4.223): each `Θ_j` obeys the lift law with factor `γ_j`: integral invertible matrices move freely between the datum and the forms, and `diag (1, …, 1, N⁻¹)` moves from target to source at the cost `γ_j`, turning the last-row datum into the direct datum. {lean New.Data.liftLaw_liftAtN}
+- The glued double lift (3.4.226): with `v (2i)` and `v (2i + 1)` projected on the vacuum at the places dividing `π` and glued, the `i`-th double lift is `β_i` times `diag (1, …, 1, N⁻¹)` after the sum over vectors `y` modulo `N` at `Σ_N` of `Θ_{2i+1}` by the character datum of `y` after `Θ_{2i}` by the last-column datum of `y`. {lean New.Data.liftInPairs_gluedDoubleLiftDatum} {lean New.Data.gluedDoubleLiftDatum}
+- Ramified forms (3.4.184): a ramified source form, one whose mean over the powers of the scaling at each place dividing `π` is `0`, is a ramified vector for the action of matrices at `Σ_N`. {lean New.Data.mem_ramified_of_mem_ramifiedSourceForms} {lean New.Data.ramifiedSourceForms}
+- All lifts become direct, in general (3.2.101): if each `Θ_j` obeys the lift law with factor `γ_j`, the composite of the first `ϱ + 1` glued double lifts, the `i`-th with factor `β_i`, sends a ramified `φ` to `∏_{i ≤ ϱ} β_i · #(primitive vectors on X_{2i+1}) · ∏_{l < 2i + 2} γ_l` times the composite of `m` direct lifts of `Up^(ϱ + 1) φ`; the lemma holds for any number of pairs. {lean New.IsSplitLevel.compUpTo_gluedLift_eq_smul}
+
+## Proof
+1. Take `c = ∏_{i ≤ ϱ} β_i · #(primitive vectors on X_{2i+1}) · ∏_{l < 2i + 2} γ_l`. Two things remain: the size of `c`, and the identity for all `v` and ramified `φ`. {lean lines 419-421}
+2. Only the `β_i` can have negative valuation, so `|ιₚ c| ≤ N^(m f b)`. {lean lines 422-435}
+   1. Each `|ιₚ γ_l| ≤ 1`: its numerator is the value with `k′ = n (l + 1)`, its denominator that with `k = n l`, and `n l ≤ n (l + 1)` (1.3.173, 3.2.408).
+   2. Each `|ιₚ β_i| ≤ N^(2 f b)` for `i ≤ ϱ` (3.4.225), and a natural number has `N`-adic size at most `1`.
+   3. So `|ιₚ c| ≤ (N^(2 f b))^(ϱ + 1) = N^(m f b)`, as `m = 2 (ϱ + 1)` (3.2.446).
+3. The identity: by 3.4.226 the double lift chain is the composite of the `ϱ + 1` glued double lifts with factors `β_i`. {lean lines 436-439}
+   1. The lifts obey the lift law (3.4.223) and `φ` is ramified (3.4.184), so 3.2.101 gives `c` times the composite of the `m` direct lifts of `Up^(ϱ + 1) φ`.
+   2. That composite is `chain` with the data `schrodingerOpAtN` of the direct datum, by definition.
+
+## About this proof
+This is the step at the level prime `N` where denominators are traded for the operator `Up`: the double lifts, with data glued from the vacuum projections at the places dividing `π`, become a scalar times the direct lifts after `Up^(ϱ + 1)`. All the work is in 3.2.101, a statement about any chain of lifts that obeys the lift law; this proof checks that the theta lifts at `N` obey it with the factors `γ_j`, writes each glued double lift in the form 3.2.101 expects (3.4.226), and bounds the scalar. Only the factors `β_i` can be large: the ratios `γ_l` are at most `1` because the ranks grow, and the counts of primitive vectors are integers. A small example: for `ϱ = 0`, so `m = 2`, there is one double lift `X_0 → X_1 → X_2`, and `c = β_0 · #(primitive vectors on X_1) · γ_0 γ_1`, with `|ιₚ c| ≤ N^(2 f b) = N^(m f b)`; the identity says that the double lift of `φ` is `c` times the two direct lifts of `Up φ`. Its user is 3.4.230 (`gaugeLe_compositeLift_at_N`), which bounds the composite lift at `N` through the direct lifts.
+
+## Not opened
+- The proofs of 3.2.101, 3.2.408, 3.4.184, 3.4.223, 3.4.225 and 3.4.226.
+- The definitions of the theta kernels and lifts, the Weil representation and its vacuum projection, the gluing, the lattices `L_j`, the lift characters, the data (direct, last-row, last-column and character), and `Up`, beyond the words above.
