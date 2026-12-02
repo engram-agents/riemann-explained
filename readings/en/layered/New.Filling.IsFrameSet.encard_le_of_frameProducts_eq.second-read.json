@@ -12,12 +12,12 @@
   "c82f71b5dd02c7a0af4584ea1537491be27e73711c5e7ca41b7471f0c290c563"
  ],
  "uses": [
-  "e98b407c36c61e215fb8f072141bc7b940c1e53e58bf39584d9d6083c7ac9ea5",
+  "878614fc4dd9974be89eabc55cb194dae16ae4adc14d2db175b3f4c1ec118019",
   "e68d344fcca1f260c09d2de43633b0bc02106b157f586432954a47d3b7924fe0",
   "b2c9ea3eb949ddc857f14622b01d008648e7a403b6663223d4095c44ad379154",
   "5ee6a3f58c46ed6339fc9feb5cec2d570c5305b54b0973755d9cf59b08812848",
   "4c0f248b210369b6202214f98bc177647e72e39b3e0025a07e334ab8a742c4df",
-  "a98a19f57dae90f93a8940c9867e2814526a91c3b738a05f6d0630a08117c0f1",
+  "40e30b5c3e484b06ee37c59af1841a020835aa156dfb00bd9fb868a31882eb1c",
   "66ee33b8c923c03bc3eab9c56927eb0595e0fc9bef453a558e44d9aab87a49e4",
   "75191eaba411c7f8bf165154c53ca0bf4309dc247b816ef2ac4d1922d0a61f9b",
   "bce79db76976332790e6f6e2786d80e6d1f9054029393a5c336af4562a7fc444",
@@ -29,11 +29,11 @@
   "8c54930c854cdf72b9b8f2b4a99001067c9b6b1278eca39bc11cc59f1466818c",
   "60475df22f5d4fe26b3d9c6d8ea3f7b704785b0d210b98ce51f01903be66ad90"
  ],
- "about": "0203ebff390ddc64336ebfe2f8ef709b436505bff92024e6e63915a5b17b9489",
- "statement": "Let S be admissible filling data over a CM field E with a primitive 5040th root of unity and f infinite places, with size parameter b, ϱ hyperbolic planes, n = ϱ + 1, and X₀ of rank k = r + l. Let c be a class, B a frame set for c and γ₀ a term of B, and suppose that every term of B has cell rank j and the same matrix of products as γ₀. Let L ⊆ Λ ∩ X₀, the lattice of c in X₀, be spanned over Ô E by the columns of y g, with y a matrix over E of r independent columns and g ∈ GL_r(𝔸f E), let the discriminant of L be at most b^(n³ f), and let L lie in the term lattice L_γ of every term γ of B. Then B has at most b^((366 n⁴ + 2 n³ (ϱ + l n + n ϱ)) f) elements.",
+ "about": "2d59a8ece10784f298e91f5a7d62b8a60e9054524c88bde6490f7fa7777c237f",
+ "statement": "Let S be admissible filling data over a CM field E with a primitive 5040th root of unity and f infinite places, with size parameter b, ϱ hyperbolic planes, n = ϱ + 1, and X₀ of rank k = r + l. Let c be a class, B a frame set for c and γ₀ a term of B, and suppose that every term of B has the same cell rank j and the same matrix of products as γ₀. Let L ⊆ Λ ∩ X₀, the lattice of c in X₀, be spanned over Ô E by the columns of y g, with y a matrix over E of r independent columns and g ∈ GL_r(𝔸f E), let the discriminant of L be at most b^(n³ f), and let L lie in the term lattice L_γ of every term γ of B. Then B has at most b^((366 n⁴ + 2 n³ (ϱ + l n + n ϱ)) f) elements.",
  "statement_compared": {
   "by": "Halley",
   "date": "2026-12-02",
-  "sha256": "ca18496c926ae037c3bd02c4efe0075d0e88b54e2bb8c4043dba8b434c56ef84"
+  "sha256": "0bcb40dda989c7184c07eecc15516787a132d345273f8b6eeb4ec1e04210ecd3"
  }
 }
