@@ -1,7 +1,7 @@
 {
   "by": "Borges",
   "second_read_by": "Halley",
-  "date": "2026-11-30",
+  "date": "2026-12-02",
   "order": "0585aba3456aab5c5fa4f9caa8e07a92fbf4fb519b5d343ba936e41f342a9159",
   "steps": [
     "cf7a5088132cbd8a6ba9d3f0683a1898d06dc4687bf220c5020a01831ece9d47",
@@ -13,9 +13,9 @@
   "uses": [
     "9bed4964531fa984b2343536b81af03170778bec4a107fa6f3b4e2b24782b61a",
     "4d0fa3691d1cf0454ee586bd16646ecca6eb0109738d83cea643bb505a26a787",
-    "b8363d9d65c54da606bc62699d5f51e6959faa5da158410fef498352f205b5ff",
+    "d1505a8a89b3688867d788825d9c4fbadf284908c2dc95c6155194cb674f3795",
     "c5cf7cdec1740bee9e243ce0620a764576c76b25569b7ab569da23835dfdc5f5",
-    "d6a3d884078e46b99fc8f706f1cca283a591870596de28d4c4005a5368980268",
+    "421c6d12b7abbc35ce16bc11bcdbb5f0e11d4198157bbdebc298e24a09e31764",
     "4cf30bd6bd2f3e5dcf21b25d9eecb427d16e002fcd2f49bc53eab4ad242ba0c4",
     "0a2757a35c7c4d0235d27733d7b576964af6feb8b6ba824f50ee6cb296aa16ce",
     "5dcae091cf430b923eec0c2b8d88a47753bfdd5dbdf08a29318ec33a43b47f08",
@@ -31,6 +31,11 @@
     "ce21d23f73e7a20bb723674b09abd68f38bf4614cdceaf86d42b996dc3dd9ed5",
     "ba504591c27ab60c77e7482665802077e679b7ea256b20b5dadfae7e5a180c8f"
   ],
-  "about": "3e8f2ad4343ef28a999d33f34fec8277be310ff5bfb697b23f939783bb50ae2a",
-  "statement": "The divisibility at one prime p: there are a natural number l at most allowedLoss(p) times the dimension of the source forms and a module S of source forms, of index in the integral source forms dividing p^l, such that for every twist of level prime to p and every chain datum, the composite lift of each ramified source form in S has p-adic valuation at least gain(p) − allowedLoss(p)."
+  "about": "a1ade5f8ae891e061a39db4cde8224ed4943046905d5bebba48ba44899648884",
+  "statement": "The divisibility at one prime p: there are a natural number l at most allowedLoss(p) times the dimension of the source forms and a module S of source forms, of index in the integral source forms dividing p^l, such that for every twist whose modulus has norm prime to p and every chain datum, the composite lift of each ramified source form in S has p-adic valuation at least gain(p) − allowedLoss(p).",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "a7aa23a85a392b29172b83a9424c5e125b25fe654ec0f3101c09c2781495efcb"
+  }
 }
