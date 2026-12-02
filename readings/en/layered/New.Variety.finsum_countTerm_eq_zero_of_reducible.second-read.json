@@ -13,20 +13,20 @@
   "075be2706e2ec88ab09cdb7d680f740bcfb7390e1b9358634853fd8c83cfac88"
  ],
  "uses": [
-  "151191dba1f385800ae1aa6221c95179c17c840b96cb3c76524b75363d2b987d",
+  "af6c8c5d76578007acf130c3b9005306ff97d73de08063a9eea024cb262abe9d",
   "e52b70d1cb18f96a9768cfbaabebe8f3d905f2c9c5fd3c95e869d8b106c356a6",
   "0a63e0a05c864caff6dfd1971dd53769c038b13c71729593c931bfcbad8f62dc",
   "2c89cbda6f9633f3793666d616b3805ccf4565b4ab9dc2716b82fe3cd4a91b9c",
-  "df13b240e84cbbbdc7508a15c0e28a07eba5e5be12445b1f982f356b101c1040",
+  "126e57377bd5bb0fd1ccc17ee88438d122e1a638faeb516eda1967ea1cfba159",
   "212ad10d02a07fbb6b7950c8e4ae6f8c84838001e5796e850b1fa31d3c9fe351",
   "96220b042866b0c9edef828749686d48acfefe036171f0e6725e1204e2853a75",
   "4c15b3ea7cd2ceabad4f8b32fdf0381406204c79f568a795e210fbace5e0f5dc",
   "31a7c7a8936217241c28b7a3eaee138bde6c5a6e784601a4ae088ab50a439dc4",
   "8af7be79584f698dca56d3b3780c1aa7a8ce86f9ac0c1a38af8a11038648e5c0",
   "7bc29b6cc3209cb83847393e08843de0459ce305b68fba2a29c4744c592d0d56",
-  "f000375b964afab66e36a03fff53eab2f7e9bd7c67ae2b5d0606eb3724553f45",
+  "2afce053b5aa6550bf576da86fb9c36aaad85d3c10636bf5d794e761472acb14",
   "0d8a7bbfe3c8975dc7301aa37a57ec8cf03359aa86ecb9592b9d4fa3d83181e9",
-  "b99c45263bd56b5ea5d38f0627aa0c5c639d7d5a99e639e2167bc02940ab830f",
+  "3767a16d1f608d89b8bc1fca70ad2f794ec7a434c8ac7758fbaa0877d51ba184",
   "d61a7dbcacd732cbd5d9f2b29aa45daec8b6a74d4dcd0f067cec052772c16900",
   "5931e2908e26ea6021f62bd37d02927df00747d33a4279dd207774c05eb6c57f",
   "69c4dc6ad440910a53fab27550d403f223e397ccac60621350fb7d973faf7f02",
@@ -38,7 +38,7 @@
   "1f5a739bce2cb4054d699b80623086b6a1a5a0e0b97a2f65c3107296f8a9c36a",
   "7308ac60ea2cd80872e1e0d2afe16230c42e04f2f536963ab528ebfc3bbcaf74"
  ],
- "about": "43ec619cc186bfd32408afc55091bd91b141dcdb478a2fa05348aa1dafb91b69",
+ "about": "671b2cc9e753efd21a1d98289f3572f36112b501f56f690114b701e6ba398dcb",
  "statement": "Let `𝔑` be a neat level in the integers of a CM field `E`, and let `f` in the Hecke algebra of level `𝔑` be regular and of type `(J, χ)` at a split place `w₀`, where `J` is a subgroup of `GL_n(E_{w₀})` and the character `χ` of `J` is a cuspidal type: nontrivial on some element of `J` in `1 + π M_n (1 − π)` for every idempotent `π ≠ 0, 1`. Let the weight `ω`, a vector in `ℂ^n` for each polynomial over `E`, vanish on every irreducible polynomial. Then, for `ε` true or false, `countTerm ε f ω` sums to `0` over all `GL_n(E)`-classes of triples `(gK, y, μ)`, `K` the level group. The term of such a class is `f(g⁻¹ y⁻¹ g K) · ω(P, μ)`, `P` the characteristic polynomial of `y`, if `g` is a signed frame for `eigenReflection ε y μ`, and `0` otherwise.",
  "statement_compared": {
   "by": "Halley",
