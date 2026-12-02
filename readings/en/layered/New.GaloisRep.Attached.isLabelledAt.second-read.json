@@ -1,0 +1,41 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "ed7ae34b5bf59e7dc11a8af6cbff55be21a41b86345496c6cd6d9507aa141be7",
+  "steps": [
+    "92ef37669e73e0a3d03d7b2905a2cd720bd60d92aa6455bc4a54646252e9430d",
+    "fc255024319680089b2105fccf7a263066a93d319383b5f763b546d3ee25a7cd",
+    "7f8d16de355e625dd5a246da054f139b8d99f18aef05589b323c237ea69d804b",
+    "5b7f5461f4823a60be5c2fff2ba7d95860b0e9e674f1a01f3dc126564b3c3931"
+  ],
+  "uses": [
+    "ce44d89456839194dc5fd226fdbf0192864de151ce7d632e3eb499f451a4cf30",
+    "602d0a82549f53eb2aca348a9b4a4d0d00cc2444b30a3d56199a8bac04dbcbdc",
+    "14fc89b285f3fb3dfce70bdba2a6afcc4d58e2e0134cbfa22c875ea487ead466",
+    "2fc5259df5fe92618b95cdbd67f331d7e5c8040dda6b945d1426aee97ff02cc7",
+    "083049ecbcec4dd0b86317d3d9cef76dc62162c0a254f5358b76e42cd55aa3e8",
+    "c84979bf553160a921c8a90361b26be5468f20aa9693871249b1007eee91972f",
+    "67f5e310748dfa1ca72957d8511b8a9d96e74dc93cfc2e6d011e30a2cc681896",
+    "2427e6cbd1963b0378a08a4fb964d49a98fc322bfbfe3362699e7df578950b0e",
+    "82a2cda5b66396228c729c341195dbadaef2a7916102bba1dd6fba3a0c3bbea0",
+    "1078f76fbeeabd7505e3acae8826964ff53fbc6ef93c787794fd9a18a3a748b7",
+    "234307ddbf3a1ca6cfb8c635ff8681735102eba896688918880891e50902911d",
+    "0240379e882b7b2be15228a372d33f502bf342ef27e933b5b89a5daed241d784",
+    "4d916ec5bae9f51c3411edb0ea9e22f459ef14eee8a3ea33044605d909d1545a",
+    "d21d02f9276a0bfd48818660838c5124cd5dfb71a1de9cb6b379b4668459b416",
+    "b4b142dd32239f2fe36c999d71140ee739064f3cbfdeffcb5fd7ed6c745d2f4f",
+    "a81c82ce17fedc768df22a624660fcc2c83f63c9eebd0a9094e3900a2d894eb8"
+  ],
+  "not_opened": [
+    "1ae04f42e64603dd603f9406d46dc1fe3d62385d5cf1449f0f35fa410a1775d5",
+    "d44d5575e75d5996a15aef07b00942457f116f8bb14301b426b4eee0154fbf40"
+  ],
+  "about": "a50b47455992229520476d75206c7580f17d3049b0e6cb7bfb4da601a6e62ec2",
+  "statement": "Let `ℓ` be a prime with a fixed isomorphism `ιℓ : ℂ → ℚ̄_ℓ`, and let `r`, an `ℓ`-adic representation of `Gal(Ω/E)`, be attached to the Hecke polynomials `P` of an eigenform `f` of weight `κ` on the standard space of rank `|n|` over a CM field `E`. At a split place `w`, with residue field of order `q`, let `f` have the product label of a label `c` of degree `d_c`, characters `χ_l` with names `x_l` and sizes `t_l`, read through an injective character `T` of an algebraically closed field `K`. Let `A` lie over `w`. Then `r` is of finite type at `A`, has the Hodge–Tate jumps of `κ` in rank `|n|`, and for every `σ` of tame exponent `a_σ` at level `d_c!`, the polynomial `∏_y (X − ιℓ(T^(a_σ)(y)))`, over the roots `y` in `K` of `c · ∏_l (X − x_l)^(t_l)` with multiplicity, kills `σ` at `A`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "4a290d51ba6d21b719620bfce793c635ed2ff8f1e179d3d231a6aee13c8e935b"
+  }
+}
