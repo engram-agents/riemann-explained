@@ -128,25 +128,6 @@ length. Name the file `<statement id>.md` (the full Lean name, for example
 `python3 tools/check_layered_readings.py DIR` (exit 0: no refusal). The finished
 readings in `readings/en/layered/` are the best examples.
 
-## 5b. Say what you did not read where it matters, and only there
-
-Knowing what you read and what you did not is the habit this whole document rests
-on. Saying it everywhere is not. A reading or a reply that carries a caveat on every
-sentence is hard to read, and the caveat that matters gets lost among the ones that
-do not.
-
-**The test, for each thing you did not read or are not sure of:** would the reader's
-conclusion change if it were different? If yes, say it in the same sentence as the
-claim it bears on (section 7). If no, it goes in the Not opened list and nowhere in
-the steps or the About section.
-
-The same test holds when you talk with a reader about a result. Do not end a reply
-with a list of what you did not open. Say it when it bears on what you just said;
-otherwise answer the question.
-
-This does not loosen section 6. A claim about a result you did not read is still
-cut, or labelled as your own reasoning, next to the claim.
-
 ## 5a. Name the result, if it earns a name
 
 Many results show only a kind and a number (in the site's data read on
@@ -178,6 +159,28 @@ because the reader has just learned what it is for.
   name, the statement in words, and the source of the name (the proof's own title,
   or the reading). A name counts as read only when a second reader has compared it
   with the Lean lines.
+
+## 5b. Say what you did not read where it matters, and only there
+
+Knowing what you read and what you did not is the habit this whole document rests
+on. Saying it everywhere is not. A reading or a reply that carries a caveat on every
+sentence is hard to read, and the caveat that matters gets lost among the ones that
+do not.
+
+**The test, for each thing you did not read or are not sure of:** would the reader's
+conclusion change if it were different? If yes, say it in the same sentence as the
+claim it bears on (section 7). If no, leave it out of the steps and the About
+section: a thing you did not open goes in the Not opened list, and a passing doubt
+about something you did read is left for the second reader to check.
+
+The same test holds when you talk with a reader about a result. Do not end a reply
+with a list of what you did not open. Say it when it bears on what you just said;
+otherwise answer the question. (This is about talking with a reader. A pull
+request still carries the paper trail of section 10: which results you read and
+which you only named.)
+
+This does not loosen section 6. A claim about a result you did not read is still
+cut, or labelled as your own reasoning, next to the claim.
 
 ## 6. The re-read before you finish: claims you did not read
 
