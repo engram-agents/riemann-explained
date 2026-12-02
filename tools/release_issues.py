@@ -19,8 +19,10 @@ collect   Lists the PRs merged into dev between the two (read from the `(#N)` su
           signed-in gh) or, with --bodies, from a JSON file {"<number>": {"title": "...", "body": "..."}}; a PR number missing from that
           file is an error, never skipped.
 check     Exit 1, one line per finding, when the title, the body or a commit message carries a closing keyword followed by an issue number.
-          All three are read as written: a keyword inside a code span or a fenced block is flagged too (GitHub is not known to skip code,
-          and a false alarm has an easy workaround: rephrase). Commit messages come
+          The body is read without its code spans and fenced blocks: GitHub fires nothing there. The title and every commit message are read
+          as written: they become commit messages (a squash takes the title; a merge commit carries it), and GitHub fires on a keyword
+          inside backticks in a commit message. (Measured 2026-12-02 on a private throwaway repository, one merge commit: a body span and a
+          body fence did not close their issue; a commit message span and a title span, through the merge commit's message, did.) Commit messages come
           one per record, records separated by a line of `----`.
 trailer   Prints the issue numbers a PR body names with `Addresses at release:`, one per line, in order, each once.
 
@@ -35,7 +37,7 @@ CONTRACT (cases, prefix RI-; --selftest plants a small git repository with two t
               and `Addresses at release: none` name nothing.
  RI-KEYWORD   Each of close, closes, closed, fix, fixes, fixed, resolve, resolves, resolved, in any letter case, with an optional colon, followed by
               `#N`, `OWNER/REPO#N` or an issue URL, is found; `disclose #5`, `closes the loop`, `Addresses at release: #5` are not.
- RI-CODE      A keyword inside an inline code span or a fenced block of a body, a title or a commit message is read like any other. (A fenced block is skipped only when looking for the trailer.)
+ RI-CODE      A keyword inside an inline code span or a fenced block of a body is not read; in a title or a commit message it is, backticks or not. Stripping is linear (a 65,000-character run of backticks takes no time).
  RI-MISSING   A PR number absent from --bodies is an error (exit 2) that names it.
  RI-CHECK     `check` exits 0 on a clean PR and 1, naming where (title, body, commit N), on a dirty one.
  RI-LABEL     The label step of fixed-in-dev.yml, run with a stub `gh`: labels the named issues of this repository (any letter case of the repository), notices another repository's,
@@ -68,6 +70,25 @@ class Unreadable(Exception):
 ISSUE = re.compile(r"(?<![\w./-])(?:[\w.-]+/[\w.-]+)?#\d+")
 SQUASH = re.compile(r"\(#(\d+)\)\s*$")
 FENCE = re.compile(r"^(`{3,}+|~{3,}+).*?^\1[ \t]*$", re.MULTILINE | re.DOTALL)
+
+
+def without_code(text):
+    """text with fenced blocks and inline code spans cut out. Linear: a backtick run is closed by the next run of the same length (CommonMark),
+    found through a table built from the right, so no input makes it backtrack."""
+    text = FENCE.sub(" ", text or "")
+    runs = [(m.start(), m.end()) for m in re.finditer(r"`+", text)]
+    nxt, seen = [None] * len(runs), {}
+    for i in range(len(runs) - 1, -1, -1):
+        nxt[i] = seen.get(runs[i][1] - runs[i][0])
+        seen[runs[i][1] - runs[i][0]] = i
+    out, pos, i = [], 0, 0
+    while i < len(runs):
+        j = nxt[i]
+        if j is None:
+            i += 1
+        else:
+            out.append(text[pos:runs[i][0]]); out.append(" "); pos = runs[j][1]; i = j + 1
+    return "".join(out) + text[pos:]
 
 
 def without_fences(text):
@@ -176,8 +197,8 @@ def collect(prev, dev, repo=None, bodies=None, cwd=None):
 
 def check(title, body, commits):
     findings = []
-    for where, text in [("title", title), ("body", body)] + [("commit %d" % (i + 1), c) for i, c in enumerate(commits)]:
-        for kw in keywords(text):
+    for where, text, code_ok in [("title", title, False), ("body", body, True)] + [("commit %d" % (i + 1), c, False) for i, c in enumerate(commits)]:
+        for kw in keywords(without_code(text) if code_ok else text):
             findings.append("%s: closing keyword `%s`: a PR into dev names its issue with `Addresses at release: #N`" % (where, kw))
     return findings
 
@@ -230,6 +251,26 @@ def run(a, ap):
 
 
 # ---------------------------------------------------------------------------------------------------------------- self-test
+
+def pr_branches(t):
+    """The `branches:` line of a workflow's pull_request trigger: None when the trigger is absent, "" when it has no branches filter."""
+    ls = t.split("\n")
+    for n, l in enumerate(ls):
+        m = re.match(r"(\s*)pull_request:\s*$", l)
+        if m:
+            for x in ls[n + 1:]:
+                if x.strip() and len(x) - len(x.lstrip()) <= len(m.group(1)):
+                    break
+                if re.match(r"\s+branches:", x):
+                    return x
+            return ""
+    return None
+
+
+def branches_ok(line):
+    """A pull_request trigger covers dev when it has no branches filter, or one that names dev."""
+    return line is not None and (line == "" or re.search(r"\bdev\b", line) is not None)
+
 
 def selftest():
     failed = []
@@ -284,8 +325,13 @@ def selftest():
         case("RI-KEYWORD %r is a closing keyword" % text, len(keywords(text)) == 1, keywords(text))
     for text in ["disclose #5", "closes the loop", "Addresses at release: #5", "closed", "fixes", "prefix #5", "resolves it, #5"]:
         case("RI-KEYWORD %r is not" % text, keywords(text) == [], keywords(text))
-    case("RI-CODE a keyword in an inline code span or a fenced block of a body is read like any other", len(check("", "write `closes #7` like this\n```\nFixes #8\n```\n", [])) == 2)
-    case("RI-CODE a keyword in a code span of a title, and in a commit message, is read too", len(check("the `Fixes #3` form", "", ["a\n\n`closes #7`"])) == 2)
+    case("RI-CODE a keyword in an inline code span or a fenced block of a BODY is not read (GitHub fires nothing there)", check("", "write `closes #7` like this\n```\nFixes #8\n```\nand ``a ` Closes #9`` too\n", []) == [], check("", "write `closes #7` like this\n```\nFixes #8\n```\nand ``a ` Closes #9`` too\n", []))
+    case("RI-CODE a keyword inside a tilde-fenced block of a body is not read", check("", "~~~\nFixes #8\n~~~\n", []) == [])
+    case("RI-CODE ... but one outside the code is: a body with a span and a plain keyword has exactly one finding", len(check("", "`closes #7` and also Fixes #8", [])) == 1)
+    case("RI-CODE a keyword in a code span of a TITLE or of a COMMIT MESSAGE is read (they become commit messages; GitHub fires on backticks there)", len(check("the `Fixes #3` form", "", ["a\n\n`closes #7`"])) == 2)
+    t0 = __import__("time").time(); without_code("`" * 65000 + "\n" + "``a ` " * 9000); fast = __import__("time").time() - t0
+    case("RI-CODE stripping code spans is linear: 65,000 backticks and 9,000 unmatched runs take under a second", fast < 1.0, fast)
+    case("RI-CODE span stripping follows CommonMark runs: a run closes only on a run of the same length", without_code("a `b` c ``d ` e`` f `g").split() == ["a", "c", "f", "`g"], without_code("a `b` c ``d ` e`` f `g"))
     for text in ["Closes\t#1", "Fixes:#1", "closes  #1"]:
         case("RI-KEYWORD %r is a closing keyword (tab, no space after the colon, two spaces)" % text, len(keywords(text)) == 1, keywords(text))
     case("RI-TRAILER a trailer inside a tilde fence, or after a fence with a lone backtick in it, is an example and names nothing / the real one after it is read",
@@ -334,9 +380,14 @@ def selftest():
     # workflow runs `release_issues.py check` (each repository writes its own; here pr-checks.yml, in engram a step of its own pr-checks.yml).
     allwf = sorted(here.glob("*.yml")) if here.is_dir() else []
     checkers = [(w, t) for w in allwf for t in [w.read_text(encoding="utf-8")] if "release_issues.py check" in t]
-    case("RI-WORKFLOWS some workflow runs `release_issues.py check`, runs for pull requests into dev, and the PR's text reaches it only through env: entries and files",
-         bool(checkers) and all(re.search(r"pull_request:\s*\n(?:.*\n)*?\s+branches:\s*\[dev\]", t) is not None and "tools/release_issues.py" in t and (here.parent.parent / "tools" / "release_issues.py").is_file()
-                                for w, t in checkers), [w.name for w, t in checkers])
+    for text, want in [("on:\n  pull_request:\n    types: [opened]\n  merge_group:\n", ""), ("on:\n  pull_request:\n    branches: [dev]\n", "    branches: [dev]"), ("on:\n  push:\n", None),
+                       ("on:\n  pull_request:\n    types: [opened]\n    branches: [main]\njobs:\n", "    branches: [main]"), ("on:\n  merge_group:\n  pull_request:\n    branches: [dev, main]\n", "    branches: [dev, main]")]:
+        case("RI-WORKFLOWS the pull_request trigger's branches filter is read as %r from %r" % (want, text[:40]), pr_branches(text) == want, pr_branches(text))
+    case("RI-WORKFLOWS a branches filter on ANOTHER trigger after pull_request is not read as pull_request's", pr_branches("on:\n  pull_request:\n    types: [x]\n  push:\n    branches: [dev]\n") == "")
+    case("RI-WORKFLOWS no pull_request trigger, or a filter without dev, does not cover dev; no filter, or one with dev, does", [branches_ok(x) for x in (None, "    branches: [main]", "", "    branches: [dev]", "    branches: [dev, main]")] == [False, False, True, True, True])
+    case("RI-WORKFLOWS some workflow runs `release_issues.py check` for pull requests, with no branches filter or one that holds dev, and names this script",
+         bool(checkers) and all(branches_ok(pr_branches(t)) and "tools/release_issues.py" in t and (here.parent.parent / "tools" / "release_issues.py").is_file()
+                                for w, t in checkers), [(w.name, pr_branches(t)) for w, t in checkers])
     shell_bad = []
     for w, t in checkers:
         ls = t.split("\n")
