@@ -2,11 +2,11 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-02",
-  "order": "ca7357021eeffda2cf41e3f956a40b3d565bbd1ce5b0e72441670d6ace950a79",
+  "order": "242016681828300c2550484dfa1421824a8fee2ec1acd78c9f2ceb04835dc169",
   "steps": [
     "21476af343d96e57d274c4f0f121f8f162fe3e7b026071dea0b457805e4e07ec",
     "a77969ce84339f9b3fab050468227c2c8cebc717a79e167a8afa772cf9c59d6c",
-    "7a8152d9fe8af1a9b587c74f20a27c820eaadc8b4328f79a735db9195a37a7d5",
+    "dd1ec73752015dcf4c98cb4382744e230624b932044c5139859c490ff89785e3",
     "3957b3bec38f948b9c1caa1dd3845921c17526d8e1e99a8b32fc6784e92f8971",
     "f465d02fbc63c10d8140911153c921371d467d8cf9bcc9c57fec00b33f0b8c56",
     "2fb5145017a0498c0a831d8516216054c517c0484b69319a07d291e5120d1cba"
@@ -16,13 +16,13 @@
     "c1220c02ddc8ff06fb2452841fcb8ccd3babddaa787ca4fb164bb3bdddf44e76",
     "3f9cd49fa834c133a1b0c475a93783c6cab11040fac72c7f37f1b0a45bf3be5d",
     "4110f6303890a695a2a1f94689f8a82a5ccf64932809d4178a362cc3dc426c95",
-    "619a565a5e46fcd0f63d145c67a7fe72fdfee7825d300352f7e16c6a3124561b",
+    "2859c15e393a666369936518d451db6b26d1589302bcdb1781a4fd41307ce13f",
     "5ab570c9cefe30cd38ff5b2b4a42a7f75b96f771ee942fbed99f590b9d809c09",
-    "450c64f0e2e69d89da9125af4c596abe5e62c36dc60f6ff198238010152181e6",
+    "ad8dadf5702da9f269d674a4ec5f2d4b67aaf19b955dbca7012c89c331e5f017",
     "847a86edae88a0930faad60a4e89178f5ec230f0ace83687d6df1f8f27760eb9",
     "7dfe5cdcf5c74fdef92d8bafa709c93f81a1477f2ff8972fa322863fcaa9fa80",
-    "520e77a03393834b0124f69ca8d82fa97bc58862f27d10aa05560d9f3293ed51",
-    "ff465cb60bf127021c0aea50ffa3cd82f8ac6f96c4dfb07bb439f3b05d16d2f3",
+    "f8997da721c9968c22e40441bba9284d5f8984926b9eef03cf611828dd8a6ec6",
+    "b7e41167f28fc6d39845f004e8ccc546baab5ab0e357d6d3b7a15bd903aeb173",
     "7b88eacb483a8f7e3da740f2bc713437f167bbc0698f18660abee08f11015ba5",
     "fb9529410aef4730bd7a74be559784f91e5329b03876879d5980b8bd34fefa28"
   ],
@@ -31,10 +31,10 @@
     "df7915591edd69d49e1a349bdd9f40e42a786be53894de6b613b82bdb2b05159"
   ],
   "about": "a11aa3bfea768fa7c3975bd3dea92ab958bda8a4c154343a0ffafc1f061f0dce",
-  "statement": "Let `ℓ ≥ 7` be a prime, `G_ℓ = Gal(ℚ̄_ℓ/ℚ_ℓ)`, `Γ` a group with an open embedding into `G_ℓ`, `O` the ring of integers of a finite Galois extension of `ℚ_ℓ`, and `L` a lattice over `O` with an action of `Γ`, crystalline with Hodge–Tate jumps in `U′`, where `U g` and `U′ g` are finite sets of integers for each embedding `g` of `O` into `ℂ_ℓ`. Let a Kummer chart of `Γ` be unramified with residue degree `[G_ℓ : Γ]`, and for natural numbers `Q, m, h, μ, G, b, δ, η, W, λ, K` let the sizes, the windows at its letters, the jump condition, `2b < ℓ(λ + 1)`, `λ < h³`, `2λ < KQ + Q` and the gap at each window start hold. Then the defect of `L` for the crystalline class with jumps in `U`, normalised so that `O/ℓ` has length `1`, is at most `[G_ℓ : Γ] · y` for every `y ≥ 10⁵ (rank L · K m + μ λ)`.",
+  "statement": "Let `ℓ ≥ 7` be a prime, `Γ` a group openly embedded in `G_ℓ = Gal(ℚ̄_ℓ/ℚ_ℓ)`, `O` the ring of integers of a finite Galois extension of `ℚ_ℓ`, `U g`, `U′ g` finite sets of integers for each `g : O → ℂ_ℓ`, and `L` a lattice over `O` with an action of `Γ`, crystalline with Hodge–Tate jumps in `U′`. Take an unramified Kummer chart of `Γ` of residue degree `f = [G_ℓ : Γ]`, `ζ ∈ O` with `ζ^(ℓ^f − 1) = 1`, a predicate `T` and signs `s_i` on its letters, and natural numbers `Q, m, h, μ, G, b, δ, η, W, λ, K` with the sizes, the windows, the jump condition, `2b < ℓ(λ + 1)`, `λ < h³`, `2λ < KQ + Q` and the gap at each window start. Then the defect of `L` for the crystalline class with jumps in `U`, normalised so `O/ℓ` has length `1`, is at most `[G_ℓ : Γ] · y` for all `y ≥ 10⁵ (rank L · K m + μ λ)`.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-02",
-    "sha256": "3e5b0d415b2ac8452dceaa5df4f393d392409e1f4bcda5ca471028fcbe9ad075"
+    "sha256": "dd696585436894bab25277ad43ad7d71274e3bcd3729830f4f1877ef8811967b"
   }
 }
