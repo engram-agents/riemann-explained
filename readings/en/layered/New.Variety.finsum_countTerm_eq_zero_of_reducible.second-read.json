@@ -38,7 +38,7 @@
   "1f5a739bce2cb4054d699b80623086b6a1a5a0e0b97a2f65c3107296f8a9c36a",
   "7308ac60ea2cd80872e1e0d2afe16230c42e04f2f536963ab528ebfc3bbcaf74"
  ],
- "about": "671b2cc9e753efd21a1d98289f3572f36112b501f56f690114b701e6ba398dcb",
+ "about": "4a8742c9ee78ea7e2389970b6d206818ecd9d9eba0712c7fefe3184b20b606c5",
  "statement": "Let `𝔑` be a neat level in the integers of a CM field `E`, and let `f` in the Hecke algebra of level `𝔑` be regular and of type `(J, χ)` at a split place `w₀`, where `J` is a subgroup of `GL_n(E_{w₀})` and the character `χ` of `J` is a cuspidal type: nontrivial on some element of `J` in `1 + π M_n (1 − π)` for every idempotent `π ≠ 0, 1`. Let the weight `ω`, a vector in `ℂ^n` for each polynomial over `E`, vanish on every irreducible polynomial. Then, for `ε` true or false, `countTerm ε f ω` sums to `0` over all `GL_n(E)`-classes of triples `(gK, y, μ)`, `K` the level group. The term of such a class is `f(g⁻¹ y⁻¹ g K) · ω(P, μ)`, `P` the characteristic polynomial of `y`, if `g` is a signed frame for `eigenReflection ε y μ`, and `0` otherwise.",
  "statement_compared": {
   "by": "Halley",
