@@ -810,6 +810,13 @@ with sync_playwright() as pw:
     for c in SKYC:
         got = pg.ev("(window.__star.feedbackLinks ? window.__star.feedbackLinks(%s) : null)" % json.dumps(c["here"]))
         check(f"feedback cells 1, 3a, 3b: {c['name']}: both hrefs equal the fixture", got == c["links"], f"{got} != {c['links']}")
+    # the escape set is written here, not read from the fixture: a path the browser leaves raw (' ! *) must come out as %27 %21 %2A, and only the exact site origin counts as the site
+    odd = pg.ev("window.__star.feedbackLinks({origin: 'https://engram-agents.org', pathname: \"/riemann-galaxy/a'b!c*d(e)\"})")
+    want = "address=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fa%27b%21c%2Ad%28e%29"
+    check("feedback cell 3b (escape set): a path with ' ! * ( ) is percent-encoded in the broken-page link", odd is not None and odd["broken"].endswith(want), str(odd))
+    for lo in ("https://engram-agents.org.evil.example", "https://www.engram-agents.org", "http://engram-agents.org", "https://engram-agents.org:8443"):
+        lk = pg.ev("window.__star.feedbackLinks({origin: %s, pathname: '/riemann-galaxy/'})" % json.dumps(lo))
+        check(f"feedback cell 3a (exact origin): {lo} is not the site: the address is the downloaded-copy text", lk is not None and lk["broken"].endswith("address=a%20downloaded%20copy"), str(lk))
     served = pg.ev("[...document.querySelectorAll('#keypanel a[data-feedback]')].map((a) => [a.dataset.feedback, a.getAttribute('href'), a.target, a.rel, a.textContent])")
     here_c = next(c for c in SKYC if c["name"].startswith("Sky, another origin"))
     check("feedback cell 1 (live): on the test server's own origin the two anchors carry the fixture's 'another origin' hrefs", sorted((k, h) for k, h, *_ in served) == sorted(here_c["links"].items()), str(served))

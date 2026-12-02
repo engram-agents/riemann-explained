@@ -151,6 +151,8 @@ M = [
  ('v7.10 feedback: the link keeps its opener and referrer', 'rel="noopener noreferrer">Report a problem', 'rel="noopener">Report a problem', 'feedback cell 5'),
  ('v7.10 feedback: the wish link opens in the same tab', '<a data-feedback="wish" target="_blank" rel', '<a data-feedback="wish" rel', 'feedback cell 5'),
  ('v7.10 feedback: a word changed', 'Report a problem</a>', 'Report a bug</a>', 'feedback cell 6'),
+ ('v7.10 feedback: the escape set is narrowed to parentheses', '.replace(/[!\'()*]/g, (ch)', '.replace(/[()]/g, (ch)', 'feedback cell 3b (escape set)'),
+ ('v7.10 feedback: any origin that starts with the site counts', 'here.origin === FEEDBACK.site && ', 'here.origin.startsWith(FEEDBACK.site) && ', 'feedback cell 3a (exact origin)'),
 ]
 
 M = M[int(os.environ.get("MUT_FROM", "0")):int(os.environ.get("MUT_TO", str(len(M))))]
