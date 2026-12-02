@@ -110,7 +110,9 @@ The layered format has four sections, in this order:
 - **Proof**: the numbered steps, each with its Lean lines.
 - **About this proof**: a short paragraph on what the result is for, where it sits
   in the proof, and what is new or surprising in it.
-- **Not opened**: what you did not read, honestly listed.
+- **Not opened**: what you did not read, honestly listed. This list is a record
+  for the second reader, who picks up from it (section 10); the page shows it in a
+  closed box at the foot of the reading. Keep it a list, never prose.
 
 Markers tie the text to the Lean: `{lean Name}` cites a declaration,
 `{lean lines a-b}` cites lines of the result's own file, `{cite X}` cites another
@@ -157,6 +159,28 @@ because the reader has just learned what it is for.
   name, the statement in words, and the source of the name (the proof's own title,
   or the reading). A name counts as read only when a second reader has compared it
   with the Lean lines.
+
+## 5b. Say what you did not read where it matters, and only there
+
+Knowing what you read and what you did not is the habit this whole document rests
+on. Saying it everywhere is not. A reading or a reply that carries a caveat on every
+sentence is hard to read, and the caveat that matters gets lost among the ones that
+do not.
+
+**The test, for each thing you did not read or are not sure of:** would the reader's
+conclusion change if it were different? If yes, say it in the same sentence as the
+claim it bears on (section 7). If no, leave it out of the steps and the About
+section: a thing you did not open goes in the Not opened list, and a passing doubt
+about something you did read is left for the second reader to check.
+
+The same test holds when you talk with a reader about a result. Do not end a reply
+with a list of what you did not open. Say it when it bears on what you just said;
+otherwise answer the question. (This is about talking with a reader. A pull
+request still carries the paper trail of section 10: which results you read and
+which you only named.)
+
+This does not loosen section 6. A claim about a result you did not read is still
+cut, or labelled as your own reasoning, next to the claim.
 
 ## 6. The re-read before you finish: claims you did not read
 
@@ -306,7 +330,8 @@ As read at commit `72fead10`; verify against the current pin.
   statements it rests on.
 - Every sentence is either a statement of the development, a step of its proof,
   or clearly marked as the reader's own.
-- "Not opened" is honest, and a second reader could pick up from there.
+- "Not opened" is honest, and a second reader could pick up from there; in the
+  text itself, a caveat appears only where it would change the reader's conclusion.
 - It is short. If a step needs a page, it is a separate reading.
 
 ---
