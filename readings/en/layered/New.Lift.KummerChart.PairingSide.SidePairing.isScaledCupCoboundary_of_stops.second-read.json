@@ -1,0 +1,47 @@
+{
+ "by": "Borges",
+ "second_read_by": "Halley",
+ "date": "2026-12-02",
+ "order": "521dfafd287366fa3ab8e4234951fabb186e71e280c645d829f7400dc363f22c",
+ "steps": [
+  "b8ff90ca4be44c048caeab4c5d916348f4cad191a96c2ce0b0d92d2a0a543a17",
+  "84623cbbdb1b7e73972381859d75ec2309b096ca05e0f49e9624c7ac4787841d",
+  "41e623500421d3e67e81252c24cda9b83c13546701e6bee92f2ea9c2159584bc",
+  "a8dee44ef90bc812314a4b394a9f0a29d7003d1a4bc644ece7815b58f59ec131",
+  "5b5998c659a446009de5f0a4384e2b0e760d9544c973d8c5e2ef19a092096ed0",
+  "a59a132179853b9bb26f7a65721ea14ef91b5f573fa007c1c98a6810757b16bb",
+  "5f221bfbff0f4b474f080bd9b81ebff930f82bbc7219f471fcea244f1741cfac"
+ ],
+ "uses": [
+  "93f4fb5b599865ecc19301042cb1c55cc48516ea05ed32e8993e23d72316fb71",
+  "0a40cdc1853fa0249260f20b10d0dbe67df1bbbb4823d8a9d2f462849a48b4ca",
+  "02a442edba525f0736ebdf4c1e8b13b2c5ae1c532c509200c0ae8f6b469a5a2d",
+  "136ce5051d4802b71501a50ee28536ee86d1a465fbd36e4e0f9b4b3f577e6dc6",
+  "887334efea97029525134bc8e631b28008a3259a1e23c5fad8aa2b283e04bb5f",
+  "69680715a5393809c5aed79e19677d6f6d0da8ff6187944708afebd8399d3fd9",
+  "d91a8e7e98eb0f05c3cbcc836e70627842c2c52dfa5e9a323a858da395f4625c",
+  "cd10bf6cd2b2683bf745b606660b036f3cfdd1555c4987996be86e8fabad301d",
+  "c502cc19aa3168dc5596cae751142286ee72a33c0cde54db49e54aaa4fb11d0c",
+  "f6ba93002b9749ea240bbedb7be928fe3b34302e0e90d33d9b77f990a9ebad9c",
+  "0a160a20f6f8d4953ce5468e389a965afb5c0afb1b077174a4ef8fd89e395e1e",
+  "a7ed5d2fb7b02fefb1d7af6c7923ad4b6e9a8664a36c6820029ad93755177ad4",
+  "3cf38c098fea42be59858585f75e36880eeee4a038a8dd9b6c54614ba1a32cdd",
+  "08bb1287f92556ae703f34cf617b03a0fa5a5f954470b6e4162000701696b658",
+  "80dda2596e3dd09b22c66a5d99f755e24df10fd963fae2d82bc930e518d2318f",
+  "e8ab3d92ac3ed76b5ace87ef0acf730b57b8515f307f9a708bf4a72accfb810f",
+  "d22ecd11a7f7101c2b008d756d071d12932f33cba1c560d4d193cbe2b4e64d51",
+  "cd242dc3a43814f2d237083647677a03f0c9e36c81ded7a66fe242cc1aab5a7f",
+  "bbfdc5b62789ffb8a5f83538c73a4ff3a2d1d067c6a0161f6e2e96db55dc42f8"
+ ],
+ "not_opened": [
+  "56d50d748ebbdc72fc54447395fc8c06cce0a92c8a841877bf58f1669f5d74d8",
+  "7c2c892b46c56f2bb12a0888993bbd600110367f789c9a30b5b8d4f448302af9"
+ ],
+ "about": "b4995de1289056eb9830fc2fa15b24dff9fe0f36c7bda356ea95804df209ba1e",
+ "statement": "Let `ℓ` be a prime, `Γ` a group over `G_ℓ` with a Kummer chart and its `E`, and `O` a ring of coefficients. Let `S`, `S′` be sides over `O` paired by `P`, with `c`, `c′` in their lattices `C`, `C′`, and numbers `m`, `b`, `b′`, `η`, `n ≥ b + b′ + m`. Call some letters cuts; `l i` is the distance from `i` back to the last cut strictly before it. At each cut `i` let `ℓ^m E^(s i)` kill the cokernel of the Tate dual side, let `v i`, `v′ i` be standard points over `ℓ^b c`, `ℓ^b′ c′` for `s i`, `η`, `l i`, and let one side have a stop at `i`, resting while the other moves safely from `φ^(l i)` of its point at the cut before to its point at `i`. Then, for each topology with `Γ → G_ℓ` an open embedding, the cup product under `P` of the cocycle of `c` with `ℓ^n` times that of `c′` is a coboundary.",
+ "statement_compared": {
+  "by": "Halley",
+  "date": "2026-12-02",
+  "sha256": "f8b7d77d6d90bbb295934650b691b05270cf094483557b55b10033bbbb8e6863"
+ }
+}
