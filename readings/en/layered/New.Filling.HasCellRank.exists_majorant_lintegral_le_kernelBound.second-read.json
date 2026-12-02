@@ -1,0 +1,43 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "8ad46cc41a9b7a28e33a8b4dcd2364add503603efd1dbf323195162e6f0a3f05",
+  "steps": [
+    "7cc32a9d541efaddeb6e24c49f52b5157f030ea84fa66940f852ba25c4278835",
+    "20e2ad32efe42632c72368fafd0b97408d52660b905c30bb92b3a0ca294f36f0",
+    "07ba81da88904674918383b955bf31b25b562f859025f70a92e4e41eaef37e29",
+    "f3177f3041aa5ee441cbf4afc4a57f3bce0811416e0203012ae40378675ebe7e",
+    "6a10c1ae19a7b1630345d320055d3ba1fc658b58027a9faf854bf8d4449ec34c",
+    "c1fd1f802043271b77c633c30423cf7e5c7eb5b2cf32b67a86c83ce38cb33e41",
+    "81806a70217b31315446dad885bca27d6c1d4a94eff08a51a3458f1c99a6f793",
+    "2c0dc9ca743243227e1ab55c58a01879ba6ee63e3df045bcdf972503032a764b",
+    "81363fda4c25a4662efa4a4eda49041d38a0ea9e12cdc583196aef1d5d738959"
+  ],
+  "uses": [
+    "b678b0cef9ae0f82a19dab40977bb7a92d75b1ea42872ed6145992b4d3e3019f",
+    "8d5bcd1a435cab5c267a158d0deff243fdc029b43227c259ee3376282f431200",
+    "ce1c6f225b68c240ea5cb0eb78ee95463aef52e1ab6eaf8ff8fbb56b28b1d9a8",
+    "3a864b3ea3892e82dd949d6c94a1ef918e0f40818f1561a3438311c0f0b7fc34",
+    "c41f41fa03e36cb72bc0d23ca06dfc8b327c294dec32fa18f702601747b202e1",
+    "757a6667ead2deb0dadb2ab247008ded8aef4308ea8dc7c4c8f45e277403e11d",
+    "cdd1f5a4b18feba051624408f7c3b246cdc657aa600a4a6c42ecf5f82b327e90",
+    "39bc362f0546fb65d0cd03322b615c3c10a580892eaba26ab4ec709d75581e2b",
+    "e1965903ce2c0dbdc4b0c6d2f7fec60211fad2b776fa8f6f207fed6eeb598a1e",
+    "f58082d23819f2fe2c0278c2560cfedf8ab099c031f00c526750ee916fe9dde0",
+    "6d5b40419e4e52c94f1d1a1294fb425b24a16c0c581a596c7cb5fb79d1a5c336",
+    "8dbf399ad43d7c331a22ab681cd927a97f91db019a6196e3875ed7805a9bf775",
+    "41e8f90c3d052cc2d7197604dd4a179751dd9ad89e82cf8ba09172c9e843864d"
+  ],
+  "not_opened": [
+    "80969adce2c35841428000f4193e2981e54eac2d2b13537d78549173a04d4656",
+    "c80b6808489e5ffe3eb584789c7103467f3e2ec4f39b14dbe7ab3500c01fe024"
+  ],
+  "about": "ebb6c86994237220213f36b49a245340d42787861e20200657d131583c42b709",
+  "statement": "Let `S` be admissible filling data of shape `𝔰` over a CM field `E`, `k` the rank of `X₀`, `γ` of cell rank `j`, `i = min ϱ j`, `y` boxed, `v` an infinite place and `Σ_v = shiftScaling j v`. Let `h₀ ∈ G₁` have the real frame Gram matrix `Z` of `γ_v`, the image of `γ` at `v`, and a norm-one pair from `j`. Then some measurable `φ` on `i`-tuples `A` of complex vectors of `X₀` has `∫ φ ≤ kernelBound j γ v`, and `volumeRatio(h, y_v)^(−(k + i)) ≤ φ(A)` for every `h ∈ G₁` with real frame Gram matrix `Z`, a norm-one pair from `j`, and `X₀` part that of `h₀` plus `((Σ_v)ᴴ A)ᴴ` times the first `i` isotropic rows of `Z`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "aebe3427f38fac231e6b25850ba503af94081bfa89305abfcb93c3ffd6413c97"
+  }
+}
