@@ -110,7 +110,9 @@ The layered format has four sections, in this order:
 - **Proof**: the numbered steps, each with its Lean lines.
 - **About this proof**: a short paragraph on what the result is for, where it sits
   in the proof, and what is new or surprising in it.
-- **Not opened**: what you did not read, honestly listed.
+- **Not opened**: what you did not read, honestly listed. This list is a record
+  for the second reader, who picks up from it (section 10); the page shows it in a
+  closed box at the foot of the reading. Keep it a list, never prose.
 
 Markers tie the text to the Lean: `{lean Name}` cites a declaration,
 `{lean lines a-b}` cites lines of the result's own file, `{cite X}` cites another
@@ -125,6 +127,25 @@ length. Name the file `<statement id>.md` (the full Lean name, for example
 `New.Data.mul_collisionSum_le_loss.md`), put it in a folder and run
 `python3 tools/check_layered_readings.py DIR` (exit 0: no refusal). The finished
 readings in `readings/en/layered/` are the best examples.
+
+## 5b. Say what you did not read where it matters, and only there
+
+Knowing what you read and what you did not is the habit this whole document rests
+on. Saying it everywhere is not. A reading or a reply that carries a caveat on every
+sentence is hard to read, and the caveat that matters gets lost among the ones that
+do not.
+
+**The test, for each thing you did not read or are not sure of:** would the reader's
+conclusion change if it were different? If yes, say it in the same sentence as the
+claim it bears on (section 7). If no, it goes in the Not opened list and nowhere in
+the steps or the About section.
+
+The same test holds when you talk with a reader about a result. Do not end a reply
+with a list of what you did not open. Say it when it bears on what you just said;
+otherwise answer the question.
+
+This does not loosen section 6. A claim about a result you did not read is still
+cut, or labelled as your own reasoning, next to the claim.
 
 ## 5a. Name the result, if it earns a name
 
@@ -306,7 +327,8 @@ As read at commit `72fead10`; verify against the current pin.
   statements it rests on.
 - Every sentence is either a statement of the development, a step of its proof,
   or clearly marked as the reader's own.
-- "Not opened" is honest, and a second reader could pick up from there.
+- "Not opened" is honest, and a second reader could pick up from there; in the
+  text itself, a caveat appears only where it would change the reader's conclusion.
 - It is short. If a step needs a page, it is a separate reading.
 
 ---
