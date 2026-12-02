@@ -2,10 +2,11 @@
 """Bundle ES modules of viewer/graph/page into one plain script, `modules.js`, or refuse.
 
 The website carries a modules.js whose first line says it is a bundle of these modules. This tool writes that layout,
-but NO commit of this repository gives the website's copy byte for byte. The closest source is CLOSEST_COMMIT (a draft
-on a branch, not on main). There the tool's output differs from the website's copy in two comment lines only: in the
-source each holds a short parenthetical reference that the website's copy does not have. The tool does not remove it.
-The first line is the website's own and names `build_bundle.py`, a script that is in no commit's tree here.
+but NO commit of this repository gives the website's older copy byte for byte. The closest source is CLOSEST_COMMIT (a
+draft on a branch, not on main). There the tool's output differs from that copy in two comment lines only: in the
+source each holds a short parenthetical reference that the copy does not have. The tool does not remove it. The first
+line of what this tool writes names this tool, `tools/bundle_modules.py`. The older copy's first line (HIST_HEADER)
+named `build_bundle.py`, a script that is in no commit's tree here; HIST puts that line back to compare.
 
 TWO STEPS. The ASSEMBLY (assemble, join) is what is compared with the website's copy. What the command WRITES (bundle)
 is the assembly plus one line, `"use strict";`, as the first statement of each section's function, and nothing else:
@@ -81,7 +82,8 @@ Every refusal case has a control: a near-miss text that must be bundled, so a to
  written bundle and pass in the assembly; without `node` on PATH it prints `SKIP STRICT-NODE`), and HIST, which
  builds DESK_MODULES from `git show` of CLOSEST_COMMIT in the repository this file is in and compares the SHA-256 with
  CLOSEST_SHA256; without that history it prints `SKIP HIST` with the reason. CLOSEST_SHA256 is not read back from the
- tool: it is the SHA-256 of the website's copy with the two references put back as the source has them. Those old
+ tool: it is the SHA-256 of the website's older copy with the two references put back as the source has them. That
+ copy's first line is HIST_HEADER, so HIST swaps this tool's first line for it before it compares. Those old
  references hold the refused name, so HIST compares the bytes from before that check (assemble), and also requires
  that bundle() refuses the same modules: the command line cannot write them.
 """
@@ -99,8 +101,12 @@ import tempfile
 
 DESK_MODULES = ("privatenotes", "dom", "marks", "savefile", "notesio", "noteeditor", "noteshome")
 
-# The first line of the bundle, kept as the website's copy has it.
-HEADER = "/* modules.js: the Reader's Desk modules of riemann-explained, bundled as one script by build_bundle.py; do not edit by hand. */"
+# The first line of the bundle: it names this tool.
+HEADER = "/* modules.js: the Reader's Desk modules of riemann-explained, bundled as one script by tools/bundle_modules.py; do not edit by hand. */"
+
+# The first line the website's older copy has, naming a script that is in no commit's tree. Used only by HIST, to compare
+# with CLOSEST_SHA256, which was recorded with this line.
+HIST_HEADER = "/* modules.js: the Reader's Desk modules of riemann-explained, bundled as one script by build_bundle.py; do not edit by hand. */"
 
 # HIST. The website's modules.js has SHA-256 e0eaa75e852b7d562dc1b9e683b91cda381112e08163d297c13ba4a984d51622, and no
 # commit here gives it. CLOSEST_SHA256 is that file plus the two references the source's comments hold at CLOSEST_COMMIT.
@@ -635,7 +641,7 @@ def _plant(base, files):
     return d
 
 
-_H = "/* modules.js: the Reader's Desk modules of riemann-explained, bundled as one script by build_bundle.py; do not edit by hand. */\n"
+_H = "/* modules.js: the Reader's Desk modules of riemann-explained, bundled as one script by tools/bundle_modules.py; do not edit by hand. */\n"
 _DEP = "export const A = 1;\nexport const B = 2;\n"
 
 # Exact output cases: id -> (files, module list, the whole expected bundle)
@@ -956,6 +962,19 @@ def case_empty_list(base):
     return "an empty module list was bundled"
 
 
+def case_header(base):
+    """The first line of every bundle names THIS tool, and not the script of the website's old copy that no commit has."""
+    want = "/* modules.js: the Reader's Desk modules of riemann-explained, bundled as one script by tools/bundle_modules.py; do not edit by hand. */"
+    first = bundle(_plant(base, {"dep": _DEP}), ["dep"]).decode("utf-8").split("\n")[0]
+    if first != want:
+        return "the first line of a bundle is %r" % first
+    if HEADER != want:
+        return "HEADER is %r" % HEADER
+    if "build_bundle" in first:
+        return "the first line still names build_bundle.py"
+    return None
+
+
 def case_default_list(base):
     want = ["privatenotes", "dom", "marks", "savefile", "notesio", "noteeditor", "noteshome"]
     return None if list(DESK_MODULES) == want else "DESK_MODULES is %r" % (DESK_MODULES,)
@@ -971,6 +990,7 @@ def planted_cases(base):
     yield "RF-LIST-EMPTY", lambda: case_empty_list(base)
     yield "CLI", lambda: case_cli(base)
     yield "DEFAULT-LIST", lambda: case_default_list(base)
+    yield "HEADER", lambda: case_header(base)
 
 
 def history_case(base):
@@ -993,7 +1013,11 @@ def history_case(base):
             return "FAIL", "git show of %s at %s failed" % (m, CLOSEST_COMMIT)
         files[m] = pr.stdout
     d = _plant(base, files)
-    got = hashlib.sha256(join(assemble(d, list(DESK_MODULES)))).hexdigest()
+    assembled = join(assemble(d, list(DESK_MODULES)))
+    head = (HEADER + "\n").encode("utf-8")
+    if not assembled.startswith(head):
+        return "FAIL", "the assembly does not start with HEADER"
+    got = hashlib.sha256((HIST_HEADER + "\n").encode("utf-8") + assembled[len(head):]).hexdigest()
     if got != CLOSEST_SHA256:
         return "FAIL", "at %s the assembled SHA-256 is %s, recorded %s" % (CLOSEST_COMMIT, got, CLOSEST_SHA256)
     # these old modules hold the refused name, so what the equality above covers may not be written
