@@ -1,0 +1,57 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "74b4fa48a92ddfb9ce3001924e973a9c1d8c7e83e566cb81d6ceb1d7ba72297b",
+  "steps": [
+    "0ae637ec77bda5528f7da2410282bd31ff17a550be61d7f3a9255e231e2dc9f5",
+    "a59b9f561af5dd94f7a51012bce4b8f6221aac186dc8e7a14ee40c212348a507",
+    "9252f18e7bc9dc2de3fb3e8fca1736a266d8bad7e4d6d25dbc2ebd32ccaf6524",
+    "e08b2f6b664961e1863b6e71119a294d10aa1b4272f47a7f8e75007c9c545136",
+    "12568223c102a4a1c703400dcbf8d396555d2a61088c0267223da2b6332477ee",
+    "c293c88a2e0173cf22d9c1706876b4b78164c3b88cb13724df22bfd30fb6b5c3",
+    "a0832042c4d2113ad67d7eb48d7a443adaa40d088e651c0e6a22d9c7b57e93fe",
+    "52fedde6d1255dc12169cdaf25e5261c33c819897adad2b2ae80b1ed9bd00c37",
+    "9e01ecb6aed91a2e6a248c08cb1132a863179bfa2b85eb0f13977e72409b0631",
+    "d64745bba82e3985cb6efcac9a3ba6e8dc266b8a69c94b6142d0383bd0ac9c51"
+  ],
+  "uses": [
+    "39aa9c2ae706f3bfef7ae1cf64222ea65f15979c05ae0f2328d56564fbead0e8",
+    "9f64af2021ae2d0f2e23a352cbb47dc40eba576825839b38fe9102bd971284ab",
+    "b892084d6e0830ec6c95d21da392e25d174ec6ebe625ee48b1d0479d73592ed2",
+    "a6bf1efb460a9a6c4f4d8593044ece12d913bc50c695ffb4659790df3bed0cd4",
+    "cb232cadfe53f1a58c5e9332119f127194a5ad8d1a151e5d7f50006af1090072",
+    "177e784d3a2a2e859cb2e5d4d9c66450ebb94a1361207bad573fdbb43aebff1d",
+    "3a2c01338c7bbb9d96b8b9b0836ac8f1f825cca61485904930f9fc3cca4df9e1",
+    "f0a8db4f33264257350a63e3516c83a00935b502d185ca9f1bea31e603c5a62f",
+    "d57ce36d98dbbb8b60c834a9da25f0cee4686698ca99bd6ce00e6bc0af226459",
+    "01e021e8ceda679146fd37586a3945e6566e6d8af53fa20453920d246ef4af82",
+    "0dffa4824032220091a3cffcff71936d208bcd58b652fb89d081fc2967ca24f0",
+    "5a4fe128b4364febf8f8878104752fa73c33083c16fba3d7c881b7b0ab055206",
+    "75c787d5d03884a601c96ed003dc62e8e58f966fb26e948297e92b487865cb9f",
+    "1057e948f667da9a3fca8f13d7b03385066d95a7f02b250827fff63a20ded024",
+    "512e86c8fc13f55c84f6acab389a2cba53c5a66cfdb93d38957b81d71ef01d1a",
+    "a535761fa3610d95afb7458dd941bc5c589ff3ae5f340c4c6b512adf637284ca",
+    "e58bdc7ad9519e011cdffb2dc7359db3aba0d2dd61ecfb999a740301b2b70a6a",
+    "20bb056c93866099640e1dcd6f78cff9e6b480e149679cf4af40e49438cf8d0f",
+    "da97298b2de89e19b372b8961ebbfaa12e5d5d9e33df72df60ef37c9b9de5e81",
+    "390629507d3df80e6535739585bf21280a48c560d17f4853596309e090ba439c",
+    "6b46a31ed90886440fc1bd178cc168c82a5d93198e91a7be3b35bb02fa9c0ae5",
+    "24856538bd22e4521735c7d7bf08b93f9324a71debbcac403805715af1b25c95",
+    "57f356d274086196495e5dc990b7e81b6344ddd4ea2bc15801fa476d56aa68fb",
+    "04dffa28785dfae166865c1387cc09c68e5e75e3daca753917189297d51d3126",
+    "88e1dae195f0f933eb04a0901bf3b204519080246f7405d56268667ae6756922",
+    "8eea2e4e050aeef47f4fdfeab665c3f98d2b905d208c8aefdffcd81ac141f372"
+  ],
+  "not_opened": [
+    "5b8658c861efbe70d232100ec33d8516366970ae65a707a896e3c6c1bab4e249",
+    "a8587c2c80e0c4aef1344f739f43b9cc0d3f2a753a5b82484e9bf96faf0f578a"
+  ],
+  "about": "26cfd8eae3d2639c6b9b37120804fd3fc328be3f191e2ecf0dcf7aaa0b5a7085",
+  "statement": "For admissible filling data S (ϱ hyperbolic planes, definite rank k, level M, size b) on a CM field E with Weil data, T a conjugation-stable finite set of finite places with M⁻¹ integral off T, F a filling datum at T for place structure P, Sg chosen places above the first level prime, and v_w nonzero frame vectors mod each such w or its conjugate, some Z between F's congruence group and the integral points (a) contains T-components of integral adelic elements whose reductions fix every v_w, w ∈ Sg, and (b) makes J_j/Z.massRatio a sieve system, J_j floor form j of Z.besselVector (weight 1) if j ≤ ϱ, else the last-entry density at S.piNAt T: entries unitOrOne, ι(u) = M⁻¹u⁻¹, top ϱ, character S.charOnPlaces T, bound (1+b⁻⁶)b^(−6k·#Sg), weights finHeadWeight((ϱ+1)⁶), decay S.frequencyDecay T.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "649936085c0288684bdcc28aa5978ccf4b12ec0e383be4ee7996037351dc20f9"
+  }
+}
