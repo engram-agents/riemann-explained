@@ -1,5 +1,5 @@
 ## What this proof uses
-- Standing assumptions: data `D`, with the length `x` of the prime sum, the second cut-off `x₁` and the weight `b` at the `b`-places; the `m`-fold twists `ϑ`, the modulus of each with norm `N(ϑ)`; `𝖦` the finite product of general linear groups over the residue fields at the chosen places, with `e₀` the central idempotent of `ℂ[𝖦]` that cuts out the good part.
+- Standing assumptions: data `D`, with the first scale `x`, the second cut-off `x₁` and the weight `b` at the `b`-places; the `m`-fold twists `ϑ`, the modulus of each with norm `N(ϑ)`; `𝖦` the finite product of general linear groups over the residue fields at the chosen places, with `e₀` the central idempotent of `ℂ[𝖦]` that cuts out the good part.
 - Target forms: the good forms on `Y₀`, the image of `e₀` on the forms of principal level at the chosen places above `p₀`, `p₁`. {lean New.Data.targetForms} {lean New.Data.goodForms}
 - The lifts `Θ_ϑ`: on target forms, the composite `ι_ϑ` of the `m` lifts from `Y₀` to `Y_m` for the twist `ϑ`. {lean New.Data.Θ}
 - Auxiliary forms: a target form `y` is auxiliary for scalars `γ(ϑ)` if each `γ(ϑ) Θ_ϑ y` is integral at every prime not dividing `N(ϑ)`, and every conjugate of `Θ_1 y` has squared norm at most `exp(2 x₁² b²)`. {lean New.Data.IsAuxiliaryForm}
