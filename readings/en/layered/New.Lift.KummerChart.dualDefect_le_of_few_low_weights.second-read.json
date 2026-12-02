@@ -1,0 +1,44 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "76d17cbb7a0a0d9d339d9c18c6a1f995cbad75f375c282e3a081b30b3a3bea5b",
+  "steps": [
+    "3f98543b31ddde68bd2748382139d556220ee70d2b59677b8625f0ef75f9672d",
+    "4e37698215b838689e1b748be715fdb627b7f7bf4be098bda9da810de81c1772",
+    "a5eb02d0b23c93c8a5ceb2862ea8a4fb88b89ab765ce615241811a9c5827b203",
+    "af37b1a9685ea46087e83ebdd1bb3bbf7e50708fbe6daf35f1b114efdefb13ab",
+    "613b55a335edefe6edd057223d3dd574936b426c42c499464339b1d6c25d8976"
+  ],
+  "uses": [
+    "2bdee386a1b82d4de92996f7c95e0a773dec4f48a20623b5fa385542a1144bd6",
+    "14f8dd483e6a2762888bef68216b33d717d5f37b31cd5fedd7f7c7def4c66d1e",
+    "a536ba2d5062be81025dce0a925ac5bad3f9b20c28a428ce01de6cfc6efc1b2b",
+    "c391cfb649b30bbbc5ebf492989cb0f0b8b27db8b0d48a1b5bd7486fbd64d2c8",
+    "11f3bdcbb14bfaf9d8ec4f3ab6324a69dd053ae1e2b1296bebc438443f96af05",
+    "f2a6624fd11c8538a04b454d7f986f395d4ff485a27f9997cf8b17215f3295f2",
+    "92033aca1783108218e121dddbd0537d2134ebb76a4480da3b8ec119d0c8d51d",
+    "4d901171908e4f08b367ddd01d984cf34a629695b921b614ac2246d2ae205f7f",
+    "9256b8379501fcb37fd60dd45de7ac144ddc7e4d677159abb60568a90cb0a56e",
+    "18620b49b4de9fd3a51314cef41590738ad973ec940e48776ff7ff7868581343",
+    "08d21ad35d591f9e8c5f2a2f99fa0066708661344ac4028666d71e396c346b57",
+    "f2f417f60786b89b3f945ea8c40d8dcd2f641dd887fa2310d9a6d67d95535ec0",
+    "85e0da62cc79cb65f92746fa1083aaf64298cd026ad86d208a65957105e5e22e",
+    "3161b7370560ba7cedbe2cde9e4f9a1e2bfac9d4a4a3656b2a539f453278244d",
+    "a437db7d59244d294baebdbab17369bdd8aaf112e3560154880a03aac38098d1",
+    "6204ddffe51d3f65ba9178b4d337b334223794ba5f9d3a2ceda45f7e793252bc",
+    "b387930412ecdbb92162d6010c39afc09d2f8b38ed0de287fce198beedd00292",
+    "7190e305926be86eaa2ec4c3237c30ae05e3f2a21dce23eea7c799edd04c8bb6"
+  ],
+  "not_opened": [
+    "9c60ee67f24ca9e453218fb0013ecf82554c04eb1a6cb6f9338a37561828e861",
+    "26414f2c82d562ce5e243ff93cf16f6ce9ed16338e7e6d48db281d9e8aca25ef"
+  ],
+  "about": "7c1adadf44631fc61d212b2550530b3289a4bf11ca2a0904b0a4017dfec91331",
+  "statement": "Let `Γ → G_ℓ` be an open embedding, the Kummer chart of `Γ` over the Witt vectors of `𝔽_{ℓ^f}` unramified, `ℓ ≥ 5`, `η ≥ 1`, and at each letter `i` let `B_i + W + η ≤ (ℓ − 3)c`, `6(c + η + W) < B_i`, and `ℓ` divide no nonzero integer within `6(c + η + W)` of `0` or `±B_i`. Let `L` be a crystalline lattice over `O`, the integers of a finite extension of `ℚ_ℓ`, with Hodge–Tate jumps in `U′`, and at each letter let the jumps of `U` and `U′` lie in `[−η, η]` or in far windows `∓s_i · [B_i, B_i + W]`. If `L` has at most `m` jumps in `[−η, η]` at each embedding with multiplicity, then the defect, the length over `O` of the crystalline cocycles of `L` modulo those orthogonal to the crystalline lattices with jumps in `U`, is at most `11 f (m(c + 1) + rank L · (W + 1))` times the length of `O/ℓ`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "f1283fa61052a8ed2fc6b485893d4dbbd5505c2997ff0d153e0eb3d707633ade"
+  }
+}
