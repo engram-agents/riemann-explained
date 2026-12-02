@@ -139,6 +139,18 @@ M = [
  ("v7.8 the facts line says 'not read yet' again", 'D.S.read[i] ? "" : "no reading yet"]);', 'D.S.read[i] ? "" : "not read yet"]);', 'v7.8 facts line'),
  ('v7.8 the Path scroll goes to the tabs, not the Find box', 'bodyEl.querySelector(".xfind") || bodyEl.querySelector(".xtabs")', 'bodyEl.querySelector(".xtabs")', 'v7.7 path list'),
  ('v7.8 the made-up line is fixed over the tray bottom', 'body.xp #made[data-warn] { position:static;', 'body.xp #made[data-warn] { position:fixed; bottom:0;', 'v7.8 controls'),
+ ('v7.10 feedback: the values are not percent-encoded', 'encodeURIComponent(v).replace(/[!\'()*]/g, (ch) => "%" + ch.charCodeAt(0).toString(16).toUpperCase())', 'v', 'feedback cells 1'),
+ ('v7.10 feedback: the parentheses are left literal', '.replace(/[!\'()*]/g, (ch) => "%" + ch.charCodeAt(0).toString(16).toUpperCase())', '', 'feedback cells 1'),
+ ('v7.10 feedback: the address is the whole location', 'const address = live ? here.origin + here.pathname : FEEDBACK.disk;', 'const address = live ? location.href : FEEDBACK.disk;', 'feedback cell 1 (deployed)'),
+ ('v7.10 feedback: the hash is added to the address', 'const address = live ? here.origin + here.pathname : FEEDBACK.disk;', 'const address = live ? here.origin + here.pathname + location.hash : FEEDBACK.disk;', 'feedback cell 1 (deployed)'),
+ ('v7.10 feedback: a stored mark is added to the address', 'const address = live ? here.origin + here.pathname : FEEDBACK.disk;', 'const address = live ? here.origin + here.pathname + (localStorage.getItem("sky.marks") || "") : FEEDBACK.disk;', 'feedback cell 3: the two hrefs'),
+ ('v7.10 feedback: the location is spread into the wish parameters', 'fbQuery({ template: "4-wish.yml", component: FEEDBACK.component })', 'fbQuery({ template: "4-wish.yml", component: FEEDBACK.component, ...location })', 'feedback cell 2 (live)'),
+ ('v7.10 feedback: a title key is added', 'fbQuery({ template: "1-broken.yml", component: FEEDBACK.component, address })', 'fbQuery({ template: "1-broken.yml", component: FEEDBACK.component, address, title: "x" })', 'feedback cell 2 (live)'),
+ ('v7.10 feedback: a copy from disk sends its path', 'const address = live ? here.origin + here.pathname : FEEDBACK.disk;', 'const address = here.origin + here.pathname;', 'feedback cells 1, 3a'),
+ ('v7.10 feedback: any origin counts as the site', 'here.origin === FEEDBACK.site && ', '', 'feedback cells 1, 3a'),
+ ('v7.10 feedback: the link keeps its opener and referrer', 'rel="noopener noreferrer">Report a problem', 'rel="noopener">Report a problem', 'feedback cell 5'),
+ ('v7.10 feedback: the wish link opens in the same tab', '<a data-feedback="wish" target="_blank" rel', '<a data-feedback="wish" rel', 'feedback cell 5'),
+ ('v7.10 feedback: a word changed', 'Report a problem</a>', 'Report a bug</a>', 'feedback cell 6'),
 ]
 
 M = M[int(os.environ.get("MUT_FROM", "0")):int(os.environ.get("MUT_TO", str(len(M))))]

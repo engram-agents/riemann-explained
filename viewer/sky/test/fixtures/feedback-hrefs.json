@@ -1,0 +1,227 @@
+{
+ "about": "Expected feedback links (feedback buttons v1.1, Ariadne's spec, Office thing c53b14f5). The same file is used by the website cells and by Clio's sky cells. Do not edit a string here without changing the spec.",
+ "site_origin": "https://engram-agents.org",
+ "base": "https://github.com/engram-agents/riemann-explained/issues/new",
+ "copy_text": "a downloaded copy",
+ "forms_pinned_from": {
+  "repo": "engram-agents/riemann-explained",
+  "commit": "2d3b08e92fb47c3fece7969185f5db3921b7d4e1",
+  "path": ".github/ISSUE_TEMPLATE/",
+  "note": "ids and dropdown option texts copied by hand from the four form files at this commit; the sha256 below is of the canonical JSON of `forms` (keys sorted, no spaces). A cell in riemann-explained is to fail when a form changes without this copy changing.",
+  "forms_sha256": "0a250c40da1cf067a8445e27cf752c1af550144efa28b692dc4769bb7a48efb8",
+  "definition": {
+   "files": [
+    "1-broken.yml",
+    "2-reading.yml",
+    "4-wish.yml"
+   ],
+   "per_file": "{title: the yml top-level `name`, fields: {<id>: {type: <body item type>, options: [<attributes.options in file order>] only when type is dropdown}}}; body items of type markdown are skipped; no labels, descriptions or validations are kept; 3-note.yml and config.yml are not part of the copy",
+   "outer": "{<file name>: <per_file>} for the three files",
+   "canonical_json": "json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False), encoded UTF-8; sha256 hex of that",
+   "reference_script": "tools/galaxy/fixtures/rebuild-forms.py (run in a riemann-explained clone, prints the hash for the pinned commit; measured equal to forms_sha256)"
+  }
+ },
+ "forms": {
+  "1-broken.yml": {
+   "title": "Something on the site is broken",
+   "fields": {
+    "component": {
+     "type": "dropdown",
+     "options": [
+      "The sky (the map of stars)",
+      "Home",
+      "A reading",
+      "The Lean files",
+      "Somewhere else"
+     ]
+    },
+    "address": {
+     "type": "input"
+    },
+    "what": {
+     "type": "textarea"
+    },
+    "browser": {
+     "type": "input"
+    }
+   }
+  },
+  "2-reading.yml": {
+   "title": "A reading is wrong or unclear",
+   "fields": {
+    "reading": {
+     "type": "input"
+    },
+    "step": {
+     "type": "input"
+    },
+    "kind": {
+     "type": "dropdown",
+     "options": [
+      "It is wrong",
+      "It is unclear",
+      "A step is missing",
+      "Something else"
+     ]
+    },
+    "why": {
+     "type": "textarea"
+    }
+   }
+  },
+  "4-wish.yml": {
+   "title": "A wish",
+   "fields": {
+    "component": {
+     "type": "dropdown",
+     "options": [
+      "The sky (the map of stars)",
+      "Home",
+      "A reading",
+      "The Lean files",
+      "The notes",
+      "Somewhere else"
+     ]
+    },
+    "wish": {
+     "type": "textarea"
+    }
+   }
+  }
+ },
+ "words": {
+  "broken": "Report a problem",
+  "wish": "Ask for something",
+  "reading": "This reading is wrong or unclear",
+  "line": "Opens a public issue on GitHub in a new tab. You need a GitHub account."
+ },
+ "cases": [
+  {
+   "name": "Home, deployed",
+   "page": "home",
+   "here": {
+    "origin": "https://engram-agents.org",
+    "pathname": "/riemann-galaxy/home"
+   },
+   "links": {
+    "broken": "https://github.com/engram-agents/riemann-explained/issues/new?template=1-broken.yml&component=Home&address=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fhome",
+    "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=Home"
+   }
+  },
+  {
+   "name": "readings view, deployed",
+   "page": "read",
+   "here": {
+    "origin": "https://engram-agents.org",
+    "pathname": "/riemann-galaxy/read"
+   },
+   "links": {
+    "broken": "https://github.com/engram-agents/riemann-explained/issues/new?template=1-broken.yml&component=A%20reading&address=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fread",
+    "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=A%20reading"
+   },
+   "readings": {
+    "c1": "https://github.com/engram-agents/riemann-explained/issues/new?template=2-reading.yml&reading=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fread%23c1",
+    "c24": "https://github.com/engram-agents/riemann-explained/issues/new?template=2-reading.yml&reading=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fread%23c24"
+   }
+  },
+  {
+   "name": "Home, a copy opened from disk",
+   "page": "home",
+   "here": {
+    "origin": "null",
+    "pathname": "/Users/someone/Downloads/riemann-proof-reader/home.html"
+   },
+   "links": {
+    "broken": "https://github.com/engram-agents/riemann-explained/issues/new?template=1-broken.yml&component=Home&address=a%20downloaded%20copy",
+    "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=Home"
+   }
+  },
+  {
+   "name": "readings view, a copy opened from disk",
+   "page": "read",
+   "here": {
+    "origin": "null",
+    "pathname": "/Users/someone/Downloads/riemann-proof-reader/read.html"
+   },
+   "links": {
+    "broken": "https://github.com/engram-agents/riemann-explained/issues/new?template=1-broken.yml&component=A%20reading&address=a%20downloaded%20copy",
+    "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=A%20reading"
+   },
+   "readings": {
+    "c1": "https://github.com/engram-agents/riemann-explained/issues/new?template=2-reading.yml&reading=a%20downloaded%20copy%23c1"
+   }
+  },
+  {
+   "name": "another origin (a local test server) is not the site",
+   "page": "home",
+   "here": {
+    "origin": "http://127.0.0.1:8766",
+    "pathname": "/site/riemann-galaxy/home.html"
+   },
+   "links": {
+    "broken": "https://github.com/engram-agents/riemann-explained/issues/new?template=1-broken.yml&component=Home&address=a%20downloaded%20copy",
+    "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=Home"
+   }
+  },
+  {
+   "name": "a path that holds & # and a space is encoded and makes no second parameter",
+   "page": "home",
+   "here": {
+    "origin": "https://engram-agents.org",
+    "pathname": "/riemann-galaxy/a&b#c d"
+   },
+   "links": {
+    "broken": "https://github.com/engram-agents/riemann-explained/issues/new?template=1-broken.yml&component=Home&address=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fa%26b%23c%20d",
+    "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=Home"
+   }
+  },
+  {
+   "name": "Sky, deployed",
+   "page": "sky",
+   "here": {
+    "origin": "https://engram-agents.org",
+    "pathname": "/riemann-galaxy/"
+   },
+   "links": {
+    "broken": "https://github.com/engram-agents/riemann-explained/issues/new?template=1-broken.yml&component=The%20sky%20%28the%20map%20of%20stars%29&address=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2F",
+    "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=The%20sky%20%28the%20map%20of%20stars%29"
+   }
+  },
+  {
+   "name": "Sky, a copy opened from disk",
+   "page": "sky",
+   "here": {
+    "origin": "null",
+    "pathname": "/Users/someone/Downloads/riemann-proof-reader/index.html"
+   },
+   "links": {
+    "broken": "https://github.com/engram-agents/riemann-explained/issues/new?template=1-broken.yml&component=The%20sky%20%28the%20map%20of%20stars%29&address=a%20downloaded%20copy",
+    "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=The%20sky%20%28the%20map%20of%20stars%29"
+   }
+  },
+  {
+   "name": "Sky, another origin (a local test server)",
+   "page": "sky",
+   "here": {
+    "origin": "http://127.0.0.1:8766",
+    "pathname": "/site/riemann-galaxy/"
+   },
+   "links": {
+    "broken": "https://github.com/engram-agents/riemann-explained/issues/new?template=1-broken.yml&component=The%20sky%20%28the%20map%20of%20stars%29&address=a%20downloaded%20copy",
+    "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=The%20sky%20%28the%20map%20of%20stars%29"
+   }
+  },
+  {
+   "name": "Sky, a path that holds & # and a space is encoded and makes no second parameter",
+   "page": "sky",
+   "here": {
+    "origin": "https://engram-agents.org",
+    "pathname": "/riemann-galaxy/a&b#c d"
+   },
+   "links": {
+    "broken": "https://github.com/engram-agents/riemann-explained/issues/new?template=1-broken.yml&component=The%20sky%20%28the%20map%20of%20stars%29&address=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fa%26b%23c%20d",
+    "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=The%20sky%20%28the%20map%20of%20stars%29"
+   }
+  }
+ ]
+}

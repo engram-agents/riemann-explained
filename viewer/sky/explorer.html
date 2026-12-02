@@ -45,6 +45,7 @@
   header { padding-right:190px; }
   #keypanel { position:fixed; z-index:7; left:12px; right:12px; max-width:26rem; margin:0 auto; top:calc(62px + env(safe-area-inset-top, 0px)); max-height:calc(100dvh - 140px); overflow:auto; padding:12px 14px; border-radius:14px; border:1px solid var(--chip-b); background:rgba(16,22,45,.97); font-size:13px; display:none; }
   #keypanel.on { display:block; } #keypanel h2 { margin:0 0 6px; font-size:14px; } #keypanel ul { margin:0 0 10px; padding:0; list-style:none; } #keypanel li { margin:0 0 7px; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  #feedback { margin:8px 0 10px; } #feedback p { margin:0 0 4px; } #feedback a { display:inline-block; min-height:40px; box-sizing:border-box; padding:11px 0; margin-right:18px; color:var(--fg); text-decoration:underline; } #feedback .fbline { color:var(--muted); font-size:12px; margin:0; }
   /* the explorer's tray: phone = one tray at the bottom with three heights; 1024 and wider = a side panel */
   #xtray { box-sizing:border-box; position:fixed; z-index:6; left:0; right:0; bottom:0; display:none; flex-direction:column; background:rgba(12,17,38,.97); border-top:1px solid var(--chip-b); border-radius:14px 14px 0 0; padding-bottom:env(safe-area-inset-bottom, 0px); }
   body.xp #xtray { display:flex; } body.xp #chips, body.xp #fit, body.xp #card { display:none; } body.xp #made:not([data-warn]) { display:none; } body.xp #made[data-warn] { position:static; padding:2px 12px 0; pointer-events:auto; }
@@ -74,7 +75,7 @@
 <header><h1>The proof, from above</h1><p>Drag to move, pinch or scroll to zoom, tap a cloud or a star.</p></header>
 <div id="made">made-up positions (prototype)</div>
 <div id="tools"><button id="keybtn" class="btn" type="button" aria-expanded="false" aria-controls="keypanel">Key</button><button id="fit" class="btn" type="button" aria-label="Show the whole sky">Whole sky</button></div>
-<section id="keypanel" role="region" aria-label="Key to the sky"><h2>Key</h2><ul id="keylist"></ul><button id="keyclose" class="btn" type="button">Close</button></section>
+<section id="keypanel" role="region" aria-label="Key to the sky"><h2>Key</h2><ul id="keylist"></ul><div id="feedback"><p><a data-feedback="broken" target="_blank" rel="noopener noreferrer">Report a problem</a><a data-feedback="wish" target="_blank" rel="noopener noreferrer">Ask for something</a></p><p class="fbline">Opens a public issue on GitHub in a new tab. You need a GitHub account.</p></div><button id="keyclose" class="btn" type="button">Close</button></section>
 <div id="stage"><canvas id="bg" aria-hidden="true"></canvas><canvas id="gl" aria-hidden="true"></canvas>
   <canvas id="fg" role="img" aria-label="A sky of about twenty-four thousand stars, one for each result of the proof, in nine coloured clouds, one for each part. The buttons at the bottom fly to each part's major star."></canvas></div>
 <div id="card" role="status" aria-live="polite"><div id="cardtext"></div><button id="flyin" class="btn" type="button" hidden>Fly in</button></div>
@@ -784,6 +785,17 @@
       if (sw) { const g = document.createElement("span"); g.className = "sw"; sw.forEach((c, j) => { const i = document.createElement("i"); i.style.background = c; i.title = KIND_NAMES[j]; g.appendChild(i); }); li.appendChild(g); const n = document.createElement("span"); n.textContent = KIND_NAMES.join(", ") + "."; n.style.color = "var(--muted)"; li.appendChild(n); texts.push(KIND_NAMES.join(", ") + "."); } ul.appendChild(li); }
     return texts;
   }
+  // v7.10 feedback links (Feedback buttons v1.2): two links that start a GitHub issue. The address sent is the page's origin and path only, never the search, the hash or anything stored;
+  // a copy opened from disk, or served from any origin but the site's, sends the fixed words instead. Each value is percent-encoded on its own, so & # = ? and spaces cannot start a second parameter.
+  const FEEDBACK = { site: "https://engram-agents.org", base: "https://github.com/engram-agents/riemann-explained/issues/new", component: "The sky (the map of stars)", disk: "a downloaded copy" };
+  const fbEnc = (v) => encodeURIComponent(v).replace(/[!'()*]/g, (ch) => "%" + ch.charCodeAt(0).toString(16).toUpperCase());
+  const fbQuery = (o) => Object.keys(o).map((k) => k + "=" + fbEnc(o[k])).join("&");
+  function feedbackLinks(here) {
+    const live = !!here && here.origin === FEEDBACK.site && typeof here.pathname === "string";
+    const address = live ? here.origin + here.pathname : FEEDBACK.disk;
+    return { broken: FEEDBACK.base + "?" + fbQuery({ template: "1-broken.yml", component: FEEDBACK.component, address }), wish: FEEDBACK.base + "?" + fbQuery({ template: "4-wish.yml", component: FEEDBACK.component }) };
+  }
+  { const fb = feedbackLinks({ origin: location.origin, pathname: location.pathname }); for (const a of document.querySelectorAll("#feedback a[data-feedback]")) a.setAttribute("href", fb[a.dataset.feedback]); }
   const setKey = (on) => { $("keypanel").classList.toggle("on", on); $("keybtn").setAttribute("aria-expanded", String(on)); };
   $("keybtn").addEventListener("click", () => setKey(!$("keypanel").classList.contains("on"))); $("keyclose").addEventListener("click", () => setKey(false));
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") setKey(false); });
@@ -796,7 +808,7 @@
       const dot = document.createElement("i"); dot.style.color = partHex(pi); b.appendChild(dot); b.appendChild(document.createTextNode(k.name));
       b.addEventListener("click", () => { cardPart = -1; sel = k.star; selCluster = -1; starCard(k.star); flightToStar(k.star); needDraw = true; }); chipsEl.appendChild(b); });
     const keyTexts = buildKey(); fg.setAttribute("aria-label", `A sky of ${d.N.toLocaleString("en")} stars, one for each result of the proof, in ${d.parts.filter((p) => p.n).length} coloured clouds. ${V3 ? "Stars with four rays are the main result of a part. " : ""}The buttons at the bottom fly to each part's major star.`);
-    window.__star = { joinFacts, pulseDot, markRing, markBrackets, select, cam, flyTo, D, pick: pickAny, cloudAt, get stars() { return nStars; }, get shown() { return fg._shown; }, get z() { return cam.k / baseK; }, get mode() { return V3 ? "v3" : "v2"; }, keyLines: keyTexts, get marks() { return marks; }, get labels() { return labels; }, get exposure() { return { n: inView, t: lift, target: exposureTarget(inView), steps: BRIGHT.map((B) => liftOf(B, lift)) }; }, get special() { return { lib: LIBI, notused: NOTI }; }, partHex };
+    window.__star = { feedbackLinks, joinFacts, pulseDot, markRing, markBrackets, select, cam, flyTo, D, pick: pickAny, cloudAt, get stars() { return nStars; }, get shown() { return fg._shown; }, get z() { return cam.k / baseK; }, get mode() { return V3 ? "v3" : "v2"; }, keyLines: keyTexts, get marks() { return marks; }, get labels() { return labels; }, get exposure() { return { n: inView, t: lift, target: exposureTarget(inView), steps: BRIGHT.map((B) => liftOf(B, lift)) }; }, get special() { return { lib: LIBI, notused: NOTI }; }, partHex };
     requestAnimationFrame(frame);
     startExplorer(d, d.raw).then(() => { window.__star.xp = xpApi; arrive(); showIntro(); });
     if (CONFIG.nav) {      // v6, one-site form: the three links that lead out of the sky

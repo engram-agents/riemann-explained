@@ -140,21 +140,22 @@ class Numbers(unittest.TestCase):
 
 
 PROVENANCE = os.path.join(HERE, "..", "..", "data", "galaxy", "PROVENANCE.md")
-# What the website's own make_sky.py builds from its own explorer.html and pill.html, at engram-agents/website commit
-# dec59c2b9247a0a9e47d85c53b1a9b11f1a0d769 (the move's base): the sky page as it is served today, before build_beta.py renames and splits it.
-WEBSITE_BUILT_SKY_SHA256 = "3d4c0b5d585ba5b36179aaffc470a28b19bf10c7bebfad28a865512b63a87587"
-WEBSITE_BUILT_SKY_BYTES = 117960
+# The recorded build of the sky page: what make_sky.page() makes from explorer.html and the pinned pill. A change to the page changes these two values in the same PR, and the PR says why.
+#   117,960 bytes, 3d4c0b5d585ba5b36179aaffc470a28b19bf10c7bebfad28a865512b63a87587: the move (riemann-explained PR 409), equal to the website's own build at engram-agents/website dec59c2b.
+#   119,997 bytes, 5b56167bc21d347688f74fa5a3d43902a253d2e181634c6bbf738c8e5b49ef64: with the feedback links at the end of the Key panel (Feedback buttons v1.2), this value.
+BUILT_SKY_SHA256 = "5b56167bc21d347688f74fa5a3d43902a253d2e181634c6bbf738c8e5b49ef64"
+BUILT_SKY_BYTES = 119997
 
 
 class Acceptance(unittest.TestCase):
-    """The move changes no byte (docs/LAYOUT.md, plan P2: lift and shift first). The two constants above were recorded from the website's own build at the move; a later change to the page updates them in its own PR."""
+    """The built page is the recorded one: the two constants above change with the page, in the PR that changes it."""
 
-    def test_the_built_sky_page_equals_the_recorded_build_of_the_website_at_the_move(self):
+    def test_the_built_sky_page_equals_the_recorded_build(self):
         import make_sky
         built = make_sky.page().encode("utf-8")
         got = (hashlib.sha256(built).hexdigest(), len(built))
-        print("sky page: %d bytes, sha256 %s (website at dec59c2b: %d bytes, %s)" % (got[1], got[0], WEBSITE_BUILT_SKY_BYTES, WEBSITE_BUILT_SKY_SHA256))
-        self.assertEqual(got, (WEBSITE_BUILT_SKY_SHA256, WEBSITE_BUILT_SKY_BYTES))
+        print("sky page: %d bytes, sha256 %s (recorded: %d bytes, %s)" % (got[1], got[0], BUILT_SKY_BYTES, BUILT_SKY_SHA256))
+        self.assertEqual(got, (BUILT_SKY_SHA256, BUILT_SKY_BYTES))
 
     def test_every_pinned_input_matches_its_provenance_line(self):
         text = read(PROVENANCE)
