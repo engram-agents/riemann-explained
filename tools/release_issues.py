@@ -41,8 +41,9 @@ CONTRACT (cases, prefix RI-; --selftest plants a small git repository with two t
  RI-LABEL     The label step of fixed-in-dev.yml, run with a stub `gh`: labels the named issues of this repository (any letter case of the repository), notices another repository's,
               goes red when one issue cannot be labelled while the others are still tried, passes on no trailer or a fenced example.
  RI-EMPTY     A range with no commit is an error (exit 2), not an empty list; a commit with no `(#N)` is counted and named; a PR number two commits carry is listed once.
- RI-WORKFLOWS The two workflows of .github/workflows/ exist, run only for pull requests into dev (no other trigger), name scripts that exist, and
-              never put a `${{ }}` expression into a shell line: it appears only as the whole value of a YAML key (an `env:` entry, `ref`, `with`).
+ RI-WORKFLOWS fixed-in-dev.yml (copied unchanged by every repository) exists, runs only for merged pull requests into dev, checks out base.ref, names this script, and
+              puts a `${{ }}` expression only as the whole value of a YAML key. Whatever workflow runs `release_issues.py check` (each repository writes its own)
+              runs for pull requests into dev and holds no `${{ }}` expression in the shell lines of its run block, up to the call.
 """
 
 import sys
@@ -329,17 +330,32 @@ def selftest():
         case("RI-TRAILER from the command line: the issue, one per line", tr.returncode == 0 and tr.stdout == "#4\n", (tr.returncode, tr.stdout))
         case("RI-CHECK a file that cannot be read is exit 2 with one line, not a pass", none.returncode == 2 and none.stdout == "" and "cannot read" in none.stderr, (none.returncode, none.stderr))
     here = Path(__file__).resolve().parent.parent / ".github" / "workflows"
-    for name, want in [("pr-checks.yml", "tools/release_issues.py"), ("fixed-in-dev.yml", "tools/release_issues.py")]:
-        p = here / name
-        text = p.read_text(encoding="utf-8") if p.is_file() else ""
-        case("RI-WORKFLOWS %s exists, runs for pull requests into dev only, and names an existing script" % name,
-             bool(text) and re.search(r"pull_request:\s*\n(?:.*\n)*?\s+branches:\s*\[dev\]", text) is not None and want in text and (here.parent.parent / want).is_file(), name)
-        bad = [l for l in text.splitlines() if "${{" in l and not re.match(r"\s+[A-Za-z_-]+:\s*\"?[\w-]*\$\{\{[^}]*\}\}\"?\s*$", l)]
-        case("RI-WORKFLOWS %s puts a ${{ }} expression only as the whole value of a YAML key, never into a shell line" % name, bool(text) and not bad, bad)
-        if name == "fixed-in-dev.yml":
-            case("RI-WORKFLOWS fixed-in-dev.yml checks out the tip of dev (base.ref), never the pull request's own commit, so it runs none of its code", re.search(r"^\s+ref:\s*\$\{\{\s*github\.event\.pull_request\.base\.ref\s*\}\}\s*$", text, re.MULTILINE) is not None, name)
-            case("RI-WORKFLOWS fixed-in-dev.yml acts only on a merged pull request, not on one closed without merging", "github.event.pull_request.merged == true" in text, name)
-        case("RI-WORKFLOWS %s has no trigger but pull_request" % name, bool(text) and re.search(r"^\s*(push|pull_request_target|workflow_dispatch|schedule|issue_comment):", text, re.MULTILINE) is None, name)
+    # The cells below name only what every repository that copies this file has: fixed-in-dev.yml (itself copied unchanged), and whichever
+    # workflow runs `release_issues.py check` (each repository writes its own; here pr-checks.yml, in engram a step of its own pr-checks.yml).
+    allwf = sorted(here.glob("*.yml")) if here.is_dir() else []
+    checkers = [(w, t) for w in allwf for t in [w.read_text(encoding="utf-8")] if "release_issues.py check" in t]
+    case("RI-WORKFLOWS some workflow runs `release_issues.py check`, runs for pull requests into dev, and the PR's text reaches it only through env: entries and files",
+         bool(checkers) and all(re.search(r"pull_request:\s*\n(?:.*\n)*?\s+branches:\s*\[dev\]", t) is not None and "tools/release_issues.py" in t and (here.parent.parent / "tools" / "release_issues.py").is_file()
+                                for w, t in checkers), [w.name for w, t in checkers])
+    shell_bad = []
+    for w, t in checkers:
+        ls = t.split("\n")
+        for n, l in enumerate(ls):
+            if "release_issues.py check" in l:
+                a = n
+                while a > 0 and not re.match(r"\s+run:", ls[a]):
+                    a -= 1
+                shell_bad += [x for x in ls[a:n + 1] if "${{" in x]      # the run: block holding the call, up to the call
+    case("RI-WORKFLOWS the shell lines that run `release_issues.py check` hold no ${{ }} expression", bool(checkers) and not shell_bad, shell_bad)
+    wf1 = here / "fixed-in-dev.yml"
+    text = wf1.read_text(encoding="utf-8") if wf1.is_file() else ""
+    case("RI-WORKFLOWS fixed-in-dev.yml exists, runs for pull requests into dev only, and names an existing script",
+         bool(text) and re.search(r"pull_request:\s*\n(?:.*\n)*?\s+branches:\s*\[dev\]", text) is not None and "tools/release_issues.py" in text and (here.parent.parent / "tools" / "release_issues.py").is_file(), "fixed-in-dev.yml")
+    bad = [l for l in text.splitlines() if "${{" in l and not re.match(r"\s+[A-Za-z_-]+:\s*\"?[\w-]*\$\{\{[^}]*\}\}\"?\s*$", l)]
+    case("RI-WORKFLOWS fixed-in-dev.yml puts a ${{ }} expression only as the whole value of a YAML key, never into a shell line", bool(text) and not bad, bad)
+    case("RI-WORKFLOWS fixed-in-dev.yml checks out the tip of dev (base.ref), never the pull request's own commit, so it runs none of its code", re.search(r"^\s+ref:\s*\$\{\{\s*github\.event\.pull_request\.base\.ref\s*\}\}\s*$", text, re.MULTILINE) is not None, "fixed-in-dev.yml")
+    case("RI-WORKFLOWS fixed-in-dev.yml acts only on a merged pull request, not on one closed without merging", "github.event.pull_request.merged == true" in text, "fixed-in-dev.yml")
+    case("RI-WORKFLOWS fixed-in-dev.yml has no trigger but pull_request", bool(text) and re.search(r"^\s*(push|pull_request_target|workflow_dispatch|schedule|issue_comment):", text, re.MULTILINE) is None, "fixed-in-dev.yml")
     # RI-LABEL: the label step of fixed-in-dev.yml, its `run:` block executed with a stub `gh` that only records its calls
     wf = here / "fixed-in-dev.yml"
     block = ""
