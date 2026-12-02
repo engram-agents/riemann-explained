@@ -17,13 +17,13 @@
 
 ## Proof
 1. Let `G` be the image of `f` under the main part minus the cross terms, and `Φ` the merged coefficient of `G` read modulo `w^(l+1)`; the slope `ρ` is positive. {lean lines 881-888}
-   1. At infinity, with `f` its own translate by `1`, puts `G` at level `l + c·α`, and `G` minus the image under the main part alone at level `l + c·α + 1/20`, for `σ = −ρ` and the pole weights. {lean lines 889-893}
+   1. At infinity, with `f` its own translate by `1`, put `G` at level `l + c·α`, and `G` minus the image under the main part alone at level `l + c·α + 1/20`, for `σ = −ρ` and the pole weights. {lean lines 889-893}
    2. There `X_i` and `Y_i` weigh the same: `c(X_i) + q ρ = c(Y_i)`. {lean lines 894-895}
-2. Modulo `w^(l+1)` the coefficient of `u^(q ν′)` is `f_α`; with this, `Φ` is not zero, its degree is at most `q ν′`, and it vanishes to order at least `ν` at every point `ι_i(r)`, `r ∈ W`. {lean lines 896-896}
+2. Modulo `w^(l+1)` the coefficient of `u^(q ν′)` is `f_α`, so `Φ` is not zero; by the levels, its degree is at most `q ν′` and it vanishes to order at least `ν` at every point `ι_i(r)`, `r ∈ W`. {lean lines 896-896}
    1. By the top coefficient and differences, the coefficient of `u^(q ν′)` in the merged coefficient of `G`, minus `f_α`, is that coefficient for the piece of step 1.1 at level `l + c·α + 1/20`, so divisible coefficients put `w^(l+1)` into it. {lean lines 897-900}
    2. So `Φ ≠ 0`, as `w^(l+1)` does not divide `f_α`. {lean lines 901-903}
    3. For `j > q ν′` divisible coefficients at level `l + c·α`, with `σ = −ρ`, put `w^(l+1)` into the coefficient of `u^j`, as `l + (j − q ν′) ρ > l`; so `deg Φ ≤ q ν′`. {lean lines 904-908}
-   4. For `r ∈ W` the translate of `f` by `S_r⁻¹` lies at level `l + c·α`, so at a finite point, the shift and divisible coefficients with `σ = ρ` make `u^ν` divide `Φ(u + ι_i(r))`, as `l + (ν − j) ρ > l` for `j < ν`. {lean lines 909-918}
+   4. For `r ∈ W` the translate of `f` by `S_r⁻¹` lies at level `l + c·α`, so at a finite point, the shift and divisible coefficients with `σ = ρ`, where `X_i`, `Y_i` weigh the same as `c(Y_i) − q ρ = c(X_i)`, make `u^ν` divide `Φ(u + ι_i(r))`, as `l + (ν − j) ρ > l` for `j < ν`. {lean lines 909-918}
    5. Stepanov's count for `W` and `ι_i` read modulo `w^(l+1)` gives `ν q ≤ deg Φ ≤ q ν′`. {lean lines 919-923}
 
 ## About this proof
