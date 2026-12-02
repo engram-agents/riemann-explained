@@ -24,7 +24,7 @@
     "7eda09c1e72eb9827f15fbe481a02e2308c26a1475b1aada0db5cbafc70599a7",
     "5e0c57f8d8dd6a73b5de06aefc9f62871b9366305854528ac518da8e415826bc"
   ],
-  "about": "507aff3e0033386d3af8ae60592b87a4dc6406ec2d20604311d6ec27d87f7d59",
+  "about": "66e36ef5353fa3c622d83b70756cd9b0c8c13d58a949f5a9fd6a3c00cba1a703",
   "statement": "Let `T` be a Selmer datum for `S₀` and `g₀` over `O`, with coordinates indexed by `n`, over a CM field `E` and a prime `ℓ`, `O` the integers of a finite extension of `ℚ_ℓ`, and `i` an index of the data; let `Q` be a set of tied primes for `S₀`, `V`, `W` and `L` with first prime `P₀` and data `ξ`, with `V_i(g)` exactly when `g` acts trivially on `T` modulo `ℓ^μ`, `μ < L` and `q ∣ ℓ^μ`. Then for some places `A_v` of `ℚ̄` over each finite place `v` of `E` and some finite set `R` of primes, the length of `T.tiedSelmer Q Q ξ i q` is at most that of `T.dualSelmer` for `A` and `R` plus `T.placesTerm`, in `ℕ ∪ {∞}`.",
   "statement_compared": {
     "by": "Borges",
