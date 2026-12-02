@@ -11,7 +11,7 @@
   "33797012e7ecfcbdf4e4800d5dcc71193443d5b766b544119105167062b3e199"
  ],
  "uses": [
-  "cc5145b0a1d7d9e642ed9c6fc9a436a7d357c60c2598f313b7beb33b059f2381",
+  "84649975919fa883ce99c1330c8bf3377ddb654e924bb0ac608e0cd4a0ac0871",
   "a6f6a4ca935342ce1cb42dad51483af73e27fb7d75b4f1803fb44e2a7b4db4a6",
   "e704cea608e97c517e78e094343548d8ae323bb93055e166195f16d43061baad",
   "8f9d0ff3604cd05d5495c92b311b2a6859cc4c8cb7699600ee057bbdba197610",
@@ -30,7 +30,7 @@
   "84b93822c83ab16dd6139631e6fbd5e8f6494e58a4f143bdd013c224f40d0a8f",
   "784dbb5292bbdb415f865be5030db9e50767dcc1e9042b96ab0b49da9de733ab"
  ],
- "about": "8677b7f34e4edc6ac2b1f16d57c5e468ffbb6ef7bcc906e129d76060865a41f8",
+ "about": "5dedad7c236978093b54bf4efd46a061063a4f889ef837cb5958eacf4db358b5",
  "statement": "Let `Ψ` be a chain datum for a twist `ϑ`, and `p` a prime, with the embedding `ιₚ : ℂ → ℂ_p`, prime to the norm `N(ϑ)` of the modulus `Q` of `ϑ`. Let `Λ` be a full mark: `p < x₁` is exceptional with `χ_K(p) ≠ 1`, and `Λ` is a set of primes above `p`, disjoint from its conjugate and induced by a-places, containing for each a-place its prime or that prime's conjugate. Let `Y` be the operator given by the product over `l ∈ Λ` of the Hecke operators at `l` scaled by `p^(A_l)`, `I` the module of source forms of gauge at most `1` over the ring `O_ι` of `p`-integral complex numbers, and `j_p = ⌈2 m f a/p⌉`. Then for every `φ` in `Y^m I + p^(j_p) I`, the composite lift of `φ` (the `m` lifts with the glued tensor of `Ψ` as data, restricted to `Y_m`) has gauge at most `p^(2 loss p − gain p)`.",
  "statement_compared": {
   "by": "Halley",
