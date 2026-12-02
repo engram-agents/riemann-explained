@@ -11,7 +11,7 @@
   "uses": [
     "168af46b2c4b72bc16a79c0a5f1484c4ddd627c86f82e97b974c2e36d66b0f8c",
     "2ea504e298d7a1e0e83a00c0141fe7e458ec4968ba069e6454b572c4c808ca0c",
-    "81028ce0969fecb52d6aae1ae7a13596dc594febcf4ee46aef779afc0bd59588",
+    "36bdd2dd787173ca450a4e5446d50390727fa9e6e446d59bd40c51b26ab6c5cd",
     "b455d34253c6f93da0a9beedb8eb849505d098b90293e6cb585024828b647d05",
     "92f52803fdaaeb9f53f9dcdc84f3ad6c21d51972e044eb79bb9f65a9bf82fc29",
     "2678c486bc146e77aede58989abc155ecafd3fc0be9edeaadd014d5604b8770b"
@@ -21,10 +21,10 @@
     "951d140f8c58b4a4780ebe8bb37b0cb7b164778c74bdbd1d1b233754ec3312a8"
   ],
   "about": "8d2f4f8f19f3c869978f96d1a34479641fcb3bf94857e70b7a748f169fef1443",
-  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ let Z(ϑ) = D.chainDeterminant ϑ, the Gram determinant det(u* u) of the chain map u on the target forms, and Z_j(ϑ) = D.liftDeterminant ϑ j, that of the j-th single lift for ϑ^j on the good forms in its domain; let 1 be the trivial twist. Then there is an integer g such that for every m-fold twist ϑ, Z(ϑ)/Z(1) = s(ϑ)^ν · ∏_{1 ≤ j ≤ m} (Z_j(ϑ)/Z_j(1)), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is real, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ, a product of t = D.t ratios of Hecke values of the quotient of the j-th and i-th lift characters at ϑ^(j−i).",
+  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ let Z(ϑ) = D.chainDeterminant ϑ, the Gram determinant det(u* u) of the chain map u on the target forms, and Z_j(ϑ) = D.liftDeterminant ϑ j, that of the j-th single lift for ϑ^j on the good forms in its domain; let 1 be the trivial twist. Then there is an integer g such that for every m-fold twist ϑ, Z(ϑ)/Z(1) = s(ϑ)^ν · ∏_{1 ≤ j ≤ m} (Z_j(ϑ)/Z_j(1)), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is real, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ, a product of t = D.t ratios of Hecke values of the quotient of the j-th and i-th untwisted lift characters at ϑ^(j−i).",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-02",
-    "sha256": "ba3a621d72a2ef37538f6a8c3e5682628af9798104b5638142f3e6d014f9cf2f"
+    "sha256": "e22a532b520b29f4df867829150a7501b775c2ce7e6b082bd28715f56e7ac62d"
   }
 }
