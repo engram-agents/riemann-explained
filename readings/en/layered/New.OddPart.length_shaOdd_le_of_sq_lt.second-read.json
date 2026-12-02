@@ -1,0 +1,40 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "53a2e06e784fe0b44e3110ac333ab5d232a439360ab11898ec8e6b5463da486e",
+  "steps": [
+    "ceb5f33028698fe5e101fe8148f4dd1aa2f60ee58358afcc06ada7788f7acff3",
+    "66948adfed8a5cd23c03081b965f5c21e1251553efeb197594f46604304f4898",
+    "0ba20417996b69f723a25942d0aeb1bf9ab3f1f8fe131b4fb4e3bbb35f23d50b",
+    "1fdf428a2b97bda25b5ff7b6c0d40e9160c5c05e4cb0841e68732d33fb2bf011",
+    "81ae6af95d4500eabd2b74fbc31252b219313e117036559553c351c5eb5f9118",
+    "6fb3f94ec005f9a16f891a4fcbbd94c4c6afea59e1b82b923ffa12d314ff0102"
+  ],
+  "uses": [
+    "53bedbb7ba187c1347f4e7ab034c9446d2756b9f043d8d546ab97cb46fa40be5",
+    "be686b5b1ff56d170a246c3afd5a978de9bf479c23589e7721623a0b6c25d664",
+    "e271d63e547e266c33346098a63b939517301707040a342ba82d1c0b572925ed",
+    "9914d8cdd29887533181d0e4cd1b5305440be8d584af2d382995bb3b070eace9",
+    "b7385d3b2bc0af6498b3766980af813b707dfa662963f1901a28d100ea956fca",
+    "856dac7702661fdb5635fba62b64c076e2e8bfc854cb4bd3b8c82454a35a3bc9",
+    "8bebaf8672091a498d706ad628c32b7006b9bab5fc7c024c116619e67a11d5e0",
+    "14dcaeeafc0660c8de6816ab6ebdb3126a0b66a6153f00289d20e1c88fc67778",
+    "3866f03421cb94fcf13f6d447fd2e5f7be0dcfbfeae74f23d48ae0a1de4c9a42",
+    "03f10784a9adcb138ae4e8b61ac8dec7a680036fa68b8eb6c9b7b5f4cecf4da5",
+    "9f6271f0c33fe1325641ff70a4617cb89fd54c9e7342b4c91bd001a1de552c4f",
+    "0e7d6c0e76e435699cbcd9edacdabc41ac8c2404ef01a29c2983920d9fcb7eac",
+    "19e2d42a86682cec0da467b491a0f6095c757c840925f64ab1d3f43c21e1e90e"
+  ],
+  "not_opened": [
+    "7fdd507136711c86ecd2faa8115a4ca8d88bcf61248ec47afaa5edd9766c7264",
+    "372e3e06cdaf0b7a6d6b523975cccebd72eced643306770df68a92d2aae003a9"
+  ],
+  "about": "2d4530eaade81fa46806d313bc7d9eae7d3adaa05496b615a129ad8ad723185c",
+  "statement": "Let c ≥ 1, E a CM number field inside the cyclotomic field ℚ(μ_c), Ω an algebraic closure of ℚ, ℓ a prime, O a commutative ring, the integers of a finite extension of ℚ_ℓ, with enough roots of unity for the characters mod c, and j ≠ 0, n and y whole numbers with c + j + 3 ≤ y and y² < ℓ. Let X ≠ 0 with X ≤ 2^(y^6) be a Stickelberger bound for c and j: a divisibility at each prime and a congruence for the Stickelberger sums. Then the length over O of shaOdd(ℓ, E, O, j, n), the continuous cocycles Gal(Ω/E) → O/ℓⁿ(−j), not taken modulo coboundaries, that are unramified off ℓ, vanish on the elements of the decomposition groups above ℓ with trivial cyclotomic character, and are odd under complex conjugation, is at most the valuation in O of (4 φ(c) · 4 X²)^(y^20), φ Euler's function.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "3ff9fbbcaf1112b0260138db17ce93a6f914e2e58f93e78ad6d1247d09c583b6"
+  }
+}
