@@ -1,0 +1,43 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "b6d5367b612c166321bbe4d8e3d0f6c1a57f38b9a744737d80dae77eb4c8e231",
+  "steps": [
+    "6a9194fbeda15cd2a64090422893e480d2df4377e382734c9a16ad9c7a91ae13",
+    "1154aa32735780b98d4828d96e8b9bae8b1cb45e3e82c037fda8bcf3e3f5760d",
+    "a6382b15d81386f806233f5989a7f5501f6b552d543a87707320159351686897",
+    "635d953d4c2bda17bbc0c23fc556b55c3c1d4c3131bc086a84575383d3af7a2a",
+    "467ff0bd3a30131796556492717d3dffc172415e37d742522448442393b8ac0a",
+    "baebfdc7d209c54c766dade6d0ac922bb2ea30e315eb02c5d29aee551e9bd374",
+    "5b609584db488761d8c4f28542ecd5f9144cc9508705d476bb9d6866f9b70a80",
+    "c8520f1682d4355bec9f082120fa97019871931ca65ed6f16691cdbe826d62da"
+  ],
+  "uses": [
+    "0b07ce574f51e2ab366d47299f1068988d75c38d2a1fe64e68643a35a7dae1db",
+    "3be8d75da55158d7870f5f3fa9ca36bcd43818f1101338bcd2d849bdb41cb5ec",
+    "3b9d0941f393ffd526a0dd691f3ad65d97da848758e04159166cf77159c82a0e",
+    "01b93a584116fbfd32f39b7551144440bc877a862ac96db398b931090e517975",
+    "db4619616c88e46883fddb38623f9004561469822d8176362b92f88292846f44",
+    "cedfc76adcb7c1c3bc6e7ac18ad957ca997b9ac1be348e9da00107cb539388cf",
+    "2979666a082585f96ea04842fb364cf9c8bdf7e5ae0af29a3881a5fa77e9dcd6",
+    "13d6677954d815d3e5e12c587f55bb58a470d78b4a85ec502c350189e59a9b7a",
+    "5685f816c52b8d5de383a36ebfae20966040b1a347861e05be1c41e0f05b27c3",
+    "63a6b33b1bb6a609629de9b83c3fd1568c86533318e940ec49f093b80dddc35a",
+    "ba452f94248e4c812897a8352398429287a83d0871725a0b315629e6a8b32852",
+    "e6d13ce5f66f48b5ab3fbe71994480921202fccd9a116f516da97810179740b7",
+    "a9f599c9e8fbbca963c70f6179fadd0b268d1368545822d3fede5b8819655ad5"
+  ],
+  "not_opened": [
+    "71dcf890781c91592b80ee1ad85eaedd609ad68d45a09297ed4e43150b804c15",
+    "cc3b67513a23e8a7adb53815b2fdd819df7316085a71d424e2b585bcf8eba2ef",
+    "e95fa7ec101ed64b740a1c1d0c5d376a09dd1796d2f3d7c854f2bdb13f998a43"
+  ],
+  "about": "0aa6a3e77762f216a8ed10bb6f60c33bef0c91df6c29007470322b3650c6f322",
+  "statement": "Fix a prime p and the standing structure CrysPeriodAlgebra on A_max: an A_inf-algebra, p-torsion-free and p-complete, with p dividing the image of ξ and p³ that of μ, and the images of τ and μ units in B_max. Let R be a commutative ring with O_C an R-algebra, and B a commutative R-algebra with units u_1, …, u_m such that R[X_1, …, X_m] → B, X_i ↦ u_i, is étale. Then the functor sending an O_C-algebra A to the R-algebra maps B → A has the crystalline comparison: restriction along crysThickening and testToPdReduction is bijective in every degree, from the cohomology of D ↦ Hom_R(B, D/𝔡(D)) on p-torsion-free p-complete A_max-algebras D, with coefficients B_max ⊗ D, to that of S ↦ Hom_R(B, S) on p-adic tests S, with coefficients B_max ⊗ D_S, D_S = crysThickening S.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "34602a1c171078efcb39958e7aa918ebec9a76a0ead971c1c39c70f40edfdaa3"
+  }
+}
