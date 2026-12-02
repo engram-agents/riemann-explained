@@ -1,0 +1,34 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "cf4ea134fda0c6eb9ee3dab95d4f382f25f0f11b7247e3e8d5551908b789350c",
+  "steps": [
+    "1c164d1f367e004719f5d27daf758493b49a8d398eb23291c4c1a2144c9d13f8",
+    "777b70f8e49753d775562c1c820d1a2e4c00048c1f023fdc8119b705f514cb06",
+    "9ae526795def63b9dc97af5f3d76eacf65a8e3ed5e8b9852f2662e35a197f5d9"
+  ],
+  "uses": [
+    "3442e763f19e5cde57800c8587ed6df39c36b8c8ff3d82aa631d15504bf7d5b8",
+    "329953c03255a50f347a588a733e694e7a9eab9859f9a8112004ac09bf841a8e",
+    "8ee8c8778e2fd125e7f713a284add7c0d58c1b713b2bef8bb8bf477b79d927e2",
+    "73f7d770fa3d2380f783a358e4b3ac9e8fecd7f1775d2e37240d6935baf94bfe",
+    "c04ac6a4ea0d67c54a87750309f915d6778f9c41075ed4f16240777992ffe632",
+    "4f46dc20ef7ea5a73fce30ef56fb040bd0c476b1f2211996d6ed4ef0b23cc87c",
+    "7fba5977b39ef53f77ea0704aa88eff066158d5f6aac439932a476252f2fa2e3",
+    "86ba76249913ebf12c6a76491edd42b3081183eaa3612723a6bf6a756470096a",
+    "de83f195faa10a254a8974007e0bd4f448b28e84356150e4c8dff94f25be9a28",
+    "bdcacdcf5a2ce47bd63e0130fa4fd34f9b879f5594943cbd4c175651f1680c00"
+  ],
+  "not_opened": [
+    "7eda09c1e72eb9827f15fbe481a02e2308c26a1475b1aada0db5cbafc70599a7",
+    "5e0c57f8d8dd6a73b5de06aefc9f62871b9366305854528ac518da8e415826bc"
+  ],
+  "about": "979c0741dd0cacbb1bd31537174375568a9afdb9e46acc99ec1628d5ec8725f4",
+  "statement": "Let `T` be a Selmer datum for `S₀` and `g₀` over `O`, with coordinates indexed by `n`, over a CM field `E` and a prime `ℓ`, `O` the integers of a finite extension of `ℚ_ℓ`, and `i` an index of the data; let `Q` be a set of tied primes for `S₀`, `V`, `W` and `L` with first prime `P₀` and data `ξ`, with `V_i(g)` exactly when `g` acts trivially on `T` modulo `ℓ^μ`, `μ < L` and `q ∣ ℓ^μ`. Then for some places `A_v` of `ℚ̄` over each finite place `v` of `E` and some finite set `R` of primes, the length of `T.tiedSelmer Q Q ξ i q` is at most that of `T.dualSelmer` for `A` and `R` plus `T.placesTerm`, in `ℕ ∪ {∞}`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "4720fa121d1f7d9e27e075b1e76d7a69eb1d606d423ac99ea8d4b61876d3ca0e"
+  }
+}
