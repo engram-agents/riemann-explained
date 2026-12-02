@@ -14,7 +14,7 @@
 7. `x^(ε/6)` is the square of `x^(ε/12)`, and a number at least `2` is at most its square less `1`. So `log x₁ ≥ x^(ε/6) − 1 ≥ x^(ε/12)`. {lean lines 86-89}
 
 ## About this proof
-This lemma draws from the existence of the data, in weaker and simpler form, the four facts that the bound at integers (1.4.64) uses. The existence theorem gives `log b ≤ x^ε + 1` and `log x₁ ≥ x^(ε/6) − 1`; this proof trades those additive `1`s for a factor `2` and a smaller exponent. The `1` next to `x^ε` is absorbed into a factor `2`, as `x^ε ≥ 1`. The `1` below `x^(ε/6)` is absorbed by halving the exponent to `ε/12`. The bound `√x ≤ m` is read off the interval of `m`.
+This lemma draws from the existence of the data and from the interval of `m` the four facts that the bound at integers (1.4.64) uses. The existence theorem gives `log b ≤ x^ε + 1` and `log x₁ ≥ x^(ε/6) − 1`; this proof trades those additive `1`s for a factor `2` and a smaller exponent. The `1` next to `x^ε` is absorbed into a factor `2`, as `x^ε ≥ 1`. The `1` below `x^(ε/6)` is absorbed by halving the exponent to `ε/12`. The bound `√x ≤ m` is read off the interval of `m`.
 
 A small example for the last trade: write `x^(ε/12)` as `2`; then `x^(ε/6) − 1 = 4 − 1 = 3 ≥ 2`. At `1.5` it fails, as `2.25 − 1 = 1.25 < 1.5`. A positive number is at most its square less `1` exactly from the golden ratio `(1 + √5)/2 ≈ 1.618` on, so step 1's threshold `2` is a round number above it. The threshold costs nothing here: `x^(ε/12) ≥ 2` holds for all large `x`, which is all the conclusion asks.
 
