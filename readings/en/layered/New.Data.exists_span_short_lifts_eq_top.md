@@ -1,5 +1,5 @@
 ## What this proof uses
-- Standing assumptions: data `D`, with the length `x` of the prime sum and the weight `b` at the `b`-places; the `m`-fold twists `ϑ`, the modulus of each with norm `N(ϑ)`; `ι_ϑ` the composite of the `m` lifts from `Y₀` to `Y_m` for `ϑ`.
+- Standing assumptions: data `D`, with the first scale `x` and the weight `b` at the `b`-places; the `m`-fold twists `ϑ`, the modulus of each with norm `N(ϑ)`; `ι_ϑ` the composite of the `m` lifts from `Y₀` to `Y_m` for `ϑ`.
 - The grid-level forms: the forms of level `J(𝔟)` on the space at the outer end of the half `true` of the last path, each `φ` with its algebraic form `A(φ)`.
 - Transport to `Y₀` (5.5.391): there are nonzero `c(ϑ)`, of absolute value the product of the turn ratios up to a norm power, a map `res` from the grid-level forms onto the forms of principal level on `Y₀`, and `s ≠ 0`, with the next two properties. {lean New.Data.exists_lowerChain_integral_and_weylNormSq_le}
 - Its integrality: if `A(φ)` has `p`-integral values at a prime `p` not dividing `N(ϑ)`, then `(c(ϑ)/c(1)) ι_ϑ(s res φ)` has `p`-integral values. {lean New.Data.exists_lowerChain_integral_and_weylNormSq_le}

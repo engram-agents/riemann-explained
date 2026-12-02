@@ -426,6 +426,16 @@
           "text": "Nm Q",
           "where": "New/Determinant/AuxiliaryForms/SpanningForms.lean:31",
           "note": "the module docstring of the spanning lemmas"
+        },
+        {
+          "text": "prime to the norm of the level of",
+          "where": "New/UpperBound/Divisibility/LocalDivisibility.lean:184",
+          "note": "also at 156, 219, 245 and 372; each lemma's hypothesis is p.Coprime ϑ.normQ (162, 191, 223, 256, 383)"
+        },
+        {
+          "text": "twist `ϑ` of level prime to `p`",
+          "where": "New/UpperBound/Divisibility/LocalDivisibility.lean:405",
+          "note": "also at 490 and Reduction/ShortAndEnough.lean:303, whose line 301 writes 'whose level ϑ.normQ is prime to l'; the hypotheses are p.Coprime ϑ.normQ (412, 508; ShortAndEnough 307)"
         }
       ],
       "collisions": []
@@ -658,6 +668,13 @@
       "to": "d_T",
       "status": "fixed",
       "note": "the readings now write the row's symbol (branch halley/notation-targetdim-dT); a power is written ^(d_T). Found by Borges's survey (11 readings) and Halley's read of the dimension lines of the other readings that use d (2 more). check_notation does not check what a reading's symbol means, so a reader finds this class, not the check."
+    },
+    {
+      "what": "'prime to the level of ϑ' and 'twist of level prime to p', the source's phrasings, for the row's N(ϑ)",
+      "where": "New.Data.IsWeakChainDatum.gaugeLe_restrictedChain_collisionSum, New.Data.exists_colengthDvd_gaugeLe_compositeLift, New.Data.exists_err_gaugeLe_compositeLift, New.Data.indexLe_normalizedPoincare, New.star_inequality",
+      "to": "N(ϑ), or 'whose modulus has norm prime to p'",
+      "status": "fixed by riemann PR 523 and PR 524",
+      "note": "in the readings the level is N, and M is the principal level; the hypothesis is coprimality to normQ. Found by the PR 520 reviewer fairy's round 1 and the PR 523 reviewer fairy's class sweep."
     }
   ]
 }

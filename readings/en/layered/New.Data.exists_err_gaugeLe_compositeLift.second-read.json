@@ -1,7 +1,7 @@
 {
   "by": "Borges",
   "second_read_by": "Halley",
-  "date": "2026-11-30",
+  "date": "2026-12-02",
   "order": "2b392938f27ab386d574e5c9990154da496d7bd44b9fbec641194366244aa5e3",
   "steps": [
     "ef6f3e8e822c6f3d497772a133a2db9fbc94d68b08514996cc964ff0b134dcdc",
@@ -14,7 +14,7 @@
     "0c505491e57918b594c2767f95647a5ed77b8000563421d5aa47c5ab01fddc17",
     "83017c268463ef3ad432fcd9e6dd9920988cb97d848d514aa43b151906c2b41d",
     "9d4bd155ed853f458377d5a3053160018337f14b6ed4762208964147bfe03ab7",
-    "06310557063c648b7874c1940024fc7aea7206ad781e961122b443515ed3923a",
+    "1ab507fdfcc8b67f12efad618467b87cc289ffee1f0cec078dd628933c82a0d8",
     "2ca72df338ae658dbc7fbffaaf4d4d107eef699c0294f6242830195a4fad7465",
     "b56993371285a479646dd336d8bda5cb995e6d66cf45c7417da31bd7ccae61f4",
     "d2ab25c6b318fee1ae76dc5c48110fdd332a78a0ae291b4a937d7d041e4268d7",
@@ -37,7 +37,12 @@
     "7585775346bf4e52fc4375f1933411aafb21fadf8815b22cc3ba76d9f54cc341",
     "803abd0fe03388e20c7287ab284701ad3159d0cf3926a0c39c67d381154dcfe5"
   ],
-  "about": "9189a27af8748c1ae6e83a922bf156f008d275ddbabf82e01b7d645db986cf40",
+  "about": "cceb6ca3400299d1055cb3837e5dd05038784f334886a8725b408de20355e3d8",
   "final_read": "Kepler, for understandability; the comparison with the Lean is the second reader's (Halley)",
-  "statement": "There are errors err(p) ≥ 0, vanishing at every prime p other than the level N that is split in ℚ(√−d) or at least x₁, with every finite sum of err(p) log p at most the error unit, such that at every prime p and every embedding of ℂ in ℂ_p the integral ramified source forms have a submodule of index dividing p^l, with l at most err(p) times the dimension of the source forms, on which the composite lift has p-adic valuation at least gain(p) − err(p) for every twist of level prime to p and every chain datum."
+  "statement": "There are errors err(p) ≥ 0, vanishing at every prime p other than the level N that is split in ℚ(√−d) or at least x₁, with every finite sum of err(p) log p at most the error unit, such that at every prime p and every embedding of ℂ in ℂ_p the integral ramified source forms have a submodule of index dividing p^l, with l at most err(p) times the dimension of the source forms, on which the composite lift has p-adic valuation at least gain(p) − err(p) for every twist whose modulus has norm prime to p and every chain datum.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "c90dc9612c0ce3f8b9ec728895fc3909ecb60e15412a45982d495d8a21bbd265"
+  }
 }
