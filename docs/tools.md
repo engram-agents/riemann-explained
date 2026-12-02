@@ -332,8 +332,10 @@ module's file and line. No option turns this off.
 closest source is commit `ea000790c626` on the branch `origin/luria/marks`, which is not on main. There the assembly
 differs from the website's file in two comment lines only. In the source, each of those lines holds a short reference
 in parentheses that the website's file does not have. The tool does not remove it. So do not expect the tool to give
-the website's current file. The first line of its output is the website's own and names `build_bundle.py`; no commit
-here has a script of that name in its tree. Newer modules give a different file, because the modules have changed.
+the website's current file. The first line of what the tool writes names the tool itself, `tools/bundle_modules.py`. The
+website's older copy has a first line that names `build_bundle.py`; no commit here has a script of that name in its
+tree. The self-test's HIST case puts that old line back before it compares. Newer modules give a different file, because
+the modules have changed.
 
 `python3 -I -B tools/bundle_modules.py --selftest` runs the planted cases. It also builds the seven modules from the
 closest commit with `git show` and compares the result with a recorded SHA-256. Those old modules hold the refused
