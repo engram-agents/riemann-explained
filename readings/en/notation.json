@@ -651,6 +651,13 @@
       "to": "res",
       "status": "fixed",
       "note": "the readings now write the row's symbol (branch borges/reading-fixes-1)"
+    },
+    {
+      "what": "ν, an unregistered synonym, and the reserved d (the prime of New.Parameters) for the dimension of the target forms (targetDim)",
+      "where": "ν in the 5 chain readings New.Data.exists_chainDeterminant_eq_pow_mul_prod_liftDeterminant, exists_chainDeterminant_one_div_eq, exists_chainDeterminant_pos_and_div_chainDeterminant_one_eq, exists_div_chainDeterminant_one_eq, heightLe_chainDeterminant_one_div; d in New.Data.heightLe_liftDeterminant_ratio, enough_forms, isSpread_goodPoincare, indexLe_normalizedPoincare, span_short_integralRamified_eq_top, exists_hasSmallRatios_heightLe_liftDeterminant_div, integral_forms_long and New.star_inequality",
+      "to": "d_T",
+      "status": "fixed",
+      "note": "the readings now write the row's symbol (branch halley/notation-targetdim-dT); a power is written ^(d_T). Found by Borges's survey (11 readings) and Halley's read of the dimension lines of the other readings that use d (2 more). check_notation does not check what a reading's symbol means, so a reader finds this class, not the check."
     }
   ]
 }

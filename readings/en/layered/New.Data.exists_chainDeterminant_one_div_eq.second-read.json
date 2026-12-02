@@ -2,27 +2,27 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-02",
-  "order": "a9d50fe1efb018e79182a6bdb145631b7eb734af63c91ad81869ca05a3d3ac93",
+  "order": "89b0e2e27921febda04ac1bb5000cd6d8fead4ad7b16bf15d4f3ca5298a4d61d",
   "steps": [
     "492b9deaa65e2bb0d2f24cb3483f90406c79da46adda161a757849118b9ecc18",
-    "cd6a184a0b7c41c3218a5831108fd38a506fb1bcf23fd6b3c0c3fc470e73fbc8"
+    "0de1dfa7c0a2c76352cc09917e4c87330b2905939f439eefbb0b626fc15a276e"
   ],
   "uses": [
-    "481f91fbc84933c6890d47e1dc9b2b3e15291f9bd4cfafad36308e7cb3c12ded",
+    "03dbac37d855b894b10aee04b96f66c0ac38dc3387560cdd2978429c89d590f6",
     "33f593aa69a13dc4884047879745a76eb813d24f37f22dc917f43cf6811f4331",
     "36bdd2dd787173ca450a4e5446d50390727fa9e6e446d59bd40c51b26ab6c5cd",
-    "be35c196e8bd33e6d4208f463987eff3ead250c4b78de7ae0babb69909346c9e",
-    "f5d8b842226c62f767109c1dd8846625cd4ec968b27c9db4c11d4f4bbf14be6e"
+    "5548439fc59822c1bbac9f1f95bc619ccde59324cbb246ea978d0c1c2946939d",
+    "4a60548d7b4fb61984e27f90ec7dea33d7f1abf5dc83c37a88b98bd2b22a6a8a"
   ],
   "not_opened": [
     "a28815a88d0a110bc670e21061301b3270f7a74f849a4a1736bad5eb9fccb24a",
     "951d140f8c58b4a4780ebe8bb37b0cb7b164778c74bdbd1d1b233754ec3312a8"
   ],
-  "about": "9bd6142e3b740b218105c417fe66f23e780829916c9dd40c7683673518ae21bc",
-  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ let Z(ϑ) = D.chainDeterminant ϑ, the Gram determinant det(u* u) of the chain map u on the target forms, and Z_j(ϑ) = D.liftDeterminant ϑ j, that of the j-th single lift for ϑ^j on the good forms on the hermitian space W_j = D.spaceW j; let 1 be the trivial twist. Then there is an integer g such that for every m-fold twist ϑ, Z(1)/Z(ϑ) = (s(ϑ)⁻¹)^ν · ∏_{1 ≤ j ≤ m} Z_j(1)/Z_j(ϑ), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is a real number, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ, a product of t = D.t ratios of Hecke values of the quotient of the j-th and i-th untwisted lift characters at ϑ^(j−i).",
+  "about": "e545b134e3ae6629e2074ddb965ded5f2edd37a8e625631872d2f9665655585d",
+  "statement": "Let D be data with m = D.m lifts and d_T = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ let Z(ϑ) = D.chainDeterminant ϑ, the Gram determinant det(u* u) of the chain map u on the target forms, and Z_j(ϑ) = D.liftDeterminant ϑ j, that of the j-th single lift for ϑ^j on the good forms on the hermitian space W_j = D.spaceW j; let 1 be the trivial twist. Then there is an integer g such that for every m-fold twist ϑ, Z(1)/Z(ϑ) = (s(ϑ)⁻¹)^(d_T) · ∏_{1 ≤ j ≤ m} Z_j(1)/Z_j(ϑ), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is a real number, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ, a product of t = D.t ratios of Hecke values of the quotient of the j-th and i-th untwisted lift characters at ϑ^(j−i).",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-02",
-    "sha256": "0c0c1079a1072a4d9cbb2d0d5f02a26cb93533bd8c63b93e8370f96f3e6bb31f"
+    "sha256": "b906849c4f1d20b8324ac068acc1ef1018b6abfeb19f2d248922af48d7053a79"
   }
 }
