@@ -1,0 +1,48 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "a95c77a81f614d21b58e8a350f717c5dffb8889f647c195c335dc7c6cf58fd97",
+  "steps": [
+    "35b5103b9f986e649dc1514390cebf3a6097ec2a41e1ef36c1da8738d472e20e",
+    "41a33503f3e1685850e3f0d30a9c91461f0bcd4502c8099062d58506f33f7cf9",
+    "810915bcc446d77ab732a3002049b4c416e4da160dda62b69ffe344b4ded4e5f",
+    "30c5f2b1fa970aebf7498366d3143302858da644f859395e9c087d3b8f17bb44",
+    "818e75b4224263e2fdb4b994682380e3206e7c2b0a867e428ceeb259a0f753a4",
+    "1d68f3319520f8de4c86ad78ab7f201b865ce62d188a7081083118bc1b7223a4",
+    "da05a6afac2f846b08273c97068b87bbeb0e611d642a50f6c6843dcf800137e5",
+    "a521dbb7fb4c558bae877bcf102ec3ef887b6bbbd7da964e4e31ad9dfd7c7c54"
+  ],
+  "uses": [
+    "863b4e8a0751bc48a31305f5f04efc5f9d158253a3a89a9cf8a9bbe4dcacfd67",
+    "a887fef5e9ed32c934e84cb42adb3e7a01ea8e1ff59a57284ee12e36e30e75b9",
+    "a6f6a4ca935342ce1cb42dad51483af73e27fb7d75b4f1803fb44e2a7b4db4a6",
+    "57904973a64d9188bb4605fd992a9852d5c6c92f7aba6731eab01fbe1a5a97c1",
+    "58c581d076eaba950732452b8797321bb81d996436eb82e0eccf01a67db7d885",
+    "2a844d275012d0ee5085854464683bf4ac08d16c117df078e3874f020e78dc7e",
+    "7536a7e01e83969fa7e958b81e14dec4551f3211021f80aa4eb638c9689d7764",
+    "702588c121623cbbb8a787ce558820904e2ac1d0e929c1d1c09e4161b916f03f",
+    "e3de466723c8551755e1f054f03c0c71ef90bc5b0779f5f4c76ca764b852c7e1",
+    "f1fd2bc5c5c3555043b474f64be33fee439d8a6a9a3ea390e8c6171bb7e5d849",
+    "909637cf19bd40e0819f3fd067a5a60cff787edf1a3082f1e2c173dd39b78ded",
+    "ee11cc85bcfdc3a3d7233caaebff62e9d7213cb15dbe3b3b1a76212b54072750",
+    "ef807ddeb1ac735e0b9f0d00a57348bd9ca4da4787a596cef421348a921b6fef",
+    "54e14638100700b584a89de3dfa39e467788444b95310e22b4ccf26002a73e16",
+    "4e8f708dbe7059a871c3f35d03d3dce5ac24f94c41f348d5e9fde0e23f03962b",
+    "250f0aee171e5d80f740b0d6e4de11e1e28174efbdbfef2c28270e6b404176c6",
+    "b8c940d3da54a78931d9d2cf18af997cf22342b06eff331782f59e82ea55aeba",
+    "af41a94d927951b3e4e93af96b0bfa2ad0d96f4cdefea958142c1208256e903b",
+    "dad24bf8bff09715da8bd073a681d419e298f12c280535d01f5e96baf389d971"
+  ],
+  "not_opened": [
+    "45c0043730dbee926cf129c5280dedd665016b7a747d0ef22b42695c703e497f",
+    "8fa918679bca11e0fe6897b36a3139c05522bd8c80e8a055e49a93770fa7c93a"
+  ],
+  "about": "af28a293cd818236abc0331c27ec559deb02b6ec55cf2ecb9c460d63cba70e51",
+  "statement": "Let `Ψ` be a weak chain datum for a twist `ϑ`, and `p` a prime, with the embedding `ιₚ : ℂ → ℂ_p`, prime to the norm `N(ϑ)` of the modulus `Q` of `ϑ`. Let `Λ` be a full mark: `p < x₁` is exceptional with `χ_K(p) ≠ 1`, and `Λ` is a set of primes above `p`, disjoint from its conjugate and induced by a-places, containing for each a-place its prime or that prime's conjugate. Let `Y` be the operator given by the product over `l ∈ Λ` of the Hecke operators at `l` of index `𝔯`, the least integer with `m ≤ p^𝔯`, scaled by `p^(A_l)`, where `A_l` is `a` times the number of a-places inducing `l`. Then for every source form `v` of gauge at most `1`, the image of `Y^m v` under the combination of the chains of `m` theta lifts given by `Ψ`, restricted to `Y_m`, has gauge at most `p^(2 loss p − gain p)`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "cca7cecd59760bacec40d2b1407c326de3ed0675a018f40eb3c5ad3f43d32d1d"
+  }
+}
