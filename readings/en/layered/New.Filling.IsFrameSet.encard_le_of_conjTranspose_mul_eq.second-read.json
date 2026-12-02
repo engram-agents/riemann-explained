@@ -1,0 +1,44 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "b960907c7d3f283871587b726d1e852947180bd7eba32c1f2570737c2de8957a",
+  "steps": [
+    "53cc49e0bdf4cd3791c6771dc09d9afdb9af0bf3d689dd678dc44ca8bbdbff37",
+    "c7f7dcb8a6d13516ebb9873c3179ab115e09d657aa2191518e082846dedb3a4c",
+    "3bade7a756fe508a2c1e7db7f4bda25ccc58cd92a0b7600aed7e6281dc97f845",
+    "e6b9f55d0aa27054eba088f9b4b0807f6cd49114c469aff97228c208a132a19a",
+    "e9c39cc8f5a45ca896408c72396cacc68a5703874b7503e5d0b39d04f31081b3",
+    "9d9ce11d2b3d578f32423fce01026260408dd1bc8e70848e0f030959f127e930",
+    "4b62388a2c8f902609b90e0bb1c0b4cb9da280bc400b3121d504a1898bdabbc6",
+    "e2583f52d88a13b35d954ab75bdf59893647862d84134511deef00c808a4466e",
+    "67c28b5a51b623f6e7710be90b3e07a31984a175ba4025eba5522778c143eca7",
+    "eda900d4824f9fb6a42b5d77d6a8c4bcee3bf28c23bad91cd03bb720a36af194"
+  ],
+  "uses": [
+    "38465ec6a907c9c5c72c718dc0a7e45307300d731ecf2a8b4119f8fe30669b66",
+    "82eb73dfc1147d90ba67d98b2c2ee3c5b22be99520e06e29ba53475e41e8f489",
+    "a31a178297e9f3eb884f6046c5411e139c0116177269a35da7a3d7b99faae7f8",
+    "fd5b5ddb915f8789f15c5ca1096c457ccf6cc1dcd242db9cd1a06cfef0405f39",
+    "811725457ca8a54331776674d59e3d842a9328be60d3c0a862ac11f3d6406580",
+    "177d0ba030ba95aea94d464afd77dbbecf60dd236e69c81bdce0dcc7206978f8",
+    "783024e9230266d7085f5fbc7939cb1aa77ad86dd6fe0a45fed6bbe66d0331d5",
+    "b177f2d54899cb931eee24922b632d5166127bcb561feb01c506c74122c2137f",
+    "79509060d444b696075f7469629b26fecf347e51289fe2045b6842a66fce15de",
+    "2e52fb9ac501bd9b3807bf33a4d9ff06fee1f3623e70463e1603b79229404fda",
+    "d5420d5e50f6c02de430571a2b48c5d82b6d10354c26af063f075a7ad107d5a3",
+    "85d8dc91484007b07e07aa3611be882b46bb4828e8cdfa5e9e43ab661a3cf59b",
+    "f23c3d31f8520886d4c467ce5f5d2cfe9ce31a0028e1ad8c0d72ae350151d2a1"
+  ],
+  "about": "416950c2f26c31aa596f6ffcff929b77d788044427bbebfe81767f1279c88170",
+  "not_opened": [
+    "50306241602ba373595e13a0b69e4c93e7207ff20f0887fa0f46f59e13bf25ed",
+    "3f8aab7eb64e7e5bbb16dfdbefe291061fda453822e8405160485e62f2ea5eaf"
+  ],
+  "statement": "Let `E` be a CM field with a primitive 5040th root of unity and `B` a frame set for the class `c` of admissible filling data `S` over `E`: near terms whose frames differ modulo moves in `U⁰_c`. Let all its terms have cell rank `j` and matrix of products `Z`, let `γ₁ ∈ B`, let `y` over `E` have `r` independent columns with `r + l = k`, the rank of `X₀`, and let moves `u_γ ∈ U⁰_c` make every `F(u_γ γ)ᴴ y` equal to `F(u_{γ₁} γ₁)ᴴ y`, `F` the part of the frame in `X₀`. Let `μ = M` times the leading minor of order `j` of `Z` and `μ′ = S.frameModulus j Z`, as ideles. Then `B` has at most `[μ]^(l n) b^(366 n⁴ f) [μ′]^(n ϱ)` terms, where `[·]` is the generalised index, `b = S.b`, `n = ϱ + 1` and `f` the number of infinite places of `E`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "29629ccba5e96ac264b8b9adaa610143169d1ef05a798b1ef3fb8b388f0c5b6e"
+  }
+}
