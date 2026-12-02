@@ -1,0 +1,54 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "691f4a46ce7cd0a1bed6fbb319642817b80bfc0d881aff2a337d93102eb3404b",
+  "steps": [
+    "08d48e625fa92b656651e6ae5d1bab44aee66ea4720452fb73d8ceea95839c59",
+    "7afe6d3d7fb4bf14cd333b7841ebd4adbed2413bc9fbf59d37cf643fa7080d49",
+    "d71fdb1ef4569630a2e6362d8efa50a6ebf6913889fcc23a13342a9abff8eb38",
+    "d2c9032c402a46bab0a9ce6fba328127b42bb3968e2940b7413fd962155b0e8a",
+    "1bc480ed42389f9aff1906aabfe539ea0ea1bec61d0d8025e1a1fd3c9f761526",
+    "d96fe45a6c275d59f074b1eb54af5382578c6403d45f973e0aceb80ae0f3a0f5",
+    "2bc70bb6d0bc41273ed44e8062e1d2a19ecae92809740db4d35bdd597e3f0ddf"
+  ],
+  "uses": [
+    "d4c2ba66df2594617dafb51f170b7a87b1eb5749c8e3d9d33126e0204af8ce07",
+    "f89ae764e60727a7e476c87f115d70a9d7e415a84b02abfb5ed9f8d18d836b20",
+    "793fca0f5f5d8fecd265da845e2f609df3c259aeb466d1b6f7338a042318d17e",
+    "9c53f7537b965bd83a31fda73ac26d7ab53396e769448c9854e46427441ddcb1",
+    "3659e0b9eeadab07dd0c5b76978009527b0fda84586215b5a940b5e2fe2f8252",
+    "0fd2b3cd04f7b8bb446ea5e30d2ea0ca4bfb74da4ba72c78515f66b2d2eaa4fa",
+    "edff7a888870e79a8c4831af8edcbdb01c2a1460c0e9803abcf82adc9c7ada3e",
+    "c483e5adfc03fb37d0d214b93441932c4532fea8eb8dda68122c4ba78294687d",
+    "fb66f99f6b572ddcc1f2d7354e0d4b34e89e90006cfdcabfb22a447d10ebb3c5",
+    "2dc77575ba0961a443db6f7d2eb86ae3425432335c3a00c5b71d3562310abba3",
+    "d6c5a860126316bf9fd022193ddbe02fd4389aa9c437fbf18b933286229b5be7",
+    "77f14b6912efb1f7d76ce8eee8f97eea54c47ae8e383bd0bfe02f496d94f34d2",
+    "49b0150cec57eba7fa8ab4c458bdfc15078ae05cbaf1ea7133ce629fad5fbf84",
+    "27ea377c352bf27a83df77c75141fe3f7e46bc5d14ac8098cecc79332829681a",
+    "980a6f79eba4e7041dfb0123cc17da08e551c8eae804a64da06e2f36beccaf08",
+    "dae1af762f635539d2953f9ad94fd38428035c54528ae167adeed5c59e98c2bd",
+    "222841a053a900e796edbf8fc5e09160035459e6ec932d445a1d4078d8c30dfa",
+    "6d8c672902d187ec5b2bfd9a4cbcda81afa3d2b317a18ba0b3063a75843ec7db",
+    "b172248d8034067bb584d17d12d6aec0e8aa95cd461d70fc6c83e62d8b5e12bd",
+    "cbd28447ceb2f7e1bf614bba507e494811a1fba7c5448f29739c280d1d34e390",
+    "1212132edeb79a5358036408994e2d291c726d69c8fef47cdb2181f5657e8d56",
+    "8be18f177bdf2d141f170705cb3938c12917cc836df9c9a4897a6d7bbeedfd86",
+    "2574ffceb09db445223cdc6e80cac20132652101e5503855cf5c8355947367d7",
+    "f1f61bed22ddfe4166c14bb1102cfd9a0efbf8a32e9747af61c4e23257d12e93",
+    "88dab2d59eda80f804d72cadbde05093822c9aaf12f2046a48f0ecc882250d37",
+    "ace0b45f034b0e86a2487851412243956bf8cd6e2b3499f29c5f5c8e69a8bdb9"
+  ],
+  "not_opened": [
+    "00cd8b24a239b697370092c84169ed6f92108954aca069d3de1f3f89e95e3947",
+    "efe032e2406f4b56452c7d19bb76444e7a52a4614beafb2d25cfead43763cbd1"
+  ],
+  "about": "e3596cead31f2182a9513af6c7510933d8b911ab643dcc03d15b2baab6680aa7",
+  "statement": "Let c ≥ 1, j ≠ 0 and n be whole numbers, ℓ > c + j + 3 a prime, O a commutative ring, the integers of a finite extension of ℚ_ℓ, and ψ an odd character mod c with values in O: (cyc^j ψ)(τ) = −1, with cyc the ℓ-adic cyclotomic character, τ a chosen complex conjugation and Ω an algebraic closure of ℚ. Let X ≠ 0 be a Stickelberger bound for c and j (a divisibility at each prime, a congruence for the Stickelberger sums). Then some v_ℓ(X) + 1 elements of Gal(Ω/ℚ), v_ℓ(X) the exponent of ℓ in X, detect the component of ψ: only 0 in it vanishes at all of them. It consists of the locally constant cocycles Gal(Ω/ℚ) → O/ℓⁿ for (cyc^j ψ)⁻¹ that vanish at τ and at the elements fixing μ_c in an inertia group at a place prime to ℓ or in a decomposition group above ℓ with trivial cyclotomic character.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "242b4aeca41e45273efdef02d84b31e28319a7edf4ca86c29ff9e048fb210c2a"
+  }
+}
