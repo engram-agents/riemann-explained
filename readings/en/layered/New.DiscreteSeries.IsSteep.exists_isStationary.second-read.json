@@ -24,9 +24,9 @@
     "ad7c5096ab5931bceae7fa87f52fd1804b7a51747ef04254a00a3629d1d1c130",
     "dbd1e66d267561f18f4631fe45cddb1f07bc6a7e9cf30fe80791c3454fbf3ddf",
     "db2519bd2a1e870d7e728831a0bd34c97c502e5c9ae6c6034e3f552e2a03aeb4",
-    "79a05e50b517b4186281655b9482d4c599a6fc82c9c45d27c5d72fce9e380533",
+    "b19c75cc015c0e3cff2d5c1131f605c9eecb5cae708ebc0d991827d952f7a238",
     "bc6752a9710a8557d5c024b5326add59fbdb5fa935db2f15027346d5e708da8e",
-    "7cc7d145ee50ac1037d6b5def3e8a5dbc274850806c8ab6a86a29b724d0b189c",
+    "d678d99089c00c9dfe1619a02be2ddd4b8743ab7238e588d6981628e0dac2714",
     "8c0cbef3166208885c429784579844a2d439c4fb656545d22479d93b24b8021a",
     "1dd49bf08e24b2b7429a80329224566ece57692864736cf0eea0af5d87e9d0a6",
     "e8eb0225bb88d72b5f8dfe3f74b3d90a9d7fdb8fa9d0a97e30f01b16be65636e",
@@ -40,10 +40,10 @@
     "51f1a1f4da45723822acc376d9202cec0853c11953713058b9413865bce9f952",
     "21e13d93ce8494c2286002d675bc1214641073eacf94675240eb8723107261e2"
   ],
-  "statement": "Let `l` and `k` be doubled Harish-Chandra parameters for the signs `ε` on `n` and `η` on `m`, with weights `μ`, `μ′` of their lowest `K`-types. Let `L = L′ + 2 j₀ − 1`, with bijections `σ` of `X` plus `L` indices with `n` and `σ′` of `X` plus `L′` indices with `m`. Let `l` be steep for `σ` and a real `B ≥ 1`. Through `σ′`, let `η` be `+1` and `μ′` be `0` on `X`, and on the other `L′` coordinates let `η` be `+, −, …` and `μ′` increase strictly within `[0, B′]`, where `B′ ≥ 0`. Then there is a stationary position `(v, i₀)` of `U(η)` in `U(ε)` for `l`, `k`, `σ`, `σ′` with `j₀` vectors, `v_(j₀)` has norm `(−1)^(L′)`, and the entries of `v`, of `i₀` and of `μ^r v₁` for `r ≤ 2 j₀ − 2` have modulus at most `(3B + B′)^L`.",
+  "statement": "Let `l` and `k` be doubled Harish-Chandra parameters for the signs `ε` on `n` and `η` on `m`, with weights `μ`, `μ′` of their lowest `K`-types. Let `j₀ ≥ 1` and `L = L′ + 2 j₀ − 1`, with bijections `σ` of `X` plus `L` indices with `n` and `σ′` of `X` plus `L′` indices with `m`. Let `l` be steep for `σ` and a real `B ≥ 1`. Through `σ′`, let `η` be `+1` and `μ′` be `0` on `X`, and on the other `L′` coordinates let `η` be `+, −, …` and `μ′` increase strictly within `[0, B′]`, where `B′ ≥ 0`. Then there is a stationary position `(v, i₀)` of `U(η)` in `U(ε)` for `l`, `k`, `σ`, `σ′` with `j₀` vectors, `v_(j₀)` has norm `(−1)^(L′)`, and the entries of `v`, of `i₀` and of `μ^r v₁` for `r ≤ 2 j₀ − 2` have modulus at most `(3B + B′)^L`.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-02",
-    "sha256": "3f8bb327798ed35f672d8727c9de3824bd36c6f19fd7746c433b120d28465db3"
+    "sha256": "a4d5dce3c1e794685793eab9c66d6588fce77adb8f5bbe4ca4bb3bfc96271a6a"
   }
 }
