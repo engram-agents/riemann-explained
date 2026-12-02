@@ -1,0 +1,36 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "f3c9d02b8e80cd10fa0e36ba1b2d31aa03adf498015c6d5dac4678285778e4e5",
+  "steps": [
+    "94cbf9f5b3c0b0b078113dc546e0cae886bcbf809a15f4a85b0e54252f935b74",
+    "aab8bc48aa333ff93ebcd40935ce4eef31f85708dfcbbb88cf370c5522cc90ad",
+    "cd703da0cb368460bf0aeace08b2a77c8efff3283362070a71f7ebbb75e7de31",
+    "e9b30dd1bded98978fe9e1282f0ebcd5850fb9f733d2c7b3a91faaac43d1580d",
+    "7a56426614ef7abca6ef05b1f72daac4a696546032aaddadf53bda9dca345ff4"
+  ],
+  "uses": [
+    "889ff3620a8262aba6a077c1b186a6c7dca3155a0c4c6c6a66ec156116a8cd74",
+    "da927935b1226b5a66149e3c169b82ea9a121e589c83a36db9efcb68b423222a",
+    "70560be0a45fa0db39054cf6ebe7a10e7e40feb5b42bd81210cc132f9b891551",
+    "9af3a37820ca7f2d17f2b19a1483bacf66b33799760e79ab2bd70180b2f3c63a",
+    "8a7554b3a5ff23cf32a8a1bb7d3232b647659b75882fbe178201ae79495ab6aa",
+    "c2f816a088ae8e04d308265063193da3a003699693586fdfd93500752e80d426",
+    "5c832dbf9dc92f8b405be3e0d63159030ac8ca03c02ebf532bc96e91a3bf8c34",
+    "b76fbae7c52544c11409f96a244e291944f7ba2debf4e398e58392d6bca9f2cc",
+    "52461e432fec013d58ca482aed56c8ad646918e787f49853817355ac1d562574",
+    "5b66af0eb027e4dd4569c36078acff6ec54d6b512879c8a2e48115b08008409a"
+  ],
+  "not_opened": [
+    "e26a22b0cbee6b8f1495c65a3c2c0b56811a19a4babb7ad18207d4b306db6c26",
+    "d4e187435baf7613f032a7339ea0c35392b5ce08f0e96d8947db1cbe2adbbe54"
+  ],
+  "about": "b8252e869a0dac50c27b361d1a6a5d60c4725f27e4caf1062bb110aac9b08b79",
+  "statement": "Let n be a finite index set, ε : n → {±1} signs, l an integer vector with distinct entries, and w an integer weight whose order is opposite to that of l (w_j < w_i gives l_i < l_j). Let Z lie in the Lie algebra of U(diag ε) with Frobenius norm ‖Z‖ ≤ δ ≤ 1/20 for a real δ, let k ∈ K = maxCompactU ε, the subgroup of unitary matrices of U(diag ε), and let ĝ = reducedExp ε l Z be the reduced exponential of Z. Let Q_w(X) = Σ_{i,j} |w_i − w_j| |X_{ij}|² and diag w the diagonal matrix of w, and let weightMinors w g be the product over integers s of the principal minors of g on {i | s ≤ w_i}, those with s ≤ 0 divided by det g. Then for some complex r, weightMinors w (kᴴ ĝ k) = exp(tr(diag w · Z) + Q_w(Z)/4 + r) and |r| ≤ 10⁵ δ (Q_w(Z) + Q_w(k)).",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "21318e977416855754ab05f2d81a90e26cc296b5c16ce1f4c83ff9352c3a17af"
+  }
+}
