@@ -2,46 +2,46 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-02",
-  "order": "248738a509007e6334076c2aa9929dd84e4a08180fdc0894f513855fca23bde6",
+  "order": "8e6c3a663b3c30b244ca99e7d143e8880d45e2d4f812e1345c6cc27a3768573f",
   "steps": [
-    "c7383e24272632f3aff37f9eb6f53a7746efa0045e5eb8f851546f3c003a148b",
+    "4d0410b068b22d7bb5dd47d5bc39413afdba184fe70515e186e761dab0e92e66",
     "0c32e514fd3dd6caed9396a4030c06d45c63faf7e8ce98b7550a5fa4b8b50012",
-    "9bf1615b102cad6d447838af8adbfddbd106ecff6fff5eaebdc86b575028b50e",
-    "b75632531d50c53d8660a207878c89ed5e120d945e6b2276248fdbed0aeef22b",
+    "25b0b68cff76e1612e74aa5f1411ee860c854516c6044e1ac0d78682bd19700a",
+    "4001a382541b13dea7fc76ff70d6d7b400c66dc12b8cf248db552969feb6c495",
     "1c8565137f97a2fdd1c47042c0189700258eee0935d9827627e088e2a7f37523",
-    "1d16585c2c89197fc5b83173e7625e957e66b5eb75f8f2f7a916421f846b8d57"
+    "0e1780f972feeb4798cdc6631b8f7c81060f3cbcad8e4ab1277521ecea50a2e4"
   ],
   "uses": [
     "84c3f0a5a8145270ceb7553703654a49bbd0e062dd9b5916c1f5a769547fab14",
-    "a55bd232ef87625b63ee170c0f56534e8b7ddb6df2350e348cf6981044ba9a91",
+    "0bfd2486658f02961f14d2c395b857bb43b9f7743f76b6b08627c2ecb8b63843",
     "280c5ee679318f9fef0b577727fabe30e453704dff6816bb60c78046854e2532",
     "fdbf1be5d5687c90bab6d523e22420b960d0f60542523e686aa3f6c40c2932f3",
     "031b1317edffd2b541765a8b7194b5106495f8b4ae5a5523984b9b00f2e9e088",
-    "ce04ea6d0ef3c0003b2ce0c245d53784e0088b920e99740e09938dcda149fc98",
+    "2bef189932639786f491e11292ae95ad22ac33cb6534b3907978d3519f41e825",
     "13ac16a265d303027161eaaed70acaca085d9132f0562c4a222b839374f2c16f",
     "2cad46f3fdde66d652ab4bdb9c73ccce67b7baa124c7d1a27d2a32a1f86bedd4",
     "a7fd41afac3b1841af72ac38c59ae5d176ed310d7b0e71811fe7a37a1b7aef16",
     "1078f76fbeeabd7505e3acae8826964ff53fbc6ef93c787794fd9a18a3a748b7",
     "234307ddbf3a1ca6cfb8c635ff8681735102eba896688918880891e50902911d",
-    "eed3b3cea600edbcd54e8f2afb7b4fb9ef0f97bf0b4208ba4c01f8cb382c5750",
-    "9eb97619da1c06e939804012cc8ad28433eb0af4c6d710e63d46396c913e175c",
+    "9d04ffb119960aa2d685f17cb3c32ee85bc03c75d504b1214307ec485da51488",
+    "fdcb50ead13eb40dbbb1a9e18117959fe3a853d93d2b429f4f0ac91897c19a29",
     "9ead6a97c2698ae28767799958dc5a2a81a19e1ef460ac2cc5114e9379dfe63c",
-    "5cc1c1354fd6813308998347bd9988ac3fc4ef954763be6c59bc00932e5dd038",
+    "d007e5d2215f9f257b6232eeda2cb94d3c305f5d306b532fd7efeb27f32e1be3",
     "9146df39f15db6eb4f0d7bf326f7fa4a1895c1bed839cbcce3f9c6125c708b95",
     "d95346485ddf24cc3c5798202d50a8caa3834cef0784e9469951d34adc54dfee",
-    "aaee2af71f499f25ce799a06041095fb4872a89b4cedc953503add672b72ca7c",
-    "f69905c5d7d2465d73ec0d965a791dd32c3dba3cc17d07d54d984a08f54da3b5",
+    "998cfd055c4561497aece6393fe7b9ee176d8b8d327d08d7c7a5347e3f39c23c",
+    "15dd6c5a1bbad0544c91d55d9ef1979a77f85b5908eba3d3ef75c346caf06657",
     "76f0afddf787368296d12df6f0affa4bcedd15c27310ba0faaeb0080b5fca0f7"
   ],
   "not_opened": [
-    "006bdf753bbea8e450be995532dccc31baf4064853b3900b3724ebd1cbb0e6f3",
+    "e5ddeae73f48a342c03e7d13b27346be159648c456b440d4088d59211332cfa3",
     "e9f958a06c80d5338cabafcf2e867935585e6ece9d46b196c1ff6d478534efaf"
   ],
-  "about": "a5fe03d0d23b874596372beab6f85f6b4a4e0e6af1efaaa07c2f423b275c6a94",
-  "statement": "Let ℓ be a prime with ιℓ : ℂ ≅ ℚ̄_ℓ, E a CM field with a CM type and Weil data, embedded in Ω, w a split finite place of E with residue field of order q and uniformiser ϖ, and f a nonzero form of weight κ on the standard definite space of rank |n| ≥ 1, an eigenform for the Hecke polynomials P, with r : Gal(Ω/E) → GL_|n|(ℚ̄_ℓ) attached to P. Suppose f is a pro-p Iwahori eigenvector at w (p the residue characteristic) for the torus character of characters ξ_i of E_wˣ, with |ξ_i(ϖ)| non-increasing in i. Let A lie over w, s be in its decomposition group with s⁻¹ a Frobenius for q^k (k ≥ 0), and z ∈ E_wˣ of valuation exp(−k) with local Artin symbol s. Then r is of finite type at A, has the jumps of κ, and ∏_i (X − ιℓ(ξ_i(z))) kills s.",
+  "about": "d68e6b8db6aaa8b9faab7fc4b84c3ed52b27b5f54f775a05a65c02f5c2afc36f",
+  "statement": "Let ℓ be a prime with ιℓ : ℂ ≅ ℚ̄_ℓ, E a CM field with a CM type and Weil data, embedded in Ω, w a split finite place of E with residue field of order q and uniformiser ϖ, and f a form of weight κ on the standard definite space of rank |n| ≥ 1 (index set n), an eigenform for Hecke polynomials P, with r : Gal(Ω/E) → GL_|n|(ℚ̄_ℓ) attached to P. Suppose f is a pro-p Iwahori eigenvector at w (p the residue characteristic) for the torus character of characters ξ_i (i < |n|) of E_wˣ, times powers of the normalised absolute value, with ‖ξ_i(ϖ)‖ non-increasing in i. Let A lie over w, s be in its decomposition group with s⁻¹ a Frobenius for q^k (k ≥ 0), and z ∈ E_wˣ of valuation exp(−k) with local Artin symbol s. Then r is of finite type at A, has the jumps of κ, and ∏_i (X − ιℓ(ξ_i(z))) kills s.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-02",
-    "sha256": "fda4191165e05d5cb97c8c5260a931ac6239c31c356aa28910cbe83d10b714a3"
+    "sha256": "0f4f46508d9cf7889aa946f05d912bbfe6132eb0cb011c10e62526e6e310c4be"
   }
 }
