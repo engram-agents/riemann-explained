@@ -13,16 +13,16 @@
   ],
   "uses": [
     "4fcfdba3a26c9005ad37b352d64c945da9587ac303c26ec28e78a9a1d3ebe81c",
-    "9611bacc28ef8645cfc7f81466be686c6c9cd4ee6eedeece5652063158f2f369",
+    "c2fa19111b42e8fd050c95d09c281fd697c18e2eadcd5bf4848519b9d094bbac",
     "c8434cb1f975c150d93ed058ca303500c9ecfc026f895cf74a2d0ce463bab9c8",
     "66862ac05d42ec8e156c7bb3a9271294421ebb94b48cf08ad6621622da6776cf",
     "de4cfbc240964f4041f5350426f8cc7ba1dab8675ec02e7f30ccd223ceb6dbff",
-    "78a9f354a877fbf7a8fe767449c7105bbbcc632b4ac6ba07522d347662d1a49a",
-    "c91cac5742a54c964861f9394e15800bfdd7ec48cbdd56e62c4631f5f2c6af48",
+    "bb12680c0b6b584f0e655e2d2a56d27641a8dbd5653060b480b4cfa778c86fcb",
+    "333f24f73026028df101aaf6eecb39521d4c9c836a9ad491e90c5408e4226533",
     "a75384c0159c4eb95619c7743d44c89b09ddac3f5675acc960859cdbe075807c",
     "f92662b47a81953164f498f54b557ed1032a2742f1cb2df7507be862a3c2a698",
-    "820cef585a8883e615dc1262ab611e469308c98b78ecf4a80798ea285ee60626",
-    "8199422f57be4f782ed28d77875290845be9657bb83b57c9816efaa11969ea88",
+    "23ddf530ab28afa2ca2183c487ec0e86af4b193290ec4b8e0de769db04d6455a",
+    "d196f050e30d1c5c0f7377f78a73aaef50d12040d7e376c430d0cc4ce61c25c3",
     "bd6d141c24028c5ce9cbd941759988fb906707a9f65c077f37c16b20469b1587",
     "f24053c3d4a0b91a98ab21050f661d56158657705e55f9d312cb42e31175de84",
     "f12bc816a245ccf370de40314b691cdf4c3425d5f307bbab0b1014cfb1501267",
@@ -30,14 +30,14 @@
     "809a39bc8ec9a6b364b705d02a06fc9dd8ce2bbb38d80a86323654dc6108345c"
   ],
   "not_opened": [
-    "e7fb46e6e8395215fa290172ff65885e9ea8ccd6977d8df1f55d1836b6c6f5f0",
+    "affb42a5dd7f5f202dd2a6e7eaad0a1edcd8f2b3d7b4b2b67efac52f6b471d5d",
     "09c637cacb33c444283ffc73300a0ded7af52f459ff72c274a02ac71d6135fbc"
   ],
-  "about": "cc861c25e08ebcf04a07ab6fd2875c2774b414d6f471699f8f9c32e6d0634165",
-  "statement": "Let ℓ be a prime, D an absolutely integrally closed commutative ring in which of any two elements one divides the other and ℓ is invertible, P a commutative ring, Y a functor of points with s : Y → h_D, ξ ∈ Y(P), and z a valuative lift of ξ (so Y is proper over D, P absolutely flat, its residue fields algebraically closed). Let q be a maximal ideal of P, J a prime ideal of D, γ : D → K the map through s at ξ to the residue field K of P at q, and B an absolutely integrally closed subring of K containing γ(D). Then the places of P over D that vanish on q, are finite on B and kill J have the cohomology of B / J B: some σ from them, on test rings, to h_{B / J B} is acyclic over ZMod ℓ: pulling back locally constant functions Spec(B / J B) → ZMod ℓ is injective into H⁰ and onto in every degree.",
+  "about": "25582354a8b615c006b6bf969ff5c6025dc1ef4dcb9ce7cea4d9b6968f0bdf4f",
+  "statement": "Let ℓ be a prime, D an absolutely integrally closed commutative ring in which of any two elements one divides the other and ℓ is invertible, P a commutative ring, Y a functor of points with s : Y → h_D, ξ ∈ Y(P), and z a valuative lift of ξ (so Y is proper over D, P absolutely flat with algebraically closed residue fields). Let q be a maximal ideal of P, J a prime ideal of D, γ : D → K the map through s at ξ to the residue field K of P at q, and B an absolutely integrally closed subring of K containing γ(D). Then the places of P over D that vanish on q, are finite on B and kill J have the cohomology of B / J B: some σ from them, on test rings, to h_{B / J B} is acyclic over ZMod ℓ: pulling back locally constant functions Spec(B / J B) → ZMod ℓ is injective into H⁰ and onto in every degree.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-02",
-    "sha256": "8f66bf339f6c6c3c6d1d83599e7be5c0020b19fcbfd818c527ab4864e3d37f80"
+    "sha256": "439c7173a9ca27a12ab9086084c17d0c62d100208c399fc90485350b0656778e"
   }
 }
