@@ -1,0 +1,38 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "2665cdd21c3c9b4bbf1c7de4f863520c87372b9f12302edc71d06444de434647",
+  "steps": [
+    "2a28f41ab0f65978122bbfdf42ec75ee90424271d020abd7a5a6aba5ca14c128",
+    "8c971154d7bb06e693688150649584ea434100b726d822a21089d390ece29ae1",
+    "545ca476821800726270c38819484e45b612230c03a925c32bd6676bea95fdb3",
+    "a564e11502b633199c5e2e433b6875e92d121bca9399e629988e20d194996e60",
+    "eb19a415c9507f90ccc5f87dd15616bb8ad2cef93ea508794c13fb5f71421608"
+  ],
+  "uses": [
+    "c8170a3ab599771878c83877df404bd710ee26854e97b4efe40df902d50ec5d6",
+    "38e83945f3b5decc587f1f066beddee7b2661fd81a437cbea54a1d29495938cf",
+    "9b659d97eb37d7d7e1e01701722be1b264a2959678775ad08b9ba7c792bd20a7",
+    "2eab36a2f27eec9eaa1d53eecf18471b209a2a9d4127a8c96407c283f21cfc13",
+    "89149727cb11d09e1e0755462db834db939c208ede742e2b3bf0c9e240b3be96",
+    "9f615459d67ee3824d674b1d4f78a794e94512175958bf6a08fb03d0a2c29f03",
+    "d7902a70264b4c7ed60b5e1e2b866c7cb6f3a3a0f333be0c16f9a9b71e64a347",
+    "0edcae68db18ea740b1b954857087b38f829481c9c157e9c8166ec35724f3abd",
+    "98ae6b1eb24a5ec25d48c3cb4cfe8f3a20b076cfc39faaf4db263ada76710bad",
+    "c99bb3a367112e6dafc7f78a6f9244d4b6d9eaeec788e02812903d8fdad317a0",
+    "38f6114adb1b56afa72834cc87a97449be6cda2de2c4bad3bba320b47994e6b7",
+    "240192209ca36201039d00786f95a734e28eccc5d90a606e00c96a0f3cd2272e"
+  ],
+  "not_opened": [
+    "e40ab60c9af1b1fd1dd0f4087a1f2b2d08d17285dc922fd196fbe054cd0b5c4c",
+    "94caa5f2fb7dfaa58b852def49e2962be0ae53842d19cfac6f809678a81307fc"
+  ],
+  "about": "f758397c4bf88d21124a2b8a7fd9b4a9ed913a540f19f5ef201e797687aabb2e",
+  "statement": "Let D be data with m = D.m lifts, Y₀ = D.spaceY 0, and Ỹ^0_0 its orthogonal sum with a line. Then some real point g₀ of U(Ỹ^0_0) has the following property. For every nonzero principal form y on Y₀ (type D.paramW, fixed by the level J_M of the finite integral points congruent to 1 modulo every chosen place above the two level primes), some form φ of level 𝔟 = π_M^{D.natB} on Ỹ^m_0 has a nonzero diagonal period with the conjugate ȳ of y at g₀: the integral over U(Y₀) of ȳ(h) (Θ^♭ φ)((h ⊕ 1) g₀) is not 0. Here π_M = D.piM, and Θ^♭ = D.transposedChain 1 true 0 is the composite of the transposed theta lifts from Ỹ^m_0 down to Ỹ^0_0, for the trivial twist, each with the point datum and multiplied by the group order at its target node.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "53fd979be6622c687cef8cdb72e5063aa5e0224e373ea60a6844721128e2bc2c"
+  }
+}
