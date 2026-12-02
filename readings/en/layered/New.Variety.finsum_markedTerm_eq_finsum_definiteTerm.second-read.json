@@ -1,0 +1,41 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "ecdf25316877c0c5fb18b9056ca5ef1d37b7bee26a0cabb4488ce51e50e93498",
+  "steps": [
+    "07ba09bea12b47f7557c995a62f7360b3fa7cdbc071b6238cde72db7fe3f43f0",
+    "2678ccb3a4bfd6794d405ffff6b9fa846b70f91f64609be2c07fe7baec980735",
+    "5ded88b932b630ceae830762a86ff5678f900666d5976cd79422c8b51dbd3f62",
+    "0f8c2e1a728fa6789c16c95ca607fd63263fb5201126e1809b7caf37033d95b6",
+    "7284a708398849eee3946a69611031217e41b21283706a6b7167a5474761039c",
+    "753bafc035871fbc0fd09ea739fc668e0e9da02733a3a97cbaf9ec14ebf35231",
+    "3071535a92e1b18345e652d3c4110b42ee67892c66c2c2f7c0eda7e44e254d50"
+  ],
+  "uses": [
+    "1da86a58371b8d95054c1e2c6ca6670a0a06478cde5845f23f51c54cd7ef6c7b",
+    "e52b70d1cb18f96a9768cfbaabebe8f3d905f2c9c5fd3c95e869d8b106c356a6",
+    "0a63e0a05c864caff6dfd1971dd53769c038b13c71729593c931bfcbad8f62dc",
+    "2c89cbda6f9633f3793666d616b3805ccf4565b4ab9dc2716b82fe3cd4a91b9c",
+    "3496e821b60d71a66ea4302ce92d4b1fa5eca0837b2ead80990a4a118bc82411",
+    "7b394615dbf239a5ac0089366dff07bbcf500a9226897ab4f459d527412e1c5e",
+    "85c9029e585185de81abf604f49f774b901c23ccd4ee9753a2f6a0ab16a7cba0",
+    "96220b042866b0c9edef828749686d48acfefe036171f0e6725e1204e2853a75",
+    "8d74c9a91db57b3bc25f4cf060164165fba43c372a0bbf09f3c35a16b6b6da54",
+    "3df479b0a68396c34906190a26f37f0f6d1d028bacdd136e66323fcf8854ca78",
+    "5eac2ee3fd037f8d4d4355c125ab6dc140dccf1fced9c93a1501f62b9c3ca3fb",
+    "1b571a25b5c98ae55f30a338b918bc4e0b656618bcd990f49c219df74f4b1153",
+    "df5283b043c7794783704ecefb934c672f559e698fd6cc54ddd86ac0c8d1fef8"
+  ],
+  "about": "757d5bb399945bb637c46a284861423ff43e1e40bbbcbc595ca730dc2ac84b36",
+  "not_opened": [
+    "f4c41441bc30cc33a490ce94888c602f0da3ccbdb3c46cf83154b892d3dd0875",
+    "21c2e0bba6c7449f7d48fa3f622f40ea49f8a1e5b10272aadd5d5fcbb331af2e"
+  ],
+  "statement": "Let E be a CM field with complex embeddings and a base place, n a finite index set with |n| odd, and 𝔑 a neat level in the integers of E. Let f in the Hecke algebra of level 𝔑 be regular (f(g⁻¹y⁻¹g) ≠ 0 with y ∈ GL_n(E), g finite-adelic, only if y has separable characteristic polynomial) and of cuspidal type (J, χ) at a finite place w₀ ≠ w̄₀: χ is a character of J ≤ GL_n(E_{w₀}), nontrivial on J ∩ (1 + π M_n (1 − π)) for every idempotent π ≠ 0, 1 over E_{w₀}, and in every representation f sends vectors of level 𝔑 to vectors on which J acts by χ through conjAtSplit w₀. Suppose that with weight 1 the marked terms and the definite terms are each nonzero on finitely many GL_n(E)-orbits of marked triples. Then for every weight ω the marked and the definite terms have equal sums over all orbits.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "6732c71929beb158d4d9892e06e79217e762fa0c13ba90118b88896cbbc77808"
+  }
+}
