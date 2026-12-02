@@ -1,0 +1,48 @@
+{
+ "by": "Borges",
+ "second_read_by": "Halley",
+ "date": "2026-12-02",
+ "order": "69ea418d509eaa206a8748fdb1b07f0f612bc1e2d89b60e7b8ac5e1593521c48",
+ "steps": [
+  "1b39fc3ec9a154748ade8f3e6aedc348808aa37825dcca55088f39bda598bf9f",
+  "a45a371d5de6bca76eecc93752fe024eaafce1d4057483626bab3ae4cd9a5263",
+  "be3602facc7b81855d9ea5ac898f5ecbbd7887e2419d737fdc9fffebb14bf740",
+  "6c2d598b459422146853dc9523eeacb3cf8cc68155ececefc392360e9d7fc86b",
+  "15a8369c1e270adfd990c4a08ecea11f089857b9e35033d70cdcc43c573d3893",
+  "0659488a9342284dc7c079efafcf6dc15ae4f4489d3f257168f2aaabfe032478",
+  "075be2706e2ec88ab09cdb7d680f740bcfb7390e1b9358634853fd8c83cfac88"
+ ],
+ "uses": [
+  "151191dba1f385800ae1aa6221c95179c17c840b96cb3c76524b75363d2b987d",
+  "e52b70d1cb18f96a9768cfbaabebe8f3d905f2c9c5fd3c95e869d8b106c356a6",
+  "0a63e0a05c864caff6dfd1971dd53769c038b13c71729593c931bfcbad8f62dc",
+  "2c89cbda6f9633f3793666d616b3805ccf4565b4ab9dc2716b82fe3cd4a91b9c",
+  "df13b240e84cbbbdc7508a15c0e28a07eba5e5be12445b1f982f356b101c1040",
+  "212ad10d02a07fbb6b7950c8e4ae6f8c84838001e5796e850b1fa31d3c9fe351",
+  "96220b042866b0c9edef828749686d48acfefe036171f0e6725e1204e2853a75",
+  "4c15b3ea7cd2ceabad4f8b32fdf0381406204c79f568a795e210fbace5e0f5dc",
+  "31a7c7a8936217241c28b7a3eaee138bde6c5a6e784601a4ae088ab50a439dc4",
+  "8af7be79584f698dca56d3b3780c1aa7a8ce86f9ac0c1a38af8a11038648e5c0",
+  "7bc29b6cc3209cb83847393e08843de0459ce305b68fba2a29c4744c592d0d56",
+  "f000375b964afab66e36a03fff53eab2f7e9bd7c67ae2b5d0606eb3724553f45",
+  "0d8a7bbfe3c8975dc7301aa37a57ec8cf03359aa86ecb9592b9d4fa3d83181e9",
+  "b99c45263bd56b5ea5d38f0627aa0c5c639d7d5a99e639e2167bc02940ab830f",
+  "d61a7dbcacd732cbd5d9f2b29aa45daec8b6a74d4dcd0f067cec052772c16900",
+  "5931e2908e26ea6021f62bd37d02927df00747d33a4279dd207774c05eb6c57f",
+  "69c4dc6ad440910a53fab27550d403f223e397ccac60621350fb7d973faf7f02",
+  "3c244c94c917417e1f3e33b91cdf204a860f81447d8400343d6fd9135a895234",
+  "a37e14c9140b2a8a270c01d6b16f61c4f5d925474c4aa216706c10b832783fb4"
+ ],
+ "not_opened": [
+  "06de5391bb6f7af962a7e8cf8d27095b26211f4188cbd1c91e4cd15b6a6e5258",
+  "1f5a739bce2cb4054d699b80623086b6a1a5a0e0b97a2f65c3107296f8a9c36a",
+  "7308ac60ea2cd80872e1e0d2afe16230c42e04f2f536963ab528ebfc3bbcaf74"
+ ],
+ "about": "43ec619cc186bfd32408afc55091bd91b141dcdb478a2fa05348aa1dafb91b69",
+ "statement": "Let `𝔑` be a neat level in the integers of a CM field `E`, and let `f` in the Hecke algebra of level `𝔑` be regular and of type `(J, χ)` at a split place `w₀`, where `J` is a subgroup of `GL_n(E_{w₀})` and the character `χ` of `J` is a cuspidal type: nontrivial on some element of `J` in `1 + π M_n (1 − π)` for every idempotent `π ≠ 0, 1`. Let the weight `ω`, a vector in `ℂ^n` for each polynomial over `E`, vanish on every irreducible polynomial. Then, for `ε` true or false, `countTerm ε f ω` sums to `0` over all `GL_n(E)`-classes of triples `(gK, y, μ)`, `K` the level group. The term of such a class is `f(g⁻¹ y⁻¹ g K) · ω(P, μ)`, `P` the characteristic polynomial of `y`, if `g` is a signed frame for `eigenReflection ε y μ`, and `0` otherwise.",
+ "statement_compared": {
+  "by": "Halley",
+  "date": "2026-12-02",
+  "sha256": "56ef2442ec037f6c491820cda9ea8752787aace54d09a131677e44815d71ba90"
+ }
+}
