@@ -1,0 +1,180 @@
+"""Cells for make_sky.py. They need only python3.
+
+    python3 -I -B viewer/sky/test_sky.py -v
+
+This repository has no CI: the reviewer runs it (docs/LAYOUT.md, rule 3).
+"""
+import hashlib
+import os
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+PILL = os.path.join(HERE, "..", "..", "data", "galaxy", "pill.html")
+sys.path.insert(0, HERE)      # -I leaves the script's folder off the path
+sys.dont_write_bytecode = True
+
+
+def read(path):
+    with open(path, encoding="utf-8", newline="") as f:
+        return f.read()
+
+
+class Pin(unittest.TestCase):
+    def folder(self, change):
+        d = tempfile.mkdtemp(prefix="sky-pin-")
+        self.addCleanup(shutil.rmtree, d)
+        shutil.copy(os.path.join(HERE, "explorer.html"), os.path.join(d, "explorer.html"))
+        with open(os.path.join(d, "explorer.html"), "ab") as f:
+            f.write(change)
+        return d
+
+    def test_the_committed_page_has_the_pinned_sha_and_is_built(self):
+        import make_sky
+        self.assertEqual(make_sky.page(self.folder(b"")), make_sky.page())
+
+    def test_a_page_whose_sha_does_not_match_the_pin_is_refused(self):
+        import make_sky
+        for change in (b"\n", b"<!-- one comment -->\n"):
+            with self.subTest(change=change):
+                with self.assertRaises(make_sky.Refused) as caught:
+                    make_sky.page(self.folder(change))
+                self.assertIn("sha256", str(caught.exception))
+
+
+class Edits(unittest.TestCase):
+    def source(self):
+        return read(os.path.join(HERE, "explorer.html")), read(PILL)
+
+    def test_every_edit_refuses_a_target_that_is_missing_or_doubled(self):
+        import make_sky
+        page, pill = self.source()
+        make_sky.fill(page, pill)      # the control: the page as it is passes
+        edits = make_sky.edits(pill)
+        self.assertEqual([e[0] for e in edits], ["published switch", "wanted address", "page's own nav", "head", "icon link",
+                                                 "wanted request", "intro about link", "nav home link", "navigation pill"])
+        for what, old, _ in edits:
+            self.assertEqual(page.count(old), 1, what)
+            for label, bad, times in (("missing", page.replace(old, "x"), 0), ("doubled", page.replace(old, old + old), 2)):
+                with self.subTest(edit=what, how=label):
+                    with self.assertRaises(make_sky.Refused) as caught:
+                        make_sky.fill(bad, pill)
+                    self.assertIn("%s: expected its target once, found %d times" % (what, times), str(caught.exception))
+
+    def test_the_build_switch_changes_the_code_line_and_leaves_the_comment(self):
+        import make_sky
+        page, pill = self.source()
+        built = make_sky.fill(page, pill)
+        self.assertIn("\n  const PUBLISHED = true;\n", built)
+        self.assertNotIn("\n  const PUBLISHED = false;\n", built)
+        comment = "`sed 's|const PUBLISHED = false;|const PUBLISHED = true;|' index.html > published/index.html`"
+        self.assertEqual(page.count(comment), 1)
+        self.assertEqual(built.count(comment), 1)
+
+    def test_the_published_config_has_no_wanted_address_no_own_nav_and_leads_home(self):
+        import make_sky
+        built = make_sky.page()
+        config = built[built.index("const CONFIG = PUBLISHED ? {"):]
+        published = config[:config.index("} : {")]
+        for part in ('wanted: "",', "nav: false,", 'introAbout: "home.html"'):
+            self.assertIn(part, published)
+        self.assertIn('["Home", "home.html"]', built)
+        self.assertNotIn("fetch(CONFIG.wanted", built)
+        self.assertEqual(built.count("const r = { ok: false, status: 0 };"), 1)
+        self.assertEqual(built.count("await fetch("), 5)
+
+    def test_a_page_that_names_the_wanted_address_anywhere_else_is_refused(self):
+        import make_sky
+        page, pill = self.source()
+        for label, bad, with_pill in (("a comment in the page", page.replace("<body>", "<body><!-- /api/wanted -->"), pill),
+                                      ("the pill", page, pill + "<!-- /api/wanted -->\n")):
+            with self.subTest(label):
+                with self.assertRaises(make_sky.Refused) as caught:
+                    make_sky.fill(bad, with_pill)
+                self.assertIn("api/wanted", str(caught.exception))
+
+    def test_the_pill_block_is_appended_once_after_the_pages_script(self):
+        import make_sky
+        _, pill = self.source()
+        built = make_sky.page()
+        self.assertEqual(built.count('<nav class="atlaspill"'), 1)
+        self.assertEqual(built.count("sky.html#s<index>"), 1)
+        self.assertTrue(built.endswith("</script>\n" + pill + "</body>\n</html>\n"))
+
+    def test_the_head_is_the_one_line_form_and_the_icon_link_is_gone(self):
+        import make_sky
+        built = make_sky.page()
+        self.assertTrue(built.startswith('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n'))
+        self.assertNotIn("<link", built)
+
+
+class Numbers(unittest.TestCase):
+    def stars(self, numbers):
+        return {"stars": {"x": [0, 0, 0]}, "numbers": numbers}
+
+    def test_one_entry_per_star_null_or_dotted_digits_no_repeats(self):
+        import make_sky
+        for good in (["4.6.16", None, "7"], [None, None, None], ["4.6", "4.61", "4.6.1"]):
+            with self.subTest(good=good):
+                make_sky.check_numbers(self.stars(good))
+
+    def test_what_breaks_the_contract_is_refused(self):
+        import make_sky
+        cases = {"too short": ["1", None], "too long": ["1", None, None, None], "a number, not a string": [1, None, None],
+                 "a word": ["Lemma 4", None, None], "empty": ["", None, None], "a trailing dot": ["4.", None, None],
+                 "a double dot": ["4..6", None, None], "a trailing line break": ["4.6\n", None, None],
+                 "non-ASCII digits": ["٤.٦", None, None], "a repeat": ["4.6", None, "4.6"], "not a list": {"0": "1"}}
+        for label, bad in cases.items():
+            with self.subTest(label):
+                with self.assertRaises(make_sky.Refused) as caught:
+                    make_sky.check_numbers(self.stars(bad))
+                self.assertIn("numbers", str(caught.exception))
+
+    def test_an_absent_field_is_accepted_here(self):
+        import make_sky      # the page then behaves as before; refresh.py separately requires the field
+        make_sky.check_numbers({"names": []})
+        make_sky.check_numbers({"stars": {"x": [0]}, "numbers": None})
+
+
+PROVENANCE = os.path.join(HERE, "..", "..", "data", "galaxy", "PROVENANCE.md")
+# What the website's own make_sky.py builds from its own explorer.html and pill.html, at engram-agents/website commit
+# dec59c2b9247a0a9e47d85c53b1a9b11f1a0d769 (the move's base): the sky page as it is served today, before build_beta.py renames and splits it.
+WEBSITE_BUILT_SKY_SHA256 = "3d4c0b5d585ba5b36179aaffc470a28b19bf10c7bebfad28a865512b63a87587"
+WEBSITE_BUILT_SKY_BYTES = 117960
+
+
+class Acceptance(unittest.TestCase):
+    """The move changes no byte (docs/LAYOUT.md, plan P2: lift and shift first). The two constants above were recorded from the website's own build at the move; a later change to the page updates them in its own PR."""
+
+    def test_the_built_sky_page_equals_the_recorded_build_of_the_website_at_the_move(self):
+        import make_sky
+        built = make_sky.page().encode("utf-8")
+        got = (hashlib.sha256(built).hexdigest(), len(built))
+        print("sky page: %d bytes, sha256 %s (website at dec59c2b: %d bytes, %s)" % (got[1], got[0], WEBSITE_BUILT_SKY_BYTES, WEBSITE_BUILT_SKY_SHA256))
+        self.assertEqual(got, (WEBSITE_BUILT_SKY_SHA256, WEBSITE_BUILT_SKY_BYTES))
+
+    def test_every_pinned_input_matches_its_provenance_line(self):
+        text = read(PROVENANCE)
+        rows = [r for r in text.splitlines() if r.startswith("| `")]
+        self.assertTrue(rows, "PROVENANCE.md names no file")
+        for row in rows:
+            name = re.match(r"\| `([^`]+)`", row).group(1)
+            line_sha = re.findall(r"`([0-9a-f]{64})`", row)
+            self.assertEqual(len(line_sha), 1, "%s: the line must carry exactly one sha256" % name)
+            with open(os.path.join(HERE, "..", "..", "data", "galaxy", name), "rb") as f:
+                have = hashlib.sha256(f.read()).hexdigest()
+            self.assertEqual(have, line_sha[0], "%s: the file has sha256 %s, its provenance line says %s" % (name, have, line_sha[0]))
+
+    def test_every_file_in_data_galaxy_has_a_provenance_line(self):
+        folder = os.path.join(HERE, "..", "..", "data", "galaxy")
+        named = {re.match(r"\| `([^`]+)`", r).group(1) for r in read(PROVENANCE).splitlines() if r.startswith("| `")}
+        files = {f for f in os.listdir(folder) if f != "PROVENANCE.md" and not f.startswith(".")}
+        self.assertEqual(files - named, set(), "a file in data/galaxy/ has no provenance line")
+        self.assertEqual(named - files, set(), "a provenance line names a file that is not in data/galaxy/")
+
+
+if __name__ == "__main__":
+    unittest.main()
