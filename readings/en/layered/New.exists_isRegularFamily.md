@@ -2,7 +2,7 @@
 - Standing assumptions: data `D` only.
 - `m`-fold twists: an `m`-fold twist is a twist whose tame part `ψ` has `ψ_wⁿ` non-trivial at every place `w` of its modulus and every `1 ≤ n ≤ m`; its `j`-th power is again a twist.
 - Pairs: `ι` runs over the pairs of a prime `ℓ` and an isomorphism `ι : ℂ ≃ ℚ̄_ℓ`, as in the 6.4.155 reading.
-- The scale `x`: `x` is the length of the prime sum, the smallest scale of the data.
+- The scale `x`: `x` is the first scale of the data.
 - Regular families, the target: a family `θ` is regular if the modulus of `θ ι` is prime to `ℓ`; for every `1 ≤ j ≤ m`, every ramified pair and each sign `s = ±1`, the inverse ratios of `L`-values at the `j`-th powers of `θ ι` form a family of height at most `x₁` (heights: below). {lean New.Data.IsRegularFamily}
 - Its denominator clause: and, for `θ` to be regular, for every `j` some reals `γ_ℓ` with `Σ_ℓ γ_ℓ ≤ denominatorBudget` over every finite set of primes have, at each `ι` over `ℓ`, the denominator bounds of the `j`-th power of `θ ι` with `B_ℓ = γ_ℓ`. {lean New.Data.IsRegularFamily}
 - A twist with few congruences at one prime: for every prime `ℓ` and every `ι : ℂ ≃ ℚ̄_ℓ` there is an `m`-fold twist `τ` with modulus prime to `ℓ` such that, for every `1 ≤ j ≤ m`, every ramified pair `p` and each sign `s`, the inverse ratio of `L`-values of `p` at `τ^j` has norm at most `exp(e′_ℓ log ℓ)` under `ι`. {lean New.Selmer.exists_mFoldTwist_hasDenominatorsLe}
