@@ -1,0 +1,45 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "d3f5744b09c1de6a126be0b3ca37936776993dba4d5e5a94b35ba232c8ac4083",
+  "steps": [
+    "5d1565bca2bd964282cf8bc91434ba6bff28a1c0c7dffb30bcc0cb99ba90c8a8",
+    "4407b0c63f6491a603d7b2df372d9558dd3ae38c8371069161d43a1a1da8e91a",
+    "de1342125d50d648820091a1dfd21a7e9adea7da5ca9fd09ef628535f3ce2882",
+    "36525b1ff9b77f1e21069a4b94fd2ade94ab53f4afc2cf639da978de2929637f",
+    "4c564b9c009cd6bb86253e7714887526e7bc48159f8bf4225dd3f9f844c9ce8e",
+    "82120c6c9fafc84b83b37ea782b77941593f4f04b0d42fb4442220490b9a1a7f"
+  ],
+  "uses": [
+    "b15d224f26240ebe37127007b07b6270bcea295ad51af8e0a9beddb3eedc1437",
+    "46e2c1fda0abff85c88cb8e7829876324a9bf9a3a0b9ea67d468809c56d8308c",
+    "6967fdab2517a3641a5d2067902e445c22bb649501b302250716e82462bffa5a",
+    "aaf4ff613a529f779ded2748f9aadbaa8b6feed66b280580787398be03214a3e",
+    "ad76e2c79fbde189080e57de163ff75d63816d089549c91154d5f7feb7083226",
+    "4a9c5d442b6f4f1bd9ef2b48c5ecfb4ad502ddf8dfb7ee7e0ead83aa10d3b226",
+    "6de5019d1cd925d62574230738b08f4392590618bd3eeb5871f3af4699b438a2",
+    "7e63642924e2301332db172ddfce912a2e53b18be2f918ca536bfda490eb17db",
+    "0bf457ff4e56468a565fc0518e1cd4dbc0e5853f9ae014b2a4060f34d165f11c",
+    "712cf4faf04821099e556e315f40b0ef8ce9297656fec17b2958adbcc4e14c3d",
+    "20a132830bd40a1c9316222c45cddd8a842e42ce546a2c3730964f5a7e93f1ec",
+    "c5fffaec8785aef38cfb52366f6f30025ba496c25fd7dc63629f6c1910081795",
+    "4bc80fb3538cb82aadddbd8f6b59eb7382a65c183aee95a855dd1a5ea41937d3",
+    "20a7b2a23a7e3c558d42f196ac3cf952614f4a8ffd41c2744928311325caa533",
+    "ac8918ee270cb606b706f969ca40abbd598808bd0b428baeee03a1901e8c898f",
+    "5c8d36b91b5e43a1b0914862f9583a2eecaa34a9b23b8df09d942364d419e763",
+    "953df883441e68a0d953624c55fa2ce12ea33caf37eb2c95cb1ac17f8b8bec64",
+    "2c631d04f3e033534755ff3e7d1295844a4e61b559af38569ff39372276064a0"
+  ],
+  "not_opened": [
+    "7c9bf7f5cdd7ada0ee4f7cacc27da4cdc830904154423f0802cef0ea3e8525e1",
+    "7cfdb01e4062c8c307b8e20cf97f54059bc8cfefbcb634ffb5cb18e9ce52114f"
+  ],
+  "about": "8c5f737963a5681b7a5f426581fbda427119d48b2f14bdfc17cf0476fabf4eb9",
+  "statement": "Let D be data with m = D.m lifts and z a flag (false: the twisted triangle). For an m-fold twist ϑ let F_{i,n} be the forms at the node (i, n), λ : F_{i,n} → F_{i,n+1} the theta lift, w_n(ϑ) = D.triangleGLCard z ϑ n, and ι_i the copy in F_{i,0} of the space V of forms at (0, 0) fixed by the base level. Then some linear maps δ_{i,n}(ϑ) : F_{i,n+1} → F_{i+1,n} form a triangle of size m: each square with i + n + 1 < m commutes up to a function c of ϑ: w_n λ(δ u) = (w_{n+2}/conj c) δ(λ u) for u ∈ F_{i,n+1}; for i < m and y ∈ V, ⟪u, λ(ι_i y)⟫ = ⟪δ u, ι_{i+1} y⟫ for u ∈ F_{i,1}, and δ(λ(ι_i y)) lies in ι_{i+1}(V) and is 0 only if y = 0. For z = false the c have modulus R_{i+1,i+n+2} up to a norm power, R = D.quotientRatio, and the adjoint law holds with constants of modulus 1 (HasSquareModuli).",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "8eb72325dfad0e4e5d6e738fcc445c0503d7e9b9866938c87f972d55277959d5"
+  }
+}
