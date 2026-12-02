@@ -1,0 +1,36 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "a92a896165b5928ff4ce4e9d40ffc81db9bbe6a5d5697e033c04ae5112935dfd",
+  "steps": [
+    "0472de6a88aa615a3745021a66f000cc8967c5af1065f80d282f0bb4bf9c6854",
+    "0f27fbddb2e1a806bc64cb0a38ecd7d2f78953ce9b1d9602a60e168363c6e381",
+    "4729231c52a9b6c1acba16517961fc94f4b0243127614e121291be7cfda32ab2",
+    "588a9847b972e146a48294c4e1ca7cd8bd8bf173beea5d4621665dc1ec2f3819",
+    "9b7601d402dee8a8792a02cbb92c73d03273216f9a9cb260e2e6ba053944aafc"
+  ],
+  "uses": [
+    "44353993996398ec97160271240a88ecee60e49e3e423b413216766d1d74505b",
+    "d9e64ff72231f943f9d58b0549bd7010555e0a060924f452c4f174dfa50e2364",
+    "53da52aa6568f3e73f3088c8e84b211bf949e8990dd48789751b7652cbe02914",
+    "75d815ec0093ddf97e832c1ea98a2dff2db3cce11f8b37387c525fe8861342d5",
+    "9b1862567e29ed73084fa594466a81c2728b56a220547da88398e3ef48cc6d2b",
+    "9fc187a6eef47362e7ec9e75ccc0de335f2ef5840ca2ea12ee6bd08582a2a882",
+    "601ecc484a6ea2daed9503e0404cc317030f6fbf061df248b40fb8fe19a579f0",
+    "71e248f14adf9b9b210f1fee32adaf0124c4a41416d5ef0422218352640934d6",
+    "17e63aa1c146f881fc8f85947ebb1c8166765076d4440006a91493af7f235de1",
+    "ede7959042cf79f6fc47f2073f5d4a3e5454388945173815af14574da4b1455c"
+  ],
+  "about": "c05a89b16f58d5de3a8d1e20ddf84fcedea58d93e5239c32a9e662c7e97aebd0",
+  "not_opened": [
+    "60aeec3d6ac5d1aca789380368d80a622eeff4c7b3ce434a468fdb504b2e0bf8",
+    "cc0b258cf38e5a160b07fe46891deb611573fa05cda03a2b437f90bf0f67b1b8"
+  ],
+  "statement": "Let k be a field of characteristic 0 with an embedding in the algebraic closure of ℚ_p. Let O be a separated functor from k-algebras to sets whose field-valued points lie in charts with n étale coordinates, and let proj be a map from O to projective n-space over k along which pull-back is injective on the cohomology on p-adic tests with coefficients genericCoeff in degree n + n. If the fibre of proj over a k-point Q is a finite reduced set T of k-points of O, and every point y of T has the same point class [y] = c of degree n, then the Hodge–Tate map λ_n does not kill c.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "4f2263db9d4b20193124d0e7d48379a8dc2d01534e5d9513e67d4948320300e5"
+  }
+}
