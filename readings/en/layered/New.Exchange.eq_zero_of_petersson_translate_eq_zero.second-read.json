@@ -1,0 +1,37 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "40dc526feaceb8c50934523860d03519fa18e67afd147a973b8dc2f87f35bfd8",
+  "steps": [
+    "a15dc9614bbc99ec9a9b5eedfd0080fd769648c191ae2ddd39989250b9c73a0b",
+    "f2bbee02025302883551319d2442783be94bcbb6d4463666072eb98b74083a7a",
+    "6bb936a5849a146f2e982174440b26e5a79a300cb33821ed8e6435f46930bf9c",
+    "6318adf6e23538dd6e9bdd0a1c08b9331c822ec6a69d3824ef38914c0a6050d7"
+  ],
+  "uses": [
+    "0f55cd229d90a4115394fafc93b6990c965f8b79cbfd46504e3be3096d06b050",
+    "f585386f0953432e7cfec6d283c427fbc41461c237e59423fe556fc53f8902fd",
+    "47a68753e0fd65fc885529b65af8fb82e38677de53d8fdf650b14bd58f660474",
+    "71342308d553865df175481958ad1627c53d2eb100c251e1ddf9bd2d68fc3927",
+    "e07495e03afc9b37a86bb9edb0855892b14ca5e0c064602950a7a893f4a45c1c",
+    "0fff1e2038a6f2ce87067b222bd43aaeabd879654ab7f5e9c82c47154c9f18d3",
+    "fce126f8918d676edb67d4a47510c844891c6adeb7a1a0c0f005de69425792da",
+    "e853204f6e66e5d84122cacf6268a8a2edadcfa436064ca63554e0aad50718da",
+    "cec733b9dab0dc35906e4272e334ebce9b57b80f2c735af9cdf7a48512ac26cc",
+    "249823ebdffe88ecae52471ee0147e951c7b28ce3a1ffca297eff6dbd4d6e632",
+    "d8a152f33718821d106af55ecbb7a5e7a3cfb8c9774f1205a204a756efa3518d",
+    "35d2a47166078ff1c7a3e9e85aac1f0f0dc05b49f7da0c76114b1aba35284475"
+  ],
+  "not_opened": [
+    "b58d0540509d99a21518ef55165af51889878c30a3570c73677d94c10d01e886",
+    "9b6349ec04c4bd8f19f3a65bb4001c6c45699aeee7f66e0d4cafa21e6800cf61"
+  ],
+  "about": "2c18d96857d2bbadaf3d74eacedf76b0543ae0202bbaab2b238a83417482ae1b",
+  "statement": "Let `D` be data with field `E`, `M = D.M` and `f = D.f` infinite places, `V` a hermitian space over `E` with basis indices `n`, `|n| ≥ 1`, and signs `s`, and `l`, `l'` parameters of the forms on `V` and on `V ⊕ ⟨1⟩` with large gaps for `4A` and `2A` and entries `|l_w(i)| ≤ L`. Assume `HasDeepLevelSizes D n A L u T R`, and let `ω` be a real point of `U(V ⊕ ⟨1⟩)` with `‖ω_w‖² ≤ T` and `vol{r ∈ U(V) : ‖r − 1‖ ≤ 1} ≤ T^u |∫ c_{l_w}(r) conj(c_{l'_w}(ω_w⁻¹ (r ⊕ 1) ω_w)) dr|` at every infinite place `w`. If a form `y` on `V` of type `l` and level `D.chosenLevel` is Petersson orthogonal to `z ↦ φ((z ⊕ 1)(ω, 1))` for every form `φ` on `V ⊕ ⟨1⟩` of type `l'` and level `principalLevel (n ⊕ Unit) D.gridLevelGen`, then `y = 0`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "6bdb657aa715128c755cc991f9deebe75117162bb47ac2f5783d5834b1e1f11f"
+  }
+}
