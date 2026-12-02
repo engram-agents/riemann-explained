@@ -1,0 +1,43 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "20d2b4ba64f2be64845e399ce606e9aeafdb80e3dec96818d29f594665d12fb1",
+  "steps": [
+    "764bfd70b5f59b2018971df9f3e19dc5f6611040a2a2e5ca443b3ac49af276e1",
+    "2b5caea132be95c3443f7b94d11e7220952834050569c87d9f271883c9114788",
+    "e4465ad5c3ba42697fbbbf917992f315d7b03f2894ff6b735b3d8429e9b1d8a3",
+    "a906a57dba95ffeef7f041eb75bf426642200c6714040585d4545c4d4dac05d9",
+    "14678b613e6d9128b8060f598022d90976bcaca2eaf9325595fa6f80a7e51ddf",
+    "c0e348f8644416deca7dbba0d4388039a64be44dc1f068abbf536c6b78b0223b"
+  ],
+  "uses": [
+    "4fcfdba3a26c9005ad37b352d64c945da9587ac303c26ec28e78a9a1d3ebe81c",
+    "c2fa19111b42e8fd050c95d09c281fd697c18e2eadcd5bf4848519b9d094bbac",
+    "c8434cb1f975c150d93ed058ca303500c9ecfc026f895cf74a2d0ce463bab9c8",
+    "66862ac05d42ec8e156c7bb3a9271294421ebb94b48cf08ad6621622da6776cf",
+    "de4cfbc240964f4041f5350426f8cc7ba1dab8675ec02e7f30ccd223ceb6dbff",
+    "bb12680c0b6b584f0e655e2d2a56d27641a8dbd5653060b480b4cfa778c86fcb",
+    "333f24f73026028df101aaf6eecb39521d4c9c836a9ad491e90c5408e4226533",
+    "a75384c0159c4eb95619c7743d44c89b09ddac3f5675acc960859cdbe075807c",
+    "f92662b47a81953164f498f54b557ed1032a2742f1cb2df7507be862a3c2a698",
+    "23ddf530ab28afa2ca2183c487ec0e86af4b193290ec4b8e0de769db04d6455a",
+    "d196f050e30d1c5c0f7377f78a73aaef50d12040d7e376c430d0cc4ce61c25c3",
+    "bd6d141c24028c5ce9cbd941759988fb906707a9f65c077f37c16b20469b1587",
+    "f24053c3d4a0b91a98ab21050f661d56158657705e55f9d312cb42e31175de84",
+    "f12bc816a245ccf370de40314b691cdf4c3425d5f307bbab0b1014cfb1501267",
+    "b9a4468a9b8995f0aa3c90dfa98c3fc0ecd30c7b3591205af1e2642baf402ced",
+    "809a39bc8ec9a6b364b705d02a06fc9dd8ce2bbb38d80a86323654dc6108345c"
+  ],
+  "not_opened": [
+    "affb42a5dd7f5f202dd2a6e7eaad0a1edcd8f2b3d7b4b2b67efac52f6b471d5d",
+    "09c637cacb33c444283ffc73300a0ded7af52f459ff72c274a02ac71d6135fbc"
+  ],
+  "about": "25582354a8b615c006b6bf969ff5c6025dc1ef4dcb9ce7cea4d9b6968f0bdf4f",
+  "statement": "Let ℓ be a prime, D an absolutely integrally closed commutative ring in which of any two elements one divides the other and ℓ is invertible, P a commutative ring, Y a functor of points with s : Y → h_D, ξ ∈ Y(P), and z a valuative lift of ξ (so Y is proper over D, P absolutely flat with algebraically closed residue fields). Let q be a maximal ideal of P, J a prime ideal of D, γ : D → K the map through s at ξ to the residue field K of P at q, and B an absolutely integrally closed subring of K containing γ(D). Then the places of P over D that vanish on q, are finite on B and kill J have the cohomology of B / J B: some σ from them, on test rings, to h_{B / J B} is acyclic over ZMod ℓ: pulling back locally constant functions Spec(B / J B) → ZMod ℓ is injective into H⁰ and onto in every degree.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "439c7173a9ca27a12ab9086084c17d0c62d100208c399fc90485350b0656778e"
+  }
+}
