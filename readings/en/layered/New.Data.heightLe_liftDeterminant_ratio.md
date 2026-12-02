@@ -17,13 +17,13 @@
 - The trivial power: the `j`-th power of the trivial `m`-fold twist is the trivial tame character. {lean New.Data.mFoldTwist_one_pow}
 
 ## Proof
-1. Take reals `β_l` that clear the denominators for `j`, with sum at most `denominatorBudget`, and replace `d_T` by the dimension of the good forms. {lean lines 735-737}
+1. Take reals `β_l` that clear the denominators for `j`, with sum at most `denominatorBudget`, and replace `d_T` by the dimension of the good forms on `W_j`. {lean lines 735-737}
 2. With the comparison operator `U`, the cancellation gives `C ≠ 0` with `Z(ϑ) Δ(ϑ) = C ρ_ϑ^(d_T)` for every twist `ϑ`; as `C` and `ρ_ϑ` are nonzero, so is every `Δ(ϑ)`. {lean lines 738-748}
 3. Bounds for `Δ`: its value at `1` has every conjugate at most `exp(3 d_T f m b log² b)`; at the twist `ξ_ι^j` it has norm at most `exp(d_T r β_l)` at `ι`, since the modulus of `ξ_ι` is prime to `l`. {lean lines 749-753}
 4. Taking `H = Δ(1)`, the family `Δ(ξ_ι^j)/Δ(1)` has height at most `3 d_T f m b log² b + d_T r · denominatorBudget`. {lean lines 754-760} {ai}
    The common denominator `Δ(1)` does not depend on `ι`, so its size at infinity is paid once, while at each `ι` only the twisted `Δ` is measured, and the `β_l` add up to the budget.
-5. With the Hecke values, `ρ⁻ᵈ` has height at most `d_T (10 m x₁ + k (6 denominatorBudget − directionAmount))`; multiplied, and by the scale inequality, the product family has height at most `d_T k (log b · denominatorBudget − directionAmount)`. {lean lines 761-767}
-6. At each `ι`, the cancellation at `ξ_ι^j` and at `1` gives `Z(1)/Z(ξ_ι) = (Δ(ξ_ι^j)/Δ(1)) · ρ⁻ᵈ`, with `ρ` the ratio at `ξ_ι^j`; so the ratio of Gram determinants is that family, and has the bound. {lean lines 768-779} {ai}
+5. With the Hecke values, `ρ^(−d_T)` has height at most `d_T (10 m x₁ + k (6 denominatorBudget − directionAmount))`; multiplied, and by the scale inequality, the product family has height at most `d_T k (log b · denominatorBudget − directionAmount)`. {lean lines 761-767}
+6. At each `ι`, the cancellation at `ξ_ι^j` and at `1` gives `Z(1)/Z(ξ_ι) = (Δ(ξ_ι^j)/Δ(1)) · ρ^(−d_T)`, with `ρ` the ratio at `ξ_ι^j`; so the ratio of Gram determinants is that family, and has the bound. {lean lines 768-779} {ai}
    The point of the comparison operator is here: `C` is the same for the twisted and the untwisted lift, so it cancels in the ratio, and what is left is a ratio of determinants of two operators, which can be bounded place by place, and the Hecke values, which carry the arithmetic.
 
 ## About this proof
