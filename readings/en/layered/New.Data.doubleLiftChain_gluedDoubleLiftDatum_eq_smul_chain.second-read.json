@@ -2,11 +2,11 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-02",
-  "order": "dc5bd6467782dc4d22eae03207c909fbea41b8f8b6c1cbf1b9639bf015273eb9",
+  "order": "5fba4686d6fbf88b2ec7f26cd55b344f43f99cef25daa3a134feb7f089943b35",
   "steps": [
-    "6d9a58bfd1cfe27bf0658780f52eb3542ff3f5c626ab361d45d4ad84dff34d85",
+    "ea77a6f1cb529c8d9df24b9ff0cac171c2aed47bb4d1604ee4c1bf3df1a7075f",
     "799480087154b41f0b547f909a9d7a26af9867f1b50d37d6fd4fdbd65d526aef",
-    "a6da0f238b38627ffbe86fdea97141e35d32fec6165c86797f46f29bbe450791",
+    "42958d361990f7c4ca0091d631a1c2ee119aaad6b087b755cd0ecb438d083f21",
     "45b97aa74918ed726012e3360377e8da62d94b4a39bc20101f017c01323b910a",
     "5958217227b2487fb2de7dbd8c50e08123ad03124d48106dfd60afe83372ddb0",
     "6ed142174304fe8ebc9089946111b01cc9536033b3f9db62f7951e78610c0639",
@@ -14,29 +14,30 @@
     "381812974ba4b3a81dd5b998cc9ca2af04fb4195f777ff1d638369864fd03e48"
   ],
   "uses": [
-    "626288a7b81265455649d5b616936ca91259cf05e783411395b6db73342d60f4",
+    "1059128991014dedaa4a612869d92ec778977465b83167aea65ef368f2650742",
     "919abd530d3ad44eeda6a81784bd39b8cc757ce5d8b44a15821355a2c97d10ee",
     "b991e8ea8a3a2d43c15bcae4d4a86d897060f339079c114e17f4c8239160f4fd",
-    "26de9d59ef883f6f94dd00a00c905bca340f69aeace70b872f6fd99f5dac64cd",
+    "ae30a8773b21135afa3df7b214d7ce3e9f76a8c2ac4c830b7622429f8b05f647",
+    "48904fc6e6de408480edd6da1e61cbd150116707e9667ab108ea4813515663f3",
     "196e30b9e4d7ccc9ab1a437d2a48da08f849f412cf928fda1e90db54bd201d5d",
     "73809700e64f679ddbb6e68c4f7deb86828d7d609683f6c04c1267d0c3c335f4",
-    "6f456a68b0a5a705a9daee4a5d2715564127d5d86c518a985650b22e890fc3fa",
-    "bb76e359e24a90e09ef3364887bf5dbbb14423d945f15947ebcb72de5cbf8d2f",
+    "9c4f7fd463cfadea4b033f8ab244757ecccb408fac63d178477a20bd9e1b25a7",
+    "2a0a3380c6e9c948b17fd140da50eb8cb293ab006e208251aeff95d5fda6a98e",
     "82d2c095408fb7f948b7fafa5d5d2996b15902605db560111f711b393c7b5e9d",
     "92bd532ac71439c4876f889d8f959e4c1cb5f8d0d898d82b20b306ef3efcf938",
-    "78d64e7b7f657e0e56c42119b2bda29c162a8660bf3a9b657f22c1135091a9da",
-    "fc48ced66c4ad0f8d2192e35e571f1cbb95a7528308b56634f1c2ee55c673495",
-    "3f8bd82a5c72eb2a186afca103df87bead639a5cd7b58008ae1164e83cba510a"
+    "b832fed7010ef65bb9bb2337531eef2fdac70cb9197140ffd6726b5e195c588c",
+    "d4fece980137bd4403c0e9f09df69e87818d0c6ad6cbb2d97f8cb0f02f8f3f18",
+    "bebf3cb79ddd89882b9109d5c10110f5ac1d4385f37df98cc7ec592336def16e"
   ],
   "not_opened": [
     "4e61aa3c064ff8fbbe37029d8e502057755b195989982433783e8916e463e735",
     "ad533846b7374e9616847c52d5c0c7d60fb4230f205f94e3ac7fcf373492b105"
   ],
-  "about": "203e4c8bcee48815ee2eb748f56de09eda42247d267d5e8dac10494b3d2e38f9",
-  "statement": "Let `D` be data with prime level `N`, the chosen embedding `ιₚ : ℂ → ℂ_N`, `m = 2 (ϱ + 1)` lifts, `f` the number of infinite places of `E` and `b` the weight, and let `ϑ` be a tame character. Some `c` with `|ιₚ c| ≤ N^(m f b)` has the following for all `v_j` in the finite parts of the Weil representations of `Hom (X_j, X_{j+1})` and all ramified source forms `φ`. The chain of the `ϱ + 1` double lifts for `ϑ`, with data glued from the projections of the `v_j` on the vacuum at the places dividing `π` (`π π̄ = N`), sends `φ` to `c` times the image of `Up^(ϱ + 1) φ` under the chain of the `m` direct lifts by the `v_j`.",
+  "about": "28ff38d3a2d06305f6bb64136ba92b58bdd30d4078e3b4c66429e4cd2ec208de",
+  "statement": "Let `D` be data with prime level `N`, the chosen embedding `ιₚ : ℂ → ℂ_N`, `m = 2 (ϱ + 1)` lifts, `f` the number of infinite places of `E` and `b` the weight at the `b`-places, and let `ϑ` be a tame character. Some `c` with `|ιₚ c| ≤ N^(m f b)` has the following for all `v_j` in the finite parts of the Weil representations of `Hom (X_j, X_{j+1})` and all ramified source forms `φ` (forms on `X_0` fixed by its level). The chain of the `ϱ + 1` double lifts for `ϑ`, with data glued from the projections of the `v_j` on the vacuum at the places dividing `π_N` (`π_N π̄_N = N`), sends `φ` to `c` times the image of `Up^(ϱ + 1) φ` under the chain of the `m` direct lifts by the `v_j`.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-02",
-    "sha256": "3af23eda97547c0643fea6bc8ea3ed26dc3b6e26b50b6f40c49d087921bc4f4b"
+    "sha256": "b23ce6e55dc6d61a6d604261ef5839577ccd1e7c10b1344356484a90598aa51a"
   }
 }
