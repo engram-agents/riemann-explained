@@ -428,12 +428,12 @@
           "note": "the module docstring of the spanning lemmas"
         },
         {
-          "text": "the norm of the level of ϑ",
+          "text": "prime to the norm of the level of",
           "where": "New/UpperBound/Divisibility/LocalDivisibility.lean:184",
           "note": "also at 156, 219, 245 and 372; each lemma's hypothesis is p.Coprime ϑ.normQ (162, 191, 223, 256, 383)"
         },
         {
-          "text": "twist ϑ of level prime to p",
+          "text": "twist `ϑ` of level prime to `p`",
           "where": "New/UpperBound/Divisibility/LocalDivisibility.lean:405",
           "note": "also at 490 and Reduction/ShortAndEnough.lean:303, whose line 301 writes 'whose level ϑ.normQ is prime to l'; the hypotheses are p.Coprime ϑ.normQ (412, 508; ShortAndEnough 307)"
         }
