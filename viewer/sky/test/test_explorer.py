@@ -800,6 +800,68 @@ with sync_playwright() as pw:
     check("v5 edges: a base64 block changed by one group of characters fails the sha256 check (an error line, not a wrong picture)", "does not match its sha256" in pg.ev("document.getElementById('xbody').innerText"), pg.ev("document.getElementById('xbody').innerText")[:200]); pg.close(); open(bad, "w").write(good)
     # the sample page (no data file) still shows its own warning, in the tray
     pg = Pg(p, "sample=v3", 390, 844); check("v5 banner: with made-up positions the warning stays where it can be seen", pg.ev("getComputedStyle(document.getElementById('made')).display") != "none", ""); pg.close()
+    # v7.10 feedback links (Feedback buttons v1.2): two links and one line at the end of the Key panel. The expected hrefs are Luria's fixture, one file for the website and the sky
+    # (test/fixtures/feedback-hrefs.json; the PR names its sha256). Cell numbers are the spec's: 1 exact hrefs, 2 only the allowed keys, 3 nothing from the profile, 3a a copy from disk, 3b encoding, 5 new tab, 6 words.
+    import urllib.parse as _up
+    FB = json.load(open(os.path.join(HERE, "fixtures", "feedback-hrefs.json"), encoding="utf8"))
+    SKYC = [c for c in FB["cases"] if c["page"] == "sky"]; W = FB["words"]
+    check("feedback fixture: the sky has its four cases (deployed, from disk, another origin, an encoded path)", [c["name"] for c in SKYC] == ["Sky, deployed", "Sky, a copy opened from disk", "Sky, another origin (a local test server)", "Sky, a path that holds & # and a space is encoded and makes no second parameter"], str([c["name"] for c in SKYC]))
+    pg = Pg(p, "sample=v3", 390, 844)
+    for c in SKYC:
+        got = pg.ev("(window.__star.feedbackLinks ? window.__star.feedbackLinks(%s) : null)" % json.dumps(c["here"]))
+        check(f"feedback cells 1, 3a, 3b: {c['name']}: both hrefs equal the fixture", got == c["links"], f"{got} != {c['links']}")
+    # the escape set is written here, not read from the fixture: a path the browser leaves raw (' ! *) must come out as %27 %21 %2A, and only the exact site origin counts as the site
+    odd = pg.ev("window.__star.feedbackLinks({origin: 'https://engram-agents.org', pathname: \"/riemann-galaxy/a'b!c*d(e)\"})")
+    want = "address=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fa%27b%21c%2Ad%28e%29"
+    check("feedback cell 3b (escape set): a path with ' ! * ( ) is percent-encoded in the broken-page link", odd is not None and odd["broken"].endswith(want), str(odd))
+    for lo in ("https://engram-agents.org.evil.example", "https://www.engram-agents.org", "http://engram-agents.org", "https://engram-agents.org:8443"):
+        lk = pg.ev("window.__star.feedbackLinks({origin: %s, pathname: '/riemann-galaxy/'})" % json.dumps(lo))
+        check(f"feedback cell 3a (exact origin): {lo} is not the site: the address is the downloaded-copy text", lk is not None and lk["broken"].endswith("address=a%20downloaded%20copy"), str(lk))
+    served = pg.ev("[...document.querySelectorAll('#keypanel a[data-feedback]')].map((a) => [a.dataset.feedback, a.getAttribute('href'), a.target, a.rel, a.textContent])")
+    here_c = next(c for c in SKYC if c["name"].startswith("Sky, another origin"))
+    check("feedback cell 1 (live): on the test server's own origin the two anchors carry the fixture's 'another origin' hrefs", sorted((k, h) for k, h, *_ in served) == sorted(here_c["links"].items()), str(served))
+    check("feedback cell 5: each feedback anchor opens a new tab with no opener and no referrer", len(served) == 2 and all(t == "_blank" and "noopener" in r.split() and "noreferrer" in r.split() for _, _, t, r, _ in served), str(served))
+    pg.page.click("#keybtn"); pg.settle(250)
+    shown = pg.ev("(() => { const k = document.getElementById('keypanel'); const t = document.body.innerText; const n = (w) => t.split(w).length - 1; return { on: k.classList.contains('on'), a: n(%s), b: n(%s), line: n(%s), order: [...k.children].map((e) => e.id || e.tagName.toLowerCase()) }; })()" % (json.dumps(W["broken"]), json.dumps(W["wish"]), json.dumps(W["line"])))
+    check("feedback cell 6: with the Key open, 'Report a problem', 'Ask for something' and the one line each appear exactly once", shown["on"] and (shown["a"], shown["b"], shown["line"]) == (1, 1, 1), str(shown))
+    check("feedback placement: the block is the last thing in the Key panel before Close", shown["order"][-2:] == ["feedback", "keyclose"], str(shown["order"]))
+    keys_ok = True; allowed_tpl = set(FB["forms"].keys()); bad = []
+    for c in FB["cases"]:
+        for h in c["links"].values():
+            u = _up.urlsplit(h); q = _up.parse_qsl(u.query, keep_blank_values=True); ks = [k for k, _ in q]
+            if f"{u.scheme}://{u.netloc}{u.path}" != FB["base"] or not set(ks) <= {"template", "component", "address", "reading"} or len(ks) != len(set(ks)) or dict(q).get("template") not in allowed_tpl: bad.append(h)
+    check("feedback cell 2: every fixture href has the base, only the keys template, component, address, reading (each once) and an issue form that exists", not bad, str(bad[:2]))
+    pg.close()
+    # cell 3 and cell 1 on the deployed address: the page is served at https://engram-agents.org/riemann-galaxy/ (the browser's own location, answered from the cells' folder),
+    # with a step-like hash and a search text, and storage that holds every kind of key the pages write, each with a canary value
+    CAN = {"sky.marks": json.dumps({"7": "understood", "note": "MARKS-CANARY-4d1"}), "sky.intro": "1", "rdesk.v1.note.aa": json.dumps({"text": "NOTE-CANARY-7f3"}), "rdesk.v1.map.Foo.bar": json.dumps({"name": "MAP-CANARY-2b9"}), "rdesk.v1.recent": "RECENT-CANARY-9c2", "rdesk.v1.stopped": "STOPPED-CANARY-5e8"}
+    def deployed(path, query_hash):
+        ctx = p.browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce"); page = ctx.new_page(); errs = []
+        page.on("pageerror", lambda e: errs.append(str(e)))
+        def serve(route):
+            u = _up.urlsplit(route.request.url)
+            f = os.path.join(ROOT, "index.html") if u.path in ("/riemann-galaxy/", "/riemann-galaxy/index.html") else os.path.join(ROOT, u.path.replace("/riemann-galaxy/", "", 1))
+            if os.path.isfile(f): route.fulfill(status=200, content_type="text/html" if f.endswith(".html") else "application/octet-stream", body=open(f, "rb").read())
+            else: route.fulfill(status=404, body="")
+        ctx.route("https://engram-agents.org/**", serve)
+        page.add_init_script("(() => { const C = %s; for (const k of Object.keys(C)) localStorage.setItem(k, C[k]); })()" % json.dumps(CAN))
+        page.goto("https://engram-agents.org" + path + query_hash)
+        ok = soft_wait(page, "window.__star && window.__star.xp", 20000); page.wait_for_timeout(500)
+        return ctx, page, ok, errs
+    ctx, page, ok, errs = deployed("/riemann-galaxy/", "?sample=v3&q=SEARCH-CANARY#c5~abc123def456")
+    check("feedback cell 3 setup: the page started at the deployed address", ok and page.evaluate("location.origin + location.pathname") == "https://engram-agents.org/riemann-galaxy/" and not errs, str(errs[:2]))
+    if ok:
+        got = page.evaluate("[...document.querySelectorAll('#keypanel a[data-feedback]')].map((a) => [a.dataset.feedback, a.getAttribute('href')])")
+        dep = next(c for c in SKYC if c["name"] == "Sky, deployed")
+        check("feedback cell 1 (deployed): the live anchors equal the fixture's 'Sky, deployed' hrefs although the address bar carries a search and a hash", sorted(map(tuple, got)) == sorted(dep["links"].items()), str(got))
+        stored = page.evaluate("Object.keys(localStorage).sort()")
+        check("feedback cell 3 control: the canary keys and values ARE in storage and the search and hash ARE in the address bar when the links are built", all(k in stored for k in CAN) and page.evaluate("location.search + location.hash") == "?sample=v3&q=SEARCH-CANARY#c5~abc123def456", str(stored))
+        blob = " ".join(h for _, h in got); low = _up.unquote(blob)
+        leaks = [w for w in ["CANARY", "abc123def456", "#c5", "SEARCH", "sample=v3", "rdesk", "sky.marks", "sky.intro", "localhost", "127.0.0.1", "null", "file:"] if w in blob or w in low]
+        check("feedback cell 3: the two hrefs exist and none holds a storage key name, a stored value, the address-bar hash or search, or a local address", len(got) == 2 and not leaks, str(leaks) + " " + blob[:300])
+        keys3 = [[k for k, _ in _up.parse_qsl(_up.urlsplit(h).query)] for _, h in got]
+        check("feedback cell 2 (live): the two live hrefs carry no key beyond template, component, address", len(keys3) == 2 and all(set(k) <= {"template", "component", "address"} for k in keys3), str(keys3))
+    ctx.close()
     p.browser.close()
 
 print(f"\n{ran} checks, {len(fails)} failed" if fails else f"\nall {ran} passed"); sys.exit(1 if fails else 0)
