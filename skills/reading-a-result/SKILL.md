@@ -168,8 +168,9 @@ sentence is hard to read, and the caveat that matters gets lost among the ones t
 do not.
 
 **The test, for each thing you did not read or are not sure of:** would the reader's
-conclusion change if it were different? If yes, say it in the same sentence as the
-claim it bears on (section 7). If no, leave it out of the steps and the About
+conclusion change if it were different? If yes, **go and read it** before you
+write or answer (below). Only what is still unread after that is said, in the same
+sentence as the claim it bears on (section 7). If no, leave it out of the steps and the About
 section: a thing you did not open goes in the Not opened list, and a passing doubt
 about something you did read is left for the second reader to check.
 
@@ -181,6 +182,24 @@ which you only named.)
 
 This does not loosen section 6. A claim about a result you did not read is still
 cut, or labelled as your own reasoning, next to the claim.
+
+**When it matters, read it, and know when to stop.** A caveat is a second-best
+answer; if the thing would change the conclusion, open it. When you write a reading,
+section 2 already asks you to gather everything, so read what the test points at.
+When you talk with a reader, who is waiting, these four rules hold:
+
+1. **Read, don't hedge.** If the test passes, open the thing before you answer.
+2. **Stop by the answer.** After each read, ask whether it changed the answer. A
+   read that changes nothing is the signal to stop and answer.
+3. **Count reads, not minutes.** Open up to about five results or files without
+   asking. Past that, tell the reader in one line what you have read, what one
+   more round would settle, and ask whether to go on. (Five is a starting number,
+   not a measured one; change it when use shows a better one.)
+4. **Never go quiet.** If the reader says go on, post one short line of progress
+   per round.
+
+Whatever is still unread at the end, and still passes the test, is said next to
+the claim it bears on.
 
 ## 6. The re-read before you finish: claims you did not read
 
