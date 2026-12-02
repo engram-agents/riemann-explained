@@ -1,0 +1,50 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "7ef7cb3e50a06fba983e7520d381d2079aaced65c6624841dad53b4840c0dd52",
+  "steps": [
+    "c5fc6edf8b0e380773342161e4877f86c78500e6d3926781b2198715cb7cf304",
+    "0869383632f8532c0fa32b534a4e93ae943bfc6194edc6829e095360e759fa7d",
+    "af72b7a5a8fb35b3446999aacd4897b8633745692d2c65288254144438238478",
+    "59fccefe3479f69660c2bddf807cefa1eb7cff5bb7ee3b3fa006089d36c3cbad",
+    "b647c6cb616ad8b52e3fc709af106db278dccf6d588f0732f44bf461d05a9231",
+    "51ce2293574b0076dcd93049fd91d01b6077f37c925ab3c0b93b6e3ebb7e2d15",
+    "93edcba9b11f8c52ea2555bf4b0bfe7ad1c5e30ce2943279c487d6916d50ad6c",
+    "b6137666951d4508289cbeeda68b5889aad841179e84dab392e7cf02d0b2da70",
+    "9a67a4b27b9fa064d694bcadee215ef90cbbbae66380afb237fd1cedf79ba8be",
+    "85e9b58100c668f446f97f364a90bc6d2d7462c2891db3b4843b5dfd92a2dfff",
+    "4ee85b6bd7da9ed6efac8d3091f2ac5c65f64d25526cce66c8ece789050aed45"
+  ],
+  "uses": [
+    "2607bd8a0a3b32f1ee335f7aee2bdee96dfd7138e009c32a122f3b0235ce9a81",
+    "af5180d54a3b0b6b921a8f290b3be84a627df9727b6edf6c688ec43cb8ba9219",
+    "903fddd5b821bc8c38da3bae05770ceeff36a8a52e730058fa9a23b06b438140",
+    "4d67ee2e395bed6e62470008074a47c14aadc3ceb74d7a7551a4478f752361da",
+    "d5c20d73501223e26980ad53fe2b2160eb4d53d8c642a80354af5810f55f42fc",
+    "5d616cc35f26284901ec0846c38d461d3a40a81eb8989069e47ac5a0ab82e666",
+    "dea179d9fad2d652486b3d35b62973c26f624c619784b6dab8d52c425f957caf",
+    "d8bee672bb7aac6805483d58eaa72f375baf978b187b7b96b189b393004eac49",
+    "b947253312db46763cfda44d835021f2d00cb8815dcee0b8f5c49cbe5d7cb027",
+    "bc450ef103dc0e44b2d67b13def4a41c83d735d51ce16270a30eea354bc80723",
+    "e5902eafbc6e6eb246ad3c494ed3b7eb2b7af228f6cf414d28b675e19a3836df",
+    "20cf87659b3f20d68239006fa4609f966dcbf0854c996b1a57ff446b5e25dab6",
+    "0e894bec57b393147164192af0e364fff69b4618c1dea4ae8a852db6ada6e2dc",
+    "e6e2500a1b4ce83e40a6a9f7167e471fa8a2ab38d46c88dd89ecfc0b7e14ede4",
+    "a8cf24af39d376672ec113b5ebf5957d903790f5c8c6f5f877a672ebdee86ae8",
+    "d0481b88acd06c68dc4db866fe65fad21d45ff27d096bbe27fc59784d3b4437e",
+    "dee7c0cc1adff53e172e5f8e5942957569af3435e28467a17c55e1537088353f",
+    "5cde6e4f70eb5311fa6b3789087cb62a91cb6981fd6313a693a068e6dd3c2679"
+  ],
+  "not_opened": [
+    "c19253f541c290c262e3f62d34fbf83bea0212c9d84f78603fdb4fc3d9db7a07",
+    "9ddb64fe8aeb1b85493847c229c3edbb24818403e48d490b349f59d2bc15a91d"
+  ],
+  "about": "36e168d0687b07cfa16796e86bcd927fedf4b282ef6a66fa0e1abfffeb6d7408",
+  "statement": "Let E′/E be a step of CM fields with compatible CM types, of prime degree q with a character μ (IsStep), σ ≠ 1 in Gal(E′/E), and λ a weight of E with base change λ′. Let L ≤ K be subgroups of the finite adelic unitary group G_f(E′) of n × n matrices, with K integral, L open and σ(L) = L, and suppose each k ∈ K with k σ(k) ⋯ σ^{q−1}(k) = 1 is k′ σ(k′)⁻¹ for some k′ ∈ K. Let L_E be the preimage of L under base change. Then for some c ≠ 0 there is an operator I on the forms of weight λ′ over E′ with I(g ψ) = σ(g) I(ψ) for all g ∈ G_f(E′) and forms ψ, keeping the L-fixed forms, such that tr(T′ I) = c tr T for every matching pair (f, φ) for μ at level K and Hecke operators T′ of φ at level L and T of f at level L_E on the forms of weight λ over E.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "63b8a57e897ddbe3183adb5da0281a1d1861dc863d9c96c544682fdf340bfc3d"
+  }
+}
