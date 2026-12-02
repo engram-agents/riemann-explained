@@ -1,0 +1,36 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "8bfe7e44c19a7e5aa22026b8d1486ef21bf6c89be4e04eecc14b685e8f7746fd",
+  "steps": [
+    "39555e47eaf39a1269ae7801925c438510884830716fcecd5fced108cbb1afb0",
+    "dbf916a7cd66ee7569ea05f23f393cdb24466fc440c15e06e3b826640f318793",
+    "74436aa55ea55c17cc1a9cdcb1911afad61e257701d85240ebeb09fac127b455",
+    "6f437fc76de7075eaf76a4fda2a931021b48bb3e40f59897f2f9aa13576bd7dc",
+    "87072fd2a0cd4f9bc92609ea5dc7aa830a40a5d39c7a9832a3479dce50822a0b"
+  ],
+  "uses": [
+    "a879ed52b761afa2dcbc538401a04cb62a5971fd63d4c21d51d31021c10abb31",
+    "ea97aa54e76524a16f3403ce687ae88124a815142a697bb02b344c48a6e76908",
+    "0b9a8f6d10520fc19334e6db6cfc86ff420c9a3022b118e198e5c10b485beca8",
+    "5e176958492a573944e7d8e853df659edc429702e9db0b502c1e86c148615d9f",
+    "22ef7735ab3de4dfafdff53a49de19758992a0d712f6f9faeedad2c3273cf5a7",
+    "8b63df0c423fe57bc7532d536b023a212ead70b69e53bbbe060add5fdf17f7fe",
+    "8048eed6adc2eed2f6df834ccfeeb84a07764266fde6360559907d84bf97c4b5",
+    "c76092dd1acaa77c0ca80f57f665e86f5845a210b51d4e23a289f114dce23358",
+    "a56d91c0bbe4603a98c69e05a5084e994f37dbf4a1d48445861f3b718075988c",
+    "e1c5b967c8872a37c2ee2b7b50c3238b135aa61a278b0607c2a5a28b66c74e3c"
+  ],
+  "not_opened": [
+    "9e851404ffa2cffda3c3ba03ac7340eaca7b2cb4a0f3ce25506c68a5798d9f22",
+    "96977fa33886f4d9ee579691489b3c664519ecb41cf5f1804d1519415f0d56f0"
+  ],
+  "about": "574c028416b656d71f839a6c902d42e7cd950cb66d054e627b463a2ab0ac79a0",
+  "statement": "Let `G₁` be the unitary group of a shape (`ϱ` hyperbolic planes, the positive form on an index set `X₀` and a vector `z` of norm `−1`), with frame `e₁, …, e_ϱ, z`, `k = |X₀|` and `r = k + 2ϱ + 1`; let `ds = du dh` be the measure on the fixer of the frame, `Ω` the open cell, `γ_Z` for `Z ∈ Ω` the element whose matrix of products of the frame with its image is `Z`, `𝗀(Z) = |det Z|² − |det Z₀|²` with `Z₀` the upper left `ϱ × ϱ` block, and `c = vol U(k) / vol U(r)` times the area of the unit sphere in `ℂ^k`. For measurable `f` on `G₁` with values in `[0, ∞]`, the integral over `Z ∈ Ω` of `c 𝗀(Z)^(k − 1)` times `∫∫ f(s′ γ_Z s)` over `s, s′` for `ds` is at most the integral of `f` over `G₁` for Haar measure, normalised through the compact dual.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "c68dffd5efcd1e1b6d6553b69f6fe5075c4f4eff9a22da20e3b3e80d91a88897"
+  }
+}
