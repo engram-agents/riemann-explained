@@ -1,0 +1,41 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "f986001829a984d59bd101224d73e7bd6c566726b7f74cf4555e1e2a78139a24",
+  "steps": [
+    "117e36228e20c21dff8e15b64d0869267a9ffc6779436c27b38475771ff26de7",
+    "d72d18b2b6aa68965e7886c98cbb66e126e5a750d510e0d2e77f9317d3e8dae8",
+    "a9e5afb6a244aefe66e118824c34f9a41fd70f92ca570b322beee5c13bdfeb44",
+    "0a62615b48805c8423a968f101df7173d7ffb0fa5513dc2abc66beecc6eb703c",
+    "4d87e0c6105ec068493921eca61f9e89213f76bc50ded1258ef68515d8d34329",
+    "1959f0c768f584e47989546a1b221426062875fda32dfdc15c8b575ea6bfa2a8",
+    "ace30da02e03a5a5ef04f3ef3d5cb50ee9ab17f5aa3e6627194b862da9aadbe4"
+  ],
+  "uses": [
+    "536df047a3707549b74b0148386fb9962d587a60435393d6f2c399bb72443365",
+    "8e863726e64a9a14e9ff586e907be393c4cd2e26d4322367e0525faddeb3311e",
+    "bd93025576943104c7a495cf30dade1dbbf381c97913b7d860d902212c4c53d2",
+    "f971214dd456a71471c1cd691e2616f93482934608a8ebe5ed94244683cc2690",
+    "6bd666ba1aaeb96d70c687535861bc2b35277a1d79b38af35df72941fa5bfe66",
+    "9cf83ab34d44993b2c383dc36305a7fb59471f4cf5656427fb9266896aa5f003",
+    "5b6513918487d1c01b99861fc29ce95fe3a42d4d0df43b589df27bfb7981f03e",
+    "f0fd6244b3dcf7843c6e5d4ca2aa79ade7cc984d9e964052ee6b22623e629ae8",
+    "b81cd1e38144e489a86b90a616b9eb4987a27e49d89bbcdc5ae9f228f384522e",
+    "07a4ec2a6dafb134d31dab62e3017a1e7c853b86f23d8624d93d459cf555507d",
+    "d68c19ce4d680cb493b81ace070a1aece23a524fc2dedb0bd98dc2fd4a5452a9",
+    "448d9dac3184f74fecb275acb61d1daed3ad3ac4624b41b21788e06fdf869e3f",
+    "b761541164c3360e0472caa513c5a5c5a67d3178d3eea434db85ec1dc91f44ec"
+  ],
+  "about": "5b0ebe3d69193e779ded4b4aea8a8449caf720311173b5ab785241476ad43b81",
+  "not_opened": [
+    "cf6d76e45a147c50c57ea12639700f3c3f576481b236aa357e8ebfaa00120ef3",
+    "70cc00c8d38c2349125dcffd1d7be9e045dc01b64058846a572c68d2480a0488"
+  ],
+  "statement": "Let 1 ≤ P and 0 < c, and let Q be a measurable set of complex n × n matrices, n = ϱ + 1, each bounded in the cell by P (in the open cell, with |ξ| < 1 and ‖Z‖, ‖Z⁻¹‖ and (1 − |ξ|²)^(−1/2) at most P, ξ the last diagonal entry of Z⁻¹) and with c ≤ 𝗀(Z) = |det Z|² − |det Z₀|², Z₀ the upper left ϱ × ϱ block. Let ψ ≥ 0 on G₁ be measurable and left invariant under the Bessel subgroup S. Then the integral of ψ(γ_Z (u ε(h))⁻¹) over Z ∈ Q, h ∈ U(X₀) and u ∈ 𝖴⁰, with density openCellConst · c^(|X₀| − 1), where γ_Z is the section of the open cell at Z and ε(h) acts as h on the span of X₀ and fixes the other basis vectors, is at most (2P²)^(2n²) times the integral of ψ over 𝖴\\G₁.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "8254861f5d6ffc3c52557afff9be0a271c167c467c393d07f6c3590c76425c0a"
+  }
+}
