@@ -1,0 +1,45 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "7ec018a16db77c7d33f0c52289421772776236abcb3ac39df54a8510dbe2ba3b",
+  "steps": [
+    "518631cc8e315008dfbf52a7f8ba6adcfb0cbe3d0fc425c90d1919fe2916449c",
+    "a6e2d3b473cf2f1b7d314baa7a47bc2c8365a78df6cd0c7b8704d5f5d18fc024",
+    "001522a88916a39f34f9ab5a4b8d6a682bb7e24e49245c5e0d124f55b5490ff3",
+    "10e701cddaa335a59d361a096da3251a488cea5f05822f88f10a1f5eaf574c5b",
+    "624edb44501645f592bf6afa57b2c544584099a451976c9ab867c0462063de19",
+    "f457dcbdf482bbd87c273d78c18a88cc35d52a1428746f5e2280615bb88a0f69",
+    "38a82d9b03c04521b358048de6717f09e6578977a8b191948202960ffea7ed58",
+    "4d2153613399c969ba38c0e212da6946807e50dd7347b883fd15441e88eb981e",
+    "e8efda39e64038ca45bc95577ccfb4a5721d6c98204d6259a749ba4a97c205e0"
+  ],
+  "uses": [
+    "e78a8f4baf213a5645c31cd520da48da70ea2f5dcf8c29dc8e381f64548313f9",
+    "decea8b5587b939235032ca898ef70663bf89f7a74e76fdfe14b4af4a71a8297",
+    "67027a8fbb7df7098c133e4565b52b05984ca8ff57a51cb4e9d9ffdf3392a41d",
+    "8b5fa7f55d8f019dec495d5dd6c4852195f0ab48c1b6bdc74ca7cd108a743428",
+    "61fd850f5ec5e7258519b592041561528e1c8cb51495f8e9fae5533b35a50012",
+    "ead0037fe814489d9d5c774aba284653af3826f206e87b00ae95ba3e25d63e8b",
+    "8b16fb09e201b085d5c3d58ca159e916e7167e3083df653e9bf7a4b758cd881c",
+    "c0b61f1a07e3db3ceb5435dca39702ba3e97888653f26056f762154846badf3f",
+    "30e86526835006bbb46dd820fffde79084d26f7325020583d94fb0181708f901",
+    "f1982ced7aa8d7e2fcd2584b6a86c2163e76955c974117c150c7f926ec15c0d5",
+    "8d3d0c4c7fa3300b3f173afc12aa8f86ed7d0045d285d4ddac8226580b4ae036",
+    "620b7bab941601ab72db71f84f941ffafbfc505b71df6f90aa520e3d0d7841aa",
+    "188fa1fa9528819143db91412da00a1f16633fbc2ae8acf666fc4d979d439e1b",
+    "0a8a441f52b2e4638ebca32716800c390e5f89cc9fbd34c3321daf76b6b2aba9",
+    "0a4673e2053da598441f4d334a073a44aca2a34b861017dceee0f709ae1768fa"
+  ],
+  "about": "ecdec0026f944a6bec0a86f99d7abab86630f83d5dc4396c1122fa266a41e877",
+  "not_opened": [
+    "9493e9c807d622ff575981097d7d2bc29c3fccd329bb1e7f9d9852fb73c2b155",
+    "ef639fba1e18f1c43b42055ed0253ad160870729701e01a5fa9c9eec1d9ef43f"
+  ],
+  "statement": "Let `T` be a Frobenius cycle with `L ≥ 1` letters, `P` a power of a prime `p`, `W` local with `q = P^L` residue classes, and `w² = p` in `R`. Fix a letter `i` and indices `μ ≠ μ′`, with `X_s` the variable at `μ` for even and `μ′` for odd `s`, `Y_s` the other and `P_s = P^((s − i) mod L)`. Let real weights `c` of the variables have `c(Y_s) − c(X_s) ∈ [1/2, 1]` for every `s`. If every translate of the polynomial `f` by `SL₂(W)` placed in the rows and columns `μ`, `μ′` lies at level `l + c·α`, for an exponent `α` and a natural number `l`, and `w^(l+1)` does not divide the coefficient `f_α`, then `ν q ≤ q ν′`, where `ν` and `q ν′` are the totals of `α` for the weights `q` at `Y_i` and `P_s` at `Y_s` (`s ≠ i`), and `q P_s` at `X_s`, each `0` elsewhere.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "8964acef3a1a5cdb3f95efdd3af15fec688fab0595fa66866c809a03ca07f958"
+  }
+}
