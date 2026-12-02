@@ -1,0 +1,43 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "5fba4686d6fbf88b2ec7f26cd55b344f43f99cef25daa3a134feb7f089943b35",
+  "steps": [
+    "ea77a6f1cb529c8d9df24b9ff0cac171c2aed47bb4d1604ee4c1bf3df1a7075f",
+    "799480087154b41f0b547f909a9d7a26af9867f1b50d37d6fd4fdbd65d526aef",
+    "42958d361990f7c4ca0091d631a1c2ee119aaad6b087b755cd0ecb438d083f21",
+    "45b97aa74918ed726012e3360377e8da62d94b4a39bc20101f017c01323b910a",
+    "5958217227b2487fb2de7dbd8c50e08123ad03124d48106dfd60afe83372ddb0",
+    "6ed142174304fe8ebc9089946111b01cc9536033b3f9db62f7951e78610c0639",
+    "004908f9a045c50df6640e1f49bf6010afbeea4236e934c7dc11c56230213841",
+    "381812974ba4b3a81dd5b998cc9ca2af04fb4195f777ff1d638369864fd03e48"
+  ],
+  "uses": [
+    "1059128991014dedaa4a612869d92ec778977465b83167aea65ef368f2650742",
+    "919abd530d3ad44eeda6a81784bd39b8cc757ce5d8b44a15821355a2c97d10ee",
+    "b991e8ea8a3a2d43c15bcae4d4a86d897060f339079c114e17f4c8239160f4fd",
+    "ae30a8773b21135afa3df7b214d7ce3e9f76a8c2ac4c830b7622429f8b05f647",
+    "48904fc6e6de408480edd6da1e61cbd150116707e9667ab108ea4813515663f3",
+    "196e30b9e4d7ccc9ab1a437d2a48da08f849f412cf928fda1e90db54bd201d5d",
+    "73809700e64f679ddbb6e68c4f7deb86828d7d609683f6c04c1267d0c3c335f4",
+    "9c4f7fd463cfadea4b033f8ab244757ecccb408fac63d178477a20bd9e1b25a7",
+    "2a0a3380c6e9c948b17fd140da50eb8cb293ab006e208251aeff95d5fda6a98e",
+    "82d2c095408fb7f948b7fafa5d5d2996b15902605db560111f711b393c7b5e9d",
+    "92bd532ac71439c4876f889d8f959e4c1cb5f8d0d898d82b20b306ef3efcf938",
+    "b832fed7010ef65bb9bb2337531eef2fdac70cb9197140ffd6726b5e195c588c",
+    "d4fece980137bd4403c0e9f09df69e87818d0c6ad6cbb2d97f8cb0f02f8f3f18",
+    "bebf3cb79ddd89882b9109d5c10110f5ac1d4385f37df98cc7ec592336def16e"
+  ],
+  "not_opened": [
+    "4e61aa3c064ff8fbbe37029d8e502057755b195989982433783e8916e463e735",
+    "ad533846b7374e9616847c52d5c0c7d60fb4230f205f94e3ac7fcf373492b105"
+  ],
+  "about": "28ff38d3a2d06305f6bb64136ba92b58bdd30d4078e3b4c66429e4cd2ec208de",
+  "statement": "Let `D` be data with prime level `N`, the chosen embedding `ιₚ : ℂ → ℂ_N`, `m = 2 (ϱ + 1)` lifts, `f` the number of infinite places of `E` and `b` the weight at the `b`-places, and let `ϑ` be a tame character. Some `c` with `|ιₚ c| ≤ N^(m f b)` has the following for all `v_j` in the finite parts of the Weil representations of `Hom (X_j, X_{j+1})` and all ramified source forms `φ` (forms on `X_0` fixed by its level). The chain of the `ϱ + 1` double lifts for `ϑ`, with data glued from the projections of the `v_j` on the vacuum at the places dividing `π_N` (`π_N π̄_N = N`), sends `φ` to `c` times the image of `Up^(ϱ + 1) φ` under the chain of the `m` direct lifts by the `v_j`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "b23ce6e55dc6d61a6d604261ef5839577ccd1e7c10b1344356484a90598aa51a"
+  }
+}
