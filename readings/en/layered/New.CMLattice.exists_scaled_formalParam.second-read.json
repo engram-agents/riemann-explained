@@ -1,0 +1,39 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "e080471c3358a0d4440073a9cdaa9b1883ffe604f027c874e2a8d7d3b905270a",
+  "steps": [
+    "f16d2dee38c5f9fb373c673f7003c797c1202dcc74189d1eb690d24ce3db09d9",
+    "723df6d9148062a2407e0cfcdfbd2d98675ad9b3c17d5a88fb617aa55009a545",
+    "086c1be1e22a11bbb67a4828f50cffc8db7e2381aacc806699d664a732e37dc0",
+    "aaab85a282fe9c3d87f444da337a06e905d10fc3f15b2e02c5844044386ce85b",
+    "6c0c5a88951e936304436501d8eb9b5e6ad10ff0671ad05edfaca1c32dbb1601",
+    "cd23d2855ac8a9db98366e1e10b6bd9a2bf9f369f48755fc6657bfc047cb50d5"
+  ],
+  "uses": [
+    "be526ed415cc308a2434660688e9a6d3bf4e4703e89d61b830be7d20f9feff13",
+    "48bfae40a688114655f5b8a0b738d95709de06d94722656edb977dda1e3ef876",
+    "9c2d2cfff209efd6f0c73788251c5331c431a2bce946a9a2897522eadf6e9551",
+    "235798970f73f8c3e65eba55a02641a8f75d41920cafb66d266c43df12f5ce51",
+    "256c2a9f3b4684776a0919064eec022080fec10ef4d50e538f0c57667b1c1c10",
+    "aab91ea57b20683c581a94f4596f08cbe9fa578278861854151886505749f2d9",
+    "23450279054463e4cd003905045e5a3e633740f26127af76c7c2e09ab9d47a66",
+    "982f3b11e1a8e42721cee216f7e9316eb560cb03da1c5fa8982c2ba7be544257",
+    "d756dee626055f2290206825e388c24e4853bc6e821ad3ab8af3418acd415b57",
+    "f945756307c6c7f23384eaebc93d33263f8034c410d914bae072714e0704c5e3",
+    "8d2d870601e95de9eefc5293f7654857255bc3fbef3ccf1ec9a1eba2192491fb",
+    "cc04e8b035c4c4651c24f78372b09a3fdce1a9d0c9538a212a14f98ecc8a8f35"
+  ],
+  "not_opened": [
+    "be5700e0fa58b4cbd59bfd85ae1c13a73acc31ce3e6798b6aac4b438df25ade1",
+    "d1e224b994fb20fbcb987588caf7a971bc085d20f2b879700bf34b06337ce756"
+  ],
+  "about": "ad7d0945c09f7ef2db4b152ef5fdf116d94f8b457c842db53d8f255a45541cc0",
+  "statement": "Let `d ≡ 7 mod 8` be prime, `C` a CM lattice for `ℚ(√−d)`, and `p` a prime with a fixed place `ι_p : ℂ → ℂ_p`; let `𝒪` be the valuation ring of `ℂ_p`. Let `q_p` be `p²` if `(p/d) = −1` and `p` otherwise, `π_p` be `√−d` if `p = d` and `p` otherwise, read in `𝒪` through `ι_p`, and `ρ_p` be `1/(p − 1)`, `1/(p² − 1)` or `1/(2p − 2)` for `p` split, inert or ramified. Let `T` be the part in degrees `≡ 1` mod `q_p − 1` of the `p`-adic Taylor series of the translated `y` of `C`. Then some `ϖ ∈ ℂ_p` with `|ϖ| = p^(−ρ_p)` and some `Y` with coefficients in `𝒪` have `T(ϖ z) = ϖ Y`, `Y − Y^(q_p) ≡ z` modulo `π_p`, and each coefficient of `Y` congruent modulo `π_p` to that of `∑_{j ≥ 0} z^(q_p^j)`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "a0a0857ef95c7cd73388218ace78d5ff7d5ee95303639b62e62ef25731c5b82c"
+  }
+}
