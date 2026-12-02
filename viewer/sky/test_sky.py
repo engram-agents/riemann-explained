@@ -142,9 +142,9 @@ class Numbers(unittest.TestCase):
 PROVENANCE = os.path.join(HERE, "..", "..", "data", "galaxy", "PROVENANCE.md")
 # The recorded build of the sky page: what make_sky.page() makes from explorer.html and the pinned pill. A change to the page changes these two values in the same PR, and the PR says why.
 #   117,960 bytes, 3d4c0b5d585ba5b36179aaffc470a28b19bf10c7bebfad28a865512b63a87587: the move (riemann-explained PR 409), equal to the website's own build at engram-agents/website dec59c2b.
-#   119,997 bytes, 576ba748675a6ab7de598c1b69a8a0c8c0be7870b286b0bd5d6eaeff4f426d79: with the feedback links at the end of the Key panel (Feedback buttons v1.2), this value.
-BUILT_SKY_SHA256 = "576ba748675a6ab7de598c1b69a8a0c8c0be7870b286b0bd5d6eaeff4f426d79"
-BUILT_SKY_BYTES = 124822
+#   125,105 bytes, 2a2241bc0ca891d26883035e36a2236166ff2c8dd48d548f722d9b6604e7cc37: with the feedback links at the end of the Key panel (Feedback buttons v1.2), this value.
+BUILT_SKY_SHA256 = "2a2241bc0ca891d26883035e36a2236166ff2c8dd48d548f722d9b6604e7cc37"
+BUILT_SKY_BYTES = 125105
 
 
 class Acceptance(unittest.TestCase):

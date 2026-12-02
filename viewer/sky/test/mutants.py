@@ -163,6 +163,12 @@ M = [
  ('v7.11 legend: the layout tray is open', 'd.appendChild(sm); texts.push(sm.textContent);', 'd.open = true; d.appendChild(sm); texts.push(sm.textContent);', 'Key legend: at 390 x 800'),
  ('v7.11 legend: a legend row says other words', '"Four rays: the main result of its part."', '"Four rays: the biggest result."', 'Key legend: seven rows'),
  ('v7.11 legend: the white-point row loses its sparkle', 'true, 26), legendSparkle()]],', 'true, 26)]],', 'v7.5 sparkle: never on the sky'),
+ ('v7.11 legend: the marks box is narrower than the colour row', 'flex:none; width:80px; }', 'flex:none; width:70px; }', 'Key legend: seven rows'),
+ ('v7.11 legend: the tray summary is a small target', 'color:var(--muted); min-height:40px; display:flex; align-items:center; }', 'color:var(--muted); }', "Key legend: the 'How this sky was made' summary"),
+ ('v7.11 legend: the markers are read aloud', 'cv.setAttribute("aria-hidden", "true"); return [cv, r];', 'return [cv, r];', 'Key legend: every drawn marker is hidden'),
+ ('v7.11 legend: the sparkle keeps its role', """.replace('role="img" aria-label="AI reading available" ', 'aria-hidden="true" ')""", """.replace('role="img" aria-label="AI reading available" ', '')""", 'Key legend: every drawn marker is hidden'),
+ ('v7.11 legend: the placement drawing is empty', 'g.fillStyle = "#fff"; g.beginPath(); g.arc(14, 14, 2.4, 0, 6.2832); g.fill(); });', '});', 'Key legend: the placement drawing'),
+ ('v7.11 legend: the sparkle has no size', """.replace('width="14" height="14"', 'width="22" height="22"')""", """.replace('width="14" height="14"', 'width="0" height="0"')""", 'Key legend: the sparkle in the white-point row is drawn'),
  ('v7.11 legend: the dim and the bright marker are equally bright', 'legendPoint(0, hex(KIND_HEX[1]), BRIGHT[0], false, 12)', 'legendPoint(0, hex(KIND_HEX[1]), BRIGHT[3], false, 12)', "Key legend: the 'bigger, brighter' pair"),
  ('v7.11 legend: the cloud row is gone', '    ["A cloud is one part, named on the sky.", () => [legendCloud()]],\n', '', 'Key legend: seven rows'),
 ]
