@@ -3,7 +3,7 @@
 - The arc: a valuation `v` on `ℂ` with values in `ℝ≥0`, valuation ring `𝒪_v`, maximal ideal `𝔪_v` and residue field `𝔽_v`; a ring map `ρ : 𝓞_E → 𝒪_v` that agrees with `Φ v₀`, with `ρ⁻¹(𝔪_v)` good for `D` (`IsGoodAt`); a scheme `S` and a map `α : Spec 𝒪_v → S`. {lean New.Variety.ThetaNull.exists_isCutOutAt_and_hasPeakCharts} {lean New.PEL.IsGoodAt}
 - Its two points: `α_ℂ` is `α` read at `Spec ℂ` through `𝒪_v ⊂ ℂ` (the generic point), and `α₀` is `α` read at `Spec 𝔽_v` through the residue map (the closed point). {lean New.specMap}
 - The bundles: for each level point `ω` in `D.levelTorsion`, `c ω` is a line bundle on `S` with charts indexed by the dual torsion. {lean New.Variety.ThetaNull.exists_isCutOutAt_and_hasPeakCharts} {lean New.PEL.levelTorsion}
-- Linear systems (`IsLinearSystem`): the transition functions from chart `j` are regular on chart `j` and vanish at points outside it, and at a point of chart `j` their values are homogeneous coordinates of the point. {lean New.LineBundle.IsLinearSystem}
+- Linear systems (`IsLinearSystem`): the transition functions from chart `j` are regular on chart `j` (at a point of chart `j`, their value commutes with ring maps), vanish at points outside it, and at a point of chart `j` their values are homogeneous coordinates of the point. {lean New.LineBundle.IsLinearSystem}
 - Homogeneous coordinates (`IsHomogeneousCoords`): a vector `w` gives homogeneous coordinates of a point `y` for `c ω` if `y` lands in chart `j` exactly when `w_j` is a unit, and then the transition function from chart `j` to chart `j′` at `y` is `w_{j′} / w_j`. {lean New.LineBundle.IsHomogeneousCoords}
 - Theta coordinates: `θ_j(z) = Θ.thetaCoord j z`, for `j` in the dual torsion and `z ∈ V`, is the normalised translate of the Lagrangian theta function by the lift of `j`; `ω̃ = Θ.torsionLift ω` is the lift of the level point `ω` to `V`. {lean New.ThetaTori.PeriodMap.thetaCoord} {lean New.ThetaTori.PeriodMap.torsionLift}
 - Cut out at a point (`IsCutOutAt`): bundles `c ω` cut out a set `Z` of vectors at a field-valued point `y` if, for every choice of charts `n_ω` of the `c ω` containing `y` and every chart `j`, the condition of the next line holds. {lean New.Variety.ThetaNull.IsCutOutAt}
@@ -11,8 +11,8 @@
 - Peak charts (`HasPeakCharts`): the charts of the `c l`, for `l` in the dual torsion seen in the level torsion, cover a point `y` in the pattern of the largest theta constants if for each `s` some `o` has `y` in chart `k` of `c l` whenever `l + k` is `o`, `−o` or `s − o`. {lean New.Variety.ThetaNull.HasPeakCharts}
 - Integral coordinates (`IsIntegralCoords`): `u` is a primitive integral scaling of a complex vector `w` if `u_j = w_j / σ` for one complex `σ` and all `j`, and some `u_j` has valuation `1`. {lean New.ThetaTori.IsIntegralCoords}
 - Good reduction (`hasGoodReduction_and_val_card_eq_one`): if `ρ` agrees with `Φ v₀` and `ρ⁻¹(𝔪_v)` is good for `D`, then `Θ` has good reduction for `v` (for its automorphy form and multiplier, with the norm `D.paddedNorm`), and the order of the dual torsion has valuation `1`. {lean New.ThetaTori.ThetaTorus.hasGoodReduction_and_val_card_eq_one}
-- Landing in a chart (`exists_landsIn`): a point of a scheme over a local ring lands in some member of an open cover. {lean New.LineBundle.exists_landsIn}
-- Landing after a map (`LandsIn.comp`): if a point lands in an open set, so does its composite with any map. {lean New.LandsIn.comp}
+- Landing in a chart (`exists_landsIn`): a point of a scheme over a local ring lands in some chart of a line bundle. {lean New.LineBundle.exists_landsIn}
+- Landing after a map (`LandsIn.comp`): if a point lands in an open set, so does its composite with any map into its source. {lean New.LandsIn.comp}
 - Nonzero theta vectors (`thetaCoord_vector_ne_zero`): for every `z ∈ V` the vector `(θ_j(z))_j` is nonzero. {lean New.ThetaTori.PeriodMap.thetaCoord_vector_ne_zero}
 - Cut out by reduction (`isCutOutAt_reduction`): under good reduction of `Θ` at `v` with the norm `D.paddedNorm`, let `φ` map `𝒪_v` onto a field, `q_z` be integral coordinates of `(θ_j(z))_j` for every `z ∈ V`, and `u_ω` those of `(θ_j(ω̃))_j` for every level point `ω`. It then gives the cut of the next line. {lean New.ThetaTori.ThetaTorus.isCutOutAt_reduction}
 - Its cut (`isCutOutAt_reduction`): for any bundles `B ω` and a point `y` of `S` over that field, if `φ ∘ u_ω` gives homogeneous coordinates of `y` for each `B ω`, then the `B ω` cut out at `y` the set of the `φ ∘ q_z`, `z ∈ V`. {lean New.ThetaTori.ThetaTorus.isCutOutAt_reduction}
@@ -24,9 +24,9 @@
 1. Good reduction gives that `Θ` has good reduction for `v` and the order of the dual torsion has valuation `1`. As `𝒪_v` is local, `α` lands in a chart `i_ω` of each `c ω`; let `u_ω` be the transition functions from chart `i_ω` at `α`, elements of `𝒪_v`. {lean lines 147-152}
 2. The point `α_ℂ` is `α` composed with a map, so it lands in chart `i_ω` too, and by the hypothesis on `α_ℂ` the coordinate `θ_{i_ω}(ω̃)` is a unit of `ℂ`, that is, nonzero. {lean lines 153-155}
 3. As `c ω` is a linear system, `u_ω` read in `ℂ` is the transition function at `α_ℂ`, which the hypothesis on `α_ℂ` makes `θ_j(ω̃) / θ_{i_ω}(ω̃)`. {lean lines 156-162}
-4. In the same way, at `α₀` the transition functions from chart `i_ω` are the residues of `u_ω`, so these residues are homogeneous coordinates of `α₀` for `c ω`. {lean lines 163-171}
+4. `α₀` also lands in chart `i_ω`, so by regularity the transition functions from chart `i_ω` at `α₀` are the residues of `u_ω`, and by the third property of a linear system these are homogeneous coordinates of `α₀` for `c ω`. {lean lines 163-171}
 5. For `z ∈ V` take `m_z` with `θ_{m_z}(z)` of largest valuation; it is nonzero, as the theta vector is. Then `q_z = (θ_j(z) / θ_{m_z}(z))_j` lies in `𝒪_v` and gives integral coordinates of `(θ_j(z))_j`. {lean lines 172-183}
-6. By step 3, `u_ω` gives integral coordinates of `(θ_j(ω̃))_j`, with the unit coordinate at `i_ω`. {lean lines 184-186}
+6. By steps 2-3, `u_ω` gives integral coordinates of `(θ_j(ω̃))_j`, with the coordinate `1`, of valuation `1`, at `i_ω`. {lean lines 184-186}
 7. Cut out by reduction, with `φ` the residue map, gives the set `Z` of the residues of the `q_z`, cut out at `α₀` by step 4; the peak pattern, with steps 2-4, gives the peak charts. {lean lines 187-188}
 
 ## About this proof
