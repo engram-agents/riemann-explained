@@ -2,7 +2,7 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-02",
-  "order": "5684e5d1a126e476b6b59914e89492624a2a39eaed59ee569f25f776f2e54dbc",
+  "order": "928762f2b28d6152d4a8b96ca8eec251f1fe2c134f8bc9e59d1ec4473cd071d1",
   "steps": [
     "71d189f8dec2f9c5c7128f629f296b26d8f5a0363050531706635e3fc15ed318",
     "348d551bdb0ef2fea898af7537a2923df08b992373d47033211d563635210f86",
@@ -10,7 +10,7 @@
     "60bbbcd444a66aee4b6dd1aa677d178f0242754519046c4176fa94ef16b6663d",
     "0753bb5d63daca1314e877e6af16634c9ae34afd8a50b5daba2226d368699e5c",
     "f930ed4f90d9595100dc338ee931c8e29c9053edb803a2710adb77b04734f4c0",
-    "977ccf0fe0d99cf019d2097afc477dc75e865cb8fa8906f64239b9d39122cbf8"
+    "5d9b54e60e151dde5730ac0d7eeadd4430f3917732b095e9dd10c4dd0051d15c"
   ],
   "uses": [
     "645671fa164b509e9fb7d903b972ff6674d9d0b60a5588a19428f89ab6a7e66f",
@@ -29,7 +29,7 @@
     "6b30eba5253fe946da00ab6b34c85f2cd7dcc2dd7ac1a2eadac0b1c87058c757",
     "f8768c8d457915aaf9adff77b4373b48ef72ff7fbac33bfb1f17e5d99c577e0f"
   ],
-  "about": "3378b151d1f9e91f589bb07a7e17283c20fa939fa9f98a60cd1df848233d4a11",
+  "about": "320b2a2debc3d03478e142f0f4c2c9e609b3c582f04e46acbd188d248d9b42c4",
   "statement": "Let S be an admissible filling over a CM field E that contains a primitive 5040-th root of unity, with b = S.b, and let Ω be a set of reductions that avoids the cosets ζ R̄₀ of the reduction R̄₀ of the Bessel subgroup, for the integral ζ ≠ 1 in E with ζ ζ̄ = 1. Let C ≥ 0, and suppose the link second moment over Ω of the terms with nonzero discriminant, for the cut Bessel function, is at most C ν², ν the unipotent covolume. Then the second moment over Ω of the terms off the Bessel subgroup, for the full Bessel function, has square root at most C^(1/2) + b⁻¹⁵ 𝒟_id^(1/2), where 𝒟_id is |R̄₀| times the number of pairs of a class and a coordinate.",
   "statement_compared": {
     "by": "Halley",
