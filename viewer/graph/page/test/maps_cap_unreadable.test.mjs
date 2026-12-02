@@ -52,3 +52,11 @@ test("K4 bad option values count as 0: 48 held + 2 new loads (total 50)", async 
     assert.equal(r.counts.mapsAdded, 2);
   }
 });
+
+test("K5 a negative count is not used: 50 held + 1 new with storedUnreadableMaps -1 still refuses the new map (Clio's peer read)", async () => {
+  const held50 = ids(50).map((id) => mapOf(id));
+  const r = await go(M({ maps: held50 }), M({ maps: [mapOf("New.a")] }), { storedUnreadableMaps: -1 });
+  assert.equal(r.counts.mapsOverCap, 1);
+  assert.equal(mapsOf(r).length, 50);
+  assert.equal(mapsOf(r).some((m) => m.id === "New.a"), false);
+});
