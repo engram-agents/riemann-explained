@@ -1,0 +1,38 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "a902ff9038e5b853d8354579cc9fbb7cd278eb056a06502d95b567c0227c51dc",
+  "steps": [
+    "dd1c87ab64296aed2fb2c4a6820c0df1a4ff504b1f0cea3901a59aa482f40c02",
+    "0a8c63fc121376def2e9ad3b1b0adc1ae9c57725cce34bda2ffc7999dcefe2cd",
+    "5fa1f283cb58e2653a24ff9d18c908208a2e6f7ea59753e7f036878ab6117061",
+    "db2ef7a0a153ef24a1f21c7f308ef86c7c1ec7058ee2efd6eff9b6b8250803ff",
+    "abbb01873f03f4d5946f5a2647c259d90402ca6a5a3cc12b9bd2d80cea131176",
+    "449c2478d41d1d7f63d263fb0635550538fa504adae569019c211bcdb6ac98d8"
+  ],
+  "uses": [
+    "b026723e5082a6e97c0b342d65ca1d6782be65da1f32d62a3a373b9c6e55a929",
+    "c7ba166525ff361edcbf0aeae9ac59d8f0eaa62010f5bc4eac494a586b4bd9e8",
+    "2c8c2fef6076b88b92c725411349542dc10da43124e9874cae250603c97f78b4",
+    "8fc933caf1bb284651972337047e91ac80070a3fd2486cecdbc5d328bb8d7fc9",
+    "0f67897b373f6e3ee7dd45aac9952e41264de109e713f791435f864fa54dc69f",
+    "fda069a7936a7120b325818676ae1d4748f0afdc29fd1ca768be282e516beb83",
+    "5b3cf3677adc69526c8aee2393cbf23f502d0e427c7fb5c0fc1c51d81bd1b6fc",
+    "848fa87eb61d23e5638adb91cdf63d8f565fe8b22faa7a546007a59dc34a50c0",
+    "a8427bac73b262b114c36b0fb5e0761936aace3e66920f8544185a177b7f817c",
+    "95dcffe73d784dfe3413187c1ef3b551e827a396c7595d45e490b739cc2e9951",
+    "9bdf2e18edb30656b01225d0b97653703a5b0828dd843d6d4d9aaf7ae1d6ff8d"
+  ],
+  "not_opened": [
+    "3d092abe254ef938970591b28dd08719e4120969d35138f87258f068541fdd35",
+    "b233844d5ee35730d105fda3af37b1c0e58854a3d902f5966e787f35d01d2848"
+  ],
+  "about": "e7317d334c9f58dcd9bda305f547b0bdcf8adfe2df5ad73b6c05c7141a0b196e",
+  "statement": "Let P be parameters and 0 < ε < 1/100. For every large enough integer x there are data D for P whose integer scale is x, with x₁ = ⌊exp(x^(ε/6))⌋, b the least multiple of q₁ x₁ that exceeds exp(x^ε), for q₁ the order of the root of unity of D, m the least power of 2 with m ≥ √x, and r the least power of 3 with r ≥ x⁵; and these data have x^(ε/6) − 1 ≤ log x₁ and x^ε ≤ log b ≤ x^ε + 1.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "1c5bfa5f34b967606e40897080180a2cae4f185ee660ec1e92eb574474968a2f"
+  }
+}
