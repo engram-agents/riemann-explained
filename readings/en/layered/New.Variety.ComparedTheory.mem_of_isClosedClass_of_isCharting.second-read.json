@@ -1,0 +1,42 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "e9cd8422c22edcf3c9f92385d45c1938efe23997917ea0eb8178000a29a3a0d3",
+  "steps": [
+    "98104947ed299e0332ff8ce92a29cd66bd14bdf8e27891b22468f2aa82a0ee92",
+    "2f0a5207c12ff67d3c42cafb0b6f5d54accbbfc414cabf86d3ff592fda9b12ce",
+    "9c26e36b5272557d3b819b3f5cb15efcb7b3002604c5211222b0608ad57b60ab",
+    "c9de7b0ffac6067eb62ea8344d6effb35747c852d8019dccfd28889a16799066",
+    "0c9eefac820b60770596c5ac65a3138c403f737618ec4e425fc6bbd07ee9e776",
+    "a1947eb7d9f96648082a4550d83bc6712b683570556da616c3da61cfa7ee0ab9",
+    "a1b49120e546d2813844dd14fe24970527cb88cdc0a469e34dcf34d2790e0ef4",
+    "ebd2d511d2e010aaa9c9e25ce2b9d807ae5cdb3bc20956fa462fb5c1bc285a46"
+  ],
+  "uses": [
+    "5991e38d81391ae3eb6f9a7cf216fd990daf6087726d778ff985121c5bfea896",
+    "65e06dfacba20c933c34b80a15201e2bddcc8fff6a8765f340cdb485a4772616",
+    "a8f807a6befd31d69b0a244400064624f762269e3dd9287d4c65b258fd326ef9",
+    "c6a2780ea135429fba69138769a4bc5e3fa835d1bf864c6d6bde8c13ca2892f7",
+    "e30967f8317c726c4fc61e5c5b5df869c18adb9a21faae60139dd691e7626e32",
+    "602962f701fc463e02a4945544ef80d3f6886e94b7434ec74af68f77ad544ed2",
+    "603babd9f92514e3f256b0357c107e969c0656701335536a97a869f1e0897694",
+    "e0d667fdbf1688d455a2396c58eec6e119eb4f221bc2d8f3b1f2bfd8b8454a06",
+    "6935d3393523bf7b75a9614220a96de18146c051b92dcb8eba9d48167b964f3b",
+    "1640f02924f921f16cd7a1c55ff0d57d54a1f4d5b94db71420361f011766f4ce",
+    "103c8c3cf9b065570a5a929b4e0f1c266fc0594bb77e38f46bde91d93f4df800",
+    "99b01764f061288bdaba026d1392b3c410e059d3980834eb0d6f9f0c6e3482e6"
+  ],
+  "about": "6d69804e932006f3c9490565105c1cdcbb1e609d851cd4e54c352a4b38e26998",
+  "not_opened": [
+    "9ea92949827384f83b0e557335453acb1fb2adaf5131a5422310a37aacba5ff4",
+    "8a7370f5fb71d4a966ee9e38872f2ae02ce52c0154d0b75fa5cede4549eb022d",
+    "127e81f45436fc8306ded4bc779d62d821dd8c817c4d57414b64e1dac18408ea"
+  ],
+  "statement": "Let `k` be a commutative ring, `ℓ` a number, and `A` a `k`-algebra in which of any two elements one divides the other and `ℓ` is invertible, and `D` a compared theory along a functor `g` into the tests over `A`. Let `P` be a closed class of functors from tests over `A` to abelian groups that holds at `ℤ[Hom(A, −)]` and, for every functor `Y` from tests over `A` to sets, holds at `ℤ[Y]` exactly when `D` is good at `ℤ[Y]/ℤ[Y°]`, `Y°` being the part of `Y` off the closed fibre. If some subfunctor charts the functor `X` on `k`-algebras, then `P` holds at `ℤ[X]` restricted to tests over `A`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "984d6a5aeb0d66878490d692ec4c1445f333b6ac5e08fa9bbb6c56999ba1faaf"
+  }
+}
