@@ -1,0 +1,41 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "b6786b28035e2ff2c619b2d598b0abdcbdfcff0568159370f681e678bafa0cf0",
+  "steps": [
+    "7a8064c685f3149c65bc2d6155496b8d6c46d499a2535d4ea921e1b28d2e76df",
+    "1077cda2537580a51be4df97f1e6868ee4014d4ff20c6e0cd7dd5f417ed419b8",
+    "5e3bd62fff64ec54fd5752ada7175200764d27af558e349d559e6e53bd3da8f3"
+  ],
+  "uses": [
+    "a677a98fa5c2b8fef2e7fd77997cf5f6444eeaed31d6bfdcb57523a26a0265c5",
+    "7809a7b0b2c2b1b34977d8046f7bd996632e71cac4459bbc037a68df22dba608",
+    "722d467d5499fcee61946210defd0eaf1ff8860eee60cdfffcb356d273e1f034",
+    "9e6a6d3443139ba397eb57d5aabca1b20588cfb917d458ccac11a994ffc6cdac",
+    "488beebe9f51797d7a5197d252835773bd122a074baf76f6708fee882be88234",
+    "932ab459eb38147d75b5c2896991daff541efc31d2e8e6c5b870023850579ff1",
+    "0a9ae57a10a4f52bb43e8772c44b8cdb569c0e3aafea0007a6e538680dccf109",
+    "75b6b09fad25b03faa1f1ac3b781cd75b9ad4a4e8a33aa46797deeb8e46b4a94",
+    "ac0d6245154ce02e466f1f25162efd711aa97ee1229bf45cf0387b2ad665aafb",
+    "71efc22ec622d81c93fb71ec91deae72fb54a387afbf859a86a71876298d622d",
+    "a86825052a12874c6972dc78f33a6994f5c01a9637724c5c231c58ce8ef60903",
+    "59aadb8cc528204c9bf893669e2c725ac589f5d115c52739808e97a186e64cd5",
+    "608d36bb6ca75f7f08e2cf22028add7dc2a6a404848bb84094e1bab47fc57d5c",
+    "a390c409b7921233b314b27883d85ac3efc6e104de6dc3e9fc3c5561ed3fa21b",
+    "11f154a3f6b845d83ea59f5645f812048c8e9e8174ca7c037c183ae7c09a08c8",
+    "6063a0ef4944c614239a24b37245230e2f40d8c7d36a8fe5a7defcc1c405176c",
+    "1a54730f57b8866d26fd4a3f5239dec9a86ce4a72389648fd8dc9dff6f7c63e4"
+  ],
+  "about": "424716d97bff80d99dd54a2701d2bf9ba77eebadbe25f057b3017bc5e4a5b3d1",
+  "not_opened": [
+    "be5bd1ec81954aacc1a452b49696243dd01f1d3c6f230cba74fca45180b8dab1",
+    "a37ffa38a0ebbd1286f8ae69b986d849e60f20e438ea33ea641f62910feb8ad5"
+  ],
+  "statement": "Let `O` be a coefficient ring over `ℓ`, `T` of rank `r′` and `u_y`, `y ∈ Y`, representations over `O` of the Galois group of `E`, `γ` an element of it, and `w_j`, `τ_j`, `φ_j` a tame generator family at level `ν`. Let the `u_y` and the summands `T`, `O(−i)`, `i < s`, lie in the classes `𝒞_v` above `ℓ`, the normalised defects of the summands' Tate duals summing to at most `r′ loc_ℓ`; let the `u_y` be continuous and unramified off `ℓ p₀ p₁`, `Q`, `Q̄`, the `w_j` and their conjugates, and `T` off `ℓ p₀ p₁`, `Q`, `Q̄`; let `‖sel(T)‖ ≤ sel < ∞`. Then `T`'s cocycles in `Frac(O)/O` obeying the relations among the `u_y(g) − 1` and vanishing at `γ`, the `τ_j` and the inverses of their conjugates have length at most a natural `b₀ = loss + sel(T)` with `‖loss‖ + Σ_{i < s} ‖col_ν(O(−i))‖ ≤ r′ loc_ℓ`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "3bb905bd681003684955ed98587a3aad125de513d3b9fd4d7a87a6cdecec7232"
+  }
+}
