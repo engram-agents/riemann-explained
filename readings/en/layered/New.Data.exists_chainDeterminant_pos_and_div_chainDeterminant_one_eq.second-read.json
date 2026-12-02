@@ -1,7 +1,7 @@
 {
   "by": "Halley",
   "second_read_by": "Borges",
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "order": "78d1d669d43458702de2d95013e78bd94efd59db2b43ab42fe71dc120ca289c1",
   "steps": [
     "4157923d5fc61edb82ccc2540f42f6425f69b7b226f1da9c2e0d93816a08e045",
@@ -10,7 +10,7 @@
   "uses": [
     "15e5fcc1a350e33249cb85fa99eff9a3f91b3cdcf0ca48adb17978000ae8f4fe",
     "33f593aa69a13dc4884047879745a76eb813d24f37f22dc917f43cf6811f4331",
-    "6ae81f03103db4482e10e9ed7fd6b2ad144cbd77cdb87b0d7f8fd4d0b32fabc0",
+    "81028ce0969fecb52d6aae1ae7a13596dc594febcf4ee46aef779afc0bd59588",
     "5d4d4c3b447bb811ad23c36904fd8c8cada4ef7d9b3bcfacb9061f352a4a270f",
     "aa6e43b81db6a52da7a68ab768f09af9dce65a302397e8bbf7e647fbb92b4f70",
     "77e80e80ab2f50e305ff4697efed349ebafece541bbddcff1157577e718343bc"
@@ -20,10 +20,10 @@
     "951d140f8c58b4a4780ebe8bb37b0cb7b164778c74bdbd1d1b233754ec3312a8"
   ],
   "about": "61e1844f455cd208e7afc7dacd6f96783c503f21cbc7f86b33207acc9a5d596f",
-  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ let Z(ϑ) = D.chainDeterminant ϑ, the Gram determinant det(u* u) of the chain map u on the target forms, and Z_j(ϑ) = D.liftDeterminant ϑ j, that of the j-th single lift for ϑ^j on the good forms on the hermitian space W_j = D.spaceW j; let 1 be the trivial twist. Then there is an integer g such that for every m-fold twist ϑ: Z(ϑ) is a positive real; Z_j(ϑ) is a positive real for every j with 1 ≤ j ≤ m; and Z(ϑ)/Z(1) = s(ϑ)^ν · ∏_{1 ≤ j ≤ m} Z_j(ϑ)/Z_j(1), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is real, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ, a product of t = D.t ratios of Hecke values at ϑ^(j−i).",
+  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ let Z(ϑ) = D.chainDeterminant ϑ, the Gram determinant det(u* u) of the chain map u on the target forms, and Z_j(ϑ) = D.liftDeterminant ϑ j, that of the j-th single lift for ϑ^j on the good forms on the hermitian space W_j = D.spaceW j; let 1 be the trivial twist. Then some integer g has, for every m-fold twist ϑ: Z(ϑ) and each Z_j(ϑ), 1 ≤ j ≤ m, are positive reals, and Z(ϑ)/Z(1) = s(ϑ)^ν · ∏_{1 ≤ j ≤ m} Z_j(ϑ)/Z_j(1), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is real, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ, a product of t = D.t ratios of Hecke values of the quotient of the j-th and i-th lift characters at ϑ^(j−i).",
   "statement_compared": {
     "by": "Borges",
-    "date": "2026-12-01",
-    "sha256": "e2a06e3fb8ff97f82bd4e63b54220ae7cf8b95fb46dc9a34472b8b199c83c445"
+    "date": "2026-12-02",
+    "sha256": "30674f52d4f59156b2bc672071c36833874d383152af2ed25510a7340ca68d6e"
   }
 }
