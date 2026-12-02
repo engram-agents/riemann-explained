@@ -1,7 +1,7 @@
 {
   "by": "Halley",
   "second_read_by": "Borges",
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "order": "c488622d8a2c2bc3c6e3ee020504059487a918bb225041c488e6e0c663acb7c5",
   "steps": [
     "d1a9ebfee36ca52d55e748188f2c8bf9d360398b3554d878813382b7872ad26d",
@@ -12,7 +12,7 @@
   "uses": [
     "ece0e0ac02cf8c7dbd5d6a72d95e20e4a863e99503ce9e91b9ae1e2293565dcf",
     "df4084571e9aa4ce303b3dfd317481197685f65dc711dd718256383c2278dfea",
-    "2f21bcf8acd45b1eb00f0ee88975ed7dd497623f04d422cafb63925f6a870a5a",
+    "33f593aa69a13dc4884047879745a76eb813d24f37f22dc917f43cf6811f4331",
     "24a6da101b4dadd641bbbc418e25623d27a48cf4bf950031a784a020f5fc2a85",
     "713c22e52886b9b29760ba6b91e723f79348bedc3f721d5eb2dae354ccb624dd",
     "c8b11cfdc615ceef56ecab4a47c86716d5ade8ac6e0316a3514e9fdee57d2c47",
@@ -29,7 +29,7 @@
   "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the target forms' dimension (f, a, b, k, log b = D.f, D.a, D.b, D.k, D.logB). Let ι run over the pairs of a prime l and an isomorphism ℂ ≃ ℚ̄_l. A family y of complex numbers y_ι has height at most c (HeightLe) if some H ≠ 0, α and h_l ≥ 0 have |σ H| ≤ exp(α) for every automorphism σ of ℂ, |ι(H y_ι)| ≤ l^(h_l) for every ι, and α + Σ_{l ∈ T} h_l log l ≤ c for every finite set T of primes. Let θ be a family of m-fold twists θ ι with small ratios (HasSmallRatios θ), and for 1 ≤ j ≤ m let the family ι ↦ Z_j(1)/Z_j(θ ι), Z_j(ϑ) = D.liftDeterminant ϑ j, 1 the trivial twist, have height at most ν (f a (log b)⁴/m − k D.directionAmount). Then ι ↦ Z(1)/Z(θ ι), Z(ϑ) = D.chainDeterminant ϑ, has height at most ν (b + f a (log b)⁴ − D.mainAmount).",
   "statement_compared": {
     "by": "Borges",
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "sha256": "4d8d4461422cd3447a6984b61452f71b7d08009cc9462049280737e8da4a99f1"
   }
 }
