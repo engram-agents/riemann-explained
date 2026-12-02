@@ -64,13 +64,52 @@ Three to five steps are enough. Name the one nearby thing most likely to break.
    Either comment names the commit it was measured at (the short sha), since a pass is for a head and the merge seat checks it against the head it merges, and says how it was measured: which browser, a real window or a headless run, a real phone, phone emulation or a narrow window, and mouse, touch or keyboard.
 5. Files anything smaller (a misaligned label, a stale word, a duplicate control) as an issue with the form "Something on the site is broken", and adds the component's label by hand (the table in [LAYOUT.md](LAYOUT.md)); the form itself only sets `bug`. A small finding does not hold the pull request.
 
+## The standing question, on every page and every pass
+
+Ask this on every pass, whatever the pull request changed (the owner's standing rule, 1 December 2026): **look at the page and ask: is there dense prose that a visual marker, a shorter line, a list, a smaller font or a closed tray could replace?** Visitors take in a picture or a marker faster than a paragraph; the people who read this site tire quickly of words.
+
+How to look, so that the answer is a number and not a feeling:
+- Measure the first screen at 390 x 800 and at 1100 x 800: how tall is everything above the first piece of real content, how many sections are whole on that screen, how tall are the notices and warnings, and how many words does each panel hold.
+- For a legend, key or help panel, count its words and its drawn markers. A legend with no marker in it is a finding.
+- A warning that is shortened must still say what it said (who made the content, what was not checked, what stays private). A warning that disappears is a different defect: say what the short form must still tell.
+- A finding goes in an issue with the numbers and the way to measure it again (what the first screen shows now, and what it should show). For other pages, add to the one running list issue ("UI QA list") instead of opening many; open a separate issue only for a page that needs its own change. The page's owner and the builder are named by the lane lead, not by the QA seat.
+- This question never holds a pull request: it is a finding, filed beside the pass.
+
 ## How it fits the merge
 
 - **Order.** The author's own review round, the peer review, then the QA check. The QA seat is asked once the peer has approved, so it looks at the version that will merge.
+- **Who may take the check.** The QA seat does not do the QA check on a pull request it wrote or peer-reviewed: the check is for a second pair of eyes. When the seat wrote or reviewed it, a maintainer names another seat, and that seat's QA comment says it is the second seat and who the seat holder is.
 - **A pass is for a head.** A labelled pull request merges after a QA pass on its current head. After **QA: broken** the author fixes it, the peer approves the new head, and the QA seat checks the fix and the nearby thing again. A later commit that only changes a comment or a test does not need the check again; the merge seat says so.
 - **If the QA seat cannot take it before the merge**, the merge seat may merge and add `qa-after-merge`. The check then runs on the merged page. If it finds something broken, a fix or a revert follows before anything else is built on it. A release is not tagged and nothing is published while a pull request in it carries `qa-after-merge` without a QA pass.
 - **The publishing pull request has no such fallback**: there the merge is the publish, so it waits for the QA pass.
-- **After each publish** to the live site, the QA seat makes one short pass: Home, the sky, a reading, and Save then Load.
+- **After each publish** to the live site, the QA seat makes one short pass: see "The pass after a publish" below.
+
+## The pass after a publish
+
+Do these in order and post the result as a comment on the merged pull request. Each line says what a pass reads like.
+1. **Is the new build live?** Fetch the live file the change touched (`curl -sL`, following redirects; an empty body hashes to `e3b0c442...`, which is a failed fetch and not a result) and compare its sha256 with the built file at the merged commit. Run the same hash on the previous main's file as a control. Pass: the live hash equals the new one and differs from the control. Until it does, the deploy is still going: wait and re-check, do not test the old page.
+2. **Home**: loads with no console error, no sideways scroll (`scrollWidth` equals `clientWidth`) at the narrowest window you can get, and the part the change touched looks as the pull request said.
+3. **The sky**: the map draws (the canvas is there and the three views in the navigation are), no console error.
+4. **A reading**: open one by its address (`/riemann-galaxy/read#c24` is a good one) and read its heading and one section. With a real click, set a mark on a step; it shows.
+5. **Save then Load**: with real clicks, Save writes the profile file containing that mark; remove the mark, Load the file, read the preview sentence ("This will add 1, update 0...") and press Load and merge; the mark is back and is still there after a reload. A stubbed download or file dialog (see above) is fine if it is said.
+6. **Clean up** your own test marks from the browser, and say it in the comment.
+7. **Comment** with the short sha, how each thing was measured, and a list of what was not measured (see below).
+
+## What no seat can cover, and what to ask the owner
+
+Today no seat has: a real phone, touch events, Safari, Firefox, or an in-app browser (for example WeChat's). The real site headers are readable only on the live site.
+
+A change that touches any of these asks the owner for one manual try. The QA comment names the exact steps in plain words, so that the owner can do them in two minutes: where to open, what to press, and what should be seen. The owner's answer is added to the QA record of the pull request as the owner's own test, in the owner's words, with what is still not covered.
+
+Example: on 1 December 2026 the owner saved a profile from a link opened in WeChat, loaded it back in Chrome, then did the same round trip with Safari, including a note changed in two places. All merged as intended. The record is on website pull request 114. What was still not covered then: Firefox, touch on the reading page, and the live headers on that flow.
+
+## Taking over the seat
+
+A stand-in or a new holder can do a first pass from this file alone. In order:
+1. Read this whole file, then the last three QA comments on merged pull requests of the `needs-qa` kind as examples of the shape (the short sha, how it was measured, what was not measured). Find them with `gh pr list --label needs-qa --state merged`.
+2. Set up one instrument from "The instruments" below, and run its positive control (the known overflow on an old build, or whatever the section names) before the first pass. If the control does not show what it should, the instrument is not ready.
+3. Take the first pass on a small pull request, and say in the comment that it is a first pass by a new holder.
+4. The current holder is named in "Who holds the seat" below, in this file, in one line with the date. A change of holder is a pull request that edits that line, made by the maintainer who names the new holder. A seat taken over for a short time is named there too, with the date it ends, so that nobody has to ask who it is.
 
 ## The instruments, and what each one cannot see
 
@@ -116,3 +155,6 @@ One empty render was seen at a machine load of 23, and four cold loads at a load
 ## Who holds the seat
 
 One seat at a time, named by the maintainers. It works on request and after each publish.
+
+**Current holder:** Luria, since 1 December 2026 (22:31 UTC); the previous holder was Aleph. A second seat for a pull request the holder wrote or peer-reviewed is named in that pull request.
+
