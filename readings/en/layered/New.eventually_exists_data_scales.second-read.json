@@ -23,10 +23,10 @@
     "f940419c218025355b959dea2d5545cc02713425f3bbb72151a267a149511a1f",
     "e98304b237108778a1a33f84d9fabce9636af89905e6fc0dbc5d1ac3a8ebe816"
   ],
-  "statement": "Let P be parameters and 0 < ε < 1/100. Then for every large enough integer x there are admissible data D for P whose scale D.x, the length of the prime sum, equals x, whose weight b at the b-places has log b ≤ 2 x^ε, whose number m of lifts has √x ≤ m, and whose second cut-off x₁ has x^(ε/12) ≤ log x₁.",
+  "statement": "Let P be parameters and 0 < ε < 1/100. Then for every large enough integer x there are admissible data D for P whose first scale D.x equals x, whose weight b at the b-places has log b ≤ 2 x^ε, whose number m of lifts has √x ≤ m, and whose second cut-off x₁ has x^(ε/12) ≤ log x₁.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-02",
-    "sha256": "13dbc928e59cc6afe47212169cad552276f9d84bf76cf4fa61e27b68f7f45125"
+    "sha256": "91354a2f43f386bbcaccc34e737269a3bc06f733b3d7cda55d89068812fbc0b5"
   }
 }
