@@ -14,19 +14,19 @@
 - The conclusion (4.5.395): a frame set `B` for `c` with a term `γ₁`, all of whose terms have cell rank `j` and matrix of products `Z`, with `y` of `r` independent columns, `r + l = k`, and moves `u_γ ∈ U⁰_c` such that every `F(u_γ γ)ᴴ y` equals `F(u_{γ₁} γ₁)ᴴ y`, has at most `[μ]^(l n) b^(366 n⁴ f) [μ′]^(n ϱ)` terms.
 
 ## Proof
-1. Write `F_γ = F(u_γ γ)` for each term `γ` of `B`. Colour the terms by the columns of `F_γ − F_{γ₁}`, which lie in `P`, modulo `μ P`. {lean lines 370-372}
-   1. The moved terms keep the products: `Z(u_γ γ) = Z`, by the moves; and `Z` is integral, by 4.5.387 at `γ₁`. {lean lines 373-378}
+1. Write `F_γ = F(u_γ γ)` for each term `γ` of `B`. Colour the terms by the columns of `F_γ − F_{γ₁}`, which lie in `P`, modulo `μ P`. {lean lines 370-373}
+   1. The moved terms keep the products: `Z(u_γ γ) = Z`, by the moves; and `Z` is integral, by 4.5.387 at `γ₁`. {lean lines 374-378}
    2. So `μ` is integral: it is `M` times the determinant of an integral matrix. {lean lines 379-382}
    3. Each column of `F_γ − F_{γ₁}` is orthogonal to the columns of `y`, by the hypothesis, and lies in `Λ ∩ X₀` by same products, as the moved terms lie over blocks with first class `c` and have products `Z` (1.1); so it lies in `P`. {lean lines 383-394}
    4. The index of `μ P` in `P` is `[μ]^l`, which is not `0`, so `[μ]^(l n)` is that index to the power `n`, the number of columns. {lean lines 395-402}
    5. By colouring, it is enough to bound by `b^(366 n⁴ f) [μ′]^(n ϱ)` every nonempty set `D ⊆ B` of terms whose columns agree modulo `μ P`; let `γ₂ ∈ D`. {lean lines 403-404}
-2. In `D` the parts in `X₀` are congruent modulo `μ`, and a move removes the difference. {lean lines 405-407}
+2. In `D` the parts in `X₀` are congruent modulo `μ (Λ ∩ X₀)`, and a move removes the difference. {lean lines 405-407}
    1. For `γ ∈ D`, each column of `F_γ − F_{γ₂}` is `μ v` for some `v ∈ P`, and `P ⊆ Λ ∩ X₀`, so it lies in `μ (Λ ∩ X₀)`. {lean lines 408-413}
-   2. The moved terms `u_γ γ` and `u_{γ₂} γ₂` have cell rank `j` and matrix `Z`, so moving the part in `X₀` gives `v ∈ U⁰_c` with `F(v u_γ γ) = F_{γ₂}`; and `v u_γ` is a move. {lean lines 414-422}
+   2. The moved terms `u_γ γ` and `u_{γ₂} γ₂` have cell rank `j` and matrix `Z`, so moving the part in `X₀` gives `w ∈ U⁰_c` with `F(w u_γ γ) = F_{γ₂}`; and `w u_γ` is a move. {lean lines 414-422}
    3. So after these moves every frame of `D` has the part `F_{γ₂}` in `X₀`. `D` is a frame set (4.5.386), and the part in the isotropic space bounds it by `b^(366 n⁴ f) [μ′]^(n ϱ)`. {lean lines 423-425}
 
 ## About this proof
-This sorts the terms of a frame set with one cell rank and one matrix of products by the part of their frames in `X₀`, and passes each class to 4.5.394, the bound for a frame set whose parts in `X₀` agree after moves. After the moves, the parts in `X₀` all have the same products with `y`, so their differences lie in `P`, a lattice of rank `l`. The terms are coloured by these differences modulo `μ P`, which gives the factor `[μ]^(l n)`, one `[μ]^l` for each of the `n` frame vectors. Within one colour the parts are congruent modulo `μ (Λ ∩ X₀)`, and as `μ` is `M` times the leading minor, a further move makes them equal, which is what 4.5.394 needs. Its user is 4.5.396 (`IsFrameSet.encard_le_of_le_termLattice`).
+This sorts the terms of a frame set with one cell rank and one matrix of products by the part of their frames in `X₀`, and passes each class to 4.5.394, the bound for a frame set whose parts in `X₀` agree after moves. After the moves, the parts in `X₀` all have the same products with `y`, and the moved terms have the same `Z`, so their differences lie in `Λ ∩ X₀` and are orthogonal to `y`, that is, lie in `P`, where `μ P` has index `[μ]^l` (4.5.371). The terms are coloured by these differences modulo `μ P`, which gives the factor `[μ]^(l n)`, one `[μ]^l` for each of the `n` frame vectors. Within one colour the parts are congruent modulo `μ (Λ ∩ X₀)`, and as `μ` is `M` times the leading minor, a further move makes them equal, which is what 4.5.394 needs. Its user is 4.5.396 (`IsFrameSet.encard_le_of_le_termLattice`).
 
 ## Not opened
 - The proofs of 4.5.70, 4.5.108, 4.5.118, 4.5.253, 4.5.363, 4.5.370, 4.5.371, 4.5.374, 4.5.380, 4.5.387 and 4.5.394.
