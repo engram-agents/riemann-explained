@@ -64,6 +64,8 @@ The Lean source is not in this repository. The release carries no licence, so co
 
 Where each part of the repository lives, and how to start a new one: [docs/LAYOUT.md](docs/LAYOUT.md).
 
+Issues close at the release, not when a fix merges: a pull request names the issue it addresses with a line `Addresses at release: #N` (never a word like "closes"), and the release pull request closes them. How: [RELEASING.md](RELEASING.md) section 5.
+
 Corrections are the most useful thing you can send. Open an issue that names the note and the sentence. If you are a mathematician and a note gets an idea wrong, say so plainly; a one-line "this is not what that theorem says" is enough to start.
 
 ## Licence

@@ -51,8 +51,10 @@ a part WILL live, so a new part is started in the right place.
 2. **Tests sit beside what they test**, in a `test/` folder, written before the code when the behaviour can be stated
    (the contract first). Fixtures go in `test/fixtures/`. A test never writes inside the repository: generated files
    go to a temporary folder.
-3. **This repository has no CI.** The reviewer of a PR runs its Node and Python cells locally and pastes the counts in
-   the review (as `RELEASING.md` section 6 says); whoever merges runs them again on a scratch merge with `main`. Tests that need a real browser are run by hand by the author, and the PR
+3. **CI is small, and the rest is run by hand.** `.github/workflows/pr-checks.yml` runs on every PR into `dev` (Linux, a minute or so):
+   no GitHub closing keyword in the PR's body, title or commit messages (`tools/release_issues.py check`), `graph_js_check.py`, and
+   `check_python_floor.py`. Everything else is not in CI yet: the reviewer of a PR runs its Node and Python cells locally and pastes the counts in
+   the review (as `RELEASING.md` section 6 says); whoever merges runs them again on a scratch merge with `dev`. Tests that need a real browser are run by hand by the author, and the PR
    states their counts (cells passed, mutants killed).
 4. **The built site is never committed here.** `tools/galaxy/` builds it into a folder outside git, plus the download
    zip and a manifest of every file's sha256. The website repository keeps a pinned copy of that release.

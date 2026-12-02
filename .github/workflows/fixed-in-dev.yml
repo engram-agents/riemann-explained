@@ -1,0 +1,43 @@
+name: fixed-in-dev
+
+# When a PR merges into dev, each issue it names with `Addresses at release: #N` gets the label `fixed-in-dev`, so an open issue does
+# not read as unworked until the release PR closes it (amendment A3, section 1). Nobody has to remember. The PR body reaches the
+# script through an env: entry and a file, never through the shell line.
+
+on:
+  pull_request:
+    branches: [dev]
+    types: [closed]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  label:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: label the named issues
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/body.txt"
+          gh label create fixed-in-dev --repo "$REPO" --description "fixed on dev, closes at the release" --color 0E8A16 --force
+          python3 tools/release_issues.py trailer --body-file "$RUNNER_TEMP/body.txt" | while read -r ref; do
+            case "$ref" in
+              */*#*) repo="${ref%%#*}"; num="${ref##*#}" ;;
+              *) repo="$REPO"; num="${ref#\#}" ;;
+            esac
+            [ "$repo" = "$REPO" ] || { echo "::notice::$ref is in another repository; not labelled here"; continue; }
+            gh issue edit "$num" --repo "$repo" --add-label fixed-in-dev
+          done

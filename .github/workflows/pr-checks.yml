@@ -1,0 +1,48 @@
+name: pr-checks
+
+# The quick checks on every PR into dev (amendment A3, section 4): Linux, under a minute.
+#   1. closing-keyword   A PR into dev carries no GitHub closing keyword with an issue number in its body, title or commit
+#                        messages. It names its issue with `Addresses at release: #N`; the release PR closes the issue.
+#   2. graph-js          tools/graph_js_check.py: the grep gate for the graph view's shipped sources.
+#   3. python-floor      tools/check_python_floor.py: every tool refuses an interpreter older than 3.12.
+# The PR's title and body reach the script through env: entries and files, never through the shell line.
+
+on:
+  pull_request:
+    branches: [dev]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: closing-keyword
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/body.txt"
+          gh api "repos/$REPO/pulls/$PR_NUMBER/commits" --paginate --jq '.[].commit.message + "\n----"' > "$RUNNER_TEMP/commits.txt"
+          python3 tools/release_issues.py check --title "$PR_TITLE" --body-file "$RUNNER_TEMP/body.txt" --commits-file "$RUNNER_TEMP/commits.txt"
+      - name: release_issues self-test
+        run: python3 tools/release_issues.py --selftest
+      - name: graph-js
+        run: python3 tools/graph_js_check.py
+      - name: python-floor
+        run: python3 tools/check_python_floor.py
