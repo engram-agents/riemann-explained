@@ -1,0 +1,32 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "d66bc477d5e4b11384d487a8198a6046aa06779677f7fec3b28a9e56be14f227",
+  "steps": [
+    "027ca7b191fe15d0172d645682efc17af8f306d7eec813fc404a6c694b0ec606",
+    "c652f3828c49ad6a6468163ea5247c18c688319488f4d63e486da694bc126423",
+    "906d2036d59866a73e389024c03feb75d37f4218187c5863da0455a0193e1f55",
+    "8472ce2f95559ba1b9dd48260f58dfa07c1baf507a07769c8853cdb30f041c1d",
+    "166624e1035ff2d9a40dcf3d4c28b6ed91c95fa9c9c5131549eb292234c2e4df",
+    "d2476f6aa67524330021fbf16582c525a47c4c33db981dba9879b46a91815cca",
+    "426b76ec544701561ecaef4c9045b6fe667fe6388469830e93ac15bf6d670957"
+  ],
+  "uses": [
+    "f212e0248bc935b168d754b0c87c622c6f56027a1f8a86c95f366fd12a52059b",
+    "50491e39d3c411740627140d0bbadf9dc6969cc941e473a03dd6d18275d02d5d",
+    "8e91216a3c6fe9411016c0208586d2a5bf948b8deab5ca5c70e6d0c71872bccf",
+    "d94a3ca375f5b0b344966e0211129fb572cd890378471fa3ae84c20185c4bfbe"
+  ],
+  "about": "86d7c9c79aeabb2b7960af6a21d69d19d1b8e7010388cd4773d6c6aafe2972f2",
+  "not_opened": [
+    "f940419c218025355b959dea2d5545cc02713425f3bbb72151a267a149511a1f",
+    "e98304b237108778a1a33f84d9fabce9636af89905e6fc0dbc5d1ac3a8ebe816"
+  ],
+  "statement": "Let P be parameters and 0 < ε < 1/100. Then for every large enough integer x there are admissible data D for P whose scale D.x, the length of the prime sum, equals x, whose weight b at the b-places has log b ≤ 2 x^ε, whose number m of lifts has √x ≤ m, and whose second cut-off x₁ has x^(ε/12) ≤ log x₁.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "13dbc928e59cc6afe47212169cad552276f9d84bf76cf4fa61e27b68f7f45125"
+  }
+}
