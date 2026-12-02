@@ -1,0 +1,41 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "1caabffb860518205514eb1bf1c64b6ff77b5a3a48ab10804ed6b9417b880ab1",
+  "steps": [
+    "fd694fe29cbf5f3a6e6ff557035770a720f98430d3cf665048ab75228c501641",
+    "af9139fa958ea0febfa4c4ecb4811160597d252d8897821bd1f6ddcc86187a28",
+    "d8bc62e5f498c648f5a0339395a0b768293063dc1123bdf8e58b71d60d0852b6",
+    "88474db1b4b74260eb669c5e27a9c9322e6535f88389f3d8eec3dbea767d4eb6",
+    "fecc2bcecf595433af2b114608ab97c1df366e8b5d7b46710e5ea58e864f92dd",
+    "dc4f769a35eb3a68af99f28cafff86910ec2f599473897af0aa67b3826857db3",
+    "1a8e003796b028fc36b9164155e4c22e9064ebf6b14b67454cc79e2544a6d3aa",
+    "7e49532c3e1ca15b4cab1b53fc7314039cc3bb2c52f92960f3498e5685a6e400",
+    "9b800f3e138c2581d5a3ef8de23056a09e053b09ba21c8e2ae0d488733107157"
+  ],
+  "uses": [
+    "8398b161df8a2c05481d5d858e6bce82648cdc72ca18243cff207f60bdf5aed5",
+    "3bd02753032051bfbbb19dcf68ca474be3e721b63178c5c137c912a56d77fc46",
+    "aef34793cba98987a1b6e57b8b812ef3c19ed825a2b06b00863978397994f8a7",
+    "858287f3c207443d0ce8358b02148b16e504ca5aa00a94c839ce609dfbb35b1e",
+    "c98900d0623211852b1b30bb109f6ee4288e9717abaa918eefe3bf87ed63c551",
+    "3bf502b6fa4a8ee7bb784ee2ec5056c54f8e2104c3efbaa54d612c5a320a5874",
+    "416a87121bf80d7fa070e8e86c50198b362e8ce912047ee593f32432b1b1d7fc",
+    "5ef6340674de5a4ecb055b22734e9b2f78e5b43f6962fd2da512f543eac9c9af",
+    "78478b2c0c109ce6d9518925b6b758b504055398473eccff8f569b001d28fd3b",
+    "d9dbd7dff9ed340435bd707a3d59433284768bbc7565488214d6bacd1479ac70",
+    "02af4bbf864d4199e13377176f9ed753794f1838072161353f37528aaccb87c4"
+  ],
+  "about": "9cd881d58ce9988ca711e61387b0b18b14d991259ac2e0de6e68e073471209cd",
+  "not_opened": [
+    "12d9d5ee7a80a6407138cbea5bcceba6073f51fd9efbf5b47313b80093ce9f58",
+    "d046b497c5d176df16095f6bc47c90fb7b8edd3eab98ca54d3ba8cff2c46bf61"
+  ],
+  "statement": "Let T be a Frobenius cycle with N ≥ 1 letters from a local ring W to a field K of characteristic p, with P a power of p and q = P^N elements in the residue field of W. Let 1 ≤ r < k, m ≥ 2(k + 1), θ ≤ 1, and n > 0 with 8 N k m P^(2r) ≤ θ n. Let S be the space of forms of degree n in each letter, in k variables in each letter, whose translates by the block diagonal matrices with blocks r and k − r have coefficient 0 at every exponent of defect above 3m along (r − 1, r) at some letter. Then the index in GL_k(W) of the parahoric subgroup with these blocks (upper right block in the maximal ideal), times dim S, is at most 1 + θ times the number of N-tuples of monomials of degree n in k variables.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "3399eda673185dea43fe6c587170227dfdae2908c558d24af9271a0e566de141"
+  }
+}
