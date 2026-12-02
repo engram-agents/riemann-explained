@@ -1,0 +1,40 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "30b1884ffce31ec5c09d04a4f60e70f784105111a3ef03c48f5160640393dd5e",
+  "steps": [
+    "ad2e7c1f4da1bc6f43229bc8ab8d19eab8ed9138bfb0abbf044fad572fdb37d7",
+    "83560e040ca0ee002f362098f753db9e3543f054ab617caf12f99312740727cf",
+    "0e28f22d0bc53ba52c282a734bd16113c5d2bd2285686e08152243498901dd92",
+    "54cb523f6238fd3886388ec053270c494201acd6be5d037554df6247135aa7fe",
+    "aacca0eeb87056bff5901556bdc4b9b0be365194f3c9b88dd4a37b5cb6527b6b",
+    "cb4944e375ef34f5dbe3518863ba370bc176d128700ffc0886d532209e4e97e3"
+  ],
+  "uses": [
+    "8ac98317244e2a95bbe88cf9d45f23ed04dca2bbe85b6e01a669d1b74590e626",
+    "2783f2860e50f9005972c6807fef6b4591fe4ad901dba23b67f9fe5ddeb4d51c",
+    "6f277fc964cba1599162acfb1f156509aa49109b037e67b6e412bdb210655dee",
+    "dcadbbf3d69a4236bf99708d5b7d54b8805486cb9dd0d4cd1954c07c9f973143",
+    "ff96cec9a5c54fae471a3f4131bbe15f321d71eca6d90097b0e4b48df300c0ae",
+    "371d0c70e986e7f533b6dd1afe423f0e9e3ee636f9be7b5d032d9c100fcc7f02",
+    "f2294f4687382e9034a841e272e523558d2c39c7921329cbb89d716d4f200cbd",
+    "0c7c94090253b836a73a2dbe90bfafdde2186d5b63173c8b4d7ed27edb23a88f",
+    "0829cd4d8c53015110a60d692e1b554917d761987661594861fcf0f8cc7ab9aa",
+    "3cc9c4721bb9f62fce24271a560f9e8d06dbdff0e5e12194814353a71cb429aa",
+    "ee6ac4c232b8011bc702a60ed65dcf24d266a187eb7707d2a404b5eb744e93f3",
+    "7a7075ba4069dc2e291e1f4767569d34564a99e926b9e2dfa4f90a2335f3f622",
+    "70cbdc5f964778ade869db54a8237db7df9dde27c290a06bcebb1238f007c311"
+  ],
+  "not_opened": [
+    "56bd74dc339391a98fca4fb0f7f32053ef54fab84bafe39f044625f9b71e02fc",
+    "806fe125032bbf339b230a5fce170abe3b28bd87234acaf816097a4c460d7565"
+  ],
+  "about": "360aefd6551334a56d27fd24114d437746fe0f4ecdb19e473dc9c8a55edfc7a5",
+  "statement": "Let `A`, `X` be base-adapted splittings `W' = W ⊕ H`, `V' = V ⊕ H` of a hyperbolic plane `H` over a CM field `E` with Weil data, `σ' : b ⊕ r' ≃ n'`, `|n| = rk W` even and `m = |r| − |n|/2`. There is a real `c ≠ 0` such that for every split tame character `𝔠`, Schwartz vector `v`, matrix `y` at the places `𝔠.ramifiedPlaces`, `g ∈ U(W)` and idele `u` with `u = 1` or `|r| = |n|`: if Tate's integrand `Θ = zetaIntegrand 𝔠.character A X (planeDatum 𝔠 A σ' v y) g u (m + 1)` is integrable for `zetaMeasure`, then the constant term `planeConstantTerm 𝔠 V' A σ' v y u g` is `c ∫ Θ`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "e39f343335ee100bccd1c669c17c8c038ef3dcda3a92e882caa454e7636e8c13"
+  }
+}
