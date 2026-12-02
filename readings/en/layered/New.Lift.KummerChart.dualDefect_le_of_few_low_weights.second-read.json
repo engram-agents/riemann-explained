@@ -2,11 +2,11 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-02",
-  "order": "76d17cbb7a0a0d9d339d9c18c6a1f995cbad75f375c282e3a081b30b3a3bea5b",
+  "order": "4985241664e7de168e31c6d4753ab41af0df20a6af7b2fbdf3c10c03fa026ab0",
   "steps": [
     "3f98543b31ddde68bd2748382139d556220ee70d2b59677b8625f0ef75f9672d",
     "4e37698215b838689e1b748be715fdb627b7f7bf4be098bda9da810de81c1772",
-    "a5eb02d0b23c93c8a5ceb2862ea8a4fb88b89ab765ce615241811a9c5827b203",
+    "85010595e51e73d56848e2b9b68ceea96131de30dc8e92ca4a3607aa4cc2342e",
     "af37b1a9685ea46087e83ebdd1bb3bbf7e50708fbe6daf35f1b114efdefb13ab",
     "613b55a335edefe6edd057223d3dd574936b426c42c499464339b1d6c25d8976"
   ],
@@ -16,14 +16,14 @@
     "a536ba2d5062be81025dce0a925ac5bad3f9b20c28a428ce01de6cfc6efc1b2b",
     "c391cfb649b30bbbc5ebf492989cb0f0b8b27db8b0d48a1b5bd7486fbd64d2c8",
     "11f3bdcbb14bfaf9d8ec4f3ab6324a69dd053ae1e2b1296bebc438443f96af05",
-    "f2a6624fd11c8538a04b454d7f986f395d4ff485a27f9997cf8b17215f3295f2",
+    "c9ebb5770b8e5a05de4939475f12556250691c2ca15c302cb8b8953addb1460d",
     "92033aca1783108218e121dddbd0537d2134ebb76a4480da3b8ec119d0c8d51d",
     "4d901171908e4f08b367ddd01d984cf34a629695b921b614ac2246d2ae205f7f",
     "9256b8379501fcb37fd60dd45de7ac144ddc7e4d677159abb60568a90cb0a56e",
     "18620b49b4de9fd3a51314cef41590738ad973ec940e48776ff7ff7868581343",
     "08d21ad35d591f9e8c5f2a2f99fa0066708661344ac4028666d71e396c346b57",
-    "f2f417f60786b89b3f945ea8c40d8dcd2f641dd887fa2310d9a6d67d95535ec0",
-    "85e0da62cc79cb65f92746fa1083aaf64298cd026ad86d208a65957105e5e22e",
+    "3ca9d70b3130f6be4d70a27174e274c8bad0de64db8c4abdd8d98c66a87c90c2",
+    "82eca83f552f3b2d2895555367e634c657ce01a3a37ddaba8d45f26bc0dd7b39",
     "3161b7370560ba7cedbe2cde9e4f9a1e2bfac9d4a4a3656b2a539f453278244d",
     "a437db7d59244d294baebdbab17369bdd8aaf112e3560154880a03aac38098d1",
     "6204ddffe51d3f65ba9178b4d337b334223794ba5f9d3a2ceda45f7e793252bc",
@@ -31,14 +31,14 @@
     "7190e305926be86eaa2ec4c3237c30ae05e3f2a21dce23eea7c799edd04c8bb6"
   ],
   "not_opened": [
-    "9c60ee67f24ca9e453218fb0013ecf82554c04eb1a6cb6f9338a37561828e861",
+    "aa5fab3d247e19a6edd0664db16d1395e4e9bf75400d3d27c7759e3e38f80a12",
     "26414f2c82d562ce5e243ff93cf16f6ce9ed16338e7e6d48db281d9e8aca25ef"
   ],
-  "about": "7c1adadf44631fc61d212b2550530b3289a4bf11ca2a0904b0a4017dfec91331",
-  "statement": "Let `Γ → G_ℓ` be an open embedding, the Kummer chart of `Γ` over the Witt vectors of `𝔽_{ℓ^f}` unramified, `ℓ ≥ 5`, `η ≥ 1`, and at each letter `i` let `B_i + W + η ≤ (ℓ − 3)c`, `6(c + η + W) < B_i`, and `ℓ` divide no nonzero integer within `6(c + η + W)` of `0` or `±B_i`. Let `L` be a crystalline lattice over `O`, the integers of a finite extension of `ℚ_ℓ`, with Hodge–Tate jumps in `U′`, and at each letter let the jumps of `U` and `U′` lie in `[−η, η]` or in far windows `∓s_i · [B_i, B_i + W]`. If `L` has at most `m` jumps in `[−η, η]` at each embedding with multiplicity, then the defect, the length over `O` of the crystalline cocycles of `L` modulo those orthogonal to the crystalline lattices with jumps in `U`, is at most `11 f (m(c + 1) + rank L · (W + 1))` times the length of `O/ℓ`.",
+  "about": "7458d16449d4e57389a94d08d7516cb14bfef987430b84b1137d864e5abb14d7",
+  "statement": "Let `ℓ ≥ 5` be prime, `Γ ↪ G_ℓ` an open embedding, `O` the integers of a finite extension of `ℚ_ℓ`, `U g`, `U′ g` finite sets in `ℤ` for embeddings `g : O → ℂ_ℓ`, and `L` a crystalline `O`-lattice for `Γ` with jumps in `U′`. Take an unramified Kummer chart over Witt vectors of `𝔽_{ℓ^f}`, `ζ ∈ O` with `ζ^(ℓ^f − 1) = 1`, naturals `c`, `η ≥ 1`, `W`, `m`, and per letter `i` a natural `B_i`, a sign `s_i` with `B_i + W + η ≤ (ℓ − 3)c`, `δ = 6(c + η + W) < B_i`, no nonzero multiple of `ℓ` within `δ` of `0` or `±B_i`, the jumps of `U`, `U′` above `i` in `[−η, η]` or `∓s_i[B_i, B_i + W]` respectively. If `L` has at most `m` jumps in `[−η, η]` at each `g` with multiplicity, its defect for the crystalline class with jumps in `U` is at most `11 f (m(c + 1) + rank L · (W + 1))` times `length(O/ℓ)`.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-02",
-    "sha256": "f1283fa61052a8ed2fc6b485893d4dbbd5505c2997ff0d153e0eb3d707633ade"
+    "sha256": "8228db8f306a64427b2722cd850c79d92f1f5a0c566f7357e65c2a00a79bba09"
   }
 }
