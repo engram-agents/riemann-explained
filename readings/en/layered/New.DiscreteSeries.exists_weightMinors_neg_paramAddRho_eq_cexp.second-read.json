@@ -1,0 +1,38 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "b35959e4d2f2b725b065a685312c63c21b06daf8cb97b83b104f2266e1605640",
+  "steps": [
+    "d0ac9d38a422242136a68e80ec2129a3f8eb808d7e707f3e789016fbdc895af8",
+    "8a0273292774a71b57e4f60c06dfe285c05cf822911509a7cc6dfa675fdd4a15",
+    "1557f7f37babe0704a25608eb5b742fbe94655a8ef7c3e25f43a658a2fb21935",
+    "907236f3885d86443cffbfa5bc14d501754eebff06e1939df3bda6abd08b3c44",
+    "a1906595f37cc538bb3eb54496d4efdabc460e35fb53349817a7fe5909cf4987"
+  ],
+  "uses": [
+    "63ecdc7096494b9d8c3a3fc7066e47394cef277e29e67c7485daaf7f985ecf8c",
+    "8acce276ffb4d93638866effab6bd5841b916b958ac994ae1bf9bd40448a4ddc",
+    "598a7b52d64b61bb8838b042eb04bed939c36126e66cd82b51f4f1c22ade190c",
+    "261aa863d2585e8c3d48986aa23e16d5eee73c7a1c1c9387d2ce31095ed12559",
+    "8445abd6f3d22f7ca3f746cce70a5a2e68ee03b2d8d51144de66fc111048a8b2",
+    "54085020c43c7cd0c5089cf3b0b15fdaa36f299c7eefca3f64ee740b26368d1f",
+    "1f8964fc88e9fc3e663327661889901f6cb7010eee3d80bae443159f01f6cf4e",
+    "cc85f4924abb9121521f621c4b195c8bbe2afb6281bbe01514de8f28269ff80f",
+    "c2c434ff927a75afe800ca4ea0630da90bec2942a047b932f989ee21697b4dd2",
+    "58206a420c3dd0e577c746980fe5bd8771e82f77d8f80a894d3fb14b75c12b8c",
+    "271f3e31200edd3ae73c0741e935ab3f9021b060d12e89c95ee1f6999a2d4db6",
+    "e8c7321e5a43eaa51d0b8102e2c868a99cbb3562d6dbf485fc5836242e64b89b"
+  ],
+  "not_opened": [
+    "4e7371a728c9be496004c5dcaf2f39138831bdf27ca93f5218e7aa0bd45e6c10",
+    "146d75714d4c4c2b4dd27d2fae9aaf4cac9889afb96864fb9845818d63ca5ad5"
+  ],
+  "about": "a04cab47d48ee07c96bd2ded2157c103d06f9a9d6f64efdcbb7520106e8a112d",
+  "statement": "Let n be a finite index set with #n elements, ε : n → {±1} signs, l = 2λ a parameter for U(diag ε) with gap h, λ^ρ = paramAddRho l = λ + ρ and μ = l.lowestKType = λ + ρ − 2ρ_c (ρ, ρ_c the half sums of the roots and compact roots positive for l), and Q_w(X) = Σ_{i,j} |w_i − w_j| |X_{ij}|². Let Z lie in the Lie algebra of U(diag ε) with Frobenius norm ‖Z‖ ≤ δ ≤ 1/20, let q = Q_{−λ^ρ}(Z)/4, and let k ∈ K = maxCompactU ε. Put ĝ = reducedExp ε l Z. Then for some complex r, weightMinors (−λ^ρ) (kᴴ ĝ k) = exp(q − tr(diag μ · Z) − r) and |r| ≤ 5 · 10⁵ δ (q + Q_μ(k) + #n²).",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "e0a3f8e7820ba1d02ce36b5869fd0923bb4cb56ddc9728419cb0410ffc21c287"
+  }
+}
