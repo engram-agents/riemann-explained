@@ -635,7 +635,7 @@ def _plant(base, files):
     return d
 
 
-_H = "/* modules.js: the Reader's Desk modules of riemann-explained, bundled as one script by build_bundle.py; do not edit by hand. */\n"
+_H = "/* modules.js: the Reader's Desk modules of riemann-explained, bundled as one script by tools/bundle_modules.py; do not edit by hand. */\n"
 _DEP = "export const A = 1;\nexport const B = 2;\n"
 
 # Exact output cases: id -> (files, module list, the whole expected bundle)
@@ -956,6 +956,19 @@ def case_empty_list(base):
     return "an empty module list was bundled"
 
 
+def case_header(base):
+    """The first line of every bundle names THIS tool, and not the script of the website's old copy that no commit has."""
+    want = "/* modules.js: the Reader's Desk modules of riemann-explained, bundled as one script by tools/bundle_modules.py; do not edit by hand. */"
+    first = bundle(_plant(base, {"dep": _DEP}), ["dep"]).decode("utf-8").split("\n")[0]
+    if first != want:
+        return "the first line of a bundle is %r" % first
+    if HEADER != want:
+        return "HEADER is %r" % HEADER
+    if "build_bundle" in first:
+        return "the first line still names build_bundle.py"
+    return None
+
+
 def case_default_list(base):
     want = ["privatenotes", "dom", "marks", "savefile", "notesio", "noteeditor", "noteshome"]
     return None if list(DESK_MODULES) == want else "DESK_MODULES is %r" % (DESK_MODULES,)
@@ -971,6 +984,7 @@ def planted_cases(base):
     yield "RF-LIST-EMPTY", lambda: case_empty_list(base)
     yield "CLI", lambda: case_cli(base)
     yield "DEFAULT-LIST", lambda: case_default_list(base)
+    yield "HEADER", lambda: case_header(base)
 
 
 def history_case(base):
