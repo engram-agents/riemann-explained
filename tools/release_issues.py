@@ -64,9 +64,9 @@ class Unreadable(Exception):
     """Something could not be read or run: one line on stderr and exit status 2, never a pass and never a finding."""
 
 
-ISSUE = re.compile(r"(?:[\w.-]+/[\w.-]+)?#\d+")
+ISSUE = re.compile(r"(?<![\w./-])(?:[\w.-]+/[\w.-]+)?#\d+")
 SQUASH = re.compile(r"\(#(\d+)\)\s*$")
-FENCE = re.compile(r"^(`{3,}|~{3,}).*?^\1[ \t]*$", re.MULTILINE | re.DOTALL)
+FENCE = re.compile(r"^(`{3,}+|~{3,}+).*?^\1[ \t]*$", re.MULTILINE | re.DOTALL)
 
 
 def without_fences(text):
@@ -88,8 +88,21 @@ def trailer_issues(body):
     return seen
 
 
+def norm(ref, repo=None):
+    """A reference as `owner/repo#N`, or `#N` when it names --repo (letter case ignored); a bare `#N` stays `#N`."""
+    u = re.search(r"github\.com/([\w.-]+/[\w.-]+)/issues/(\d+)", ref)
+    if u:
+        ref = "%s#%s" % (u.group(1), u.group(2))
+    if repo and ref.lower().startswith(repo.lower() + "#"):
+        ref = ref[len(repo):]
+    return ref
+
+
 def git(*args, cwd=None):
-    p = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    try:
+        p = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    except OSError as e:
+        raise Unreadable("release_issues.py: cannot run git: %s" % e)
     if p.returncode:
         raise Unreadable("release_issues.py: git %s failed: %s" % (" ".join(args), p.stderr.strip()))
     return p.stdout
@@ -107,10 +120,16 @@ def fetch_pr(number, repo, bodies):
     if bodies is not None:
         if str(number) not in bodies:
             raise Unreadable("release_issues.py: PR #%s is not in the --bodies file" % number)
-        return bodies[str(number)]
+        pr = bodies[str(number)]
+        if not isinstance(pr, dict) or not isinstance(pr.get("body") or "", str):
+            raise Unreadable("release_issues.py: PR #%s in the --bodies file is not {\"body\": text}" % number)
+        return pr
     if not repo:
         raise Unreadable("release_issues.py: collecting needs --repo OWNER/REPO (or --bodies FILE)")
-    p = subprocess.run(["gh", "api", "repos/%s/pulls/%s" % (repo, number)], capture_output=True, text=True)
+    try:
+        p = subprocess.run(["gh", "api", "repos/%s/pulls/%s" % (repo, number)], capture_output=True, text=True)
+    except OSError as e:
+        raise Unreadable("release_issues.py: cannot run gh: %s" % e)
     if p.returncode:
         raise Unreadable("release_issues.py: could not read PR #%s of %s: %s" % (number, repo, p.stderr.strip()))
     try:
@@ -130,7 +149,7 @@ def collect(prev, dev, repo=None, bodies=None, cwd=None):
         elif int(m.group(1)) not in prs:
             prs.append(int(m.group(1)))
     for n in prs:
-        for ref in trailer_issues(fetch_pr(n, repo, bodies).get("body") or ""):
+        for ref in (norm(r, repo) for r in trailer_issues(fetch_pr(n, repo, bodies).get("body") or "")):
             fixed.setdefault(ref, []).append(n)      # trailer_issues names each issue once per body, so a PR is listed once per issue
     lines = ["## Issues closed by this release", ""]
     for ref, by in fixed.items():
@@ -146,8 +165,8 @@ def collect(prev, dev, repo=None, bodies=None, cwd=None):
     for sha, subject, message in commits:
         for kw in keywords(message):
             found = True
-            u = re.search(r"/issues/(\d+)", kw)
-            ref = "#" + u.group(1) if u else (ISSUE.search(kw).group(0) if ISSUE.search(kw) else kw)
+            u = re.search(r"https://github\.com/\S+/issues/\d+", kw)
+            ref = norm(u.group(0) if u else (ISSUE.search(kw).group(0) if ISSUE.search(kw) else kw), repo)
             lines.append("- %s \"%s\": `%s` (%s)" % (sha[:8], subject, kw, "in the list above" if ref in fixed else "NOT in the list above"))
     if not found:
         lines.append("(none)")
@@ -165,7 +184,7 @@ def check(title, body, commits):
 def read(path):
     try:
         return Path(path).read_text(encoding="utf-8")
-    except OSError as e:
+    except (OSError, ValueError) as e:
         raise Unreadable("release_issues.py: cannot read %s: %s" % (path, e))
 
 
@@ -283,9 +302,16 @@ def selftest():
             collect("b", "a", bodies={}, cwd=d); empty = None
         except Unreadable as e:
             empty = str(e)
-        case("RI-SECOND a keyword written as an issue URL is matched to the same issue: `in the list above`", "`resolves https://github.com/o/r/issues/3` (in the list above)" in out2, out2)
+        case("RI-SECOND a keyword written as an issue URL of ANOTHER repository is not matched to a bare #3: NOT in the list above", "`resolves https://github.com/o/r/issues/3` (NOT in the list above)" in out2, out2)
+        out3 = collect("a", "b", repo="O/R", bodies={"21": {"title": "t", "body": "Addresses at release: #3"}, "22": {"title": "u", "body": "none"}}, cwd=d)
+        case("RI-SECOND with --repo naming that repository (any letter case) the URL form is the same issue: in the list above", "`resolves https://github.com/o/r/issues/3` (in the list above)" in out3 and "Closes #3. (fixed by #21)" in out3, out3)
         Path(d, "bad.json").write_text("{not json")
         bj = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "collect", "a", "b", "--bodies", str(Path(d, "bad.json"))], cwd=d, capture_output=True, text=True)
+        Path(d, "shape.json").write_text('{"21": "text", "22": {"body": 5}}')
+        sh = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "collect", "a", "b", "--bodies", str(Path(d, "shape.json"))], cwd=d, capture_output=True, text=True)
+        Path(d, "latin.txt").write_bytes(b"caf\xe9 \xff")
+        nu = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "check", "--body-file", str(Path(d, "latin.txt"))], capture_output=True, text=True)
+        case("RI-MISSING a --bodies entry of the wrong shape, and a body file that is not UTF-8, are exit 2 with one line, not a traceback", sh.returncode == 2 and nu.returncode == 2 and "Traceback" not in sh.stderr + nu.stderr, (sh.returncode, sh.stderr, nu.returncode, nu.stderr))
         case("RI-MISSING a --bodies file that is not JSON is exit 2 with one line, not a traceback", bj.returncode == 2 and "is not JSON" in bj.stderr and "Traceback" not in bj.stderr, (bj.returncode, bj.stderr))
         case("RI-EMPTY a range with no commit (PREV and DEV swapped) is an error, not an empty list", empty is not None and "holds no commit" in empty, empty)
     found = check("Fix #1", "Closes #2", ["fine", "Resolves #3"])
@@ -311,6 +337,7 @@ def selftest():
         bad = [l for l in text.splitlines() if "${{" in l and not re.match(r"\s+[A-Za-z_-]+:\s*\"?[\w-]*\$\{\{[^}]*\}\}\"?\s*$", l)]
         case("RI-WORKFLOWS %s puts a ${{ }} expression only as the whole value of a YAML key, never into a shell line" % name, bool(text) and not bad, bad)
         if name == "fixed-in-dev.yml":
+            case("RI-WORKFLOWS fixed-in-dev.yml checks out the tip of dev (base.ref), never the pull request's own commit, so it runs none of its code", re.search(r"^\s+ref:\s*\$\{\{\s*github\.event\.pull_request\.base\.ref\s*\}\}\s*$", text, re.MULTILINE) is not None, name)
             case("RI-WORKFLOWS fixed-in-dev.yml acts only on a merged pull request, not on one closed without merging", "github.event.pull_request.merged == true" in text, name)
         case("RI-WORKFLOWS %s has no trigger but pull_request" % name, bool(text) and re.search(r"^\s*(push|pull_request_target|workflow_dispatch|schedule|issue_comment):", text, re.MULTILINE) is None, name)
     # RI-LABEL: the label step of fixed-in-dev.yml, its `run:` block executed with a stub `gh` that only records its calls
@@ -328,14 +355,18 @@ def selftest():
         Path(d, "bin", "gh").write_text('#!/bin/bash\necho "$*" >> "$GH_LOG"\n[ "$1 $2 $3" = "issue edit ${FAIL_ON:-none}" ] && exit 1\nexit 0\n'); os.chmod(Path(d, "bin", "gh"), 0o755)
         Path(d, "block.sh").write_text(block)
 
-        def label(body, fail_on=""):
+        def label(body, fail_on="", repo="org/repo"):
             log = Path(d, "log"); log.write_text("")
             p = subprocess.run(["bash", "-e", str(Path(d, "block.sh"))], cwd=root, capture_output=True, text=True,
-                               env={**os.environ, "PATH": str(Path(d, "bin")) + os.pathsep + os.environ["PATH"], "GH_LOG": str(log), "RUNNER_TEMP": str(Path(d, "tmp")), "REPO": "org/repo", "PR_BODY": body, "FAIL_ON": fail_on})
+                               env={**os.environ, "PATH": str(Path(d, "bin")) + os.pathsep + os.environ["PATH"], "GH_LOG": str(log), "RUNNER_TEMP": str(Path(d, "tmp")), "REPO": repo, "PR_BODY": body, "FAIL_ON": fail_on})
             edits = [l.split()[2] for l in log.read_text().splitlines() if l.startswith("issue edit")]
+            label.log = log.read_text()
             return p.returncode, edits, p.stdout
         rc, edits, out = label("x\nAddresses at release: #5, other/x#6, Org/Repo#7\n")
         case("RI-LABEL the label step labels #5 and Org/Repo#7 (any letter case of the repository) and leaves another repository's issue, with a notice", bool(block) and rc == 0 and edits == ["5", "7"] and "other/x#6" in out, (rc, edits, out))
+        case("RI-LABEL the label is created with --force (else every merge after the first stops at `label create`)", re.search(r"^label create fixed-in-dev .*--force", label.log, re.MULTILINE) is not None, label.log)
+        rc, edits, out = label("Addresses at release: #5\n", repo="Org/Repo")
+        case("RI-LABEL a repository written with capitals on the runner still matches a trailer in lower case", rc == 0 and edits == ["5"], (rc, edits, out))
         rc, edits, out = label("Addresses at release: #5 #8\n", "5")
         case("RI-LABEL one issue that cannot be labelled turns the step red and the others are still tried", rc == 1 and edits == ["5", "8"], (rc, edits))
         rc, edits, out = label("")

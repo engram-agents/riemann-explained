@@ -45,6 +45,6 @@ jobs:
               *) repo="$REPO"; num="${ref#\#}" ;;
             esac
             if [ "$(printf %s "$repo" | tr A-Z a-z)" != "$(printf %s "$REPO" | tr A-Z a-z)" ]; then echo "::notice::$ref is in another repository; not labelled here"; continue; fi
-            gh issue edit "$num" --repo "$repo" --add-label fixed-in-dev || { echo "::error::could not label $ref"; failed=1; }
+            gh issue edit "$num" --repo "$repo" --add-label fixed-in-dev < /dev/null || { echo "::error::could not label $ref"; failed=1; }
           done < "$RUNNER_TEMP/issues.txt"
           exit "$failed"
