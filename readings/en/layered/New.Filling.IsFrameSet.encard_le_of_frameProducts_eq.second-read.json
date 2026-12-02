@@ -1,0 +1,39 @@
+{
+ "by": "Borges",
+ "second_read_by": "Halley",
+ "date": "2026-12-02",
+ "order": "5fc4815cc0317c09ce27d1bb63899e7d32f5371f64f22edc9bc3f1ea66bf272f",
+ "steps": [
+  "4af2a5c67cbc4583f3cb4b2f45127cc937e57cc6e0db06f05375295270f45579",
+  "901d9e88d95416d44f38384b12aa799b3e8d3312462a3ffe0c71a0ebe5fb8e2a",
+  "1d2345e08044129c59fe91b89382cc7b2e02fe0a16d63c0288e9719f35908188",
+  "5fea090ce42e8218d40e3ca84cb3c9eced05da0d68e711aa8670465f639de06f",
+  "8d54bce2e1cbdc4d502784058f7c228df4052eb3bac8abb3b2a5fbdd59abaae5",
+  "c82f71b5dd02c7a0af4584ea1537491be27e73711c5e7ca41b7471f0c290c563"
+ ],
+ "uses": [
+  "878614fc4dd9974be89eabc55cb194dae16ae4adc14d2db175b3f4c1ec118019",
+  "e68d344fcca1f260c09d2de43633b0bc02106b157f586432954a47d3b7924fe0",
+  "b2c9ea3eb949ddc857f14622b01d008648e7a403b6663223d4095c44ad379154",
+  "5ee6a3f58c46ed6339fc9feb5cec2d570c5305b54b0973755d9cf59b08812848",
+  "4c0f248b210369b6202214f98bc177647e72e39b3e0025a07e334ab8a742c4df",
+  "40e30b5c3e484b06ee37c59af1841a020835aa156dfb00bd9fb868a31882eb1c",
+  "66ee33b8c923c03bc3eab9c56927eb0595e0fc9bef453a558e44d9aab87a49e4",
+  "75191eaba411c7f8bf165154c53ca0bf4309dc247b816ef2ac4d1922d0a61f9b",
+  "bce79db76976332790e6f6e2786d80e6d1f9054029393a5c336af4562a7fc444",
+  "ed73888d81463db5f0d051739656cf24f13d8ddc88a9d6eb1c152d64c6e6112d",
+  "64a94379498d4dfca7ee295c1a2d8bd444f8e71fd8fa649d8180446baca6da23",
+  "6d76ea934de80274077df071e15a50cb974b4b82f0903dba6cb03bfc1bb8b991"
+ ],
+ "not_opened": [
+  "8c54930c854cdf72b9b8f2b4a99001067c9b6b1278eca39bc11cc59f1466818c",
+  "60475df22f5d4fe26b3d9c6d8ea3f7b704785b0d210b98ce51f01903be66ad90"
+ ],
+ "about": "2d59a8ece10784f298e91f5a7d62b8a60e9054524c88bde6490f7fa7777c237f",
+ "statement": "Let S be admissible filling data over a CM field E with a primitive 5040th root of unity and f infinite places, with size parameter b, ϱ hyperbolic planes, n = ϱ + 1, and X₀ of rank k = r + l. Let c be a class, B a frame set for c and γ₀ a term of B, and suppose that every term of B has the same cell rank j and the same matrix of products as γ₀. Let L ⊆ Λ ∩ X₀, the lattice of c in X₀, be spanned over Ô E by the columns of y g, with y a matrix over E of r independent columns and g ∈ GL_r(𝔸f E), let the discriminant of L be at most b^(n³ f), and let L lie in the term lattice L_γ of every term γ of B. Then B has at most b^((366 n⁴ + 2 n³ (ϱ + l n + n ϱ)) f) elements.",
+ "statement_compared": {
+  "by": "Halley",
+  "date": "2026-12-02",
+  "sha256": "0bcb40dda989c7184c07eecc15516787a132d345273f8b6eeb4ec1e04210ecd3"
+ }
+}
