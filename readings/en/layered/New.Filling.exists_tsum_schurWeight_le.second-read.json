@@ -1,0 +1,40 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "2a54a9e74f91466e51c3d305f7aed15041733476de4ba9bc85ee355d1aac84e2",
+  "steps": [
+    "6bbf81e7d9b971582ef244898f725ed5a8c0ab3e01639f53db38888b7c4f5ea9",
+    "1e5cf0f6fc9d0e8d4318f9017508fccae3e537d787dfb7a1425f13d5464372d0",
+    "47c0ba37a1017bd6d5c0b8225b490bf205c09bedd7d0996892fab91175adfeb5",
+    "cad73067217abfc374574457a01594466c3ba55030e43b44da8839825824445a"
+  ],
+  "uses": [
+    "4768cee3c09222d9d86cda3769a12d7f11604b309a7fac5c906ca20e625baaff",
+    "33007b45d98133ab6eaa57541bb0b5232745401d8a6081b52ab1242f62b46e79",
+    "a34e05535144f767594f1c44de2e18373e1e7f1741d98e633dfd8fbf1d0b235c",
+    "48551120d293802d5a6d382148aed2faf094f8f9f03f3eb670742a49fe76b0aa",
+    "ce224005f73e9970271beaaf08dba18c1d4774bfa24b7b3d73e21336a1c76801",
+    "dd062ecd472f538ef7b4ab4dab2a68b7c6edfab5f1de5a43b4811bbe22b06a66",
+    "ac3ba99b80c95f1608ee6070369d10dc213102d88af7f5cf734a009082d7c676",
+    "478ee7ec5314f0c601e6ba857f715dde959d2dbda721c6fca0ef0633ba26a01f",
+    "64a97aa39c5c88eabaa76b0440e833e8a1b8d8e59a51c66a8a6275e09893da28",
+    "5889736bd04a79a779cb0e3440e272afcb781bc127acf8ae00a03e2ab086e4e2",
+    "2b849152c7d4b77f5dfb7ebeb864046db832f1c3a9ccecc4a4f4bf99a85e8c27",
+    "17d6daa73e79c0d041034be5b033684de93e105e9d28e5a1de1a67297fbd95d4",
+    "5eb7b7f450b4da9bdf0802b7e5a7afd1e6179c33e7aa75f14c3636627144e1ff",
+    "960b4e37222b80ef56bc21e0338a9598c29cc20a8b7efa84a9510e0a93cfdcef",
+    "65a07278d2bebae6525fb5fdaf2aa6ef618d95fdefec9e08bc93d1e2bad341e6"
+  ],
+  "not_opened": [
+    "7d223530861d1146b3f416e21683803443b5abbf180450269fe3dd37e8883c49",
+    "ec125e61a2c9bc73c5e0858368c35fc5c2071aed7749a002d30b265b01ae56d3"
+  ],
+  "about": "b8b10747d6144edd244819fc8c8826315825ae9f99a14f9accea35f3b983eb96",
+  "statement": "Let S be admissible filling data of shape 𝔰 over a CM field E with a primitive 5040th root of unity, with ϱ hyperbolic planes, level M and k the rank of X₀. Let γ be a term over (c, s, c′) of cell rank j ≤ ϱ + 1, i = min ϱ j, and Λ the lattice of c. Let B ⊆ U⁰_c γ U⁰_c′ contain p₀, with each p ∈ B a lattice translate of p₀ by a matrix l(p) over E with i columns. Let u_v ∈ besselU0, a unipotent element fixing the frame, at each infinite place v, and let y be boxed. Then some measurable φ into [0, ∞] on the i-tuples of complex vectors of X₀ at the infinite places has ∫ φ ≤ ∏_v kernelBound(j, γ, v), and for every such tuple θ the sum over p ∈ B of schurWeight(c′, p, i) at u · eichlerShift(θ) · y is at most tailScale times the sum of φ(λ + θ) over the vectors λ of the lattice (Λ ∩ X₀)^i.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "a5c9775c103ab881be23c15cac1a17c8acb2cc17ee3f3645f6d9bb0c378c7c85"
+  }
+}
