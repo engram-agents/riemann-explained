@@ -39,5 +39,5 @@
   ],
   "about": "e0fff783c5bc0414d0f79c48ad41be17e1b4ce339bc6ab19af66fb8531750039",
   "statement": "For admissible data `D` with `m` lifts: `m rem ≤ f a (log b)^5`, where `rem` is the total remainder, the weighted prime sums less their expected value.",
-  "statement_compared": {"by": "Halley", "date": "2026-11-30", "sha256": "28aef9003e6d293b2007db11c8c8d416beb0a32cfd10ab28d28a5f60ae7f4ee5"}
+  "statement_compared": {"by": "Borges", "date": "2026-12-02", "sha256": "28aef9003e6d293b2007db11c8c8d416beb0a32cfd10ab28d28a5f60ae7f4ee5"}
 }
