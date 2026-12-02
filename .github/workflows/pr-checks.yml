@@ -29,6 +29,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          check-latest: true      # check_python_floor.py needs a 3.12 patch release recent enough for its parser guard; the tool cache may be older
       - name: closing-keyword
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -39,7 +40,7 @@ jobs:
         run: |
           printf '%s' "$PR_BODY" > "$RUNNER_TEMP/body.txt"
           gh api "repos/$REPO/pulls/$PR_NUMBER/commits" --paginate --jq '.[].commit.message + "\n----"' > "$RUNNER_TEMP/commits.txt"
-          python3 tools/release_issues.py check --title "$PR_TITLE" --body-file "$RUNNER_TEMP/body.txt" --commits-file "$RUNNER_TEMP/commits.txt"
+          python3 tools/release_issues.py check --title="$PR_TITLE" --body-file "$RUNNER_TEMP/body.txt" --commits-file "$RUNNER_TEMP/commits.txt"
       - name: release_issues self-test
         run: python3 tools/release_issues.py --selftest
       - name: graph-js
