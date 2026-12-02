@@ -1,0 +1,39 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "5bfea40ac3a7b72e9fc45fd1a753877bb001cf56ce383fe054a1e659d394fff3",
+  "steps": [
+    "db527d22f6d66b79bdd94b219b829ca841691ad62186208c5f863e7c7ffd9456",
+    "a9ef81b3bc5d4d346a212da153614de78426a114c372f2e8385a6125258e0bad",
+    "8751b6a76ad94a60d70d34af935eb7be08d8a82c33723e763656debc161b799e",
+    "f42907a261006ac1eef765c5caa82c58d73e450389b8504a8403beba68bbbc20",
+    "0140d627ceb635396dc47c65b208475039c3c6ec081c00fc1e21422c36047d42",
+    "ef8440a7620e1a9b2ea5aafa619e7e78bfa035f7f5ddcbcd0ab90ccf7ab809f5",
+    "aecb60d5790c33d7ad9366e8f20cc930eeaf005439fc4d4dbb4b1a6847cd2a9c"
+  ],
+  "uses": [
+    "d72c78b6f3ff14e423407c0c93a193f8f7030fbf96c341990f3bdc35e942f0ec",
+    "28eae38cbdb61751f16c57e036fc5c7cfdaa70d640e8e9568a22f9eb115b22ac",
+    "2b34caf390d4ecb87485089f532d093f1d409c5a8378ffcafe7cf24e8cd4d665",
+    "9a7dcdf9085576d3a62df4ad75b3304a2e11c1973a90e450e20c567109405285",
+    "2c838dc1e8799c9a5736c8d594110a360abf52ef2ea0324687396784ef892263",
+    "ce371da7b3ea62c04b65fdd25e5d6553d85231bb4431ef1a4d0e3ce25bcfef0d",
+    "aeaf6a910abf8e56bf5c7b79a2013326be96773aa51cd25a7b45a7c44e7cdef8",
+    "579b7dd30c1edb7529764e454efcfee2035ff3a745968e3c29018fea826bccf5",
+    "42273799dc3b3941f24fd944072e31d9d4c84774fdedf0b8dc3551f3a4161e32",
+    "8d1143d6c7a6f552d2dd00fe36da9585d2d015e9c15599c3abf30dad6bee9cd3",
+    "2867f6f96512675eeff52489d233f4821393e78da2137ca4fc6d40897a37616c"
+  ],
+  "about": "854066d1718beb4b029efcd2a427f17a6c6a764c0271dea2eaeaa8564edad993",
+  "not_opened": [
+    "1907a16388f7a43d1ae93f2c60eb234cb3366a264e2ecb7f0e5dd28ed6e30ddf",
+    "feb5367a50797d27771225c26a3be81381409b13a4cddb254a3294e8f21a12e2"
+  ],
+  "statement": "Let `O` be a valuation domain of characteristic `0` in which the prime `p` is not a unit, `W` a local ring whose residue field is finite with at least `D + k` elements, `ι : W → O` a ring map, and `D < p^f`. Let blocks `τ` define the Levi group `L(W)` of the `g ∈ GL_k(W)` with `g_(ij) = 0` whenever `τ(i) ≠ τ(j)`, acting on polynomials in a `k × k` matrix `X` by `X ↦ ι(g⁻¹) X ι(g)`. Then for all weights `ρ` and every threshold `θ` there is a linear form `I` on these polynomials that is invariant under `L(W)`, kills the monomials `α` with `Σ α(i, j) ρ(i) > θ`, and has `I(ψ) − p^(k² f) ψ(1)` in `J` for every ideal `J` and every `ψ` of degree at most `D` whose conjugates under `L(W)` have the coefficients of such monomials in `J`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "6993c1b2c372b4620b6892523c1c01079f4ce3d2e9145e75975d64e126ef4f1d"
+  }
+}
