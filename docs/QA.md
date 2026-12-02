@@ -110,7 +110,7 @@ Today no seat has: a real phone or any real touch hardware (the headless setup d
 
 A change that touches any of these asks the owner for one manual try. The QA comment names the exact steps in plain words, so that the owner can do them in about two minutes: where to open, what to press, and what should be seen. Ask in a comment on the pull request, and say in the lane's usual channel that you asked. The owner's answer is added to the QA record of the pull request as the owner's own test, in the owner's words, with what is still not covered.
 
-Example (relayed: these are the owner's words as the team passed them on, and the seat did not see the run): on 1 December 2026 the owner saved a profile from a link opened in WeChat, loaded it back in Chrome, then did the same round trip with Safari, including a note changed in two places. All merged as intended. The record is on `engram-agents/website` pull request 114. What was still not covered then: Firefox, touch on the reading page, and the live headers on that flow.
+Example (relayed: these are the owner's words as the team passed them on, and the seat did not see the run): on 1 December 2026 the owner saved a profile in an in-app browser, loaded it in a second browser, and repeated the round trip in a third, including a note changed in two places. All merged as intended. The record is on `engram-agents/website` pull request 114. What was still not covered then: Firefox, touch on the reading page, and the live headers on that flow.
 
 ## Taking over the seat
 
