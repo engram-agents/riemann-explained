@@ -21,7 +21,7 @@
     "951d140f8c58b4a4780ebe8bb37b0cb7b164778c74bdbd1d1b233754ec3312a8"
   ],
   "about": "8d2f4f8f19f3c869978f96d1a34479641fcb3bf94857e70b7a748f169fef1443",
-  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ let Z(ϑ) = D.chainDeterminant ϑ, the Gram determinant det(u* u) of the chain map u on the target forms, and Z_j(ϑ) = D.liftDeterminant ϑ j, that of the j-th single lift for ϑ^j on the good forms in its domain; let 1 be the trivial twist. Then there is an integer g such that for every m-fold twist ϑ, Z(ϑ)/Z(1) = s(ϑ)^ν · ∏_{1 ≤ j ≤ m} (Z_j(ϑ)/Z_j(1)), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is real, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ, a product of t = D.t ratios of Hecke values of the quotient of the j-th and i-th untwisted lift characters at ϑ^(j−i).",
+  "statement": "Let D be data with m = D.m lifts and d_T = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ let Z(ϑ) = D.chainDeterminant ϑ, the Gram determinant det(u* u) of the chain map u on the target forms, and Z_j(ϑ) = D.liftDeterminant ϑ j, that of the j-th single lift for ϑ^j on the good forms in its domain; let 1 be the trivial twist. Then there is an integer g such that for every m-fold twist ϑ, Z(ϑ)/Z(1) = s(ϑ)^(d_T) · ∏_{1 ≤ j ≤ m} (Z_j(ϑ)/Z_j(1)), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is real, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ, a product of t = D.t ratios of Hecke values of the quotient of the j-th and i-th untwisted lift characters at ϑ^(j−i).",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-02",
