@@ -1,0 +1,40 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "d201a72c4fbde0924afd940626df3c9e26646e29a8cdddd3899cee34cb795b9f",
+  "steps": [
+    "b01dbeca328edf6942ef2daca3f9182cba21986966b6e088cf24cd522df3a272",
+    "33b23b1e6f28b428632a50b2edbfc5643e8d1f4fafe7942f3e854d5f5a7e86ba",
+    "0cc24711ed0fd13060840e8fbb2ee95a33b09b58c042037334f72de150769f2d",
+    "237813e05db7142d8d759f90d647f9a6b855d2ef3cb28306c2f520e521264ba0",
+    "58bf7aaacdeec4226a8f0cc6dfd770e1897469b56bd86b2d7cb0158e3fe9a22f",
+    "5bcc7b5363673131b4bc0ece3805b1d86f4ea1cda6eb3bf7a1fbf2ca5eb8ff0e",
+    "832e9ecab68477707697b7bec9800c57b60b8aae2d77af2a5d0b8fe07d9f43b4"
+  ],
+  "uses": [
+    "95f12542b5d4d3112dc38743b1f29bcebe71eb64fc0b6c7c702c05277063673e",
+    "c1fdeead4455c77f3cf5752630d5f9922a0221f98c82893817390bda10f669b1",
+    "db561eef09922973a9486e94f9cecbb77f809ebb6292b07d8fdc90cab88aabf9",
+    "90af9306020fc7a185b34997083ab279589e18dadbe7275f320645524a580f07",
+    "caa39db89822321c3847f82ef10c35561b0c219ee7be40033f7ffbf3068c56fe",
+    "078905e6a591d018723a40879e511e46c2a2bc51143e199100a6177b65f174f2",
+    "3f09e8f5fd4ee7879326076515c21ab29a9c743c38dfcbba1c98ba5d5722775f",
+    "67b0f7bde9f3f3e1e67a9cb988103b2e453a16f02eb9449ce1e4cd20661b33e7",
+    "aabb9c26afe089327fceaf62c309988aae13067534ca428206659c7de8b4f159",
+    "ff8ef3cee128337b0b1176e79051d0965823f0cdde4b0e48a69c5b5c9bd304c4",
+    "3b9e665ef9dba609cb356ff0dbfd1b43bf813ddf2a3e48bbb2f13c39835790c0",
+    "ab653848f46a18d7e935625440c931bdb7b1bb3f961cf14d41fc2e25b4d21ad6"
+  ],
+  "not_opened": [
+    "63338bea57f13aab807dcfcc996c8cfd3b206a132d0a70b622514f4b72540747",
+    "4a3020db654b375923cc41c70a16bd1fced780ce0ce4b6de84ed692ffb76d7d7"
+  ],
+  "about": "0c0ce6d2cf9bb19f94056ce130c9876d8d5f1b6aacbf56b867be7e0872924297",
+  "statement": "Let D be data, Y₀ = D.spaceY 0 its first hermitian space and Ỹ^0_0 the orthogonal sum of Y₀ and a line of sign +1. Let the principal forms be the forms on Y₀ of type D.paramW and level J_M = D.chosenLevel, and let D.gridLevelForms 0 be the forms on Ỹ^0_0 of the kernel D.gridKernel true 0 0 true and of the principal level of 𝔟 = D.gridLevelGen. Then there is a real point g of the unitary group of Ỹ^0_0, one unitary matrix at each infinite place, such that every principal form y on Y₀ that is Petersson orthogonal to the function z ↦ φ((z ⊕ 1)(g, 1)) on the adelic points of U(Y₀), where (g, 1) is g at the infinite places and 1 at the finite ones, for every φ in D.gridLevelForms 0, is 0.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "35914b2cb640967f62e8713ee0dd014895518e8bd2301cfa2908569876b4c680"
+  }
+}
