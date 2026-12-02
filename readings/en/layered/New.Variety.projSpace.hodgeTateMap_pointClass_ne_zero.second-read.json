@@ -1,0 +1,50 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "8b99d187c95235544c42f2377b6d34ca37f7ebd8bd3c3aff7cdf4c0744f90a6a",
+  "steps": [
+    "2bef288cfd80a75c3b0c95b340326bb8b0bd387c4a959b18de2acf9451e49bf7",
+    "8e09fad7cb1c31cb17dd630c771cedfd2f84c3c92410c1176925832ab13d9636",
+    "f4854b639dd0ea4fa9393a95a3fedf3610ce7ca3c31458c426eb050011ca1c7f",
+    "962862015463b9e912bc3b4ef78605431e9ff97ec7cccba986c5305fdba17b64",
+    "457f45bdac9be9eef93adddaf28d32ebc3655e48f42401370d9c765f946a5d75",
+    "08a2075d88f6dbd47e079624ac533818e22260ba8cf4c80a165a886e538567f2",
+    "f785bde1c3acbc9cf1de47386bff4ee83aedd7403d4f5cf532201ecb62797c21",
+    "60f754e8f98e5e7a93b4a6a9f84bdbfa6c509567d0bfe64f00296c519b254a8d",
+    "7b51a68d999ca1adf5c5e338a1d24d5b6fd99be0f99b24b5c6df37fdc98e3502",
+    "0b9b1562f9fc3d1ec63bb15d64aa20eef7fda5d456b47dd711c34b6913be4867",
+    "22896fec9a4c2d1b889f0318df5bba56c6b586446624f126d14e5e29323176fc",
+    "8af1d983e4a5dfcc6fd0517d5932b17ccd0eeb0c1adea2d6539d652f85189a35",
+    "74c59fe90d9995632aefe5850817b4424b6e790c52c22d11d330eca1dfcbdd5b"
+  ],
+  "uses": [
+    "28dfc4d2b0b8b2cfc482916bc638f0cbf7277787f0be5d93d2e9384741da1278",
+    "0d146aef18897f77fa398a51902b2bdfbc7316d60a73cd5ecfc43c649e6f09eb",
+    "772a1ac395151496bb43107bf5d33f3ef312791ffa66ecd36558f289bdfc4dac",
+    "d71b5cc334ebaa53a8bea5dc85058ae3a95bdd6f3b523cafa0d37546951cb545",
+    "45931a1eaf238d7a077ecdf232fd544634d4758d77f04643e99a0c0d7e0a3bdc",
+    "9b1862567e29ed73084fa594466a81c2728b56a220547da88398e3ef48cc6d2b",
+    "b415def223ac8b3b4d9dab23cc493edd66ec0f23b73cdfb5268f9b8fb5daf3d0",
+    "8d61a80d85ed040c681c5c2c53af85ff7d90924b91c7d924175096c192e162a1",
+    "e9576e15a051decfe6d3fa14d4a74eca25a4ec0cb01e807e1e6e8773406370fe",
+    "836e9c96f7e40c89c9ff858cca1d260ecd5019f2cc93c1b53bd9ae6f98dc8b02",
+    "f5fcbd76cc81861c19c9c19bf3aeefcb64720fc710d2df0ea40d8f8bd6fc897d",
+    "121aa9c4fd4bd2b6883fb7d68b1adfb09bb2b70bcdfb88064c799382778156eb",
+    "f9f840bc98328b535c794c480dcbe70aa45397ae37a888a91ee4f31a378a5461",
+    "cee0123a9701138272b238749072fd7fa51a97787581df2067748ea7bd740d76",
+    "822abd8b70c71a08c48271d290bb81b11c469deba843ac1ddf103b17817991b1",
+    "4082af93acfd85b7c410fd5b2f7e0dc4a45b54073b85e0ab5cdfa6c5be8e59ef"
+  ],
+  "not_opened": [
+    "0283c139c9a34a159e6986d47923dc8f0a55d8a0a139341e168ca03e02edfdce",
+    "3cdfac8343b8632dc29e840b5384b1663e3b16711b1b5c2de49451bb75d71212"
+  ],
+  "about": "514922c5eb0036c868633f518fe9732f9bd277652fa641e0dcdc07b270b99b8f",
+  "statement": "Let p be a prime, k a field of characteristic 0 with an embedding in ℚ̄_p, n a number and z a point of projective n-space ℙ^n over k with coordinates in k. Then the Hodge–Tate map λ_n does not kill [z], the class of z in the Hodge cohomology of degree n of ℙ^n.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "cf7ce9e2684791341024fbf0363f79a224687de0ecd94724b5bf7ee29fa70ddd"
+  }
+}
