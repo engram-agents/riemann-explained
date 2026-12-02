@@ -2,36 +2,36 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-02",
-  "order": "48595dea6754b832e9b3e83f1ad2418797664d5447815712f7c4b70b16861545",
+  "order": "454254a746e5ab06dc8e5572b2f3f4da31acf3da9244ffc7073ad09358e6d9de",
   "steps": [
     "ecd40eb8b16c0d23951d0cccfb0849fff73307826b293b5ce65a4879a3e4bdb0",
     "bedb66c4959bbf105dac84ac6552e7101b526310b769c27e1c8fb77f5293d203",
     "7af88434aa51a553855a277d994911368196c7634515db0cbdaa582b5c3859e3",
     "3e93b11d02e5c2dff690c08fa433269f76098364850f3870d390fe280b911bd9",
-    "5ca0c56f49abc6c67f0e92bbdc07b99f36b82aaf7f22baa77ded9a11c64c3eb7",
+    "5370bdc02063b8d4033718b7c12828456596c558310e7a931b56dd93ed1956b4",
     "9fa50b429a3432c3c28c4c349a9913e2c2834d2de8abbec4e37d168c765b9a8d",
     "d682a95ca63f72c8a6f1f1824b9fd7a72b6125f1dddafcc2226eb5eb38dc8c28",
-    "17e9448f9bed21919bb464651ea898526c762cbf01697f6252ccd55400031dab",
-    "bbf8127414af3831ae717f8ec2a20f243fc7bb4ee5ae57dafafbebfd7a8f5693",
-    "854dbe4201936e9674f1088e54ad764bb65eeaafbd7d1ab6db4b04e3a71a61b1",
-    "355d6c49e423b2951d61bc9298d8b0c3040c00bd0b93e4724050e589b8ba28f0"
+    "179469e4472ccd3eb9e52314584d226606e01dd66ebba47cba13cbf49f75ba15",
+    "ff4ce9744c6a5adc9a08dab7a6a64430aeef0bcbfd9b2b2fec3542051d8d5c56",
+    "4233804d27845beda02b8d1cb53fd0f5fa3d8c98bba44d1123c68d3789a6f8c7",
+    "2eeb9be91bb512f201d0bff0b522f1b594416c056cf9b2dd76e6415b1608f61d"
   ],
   "uses": [
-    "386d5c0a9bae6d9d917cfa0e5ad8bc5244a12b50e3b6641fcc88c7985c41e727",
+    "a7e9ef27339bd42909c55800ad6aa965ea81bafbaf3a298780f42251b83e792a",
     "fe7ddccd8529e85fb08864319e97b00c0a2ba02514ae62a52d6fc82dab7940c6",
     "7b202525e465625791a256039101d71fc4163bdaec4b05f4eec23bd09c97fd3a",
     "809a8d1d6f1bb037b3ecec6d3987448673b93159c270bdf71182bdbca4eece62",
     "9d30b28e30804a785f3afaf8795659e299ffbb00bf8d04ed177e6382f447f229",
-    "fda41ac96bce9e30d662007ac97861c08cc7a814da232e5ec0f7b50bf8f2a240",
-    "6ba2faade16ef08c219c01eef728882fa75e9911ffd3b9588c395eac8b44c796",
+    "283c2c08c4dbd96116ee1ef9523b2e4b1e6bdeee20dc5e42b79d14d8d376c88d",
+    "0e38000900eada1cb44137be545a47c71ab5e3e9b0c727a06aea603a766c557f",
     "9e3c1c7a5a7d648b051869f7e8a730c02ca58a3720296ac60e25d1bef5a22e2d",
     "ab5f503d405d5cc5fd1e5215f92a21a655ff6fc8293d0b377b8a42df55975854",
     "9e1d83df0242ee4d6f159b613959d45c0cfbaa5225b2855410de8d6ebdc8d0b9",
-    "e1ffc478b6ed0655aec9ffa7dd1b6add067890ed4c56df3d0f464b4e9f2f50c6",
+    "087741003363090780084b6876d1245aa99df4de9aae29bf9d304808cd9a47a4",
     "f027dbb4ec5a2f2af7763ea5ae803b6ab074261e7bb0253d2708d329de24f96d",
     "7b5adc5ba0a53dc38a92126fe393c124ed4aacb16e6b81b15d0a3b87ff2fad07",
-    "cc37491a2f775dd96cf68ffe2a527c436c23e80a1f352afe80d2ef04ea91d906",
-    "8a0090f39cdc4e0f06524ac2b262093be04ba553acffeb9e8cbc1801e65c6749",
+    "20ee72c63418d32435eea516d1b12c8b219fcb296d5a6281f85e0f4452e65863",
+    "cd56f5df5d565bd15c41201822b6594b0aba81783ab022c9334c2ee2943572c3",
     "19854c207952e86a496c5f635bda9ece190279a99628fa0cbaa686cb08dee3eb"
   ],
   "not_opened": [
@@ -39,10 +39,10 @@
     "1c5c21ba5d8212a0a1353c77d2fb4295f9105f3bd5670ae037a2c04b712134c7"
   ],
   "about": "2d926b470adbe2aa31e1c4b1baf412900ed4188d79e2b1359429957151295c40",
-  "statement": "Let E be a CM field with a primitive 5040th root of unity and f infinite places, S filling data with level M, prime N and ϱ hyperbolic planes, and k the rank of X₀. Let γ be a term over the classes c, c′ with reduction s, where S.Agrees s, of cell rank j; let γ′ be any element; let h ≤ S.meetNorm s be natural, with j = ϱ + 1 and S.linkCorank γ γ′ = 0 unless h = 1. Then there is a link splitting: columns spanning link γ ∩ link γ′; a basis y of S.linkCorank γ γ′ columns of a complement of the intersection in link γ; an adelic basis change v and a shear whose moved basis has integral lifts; the common part of L_γ a lattice of full rank in commonLink γ γ′, of discriminant δ; and (θ δ h)² D(y; v) ≤ 𝗀*², with θ the torsion index, D the squared discriminant and 𝗀* the level gauge.",
+  "statement": "Let E be a CM field with a primitive 5040th root of unity and f infinite places, S filling data with level M, prime N and ϱ hyperbolic planes, and k the rank of X₀. Let γ be a term over the classes c, c′ with reduction s, where S.Agrees s, of cell rank j; let γ′ be any element; let h ≤ S.meetNorm s be natural, with j = ϱ + 1 and S.linkCorank γ γ′ = 0 unless h = 1. Then there is a link splitting: columns spanning link γ ∩ link γ′; a basis y of S.linkCorank γ γ′ columns of a complement of the intersection in link γ; an adelic basis change b and a shear whose moved basis has integral lifts; the common part of L_γ a lattice of full rank in commonLink γ γ′, of discriminant δ; and (θ δ h)² D(y; b) ≤ 𝗀*², with θ the torsion index, D the squared discriminant and 𝗀* the level gauge.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-02",
-    "sha256": "8e950a6b0eb70685ce5f6210dd8b831391e46f86ea9a6c68c7a26d7e81c684de"
+    "sha256": "2f3ad9c61dec3bcbd45956336d6e58f3566db87b7357a3e2ca7c8c22b7590f0a"
   }
 }
