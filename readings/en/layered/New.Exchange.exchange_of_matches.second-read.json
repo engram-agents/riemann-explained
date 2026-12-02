@@ -1,0 +1,40 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "03dcc7292bc6a4fd007b59481ae8af28dcb45a22585cf193e765af9239a01fdc",
+  "steps": [
+    "4595cb6f3e1aadd57f7a7c0184b23e9737c734616804fed9d43e232b048d38f7",
+    "fe4c10cc190fb1272e0d217fcabeaf336c503263097ecc16c8349b0cb9ab5584",
+    "892c61c518bcc4ef8855496e0a6592f124bf560a3e3755bc99e1a8af9b39928f",
+    "8c39d12ca1afb99fbdbc78dc6f7137cf1895e468ed92fab710f84c5c353415af",
+    "1864878b444ebe2f07848cfc0ed27f83e04efe431c9697461f22d68425a490b5",
+    "b5220c2c4629a45f7e24e17c840aaffa8f27f66ad2c240ce94766d8f8d49e400",
+    "31db9dfdf434e485aa20a7d13a11ffe09b376a4a48764b325eacda5fac533eb4"
+  ],
+  "uses": [
+    "b2329e55ad94e49ba58fc500db5bd6a50357f31d0b0c699ed3b5465eeebee705",
+    "b7ed7885c92ca29c840835456052ddd5cd4217da71459f4699ab1f4e35118184",
+    "db4140730e7d49b353017a1afe51228c8896f0e159220815c7676917d991b4d7",
+    "8a754e08237a190543bcb3428762e840d3f1268bdc1952ea41625ece730a93ba",
+    "912556434608b8f706e42313562fef02591e6e5efff9fa44f0a3fd787ef2e347",
+    "5d44973c11d6952ac5cec22f34ba0d52f2993908ba5f6e5451cae089a3348935",
+    "e2cfa785ee5548311493d34a47352e702a2b71956dd4cc7b898f61b6d80f9cc0",
+    "6a491856d99070cffebced6de68e480e729ffb9ca02b0fb9de604b075acc7f2f",
+    "2daf8113b92318f6ea82d14f44756eb49fd2d8d6acb258f1faea48ad6c003635",
+    "2a78a97c62ecfa460ff838bb9af56726dbef348405dea8ed3388abcde7903d77",
+    "be2686ec164851e0a26ac7c568328bf772a6bb28761ece6907fd91634f089447",
+    "6afac45ed69f7d59b317ac833bb667e9ae523abda16959f275b26b0d09629949"
+  ],
+  "about": "cca1ef490612f1d47f3e8e67600accc0e301439e786475a6e8cc5a672c83d963",
+  "not_opened": [
+    "49c5faace49d39f8564754853389014773518d99c2b1a4d3417e3d692c39fbc4",
+    "0aaab0a53b87def0f9d502f761db22c273166f1646004bf81b99e3e89d6c9ba3"
+  ],
+  "statement": "Let W, U, V be hermitian spaces over a CM field E with rk W = rk U + rk V even (split by σ), W having as many negative signs as U and V together, W₀ = H ⊕ W (H a hyperbolic plane), and z for (W₀, W₀) and y for (U, W) real Schwartz vectors. Then some real C and Schwartz v for (W, V) are such that each split tame character of weight μ, with character ν of [U(1)], ramified places S and semilocal character χ at S, has a number c with: C|c|² is L_*(rk V − rk W/2) times the equal rank ratio of W₀ at z; and for all Φ, Ψ at S matched for σ and χ, Ψ locally constant, the integral over [U(V)] of the theta kernel of (W, V) at (v, Φ), with characters γ = ν⁻¹υ^(rk W/2) and 1, is c times that over [U(U)] of the kernel of (U, W) at (y, Ψ), with characters γ, γ, on U(W); υ is the splitting character.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "6ab87f3ff67e5c8fdc6c1595cd8cac752e604422eb056b140ece678f076bb87e"
+  }
+}
