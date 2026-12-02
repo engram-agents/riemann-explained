@@ -1,0 +1,40 @@
+{
+ "by": "Borges",
+ "second_read_by": "Halley",
+ "date": "2026-12-02",
+ "order": "fbfe5ec3f6cbac8baf0a52219cf492967bf1e84d08d8f85d15491761368c21af",
+ "steps": [
+  "6116633e6700599f4e38e454f218a0e09c66fae6b03d87f1e68c26a25ab56b6f",
+  "b8a22cf501294a1c6ef3ba72635cefaf89c73fb04b7840d8929d76ab3247ed7c",
+  "a4ab122efb2f931c6f8d92665aa920c8e632c3dc11695da9aaba83aef986b8dc",
+  "03941a07c0a99d657c289f5ce5894eebca7ab2b615e7f07616ac00da7e4d35ae",
+  "33797012e7ecfcbdf4e4800d5dcc71193443d5b766b544119105167062b3e199"
+ ],
+ "uses": [
+  "84649975919fa883ce99c1330c8bf3377ddb654e924bb0ac608e0cd4a0ac0871",
+  "a6f6a4ca935342ce1cb42dad51483af73e27fb7d75b4f1803fb44e2a7b4db4a6",
+  "e704cea608e97c517e78e094343548d8ae323bb93055e166195f16d43061baad",
+  "8f9d0ff3604cd05d5495c92b311b2a6859cc4c8cb7699600ee057bbdba197610",
+  "ed4fd538ad2e96d0f302e4752b11b60cf2bd9ca3784f305b4cfd48a3df5ad2c6",
+  "da16afd587a5763409adb0bedb09dea1f2974f5b74db633d4693c6cc649d3334",
+  "a09729e5ee52eff5432600936f12acc30e034854453663374268751dae726065",
+  "f18071580988865289d423b401477dabcbc6bd3f0c6af5c64f2d63edca070217",
+  "5239e2ab9064c7c7f34f682ae9068aa7250086560fc14995002ff220f486964d",
+  "f17d67cc335210c3894168a4dce8968416f77f398338570b92ce4dd3c13c313e",
+  "cdc46e938344d20c4852f1398759a930bda5b12a3d7d8d458d04749c3fe1661f",
+  "8be3231c02ba03751f4a5d539d56f7da99202cc03f57689a330f24ead0b3cd83",
+  "632289fa00d77399cc6b213a4a1af074106e9823423d5a2eac9a950b78f068f5"
+ ],
+ "not_opened": [
+  "83765e9598cee62342a698a5cc3264f1675c06ce3d14c4f37dcc87f78eb41663",
+  "84b93822c83ab16dd6139631e6fbd5e8f6494e58a4f143bdd013c224f40d0a8f",
+  "784dbb5292bbdb415f865be5030db9e50767dcc1e9042b96ab0b49da9de733ab"
+ ],
+ "about": "5dedad7c236978093b54bf4efd46a061063a4f889ef837cb5958eacf4db358b5",
+ "statement": "Let `Ψ` be a chain datum for a twist `ϑ`, and `p` a prime, with the embedding `ιₚ : ℂ → ℂ_p`, prime to the norm `N(ϑ)` of the modulus `Q` of `ϑ`. Let `Λ` be a full mark: `p < x₁` is exceptional with `χ_K(p) ≠ 1`, and `Λ` is a set of primes above `p`, disjoint from its conjugate and induced by a-places, containing for each a-place its prime or that prime's conjugate. Let `Y` be the operator given by the product over `l ∈ Λ` of the Hecke operators at `l` scaled by `p^(A_l)`, `I` the module of source forms of gauge at most `1` over the ring `O_ι` of `p`-integral complex numbers, and `j_p = ⌈2 m f a/p⌉`. Then for every `φ` in `Y^m I + p^(j_p) I`, the composite lift of `φ` (the `m` lifts with the glued tensor of `Ψ` as data, restricted to `Y_m`) has gauge at most `p^(2 loss p − gain p)`.",
+ "statement_compared": {
+  "by": "Halley",
+  "date": "2026-12-02",
+  "sha256": "1fefe8d017c80f411a16efdb9658fc9f12cec3b8998813aaf24bb41be9a8ae0c"
+ }
+}
