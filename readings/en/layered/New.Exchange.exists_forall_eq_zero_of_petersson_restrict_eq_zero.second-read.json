@@ -1,0 +1,33 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "65e1c1bf7348e13eb8b8add8c7ea7e84ac93e698886e85613c81d29fb0d4317e",
+  "steps": [
+    "12223865f48402437df467655bebd87c3716f00edaeec8177e67f246deb566b2",
+    "d6b3be4abf772b56c9aa663a9a0ee06440e2f147c26f68157681ca896197dafc",
+    "a6b9f5e59d2a7af42e90d251254c17c9a4dd0057bee0958f33356e52816a6f10"
+  ],
+  "uses": [
+    "8743fcf1e8db42cb175f0e3a548a916c34d0a38755d8ef189373fc7234034970",
+    "1be123351f65dc12192df1a441a69814e4cae514be9213f5c4a6b96b63f0d265",
+    "5749ae321c57674f95a33f6e49778bf65305209bdc813b30a52c612644c67a21",
+    "71342308d553865df175481958ad1627c53d2eb100c251e1ddf9bd2d68fc3927",
+    "2bb4dfafe973c935cb18e1b999604bce73e1e41e64f88ee1be36342cb48454ed",
+    "d65f4e220ac3a91ca827d1f53ece04dfc71fbdeda0921b0164856fc5e4ea9190",
+    "978c47003c81b9f8fc8c77eabb3ef61d534044e56be6835c97bc3736613b5999",
+    "6566f05534e3b1eb5b883eabfd1c44fd36f8a5b04613aef65d04acf49f679664",
+    "e7aee90c7ab1295b42f01d4a84e2306246bfc5a1aab607d9142a2b9519277bbb"
+  ],
+  "not_opened": [
+    "0bafbc0307ac8023b5796d1c63bec97f3d212ccb6b05a353a0eafdd449b1f06b",
+    "7fa1021d9e3c9194f22d67ee6705a003916077f84ae0e31c94b6ef847d5a5c8e"
+  ],
+  "about": "7ab80f153a46f88e2d9f21fa8daeab483072872c7a1c136d6ff80f675f7193cb",
+  "statement": "Let `V` be a hermitian space of rank `|n|` with signs `s` over the field of data `D`, and `V ⊕ ⟨1⟩` its sum with a line of sign `+1`. Let `l` and `l'` be parameters for forms on `V` and on `V ⊕ ⟨1⟩`, with large gaps for `4A` and `2A` and entries `|l_w(i)| ≤ L`, and let the deep-level size conditions hold for `A`, `L`, `u`, `T`, `R`. Suppose that at each infinite place `w` some `ω_w ∈ U(V ⊕ ⟨1⟩)` has `‖ω_w‖² ≤ T` and the volume of `{r ∈ U(V) : ‖r − 1‖ ≤ 1}` is at most `T^u |∫ c_{l_w}(r) conj(c_{l'_w}(ω_w⁻¹ (r ⊕ 1) ω_w)) dr|`, `c` the matrix coefficients. Then for some real point `g`, every form on `V` of type `l` and level `D.chosenLevel` that is Petersson orthogonal to `z ↦ φ((z ⊕ 1)(g, 1))` for all forms `φ` on `V ⊕ ⟨1⟩` of type `l'` and the principal level of `D.piM^(D.natB)` is `0`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "7ebc63891ef3beacb7d3b9839f1ac4b475215debca7500146ee08db83ef2d24b"
+  }
+}
