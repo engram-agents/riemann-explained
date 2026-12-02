@@ -10,7 +10,7 @@ Run it on an idle machine and wait for its last line ("killed N of N"); never ki
 Real Chrome through Playwright, no CI here: the author runs it by hand and the PR states the count.
 """
 import concurrent.futures as cf
-import os, subprocess, sys, tempfile
+import os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); PAGE = os.path.join(os.path.dirname(HERE), "explorer.html"); CELLS = os.path.join(HERE, "test_explorer.py")
 M = [
  ("the line does not follow the camera", "if (XP) updateOrient(); needDraw = false;", "needDraw = false;", "zoomed in on a cloud"),
@@ -27,7 +27,7 @@ M = [
  ("F4: a choose leaves the tray shut", 'if (!matchMedia("(min-width:1024px)").matches && X.tray < 1) X.tray = 1;', "", "v5.1 F4"),
  ("F6: In view in citation order again", "(V3 ? RESTS_RANK[S.kindname[a]] - RESTS_RANK[S.kindname[b]] : 0) || ", "", "v5.1 F6"),
  ("the line puts the name first again", 'orient_line: "Zoom {z}× · {name}"', 'orient_line: "{name} · zoom {z}×"', "zoomed in on a cloud"),
- ("the layout sentences left out of the Key", 'exists."], ...KEY_LAYOUT.map((t) => [t])];', 'exists."]];', "layout Key"),
+ ("the layout sentences left out of the Key", 'for (const t of KEY_LAYOUT) { const p = document.createElement("p");', 'for (const t of []) { const p = document.createElement("p");', "layout Key"),
  ("v6 the home button says Home again", 'btn_home: "Path to the final theorem"', 'btn_home: "Home"', "v7.5 labels"),
  ("the chosen star named twice again", "if (txt === nameOf(X.chosen) && Math.hypot(tx - ccx, ty - ccy) < 40 * DPR) continue;", "", "v5.1: the chosen star's name"),
  ("the long name pushes the mark up again", ".xname { font-weight:600; min-width:0; flex:1 1 6rem;", ".xname { font-weight:600; min-width:0;", "v5.1 row"),
@@ -101,7 +101,7 @@ M = [
  ("v7.5 the sparkle on every Open button", 'if (D.S.read[i]) ob_.insertAdjacentHTML("afterbegin", SPARKLE_SVG);', 'if (true) ob_.insertAdjacentHTML("afterbegin", SPARKLE_SVG);', "v7.5 card"),
  ("v7.5 no sparkle in the list rows", 'if (D.S.read[i]) nm_.insertAdjacentHTML("beforeend", SPARKLE_SVG);', "", "v7.5 path"),
  ("v7.5 the sparkle is not in the AI colour", ".xsparkle { color:#e8c27a;", ".xsparkle { color:#ff0000;", "v7.5 sparkle"),
- ("v7.5 the Key does not tie the white point to the sparkle", ' ["A white point in a star on the sky, and the sparkle in lists and on the button: an AI reading exists."],', "", "v7.5 sparkle"),
+ ("v7.5 the Key does not tie the white point to the sparkle", '["White point or sparkle: we have read it; an AI reading exists.",', '["White point: we have read it.",', "Key legend"),
  ("v7.5 the reading line is back on top", 'sec.appendChild(mk("h3", { text: nameOf(i) }));', 'sec.appendChild(mk("h3", { text: nameOf(i) })); sec.appendChild(mk("p", { class: "xinfo xreading", "data-reading": "1", text: D.S.read[i] ? "Has a reading" : "No reading yet" }));', "v7.5 card"),
  ("v7.5 no Path tab", '...(rtP ? [["path", STR.tab_path]] : [])', "...[]", "v7.5 path"),
  ("v7.5 the Path tab zooms in", "const k = Math.min(cam.k, 0.82 * Math.min(", "const k = Math.min(1e9, 0.82 * Math.min(", "v7.5 path"),
@@ -168,6 +168,7 @@ M = [
 ]
 
 M = M[int(os.environ.get("MUT_FROM", "0")):int(os.environ.get("MUT_TO", str(len(M))))]
+if os.environ.get("MUT_MATCH"): M = [e for e in M if re.search(os.environ["MUT_MATCH"], e[0] + " " + e[3], re.I)]      # only the mutants whose name or cell filter matches this regex
 def run(args):
     k, (name, old, new, only) = args
     s = open(PAGE, encoding="utf-8").read()
