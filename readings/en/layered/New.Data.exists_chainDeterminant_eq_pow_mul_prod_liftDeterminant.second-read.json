@@ -12,7 +12,7 @@
   "uses": [
     "9c5f86ace81842e0d6ab5fdcc45e9520b949cad23e0917476a9ced38c43d39e1",
     "cd28889be1ec6f84ab3372cb9bab901910bc983fa2e05e3e1e4e97e66e2b7eb1",
-    "9a627982d87550d76951e0f30029d3b09520a49c697e4d13fc174b28137ec5f9",
+    "5785277573c9ee487d07fc2de9c9dff24367d61a774a262f84e2360e1267a727",
     "205021bd86099ee0ecbcbf0626a2eaa393273ea0421186ed6300e33b8363412b",
     "e52e2d8a5793488dd87826ac0a47c2cbd018c8f415fd289ccc3b43c953f3c160",
     "2a9862b2581c43df0308c09420e587d1029b29d453bbe6731ab741198369247a",
@@ -23,10 +23,10 @@
     "9e8d3e64a66a36713b2615a551285fbd3feadf6b63644a2afd78ff6adfc7b0b7"
   ],
   "about": "7859e35c85b49596bda008ca7f56eefa5acb7665db6770ab0114c51da08ef08f",
-  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ let Z(ϑ) = D.chainDeterminant ϑ, the Gram determinant det(u* u) of the chain map u on the target forms, and Z_j(ϑ) = D.liftDeterminant ϑ j, that of the j-th single lift for ϑ^j on the good forms on the hermitian space W_j = D.spaceW j. Then there are a real C > 0 and an integer g such that for every m-fold twist ϑ, Z(ϑ) = (C s(ϑ))^ν · ∏_{1 ≤ j ≤ m} Z_j(ϑ), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is a real number, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ, a product of t = D.t ratios of Hecke values of the quotient of the j-th and i-th lift characters at ϑ^(j−i).",
+  "statement": "Let D be data with m = D.m lifts and ν = D.targetDim the dimension of the space of target forms. For an m-fold twist ϑ let Z(ϑ) = D.chainDeterminant ϑ, the Gram determinant det(u* u) of the chain map u on the target forms, and Z_j(ϑ) = D.liftDeterminant ϑ j, that of the j-th single lift for ϑ^j on the good forms on the hermitian space W_j = D.spaceW j. Then there are a real C > 0 and an integer g such that for every m-fold twist ϑ, Z(ϑ) = (C s(ϑ))^ν · ∏_{1 ≤ j ≤ m} Z_j(ϑ), where s(ϑ) = N(ϑ)^(g/2) ∏_{1 ≤ i < j ≤ m} R_{ij}(ϑ) is a real number, N(ϑ) = ϑ.normQ is the norm of the modulus of ϑ and R_{ij}(ϑ) = D.quotientRatio i j ϑ, a product of t = D.t ratios of Hecke values of the quotient of the j-th and i-th untwisted lift characters at ϑ^(j−i).",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-02",
-    "sha256": "21d2419ce17f495aed490fc554ebc95384f8cc5a0ba384d6b63be50c556cee59"
+    "sha256": "c47ed5d699fa689ec5f067ef56ff43751fba31b5b83f6c1854e7c229b8ec820b"
   }
 }
