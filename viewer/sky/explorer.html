@@ -44,6 +44,7 @@
   #tools { position:fixed; z-index:5; right:12px; top:calc(10px + env(safe-area-inset-top, 0px)); display:flex; gap:8px; }
   header { padding-right:190px; }
   #keypanel { position:fixed; z-index:7; left:12px; right:12px; max-width:26rem; margin:0 auto; top:calc(62px + env(safe-area-inset-top, 0px)); max-height:calc(100dvh - 140px); overflow:auto; padding:12px 14px; border-radius:14px; border:1px solid var(--chip-b); background:rgba(16,22,45,.97); font-size:13px; display:none; }
+  #keypanel .kmark { position:static; inset:auto; flex:none; display:block; border-radius:4px; } #keypanel .kmarks { display:flex; gap:3px; align-items:center; flex:none; width:70px; } #keypanel li.krow { align-items:center; flex-wrap:nowrap; margin-bottom:4px; min-height:28px; } #keypanel li.krow > span:not(.kmarks) { min-width:0; } #keypanel li.kmade { display:block; } #keypanel li.kmade summary { cursor:pointer; color:var(--muted); } #keypanel li.kmade p { margin:6px 0 0; color:var(--muted); }
   #keypanel.on { display:block; } #keypanel h2 { margin:0 0 6px; font-size:14px; } #keypanel ul { margin:0 0 10px; padding:0; list-style:none; } #keypanel li { margin:0 0 7px; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
   #feedback { margin:8px 0 10px; } #feedback p { margin:0 0 4px; } #feedback a { display:inline-block; min-height:40px; box-sizing:border-box; padding:11px 0; margin-right:18px; color:var(--fg); text-decoration:underline; } #feedback .fbline { color:var(--muted); font-size:12px; margin:0; }
   /* the explorer's tray: phone = one tray at the bottom with three heights; 1024 and wider = a side panel */
@@ -353,7 +354,7 @@
 
   /* ---------- v3 marks: four-point spikes (fixed screen size) and names, each name kept clear of the others ---------- */
   let marks = [], labels = [];                                       // last frame: marks = { star, x, y (css px), labelled } for the sun and each key star; labels = { kind: sun|key|cloud, text } written
-  function spike(x, y, arm, col) { const w = arm * 0.14; fgx.beginPath(); fgx.moveTo(x, y - arm); fgx.lineTo(x + w, y - w); fgx.lineTo(x + arm, y); fgx.lineTo(x + w, y + w); fgx.lineTo(x, y + arm); fgx.lineTo(x - w, y + w); fgx.lineTo(x - arm, y); fgx.lineTo(x - w, y - w); fgx.closePath(); fgx.fillStyle = col; fgx.shadowColor = "#000"; fgx.shadowBlur = 3 * DPR; fgx.fill(); fgx.shadowBlur = 0; }
+  function spike(x, y, arm, col, c = fgx, blur = 3 * DPR) { const w = arm * 0.14; c.beginPath(); c.moveTo(x, y - arm); c.lineTo(x + w, y - w); c.lineTo(x + arm, y); c.lineTo(x + w, y + w); c.lineTo(x, y + arm); c.lineTo(x - w, y + w); c.lineTo(x - arm, y); c.lineTo(x - w, y - w); c.closePath(); c.fillStyle = col; c.shadowColor = "#000"; c.shadowBlur = blur; c.fill(); c.shadowBlur = 0; }
   function drawMarksV3(nameA) {
     const { S, parts } = D, boxes = [], FONT = `600 ${12 * DPR}px system-ui, sans-serif`; marks = []; fgx.font = FONT;
     const LH = 14 * DPR;                                          // a name is one line, or two when no one-line place is left
@@ -777,10 +778,47 @@
   }
   /* the Key: its lines are paired with the look, so a file without kindname/cites (v2's look) never shows v3's lines, and the other way round */
   /* KEY_LAYOUT BEGIN (built from key-layout.txt by build_key.py; one string, not typed twice) */ const KEY_LAYOUT = ["Where a result sits is a choice we made: the direction round the centre says which part of the proof it belongs to, and the distance from the centre says how many steps of 'uses' it is from the final theorem.", "After that, a gentle pull moves each result a short way towards the results it uses and the results that use it, so close neighbours often depend on each other, but two results far apart can still be linked.", "Results from the repository's own library folder, which the proof uses, are drawn in the outer clouds."]; /* KEY_LAYOUT END */
-  const KEY_V3 = [["Colour is the kind of result:", KIND_HEX], ["Bigger and brighter: cited by more results."], ["Filled: an argument. Ring: a library result."], ["A white point in the middle: we have read it."], ["Four rays: the main result of its part."], ["The clouds are the parts, named on the sky."], ["A white point in a star on the sky, and the sparkle in lists and on the button: an AI reading exists."], ...KEY_LAYOUT.map((t) => [t])];
   const KEY_V2 = [["Colour is the part (the library is grey-blue)."], ["Size: how many results rest on it."], ["Filled: an argument. Ring: a library result."], ["Brighter: read by us. Dimmer: not read yet."], ["The white sun in the middle: the final theorem."], ["A cloud: the stars of one part."], ...KEY_LAYOUT.map((t) => [t])];
+  /* v7.11 the Key as a legend (issue 472): each row is a marker drawn by the sky's own formulas (the point shader's, ported; the same four-point spike), then a few words. */
+    const legendCanvas = (w, h) => { const cv = document.createElement("canvas"), r = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.width = w + "px"; cv.style.height = h + "px"; cv.className = "kmark"; cv.setAttribute("aria-hidden", "true"); return [cv, r]; };
+  function legendPoint(kind, rgb, bright, read, size) {                  // kind 0 an argument (disc), 1 a library result (ring), 2 the sun
+    const [cv] = legendCanvas(size, size), n = cv.width, g = cv.getContext("2d"), im = g.createImageData(n, n);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const cx = (x + 0.5) / n * 2 - 1, cy = (y + 0.5) / n * 2 - 1, d = Math.hypot(cx, cy); let col = [0, 0, 0];
+      if (d <= 1) {
+        const a = kind === 0 ? smooth(1, 0.5, d) * 0.4 + smooth(0.6, 0, d) * 0.7 : kind === 1 ? smooth(0.2, 0, Math.abs(d - 0.62)) * 0.95 : Math.pow(1 - d, 1.6) * 0.8 + smooth(0.22, 0, d);
+        let al = Math.min(Math.max(a, 0), 1) * Math.min(bright * 1.2, 1), c = rgb.map((v) => v * bright * al);
+        if (read && kind < 1.5) { const w = smooth(0.3, 0.12, d); c = c.map((v) => v + (1 - v) * w); }
+        col = c;
+      }
+      const m = Math.max(col[0], col[1], col[2], 1e-6), o = (y * n + x) * 4;      // over the dark ground the sky's blend gives the colour itself, so it is drawn as that colour with its own strength as the alpha
+      im.data[o] = col[0] / m * 255; im.data[o + 1] = col[1] / m * 255; im.data[o + 2] = col[2] / m * 255; im.data[o + 3] = Math.min(m, 1) * 255;
+    }
+    g.putImageData(im, 0, 0); return cv;
+  }
+  function legendDrawn(w, h, draw) { const [cv, r] = legendCanvas(w, h), g = cv.getContext("2d"); g.scale(r, r); draw(g); return cv; }
+  const legendSpike = () => legendDrawn(28, 28, (g) => spike(14, 14, SPIKE_ARM, "rgba(255,244,214,0.95)", g, 3));
+  const legendCloud = () => legendDrawn(28, 28, (g) => { const c = hex(HUES[0]).map((v) => Math.round(v * 255)), gr = g.createRadialGradient(14, 14, 0, 14, 14, 13); gr.addColorStop(0, `rgba(${c},0.75)`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(0, 0, 28, 28); });
+  const legendPlace = () => legendDrawn(28, 28, (g) => { g.strokeStyle = "rgba(185,191,208,0.8)"; g.lineWidth = 1; g.setLineDash([2, 2]); g.beginPath(); g.arc(14, 14, 10, 0, 6.2832); g.stroke(); g.setLineDash([]); g.beginPath(); g.moveTo(14, 14); g.lineTo(14 + 10 * Math.cos(-0.6), 14 + 10 * Math.sin(-0.6)); g.stroke(); g.fillStyle = "#ffd166"; g.beginPath(); g.arc(14 + 10 * Math.cos(-0.6), 14 + 10 * Math.sin(-0.6), 2.2, 0, 6.2832); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(14, 14, 2.4, 0, 6.2832); g.fill(); });
+  const legendSparkle = () => { const span = document.createElement("span"); span.innerHTML = SPARKLE_SVG.replace('role="img" aria-label="AI reading available" ', 'aria-hidden="true" ').replace('width="14" height="14"', 'width="22" height="22"'); return span.firstChild; };
+  const KEY_MARKS = [
+    ["Colour is the kind: " + KIND_NAMES.join(", ") + ".", () => KIND_HEX.map((h) => legendPoint(0, hex(h), 1, false, 13))],
+    ["Bigger, brighter: cited by more results.", () => [legendPoint(0, hex(KIND_HEX[1]), BRIGHT[0], false, 12), legendPoint(0, hex(KIND_HEX[1]), BRIGHT[3], false, 26)]],
+    ["Filled: an argument. Ring: a library result.", () => [legendPoint(0, hex(KIND_HEX[1]), 1, false, 24), legendPoint(1, hex(KIND_HEX[1]), 1, false, 24)]],
+    ["White point or sparkle: we have read it; an AI reading exists.", () => [legendPoint(0, hex(KIND_HEX[1]), 1, true, 26), legendSparkle()]],
+    ["Four rays: the main result of its part.", () => [legendSpike()]],
+    ["A cloud is one part, named on the sky.", () => [legendCloud()]],
+    ["Direction: its part. Distance: steps from the final theorem.", () => [legendPlace()]],
+  ];
   function buildKey() {
-    const lines = V3 ? KEY_V3 : KEY_V2, ul = $("keylist"), texts = []; ul.textContent = "";
+    const ul = $("keylist"), texts = []; ul.textContent = "";
+    if (V3) {
+      for (const [t, marks] of KEY_MARKS) { const li = document.createElement("li"), m = document.createElement("span"), s = document.createElement("span"); li.className = "krow"; m.className = "kmarks"; marks().forEach((e) => m.appendChild(e)); s.textContent = t; li.append(m, s); texts.push(t);
+        ul.appendChild(li); }
+      const li = document.createElement("li"), d = document.createElement("details"), sm = document.createElement("summary"); li.className = "kmade"; sm.textContent = "How this sky was made"; d.appendChild(sm); texts.push(sm.textContent);
+      for (const t of KEY_LAYOUT) { const p = document.createElement("p"); p.textContent = t; d.appendChild(p); texts.push(t); } li.appendChild(d); ul.appendChild(li); return texts;
+    }
+    const lines = KEY_V2;
     for (const [t, sw] of lines) { const li = document.createElement("li"), s = document.createElement("span"); s.textContent = t; li.appendChild(s); texts.push(t);
       if (sw) { const g = document.createElement("span"); g.className = "sw"; sw.forEach((c, j) => { const i = document.createElement("i"); i.style.background = c; i.title = KIND_NAMES[j]; g.appendChild(i); }); li.appendChild(g); const n = document.createElement("span"); n.textContent = KIND_NAMES.join(", ") + "."; n.style.color = "var(--muted)"; li.appendChild(n); texts.push(KIND_NAMES.join(", ") + "."); } ul.appendChild(li); }
     return texts;

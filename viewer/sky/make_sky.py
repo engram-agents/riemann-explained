@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 # The site's navigation pill is the website's chrome. Here it is a pinned input (data/galaxy/PROVENANCE.md: who made it, from what, sha256).
 PILL = os.path.join(HERE, "..", "..", "data", "galaxy", "pill.html")
 # The sha256 of explorer.html. A new page means a new value here (the file and this value change in one PR).
-PAGE_SHA256 = "27c597cddf608356bf8584967b8b9c71f8e01baa2f5cc4ae0b5a2ab847d7eae9"
+PAGE_SHA256 = "8fb4df9c7b5b86c16c24450bb82fc25ec3e05952909c7aa40bf0c41178e700b3"
 WANTED_ADDRESS = "api/wanted"      # this release asks for nothing there, and the built page may not name it
 NUMBER = re.compile(r"[0-9]+(?:\.[0-9]+)*")
 

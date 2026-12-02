@@ -595,7 +595,7 @@ with sync_playwright() as pw:
     ps.ev(f"window.__star.xp.choose({info['read'][0]})"); ps.settle(500)
     sp = ps.ev("""(() => { const b = document.querySelector('#xbody .xbtns > *'), v = b.querySelector('svg'); return { first: b.firstElementChild === v, label: v && v.getAttribute('aria-label'), role: v && v.getAttribute('role'), text: b.textContent.trim(), fill: v && v.getAttribute('fill'), colour: v && getComputedStyle(v).color, paths: v ? v.querySelectorAll('path').length : 0, emoji: [...b.textContent].some((ch) => ch.codePointAt(0) >= 0x2600) }; })()""")
     check("v7.5 sparkle: on 'Open this result' of a star that has a reading, before the text, an inline svg of two four-ray stars (one large, one small) named 'AI reading available', in the AI colour #e8c27a, no emoji; the button's text is unchanged", sp["first"] and sp["label"] == "AI reading available" and sp["role"] == "img" and sp["text"] == "Open this result" and sp["paths"] == 2 and sp["colour"] == "rgb(232, 194, 122)" and not sp["emoji"], str(sp))
-    check("v7.5 sparkle: never on the sky (no sparkle element in the stage); the Key ties the sky's white point to it in one line", ps.ev("!document.querySelector('#stage .xsparkle')") and ps.ev("[...document.querySelectorAll('#keylist li')].some(l => l.textContent === 'A white point in a star on the sky, and the sparkle in lists and on the button: an AI reading exists.')"), "")
+    check("v7.5 sparkle: never on the sky (no sparkle element in the stage); the Key ties the sky's white point to it in one row that draws both", ps.ev("!document.querySelector('#stage .xsparkle')") and ps.ev("[...document.querySelectorAll('#keylist li')].some(l => l.textContent === 'White point or sparkle: we have read it; an AI reading exists.' && l.querySelectorAll('canvas').length === 1 && l.querySelectorAll('svg').length === 1)"), "")
     ps.close()
     # the Path tab
     PT = [(390, 844), (320, 568)]
@@ -862,6 +862,36 @@ with sync_playwright() as pw:
         keys3 = [[k for k, _ in _up.parse_qsl(_up.urlsplit(h).query)] for _, h in got]
         check("feedback cell 2 (live): the two live hrefs carry no key beyond template, component, address", len(keys3) == 2 and all(set(k) <= {"template", "component", "address"} for k in keys3), str(keys3))
     ctx.close()
+    # v7.11 the Key as a legend (issue 472): each row is a drawn marker and a few words. The numbers that issue asks to measure again are checked here: rows, words, markers, the share of the screen, one tap to close.
+    kp = Pg(p, "sample=v3", 390, 800); kp.page.click("#keybtn"); kp.settle(300)
+    LEGEND = ["Colour is the kind: theorem, lemma, definition, structure, other.", "Bigger, brighter: cited by more results.", "Filled: an argument. Ring: a library result.", "White point or sparkle: we have read it; an AI reading exists.", "Four rays: the main result of its part.", "A cloud is one part, named on the sky.", "Direction: its part. Distance: steps from the final theorem."]
+    rows = kp.ev("[...document.querySelectorAll('#keylist li.krow')].map((l) => ({ t: l.textContent, marks: l.querySelectorAll('canvas, svg').length, inflow: [...l.querySelectorAll('canvas')].every((c) => { const a = c.getBoundingClientRect(), b = l.getBoundingClientRect(); return a.width > 0 && a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1; }) }))")
+    check("Key legend: seven rows, each the exact words, each with at least one drawn marker that sits inside its own row", [r["t"] for r in rows] == LEGEND and all(r["marks"] >= 1 and r["inflow"] for r in rows), str(rows)[:300])
+    check("Key legend: every row is 12 words or fewer, and the seven rows together are 70 words or fewer (the Key was 214 words)", all(len(r["t"].split()) <= 12 for r in rows) and sum(len(r["t"].split()) for r in rows) <= 70, str([len(r["t"].split()) for r in rows]))
+    shape = kp.ev("(() => { const k = document.getElementById('keypanel'), r = k.getBoundingClientRect(), d = k.querySelector('li.kmade details'); return { share: Math.round(r.height / innerHeight * 100), side: document.documentElement.scrollWidth - document.documentElement.clientWidth, markers: k.querySelectorAll('canvas, svg').length, tray: !!d && d.open === false && d.querySelectorAll('p').length === 3 && d.querySelector('summary').textContent === 'How this sky was made', trayInside: !!d }; })()")
+    check("Key legend: at 390 x 800 the Key is 70% of the screen or less (it was 78%), no sideways scroll, at least 12 drawn markers (it had 0), and the three layout sentences sit in a tray that is closed", shape["share"] <= 70 and shape["side"] == 0 and shape["markers"] >= 12 and shape["tray"], str(shape))
+    pix = kp.ev("""(() => {
+      const rows = [...document.querySelectorAll('#keylist li.krow')], px = (cv, x, y) => { const r = cv.width / parseFloat(cv.style.width); return [...cv.getContext('2d').getImageData(Math.round(x * r), Math.round(y * r), 1, 1).data]; };
+      const w = (cv) => parseFloat(cv.style.width), cs = (i) => [...rows[i].querySelectorAll('canvas')];
+      const kind = cs(0).map((c) => px(c, w(c) / 2, w(c) / 2)), dim = cs(1)[0], big = cs(1)[1], fill = cs(2)[0], ring = cs(2)[1], read = cs(3)[0], spike = cs(4)[0], cloud = cs(5)[0];
+      return { kind, dim: px(dim, w(dim) / 2, w(dim) / 2), dimW: w(dim), big: px(big, w(big) / 2, w(big) / 2), bigW: w(big), fill: px(fill, 12, 12), ringHole: px(ring, 12, 12), ringBand: px(ring, 12 + 0.62 * 12, 12), read: px(read, 13, 13), tip: px(spike, 14, 14 - 6), corner: px(spike, 3, 3), cloudMid: px(cloud, 14, 14), cloudEdge: px(cloud, 14, 2), cloudCorner: px(cloud, 1, 1) };
+    })()""")
+    HEX = ["#ffd166", "#7aa2ff", "#5eead4", "#c4a1ff", "#b9bfd0"]
+    def cosine(a, b): import math; return sum(x * y for x, y in zip(a, b)) / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
+    kind_ok = len(pix["kind"]) == 5 and all(pix["kind"][i][3] >= 180 and cosine(pix["kind"][i][:3], [int(HEX[i][j:j + 2], 16) for j in (1, 3, 5)]) > 0.995 for i in range(5))
+    check("Key legend: the five colour markers are the five kind colours of the sky, in order", kind_ok, str(pix["kind"]))
+    check("Key legend: a filled marker is solid at its centre, a ring marker is hollow at its centre and solid on its band; a read marker has a white centre", pix["fill"][3] >= 240 and pix["ringHole"][3] <= 20 and pix["ringBand"][3] >= 200 and min(pix["read"][:3]) >= 235 and pix["read"][3] >= 240, str((pix["fill"], pix["ringHole"], pix["ringBand"], pix["read"])))
+    check("Key legend: the 'bigger, brighter' pair is a small dim marker and a large bright one", pix["dimW"] < pix["bigW"] and pix["dim"][3] < pix["big"][3] and pix["dim"][3] > 0, str((pix["dimW"], pix["bigW"], pix["dim"], pix["big"])))
+    check("Key legend: the four-ray marker has a warm white tip on its axis and nothing in its corner; the cloud is dense in the middle, fading, and nothing in its corner", pix["tip"][3] >= 200 and pix["tip"][0] >= 240 and min(pix["tip"][:3]) >= 200 and pix["corner"][3] == 0 and pix["cloudMid"][3] > pix["cloudEdge"][3] > 0 and pix["cloudCorner"][3] == 0, str((pix["tip"], pix["corner"], pix["cloudMid"], pix["cloudEdge"], pix["cloudCorner"])))
+    src = kp.ev("[...document.scripts].map((s) => s.textContent).join('\\n')")
+    import re
+    def nums(x): return [float(n) for n in re.findall(r"\d+(?:\.\d+)?", x)]
+    sh_disc = re.search(r"vKind < 0\.5\) a = (.*?);", src); sh_ring = re.search(r"vKind < 1\.5\) a = (.*?);", src); sh_sun = re.search(r"else \{ a = (.*?); \}", src); sh_read = re.search(r"float w = (smoothstep\(.*?\));", src)
+    js = re.search(r"const a = kind === 0 \? (.*?) : kind === 1 \? (.*?) : (.*?);", src); js_read = re.search(r"const w = (smooth\(.*?\));", src[src.find("function legendPoint"):])
+    parity = all([sh_disc, sh_ring, sh_sun, sh_read, js, js_read]) and nums(sh_disc.group(1)) == nums(js.group(1)) and nums(sh_ring.group(1)) == nums(js.group(2)) and nums(sh_sun.group(1)) == nums(js.group(3)) and nums(sh_read.group(1)) == nums(js_read.group(1))
+    check("Key legend: the legend's marker formulas carry the same numbers, in the same order, as the sky's point shader (disc, ring, sun, white centre), so a marker is the one the sky draws", parity, str([m.group(0)[:60] if m else None for m in (sh_disc, sh_ring, sh_sun, sh_read, js, js_read)]))
+    kp.page.click("#keyclose"); kp.settle(200)
+    check("Key legend: one tap on Close closes the Key at 390 x 800", kp.ev("!document.getElementById('keypanel').classList.contains('on')"), "")
     p.browser.close()
 
 print(f"\n{ran} checks, {len(fails)} failed" if fails else f"\nall {ran} passed"); sys.exit(1 if fails else 0)

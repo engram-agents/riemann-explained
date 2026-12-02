@@ -153,6 +153,18 @@ M = [
  ('v7.10 feedback: a word changed', 'Report a problem</a>', 'Report a bug</a>', 'feedback cell 6'),
  ('v7.10 feedback: the escape set is narrowed to parentheses', '.replace(/[!\'()*]/g, (ch)', '.replace(/[()]/g, (ch)', 'feedback cell 3b (escape set)'),
  ('v7.10 feedback: any origin that starts with the site counts', 'here.origin === FEEDBACK.site && ', 'here.origin.startsWith(FEEDBACK.site) && ', 'feedback cell 3a (exact origin)'),
+ ('v7.11 legend: the ring marker is drawn as a disc', 'kind === 1 ? smooth(0.2, 0, Math.abs(d - 0.62)) * 0.95', 'kind === 1 ? smooth(1, 0.5, d) * 0.4', 'Key legend: a filled marker'),
+ ("v7.11 legend: the ring radius differs from the sky's", 'Math.abs(d - 0.62)', 'Math.abs(d - 0.5)', "Key legend: the legend's marker formulas"),
+ ('v7.11 legend: the read marker loses its white centre', 'if (read && kind < 1.5) { const w', 'if (false && kind < 1.5) { const w', 'Key legend: a filled marker'),
+ ('v7.11 legend: the four-ray marker is tiny', 'spike(14, 14, SPIKE_ARM, "rgba(255,244,214,0.95)", g, 3)', 'spike(14, 14, 3, "rgba(255,244,214,0.95)", g, 3)', 'Key legend: the four-ray marker'),
+ ('v7.11 legend: the cloud does not fade', 'gr.addColorStop(1, `rgba(${c},0)`)', 'gr.addColorStop(1, `rgba(${c},0.75)`)', 'Key legend: the four-ray marker'),
+ ('v7.11 legend: every colour marker has the first colour', 'KIND_HEX.map((h) => legendPoint(0, hex(h), 1, false, 13))', 'KIND_HEX.map((h) => legendPoint(0, hex(KIND_HEX[0]), 1, false, 13))', 'Key legend: the five colour markers'),
+ ('v7.11 legend: the markers leave their rows', '#keypanel .kmark { position:static; inset:auto; ', '#keypanel .kmark { ', 'Key legend: seven rows'),
+ ('v7.11 legend: the layout tray is open', 'd.appendChild(sm); texts.push(sm.textContent);', 'd.open = true; d.appendChild(sm); texts.push(sm.textContent);', 'Key legend: at 390 x 800'),
+ ('v7.11 legend: a legend row says other words', '"Four rays: the main result of its part."', '"Four rays: the biggest result."', 'Key legend: seven rows'),
+ ('v7.11 legend: the white-point row loses its sparkle', 'true, 26), legendSparkle()]],', 'true, 26)]],', 'v7.5 sparkle: never on the sky'),
+ ('v7.11 legend: the dim and the bright marker are equally bright', 'legendPoint(0, hex(KIND_HEX[1]), BRIGHT[0], false, 12)', 'legendPoint(0, hex(KIND_HEX[1]), BRIGHT[3], false, 12)', "Key legend: the 'bigger, brighter' pair"),
+ ('v7.11 legend: the cloud row is gone', '    ["A cloud is one part, named on the sky.", () => [legendCloud()]],\n', '', 'Key legend: seven rows'),
 ]
 
 M = M[int(os.environ.get("MUT_FROM", "0")):int(os.environ.get("MUT_TO", str(len(M))))]
