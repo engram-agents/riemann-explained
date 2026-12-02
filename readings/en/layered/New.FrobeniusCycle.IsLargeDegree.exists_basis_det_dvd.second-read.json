@@ -1,0 +1,41 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "0d61211c62dd838f4da7ccb77b16ae7770ad131f67de1e47b246391deb336d2a",
+  "steps": [
+    "6ccbe27c11bce0824f4f9e635a21c3af260dc2aeb1c3e1c40c8b707513ec4fdd",
+    "e501e2018e9be6c9ef0fdeee3cde28eadf19a65a22250b1f96a1644788525833",
+    "2ad2eaca2fb3793cba2d5d87264e40686c2106519ba1a8ffe1df9ecff30eaa24",
+    "a61b9dabb0738161a15b3eb065c43bbc943c46ca29a5d66dc54de1430400ef22",
+    "427a33188a267a585fb51f66b33e6d3bb47fa298f3bd14e07428e786c30dd7c0",
+    "0848a883c5da9270e4e1a09937d10a7ecdaa28461a57e01d84d95ba5ceda518e"
+  ],
+  "uses": [
+    "3df3b75cb64b57ae5c5742b3213b090c752015d79dcbaaa3f8696937c1c40847",
+    "71ed104d4629344d21614d428424e6fe867597d5ffb10c35eff79e8013c9eb7c",
+    "a432ad9b248ed7d1d5f384ff0b4c3b0088a7bac1f9786f476d27446a3a2636b5",
+    "5a370a50535eb18b05676acd2c5cd70412b0ee0a5b314b86374dd4ca93421ee8",
+    "93537ce8b367ef58a82623798f861eed08beeda98ebeab04eef0b6ca8dae67ee",
+    "7bddea78365c8cd63d6f4455e8ba5cbb370725b0b93c88d08dd35e9c381cc4a2",
+    "e3e9683cc70944c1b3e6122be36d93e2dfcbec7b19fdcc4b905cd76f63bf220a",
+    "c3c85349dd70d6bb7153df39cc38095de63a4576cbd31a645208b847d34026e8",
+    "fdce8da0986fb25e661aa5d922b0bd8c9b64c3bce50e9f1696a60f922eb46451",
+    "2f6031cc7acf25fb3d6e51b91f4d1cf625e56cabaed0211a6f228853f3e77d68",
+    "ade2ff3332cbce2d9cd14ee5d911b88f41fc1b758b0bb0eecac378657cc6b5e9",
+    "eee557ec511aa5cfc6d821cebdea3366ab0725ce70c0b9efc06136591477a307",
+    "0f415d7ff0724a9ac7a38eb16e5a13e4c90d373c9080ab679055fef7cd1ea6c4",
+    "3f56e6c2ed24ced4f15ed43ebeeca85b48983f8c82c29a7680d4cf765481307c"
+  ],
+  "not_opened": [
+    "12d0c85fbd56b2cbb4ee37d83074b0043c99fd80d5274e871064a0f08762e510",
+    "a664eb692e86d0ac57a526bab2a51168795c273822585c37dbfc0347a855a261"
+  ],
+  "about": "1a624de55ca9c66238dfc8458e68ffee72dbf68795f5c4aa8affa78ec6151aea",
+  "statement": "Let `T` be a Frobenius cycle with `N ≥ 1` letters from a local ring `W` to a valuation domain `O` of characteristic `0`, with prime `p = w²` not a unit of `O`, and let the degree `n` be large for `k` variables, block size `r` and share `θ`. Let `V` and `Ed` be finite sets, each edge `e` with an origin in `V` and a basis change `g_e ∈ GL_k(W)`, such that every pair of a point of `V` and a coset of the parahoric subgroup with blocks `r`, `k − r` is (the origin of `e`, `g_e⁻¹`) for some `e`. Then there are matrices `Q`, `R`, `Δ` over `O` with the origin functions the image of `Q`, `R Q = 1`, `Q Δ` the restriction to edges, and `det Δ` dividing `w^(|V| ⌊c_div · #exponents⌋)`, `c_div` the divisor constant and `#exponents` the number of monomials of degree `n` in each letter in `k` variables.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "0ad6938e0a90b5c41367e6b733d382d969f311f7db4f4ab045b2b3cace7f4b33"
+  }
+}
