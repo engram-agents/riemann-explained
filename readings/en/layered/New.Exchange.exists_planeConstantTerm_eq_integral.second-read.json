@@ -1,0 +1,41 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "daa5ea2caf32f16dcea2c942724c9473f9e1f1b3f9d6be79cea67167679e6ada",
+  "steps": [
+    "ad2e7c1f4da1bc6f43229bc8ab8d19eab8ed9138bfb0abbf044fad572fdb37d7",
+    "7006d11bbaf5a3ddb4f65377aae04d2867eb83f43bce598744789596b76e07ae",
+    "0e28f22d0bc53ba52c282a734bd16113c5d2bd2285686e08152243498901dd92",
+    "ca28319f809f4d77e1c87786496c35e1bf5409defaa5c6bb2c2ecb85ca431a1c",
+    "91d9c4aa62ea56c262c9b873bb08320ecae6ad6e5fb2ef89440708666347a848",
+    "4c21c40cdd0edf7bbc9c8d9e0921c64003ff2762543bcfdc6603c62166992ed9"
+  ],
+  "uses": [
+    "bd37ceb9b7e999264b8be5c2aeb55870e5f9bcfa8d6ae2e54ce70c040a6918bb",
+    "a49bf3308f75a5463078d6358e9c5063207262c986257dab82bbd1c3e7590206",
+    "2783f2860e50f9005972c6807fef6b4591fe4ad901dba23b67f9fe5ddeb4d51c",
+    "6f277fc964cba1599162acfb1f156509aa49109b037e67b6e412bdb210655dee",
+    "dcadbbf3d69a4236bf99708d5b7d54b8805486cb9dd0d4cd1954c07c9f973143",
+    "ff96cec9a5c54fae471a3f4131bbe15f321d71eca6d90097b0e4b48df300c0ae",
+    "371d0c70e986e7f533b6dd1afe423f0e9e3ee636f9be7b5d032d9c100fcc7f02",
+    "bacf796796af24cc67000e2c22de3ad7d83b75d92bc23157da00b5d1cd75fbdf",
+    "f78c40c359d4726e2e53960542e0c9468c13bc3e365372d056b61ea6ac4eadf1",
+    "0f1019e33df7882422a3a76631a8be1c9dcafa907b737ef5188fc2f6e35c688c",
+    "3cc9c4721bb9f62fce24271a560f9e8d06dbdff0e5e12194814353a71cb429aa",
+    "ee6ac4c232b8011bc702a60ed65dcf24d266a187eb7707d2a404b5eb744e93f3",
+    "1808363b6b42f114801e815a5b2e8979959320061a3a6515a282c2fa1c24ec0d",
+    "70cbdc5f964778ade869db54a8237db7df9dde27c290a06bcebb1238f007c311"
+  ],
+  "not_opened": [
+    "56bd74dc339391a98fca4fb0f7f32053ef54fab84bafe39f044625f9b71e02fc",
+    "806fe125032bbf339b230a5fce170abe3b28bd87234acaf816097a4c460d7565"
+  ],
+  "about": "d0bd6df393adda99113decae36a4d0e5ea462c1f29bb8399ce44eed8ea89cd75",
+  "statement": "Let `W`, `V`, `W'`, `V'` be hermitian spaces over a CM field `E` with Weil data, with frames indexed by finite sets `n`, `r`, `n'`, `r'`; let `A`, `X` be base-adapted splittings `W' = W ⊕ H`, `V' = V ⊕ H` of a hyperbolic plane `H`, `σ' : b ⊕ r' ≃ n'` a bijection from a finite set `b`, `|n|` even and `m = |r| − |n|/2`. There is a real `c ≠ 0` such that for every split tame character `𝔠`, Schwartz vector `v`, matrix `y` at the places `𝔠.ramifiedPlaces`, `g ∈ U(W)` and idele `u` with `u = 1` or `|r| = |n|`: if Tate's integrand `Θ = zetaIntegrand 𝔠.character A X (planeDatum 𝔠 A σ' v y) g u (m + 1)` is integrable for `zetaMeasure`, then the constant term `planeConstantTerm 𝔠 V' A σ' v y u g` is `c ∫ Θ`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "22d19095be4f54ea53db9c6245673f5c6fc9ce878daf9e7b659d01491268274c"
+  }
+}
