@@ -1,0 +1,41 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "1df4183eb8a7b537ca7f0c6d9a5f8ed6a3877ab8c3a36de40ef58b5034ca06a5",
+  "steps": [
+    "037fd2594a0ff61e88a4e7008fccaf763e687d88fc101eb81ecc89a55ed0c5fb",
+    "a8a46de59df4af45a18b3b6c7c0e888d3aa0f41287d9cedbfa0a636045529946"
+  ],
+  "uses": [
+    "0c4ab35234f6df089ca15faff6b5e2a85896aa946c515c181a794af7e6661716",
+    "c6509d444966befe7517d589f6ef2363425ab4b9ea2b26474107827e4dae5917",
+    "6961d71152fb5bf4ec82b210b738681766124b158bb9c6272891969f73bc1725",
+    "db9e54163571c72a0d4d4709362f0ab6aede003358eb32b579c7fe6de04dbb9e",
+    "fa9a05e4b687875bc0234ab162d84e5e8d3a824852c346f6265962a490d4c142",
+    "38ae194a1cb152e75ff0218140c203a0d32d21eb64b21c0d6605bb866efbe1a7",
+    "3811d951c03411f057c2ac8713a5440f6901bb0841da3ac2236e50b955a7e9d7",
+    "eaf7d62c2cbba7e530d45e68dc90a514b77a3be8ae20f7a8081c5519472ae87c",
+    "bb7be9290eefef088c7ada985d16a07dd6b9861df5fe58f92ec2e301cda1f184",
+    "5b1e9d7a0dcb16a185c30ced2378c44479c4e56e3de32ac0b4ee846dd542dc24",
+    "7453bb66d46ac42c2f7c65a3dc36d1be2bbacdc0e4fd03198ff6a30e27cd1a8d",
+    "1d4bc2dd62be988951d64add6f4768d4aab842104b9a034de3e3ed607ed4e92a",
+    "acc5d3ff8a11220da620dd5437ebba5efcf8a4741a778d4f45952edca9e7d630",
+    "77ea9863f046c88c4d01db03a79e5a2d75e8f74be02926c5290a6fe132ddd712",
+    "289fab8ab01cc66e6d1d260129b79006de295ccbfd4d07d16ff92848443df50c",
+    "75e769062ef9a3fe0b91b4008ab70ee1d8dd09865e3ee28a5beb23845f05e2ae",
+    "f2771260b723d7a817f1c38de8d8493afe005c227c346d0e1ce2a198e673d3ff",
+    "c1c94e7b8ed72836d34f4295999db9d53f0be6521af60771c831c2b1dd18f413"
+  ],
+  "not_opened": [
+    "27f2bdc915e0992d7f99e82b96c089c3ffb26e4318bb56a2dae2df8536b6392c",
+    "9b16a7d433ebe7ccb51a73a1a9a1a270ec5a037fc2158d23e1dd3ca91a31e250"
+  ],
+  "about": "395fa9b05631eb5ab008842f25993fb79f259733dbdd5049041a6eb2115f3111",
+  "statement": "Let `ℓ` be a prime, `Γ` a group over `Gal(ℚ̄_ℓ/ℚ_ℓ)` with a Kummer chart, and `S`, `S′` sides over a ring of coefficients `O`, with lattices `C`, `C′`, paired by `P`. At each letter `i` let the jumps of `S` lie in `[−η, η]` or `−ε(i)[λ(i), λ(i) + V]`, and those of `S′` in `[−η, η]` or `ε(i)[λ(i), λ(i) + V]`. Suppose `η ≥ 1`, `V + 4η ≤ W`, `s(i) + W ≤ ℓn`, the sizes `CutSizes`, that each cut is a killing cut, that each letter has a cut at most `2J + 1` steps back, and that the letters back to each letter's nearest cut have a plain sign or a long gap. Then for `μ ≥ 51κ`, `c ∈ C` and `c′ ∈ C′`, and each topology on `Γ` making its map to `Gal(ℚ̄_ℓ/ℚ_ℓ)` an open embedding, the cup product of the cocycles of `c` and `ℓ^μ c′` under `P` is the coboundary of a continuous cochain.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "8ae6d2c90e1410aa071fe38f011006a302e38cac0cac0a58938e5c9c27a16258"
+  }
+}
