@@ -1,0 +1,38 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "4c55a6d16a221f9777c3de223c704b5760f5f25c4ba86d2eb4482916ba36bdbe",
+  "steps": [
+    "59343f4e447b9614a6dcf338b2c3ba8ecfc5d8d62335beb4a998ff1a18a9fea8",
+    "a63e5a1c016e6670363a7ed2d4472f5fd473005fc233b1de04caf53942fa6a10",
+    "f9802104cecc3c8ba1ed2ac25a748438e9579e27bc33fdaebcbf1d79084b2348",
+    "8fbd3896d9a3aa116d495019ec8b1d943cbc941b074dac86a1c3648a5f4c5ca7",
+    "4b565d285a67f91a987dc9d9e48b845de509c6e54b5d3006103d821b8bedb938"
+  ],
+  "uses": [
+    "08d43fc5ff61852bc81a79f73b1a1bcb8f1891db3d037c5b08b32b0073576139",
+    "a4923296befd6ee3c4e3a420e088ecb4b0991b385fced35bf4a7f2ef98f3f9fd",
+    "5933cb9374926a318a6e75cfe322f2da13e244ef028a1e4b71a9ad84905ce1c2",
+    "65443dc7761c7607ef5a361e1fa6f4e0eecc5e592494a38342c61318dfaa745f",
+    "c329f18584f96f0face667ca915ca5e030f9d0aa11d0d2ed0b339c0d8cdf43db",
+    "cd3fdc4567d57732fb542597ae84d247ff3aad4b28cac715e362e251d24c5916",
+    "a9aa48d298d56ce2e08fa3b9bd9a8da502e48c03c743a2f5f352a982f5ffa85f",
+    "500163a69bbc24299c23a5c56744dfe97c93a2e5664a29a45e84396e5ac13156",
+    "b68e0995d625fdacf312d056c30ece4a10fc4fb047aafa2e157b6a1d13b7df61",
+    "0f810044a33b700f58b4a6b5fb8fb3a798b8874da44f3900799d95b51ca22eea",
+    "a008c8c97c4982fa128899554b668886757684554776ac070bbe493d5aa4a13f",
+    "bd9a23ebeb132142268997807b4bb62247bb3080e5ff1a39848941701ee13fce"
+  ],
+  "about": "7eea9ebea9f8081eb891fde8a4ec9e241550068173c14f3b38dd91d26f32311c",
+  "not_opened": [
+    "82f074b0462468fbbb2bd04643f09d586706863ed7b5749e0fa3cf70d50cdbbc",
+    "4fedfc1e84cbc28a2b22cc7c5fd6d9c1211cb3f68f066c46f13bd0e909e851d1"
+  ],
+  "statement": "Let R, a commutative domain of characteristic zero, finite over ℤ, with an involution c ↦ c̄, act on V / L with hermitian data (B, F). Let v be a valuation on ℂ, p a prime with v(p) < 1, and n a whole number prime to p such that n times the dual lattice of B lies in L. Suppose that arbitrarily close to 0 there are linear maps right inverse to F(c) for some c ∈ R that is not a unit, is prime to c̄, divides a power of p, and has v(det F(c̄)) = 1. Then the sup norm at v of sizes of twisted theta functions at the torsion points is multiplicative: for any two degrees and sizes φ, ψ of theta functions of those degrees, sup (φ ψ) = sup φ · sup ψ.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "5640c84bdbdd2970851c06913b6b77660423e44ea0d9555e04875965e14324e4"
+  }
+}
