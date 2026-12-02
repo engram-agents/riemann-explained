@@ -2,14 +2,14 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-02",
-  "order": "e2faf447d71b2bd55ffd3d0d72a552b98ff32f8ecedb436d8cb3163558a45022",
+  "order": "efb57bb658afd37e4b4069f2f016719cb9479a3450f81b572b42b4898f82813a",
   "steps": [
-    "3d0493a4ff542ea263120ea4cc2daffceeba87bc1b884e37e58f73c2cabb022e",
+    "7307051d9d89b5a74cd7e48e3c7b50e89de4ac60d498cc76db5735cf2a4f9fed",
     "94c34d5a47b840ee3b62a17fcd0f95bfe094ef8098f1f82d3420233122d6d46b",
     "1eef6fb241ab5e84e9a0836aa1f4d559812f9774d6ca8c272ebaeac700e238ef",
     "23e5166ef6132b8ef108ad3f1f04c8774320da3965189ce10aba11c949780b65",
     "f82a4db27234fdcf1835139bce82ce2777f97d8a303e5a391f3255cd2ad7cf01",
-    "6a264c347d9e2f2b02dc7334c205f1c552e25e3d8da304464819524f85b533b2",
+    "a64e889251cf622f50d716b8624ce69403af41c181e3fc1e41c276f4d27b450f",
     "73d86ee567b0bbfb1dab71bf13abb2974ead9d9adfafccdb86902d03acf6b8db"
   ],
   "uses": [
@@ -18,17 +18,17 @@
     "84ce43bfbd649adcad4ecda67ea25d811c0523e1d7062670e0102c46c5fca7a9",
     "a49241aa103ec0f25cfc17f48896c227cb518a685e9ac01b3cdf498a527dc388",
     "bf5dc879ea6d5a27d06a4676db535f3fdc1ae6d2cd15206f6da17b920a7d136e",
-    "558684ed3b6d929b1a3a44a248994e4253c0c4a82630618a9fc93fb5e1cde7f5",
+    "78998b5a9a00a30afd8958294646987a2a026d173cad17e335ca16021556f88c",
     "ab85d08f281f6d85034b79a7b0501991009fe4f300fb70433ecc7f433824304a",
     "6884bd6897e7ff41a2db8ecd0b95c2da4eec6d2ed850773bdcadace0d34426ff",
     "3f1908e92767218808c5670f462333035566a6968def441fca65ca6f0c146e9b",
-    "03dfa5df59adde288552d9dbb3fa92fb37e72d4d2702cc0707f09f057f76bcd3",
+    "cd16408dcaf2fda39d8bd726286f226fbe8b2ae5bed1541fe2e51b3bb11fb343",
     "d32d6a352aae9a70ed8898b85beb1c587961bfc89194b0dac3a7a4cb50dff684",
     "a771f5b4897ff9e9e70ec83a9edc760a86ae7fb780475d9e79ab10410c595485",
     "a49f58e9f2e857e74c3c9494d63724d62325ed7f97a6d7449d715bccc9289836",
     "66ea3e5fdeb571ddfabc3636fe4b4fa251ad7703d6230ab21ed0e0ccdb1e1a54",
     "73f2427d3542586a730f071b7f9cb636efc639218c00192005dbaeed3d7c61ce",
-    "7aa864a71653af2f297ce2fa6fb56e431ac6864bde9c39410bbb80d2d4af1b99",
+    "82f6231a940321e51da84bd434c7d09f97f4dda7bc8d61a33e83f27b97e0e236",
     "8a1a54f06829e7758bdc8f9be1e306cc926d91f14c76b5ee723e7ae40e85d2c1",
     "d589fad89f201886fca32080bc09c0e54afa5737a64d249d167d9284c24c3898"
   ],
@@ -37,7 +37,7 @@
     "76e7f2b7bafe67e52f2ad150df68e51fef4e6daa3e3f37ad73faa0e81aa51e77",
     "d3a6ec7288136dfb16c772df7c4b7ae543719b1076913ec7761a748b961e6e19"
   ],
-  "about": "76e078c716220affb9ab9039ee9e6d246e81057944473d10475a5c63b38efb11",
+  "about": "5b0a6a5defa36ae5fed706f279fcf70dd9e5138c82c8dcb4a1af442c333aeae4",
   "statement": "Let E be a CM field with complex embeddings Φ and a base place v₀, D PEL data over E with padded norm r and finite group T, and Θ a theta torus for D, an element g of GL over the finite adeles and a complex matrix ℓ, on a finite-dimensional complex space V, with form B_Θ and multiplier χ_Θ. Let v be a valuation on ℂ with values in ℝ≥0 such that Φ_{v₀} maps the integers of E into the valuation ring of v, and suppose the prime of the integers of E below its maximal ideal is good for D. Then Θ has good reduction for v at level r: B_Θ and χ_Θ are of ample type, a whole number of valuation 1 carries the dual lattice into the period lattice, v(r) = 1, r > 1, and the sup norm of sizes of twisted theta functions on the torsion points is multiplicative. Also #T has valuation 1.",
   "statement_compared": {
     "by": "Halley",
