@@ -2,7 +2,7 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-02",
-  "order": "5e15f7d012d02d6c906f70f9a2e99721ce799cece88cf67550e5c9decbc313f7",
+  "order": "8549ed724a988046ccb627d8317cd52a01f137d0aa64b9ac000bbeb6d9d4398b",
   "steps": [
     "482d5a0b540bb6d039737cce5fbce210a4ee7c7e1781f858f119b725f751cc2e",
     "087ef0bf6270384b3204affc4ea977e13b347b56d6979fb8b34c8cf836c7bbff",
@@ -16,13 +16,13 @@
     "874b63232bb8b1d746bc9d9a4b99868b0824a196aa158da5d9eb4d48a2b18c2a",
     "ca769ba137df56d699c44c2a181d59068d949bf3f8435153fc50c688e14ed16a",
     "6e3689ec89f1126b5f3174776981f70bc1c11ced15e44872989c779093c39c61",
-    "c55c22ca0ebf6454047a35575dceecfbcf3373f087ccaa82733c8736ca5b8b63"
+    "1413daf5cea9e34c5d78e42b2f2ffc6f06db6633dcf3aa27ff45052ed1048d6e"
   ],
   "uses": [
     "760eb5ca6c1c3b798a23c3d58d9abe75b25c18b303061384465b10b879a6b67b",
     "87627443d0b89e40ed811ebadcbb41313d10c1561e65aa574e4df156260dd92e",
     "8675ba613d9ba3dfdd3868a77104f3d906223f13c3f112377b6bc87a0eda7c28",
-    "27b06ff67e35dc1738b5f70a86fde7646bf6c35dc06f391ef7edc84206120f91",
+    "196ea82fa8d741bd25c518c5e3dc979cda2613a4dbd2922d7584f7b9245dc043",
     "ad91690c9f69e8361471f842b27516fea58aa391efc4afc288d1d31577cd31e0",
     "3cc80105ef7a07f4456ae30ab48438f5e85f83272b1b253308c7e0fbd9e6f6a6",
     "3c0cc211fe04e5d8bdda05f17da5d29715d6ba78007c9605ecc532beadc9b4ee",
@@ -32,8 +32,8 @@
     "c13eb8ef4d78b520a89339abdd333b70084721d2be34871ddc654ad28c25f08a",
     "282c70b7f9eaa88bcad48ce0ea4729f098ff96f6252cf47a958136d4bb310df6",
     "caf6e01d6b7816f257cdd18f61870c75e8027b00f9dc03e96526258e9ba99061",
-    "c673e9377b76fa23b67a2b8feae510ccdd0ec12912734e9739b4ee413b539e08",
-    "9ca852a51721e8b113fc5a1ec19feff560be1360e8f84ea6087cf460e2a7616d",
+    "a63344bd159e88e5bb3b2b7c32ed5356c71bc99f69b96a0f4fe030d693c51a26",
+    "bb404f89ac22ded2ccb087cc137ea88838c9e0d5b0ae7fa5e3e4a61d07c8d8a7",
     "0b30aa1d5df4cd020694a045fb9800fd2013071f5b5336c963843ea3ecc9d932",
     "49d5334448ce6e6ace24ad2014f05eb4ac21bae879d2df418cb0f37f5dec0e45",
     "7d6f8b6b24fed76ddd7e4bc5fc8d7f68458e3c4907b28ae54fd7a292d090b8de",
@@ -49,7 +49,7 @@
     "87e71c129241a8c4c7359ab02dc84faea68159b1b4e412aaf625f2effe8c93d2",
     "13dee5b1759440cb60ba5172d5c5456ae66ab51c81bce523eec8e00ecf0fc5a2"
   ],
-  "about": "459f9ee590c57c9215526ef993b867466c1ca534b744acae189fd1d8bb1c529c",
+  "about": "e6234f3640c0ed84c1918d736ce37f928f63a5737eb55e231a60baa2fae968e7",
   "statement": "Let `r` be attached to the Hecke polynomials `P` of an eigenform `f` of weight `κ` on the standard definite space over a CM field `E` with Weil data. Let `w` be a split place of `E` with residue order `q`, `A` a place of `Ω` over `w`, and `T` an injective character of an algebraically closed field `K` over `k_w`. Suppose `f` has at `w` the product label of `c`, the `χ_l` and the `t_l`, and every root `y` of `c` in `K` has `y^(q^g − 1) = 1`. Then inertia at `A` is labelled at level `g` by `c · ∏_l (X − charName T χ_l)^(t_l)`: for each `σ` of tame exponent `a_σ` at level `g`, `r` is of finite type at `A`, has the jumps of `κ` in rank `|n|`, and `∏_y (X − ιℓ(T^(a_σ)(y)))`, over the roots of that polynomial in `K`, kills `σ` at `A`.",
   "statement_compared": {
     "by": "Halley",
