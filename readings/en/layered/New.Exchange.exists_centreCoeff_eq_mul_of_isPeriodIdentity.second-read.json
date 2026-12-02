@@ -1,0 +1,46 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "b0e9dcf149ccfa8453cfa9fcd871b6e8c04d1b49c680ff59ee9fc6fed946b9f0",
+  "steps": [
+    "e9b9b03b15f43bec5a5ee0f21e557d9101d23266c80d20e7ceaa38e00a090e70",
+    "4a0e62e50889cbe549c4bc8d935399697ccb6c6a94d0848ca59ad1f6ecc4d4d3",
+    "77be7ffbddc10bfb995d8417f1f40c2cda5bc88026bf3228da59fc9109cf6ae1",
+    "97a46489822a8500d8a3b74b8fda13a9cd0fbf2e3e5a984ed0ecd337c0418445",
+    "08587f00862be7d350c0146cb827f9dfe1af20cf69f7779fce057964abc18cbf",
+    "73bbcb9b7d93a08051da84b2f774e54957317c227294c5511b866089c3ea5a26",
+    "c3f4878f139b01930aa06be5b4d67bec9f1fc531071f7203788b134ff85aa6c3",
+    "591211c67983fb6c6871e12c11c15aac9b2ed5a257e9588e79199db3695ef92f",
+    "f66ff1c3470005115be3191dc34a362368e8d4d5ed0e337334ab02d9695a923a"
+  ],
+  "uses": [
+    "513bfc9f9ed603c137e96bb6ca1ad69b42f7828559d4d3890f769a1fcabcd38e",
+    "e5c11356f946508be3c691bac8694f7a5e5f1ba8286347bd458abec043bb8520",
+    "61e5e0843a91e4c53a1770eb6ad3063a538426deaf35358641706411fce11001",
+    "5a97fa652f607b6e63eb24d4213714f867a1a6c2f73253262bb79e8a0f1c71aa",
+    "1f02d568dc94e6bf59761c1bca208d6e3768a09bb5246d81d22df5e8398bc9e0",
+    "4a77f8b6130f66a5876fc5816a0444ac010135c11d31ae0e3eaaf074e56c3aa6",
+    "37b98ace72d61d10442270cb8e19bdcfa43b285003492b41f921f03296332d4e",
+    "7697d06ee8c45ae2e4a91b7ed678a4488466b1a67fa25e9aae6c18c3365a6b6d",
+    "5ac5940db6308c0839538ecad0b7eb949926adef1d710e4c82de2feac0418f77",
+    "d2b6f71a07447443cc6ec23ab95295eea7ee966cc0637ea7c1ef479bb98509ac",
+    "e4d0971741a2968ef8b95d71f4b7a16eaaccd4d6bb8a9ab623d3f73e5dfeaa32",
+    "9da3f4fcc6e1f7f41431b5fa7d017584beedb08f732514cf0b3776d71c79c241",
+    "3fb50e69a615ea5a04d5985dcfdbb113a38a4266bcd064f2828162b0c66c74db",
+    "4c172290db599faef7daff35e9a66be484ee903b5464f700f50c00c33d69d7a1",
+    "93278e66deae93615ea39274837b91041d7d5d3435822d370b63c461f566d05a",
+    "fed11a9d8c0e5ee74b40e197925f1daea007bbaed2b3fb47a89872b916764b04"
+  ],
+  "about": "65e301db04b906df0c3854f9dddb60a586972ff87a169c0c2cf04785df855f00",
+  "not_opened": [
+    "6d6d74bb2a09538cb0925838311d993ebcddc67823999e40691f9025ebb8f462",
+    "bcd4203369a3fcfe57fcb31d161f6529ddcdb9d2ad0390be47cd2279504ced94"
+  ],
+  "statement": "Let D split X as W₁, of even rank n, plus hyperbolic planes along b lines, adapted. Let v, v′ be Schwartz vectors in the real data of (X, V′ ⊕ W₁) and (X, V′), and ρ ≥ 0 nonzero near 1. Suppose the real slices of v vanish outside the real class of V′, or the signs of V′ are all −1 and those of W₁ include a 1, with at most half equal to −1. Then there is K > 0 such that for every tame character of weight μ and every I₀ for which the identity of periods holds with weight ρ and period I₀, some C with ‖C‖ = K‖I₀‖ has, at every test pair (T, q) for V′ and every c, y, g, the Fourier coefficient at j • T and radicalElement c y · levi(q, g) of thetaLarge on v and the row datum of the dual frame z₀ of D at the ramified places equal to C times that of thetaSmall on v′ and the column datum of z₀.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "58c42710b20e1b8081b197c529407f9e68766e448af86471137f5dff75d704a9"
+  }
+}
