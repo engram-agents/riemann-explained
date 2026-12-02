@@ -1,0 +1,41 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-02",
+  "order": "0dc35c080594d74f1701df404bdd5c4d3180c6c297e94b436ed1eeb961830b19",
+  "steps": [
+    "c94ea010096c5d96425a5de87113114ed696260f1dcd0765801c5669ca402aab",
+    "59a6ed144ca1378f90abc3a6f92df756bbbec4a8091a2edb422a07f04c04d9f6",
+    "a7becf17269c763f74499a0aa1262d2509ff4b8a888cc0015bc213e01bc2bdd4",
+    "8e3a8670c03c9025079c08c1eca1157193a524aa12588ec30d599b488fb5f387",
+    "58bb15904aa0e0b991842471e255358d18cd2c561b706f5f923401a642f06c04",
+    "d02cade69fa46e28bb98ac3e9debc00870b8284125845b66c9761a226f522661",
+    "ab0006de0977fc611b3186b6089bcb25610fd58f520e03e3386df44a858b67f5"
+  ],
+  "uses": [
+    "be19ada45f4420a0e6ccbb6f6e0fc2ba14dbce29e499be23d1ed52cfafa0e7a7",
+    "165bb17a10533cb09b06b5709985ef794bb89b500b6b0f285f1b23de70b56202",
+    "3e2169ad7995eb2d6839ed5bec75f74d06c4a6e7be93117097a6188560315b5e",
+    "06c6866aeed50a8e4b76c01c647655e8bd135bf6b1f91606fa90f0d06e5fbe13",
+    "90c41a94f014e009f766a90765245607080991baca01894991c1e6f654df4ec0",
+    "c416da897ec82e0ec691311600df407dabaa5654decb620b3affe624a3ec39a8",
+    "5a744c95884da73b086fa28b60d4e512d1e93e8def91981089bfed4d6b69f845",
+    "1ef18b12665fcbd9d4706469c25ce88a0ef010f6314e2309de3dcea6cc375154",
+    "b5b2f24a634c303153cc7542403d7a7d655224eb01b8782cb1d11bd7ddf63c5f",
+    "355050c8e23a262de714830345c8a07f1fac6eb4cda992c31d2c112b01385105",
+    "d8f8403ec131d7a80eecc368dc8e9c2e086119c59d63921d8ae6cb7d5e4947b7",
+    "0c7ca5bd5f6b2740b1dbcbc62b537b966b8e7929d6488d582b73fe9da5d64b8b",
+    "fad3d302a48f91d30b540b2b95541377ee12862cc23c790560bdd14768748123"
+  ],
+  "not_opened": [
+    "df0f50aa5340640dc78220d0813cf0cea27afafa231201afb07bd935b1b66d33",
+    "201e53cc4ce8997f1b2883e85830083463a6f07e4061cf11c0c7ee65b94108ab"
+  ],
+  "about": "d8577c2d0e5d08627724e01e90bd6393466f21bb1481a38d8e7d2f2388268ef7",
+  "statement": "Let `W`, `U`, `V` be hermitian spaces over `E` with `rk W = rk U + rk V` (an ordering `σ` of rows), `rk W` even, and the negative signs of `U` and `W` numbering `rk U` plus those of `V`; let `W₀ = H ⊕ W` with `H` a hyperbolic plane, `μ` weights, and `z` for `(W₀, W₀)`, `y` for `(W, U)` real Schwartz vectors. Then some `v` for `(W, V)` has the exchange identity for `(W, V, U)` at `v`, `y`: both are Schwartz, and some real `C` gives each split tame `𝔠` of weight `μ` a number `c` with `C |c|² = L_*(rk V − rk W/2)` times the equal rank ratio of `W₀` at `z`, and with `thetaLarge` at `v` equal to `c` times `thetaSmall` at `y` on the standard functions of every integral matrix.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-02",
+    "sha256": "1ad70005b46151f0fe6265b6bfb8518963c113aed20c9c3aed10c44c6961b480"
+  }
+}
