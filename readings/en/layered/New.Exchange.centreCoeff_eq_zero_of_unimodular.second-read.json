@@ -2,15 +2,15 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-02",
-  "order": "846b50d93fe3abc725c0dfe4e4b07f6ab944a88c705d67e789ce40cc25925e94",
+  "order": "9ebff1de617b90e5c4894096d8e0fc3e41aa6e7c3322804fe9b73e8a0f2bf42d",
   "steps": [
     "51153b380f89c602199de9beb0bf6c2f7989b156b2078df79bf1a36709995b42",
     "1baa26d23fd10189f06618391deca6b18df95c27c05b88a1752a45eabe2a009d",
-    "97754d69c189d0e131d9181a415d4e4984d78b5f3e7f86ca5b78c8b15419b436",
+    "e197b5468452451fb8cdb3d49ba573bc9e1b8f04b3430fa3bde61e16a3de658f",
     "a4f9348b7d620e10ac32d3ebead6824df722304cbb8746f94f4c89546833edee",
-    "1cd3db3e91e6f8775f184f5e9ae029aaf8310cb03e739982bb27ca6e56e5d979",
+    "f637769c52de8fcccc8fd27ce915c9f1b84dcaf5e7a34d9f80352e92c31ae6ba",
     "ace0c8c32ed2071b641eea432d87024966affa3e22fd863fef33bbfc43fec524",
-    "1bea08527fa0bb58d93804d264b799217546a9fdac7ae67c8e4322b4ec5e8bdb",
+    "73d43cb3ce2af942aac6b318c7edd9149ed94bc1e26f5aaebb6df44249d2a6c6",
     "1c88618e6c294a46ab5e30c9bda9be2b22a86aecc54ee0d15f5ee6e474dd6418",
     "bead28e907529405315fc116123ab2c908edf54b84fa37af1cc6efd214e51341",
     "f196045004451d9127169ac6d6f340c92336fe8de2b8f85374f3834d9df63d58"
@@ -20,35 +20,35 @@
     "26bb4b19152e18e6fe85a2bc2776fc165c6e476a03bf0668d32b48e04de2a8c8",
     "1c6e7e051fe4887aa58eb278a5619f3282a70b0f09ac7d5eb65623fd3f70dbf4",
     "2c9764a454b7c3d887acabd3a9c82676a1a2e158d9112b92415d88a129524f2c",
-    "0446336ba68fc343327f3e70fdf0169c5221067230fb2b364ccbad4d288bc69c",
+    "d12182e9b682e0ba4cba4fc0e1b5d91376e74ef25d2cf73b0e599d5076f7d861",
     "8b36e2997b35bbce2ae5ec37b2073785c81f472133d0f1a3a32595098ab20630",
     "9e2672a7a7a800cc79a671f876fcbc98c3ef23e639021115ca5173e4340b67a2",
-    "0b55d0853b9276badf1bcc36dd632ad02935c7353734fcf7821516abdb714b12",
+    "d31b63e753cafa03bb1d75eaab60c23757dea48e6196317ad87e48099ddf3c20",
     "2b9abe1d971062ebee77e9eb4fcb3297c09cfd7b6bd86b6f86fd2a686d0b801d",
     "31ab82628f34c47e74cc17c10b2ffb7332c793efb781041021a861fe27ee2f4b",
     "57b26f9d4148b70ab8c64d9b7c0ff1b3116e0f1a63ccd03be81d30552d8ab753",
     "d9fd6217db1521c6a09f8000ebe4a4f150ed32c9643a39234d8c3c82525de96b",
-    "f3328fa6a06ef834b895f8cc642de00ca1bec7d3a7ad3ae5775be49bff4066f2",
+    "353002d946637b48ee6139ec80cd9c547aef640ed0ee73e2ee2e40204700079f",
     "3311973084ef2ebda98b40f9baf8a7fb1723fd4d8b6a896dfc7e35ea8da8f3cd",
     "f07477c34012b7560e105f1fd0eb1b02ac77ed3d8cb127c637213395fcd9cd27",
-    "076d169a0f3c1983a12d000feb1058cc56748de8719a41f1b0075859379f2a2b",
+    "32927351cd4cfc9c596c84340f430bfea3d803ad9d3b09a65f4c567c573fd65a",
     "9069838e79706fe52ba47b90c3cca5fe05463d50d92bf233a370a3e8edcf7a5f",
     "3ef9004d67fd8d5328a730e51bb40d15be0562578d7443182d2004712b2263a5",
     "90c8c754eec2463e56d3012034b00bb4c90b15e13f11dde8fd358b64d322b154",
     "7b051b8de5743a6e7c1fc781924961dba42871dab0cdba18dcd15bcbf60e86e0",
-    "d84a819e47fa661b5512841b960b2ec2222c7ed221b50c48766bf8d21a0d1359",
+    "a164b86899754a491ae225a929366c08a8939fd2e43a71542ba569a17b3e2753",
     "1670fe66e85fd34afd71a22267b10d46b7a4d339c02eb3dc36dc38eed612d671",
     "a78ae3731346bdef4feaf9799f485f1ee8e3373a42ee3163d91f34f6cba78ef1"
   ],
-  "about": "4292882385b15c95f34442e2c3683bf06a59cb57851ba898083f1e309c32740a",
+  "about": "5f981fd4022541507477aa5152f6a5bfc9a77f3169e8aa9d8be02b321b958c50",
   "not_opened": [
-    "624b433eba797a54d981a3dd771812b843cb33caea85e139874bf9f7ed514aee",
-    "2460a6cec17b820edd089b2256939dac9bcf0d7fbd33095064526b14ea3cd03f"
+    "29fd74cf97c2de5d94c9f28455d6de2cff74cdd9c432b1aa6ac67942bc749fff",
+    "4df7a0434903dcb06ff65a536dc363a194957fd07d4860ab2b571be46e77dbf3"
   ],
-  "statement": "Let W be a hermitian space over a CM field E with Weil data (giving δ), S a set of finite places, S̄ its conjugates, and f an automorphic function invariant under the integral points supported on S ∪ S̄. Let adapted splittings A and B split off a hyperbolic plane from W and a frame of size |p| from its complement, let D split W with frame that of B, let T be a p × p matrix over E with det T ≠ 0, and let U be a nonempty set of finite places. Suppose f⁺ and f⁻, the partial means along the isotropic lines of A, are shear invariant for U at the points fixing the frame of D off S ∪ S̄. If the coefficient of f along D at T is 0 at each point acting on that frame by some γ on S ∪ S̄ and by 1 elsewhere with δ⁻¹γᴴTγ primitive over S ∪ S̄, it is 0 at every point fixing the frame of D off S ∪ S̄.",
+  "statement": "Let W be a hermitian space over a CM field E with Weil data (giving δ), S a set of finite places, S̄ its conjugates, and f an automorphic function right invariant under the integral points supported on S ∪ S̄. Let adapted splittings A and B split off a hyperbolic plane from W and a frame of size |p| from its complement, let D split W with frame that of B, let T be a p × p matrix over E with det T ≠ 0, and let U be a nonempty set of finite places. Suppose the partial means f⁺ and f⁻ of A are shear invariant for U at the points fixing the frame of D off S ∪ S̄. If the coefficient of f along D at T is 0 at each point acting on that frame by some γ on S ∪ S̄ and by 1 elsewhere with δ⁻¹γᴴTγ primitive over S ∪ S̄, it is 0 at every point fixing the frame of D off S ∪ S̄.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-02",
-    "sha256": "daf6ccf390a9e39ff792c4601c2efbeca0dcfdd12c183f1ebecdec079eba7adf"
+    "sha256": "054126fe02d7aef144e3fb6d12f2b33e8d24ab545c87f60b071dba5e314374de"
   }
 }
