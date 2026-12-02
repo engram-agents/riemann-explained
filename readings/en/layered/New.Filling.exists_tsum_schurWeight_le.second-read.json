@@ -1,0 +1,42 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-02",
+  "order": "cb3d876c0ca5f06e488840f562ee236ccc795894530c46c63af2cfa340129627",
+  "steps": [
+    "6bbf81e7d9b971582ef244898f725ed5a8c0ab3e01639f53db38888b7c4f5ea9",
+    "494261848d841bdb635fe649f2024b37fc9f1404275588b27b299223524e3551",
+    "383f0152383817ede3f03c8bcd9880b0f10ff0cd4c545ab2b2afd6d25da7dc7d",
+    "22950154ffa22f1c792cbe5979d7951b7a708fb883e48e9a6756a89a2b2ac351",
+    "77f2812371cc9f1144ad47f3ea5cf1214b7dda5be47f02edb8b8b88578baaf54"
+  ],
+  "uses": [
+    "79ba57b4436d652a73f7791c83afd1aa0b7c24cfdafe580c38c1aab5f240fd91",
+    "33007b45d98133ab6eaa57541bb0b5232745401d8a6081b52ab1242f62b46e79",
+    "a34e05535144f767594f1c44de2e18373e1e7f1741d98e633dfd8fbf1d0b235c",
+    "a760410c1a051a945b0b6639ad3956ee2b6fff880144d8631bcf09a1dcfa4d39",
+    "857b0c2a1bfc2a77cf00eb9459478e91f4bd66a08db330caf9c927046dddd072",
+    "e1c82f4700168679fc36cb870eb8e10ea1c30f7c1c70ea3a4f0d3803de6ff9a0",
+    "ac3ba99b80c95f1608ee6070369d10dc213102d88af7f5cf734a009082d7c676",
+    "2e8ac5445acd82529b95bd0fa5332ddee8449309e50fd3046883762803d81f79",
+    "64a97aa39c5c88eabaa76b0440e833e8a1b8d8e59a51c66a8a6275e09893da28",
+    "5889736bd04a79a779cb0e3440e272afcb781bc127acf8ae00a03e2ab086e4e2",
+    "9229f7f51e85e11452f27120945851e9d1bcce836959487dc329612b0e550c62",
+    "ef5206e298354a1619c74bfd563650702ed22134c96643361f4bd203b0e91bca",
+    "eb039cf32c083378976a16ab5fad3abe32a1b2283a0af70fbb6d0c6fa635759e",
+    "5eb7b7f450b4da9bdf0802b7e5a7afd1e6179c33e7aa75f14c3636627144e1ff",
+    "960b4e37222b80ef56bc21e0338a9598c29cc20a8b7efa84a9510e0a93cfdcef",
+    "b91c57a472c022a5520868b04ea4bd3747b232f7da8610e52271261b10a31841"
+  ],
+  "not_opened": [
+    "7d223530861d1146b3f416e21683803443b5abbf180450269fe3dd37e8883c49",
+    "ec125e61a2c9bc73c5e0858368c35fc5c2071aed7749a002d30b265b01ae56d3"
+  ],
+  "about": "52bbdd436aca0cd1db5a59cfaf30c90ad493db1e4ccef5d012e3076e3fded3f4",
+  "statement": "Let S be admissible filling data of shape 𝔰 over a CM field E with a primitive 5040th root of unity, with ϱ hyperbolic planes, level M and k the rank of X₀. Let γ be a term over (c, s, c′) of cell rank j ≤ ϱ + 1, i = min ϱ j, and Λ the lattice of c. Let B ⊆ U⁰_c γ U⁰_c′ contain p₀, with each p ∈ B a lattice translate of p₀ by a matrix l(p) over E with i columns. Let u_v ∈ besselU0, a frame-fixing unipotent, at each infinite place v, and let y be boxed. Then some measurable φ into [0, ∞] on families of i-tuples of complex vectors of X₀, one per infinite place, has ∫ φ ≤ ∏_v kernelBound(j, γ, v), and for every such family θ the sum over p ∈ B of schurWeight(c′, p, i) at u · eichlerShift(θ) · y is at most tailScale times the sum of φ(λ + θ) over the vectors λ of the lattice (Λ ∩ X₀)^i.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-02",
+    "sha256": "58f9ef45809fe312f97619250394b647bdf032ba00bc1a46ff1db35925658c08"
+  }
+}
