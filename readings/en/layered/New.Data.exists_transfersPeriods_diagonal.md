@@ -5,7 +5,7 @@
 - Transfers of periods (5.5.259): `Γ′` transfers periods to `Γ` with bound `k` and numbers `c` if, for every function `w` from the twists to the natural numbers and all path data `Ψ′` on `Γ′` with bound `w(ϑ)` at each `ϑ`, there are path data `Ψ` on `Γ` with bound `k(ϑ) w(ϑ)` at each `ϑ` such that, for every `Ξ` on the triples, `Ψ ∝ Ξ` implies `Ψ′ ∝ Ξ / c`. {lean New.Data.TransfersPeriods}
 - Path data (5.5.122, 5.5.123): functions of the matrices on a set of edges, with values sums of at most a given number (the bound) of roots of unity, among other conditions; path data with bound `w` are path data with every bound `w′ ≥ w`. {lean New.Data.IsPathDatum.mono}
 - Proportional (5.5.149): `Ψ ∝ Ξ` on a path when at each real point the period of `Ψ` is `Ξ` times a number that depends neither on the twist nor on the forms; `Ξ / c` divides by `c` at the twist of the triple. {lean New.Data.IsProportional}
-- The vector bound (5.5.118): `vectorCountBound ϑ` is the order of the residue ring of the grid modulus `ϖ^natB Q` of `ϑ` (5.5.67), raised to the power `2 n_m`, with `n_m` the `m`-th rank. {lean New.Data.vectorCountBound}
+- The vector bound (5.5.118): `vectorCountBound ϑ` is the order of the residue ring of the grid modulus of `ϑ`, raised to the power `2 n_m`, with `n_m` the `m`-th rank. {lean New.Data.vectorCountBound}
 - Absolute values (5.4.61, 5.4.62): if `c` and `c′` have absolute values `f` and `f′` up to a constant and a power of `N(ϑ)`, then `c c′` has `f f′`; a function whose squared norm is a constant times an integer power of the order of the residue ring of the grid modulus has absolute value `1` up to a constant and a power of `N(ϑ)`. {lean New.Data.HasAbsUpToNormPower.mul} {lean New.Data.HasAbsUpToNormPower.of_norm_sq_eq_mul_card_zpow}
 - Crossing a square (5.5.258): for the square `(j, j)` of the grid of the `Y` there are a constant `λ`, a bijection `σ` between the indices of its two pairs of opposite corners and numbers `c ϑ ≠ 0` of absolute value `turnRatio j j` up to a constant and a power of `N(ϑ)`, such that the two routes across the square satisfy the square law with constant `λ / c ϑ`. {lean New.Data.exists_squareLaw_grid_hasAbsUpToNormPower}
 - Its character (5.5.258, 5.5.295): the square law's character is the inverse product of the characters of the edges from `(j, j)` to `(j, j + 1)` and to `(j + 1, j)`, which is the character of the corner on the diagonal. {lean New.Data.char_diagonalCorner}
@@ -18,9 +18,9 @@
 
 ## Proof
 1. Cross the square `(j, j)` of the grid of the `Y` (5.5.258), giving `λ`, `σ` and numbers `c`; reverse the line (5.5.293), giving `τ`, `ψ` and numbers `γ`. {lean lines 597-598}
-2. Take the numbers `c / γ`. As `‖1/γ ϑ‖²` is a power of the order of the residue ring, `1/γ` has absolute value `1` up to a norm power (5.4.62), so `c / γ` has absolute value `turnRatio j j` (5.4.61). {lean lines 599-603}
+2. Take the numbers `c / γ`. As `‖1/γ ϑ‖²` is a power of the order of the residue ring, `1/γ` has absolute value `1` up to a norm power (5.4.62), so `c / γ` has absolute value `turnRatio j j` up to a norm power (5.4.61). {lean lines 599-603}
 3. Let `Ψ′` be path data on `downPath q` with bound `w`. At each twist, turning `Ψ′` at the corner on the diagonal (5.5.294, 5.5.246) gives path data `Ψ` on `rightPath q` matching its transform, with bound `vectorCountBound · w` (5.5.296, 5.5.123). {lean lines 604-612}
-4. Let `Ψ ∝ Ξ` on `rightPath q`. By the first seesaw (5.5.290) it suffices that each `columnPeriod` of `Ψ′` is a constant times `Ξ / (c / γ)`; by the second (5.5.291), `rowPeriod` of `Ψ` for `τ p` is `b Ξ`. {lean lines 613-614}
+4. Let `Ψ ∝ Ξ` on `rightPath q`. By the first seesaw (5.5.290) it suffices that, for each `z` and `p`, `columnPeriod` of `Ψ′` is a constant times `Ξ / (c / γ)`; by the second (5.5.291), `rowPeriod` of `Ψ` for `τ p` is `b Ξ` for some `b`. {lean lines 613-614}
 5. With the character of the square law read as that of the corner (5.5.295), line and square together (5.5.298) give `columnPeriod = γ (λ / c) rowPeriod = λ b Ξ / (c / γ)`, so the constant is `λ b`. {lean lines 615-620}
 
 ## About this proof
