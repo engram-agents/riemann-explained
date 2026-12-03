@@ -18,9 +18,9 @@
     "a5c41cb2de72330cc533678dfec9b1b23f17ef2b0e0906c045159a1e944b81b3",
     "0a31fdfd912b9ee6ee5b25ade29e283dcfba20872c61b647f4dd5556c04c8387",
     "4943865841106a2194f8472c6ab467cae5650de59044e4d3d5a709894ed3dfa8",
-    "17695ed6cf1e4592610615cb9a200c389b33de3a02775ed7ede23163b316b18e",
+    "dbe999859b71a4039f90b41bcc2ad0dba0e41c603bd2792b4ae2565ef6d82920",
     "5b0d9216de9f159bf214aa7f9591d5eaa44322220d20604a42f272cf1999031f",
-    "7afc8a523a94f780313580dbfc8da0ae74b2284160d5ce73ef78289d074850e1",
+    "235e8609183ae6f0184b5a87167bd5fdd0adbbf1ea1fd0b79c11a0290f3361d4",
     "2ce1e4bd45c814d89d6956db36f80b50bc3ded3293a683164d1bf2ffaf7ad678",
     "eb5bf7fe978e81883a562bb90f2688394305ae8aba8871cd8c10a30f4b84f4f4"
   ],
@@ -29,10 +29,10 @@
     "770f1726129c5e8ba9ff773654f4ee805914fa2a1c597550286852c16104389e"
   ],
   "about": "3fb41be8996063175615673741f9014430c6c5871d26829cb837b4dcb9307c9d",
-  "statement": "Let `A′, A, U₁, U₂` be hermitian spaces over a CM field `E` with splitting character `υ` on `[U(1)]`, `A` of rank `2h` more than `A′`, `σ` matching indices of `A′ ⊕ A` and `W = U₁ ⊕ U₂` of rank `w`, and `ν_i` tame of weight `μ` for `(𝔪_i, χ_i)`, under a square's sign conditions (5.3.236). Let `φ` be an edge family on `(U₁, A), (A′, U₂)` at `¬ε`, `ω` one on `(U₂, A), (A′, U₁)` at `ε`, with `φ_i(p) ω_i(p′) = ν_i⁻¹ υ^(w/2)` if `|p| + |p′| = w`. Let `Θ_i(X)`, `Θ′_i(Y)` be the composite lifts by both `φ_i` and `ω_i`, through `A`, `A′` on blocks of `X`, `Y`. Then for some `C`, `ξ` and each `i` a `c ≠ 0` with `‖c‖² = C L_*(h)` for `ν_i`, `l(Θ_i(X) f)` and `l(Θ′_i(Y) f)` satisfy the square law for `σ`, `χ_i` with constant `ξ / c`, for `f` on `U₁` and functionals `l` on `U₂` of `φ`'s types at `¬ε`.",
+  "statement": "Let `A′, A, U₁, U₂` be spaces over a CM field `E` with splitting character `υ` on `[U(1)]`, `A` of rank `|A′| + 2h`, `σ` matching indices of `A′ ⊕ A` and `W = U₁ ⊕ U₂` of rank `w`, and `ν_i` tame of weight `μ` for `(𝔪_i, χ_i)`, under a square's sign conditions (5.3.236). Let `φ` be an edge family on `(U₁, A), (A′, U₂)` at `¬ε`, `ω` one on `(U₂, A), (A′, U₁)` at `ε` with `φ`'s types, with `φ_i(p) ω_i(p′) = ν_i⁻¹ υ^(w/2)` if `|p| + |p′| = w`. Let `Θ_i(X)`, `Θ′_i(Y)` be the composite lifts by both `φ_i` and `ω_i`, through `A`, `A′` on blocks of `X`, `Y`. Then for some `C`, `ξ` and each `i` a `c ≠ 0` with `‖c‖² = C L_*(h)` for `ν_i`, `l(Θ_i(X) f)` and `l(Θ′_i(Y) f)` satisfy the square law for `σ`, `χ_i` with constant `ξ / c`, for `f` on `U₁` and functionals `l` on `U₂` of `φ`'s types at `¬ε`.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-03",
-    "sha256": "3901416c2058e546a9903ded0de58ba41ffca28213bfa674502834702d5dac2d"
+    "sha256": "6255318052a83c604c5ef4837e8b0bcfa13c8f20d7de55811bf7f21e6832a601"
   }
 }
