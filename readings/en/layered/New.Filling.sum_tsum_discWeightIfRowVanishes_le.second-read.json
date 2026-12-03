@@ -1,0 +1,39 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "892297e8e870580423f78ecda4bf33822031e0830ac73b56edca474350bff34b",
+  "steps": [
+    "ecd9072140642f0f60e258ce92e2cfe772eec8b83cabe2079ebbc3a28887f22c",
+    "01b73c5220a6047fadf35f608a1d16b66887a722ce69af688634a98c615cbbcf",
+    "b7df7c7527df760086ade0ce8530c4f90cc858babbcbe576ac0551f9f00aed5c",
+    "5ef5575d9072290cf36bcbae44013d701ab389699d645bb07c8acf9c130180dd",
+    "32aa5523fc6ddca1296508e5c6c4b4c5870ec0d4e207a1f98940fea1e2c710b6",
+    "73f30b5183d3928e744f521468ea245adfe4e57672e1b4b0aa8aa9a05f875bd8",
+    "25c92e2801b5c40bed7f58f792a2e22adc62bca4e9b481288ed0653a81d5c532",
+    "7d2a7f19f83f2d5c3683d56c10c172325886f7388775df5c11d9da0de92ee7f8"
+  ],
+  "uses": [
+    "0eb5207125fbc9aba164820fde4f8e600a6e22511e3e4104fe24e247f4eb356d",
+    "3dd513d39b28d12604adb1e0e0f4546845ee079abe66464e8acbb8fdbd23474b",
+    "800434e2c7002ce0dec020e95bd678060de82b5e3e3421250a24e09ac4aad697",
+    "6410b3f84ad9c96432df9828e1c68a58e3f9f5a69d8cc483653df216341dcb3e",
+    "852ebe1b2bd3c541a4a770624402a3b669efd44b313e9e30aeb0bfb3094f5f63",
+    "7adce94a2017cb6b1dea0af35d7551934392319ac8a8b7b3c244fd7742567e6d",
+    "695c259f6cfe676001d52d1e227805edc4e0b331292add41c63ac6f0af801819",
+    "b106f27c9d8a7a291a36bde6a9990d3c86823734f42ff7df56d1a83c49797c0a",
+    "01d284ba36f7edacbecd65103799087346f64ba5cd6e4f8a5d06f4e0256caa2d",
+    "2899144ac641e94a4c2959c3853c73dd3afeb3d09750acd8d2461515bd47dbac"
+  ],
+  "not_opened": [
+    "dace3b0ff1e8b940febeb19340f9df62cf6d9f2069b02fdb189c047d2be33127",
+    "eb7fbc815620c8e2cb0a736ddf0895f87dab503b674d4fcf15e5cc5ee3d27d79"
+  ],
+  "about": "7e948e14d692cd0153607806fb9e9abe033af67315ae725181745c0dfcbfd564",
+  "statement": "Let `E` be a CM field with a primitive 5040th root of unity, `f` infinite places and root discriminant `rd_E`, and `S` filling data of shape `𝔰` over `E` with prime `N`, `ϱ` hyperbolic planes and discriminant bound `H`; let `k` be the size of the index set `I` of the shape, `r + l = k`, and `u` in the finite adelic unitary group of `I`. Let the set `P` of cosets of the integral unitary matrices on `I` by those whose row `k₀` is that of `1` modulo `π_N` be finite, and pick `y_φ` in each `φ ∈ P`. Weigh a lattice `L` in `u Ô^I` by `(disc L)^(−k)` if row `k₀` of `y_φ⁻¹ u⁻¹` vanishes on `L` modulo `π_N`, else `0`. Then the sum of these weights over `φ ∈ P` and the lattices `L` of rank `r` in `u Ô^I` with `disc L ≤ H` is at most `(N^f)^l H^(2ϱ + 6) (200 f k rd_E)^(f (k + 1) l) 2^k`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "16c9cb0e02146527b3800db3f5e04e39e9fb7d7da581ab49960426ae9e6c228e"
+  }
+}
