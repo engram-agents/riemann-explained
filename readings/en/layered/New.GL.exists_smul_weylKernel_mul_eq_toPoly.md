@@ -3,7 +3,7 @@
 - The hypotheses: `λ′ τ h = 0` for `h < q`, and `λ₀ τ h = λ′ τ h + γ τ h` for `0 < h < r τ`. {lean New.GL.exists_smul_weylKernel_mul_eq_toPoly}
 - Weyl modules: `WeylIndexFamily n λ` indexes a basis of the Weyl module with column counts `λ`, and the polynomial of a vector `ξ` is `toPoly n λ ξ = Σ_i (Gξ)_i b_i`, with `G` the Gram matrix and `b_i` the basis minor products. {lean New.WeylIndexFamily} {lean New.toPoly}
 - Kernels: for an array `Y`, `weylKernel n λ Y` is `f(Yᵀ X)` for a matrix of variables `X`, where `f` is the product over `τ` and heights `h < r τ` of the leading `h × h` minors to the power `λ τ h`. {lean New.weylKernel}
-- Kernels at a numbering (`weylKernel_permArray_eq_prod_minor`): at the 0–1 array of a numbering of the rows, the kernel is the product of the minors of `X` on the first `h` columns and the first `h` rows in that numbering. {lean New.GL.weylKernel_permArray_eq_prod_minor} {lean New.permArray}
+- Kernels at a numbering (`weylKernel_permArray_eq_prod_minor`): at the 0–1 array of a numbering of the rows, the kernel is the product of the minors of `X` on the first `h` columns and the first `h` rows in that numbering, each to the power `λ τ h`. {lean New.GL.weylKernel_permArray_eq_prod_minor} {lean New.permArray}
 - The two arrays: `Y₀` is the array of the fixed numbering, and `Y₁` that of the numbering shifted down by one, which puts row `0` last; so for `h < r τ`, the first `h` rows are `0, …, h − 1` for `Y₀` and `1, …, h` for `Y₁`. {lean New.permArray}
 - Hook numbers: the hook number of column counts `λ` with heights below a bound at each `τ` is the integer `⟨f, f⟩ = f(∂)f(0)`, `f` the product of those leading minors; `flatColumns p λ` are the column counts left when the first `p τ` rows of the diagram are deleted. {lean New.hookNumber} {lean New.flatColumns}
 - Fillings: `fillingPoly T` is the product, over the columns of a filling `T`, of the minors of `X` on the rows of the column; `leadingWedge` puts the first `min(h, p τ)` rows on top of each column of height `h` of a filling of the later rows. {lean New.fillingPoly} {lean New.leadingWedge}
@@ -12,7 +12,7 @@
 - Hook numbers are positive (`hookNumber_pos`). {lean New.hookNumber_pos}
 - The hook number bound (`hookNumber_le`): if the diagrams of `λ` with heights below the bound have at most `L` boxes, `Σ_τ Σ_h h λ τ h ≤ L`, the hook number is at most `(L^L)^3`. {lean New.hookNumber_le}
 - Leading rows (`exists_toPoly_eq_hookNumber_smul_leadingWedge`): if the first `p τ` rows and the other `r τ − p τ` make up all the rows, then for a filling `T₀` of the later rows for `flatColumns p λ`, the hook number of that smaller diagram times `fillingPoly(leadingWedge T₀)` is `toPoly n λ η` for an integral `η`. {lean New.exists_toPoly_eq_hookNumber_smul_leadingWedge}
-- The extremal product (`exists_smul_rowSubst_extremalFilling`): if also `p τ < r τ` when `r τ > 0`, `λ′ τ h = 0` for `0 < h ≤ p τ`, and `λ₀ τ h = λ′ τ h + γ τ h` for `0 < h < r τ`, then for a sign `ε = ±1`, `ε rowSubst P` of the product of minors of `leadingWedge(extremalFilling p λ₀ λ′)` is `weylKernel n γ Y₁ · weylKernel n λ′ Y₀`. {lean New.GL.exists_smul_rowSubst_extremalFilling}
+- The extremal product (`exists_smul_rowSubst_extremalFilling`): if the first `p τ` and the other `r τ − p τ` rows make up all the rows, `p τ < r τ` when `r τ > 0`, `λ′ τ h = 0` for `0 < h ≤ p τ`, and `λ₀ τ h = λ′ τ h + γ τ h` for `0 < h < r τ`, then for a sign `ε = ±1`, `ε rowSubst P` of the product of minors of `leadingWedge(extremalFilling p λ₀ λ′)` is `weylKernel n γ Y₁ · weylKernel n λ′ Y₀`. {lean New.GL.exists_smul_rowSubst_extremalFilling}
 - Schur matrices (`toPoly_schur`): for a family `z` of square matrices over `ℤ`, `toPoly n λ (schur λ z ξ)` is `toPoly n λ ξ` with `zᵀ X` substituted for `X`, times a power of determinants whose exponent is `0` (the rows of `n` fit themselves). {lean New.toPoly_schur} {lean New.FitsRanks.refl} {lean New.detPow}
 - The conclusion: some integer `c > 0` has (a) `c ≤ (L^L)^3` for every `L ≥ Σ_τ Σ_{q ≤ h < r τ} h λ₀ τ h`, and (b) `c weylKernel n γ Y₁ · weylKernel n λ′ Y₀ = toPoly n λ₀ η` for an integral `η` indexed by `WeylIndexFamily n λ₀`. {lean New.GL.exists_smul_weylKernel_mul_eq_toPoly}
 
@@ -22,7 +22,7 @@
 3. The extremal product gives a sign `ε` with `ε rowSubst P` of that product of minors equal to `weylKernel n γ Y₁ · weylKernel n λ′ Y₀`. {lean lines 328-328}
 4. By Schur matrices with `z τ = (P τ)ᵀ`, square, `toPoly n λ₀ (schur λ₀ Pᵀ η)` is `rowSubst P (toPoly n λ₀ η)`. {lean lines 329-333}
 5. Hook numbers are positive, so `c > 0`; take `η′ = ε schur λ₀ Pᵀ η`, which is integral. {lean lines 334-334}
-6. For (a): deleting the first `p τ` rows leaves `h − p τ` boxes in a column of height `h ≥ p τ`, which is `0` when `h < q` and at most `h`. So the smaller diagram has at most `L` boxes, and the hook number bound gives `c ≤ (L^L)^3`. {lean lines 335-350}
+6. For (a): deleting the first `p τ` rows leaves `h − p τ ≤ h` boxes in a column of height `h ≥ p τ`, and `0` when `h < q`, since then `h = p τ` by the choice of `p τ`. So the smaller diagram has at most `L` boxes, and the hook number bound gives `c ≤ (L^L)^3`. {lean lines 335-350}
 7. For (b): by steps 2 to 4, `toPoly n λ₀ η′ = ε rowSubst P (c fillingPoly(…)) = c weylKernel n γ Y₁ · weylKernel n λ′ Y₀`. {lean lines 351-351}
 
 ## About this proof
