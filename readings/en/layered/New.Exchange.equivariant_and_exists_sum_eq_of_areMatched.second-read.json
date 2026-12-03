@@ -1,0 +1,35 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "36bb55bf0eee06ebf53dff6dd5ff475716bea6fc84b952c203b93224b3ff4d40",
+  "steps": [
+    "352fc3fa91cde5c060de7c297f22e595f13ff9ba54f2a468b462a1672e251e79",
+    "4010429c058d0e95aa468a85e37f5460269c6fec9cacd829a865c404ec0f96e5",
+    "3dfd185c67e342f8f8e571b9a5d2bb8dcc1eef9e8f0daa7cd39a546bc6149f63",
+    "f0a638c3fbf1931fc6026875b85474e171bfbdcd59140da140ad7374b847c6c5",
+    "64e21e230476acdd1365c23311c88558241506a9306a92c8cdb60bcca25edfcb",
+    "54e0db64189506e5b9aa1f7ebe2593785228fb091d3b52addf48c4692bdb86b3"
+  ],
+  "uses": [
+    "0d2386c33860a8f33dadde1da3a271872464964449a97184b185f50f9755ac64",
+    "efb44a7ec22f8bf53f8e90f6d9503b4829caf8d7eadc7766e4f97b410e22b478",
+    "e351dba82fab7195b0a504ae2964ee702333e37afde88a079aa164eb45d0a7b3",
+    "43c3ff1286210dd0c5eaac0c686224f0e58c1cda5a749d8ad462f1ad28c55a06",
+    "94920eb2d18f1af355074a9eea121dbe11e60b19f80ca842394bdb6b8ecb8a95",
+    "902681e3e731edef7e83700df9ac5f310d1ced821b4225d984d2d02717c05f76",
+    "af13f189a4234256b0e45f965fbd49fd05595b4254d5faa35efea4e2a2935d5c",
+    "8bdcedec6fb6b5ff79fec03f8098de29905ac4cf07918dd1909092c6b5adab20"
+  ],
+  "not_opened": [
+    "10651a54fc0790aa3dad69939b4a1c29bdb08452d632e81f2c15f67726a5151c",
+    "a721f10ad7db6ad1df158575df8f3f5d7301a8fcd8d5fb4732bb3ee7a18de246"
+  ],
+  "about": "09318bcbca05a9e774889222cd64cba0907c836db8643b29a3c7a5e0c8d2b53a",
+  "statement": "Let `A′, A, U₁, U₂` be spaces over a CM field `E` with Weil data, with index sets `n, n′, n₁, n₂`, and let `σ` order the index set of `W = U₁ ⊕ U₂` as `n` then `n′`. Let the family be a square (5.3.236), with types `T′, T, T₁, T₂`, rank gap `h`, and `ν_i` tame for `(𝔪_i, χ_i)` for `i` in `I`. Let `Θ_i(X)` lift forms from `U₁` to `A` and then transpose them to `U₂`, by the column blocks of `X` over `𝒪_E/𝔪_i`, and `Θ′_i(Y)` transpose from `U₁` to `A′` and then lift to `U₂`, by the row blocks of `Y`. Then `Θ_i(gX) = χ_i(det g) Θ_i(X)` and `Θ′_i(Yg) = χ_i(det g) Θ′_i(Y)` for invertible `g`; and for some `C > 0` and `ξ`, each `i` has a `c` with `‖c‖² = C L_*(h) ≠ 0`, `L_*` the L-value product of `ν_i`, and `Σ_Y Ψ′(Y) Θ′_i(Y) = (ξ / c) Σ_X Ψ(X) Θ_i(X)` for `Ψ`, `Ψ′` matched for `σ`, `χ_i`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "2a858a70748c10fa612013f7506802c5677c92122badb0b4b2c00809eb30564d"
+  }
+}
