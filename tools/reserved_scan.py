@@ -99,12 +99,12 @@ def citations(reading):
             if body.startswith("lines "): continue
             if not body: die("malformed citation at reading line %d" % no)
             parts = body.split(" in ")
-            if len(parts) > 2 or not re.fullmatch(r"[A-Za-z_][\w'′]*(?:\.[A-Za-z_][\w'′]*)*", parts[0]):
+            if len(parts) > 2 or not re.fullmatch(NAME + r"(?:\." + NAME + r")*", parts[0]):
                 die("malformed citation at reading line %d: %s" % (no, body))
             hint = None
             if len(parts) == 2:
                 hint = parts[1]
-                if not re.fullmatch(r"New(?:/[A-Za-z0-9_.'′-]+)*\.lean", hint): die("malformed cited file at reading line %d: %s" % (no, hint))
+                if not re.fullmatch(r"New(?:/(?:[A-Za-z0-9_.'′-]+|" + NAME + r"))*\.lean", hint): die("malformed cited file at reading line %d: %s" % (no, hint))
             item = (parts[0], hint, no)
             all_.append(item)
             if in_rests: rests.append(item)
