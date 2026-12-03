@@ -1,0 +1,43 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "566aff2130783fd95ca66d43f9979074def234ea2fd397fd75da25ec6229124a",
+  "steps": [
+    "663b080eec6e2146d4af14ff69d3e7e78963b6d881cd9aba553b8ee1a5e3fc98",
+    "a95d7ba5a5490405024b8e25ea6d4129983a597ac632bc793352dd6a381d1a88",
+    "4e20094f048bf071e7aba9733d5d3924dca4fc38ed98b54da52394894856fa2e",
+    "5724fafdf91e7629c6683c1da46dee8304e7dac12474bd990b9c80ce9b415f2d",
+    "db2bfd19a3b4084ed2dcf175c940d1beaf3e9ac849337e57adac2af3e9d56c60",
+    "daa8f6b14ea8af3aa8fca61d03ed3257e60797286e04be88b1c895c535b17caf",
+    "1632e9a64a8ee70e574dbd7d2bef8e4a12cb3063713f3db9ceef6604880157cf",
+    "a7bfe5ff293751541711965e6552d890408aafde0caf99e10ffea62644ad4601"
+  ],
+  "uses": [
+    "fc6a7e49449a3c7f86f7d5532ceee0e092e2cbd06c4490c02ef8609098ec7ace",
+    "5b83adba567126140faeca9ba3e3e66b2402440f064c7500910a42844f2eccfa",
+    "db77a956a3252f6ca59d3fd843169ce1097c430d0139ff90ecffea4f9fc83291",
+    "f9d9e8b4c0931da78417a1b7d8113a5b6099ef206c437e6fc4601c7860d0d972",
+    "0482a908d663abdfdd1d2f4c9cdb18ff6fee326237fdf43a89fd3980a25896f5",
+    "00210a87a1cdcd12521277e178d18e9b851eb3acbde014165bf8b689fc37b752",
+    "6eacf6c6bc43dec5073c0abf1755bdaf515ec5e9a359deea0182aaa45281cbb6",
+    "d4e639b3574a7796231d9fcc1f644004451504f039b921a317b7a00c847bb33e",
+    "7c4dc55d14e3ee47a0a76a30ba63d6d8a76d4594d28bd1d65e6199cc96159a39",
+    "d99a8d4567bd07e3f04737ee62bf069b7e5131e2099e0528d48b42e1a57cc3b2",
+    "2bdd9446edbc6a83c66d1d000e12b617e18e04ca0965fa3422ca633f363a7c09",
+    "dc3e583daec9b2eab745b41a231bebb2f59e9c7eee3d622c09f96c2c33d08e89",
+    "83b6e8e63b9a49c00dfb5e77db21267b9620826eda7820ed12ac20152c43e3f9",
+    "d7d3e6eac08164c53c59852ebf332d3f528ff69791cf03d84a3284018fecb861"
+  ],
+  "not_opened": [
+    "f102504e0b593daae666ba2c661ea9dd9b2314a2b34dc9b564722fae1953bad9",
+    "3a482ead49ae70201dd292833102e39cd405b88e03efc63ab76f67a5e4ee23cd"
+  ],
+  "about": "6a7fb3f14941cb3c726b431fe82bcccc5ad63c29e1afd6f811cff2748a2eee4e",
+  "statement": "Let `T` be a Frobenius cycle with `N ≥ 1` letters, alternately even and odd: a prime `p` and a power `P ≥ 5` of `p`, a local ring `W` whose residue field has `P^N` elements, a field `K` of characteristic `p` with a square root of `p`, and ring maps `ι_s : W → K` with `ι_{s+1} ≡ ι_s^P` modulo `p`. Let `2r ≤ k`. A nonzero deep form `F` of depth `δ` has a monomial `∏ v^α(v)` with nonzero coefficient and `Σ_v α(v) ω(v) ≥ δ`, where a deep `v = (b, s)` has the price `ω(v) = P^(−2r)` if `2r ≤ b`, else `1/P`, and the others `0`. Here a deep form of depth `δ` has degree `n` in each letter, `k` variables per letter, and every translate by `GL_k(W)` has only monomials of degree at least `δ` in the deep variables: those `(b, s)` with `s` even and `r ≤ b`, or `s` odd and `b < r`, counting `b` from `0`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "613434788da39df8b2caa69f0e92bcf2e98cd3534737c94f321570f2ad24edd8"
+  }
+}
