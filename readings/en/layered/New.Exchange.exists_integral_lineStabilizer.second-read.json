@@ -1,0 +1,35 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "d343dc67c213d84bf062cbe5db68d273d3070e6ee5f835a2ec3ca22916f4262a",
+  "steps": [
+    "561cf66f9572cea7a893de48351ff0ca2f8646fd8e64a97e617f870960170175",
+    "43cef1ad3eaad46cc02b724074ebe34ff4b100aa075f576e16d2667112c62acd",
+    "e391286dd124d88fb147e45caaa9d4f2ce128ef6bb28d31272afe4beccbabfbe",
+    "1c68081d1c88eb467da1085663ce57978c75ce65f831b5742f85a8bc5316db5d"
+  ],
+  "uses": [
+    "b74f8711e118cc38275b45ccd52d51e07df637583d353a7e7b42f01ba295490b",
+    "7b9a4394ea46fe819bb1d377921d8acf9c3b5b56bf7c79816c19d0667380bb4e",
+    "c60b6dc3dec68b9e2201b014e23cf7a233e41fdeb58d50ea8a588f59d590252c",
+    "01e307d69be1a18a3d92285e3d928fecdb010bad9eab707c156dd659a7b70650",
+    "345935b5f08c466a2781434f91e26857f72a995fb7877b1836aa520a7e7de8c0",
+    "133fa2f882b1f42fa74231ad63d526173e034922b3b55a615550de2c1f5ce747",
+    "dba87ae4e8ef688af8a619616eaad1797fab59ea54ee9172a0c0d34ec3c56970",
+    "778e9bb30dbc1663712efe1da325a52d97396020ac589e841c3f0d42720c781f",
+    "acf8f5652d1bc2a6539c8045d671c38cdd69a585ab4e24a6218ad323a9cd9c83",
+    "445238aadd7b2a8eef2eb1d8981534582fe2792e96c5b1efa7f60dd5e39b78e6",
+    "115db5c0c1fb6a5a537f1036ddb8bb5c9d0a8e2af56ea66e0cd5cbb4fbc1f305"
+  ],
+  "not_opened": [
+    "f088ba82a573d1661f66bf129e870d4baac62984e48c9aae3be26c994b85fc8a"
+  ],
+  "about": "824ab3bf85bf419a0fe6da83ddb0f59f9374c96ff2fd4090cbe7447441d6cbb2",
+  "statement": "Let `X` split `V′ = V ⊕ H`, `H` a hyperbolic plane, with `V`'s frame indexed by `r`; let `P` be the image in the adelic group `U(V′)` of the rational points that carry the isotropic line of `X` to itself, and `lineLevi(u, h)` the Levi element for an idele `u` and `h ∈ U(V)`. There is a real `c ≠ 0` such that, for every measurable `Ψ` on `U(V′)` left invariant under every radical element `X.radicalElement ζ y` and under `P`: if `Θ(u, h, q) = |u|^(|r| + 1) Ψ(lineLevi(u, h) q)`, `|u|` the module of `u`, is integrable for the product of the quotient measures on ideles modulo `Eˣ` and on `U(V)` modulo its rational points with the Haar measure on the maximal compact subgroup `q` runs over, then `Ψ` is integrable over `P \\ U(V′)` and its integral there is `c ∫ Θ`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "c35f49ab245cfe86e543cd60cff8cadd4ce3948c0193db59277e6c7cf5042e93"
+  }
+}
