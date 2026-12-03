@@ -1,0 +1,44 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "6cebd7f3e512e66542b6bef6ca91aeab01ab92b5658cb222c1132ede57d3db70",
+  "steps": [
+    "0b88cf8a809a2a229c1c042248d1204a05b7320a0d0a8f5bb4b0adfb8b66a81d",
+    "4c152b1add6a40b0d0406ebba1c0b820eea49bb0f1feda62911c931ef4ff0728",
+    "375982c5d7f48d96c5062345aecd17d71329538f46f3ddffbc60e46aac7e03f5",
+    "00c443e8cc6fe5c97007782125e88657f73c44b42eaaac2622f622e5f953bf6b",
+    "29c2056577cb3e014061e858a6251e25bce832fac29e2f491b606ff629577e99",
+    "632a9909788dc13147705b73ecb628c9c99d93c65be2a966ad93c676dd758484",
+    "c0ce61d6c004af169b7189cf04e663854482d7cee6686a41ed598fc46eae1290"
+  ],
+  "uses": [
+    "d878fb03605630a823128db6dfdd8950b9e43a5e32cc1fa82528a0437942b9a8",
+    "d4459749ebc9fb24ae49c8d8265c872576e7934abf03626200b7cdeda9a109cf",
+    "7772678228176346eda586a67cc237877c3c4461535d2115a2206feeab039568",
+    "6ec38d682f319db982572cadf782cfb4d71a9074b1dea2cf514bffaa0d34262c",
+    "55c14709727406e6a01b8063dca76162121ec242a735b4a271cc0741e041444b",
+    "6633029a055b016a1bda999d925e0bae2999d654daf557ce91d49dfdd087749a",
+    "fe6a13f0ff2141a08471e7ec67e0aef5b8dd42ef52f8b653ac9437ffa14f10dc",
+    "f09ea4ef234a30eb4a575298569a7ba76006fc7f0346a97f9e256f1859499dc9",
+    "152ffee9948c9f992f2a2207077fe31042217c79282dfe7534fa92a3be25bc5c",
+    "f51ecc0a18bcb980b59b33379eddff69f8d84d58ae532123464c35706a5d85b0",
+    "be30e2cf21b4667e53e13c46863898a05e53bfb3c5741ccd282a219b590d0f38",
+    "c73dad978c918194965a6fcf94488df6ec6d1bdfbfa820b0017c0016d00a3be6",
+    "3a2c2316bb1e457832382fc727caf66da796a0092b27fc554eb219c07cf89a20",
+    "8fd36dab04f908593e470ea7d3314c0e10f203696814982050c976903fc8146e",
+    "2836b057c2924234738689b6b833620e2e4300e7d4ab4d7591b5b1faaf5c96b2",
+    "f7c1c52650fd1b30e01d1ea1096243ba913c0767742b5c115fd17f12dcd1a92a"
+  ],
+  "not_opened": [
+    "f5d19dd156027389ffb77551238f5ea9054bb6c0bb0dfcb137289ed745a084ce",
+    "524d353936f0b220f405bbaf081e9b39217271c12385afea94cc8ff34bd374ef"
+  ],
+  "about": "bf338684364cb1af49e1d690a5de44eef045b6394fe003f9e6e7343e227d98c6",
+  "statement": "Let Φ be finite and, at each τ ∈ Φ, let n τ be a finite set of r τ rows numbered 0, …, r τ − 1. Let γ, λ′, λ₀ be column counts (λ τ h columns of height h at τ) and q a height, with λ′ τ h = 0 for h < q and λ₀ τ h = λ′ τ h + γ τ h for 0 < h < r τ. Then some integer c > 0 has (a) c ≤ (L^L)^3 for every L ≥ Σ_τ Σ_{q ≤ h < r τ} h λ₀ τ h, and (b) c times the product, over τ and h < r τ, of the minors of a matrix of variables X on its first h columns and the rows 1, …, h, to the power γ τ h, and on the rows 0, …, h − 1, to the power λ′ τ h, equals Σ_i (Gη)_i b_i for an integral vector η of the Weyl module of λ₀, with G its Gram matrix and b_i its basis minor products.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "24c075b8a0bbcfcc948a446fad1990bbf97dc1230d5f8f15344820380089b16e"
+  }
+}
