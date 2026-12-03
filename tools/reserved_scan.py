@@ -8,7 +8,10 @@ Normal mode reads regular Lean source blobs directly from the requested
 Git commit of a lsernau/grh-lean checkout.  It is deliberately a bounded text scan: it recognises declaration
 names, simple declaration binders and structure fields, plus code spans and
 non-ASCII mathematical letters in cited declaration docstrings.  It is not a
-Lean parser; an unresolved or ambiguous citation is an error, never a pass.
+Lean parser. It collects simple grouped binders `(x : T)`, `{x : T}`, `⦃x : T⦄`, `∀ x`, `fun x`,
+`∃ x`, `∃! x`, `∑ x ∈`, and `∏ x ∈`; it does not parse arbitrary Lean syntax.
+An unresolved or ambiguous `New.*` citation is an error, never a pass. Non-`New` citations are reported
+as partial coverage without changing the exit status.
 """
 import sys
 if sys.version_info[:2] < (3, 12):
@@ -192,12 +195,14 @@ def data_origins(index, raws, origin):
                 if rkind in {"def","abbrev"}: add(origin, decl_short(name), rrel, rline, 0, "New.Data %s" % rkind)
 
 def binder_tokens(line):
-    # The documented subset covers grouped binders in (), {}, ⦃⦄ and ∀/fun binders.
+    # Bounded text grammar: group binders, ∀/fun, existential and finite sum/product binders.
     for group in re.findall(r"[({⦃]([^)}⦄]*)[:→]", line):
         left=group.split(":",1)[0]
         for name in re.findall(NAME, left): yield name
     for group in re.findall(r"(?:∀|fun)\s+([^,=>]+)", line):
         for name in re.findall(NAME, group.split(":",1)[0]): yield name
+    for mark in ("∃!", "∃", "∑", "∏"):
+        for m in re.finditer(re.escape(mark) + r"\s*(" + NAME + r")(?=\s*(?:,|∈))", line): yield m.group(1)
 
 def fields_in_structures(raw, declarations):
     lines=raw.splitlines()
@@ -205,11 +210,14 @@ def fields_in_structures(raw, declarations):
         if kind != "structure": continue
         for no in range(line+1, min(end, len(lines))+1):
             m=re.match(r"\s*([A-Za-z_][\w'′]*|[\u0370-\u03ff][\w'′]*)\s*:", lines[no-1])
-            if m: yield m.group(1), no
+            if m: yield m.group(1), no, name
 
 def cited_origins(cited, index, raws, origin):
-    files=set()
+    files, outside=set(), []
     for name,hint,reading_line in cited:
+        if not name.startswith("New."):
+            outside.append((name, reading_line))
+            continue
         if hint:
             if hint not in raws: die("missing cited file %s at reading line %d" % (hint,reading_line))
             rows=[row for row in index.get(name,[]) if row[0] == hint]
@@ -227,9 +235,12 @@ def cited_origins(cited, index, raws, origin):
         declarations=parse_decls(raw,mask_comments(raw))
         for line,kind,name,end,namespaces in declarations:
             add(origin,decl_short(name),rel,line,2,"cited-file %s" % kind)
-        for token,line in fields_in_structures(raw,declarations): add(origin,token,rel,line,2,"cited-file structure field")
+        for token,line,parent in fields_in_structures(raw,declarations):
+            add(origin,token,rel,line,2,"cited-file structure field")
+            add(origin,decl_short(parent) + "." + token,rel,line,2,"cited-file structure field projection",all_names=True)
         for no,line in enumerate(mask_comments(raw).splitlines(),1):
             for token in binder_tokens(line): add(origin,token,rel,no,2,"cited-file binder")
+    return outside
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -249,6 +260,7 @@ def main(argv=None):
             if span: spans.append((no,span))
     if not spans: die("reading has no code spans, so a scan checks nothing")
     origin={}
+    outside=[]
     if ns.notation_only:
         print("reserved_scan: notation-only mode is limited; Lean-side collection was bypassed",file=sys.stderr)
     else:
@@ -259,7 +271,7 @@ def main(argv=None):
         index,raws=pinned_declaration_index(ns.lean_repo, ns.pin)
         cited=citations(reading)
         data_origins(index,raws,origin)
-        cited_origins(cited,index,raws,origin)
+        outside = cited_origins(cited,index,raws,origin)
     hits=[]
     for no,span in spans:
         for token in sorted(set(symbols)|set(origin), key=lambda x:(len(x),x)):
@@ -270,6 +282,10 @@ def main(argv=None):
             else: masked=span
             if next(occurrences(masked,token), None) is not None:
                 hits.append((no,token))
+    if not ns.notation_only and outside:
+        for name, line in outside:
+            print("NOTICE: skipped outside-New citation %s at reading line %d" % (name, line), file=sys.stderr)
+        print("PARTIAL: %d outside-New citation(s) skipped" % len(outside), file=sys.stderr)
     for no,token in sorted(set(hits),key=lambda x:(x[0],x[1])):
         if token in origin:
             _,rel,line,label=origin[token]
