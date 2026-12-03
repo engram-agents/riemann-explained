@@ -79,7 +79,7 @@ def main(real_root=None, lean_repo=None):
     euler=reading("euler.md","New.Target.foo","Euler `e^x`"); r=run(euler,*args); ok(r.returncode==0 and "'e'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
     fake_doc=reading("fake-doc.md","New.Side.pointsOver","not a free `v`"); r=run(fake_doc,*args); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
     fields=reading("fields.md","New.Target.foo","fields `longField` and `q`"); r=run(fields,*args); ok(r.returncode==1 and "longField" in r.stdout and "structure field" in r.stdout,(r.returncode,r.stdout,r.stderr))
-    fake=reading("fake.md","New.Target.foo","literal `{lean New.Nope.missing}` and `q`"); r=run(fake,*args); ok(r.returncode==1 and "missing declaration" not in r.stderr,(r.returncode,r.stdout,r.stderr))
+    fake=reading("fake.md","New.Target.foo","literal ``{lean New.Nope.missing}`` and `q`"); r=run(fake,*args); ok(r.returncode==1 and "missing declaration" not in r.stderr,(r.returncode,r.stdout,r.stderr))
     hinted_ok=reading("hinted-ok.md","New.Target.foo in New/Target.lean","`q`"); r=run(hinted_ok,*args); ok(r.returncode==1 and "New/Target.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     no=reading("no.md","New.Target.foo","no span")
     r=run(no,*args); ok(r.returncode==2 and "code spans" in r.stderr,(r.returncode,r.stdout,r.stderr))
