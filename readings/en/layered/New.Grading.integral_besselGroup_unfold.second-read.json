@@ -18,18 +18,18 @@
     "5e29286f6f35b3741fa032c9279f47fc51e223bb9e52239d696c65f09abe6e2d",
     "401613286739a7a57c870b58ea80225284769a84c0bddcd341369a8a3760c121",
     "f37c03d2ae5b16f3c34986a5168f5e195e3b97539bb0b3b73fdcab28ae6f47e8",
-    "5b2fe71abc5b5d89379f950802a5c991bcda47fc04b9ae873722f46f398fa073",
-    "36622016574526d156256c103a118661bc85021fc04d8cb843f87e6e68fdefee"
+    "32c656b8715491b31dc2be96b8855a51c1e301664e07e84e1ffac4a568654ac6",
+    "45ebcd60ca863c1739136fce44599352ec9aefe3587457a8cffa670170f700ba"
   ],
   "not_opened": [
-    "9d66ae83f342e7043209e4cf64abd6ff60904f1dcf8f2bb638906a01c06d3498",
+    "f96cf9be3a69622dca70664d1d045e9902efa9962eb10e50b1e240ab3cafa0d6",
     "4d7de0c8f08e1cc6da703569ad4e1d3212f1ff012c979f4839e23d3c412bb029"
   ],
   "about": "f1e3e1a6f75c2288db55c5a1afee8a1063b541cc4fd66069b3ca478b748a5ab4",
-  "statement": "Let `V`, `V′` be spaces over a CM field `E`, `Y` grading `V` with `s` string vectors and `Y′` one of `V′` with `s − 1` and the same pairing constant, `Φ ∈ 𝒮(Hom(V, V′))`, `ω` the Weil action of `U(V) × U(V′)` twisted by characters `α`, `θ` the theta function. Let `W` on `Y`'s Bessel group `R` be equivariant (continuous, invariant under rational points, transforming by the unipotent character), and `y` on `U(V′)` automorphic of rapid decay. Let `F(h) = ∫ W(r) c(r, h) dr`, over `R` modulo rational points, with `c(r, h)` the constant term at the string map of `Y′` of `ω(r, h) Φ`. Then `F y` is integrable over `U(V′)` modulo the rational points `[Y′]` of the Bessel group of `Y′`, with integral `∫_r W(r) ∫_h θ(ω(r, h) Φ) y(h) dh dr`, `h` over `U(V′)`, `r` over `R`, each modulo rational points.",
+  "statement": "Let `V`, `V′` be spaces over a CM field `E`, `Y` grading `V` with `s` string vectors and `Y′` one of `V′` with `s − 1` and the same pairing constant, `Φ ∈ 𝒮(Hom(V, V′))`, `ω` the Weil action of `U(V) × U(V′)` twisted by characters `α`, `θ` the theta function. Let `W` on `Y`'s Bessel group `R` be equivariant (continuous, invariant under rational points, transforming by the unipotent character), and `y` on `U(V′)` automorphic of rapid decay. Let `F(h) = ∫ W(r) c(r, h) dr` over `R` modulo rational points, with `c(r, h)` the constant term at `Y′`'s string map of `ω(r, h) Φ`. Then `F y` is integrable over `U(V′)` modulo `[Y′]`, the rational points of `Y′`'s Bessel group, with integral `∫_r W(r) ∫_h θ(ω(r, h) Φ) y(h) dh dr`, `h` modulo the rational points of `U(V′)`, `r` modulo those of `R`.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-03",
-    "sha256": "468c79f7af5d8bfe66077cbfb8f3e9ebce896e36a7c320cf6437d97388e68501"
+    "sha256": "280656e614f515cf6f33695bd3a548453501218f4f068b8a145611dd198bea3f"
   }
 }
