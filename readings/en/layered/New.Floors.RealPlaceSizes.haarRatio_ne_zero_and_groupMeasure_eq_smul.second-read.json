@@ -28,10 +28,10 @@
     "a2a5fb8da6173f65f445f7b0e933a4d2752c5f8775f53f0c5dcd1481ec09b7cf"
   ],
   "about": "8fa8d4520b77e4957aee1d45f3f2737373c45b206d5aec9900b26959c5e3d8f9",
-  "statement": "Let `𝔰` be a shape with `ϱ` hyperbolic planes, `n = ϱ + 1`, `r` the rank of the whole space, `G₁` its unitary group, `𝖴` the Bessel unipotent group in `G₁`, and `|X₀|` the rank of the positive summand `X₀`; write `volU(j)` for the volume of the unitary group `U(j)`, the product over `i < j` of `2π^(i+1)/i!`, and let a box radius `ρ`, an exponent `s` and a base `b` satisfy `ρ = b^(6n+2)`, `8r ≤ ρ`, `|X₀| = s + 3n + 6`, `10⁹n³ < s`, `n⁷ ≤ |X₀|`, `10⁸ ≤ ϱ` and `2 ≤ b`. Let `𝖬` be the measure `groupMeasure` of the place datum at `ℂ` and `c = haarRatio`. Then `c` is neither `0` nor `∞`; `𝖬` is `c` times the Haar measure of `G₁`; for every measurable `f : G₁ → [0, ∞]` with `f(u g) = f(g)` for `u ∈ 𝖴`, the integral of `f` against `quotientMeasureFrom 0` is `c` times its integral over `𝖴\\G₁` (`besselQuotMeasure`); and `(volU(|X₀|)/volU(r)) · c ≤ 1`.",
+  "statement": "Let `𝔰` be a shape with `ϱ` hyperbolic planes, `n = ϱ + 1`, `r` the rank of the whole space, `G₁` its unitary group, `𝖴` its Bessel unipotent group, and `|X₀|` the rank of the positive summand `X₀`, and `volU(j)` the volume of the unitary group `U(j)`; let a box radius `ρ`, an exponent `s` and a base `b` satisfy `ρ = b^(6n+2)`, `8r ≤ ρ`, `|X₀| = s + 3n + 6`, `10⁹n³ < s`, `n⁷ ≤ |X₀|`, `10⁸ ≤ ϱ` and `2 ≤ b`. Let `𝖬` be `groupMeasure` of the place datum at `ℂ` and `c = haarRatio`. Then `c` is neither `0` nor `∞`; `𝖬` is `c` times the Haar measure of `G₁`; for every measurable `f : G₁ → [0, ∞]` with `f(u g) = f(g)` for `u ∈ 𝖴`, the integral of `f` against `quotientMeasureFrom 0` is `c` times its integral over `𝖴\\G₁` (`besselQuotMeasure`); and `(volU(|X₀|)/volU(r)) · c ≤ 1`.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-03",
-    "sha256": "038e5cbb88ed2bb4b8d982cb9b656d01328148565165543b1881750945ecd2c6"
+    "sha256": "44429775cb8fffafe54cb2f7c2ab89139c353a4b78b4cfe8598d2892889da70b"
   }
 }
