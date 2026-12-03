@@ -2,33 +2,35 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-03",
-  "order": "e125cddb747b74db8e839695a26a5bd7fd2a364928fb7a41261285aa1581e928",
+  "order": "2c2752f32b09811a9d6e610e983b3aa95e0909ba6be2c60576157310d31b035c",
   "steps": [
-    "642005205bdbe6fa3bef7d0eb084a2dfc06ae9e4b5c5f0d5d1b1248b6092ea3c",
+    "9e1d4e5871b5fe17dd53622a55d4b7fe2fa0942675fbc961c9a95a24e2282599",
     "1082f8d90d2b17ebcd0f304e1644283af0c93bd5174ebade2b96cc15a8ebf093",
-    "09ef6e03bb953cb11a8fd7b655f09045450e2e2c16131087e9cbba996ebaac28",
-    "d83ce5851b54526afce08d4f7eb2513d315c05a2d9dd43c921352427f193adf1",
-    "ea5b310afbe301bd695ce9518bb56c9812a962847bd88c851a2603b715fcada1",
-    "63be9ea6a16b9416eedb5ca86c46684c4b49b4a80d7e90975ee91b2069a78e05"
+    "edbc5c9bc361cd3a7a44852a601ab1c3e1ff41f5ad99a31d0c2280486bb7048c",
+    "6c38fbc7edf2aee015d077ce00b4f32b49d990dde21dd056290bc59322f5ff2a",
+    "b7f8aa80e24e535d0ce79f43bc7d9b2b32c0d0f2e4d9ece375b5b9883d873a19",
+    "b64b9d036b66208bfa0d08fb35fef40b82a1cedbbab2eebe841b3e0bac0ecd7b",
+    "d850194e1bee380942aa121324e9266fae0680344c3f5c4066f3142063e6f524"
   ],
   "uses": [
     "6fe7e04cad742e72116622789d486cd64daa3835e11036bbd440b53ce57c649e",
     "c12c6c533addc8fe1c4b68f1f3622c93abe5c9aa155ce3c2461248a586a3cbcd",
-    "df4fba2a4f200776d4c4f8a595c19ee3955a4cccc8e33d4e5ed8dc33443ba96c",
+    "cf968bd79dd8926dc16d3eb5498f10e5ba470adbffb67651db26c54aba5c683c",
+    "678148df6ff8b5fbf026fbec3cef8aa271b41f61d3957cc17e5b7c0433ef6125",
     "91c34cadecea47b4873ce61474bd079aa1cb683fe57116832d92841fda5dc3ef",
-    "bcd5f307f05521f48033969f65b232be1a82429ea2a3cc1923845e922ad95c0f",
+    "58c7fefccddecf561f0ab17e0233f4f830da881d72b14fd6237e702f78a1e996",
     "d4555ba28a0f83735322d62ae33f8689afff851478f8d4c15ad7b3d6d4915884",
     "d9bc57159ec0e470f8d91068f8e4ae7771f5928aced3c0375f8c094201ed8484",
-    "c7eb2c1189ca57f994b1614f67893a33e35144f4e599fb28a688a1b93c8e7b92",
+    "9a87eeb4a799493324f07f12ca620490a80d9018ae741675e6e293c46e650521",
     "ca9fbf1e9f609cdfa625e27b572babd0d43607ff3b370aac5ad0a7ee9f275c55",
     "41a9bbdc14a78ae9e9847bdbe10329c7f1fca9c785b27f4454acc13e2b259059",
-    "9f9d41497b7910730ef0ba756ab436f5afa0e70247e4b1e7078210b968efbfcf"
+    "a40902dde07571a1e13c15e786f2226f208c8ec2abaac09cc341685c4faacbb8"
   ],
   "not_opened": [
     "2189db80d7e86a65f92d45771d2719b30940c4c435de58352f439395be58c212",
     "0783a12445231f33e9bfbd20cafccc3ff68c8cffe0d110399cb4aa830c1eb44e"
   ],
-  "about": "215218979dd336f770cfbc5c67418dd394e73a2de1f24720bb238b78dc23f323",
+  "about": "1612aef50d0712177884101462275a74de15c3e89c7467556d58bc99f013b0b3",
   "statement": "Let `E` be a CM field containing `ℚ(√−d₀)`, `R` a subring of `E` containing its integers, `D` PEL data with index set `n` with distinguished element the image of `(1 + √−d₀)/2`, `U` a universal family for `D` over `R`, and `C` a graph closure with a map `c` to the fibre power `Z` sending each complex point `C(P)` to `U(P)` at `1`. Let `w` be a split finite place, safe for `D`'s level and good for `D`, whose residue field `𝔽_w` has `q = l^f` elements (`l` prime), and let `𝔭 ⊆ R` contain the image of `w`. For each subspace `A` of `𝔽_wⁿ`, of dimension `r_A`, let `u_A : C → Z` send each `C(P)` to `U(P·g_A)` at `1`, `g_A` the Hecke isogeny of `A`. Then the `u_A` satisfy the congruence relation modulo `𝔭` at `l`, with coefficients `(−1)^{r_A} q^{r_A(r_A−1)/2}` and exponents `(|n| − r_A) f`.",
   "statement_compared": {
     "by": "Halley",
