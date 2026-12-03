@@ -1,0 +1,44 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "e3c48ee2c60250040d03281886bf3a004720726cbf3dbbf15ce43c8b034f93e9",
+  "steps": [
+    "210e376350c315b95ce90e25adcee429e0615b94a9e1aea7d710c4a5129cfa46",
+    "23f4dd44afcb08ec3c672db361b0a053a80ef5462160130fa47ac291930d8317",
+    "fe1044a49a18a630ffd3feaef7f0c29d5fa3891cac6bae85f42e5f481938c8a6",
+    "aa5701094aabcf1c3a49b4c458a920b644cad34fde4917c9fe12ca0c9cff961d",
+    "4077afc214483fe5b42368c77889274348c19e4d2fd33f187b305e6c131312ff",
+    "dafd8350f05badd855de06f1811af47d3fa04f51314f7aa9ed7763e0d10f3a01",
+    "1045701cc31a9cd164e6dc1cd2ed130b08737b56657b43335cd69ea85bd2ca3c",
+    "fc6ed0d7fc0540782238deba82e83ec39ca2885c7aecd383c61e8b39bf13c30f",
+    "30fe8eb531f575be93605a446b97e54a4b32e403aebf459ea351daa0a3b94418",
+    "a842fd1ef5c76aaccf2b7a8f2791c79ee219d341a3608420ee5293e6f839c833"
+  ],
+  "uses": [
+    "c91178c0874043ffda3b37203b8b7cdb46a2b9b95357fc966bf49232d836ab53",
+    "7b4ee48e3c4e37370bf1f7177ad0a7b839af6b79b974afff185f72e2410148db",
+    "5be2b7c5b18bc1a27f8fa81f60e70d6a1a76dbafaba0f177f58611d42cd5c54a",
+    "9b4ad7ba6e4223dde018466aec4ab946ccd6ec36294c7878f5316e169e280e75",
+    "056e51318c375252e654c99917ef53105c9d5d1d732359d4ca76db073215e11b",
+    "e25691c52de828b529f40fa0ef1522c4b8acd1ae56ada2c2303c356a3ef53084",
+    "0b20a500a44286e0284c2bd1a78f46bc09be59177ab6960bcd171e4f76df77e4",
+    "e508713f7f44b280ed1ebd0006e0b7fe70e89e4b2f05d81d14fe1d305ef5fbdd",
+    "aa87121cb3bbbc1298a04b6b20b2c60661306b5409070e062cab8cc9a685ef96",
+    "6f179f90f45ab6fdf1771058b00108a0ac4faf8a52e0c4aea268dfe266071647",
+    "44072ff7c1936ce2997c1e5e35b682049cc20313722d94db7b10bac5e515c10b",
+    "c58e5515387c810800ecfda2647bc90732b01e8e62b2633ff18079add4967267",
+    "2f2f495736036b7a6223ce92f601cfede2d5a4dc7c308d221e782eb0ed468c19"
+  ],
+  "not_opened": [
+    "d6f35cd4e0408387ff46d72b03d4793252f61e6884d023de3c97553753eec552",
+    "6fb7b83fb1e9e4305d1a031ef8caa749510b6a597cdb975f649bd3b81c905f38"
+  ],
+  "about": "5ad71515f156c53ededa85bead629dcc6d88643c7d93ded14f1fdd7a8beaceb8",
+  "statement": "Let `E′/E` be a step with character `μ` of CM fields with compatible CM types, `σ ≠ 1` in `Gal(E′/E)`, and `(f, φ)` a matching pair at level `K` for base change, `f` on `G_f(E)` and `φ` on `G_f(E′)`, with roots for the kernel of `μ` after the norm to `E`. Let `ι` include rational into finite adelic unitary points over `E′`, let `ω` be the action of `σ` on rational points over `E′`, and let base change `j` of rational points make `j`, `ω`, `ι` satisfy `IsBaseChangeMaps`. Then there are a class `Good` of rational points over `E′`, maps `A`, `B` on them, into them and into `G_f(E′)` satisfying `IsMatchingRoots`: twisted `K`-invariance of `φ`, goodness where `f` or `φ` is nonzero, compatibility with conjugation, the twisted norm through `A` and `B`, and matching of values and of `K`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "f7a3d06d5d53f46d0a35bd6513b28c64ea425f20fbe4d8c160655d9c759922a6"
+  }
+}
