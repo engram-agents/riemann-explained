@@ -34,6 +34,7 @@ def foo (longBinder : Nat) : Nat := longBinder
 structure Cited where
   q : Nat
   longField : Nat
+  weight_pos (v : Nat) : Nat
 /-- uncited doc has `valueAt a μ x`. -/
 def uncited : Nat := 0
 end New.Target
@@ -124,7 +125,7 @@ def main(real_root=None, public_repo=None, lean_repo=None):
     greek=reading("greek.md","New.Ωmega.σ in New/Ωmega.lean","`σ`"); r=run(greek,*args); ok(r.returncode==1 and "New/Ωmega.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     binders=reading("binders.md","New.Forms.existsCase","`α` `β` `γ` `δ`"); r=run(binders,*args); ok(r.returncode==1 and all("Forms.lean:%d" % n in r.stdout for n in (2,3,4,5)),(r.returncode,r.stdout,r.stderr))
     fake_binders=reading("fake-binders.md","New.Forms.existsCase","`αβ` `ε`"); r=run(fake_binders,*args); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
-    projection=reading("projection.md","New.Target.foo","`Cited.q`"); r=run(projection,*args); ok(r.returncode==1 and "New/Target.lean:5" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    projection=reading("projection.md","New.Target.foo","`Cited.q` `Cited.weight_pos`"); r=run(projection,*args); ok(r.returncode==1 and "New/Target.lean:5" in r.stdout and "New/Target.lean:7" in r.stdout,(r.returncode,r.stdout,r.stderr))
     partial_only=reading("partial-only.md","Mathlib.Foo.bar","`w`"); r=run(partial_only,*args); ok(r.returncode==0 and "PARTIAL" in r.stderr and "outside-New" in r.stderr,(r.returncode,r.stdout,r.stderr))
     partial_hit=Path(td)/"partial-hit.md"; partial_hit.write_text("## What this proof uses\n- {lean Mathlib.Foo.bar} {lean New.Target.foo}\n\n## Proof\n`q`\n",encoding="utf-8"); r=run(partial_hit,*args); ok(r.returncode==1 and "PARTIAL" in r.stderr and "New/Target.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     no=reading("no.md","New.Target.foo","no span")
