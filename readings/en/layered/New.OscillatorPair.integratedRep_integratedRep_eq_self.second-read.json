@@ -1,0 +1,36 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "7e70059e45428cac6576b2ed06c2e9cc8a25299804ee39e5b5719abbd3a656ba",
+  "steps": [
+    "f0e744b95bb94e92df2ce450b94beb1071e9511107d827f3d1ebcc3436232165",
+    "6238794c38d65da946278b3370dd8fda94da5349cc70da7c7ac4566636a95ba0",
+    "147ebe9d62e5d8d23373450acdcf453be37e76adc21e0b281f104c1e89ef97b1"
+  ],
+  "uses": [
+    "d6e50e2a3477fa37e90dfc7149d7fa85b2b3fd2f76d3f7936135ca498f797d5b",
+    "a4e6d4364d69f386b8aab653a723b3a69c17aee5620e7f0d801f959b5d5fb338",
+    "e59e967a1e4d9e96f55e0c6732141a401795750d2c66467c47ce05d7e5a23d54",
+    "8a25057065c922b4b49a80bc24f07ec0823dec5adec477391fb55b50104cb69d",
+    "5e4cfb7c0decae0d99bd01c522419c1b59a79eed0948e591a4d2d854d13d07de",
+    "b00d63dd21a0ad0ee5db52927450bfb98a4a12ef411639cbeac772dc60faf0fd",
+    "1f48436af10cb30d29534143d32a77f0bdd19acbaa4f15dcc2c4b483765f5dc3",
+    "b965b269fab02f13fce773652258acc91cb18d6f54b676ff8ba1a97d4a46e461",
+    "e8fe13242afc869d8230dc41254578725991dc4b9103941ae567dc4fb3ccfeb5",
+    "a146f5aa7975765931d7d9883f3d78986f52480b383d3df1af648fe189300469",
+    "2bd2b941abc3def71f1fd32cac39125af18cfadeeed914f499cb57e01fb82591",
+    "8d0cd77396810c732a4d95e6eac47067242cbd43f64a2ce437abbb5a0a9458a1",
+    "1db8fecbdf96249bdfbbeda8a973bd5ab55c668165cc6a3d51ed448a2bfac817"
+  ],
+  "not_opened": [
+    "e98221589f5b1e8266d3708ae8617edc03e87ea4f2b76caac4f6c811e5aa980d"
+  ],
+  "about": "79a3acf80c6c4cdf9e49c1d475cb8a8fccbbf31da91d8b4bb09f9d16fe38909f",
+  "statement": "Let `T` be dual pair data with nonempty rows `n` and columns `n′`, on the Fock space of variables `ι`, let `π` and `π′` be an oscillator pair for `T` (commuting representations of `U(ε)` and `U(ε′)`), and let `Φ` be a joint harmonic for `T` with row parameter `l` and column parameter `l′`. Let `f` be a function on `U(ε′)` with `g ↦ f(g) ‖g‖^|ι|` integrable and `∫ f(y) dsKernel l′(y⁻¹ g) dy = dsKernel l′(g)` for all `g`. Then `π′(f)` fixes `π(dsKernel l) Φ`, where `π(F) = ∫ F(g) π(g) dg` and `dsKernel l` is the discrete-series kernel of `l`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "68b8bd8e78fafcfc535a62a96bcccd404765fe9e2197956a2e6513e34e4d7f30"
+  }
+}
