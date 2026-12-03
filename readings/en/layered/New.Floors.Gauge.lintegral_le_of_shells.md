@@ -12,11 +12,11 @@
 3. On each `S_i`, which lies in the positions (4.7.311), `f(g)² ≤ (V min(1, ε)^s)² P(g)`. For `ε < 1` the hypothesis gives it; for `ε ≥ 1` the minimum is `1`, and `f ≤ Φ` with 4.7.295 at that position gives it. {lean lines 256-265}
 4. So 4.7.315, with `η = min(1, ε)` and `h = 2^i`, bounds `H` times the integral of `f` over `S_i` by `2^(−i) B`. {lean lines 266-266}
 5. The `S_i` cover the support of `f`, so the integral of `f` is at most the sum over `i` of its integrals over `S_i`, and by step 4 `H` times it is at most the sum of the `2^(−i) B`. {lean lines 267-272}
-6. By step 1 that sum is at most `2B`, and `2 ≤ Λ ≤ Λ^(10⁸ n⁴)`. {lean lines 273-276}
+6. By step 1 that sum is at most `2B`, and `2 ≤ Λ ≤ Λ^(10⁸ n⁴)`, as `Λ ≥ 1` and `n ≥ 1`. {lean lines 273-276}
 7. `Λ^(10⁸ n⁴) B` is the bound claimed, as `10⁸ + 3·10⁸ = 4·10⁸`. {lean lines 277-279}
 
 ## About this proof
-The integral of `f` is cut into shells of heights `2^i`. The one-shell bound 4.7.315 gives the `i`-th shell a share `2^(−i)` of one bound `B`, so the shells sum to at most `2B`, and the factor `2` is absorbed into a power of `Λ`. The case split on `ε` supplies 4.7.315's gain hypothesis: below `1` it is assumed, and at `1` or more it is the no-gain bound 4.7.295. Its users 4.7.403 and 4.7.537 apply it at the real and at the finite places, after building the shells there.
+The integral of `f` is cut into shells of heights `2^i`. The one-shell bound 4.7.315 gives the `i`-th shell a share `2^(−i)` of one bound `B`, so the shells sum to at most `2B`, and the factor `2` is absorbed into a power of `Λ`. The case split on `ε` supplies 4.7.315's gain hypothesis: below `1` it is assumed, and at `1` or more it is the no-gain bound 4.7.295. Its users 4.7.403 and 4.7.537 apply it at the place `ℂ` (the Lean calls it a real place) and at the finite places, after building the shells there.
 
 ## Not opened
 - The proofs of 4.7.295, 4.7.311 and 4.7.315.
