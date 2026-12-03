@@ -34,10 +34,10 @@
     "3bf7caa53ef59e207261c594cb95b0167ae21e7accc1f0a5794847c3f7c13a47"
   ],
   "about": "19304da6c2748a7cce41a9e74c5e8f3f5bc76101901cc523b375f2ab08d293c9",
-  "statement": "Let `E` be a CM field, `ℓ` a prime, `O` a coefficient ring, `T` a Selmer datum over `O` with number `β_T`. Let `Q` be a set of tied primes with first prime `P₀`, characters `λ_𝔮` to `ℤ/ℓ^L` and slopes for the index `i` of `T`. For naturals `μ`, `L ≠ 0`, `s₀` and a rational `0 ≤ δ ≤ 1` with `2 rank(T) #Q ≤ s₀` and `μ ≤ L δ`, let the elements with a property `V_i` act trivially on `T` mod `ℓ^μ`. If the Selmer group of `T` mod `ℓ^μ` tied at the primes of `Q` other than `P₀` has length over `O` at most `β_T`, then some `P` over `O` in variables `X_𝔮` bounds the length of the Selmer module mod `ℓ^μ` of the twists by the `λ_𝔮` at all points, and `v(P(ξ)) ≤ β_T v(ϖ) + s₀ δ` at a point `ξ` over `ℤ̄_ℓ` whose coordinates have valuation at least `δ`. Here `v(ℓ) = 1` and `ϖ` is a uniformiser of `O`.",
+  "statement": "Let `E` be a CM field, `ℓ` a prime, `O` a coefficient ring, `T` a Selmer datum over `O` with number `β_T`. Let `Q` be a set of tied primes for `V` with first prime `P₀`, characters `λ_𝔮` to `ℤ/ℓ^L` and slopes for the index `i` of `T`. For naturals `μ`, `L ≠ 0`, `s₀` and a rational `0 ≤ δ ≤ 1` with `2 rank(T) #Q ≤ s₀` and `μ ≤ L δ`, let the elements with `V_i` act trivially on `T` mod `ℓ^μ`. If the Selmer group of `T` mod `ℓ^μ` tied at the primes of `Q` other than `P₀` has length over `O` at most `β_T`, then some `P` over `O` in variables `X_𝔮` bounds the length of the Selmer module mod `ℓ^μ` of the twists by the `λ_𝔮` at all points, and `v(P(ξ)) ≤ β_T v(ϖ) + s₀ δ` at a point `ξ` over `ℤ̄_ℓ` whose coordinates have valuation at least `δ`. Here `v(ℓ) = 1` and `ϖ` is a uniformiser of `O`.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-03",
-    "sha256": "3a13af79349c018c440cd65b46042eb0dc428f368e52c001bc126daa4e6a42ff"
+    "sha256": "766035c0ef96b37d4267ce2461ebc21bf352257d2efe96d7b80f6b51ce6c9f4f"
   }
 }
