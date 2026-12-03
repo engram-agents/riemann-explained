@@ -13,12 +13,12 @@
 ## Proof
 1. Write the rank as `2k`, so that `k = card n / 2`. {lean lines 582-582}
 2. By 6.4.53 the product of the `q_w − 1` over the chosen places is `I`. {lean lines 583-584}
-3. The character of the descent pair is `μ υ^k`, so the vacuum sum in rank one and 6.4.62 give `V = L(k)/Z(k)` times the product of the `(1 − q_w^(−2k))⁻¹` over the places of `X`, with `L = L^D` for the character `μ` and the places of `X`. {lean lines 585-590}
+3. The character of the descent pair is `μ υ^k`, so the vacuum sum in rank one and 6.4.62 give `V = L(k)/Z(k)` times the product of the `(1 − q_w^(−2k))⁻¹` over the places of `X`, with `L = L^D` the `L`-function of `μ⁻¹` without the factors at the places of `X` and their conjugates. {lean lines 585-590}
 4. `C ≠ 0`, as the volumes are not `0` and `Z(k) ≠ 0` (6.4.61). {lean lines 591-591}
-5. By 6.4.45, `‖Φ‖² = I² ‖Θ_W 1‖²`. The inner product formula (the rank `2k` is more than `2`), step 3, step 2 and the level factors (6.4.58) turn this into `I` times the two volumes divided by `Z(k)`, times `h_λ`, `m_λ`, `L(k)` and `R^(2k − 1)`. {lean lines 592-596}
+5. By 6.4.45, `‖Φ‖² = I² ‖Θ_W 1‖²`. The inner product formula (`2k > 2`), step 3, step 2 and the level factors (6.4.58) turn this, after clearing the denominators `I` and `Z(k)`, into `I` times the two volumes divided by `Z(k)`, times `h_λ`, `m_λ`, `L(k)` and `R^(2k − 1)`. {lean lines 592-596}
 
 ## About this proof
-This computes the squared norm of the simplest lift exactly: the theta lift of the constant `1` from `U(1)` to the definite `U(n)`. The inner product formula gives it as a product of volumes, data of the weight, local factors at the places of `X` and an Euler product of vacuum coefficients. The Euler product is `L(k)/Z(k)`, an `L`-value over a zeta value, once the factors at the places of `X` are taken out, and those factors, with the local factors, collapse to the power `R^(2k − 1)` of the norms of the twist places. What is left is an `L`-value times explicit numbers, with a constant `C` that does not depend on `X`'s places. Of its users, 6.4.64 turns it into one constant times an `L`-value times `R^(2k − 1)` for every twist, and 6.4.115 takes its logarithm when there are no twist places.
+This computes the squared norm of the simplest lift exactly: the theta lift of the constant `1` from `U(1)` to the definite `U(n)`. The inner product formula gives it as a product of volumes, data of the weight, local factors at the places of `X` and an Euler product of vacuum coefficients. The Euler product is `L(k)/Z(k)`, an `L`-value over the Euler product `Z(k)` of the signs, once the factors at the places of `X` are taken out, and those factors, with the local factors, collapse to the power `R^(2k − 1)` of the norms of the twist places. What is left is an `L`-value times explicit numbers, with a constant `C` that does not depend on `X`'s places. Of its users, 6.4.64 turns it into one constant times an `L`-value times `R^(2k − 1)` for every twist, and 6.4.115 takes its logarithm when there are no twist places.
 
 ## Not opened
 - The proofs of 6.4.45, 6.4.53, 6.4.58, 6.4.60, 6.4.61 and 6.4.62, and of the vacuum sum in rank one.
