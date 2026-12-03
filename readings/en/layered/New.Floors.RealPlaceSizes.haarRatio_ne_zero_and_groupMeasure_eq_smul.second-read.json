@@ -1,0 +1,37 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "8f8ab13a145b448ccaf173ea4c00d4e0f1c4af0188551b94174fd4cdb53c392c",
+  "steps": [
+    "42a2721a2e58c9aa601c7ed114e24495d8b605ccb0757aa8ef8aaa1733a10659",
+    "57b2006b493d0e5f21550bcf509e9d690a3eaa151bda9db881db29b0fe2e04da",
+    "c257d40f8c877248318c42619494e85882d87e96751e1a4b3dd086f4ec4f8656",
+    "24ffdf998e278c7b2ab1e1835fa54258b22d61579be65f6f51f3af241677238a",
+    "50510de6b2331780251867d8ab07fe613a4e91f11a576e2d036573f268cd2dc4",
+    "c6cd9b5634dc714a37d414efd0cc0d88551f9768de48a730a96e342df41a8f9b"
+  ],
+  "uses": [
+    "9845b55dc727a9374487f0aae242c5858f70c7ded7c55a5e1c67e45f568db73b",
+    "8fe067e6dc500e74b5e5ceda8663607563b2dc6bda63578389532e2fa549a83c",
+    "e025bc107f71c4c483fc455039e9881fefab7967e63afc6e55680aaad8a86674",
+    "0b403c01e0d0621fd5716f84e7c8c3883ca7b6e427f2b42240f259a29ed5f853",
+    "d9e7db9caa75b5cd085f81b6dc9ce8cd0d05a56307f153d1f2afcdc1ddd8c2e0",
+    "2ea1cfd3a430eee68c7a39ff86429a251bf29522d062d9f6ef3b2d63c1b19c58",
+    "765d026891276b4b59a3fae66054af7b29430d5b77d3a4cfcfeeb44b1914c516",
+    "2c7e3165b948fc87513b97c92a053c8cca528279bd4ebe10f95dfdc3335f7f9f",
+    "e5eced1a00b3a7ca27778abe5a7199b4a28c3b0ed643955be0ae511763434d46",
+    "8e7178b270fd8c78126acc7d3437c7d113d2be5177b7996c34b4ee985dc5a3c1"
+  ],
+  "not_opened": [
+    "1729971b35f7277559750a14d75052592dd5b51ef50c8d77cd0e5baab278854a",
+    "a2a5fb8da6173f65f445f7b0e933a4d2752c5f8775f53f0c5dcd1481ec09b7cf"
+  ],
+  "about": "8fa8d4520b77e4957aee1d45f3f2737373c45b206d5aec9900b26959c5e3d8f9",
+  "statement": "Let `𝔰` be a shape with `ϱ` hyperbolic planes, `n = ϱ + 1`, `r` the rank of the whole space, `G₁` its unitary group, `𝖴` its Bessel unipotent group, and `|X₀|` the rank of the positive summand `X₀`, and `volU(j)` the volume of the unitary group `U(j)`; let a box radius `ρ`, an exponent `s` and a base `b` satisfy `ρ = b^(6n+2)`, `8r ≤ ρ`, `|X₀| = s + 3n + 6`, `10⁹n³ < s`, `n⁷ ≤ |X₀|`, `10⁸ ≤ ϱ` and `2 ≤ b`. Let `𝖬` be `groupMeasure` of the place datum at `ℂ` and `c = haarRatio`. Then `c` is neither `0` nor `∞`; `𝖬` is `c` times the Haar measure of `G₁`; for every measurable `f : G₁ → [0, ∞]` with `f(u g) = f(g)` for `u ∈ 𝖴`, the integral of `f` against `quotientMeasureFrom 0` is `c` times its integral over `𝖴\\G₁` (`besselQuotMeasure`); and `(volU(|X₀|)/volU(r)) · c ≤ 1`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "44429775cb8fffafe54cb2f7c2ab89139c353a4b78b4cfe8598d2892889da70b"
+  }
+}
