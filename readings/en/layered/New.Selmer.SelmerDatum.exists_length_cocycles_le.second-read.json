@@ -1,0 +1,39 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "409743befe1bd54034c29b34f8c0a583a4fa0e5bfa6a3209e1b842e2bc4e7135",
+  "steps": [
+    "8ce00d5b22fba08ac2a78b33d44d833524e1fa4e97db4f837a78745ed8ef80b0",
+    "1cc4253e4bad98f7633f2f71a2ec798763db3c77bc52bafdefafc8ec7b13137b",
+    "a1bb3b99242b4239dbaeaac0fc4e85a0daf519fc8bc5b6f1bca7c7d04175d889",
+    "6b151f19352db386a4e4d8b56e06666898225f35dd740ab8e40333806d986951",
+    "ad4d3138baef71ff718c12de26910f15d69e1fb7cd71026b95a0906ab858f3c0",
+    "af3426b29c4852c4e01c90321a5eaa376d74322954a4173b0c17eab1f6d153ac"
+  ],
+  "uses": [
+    "4e6d837d81a596e9fe26c1c339a709b946b0342fb69729a03e6bb10cca2c6d25",
+    "97427f7b355d14fc5cd810a855fd41b9f125db95be29cd573ddd20e816cd69b3",
+    "72d097922986c9ec9f1e1680267643498f7df10af20e1b540825fe5beaa73ac5",
+    "5622ecb544f22526ecaa812ff4508c62b516d8b9b05c34cec1750a8f8f903250",
+    "c38e53516f83ae66f441094bfeec354198ec2872587d37bb1a1f0b6fc2056710",
+    "6818d1c028847cdec3740d91aaacab99b759e40ea79d8a2f4d9e2d839b1ed577",
+    "5cd74a68ce073f00c9bd0de8941d9f334cf7556e08aebd5adfe8499ad63eaca7",
+    "b337327b4a83f2d6d0b3920eccaf602ea62b7a905f575339d4bfa9bf4c8e364a",
+    "6e01a2a30fea036e2202ff8d08b2577c15e43919398836a78260e7a85c5861a3",
+    "96d8aafe98e7847c325c3327d835b6ae2a506db0b639fc6a768c6ad2bd941272",
+    "602513d869b0ae39ae33e89d6681c31c2a74fa15318f7fe9f1324cb2892f75b8",
+    "c09ddfab6cb5fa653546c15956d1144e39de146f88c73594369f7a5250cc7aed"
+  ],
+  "not_opened": [
+    "e9f19db306b6ac62e75239b4d11f866b34345e8232598fd19623e85ec159321d",
+    "a3e4c391e67e2ebf849856f6c46ab8509b5310c3a5c69f8a9415edaf5a78c948"
+  ],
+  "about": "e0503fd8d4b827eaf721f5b7f4562a2824f945244881fc20c61584d10de81269",
+  "statement": "Let `T` be a Selmer datum over `O` with places `S`, coordinates `n` and index `i`, over a CM field `E` and a prime `ℓ`, `O` the integers of a finite extension of `ℚ_ℓ`. Let `Q` be tied primes for `S₀`, `V`, `W`, `L` with first prime `P₀` and data `ξ`, `V_i(g)` iff `g` acts trivially on `T` mod `ℓ^μ`, `μ < L`, `q ∣ ℓ^μ`, and `A_v` a place over each finite `v`. With `S′ = S ∪ I ∪ Ī` (`I = Q \\ {P₀}`), `f` the number of infinite places and `Λ_v` restrictions at `A_v` of cocycles obeying `T`'s local conditions and `Q`'s ties, some finite set `R` of primes has `len Z(∅) + (#S′ + f) len (O/q)^n ≤ len Sel* + len (O/q)^n + Σ_{v ∈ S′} len Λ_v` (`O`-lengths), `Z(∅)` the `(O/q)^n`-valued cocycles unramified outside `S′` restricting into `Λ_v`, and `Sel*` the dual Selmer relations off `R \\ {P₀, P̄₀}`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "108318fa51585ff4dab1fd970adbe0ae40e174b6478710d590b9d74d19ec2508"
+  }
+}

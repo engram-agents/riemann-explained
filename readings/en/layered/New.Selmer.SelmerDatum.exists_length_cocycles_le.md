@@ -1,0 +1,28 @@
+## What this proof uses
+- Standing assumptions: a CM field `E` and `Gal(ℚ̄/E)`; a prime `ℓ` and the ring `O` of integers of a finite extension of `ℚ_ℓ`; a Selmer datum `T` over `O` with places `S`, coordinates indexed by `n`, an element `γ_*` and an index `i`. {lean New.Selmer.SelmerDatum.exists_length_cocycles_le} {lean New.Selmer.SelmerDatum}
+- The hypotheses: `Q` is a set of tied primes for `S₀`, `V`, `W` and `L` with first prime `P₀` and data `ξ`; `V_i(g)` holds exactly when `g` acts trivially on `T` modulo `ℓ^μ`; `μ < L`; `q ∣ ℓ^μ`; `A_v` is a place of `ℚ̄` over each finite place `v` of `E`. {lean New.Selmer.IsTiedPrimes}
+- Counts: `len` is the length of an `O`-module, in `ℕ ∪ {∞}`; `S′` is `S ∪ I ∪ Ī` for `I = Q \ {P₀}` and `Ī` its conjugate, `f` the number of infinite places of `E`, `k = #S′ + f`, and `‖v‖` the absolute norm of a prime `v`. {lean New.Selmer.unionWithConj} {lean New.Core.numInfPlaces} {lean New.FinPlace.q}
+- The setting (7.4.81): the module `(O/q)^n` (7.4.70), the primes `S′` with the places `A_v`, the subgroup `U` acting trivially on `T` modulo `ℓ^μ` and on the `ℓ^L`-th roots of unity (7.4.71), and at `v ∈ S′` the allowed module `Λ_v`. {lean New.Selmer.SelmerDatum.tiedSetting} {lean New.Selmer.SelmerDatum.reductionModule} {lean New.Selmer.SelmerDatum.reductionKer} {lean New.QuotSpan}
+- The allowed module `Λ_v`: the restrictions to the decomposition group at `A_v` of the cocycles that obey the local conditions of `T` and the ties of `Q`; `Λ_v ∩ Z¹_v` is its part of local cocycles. {lean New.Selmer.localCocycles} {lean New.RelationSetting.localCocycles}
+- Cocycles and relations: `Z(∅)` is the module of cocycles with values in `(O/q)^n`, unramified outside `S′`, whose restriction at each `A_v` lies in `Λ_v`. Relations off `R` are equivariant maps from `U` to the character module, unramified outside `R`; `Sel*` (7.4.84) is the module of relations off `R \ {P₀, P̄₀}`. {lean New.RelationSetting.cocycles} {lean New.RelationSetting.relations} {lean New.Selmer.SelmerDatum.dualSelmer}
+- Greenberg–Wiles: for a setting over a totally complex field with a finite module `B` killed by `ℓ^r`, `r ≠ 0`, and `σ` fixing the `ℓ`-power roots of unity, central modulo `U` and fixing no nonzero element: if `p` can be avoided, some finite `R ⊇ S′`, none of its primes dividing `p`, has `#Z(∅) · #B^(#S′ + f) ≤ #(relations off R) · #B · ∏_{v ∈ S′} #(Λ_v ∩ Z¹_v)`. {lean New.RelationSetting.exists_card_cocycles_le}
+- Avoiding (7.4.83): `‖P₀‖` can be avoided in the setting: it is prime to `ℓ^L`, no prime of `S′` divides it, and the inertia groups above its primes lie in `U`. {lean New.Selmer.SelmerDatum.tiedSetting_avoids} {lean New.RelationSetting.Avoids}
+- The element `γ_*`: the cyclotomic character is `1` at it (7.4.47); its commutators `[g, γ_*]` lie in a group (7.4.48, 7.4.49) that lies in `U` (7.4.74); and `b ↦ γ_* b − b` is bijective (7.4.57). {lean New.Selmer.SelmerDatum.cyclotomicChar_γ} {lean New.Selmer.SelmerDatum.sahGroup} {lean New.Selmer.SelmerDatum.commutator_γ_mem} {lean New.Selmer.SelmerDatum.mem_reductionKer_of_mem_sahGroup} {lean New.Selmer.SelmerDatum.bijective_γ_smul_sub}
+- Finiteness: for a finite module and a finite set of primes, only finitely many continuous cocycles vanish on the inertia groups above the primes outside it. {lean New.selmerZ1.finite_unramified_cocycles}
+- Lengths: if `X` is finite and `#X ≤ #Y`, then `len X ≤ len Y`; length is monotone on submodules. {lean New.length_le_of_card_le} {lean New.length_mono}
+- Norms: `‖v‖ > 1`, `v` divides `‖v‖`, and `v̄` divides a number exactly when `v` does. {lean New.FinPlace.one_lt_q} {lean New.star_mem_placesDividing}
+
+## Proof
+1. `q ≠ 0`, as it divides `ℓ^μ`. Work in the setting for `A`, whose module `(O/q)^n` is killed by `ℓ^L`, with `k = #S′ + f`. {lean lines 373-375}
+2. `γ_*` serves as `σ`: its commutators lie in `U` (7.4.49, 7.4.74), and it fixes no nonzero `b`, as `b ↦ γ_* b − b` is injective (7.4.57). {lean lines 376-382}
+3. As `‖P₀‖ > 1`, it can be avoided (7.4.83), and `L ≠ 0`, so Greenberg–Wiles with `γ_*` (7.4.47) gives a finite `R`, none of whose primes divides `‖P₀‖`, with `#Z(∅) · (#(O/q)^n)^k ≤ #(relations off R) · #(O/q)^n · ∏_{v ∈ S′} #(Λ_v ∩ Z¹_v)`. {lean lines 383-389}
+4. `P₀` and `P̄₀` divide `‖P₀‖`, so neither is in `R`; then `R \ {P₀, P̄₀} = R`, and `Sel*` is the module of relations off `R`. {lean lines 390-395}
+5. The inequality compares the orders of `Z(∅) × ((O/q)^n)^k` and of `(relations off R) × (O/q)^n × ∏_{v ∈ S′} (Λ_v ∩ Z¹_v)`. `Z(∅)` is finite, as its cocycles are unramified outside `S′`. {lean lines 396-404}
+6. Lengths add on products, so this gives the bound with `len (Λ_v ∩ Z¹_v)` in place of `len Λ_v`, and each of these is at most `len Λ_v`. {lean lines 405-413}
+
+## About this proof
+This turns the Greenberg–Wiles lower bound, an inequality of orders, into one of lengths for the tied setting. The element `γ_*` of the datum plays the role of `σ`: it acts by a scalar `ζ_*` with `ζ_* − 1` a unit, so it fixes no nonzero vector, and it commutes with everything modulo `U`. The dual Selmer module is taken off `R \ {P₀, P̄₀}`; since `R` avoids the norm of `P₀`, removing `P₀` and `P̄₀` changes nothing. The local terms are stated for `Λ_v`, not for its part of local cocycles, so the last step only weakens the bound. Its user is 7.4.91, which bounds the tied Selmer group by the dual Selmer group plus the places term.
+
+## Not opened
+- The proofs of the Greenberg–Wiles inequality, of avoiding `‖P₀‖`, of finiteness and of the facts about `γ_*`.
+- The definitions of tied primes, of the relations and of the setting, beyond the words above.
