@@ -1,0 +1,38 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "993c897c99be81a0973455a19d13a975e3de5d03a2963c24ae2e0c8eaf43b759",
+  "steps": [
+    "5a971405990889bcde63f3440f9eba6ec99e6593e7220fe257c373b9a1287f0c",
+    "e5e622ddf8d552daeac411b1d61434c678699f1f0aa64135961aa47cc82d6b28",
+    "535b6b8b0fa4dc3cfabc86925880a5d7889ac6889f699aeacedffec0e05dbf8c",
+    "66ae81d6c2e20a242c92e3c1dc655c961fe83ed3b54e362aec17988aa9fe9e15",
+    "9202e359a3101ad304e47f47f8e487368e35ab5e79766c0a84f5e21a2bde06ec"
+  ],
+  "uses": [
+    "a0a7f397c3cfc6e4e70901f8e314a407fc9b54d891268db591cf48c2003592ca",
+    "0011d48bc7023ccd754fbb0795fb2bfdc2f737420f42b8e0fd77b59118ad4170",
+    "fb219936d61543717188183cc8d531ef98e5eea9e87b94a13714ce26927aadb7",
+    "cad71fa67f4c3a0b3ce68119a899bcac02e2b93036b6e05ab9e61c1ad0ed80d6",
+    "a5c41cb2de72330cc533678dfec9b1b23f17ef2b0e0906c045159a1e944b81b3",
+    "0a31fdfd912b9ee6ee5b25ade29e283dcfba20872c61b647f4dd5556c04c8387",
+    "4943865841106a2194f8472c6ab467cae5650de59044e4d3d5a709894ed3dfa8",
+    "dbe999859b71a4039f90b41bcc2ad0dba0e41c603bd2792b4ae2565ef6d82920",
+    "5b0d9216de9f159bf214aa7f9591d5eaa44322220d20604a42f272cf1999031f",
+    "235e8609183ae6f0184b5a87167bd5fdd0adbbf1ea1fd0b79c11a0290f3361d4",
+    "2ce1e4bd45c814d89d6956db36f80b50bc3ded3293a683164d1bf2ffaf7ad678",
+    "eb5bf7fe978e81883a562bb90f2688394305ae8aba8871cd8c10a30f4b84f4f4"
+  ],
+  "not_opened": [
+    "4f02aa19363e2f7f7f5dab52b29094b07723a00db4d0de17ac0ad1b319bd07b4",
+    "770f1726129c5e8ba9ff773654f4ee805914fa2a1c597550286852c16104389e"
+  ],
+  "about": "3fb41be8996063175615673741f9014430c6c5871d26829cb837b4dcb9307c9d",
+  "statement": "Let `A′, A, U₁, U₂` be spaces over a CM field `E` with splitting character `υ` on `[U(1)]`, `A` of rank `|A′| + 2h`, `σ` matching indices of `A′ ⊕ A` and `W = U₁ ⊕ U₂` of rank `w`, and `ν_i` tame of weight `μ` for `(𝔪_i, χ_i)`, under a square's sign conditions (5.3.236). Let `φ` be an edge family on `(U₁, A), (A′, U₂)` at `¬ε`, `ω` one on `(U₂, A), (A′, U₁)` at `ε` with `φ`'s types, with `φ_i(p) ω_i(p′) = ν_i⁻¹ υ^(w/2)` if `|p| + |p′| = w`. Let `Θ_i(X)`, `Θ′_i(Y)` be the composite lifts by both `φ_i` and `ω_i`, through `A`, `A′` on blocks of `X`, `Y`. Then for some `C`, `ξ` and each `i` a `c ≠ 0` with `‖c‖² = C L_*(h)` for `ν_i`, `l(Θ_i(X) f)` and `l(Θ′_i(Y) f)` satisfy the square law for `σ`, `χ_i` with constant `ξ / c`, for `f` on `U₁` and functionals `l` on `U₂` of `φ`'s types at `¬ε`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "6255318052a83c604c5ef4837e8b0bcfa13c8f20d7de55811bf7f21e6832a601"
+  }
+}
