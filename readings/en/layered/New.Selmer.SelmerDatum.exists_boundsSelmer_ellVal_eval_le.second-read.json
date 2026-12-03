@@ -14,14 +14,14 @@
     "32d9a6475152ca509f283392f148224f2e6f9068ce03ba784c8559645a139d15"
   ],
   "uses": [
-    "b2e34b3fbe763658614a2471856f0acf61b6ba94973c6f746577de9df70e86c8",
-    "86676e16392918d66f40df1f1d35107f9340de9783d26e1821df11079e68d495",
+    "a081c1fc3d5ef85ae8ae127f83aeede5491de93ca5aeaf1f61cd1f0dfc525624",
+    "4a7f1efeb8777513f82bcc4feb0a984e5b2f29c882f57ec184ce58eb7daefb8d",
     "45fd4cab5d5bc41a93d2e8e40f94f14a15fea2a13d8ea3f460e55e1519fb9374",
     "36871cb9ba86bce6ae9202a3b417a3a71dab952dc6453518404b51e58267d835",
     "0219b09841ad62727297335f212adb03ce66ddedcdc389ae1f3e1cf1cefa9b0c",
     "edc342f38652a002105e1fa0d7a2836278679bd206492c096875860315da65ca",
     "bfa81580f75b45820cda72f6764f06395069828e42a45bd5660a0b80f44c828a",
-    "ef9604fcfc36d8e854d4aa46a81060ab575afa4dcc76fa247df0f936baf8c351",
+    "8d384dad5e83e7148dd6cd72c208658846bbcea350411869659fe8cd749cf96a",
     "002c1790ae5e2b05682c253da5ad9168251420ce3908edd267554ad98cd59850",
     "fa0769f7f34d8918d8ac6bf0a815750d6b504fa94326977b6045df0278626c7b",
     "bfb202cc17954f2bbd296e4b6ccbf1dbf297d40ee0aad15d5640a85e74c29e19",
@@ -33,11 +33,11 @@
     "279c5762a2d93b2641ee87baad9c0cad001898d2038259bf1c0c5f1999d7f8df",
     "3bf7caa53ef59e207261c594cb95b0167ae21e7accc1f0a5794847c3f7c13a47"
   ],
-  "about": "41140aec2c04226e1fbde233670c09afa642cd7995c3aadd03fd691225e6f8ed",
-  "statement": "Let `E` be a CM field, `ℓ` a prime, `O` a coefficient ring and `T` a Selmer datum over `O` with number `β_T`. Let `Q` be a set of tied primes with first prime `P₀`, giving each `𝔮 ∈ Q` a character `λ_𝔮` to `ℤ/ℓ^L` and a slope for the index `i` of `T`. Let the elements with the property `V_i` act trivially on `T` modulo `ℓ^μ`, and let `L ≠ 0`, `2 rank(T) #Q ≤ s₀`, `δ ≤ 1` and `μ ≤ L δ`. If the Selmer group of `T` modulo `ℓ^μ` tied at the primes of `Q` other than `P₀` has length at most `β_T`, then some polynomial `P` over `O` in variables `X_𝔮` bounds the length of the Selmer module modulo `ℓ^μ` of the twists by the `λ_𝔮` at all points, and `v(P(ξ)) ≤ β_T v(ϖ) + s₀ δ` at a point `ξ` over `ℤ̄_ℓ` whose coordinates have valuation at least `δ`. Here `v(ℓ) = 1` and `ϖ` is a uniformiser of `O`.",
+  "about": "19304da6c2748a7cce41a9e74c5e8f3f5bc76101901cc523b375f2ab08d293c9",
+  "statement": "Let `E` be a CM field, `ℓ` a prime, `O` a coefficient ring, `T` a Selmer datum over `O` with number `β_T`. Let `Q` be a set of tied primes with first prime `P₀`, characters `λ_𝔮` to `ℤ/ℓ^L` and slopes for the index `i` of `T`. For naturals `μ`, `L ≠ 0`, `s₀` and a rational `0 ≤ δ ≤ 1` with `2 rank(T) #Q ≤ s₀` and `μ ≤ L δ`, let the elements with a property `V_i` act trivially on `T` mod `ℓ^μ`. If the Selmer group of `T` mod `ℓ^μ` tied at the primes of `Q` other than `P₀` has length over `O` at most `β_T`, then some `P` over `O` in variables `X_𝔮` bounds the length of the Selmer module mod `ℓ^μ` of the twists by the `λ_𝔮` at all points, and `v(P(ξ)) ≤ β_T v(ϖ) + s₀ δ` at a point `ξ` over `ℤ̄_ℓ` whose coordinates have valuation at least `δ`. Here `v(ℓ) = 1` and `ϖ` is a uniformiser of `O`.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-03",
-    "sha256": "d9d112655bc9352f4c3c63209fe63943b8d0097abdf881b1cbf1e1bdf1999d5b"
+    "sha256": "3a13af79349c018c440cd65b46042eb0dc428f368e52c001bc126daa4e6a42ff"
   }
 }
