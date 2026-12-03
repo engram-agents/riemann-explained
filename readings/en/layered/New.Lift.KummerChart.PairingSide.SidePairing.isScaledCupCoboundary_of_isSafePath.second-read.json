@@ -1,0 +1,38 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "63791b29f9d1f5523b714c2e0e7bf5d39dec4a3137cb0117d10706f36fa47b20",
+  "steps": [
+    "c1d0ce65c47066fd1d1f95dd6d5789670a5dcf052bd9358a61acabe31578e7ed",
+    "18f562ea83cb8110adcafbc17c9f84bea685b6a61287904d808d0a0577c83c11",
+    "127c37b9488d24d6c4e1ef85f13ea8011ed96368ba3a92c4186a9a9fcb68d36a",
+    "6c75f60020e1ca18973a68c2b3ae0734da34a3d454fe7a2b56e18eb529a0fc05"
+  ],
+  "uses": [
+    "f6e52ee5c6b1c9fd42d7a00dbb5476cc5b0bfb450abb4c1ca999292e53d5625d",
+    "db10d65963bd6c0a813aa4915691057f92316ea0d2ba6dc0bb8d41b5f8afdb5c",
+    "8d9353796016b0a9be743069a2c1ca6bd7f692842f3d757651ddd8e8adc7933e",
+    "2636850414dcc93b7ee77528b1f4a0bce4ebdbef661d15b0d40a9f42b5469bc0",
+    "0a160a20f6f8d4953ce5468e389a965afb5c0afb1b077174a4ef8fd89e395e1e",
+    "184c1dfed45f08030f65474d6af0a95b2427111b528ee3718d76a46371a7407d",
+    "f7d8f8914f5e6b80c949090370bb37761e5a2ddccbfba8de7af6becdd3daadb7",
+    "1b86ba97646c0567058ccb9138e610efe29945accc30275520b0ad9c022daccb",
+    "46fd04e1ce4236153b67fa6b331fb55f5ed1a0c0974cb41e28b7a35c08608995",
+    "eafb193e4b771044bdfe6cabd8360ff2c445915f6c19bf41a60bf81188d38a79",
+    "f7d30317857d576f41d517e39a25fdefaba6c3a9ec597af88a2ac7bdaf45ef1b",
+    "3bf0a064a50d38b181bf8766f34f066f61abf136220acc7d5d7ddb0c1964142c"
+  ],
+  "not_opened": [
+    "34913173906bd92dbae087ef2c410880125a4173955bb023bcfb346f4425e246",
+    "61439231ba2e95bb95f8350b70e95ea225de40520cd0b4c8a6e925ce4433771c",
+    "c9684b8a25b177ea03ccd8388bb71eb9f75e45e218a4c79036f2cffdd47bf74e"
+  ],
+  "about": "0db4ed05f9e839c2619360ccc81b1787e1b11ac08a2650f3b5fddb7afa5cebe3",
+  "statement": "Let `ℓ` be a prime and `Γ` a group over `G_ℓ` with a Kummer chart, subgroup `Γ′` and Frobenius `φ`. Let `S`, `S′` be sides paired by `P`, with `c`, `c′` in their lattices `C`, `C′`; a pair is safe if `ℓ^m` times its pairing lies in the image of `W(𝔪^♭)`. At each letter `i` let `y i`, `w i`, `v i` lie over `ℓ^b c` and `y′ i`, `w′ i`, `v′ i` over `ℓ^b′ c′`, and let `φ` send `Σ v i`, `Σ v′ i` to `Σ y i`, `Σ y′ i`. Suppose moving the second side by `γv′ i − v′ i` with `v i` at rest is safe for all `γ` in `Γ′`, and four safe moves lead from `(y i, y′ i)` by `(w i, y′ i)`, `(w i, w′ i)` and `(v i, w′ i)` to `(v i, v′ i)`. Then, for `n ≥ b + b′ + m` and each topology with `Γ → G_ℓ` an open embedding, the cup product under `P` of the cocycle of `c` with `ℓ^n` times that of `c′` is a coboundary.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "17beb23369198778188d8e9f369ff955fe2744b6ceff9616d7c9d7eb09f5a528"
+  }
+}
