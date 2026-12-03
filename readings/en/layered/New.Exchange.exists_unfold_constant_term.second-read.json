@@ -2,31 +2,31 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-03",
-  "order": "bc9512a6d576dd99eff662f9e9c101bb6739be5478314492dffa8e72fdaeb31a",
+  "order": "6aa07c4bd4d2d04ad493aecd24245501947423150625dbeefe546b041f199a8e",
   "steps": [
     "7d0fa8789027c5281d4f2522dcb4defb1cbae541fa787ad799d46906bd3553b4",
     "4438e2fef4f6f4b4c34d9b31b40dbdb2d838681896d2e375bafd6f56c1bea10e",
-    "6671bb36f896426c078549f5e43f372e20ceceb721013fe8af6bf54a9e19a698",
+    "109f7013893d42e88c595dd764f05e28380d09a752b78d0131ddf52ef8347390",
     "d4fc23b7a99ba2994b2c9933c84ffc5ab076573bc0814df809935bd8a3bb7472",
     "e61cd736d85fe040ac8983c2dadfda0afe70a62508bb62857c9acfa61be7d5c7",
     "dfc627d16163e9d4f418780e0b9922c5eb843892148c9f489652afa6149c379a",
     "0a43af3d53943ad690ef992b46e17213cf5e6c821c8761f60504e7b1ed3ecfc1"
   ],
   "uses": [
-    "48b3f92d26a91331753e1e45e725788262f50ec48d9d430858f6c5177b9db06f",
+    "7413d31a601729f88d66611c370d1e6d6cf331bed55dad786d40a3084e18ed14",
     "8b6e7c8aa56cdda97dbde68c9258488b0daba4389f20bb57610532f8f9297d36",
     "6c4da88b6e68e086c21bca622b7ec6c49f365a8f6817b65f0e2f8ce176d2aa73",
-    "0740646c3e336a5de2883ebdd01b691f3c82a5f0b9d06ebe67c1f99313249b31",
-    "31bba1c9b58baf4489b81d74c2d79c6f30266e9de4b6711885d6b33692426553",
-    "f012a0ab6edfa29a32dfab0f557daa7cdf7e147bfe17dc0e7761c3fddd6d5288",
-    "c13f84ac8ace428683fde4b5edb99e526b5740ac8fad2c3f921a729a3ad4ce98",
+    "b840fe2ed67f18f54d31daedd66467f96904ee12ff41002ef6f99247c5c48f1d",
+    "6bd2d6ff10c1022dc28a57b114b0764e904d6b5d2ace6738e25dc2d5bb1f1373",
+    "37d92671e1716cbeb75bbc11ea845ab4917c7d8679659bb928f6be729f0faf00",
+    "b21c33f2d609d9d814cd609d4f0af60f102d0676678cfa10259c4619ce2d40b8",
     "664a6213a42ecdf5b2a498f869545db4e7236921787d508be78bf3bca35e594a",
     "98937c7bf005d57bace48abb3ccf272107dc3a5c86fa73579f4d13b9fce190a7",
     "91579be5eaeedae713d9d1ad05cc7c907da20b2946d2b3cbae9408e475a3feb1",
     "01dc799bfd3b68a141084b2d0942ac6d41ad75086e92cfe15f4ee44872cde3fe",
-    "536e950c886e7e6a32dce2d6fbfd7e89f0b7ae7279f5240a1d8b469c3595f717",
+    "f7c30558a842d2fc55745c3edb3dc9a9d0a07708de4215eaa0e3ca702de0f9e6",
     "73e4349bd0dfe865b733f391558389d37571a44b74ff0fb23f2165518f07e0e2",
-    "566c3a12fee6e163b995f3fcbf15af0d721529ef15cbc9c57c88b71623d436f0",
+    "f35f8c208f6cb085ae41f8a7d78e062b9eb93afea9253e2567a31c1074b7f5cd",
     "b7e35a25b43381562f9146a0c55692a3778aafc7a8ff8fcd92ba5fe0e4a7468a",
     "8f800a652261a12bfc1514a29eff040a24bd17d329c54bcf4c66a3e38936f5e5"
   ],
@@ -34,11 +34,11 @@
     "344202dcce7249142f64966a2fa8a2ee59f75fe2647b461eb752b29ad3136874",
     "bb043b4e2d7d396f2088f26b371bf1181cc8afb764c66d1a40b3523709dc4f87"
   ],
-  "about": "93a1f6338c5e09a87445f03903d166b8d906e1baa0d812e338c510f9d3f8ab4c",
-  "statement": "Let `E` be a CM field with Weil data, and `A`, `X` splittings of hermitian spaces `W' = W ⊕ H` and `V' = V ⊕ H`, `H` a hyperbolic plane, `V` of rank `|r|`. There is a real `c ≠ 0` such that, for all characters, Schwartz data `f` on `Hom(W', V')` and `g ∈ U(W')`: let `F(h')` be `f` moved by `(g, h')`, and `Θ(u, h, q)` (`u` an idele, `h ∈ U(V)`, `q` compact) be `|u|^(|r| + 1)` times the sum over `ξ ∈ Eˣ` of the theta values of the terms at `ξ` along the lines of `A` and `X` of `F(lineLevi(u, h) q)`. If the term of the zero vector in the constant term along the line of `A` vanishes for every `h'` and `Θ` is integrable over idele classes, `[U(V)]` and the maximal compact subgroup, then the integral over `[U(V')]` of the sum of the terms of all rational vectors of `V'` is `c ∫ Θ`.",
+  "about": "b8d5036a8d196a97f4268fc9a53d2643ce0af58988ffe10d9c0b1fab52ae89e3",
+  "statement": "Let `E` be a CM field with Weil data, and `A`, `X` splittings of hermitian spaces `W' = W ⊕ H` and `V' = V ⊕ H`, `H` a hyperbolic plane, `V` with frame indexed by `r`. There is a real `c ≠ 0` such that, for all characters, Schwartz data `f` on `Hom(W', V')` and `g ∈ U(W')`: let `F(h')` be `f` moved by `(g, h')`, and `Θ(u, h, q)` (`u` an idele, `h ∈ U(V)`, `q` compact) be `|u|^(|r| + 1)` times the sum over `ξ ∈ Eˣ` of the theta values of the terms at `ξ` along the lines of `A` and `X` of `F(lineLevi(u, h) q)`. If the term of the zero vector in the constant term along the line of `A` vanishes for every `h'` and `Θ` is integrable over idele classes, `[U(V)]` and the maximal compact subgroup, then the integral over `[U(V')]` of the sum of the terms of all rational vectors of `V'` is `c ∫ Θ`.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-03",
-    "sha256": "c695a9d2c0111dd5bcd4eeea5f164bbee5e953d45ec4712bc39f1ac360b761b5"
+    "sha256": "e181bcaecfdd8fb52efb880eccad1068d39a1bce6a560ea578215f59561fe0a4"
   }
 }
