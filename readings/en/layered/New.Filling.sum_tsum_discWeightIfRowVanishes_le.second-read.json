@@ -20,16 +20,16 @@
     "6410b3f84ad9c96432df9828e1c68a58e3f9f5a69d8cc483653df216341dcb3e",
     "852ebe1b2bd3c541a4a770624402a3b669efd44b313e9e30aeb0bfb3094f5f63",
     "7adce94a2017cb6b1dea0af35d7551934392319ac8a8b7b3c244fd7742567e6d",
-    "48832388ecab1423f6ee199afe001d9fb0647e847772bc994535e978848ce3b3",
+    "695c259f6cfe676001d52d1e227805edc4e0b331292add41c63ac6f0af801819",
     "b106f27c9d8a7a291a36bde6a9990d3c86823734f42ff7df56d1a83c49797c0a",
     "01d284ba36f7edacbecd65103799087346f64ba5cd6e4f8a5d06f4e0256caa2d",
-    "739b5e6add0b6322f0feb7012ef9c0497d97cafb6a66084801c4a5e948c29696"
+    "2899144ac641e94a4c2959c3853c73dd3afeb3d09750acd8d2461515bd47dbac"
   ],
   "not_opened": [
     "dace3b0ff1e8b940febeb19340f9df62cf6d9f2069b02fdb189c047d2be33127",
     "eb7fbc815620c8e2cb0a736ddf0895f87dab503b674d4fcf15e5cc5ee3d27d79"
   ],
-  "about": "ad9498d729400bc7545d019d3676d42836f40e25918bd818d8f571809b2c7024",
+  "about": "7e948e14d692cd0153607806fb9e9abe033af67315ae725181745c0dfcbfd564",
   "statement": "Let `E` be a CM field with a primitive 5040th root of unity, `f` infinite places and root discriminant `rd_E`, and `S` filling data of shape `𝔰` over `E` with prime `N`, `ϱ` hyperbolic planes and discriminant bound `H`; let `k` be the size of the index set `I` of the shape, `r + l = k`, and `u` in the finite adelic unitary group of `I`. Let the set `P` of cosets of the integral unitary matrices on `I` by those whose row `k₀` is that of `1` modulo `π_N` be finite, and pick `y_φ` in each `φ ∈ P`. Weigh a lattice `L` in `u Ô^I` by `(disc L)^(−k)` if row `k₀` of `y_φ⁻¹ u⁻¹` vanishes on `L` modulo `π_N`, else `0`. Then the sum of these weights over `φ ∈ P` and the lattices `L` of rank `r` in `u Ô^I` with `disc L ≤ H` is at most `(N^f)^l H^(2ϱ + 6) (200 f k rd_E)^(f (k + 1) l) 2^k`.",
   "statement_compared": {
     "by": "Borges",
