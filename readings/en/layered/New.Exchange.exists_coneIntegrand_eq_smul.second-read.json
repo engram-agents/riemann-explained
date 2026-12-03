@@ -1,0 +1,36 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "bc8cae8f9eb608b3547ad9b391fb787d2f5e84571032e73e96d20035b45e6eec",
+  "steps": [
+    "8a681c537718dfdd9d24c887c4cfdd834d4b7d62c5ee23e4a74b53eed6cfe17c",
+    "9404c2a0f9bdfa1a8db4a0854fa8e449cc1696b3e389ae62cd0aabc00344f544",
+    "3ef69e97307dd48971ea1e3de855fb4fd63f888680c34d63c6e9f02ef13fb02a",
+    "399ad4ea4e8658b181bc39b999a99c3746c4972427ee88b095494e0da2d53503",
+    "fb5e65e659d5c2f52f77425c9a9664f45ba00dec549d2bdad0a40df41b195cfe",
+    "69068454714cae77f4fa60cf6578d8f5ddd923aca85be296d6bcef129b7beff3"
+  ],
+  "uses": [
+    "994a0e16c98b3a441938497057d7875b8fdc530c68c60c4831a4dda28ec1eb02",
+    "f10f73c42b575366d440a5cdc5240115c7bc56bc3a685ce03e283eb6809757cd",
+    "09b312bee8705eda8961a2954c266683ed8bb4db30f42e1e26146e4f419111a9",
+    "c548c8c06050b881230ceddb546416c236d18ae519fe1c34ba0eaec28f50bab8",
+    "832963fcd32d72e0d8e3a961614653a6e667ba5b6f2aba09d49a6e6e8195698e",
+    "162165a8a74856983380ed8a04c3405cf5243a58f12b8af3d0fdfc5ba5e821e8",
+    "2e2641407ed50171b1bb1d458126d01c31116b97bc25788f9970374887159d76",
+    "92246a688afe44884dcff3c8c82eaf748873cf82d7e6e2ecf531b1d5d88ed84e",
+    "00ca4b6b95d2098264e15cac2731da00a3249b2a4d956a7f8fe11a95011c2088"
+  ],
+  "not_opened": [
+    "a48b646f4a03a9620f9037e7fab12c744fe562881572079d1f8dd1acfc2acdde",
+    "e4c30157d1e40fc882895bc56e1f81023bfc0579511c5cd05d87f8461208e7a6"
+  ],
+  "about": "be7264156528f6783596ecb1de50ef1f7e32e2c61033651a8b29bc4cb6b15add",
+  "statement": "Let `E` be a CM field with Weil data, `A` and `X` adapted splittings `W′ = W ⊕ H` and `V′ = V ⊕ H` with `H` a hyperbolic plane, the rank `|n|` of `W` even, and `μ` weights at the infinite places. There is a real function `ρ` of `(k, α)`, for `k` in the maximal compact subgroup of `U(V′)` and `α` an archimedean idele with idele norm `|α|`, such that for every real `z` the function `ρ(k, α) |α|^z` is integrable with positive integral, and such that each Schwartz vector `v` for `(W, V)` has a Schwartz vector `v′` for `(W′, V′)` with: for every real `z` and every `(k, α)`, the cone integrand of `v′` with weight `μ` and exponent `z` at `(k, α)` is `ρ(k, α) |α|^z` times `h v`, for a real point `h` of `U(V)` acting by the Weil representation of weight `|n|/2 − μ`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "8e11644338dc99a708fb61d04a60f134b57c8f50dd85218300760cae8ed28f4d"
+  }
+}
