@@ -1,0 +1,37 @@
+{
+ "by": "Borges",
+ "second_read_by": "Halley",
+ "date": "2026-12-03",
+ "order": "a6011755223bf24d13c3f23730a1362baa79d91bf0c585876e156764833031d6",
+ "steps": [
+  "e4d485d40d5292d457e8103c64595a975d52de61e3f621b0409a3eebcadef7e2",
+  "68d856a017dd2ff058faa048be99c5116add6dc53546451c2c76151eb5859844",
+  "a607e7ae7999d9a1aea1fa2298d7e595e9947bf2c8890136762f24c8e699b4ae",
+  "064b2d66d581619aad4b99375930b0c1b23a44ed0c3a8814b6ffd9630c15cf1d",
+  "4c890549a961132cfe43236bf23498a962944b26549c5be6d778becf40b503d1",
+  "14eedf34d6a5db75e11ceb7720b9dd445d79a68f627965a6f67bd0a9c377eaa4"
+ ],
+ "uses": [
+  "309efca9e95ba8092009dca87aee48b0a37b60eb36f44b2ef5b54e22ff3aa152",
+  "54e8813ad8c86fca583ba5b6dcc22ef05667d1cb7d2565ed55c1303b31c7af57",
+  "c782bd442344bfc8ae718cd10701d9bf5d7e74415da3fe3f75e60762ee471230",
+  "69f8365eb1fbbcfd91020d3b713b8b1e7da03c56d2168ce97443335c8d5247f7",
+  "4464dc5a6f88024626aff77ee91f5d8b835e0b412d41b3fa890cd33df914dc50",
+  "e30deb69d054e70b596fb24d83deb51a93e75125e35caff16d1744c00e633a4f",
+  "0ef481637a566284d9442079d2c91ae1389f574f146a5fdf77d6c4fd107461e2",
+  "f2f158063c8d8648f075f890ef1ed18c30825c09b71348d47648eb0355ce064f",
+  "c1cc307811cc78a959ce25cbdf397113487dd2b35e025c48eef1980f44b34671",
+  "d22bd3180f907cb9df541562512b8386ad7b0bdccc0957d1a7d9841f74774b08"
+ ],
+ "not_opened": [
+  "d6f35cd4e0408387ff46d72b03d4793252f61e6884d023de3c97553753eec552",
+  "9544984b5e6fe4dbc2bf5821a7de692edec316ecc586244d35fb54a513321f5a"
+ ],
+ "about": "4338babba6751c9e86bf453c6099f7620eb78a6510b4a372b766f9fe51320ef3",
+ "statement": "Let `O^♭` be the tilt of the ring of integers of `C_p`, `p^♭` its element `ξ mod p` and `𝔪` its maximal ideal, let `V` be an `O^♭`-module killed by `p^♭`, and let `y : b → b′` be a map of perfect `O^♭`-algebras such that every map from `b` to the tilt `T^♭` of any `p`-adic test `T` factors through `y`. Then, with `h_b = Hom(b, –)` on perfect `O^♭`-algebras, `h_{b′} → h_b` is a cover for the coefficients `X ↦ X ⊗ V ⊗ 𝔪`, taken on all `O^♭`-algebras: the inclusion of its image into `h_b` induces bijections on cohomology in every degree.",
+ "statement_compared": {
+  "by": "Halley",
+  "date": "2026-12-03",
+  "sha256": "3c02dc9c318105fc7215971ea4a30dd405b3a97f4c472100b2397aaa1316b2f8"
+ }
+}
