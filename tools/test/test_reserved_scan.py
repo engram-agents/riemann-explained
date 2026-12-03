@@ -16,6 +16,7 @@ def ok(v,m):
     if not v: raise AssertionError(m)
 def fixture(td):
     td=Path(td); lean=td/"lean"; src=lean/"grh/src"
+    write(lean / ".gitignore", "ignored/\n")
     write(src/"New/Reduction/Data/AdmissibleData.lean", """namespace New
 structure Data where
   m : Nat
@@ -44,7 +45,7 @@ end New.Side
 """)
     for a in (["git","init","-q"],["git","config","user.email","test@example.invalid"],["git","config","user.name","test"],["git","add","."],["git","commit","-qm","fixture"]): subprocess.run(a,cwd=lean,check=True)
     pin=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lean,text=True).strip()
-    note=td/"notation.json"; note.write_text(json.dumps({"rows":[{"id":"row-z","symbol":"z","synonyms":[["zed"]]},{"id":"row-v","symbol":"v","synonyms":[]}]}),encoding="utf-8")
+    note=td/"notation.json"; note.write_text(json.dumps({"rows":[{"id":"row-z","symbol":"z","synonyms":[["zed"]]},{"id":"row-e","symbol":"e","synonyms":[]}]}),encoding="utf-8")
     def reading(n,c,b):
         p=td/n; p.write_text("## What this proof uses\n- {lean "+c+"}\n\n## Proof\n"+b+"\n",encoding="utf-8"); return p
     return lean,pin,note,reading
@@ -74,7 +75,9 @@ def main(real_root=None, lean_repo=None):
     fixed=reading("fixed.md","New.Side.pointsOver","replacement `q`")
     r=run(fixed,*args); ok(r.returncode==0 and "'k'" not in r.stdout and "'μ'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
     boundary=reading("boundary.md","New.Target.foo","not free `sk` or `value`")
-    r=run(boundary,*args); ok(r.returncode==0 and "'k'" not in r.stdout and "'v'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
+    r=run(boundary,*args); ok(r.returncode==0 and "'k'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
+    euler=reading("euler.md","New.Target.foo","Euler `e^x`"); r=run(euler,*args); ok(r.returncode==0 and "'e'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
+    fake_doc=reading("fake-doc.md","New.Side.pointsOver","not a free `v`"); r=run(fake_doc,*args); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
     fields=reading("fields.md","New.Target.foo","fields `longField` and `q`"); r=run(fields,*args); ok(r.returncode==1 and "longField" in r.stdout and "structure field" in r.stdout,(r.returncode,r.stdout,r.stderr))
     fake=reading("fake.md","New.Target.foo","literal `{lean New.Nope.missing}` and `q`"); r=run(fake,*args); ok(r.returncode==1 and "missing declaration" not in r.stderr,(r.returncode,r.stdout,r.stderr))
     hinted_ok=reading("hinted-ok.md","New.Target.foo in New/Target.lean","`q`"); r=run(hinted_ok,*args); ok(r.returncode==1 and "New/Target.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
@@ -83,7 +86,8 @@ def main(real_root=None, lean_repo=None):
     absent=Path(td)/"absent.md"; absent.write_text("## What this proof uses\nnone\n\n`k`\n",encoding="utf-8")
     r=run(absent,*args); ok(r.returncode==2 and "rests-on" in r.stderr,(r.returncode,r.stdout,r.stderr))
     missing=reading("missing.md","New.Nope.missing","`k`"); r=run(missing,*args); ok(r.returncode==2 and "missing declaration" in r.stderr,(r.returncode,r.stdout,r.stderr))
-    hinted=reading("hinted.md","New.Target.foo in New/Missing.lean","`k`"); r=run(hinted,*args); ok(r.returncode==2 and "cited file" in r.stderr,(r.returncode,r.stdout,r.stderr))
+    hinted=reading("hinted.md","New.Target.foo in New/Missing.lean","`k`"); r=run(hinted,*args); ok(r.returncode==2 and "missing cited file" in r.stderr,(r.returncode,r.stdout,r.stderr))
+    write(lean/"ignored/extra.lean", "namespace New\nend New\n"); r=run(k,*args); ok(r.returncode==2 and "not clean" in r.stderr,(r.returncode,r.stdout,r.stderr)); shutil.rmtree(lean/"ignored")
     write(lean/"grh/src/New/Another.lean","namespace New.Side\ndef pointsOver : Nat := 0\nend New.Side\n")
     subprocess.run(["git","add","."],cwd=lean,check=True); subprocess.run(["git","commit","-qm","duplicate"],cwd=lean,check=True); pin2=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lean,text=True).strip()
     r=run(mu,"--notation",note,"--lean-repo",lean,"--pin",pin2); ok(r.returncode==2 and "ambiguous" in r.stderr,(r.returncode,r.stdout,r.stderr))
