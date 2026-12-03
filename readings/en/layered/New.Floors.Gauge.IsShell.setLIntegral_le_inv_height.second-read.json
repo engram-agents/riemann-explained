@@ -1,0 +1,36 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "7bf9512b8e14b364e408d78e44a820292928d7c93277ada5ab937dd79cd9c325",
+  "steps": [
+    "f53329dc36135c07fa45dcb9fa64417407a1d9cd3ade0de2f86cf72f645946c6",
+    "290c1a153a3be66a22b7eaabd82f6b09b5bb53ce885fc2d0528cbab229106c2d",
+    "b7ffca70b96069fad0d3e05efa773e310cbe968b9be8786189b96f4fb1f0f851",
+    "47f304d3cb88a1735d2bb4d2eeb22df17d577a22e6c4b9335d08bd88100a5031",
+    "bc1dd27efe64251d9a0e642eea6115f09fccf05c27cd7e211b7798141c0db51c",
+    "ebc8866aa8dfd95e8dbda856729c96d311e8bd9bb9d1a0c6d67706e77590cd96",
+    "9460b31192987e60d7bbf7f19568b95e91d34ae43fe58551b4f9b8aa453cf31a",
+    "68f9f7e488e79d7224ec759603a27ac2c0d09019626c48e074ea55468d8aba9e"
+  ],
+  "uses": [
+    "f5049fac5297a53d6107a8145f89f6d17b0f6104b1ba937321e9a139e0e67221",
+    "cddfe8398a2c36316ae6e987d2d8c716f82b8b0cf0bf18434054b30c3c1cb5bc",
+    "3197aee19477e97444e4c019da9b6f8b6139e973879bca3664c8f6770f827a6f",
+    "c366ea1fd4227c3d3f614946f40988f6ddf76686feccfd58368768564d193c31",
+    "f1783f7016b6ef187429a9a3f501b3bb9977181c2696bf52730630bd4633baa7",
+    "b89b7440f1fdb63a3559272f526bfcd87ce94d0cd8be01c9bd9475740a5d8ada",
+    "40f4ab5a09077258458203b3cd8ccea6f848a116c41646a15fd1299042c5c629"
+  ],
+  "not_opened": [
+    "699b196858e62e4477e0472c33fddf0a81214e4660c84a657f3413e38cfab084",
+    "4011c63d13f48a64201fb1580d065bdf36d6b0983bf61604578eafddd8eda2df"
+  ],
+  "about": "a765b0a067616067a1d675b3b776b730fbbce5d71292e57c3b6e26d576f24574",
+  "statement": "Let `G` be the group of a level for a shape with `ϱ` hyperbolic planes, `n = ϱ + 1`, with its Haar measure, `Γ` a gauge with constant `Λ`, `j ≤ ϱ`, and `p`, `q` heads of length `j`. Let `W` be a cut Bessel function and `V ≥ 1` bound the mass of floor `j`. Let `S` be a shell of height `h` for `Γ`, `p`, `q`, `W` (so `1 ≤ h < ∞`), let `η ∈ [0, 1]`, and let `r` be a natural number with `9·10⁷ n⁴ + r ≤ s`, `s` the volume exponent. Let `f` on `G`, with values in `[0, ∞]`, lie below `Φ`, the form majorant of `p`, `q`, `W`, and let `f(g)² ≤ (V η^s)² P(g)` on `S`, with `P` the weighted square product. Then the head density of `p`, `q` times the integral of `f` over `S` is at most `h⁻¹ V η^r Λ^(3·10⁸ n⁴) Ω`, with `Ω` the shell normalization of `W`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "f3b7cf9583aec969f5ab626eaffc72a5d1128b2429c2082da90ed8c76de61380"
+  }
+}
