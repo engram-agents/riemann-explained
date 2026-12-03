@@ -1,0 +1,35 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "d19ee5654e492306971dee1b470cbcad80172e5d0624c572a43e89828e88d9d5",
+  "steps": [
+    "d280e551e4f826720c5af23b7723b6683222ca70c9667d957960875ad435a71b",
+    "ace49f4a2c5849aca3a4893ef0ae8c40821bf84efbe804dd4c39e27933aa1bb4",
+    "6105cfa03284932f9a2ed087a10f9be102d7f9e39070757c7e605eada8eac419"
+  ],
+  "uses": [
+    "150bc0ccd0e5411b806dc710d30f7198040e584c572806f39ecf2ad5aa1f6441",
+    "b284976cd2696149076decb64cc8629f97e645eaa4bc5cc815a1449b8c31f55e",
+    "2729ab6f6ba70b49c0f6e5e21aad1e3d5547444e289e9e0a30d9e30bccbdf434",
+    "e06735478d17d4d15ba029be5d6cde4a7b73615ad7bf4a236e4217f453c7e14f",
+    "c81044f7b61f58ae1c78fabea13bf9996cb3e96d6ff400c9d31286949f3ffd0b",
+    "9272205856203a38f1f6359803cde1b9a8a6e3fc3c7f66e83b29031c34d978db",
+    "36111d5c9587063f03df74d0920f36867f5ac77be97dfa0bf52817a1a2a4fbbc",
+    "609a5d6706b3aeafef6ac1ead18d149680d2ad759514a42dbd613a525d9bee29",
+    "2dcca66813f947231fc8d2dd689392004fa4d5b3fd5e21e6e3854e2dbac54c97",
+    "2238f0d2a489415d95071fc5f11f334ac627281d7152507c6c154a0f93fa2a5f",
+    "15b6575258e6a5760815ef43769769ccef5481cc09bfd37d3aa680f976fc1d46"
+  ],
+  "not_opened": [
+    "46f2b7f5103b8479d67de79b5a60251255f0d3c1cf7cfc25e1f67d1e27ab7816",
+    "694ea1dcbc31c3175a651acfde84d653f3859e7857b4213ae4a655bf31e944a1"
+  ],
+  "about": "7862afa4656ddafa82ebc8d3eb7948bf14540963ad45dfbc6d66c9a0a0466676",
+  "statement": "Let `C` be a CM lattice for a prime `d ≡ 7 mod 8`, `p > 2` a prime inert in `ℚ(√−d)`, and `Θ = ∏_i θ(μ_i z)^(m_i)` along integral linear forms `μ_i`, with the normal form `Θ(ϖ z) = W exp(ϖ^(p+1)/p Σ l_(s,b) Γ_s^(p^b))` over odd `s`, `W` integral, `v(ϖ) = ρ_p` and `l_(s,0)` units. Let `e_τ`, `τ ∈ Φ₀`, be a coupling family: odd, each coupling `z_τ^(p^(e_τ)) z_(τ⁺)` of strictly lowest degree among those with its partner `τ⁺`. For `j_τ ∈ ℕ` let `ν′`, `ν″` be the degrees of `∏ z_τ^(p^(e_τ) j_τ)` and `∏ z_(τ⁺)^(j_τ)`, `ν = ν′ + ν″` and `|j| = Σ j_τ`. Let `val₆(ν)` be the least valuation of a coefficient of degree `ν` in a product over six copies of series `H_c Θ`, `H_c` integral in the `y(μ_i z)`. Then `val₆(ν) ≤ −|j|` and `v(ν′!) + v(ν″!) + val₆(ν) ≤ γ_p |ν| − |j|`, with `γ_p = p/(p² − 1)`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "5efbc83bcbf617965cee1dfdc404611bfa90c2125ce6f6bd0b9224cc99c753bb"
+  }
+}
