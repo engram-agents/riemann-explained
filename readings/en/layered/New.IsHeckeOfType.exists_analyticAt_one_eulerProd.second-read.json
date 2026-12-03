@@ -1,0 +1,29 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "ad086655f81480e306530c44245b4f27e1d168f3feadf9be1641a6371d720f09",
+  "steps": [
+    "c950f9386f9644237172f33f0f69a1245f2ccbbf5f3811f8423e8b0e6f8d030f",
+    "f34dcd861c2860a2b0b3bbe9263a0be07354643f20e1a899ccabd64f98414004",
+    "00d2d5150ca56f4518d6716d098c3f05ea2ca0d59e689a16d7b5543ce9174440",
+    "ff1c9df8f52715ec21869898ca72001d45149752d8c89816c4a4864d5fc83cd9"
+  ],
+  "uses": [
+    "a060f1a997bc1a0730570405c609e31c4f3ca1358ad7b1bf6da11c217517a170",
+    "ab9b64860cb7dab78c97509952402d323eda34f7bded614a1df116d47a5f07cd",
+    "7eeba7028ea3522f585b01debcb259c9aafff928e719060c64793475156e849e",
+    "eb3dadbc0b4bada70aee7f9e892b5d0579c633b38bebbd9d087be7db38adef74",
+    "87ce31fe47aa6ae8e45e6a6f841559531d04ce6b5c2feb9b1881142a483f0873"
+  ],
+  "not_opened": [
+    "ca9020d80f9e0279ee99c0104a697693c058430d8e702d015a8098a7f72d6f30"
+  ],
+  "about": "e60ac484258a38d451f68970ea1d34318be84aca86be5c9a4b37788c0dd242a0",
+  "statement": "Let `K` be a number field with a chosen complex embedding `Φ_w` for each infinite place `w`, and let `ψ ≠ 1` be a character of the finite ideles of `K` of type `n`, with integers `n_w` at the infinite places: its kernel is open and `ψ(y) ∏_w (Φ_w(y)/|Φ_w(y)|)^(n_w) = 1` for every `y ∈ K^×`, read as a finite idele by the diagonal embedding. Let `S` be a finite set of finite places, and `L_S(s) = ∏_v (1 − c_S(v) q_v^(−s))⁻¹` the Euler product over the finite places `v`, with `q_v` the norm of `v`, `c_S(v) = 0` for `v ∈ S` and `c_S(v) = ψ(ϖ_v)` otherwise, `ϖ_v` the chosen uniformiser of `K_v` placed at `v`. Then some complex function `F` of a real variable, analytic at `1`, agrees with `L_S(s)` at every real `s > 1` near `1`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "4cecbc7aa10da639abe20fd241fbed4b52c46f491d23c0c5fd6bdba08dd22187"
+  }
+}
