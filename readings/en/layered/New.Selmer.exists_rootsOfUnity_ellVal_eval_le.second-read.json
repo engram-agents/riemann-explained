@@ -1,0 +1,33 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "26d81c0a5858f2e35ee4b2c8ec8cc4ec98c3c7fba0b221f0aab4346fcedfc535",
+  "steps": [
+    "b43450ee6b78a7b2e52355f4e255d4e43b11304c40c051327acf840e51480574",
+    "fdc445c464f302ba7d825f153e90af31b80addc55146daadf4c3f2701f6a0733",
+    "c03761358176c591377855e60085804ec8ca9284deff8d7416a3688250b166e2",
+    "67d48eb08aa7e93550ff5d852dc6ac007e2e5a282a799bcbf3d32e704a7280c6",
+    "8364cee0f780fb54c2d071865e5e13b6b1f0f6e913f0aa6f1dd04f1ed3a0ad7f"
+  ],
+  "uses": [
+    "dcee694e42229fc433536385dd40971890b9eb2836c54ac28ea0574c17a4d376",
+    "f62871a040f8f62baf841d8312624d4f4101fda2b9c683fd2a780c55085681b1",
+    "3544b082e3c61c973ea63a5938ee05e6ae17847aa0012502df0f5aa741e077a8",
+    "a07fd11c8c907b8fea06fb78d1672b3d60f96058235a518f225c848d979a62a5",
+    "08b08475332a8e7efd1d5756171f8cabd1f001adcb44b8dc5f181521d0ddd15a",
+    "9ebdc06ef26fc286cf1a0e0df57eb8c04aeb5569f2bc6bfa3b703ec1fdc6ee18",
+    "d1bd0efa3e3b499ffb7ed0a2ae93f58a69b2a3b26f91c74e4c91c9f648fe1d3e"
+  ],
+  "not_opened": [
+    "4a28639a7a52df3a2eced9e9f251ebfdf48e5708eb41c6953be9b44f0fb49b8b",
+    "676bcf500d5613f0c0336853f9a5363a388f0af7c233e40c92ba6d0b528a69e4"
+  ],
+  "about": "6ba3266b9c478925e6301be50493a424fa741b67b689dd461c1ecbf370b4ad13",
+  "statement": "Let `ℓ` be a prime and `v` the valuation on the integers `ℤ̄_ℓ` of `ℚ̄_ℓ` with `v(ℓ) = 1`. Given `s₀`, `m ≥ 1`, a rational `δ > 0`, finite bounds `b_i` for `i` in a finite set and `ε > 0`, there is `h₀` with this property. If `P_i` are polynomials over `ℤ̄_ℓ` in one set of at most `s₀` variables and `z_i` are points whose coordinates have valuation at least `δ`, with `v(P_i(z_i)) ≤ b_i`, then there are roots of unity `ζ_u`, one for each variable `u`, of order dividing `ℓ^h₀`, with `v(ζ_u − 1) ≤ δ / m` and `v(P_i((ζ_u^j − 1)_u)) ≤ v(P_i(z_i)) + ε` for every `i` and every `1 ≤ j ≤ m`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "5bdaaedd6b66047798ea53501a93f9729a007483a260b991b267439ed90f6b2e"
+  }
+}
