@@ -1,0 +1,37 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "fadebc8b4fd8c8814b2b703c0c6567d37cfb5797bc0487df6483c5ddb21ba723",
+  "steps": [
+    "8c9d519067bcca94083aa275a0a82c4ca6a9e5b06f2a78dba100650c7c1f52a4",
+    "2ec8843f4aae9f7d8122f5ecb024605aa99ff8bf6165aa7836ecfb679506a91a",
+    "8f62d1d3f8735efdc9013591a07f2ac8205117386293d76eb6f8a100c8199b4b",
+    "a0e826ec8f5d8a5e32e1548b23cf94c038e3fa652cf791ebc27f9f1cbfe84b6f",
+    "8b54a4c3ea78cbd9faff983eb72271731fa8eea38835a0801aa4cff67bd35b57",
+    "c93e7f0408829920a129ed542e711f90683f0e3e47c9d6a5d249acd40e3f9a84",
+    "39c718d8b360b540d2f511d69fe190d108516a19ae542c245769b22a309a81d2",
+    "e3da0c3270cf5e3d2882ded72a69bb708445369120df5fd1f59641346263f88e"
+  ],
+  "uses": [
+    "1bfa607aabce739fc67bb8d02373e87b3f1c9d52830b400bafb8522e2344f043",
+    "ea091750b3de380cec34e4bb64ff6e816210676680d080c75ad108b444121fcc",
+    "3637d2fe7ba6ed2f8744d5972287ec99f8c77f37d69c88b60b88a2afb3e75ad3",
+    "7c1803cba0a0a9fb0933c78598d6c1651f169e40040d0180471eb4ca5ab83c88",
+    "d8b51450a572e8196d1deec44d5ee21a4e2eda7fa82f8bc79343741fad141033",
+    "22a992c2c0320d1883003d1688991f8c4e6ddb51d3a373c412a52c63499379f3",
+    "22b393b803febeeebac2326ad4592c2a84fa84cabd59c81142dc5e9f9826a84d",
+    "7aec7e4ae159b5e0bb4f54035ee9df337ed1fbfb6cabb3e592bedc5c195ce266"
+  ],
+  "not_opened": [
+    "1286f7cbf448d87770945064ee9f8e7bf3b1d4a420fd0bbde331472b07c1fb05",
+    "00a914ebb08fafcb4b78f7fbd77f504388e639a203c4019e52b344a1158ed54a"
+  ],
+  "about": "15aa9a68ec303a9a7bd6e4e6b62a8c33a7d5fae0f3f42b70c2310aeaf97c91f5",
+  "statement": "Let `k` be an algebraically closed field, `L` a vector space over `k` with dual `L*`, and `D` PEL data over a CM field `E` whose index set has `n` elements. Let `y₀` be an object over `k` of a theta family for `D`, and `y` an object over the square-zero extension `k ⊕ L*` that reduces to `y₀`, with `𝓞 E` acting on `y` through `k`. Suppose that `D` is good at the kernel of `𝓞 E → k`; that `y₀` is rigid and is the pull-back of an object over a valuation subring of `ℂ` with a full level structure; and that for `l` in `L` the pull-back of `y` along `k ⊕ L* → k[ε]`, `(r, φ) ↦ r + φ(l) ε`, is the constant deformation of `y₀` only when `l = 0`. Then `L` has dimension at most `n − 1`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "65ad3237114c91de3929b7527cd8da63f24de1a3c907029e0e418921a970bf4b"
+  }
+}
