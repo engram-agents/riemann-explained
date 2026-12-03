@@ -1,0 +1,36 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "d39db40dd52c198d01f3f32037cbd34782e1b9d6f9a234512052abdaf40b9391",
+  "steps": [
+    "0dbc61e23af4ad4beba259bdbac00fa07fcabb716e62393219535f0dea0e3f76",
+    "d9b99999d91096afb81227c78e39c3bd588518770d7547bff8894c002123537a",
+    "775db4490e586a1fa2473fab8d1316c2d01debf84bd20cb9be65f5b91b6c3433",
+    "a6b3f7fc526ad48caa12a165d8848a7698e297c2b82f7c97e6390d1db300931a",
+    "425d3b17cbe23f6e4cf0428c026d77b9545954fb0f45843095416323ae610fea"
+  ],
+  "uses": [
+    "b34ffe3d6d775f476b16d4515f14e8ec8ce7f02a8d7c77e5327826cf1514f87c",
+    "11b24e0d71d934d61e33511d78fef6c49aa65579f946d57d740c1b6296d3d23b",
+    "9cdf3b96f3938ec19c3f1927d2d669fe1aa9438db74c76064e5261d40a64e040",
+    "0e9f68acc8c8a34733c9606c577fbf144adc0553e6261a0b285d0ba6e5c3b335",
+    "bd2595e29c7afae3bffa80400ae23cc376c599c09c5ca0bc915fa03329f0985a",
+    "719734f263869596263e1fb59ca26db1c6a8e4739e9a46d23b7ad900fb50efc7",
+    "b1fa95a4249745febb225c872e769ddb91e01b7c83e15291376ee260217d6c8c",
+    "d1ca77d6213ec0ffcbb951db0f98c38abc6842cfbbfdfb4abba329887fb8b899",
+    "3242819eb092df0b9622086baab8e597ea00255c89bb3aea386b88e8483d0170",
+    "d8545ec0f469981a10dfdffb8bff43948473885bda3966d0ddfc62586238778c"
+  ],
+  "not_opened": [
+    "be4573cc7248faf2e20e197fdaf3aacd9b9a20efa10b7364e937a737f471625b",
+    "135191a3ef5de917fcf2fde3b272d557f6e1ad45dbf6f099d495176d054469e1"
+  ],
+  "about": "81ba3d9161e63d353d667e30dffada7fb4b9ef539e109aca129b9943861d8fa2",
+  "statement": "Let `T` be a Frobenius cycle with `N ≥ 1` letters, alternately even and odd, from a local ring `W` to a field `K` of characteristic `p`, with `P` its power of `p`, and let `0 < 2r ≤ k`. For every `D`, the dimensions of the deep forms of depth `δ`, for `1 ≤ δ ≤ D`, add up to at most `c_div = N n (P^(−2r) + r² / (k P))` times the number of `N`-tuples of monomials of degree `n` in `k` variables. Here a deep form of depth `δ` is a form of degree `n` in each letter, in `k` variables per letter, all of whose translates by `GL_k(W)` have only monomials of depth at least `δ`; the depth of a monomial is its total degree in the deep variables `(b, s)`, those whose letter `s` is even with `r ≤ b` or odd with `b < r`, counting `b` from `0`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "e498d3f5c32dd81881695b6627a1db03e2244fca8865ff32d7d6150aceafd6e8"
+  }
+}
