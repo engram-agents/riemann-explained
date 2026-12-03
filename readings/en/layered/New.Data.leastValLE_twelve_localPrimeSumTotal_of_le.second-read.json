@@ -1,0 +1,46 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "ef88111e02ae96212937a6216b8a91fb854d5ed45b666ef9328b7c3c2acef2a8",
+  "steps": [
+    "ebbe57764668b71f7c7c60b2f7ca2859c5b06a69051dfd551c1a3b27332357d5",
+    "d0822b0369123a6eaefcd9d65aefd2e005f6efdcd5721316348d0e7bb9f641e0",
+    "312f38f9543f8d7fdc0f8121ed805bbfba1c33b957601e982b4da6f739f0e89c",
+    "4726e1f1eb9e4dba569cb48103f14f9f6bb62eccc5e075152e5f19f0f4beca30",
+    "d3b8cafb63e40b2df9a34621cfe28badea84f7c7c017965e9061b8e6a81333c1",
+    "2932df597e42e727a679065a4d40e3264bfc86d3db26e6507ee84ed0a426c0db",
+    "cd9c255e55fb97bf61a49e46a49b839db145ac58d9eed12e7ff77e7290f8f68c"
+  ],
+  "uses": [
+    "d04afe50e3d2c43527f06a570309140c2c7094ef86bf7202d3d6a6ec6460e824",
+    "d66a4c14f8c04b04697330a60f5ace8e784fe1ecac3ceac64eaeac0791a69af0",
+    "b4387bb3328592ba76be6c62593397bb89cbf3e92a71d3a4274e293b4f631516",
+    "7d8453bdec0f0c0914e251bb501fe366d395ce283fec6360be811846500060e0",
+    "9efc22c8d5b9033399b140570b54374279304df20798bf3cb547680a73e68a8e",
+    "aa298e96f859e4aefd2b26a7866382a7391e46c986a6c2f7e4ec891d37fbff05",
+    "edf311754fe5b6092ec7656c643a2f838ab0c0703747d51da684604aa458de8e",
+    "868a54f79d5bec986cfe9681ac827f073b533039918a9feed6ee39b67e150a0d",
+    "fe097daa3bd3684b6f115c9adede4158bbfb77a80a77f72a44437e9eec511be0",
+    "258105ec89297f95321e4580718170b4813588a3b0701e7092e808bf3937ce49",
+    "816df5c6a0bf367a4d788632eeb9114d1d7e081361ebfc28d8c54b3a59fe6401",
+    "7f4abd5bdea96d5d38e931bd9e13d1699f53d5df75b94489dd70b635578addd4",
+    "5e0a63e8ea975e1e49e39c01a1428ba7973468a5a1d01dafacf429395d5fa306",
+    "ea555f0602bc93c029ca71bcf55b6de0aa8eff698a6cae04f3fdfd4a962dfef5",
+    "bdcd2c0c5239686075660a2372466dec88a7c6d40cc8e3a3f018426fdaf67c09",
+    "21f8dda62bab2b56fc48613bac12e7e76b2f94f385c3273968f806bb7b198b90",
+    "f3d3826c2d6b9cd5166cd1305fd1527d3d279cd16964fdc6b88af33646d1a134",
+    "7a64d0128b19ba292303ae3db604b5de464378bfe6bad21a840c3c2fa6ad0dc3"
+  ],
+  "not_opened": [
+    "af126e289babc5883bba159c398173408f1f5ed54cf23bea79e17b2f266844b8",
+    "66c7dfddf21c84b86ea4f168e39bf5949990119456bcff0687d5560619893992"
+  ],
+  "about": "f8cba9268034a29a54663809a30f39537e90523659367c874074761fe4001cfc",
+  "statement": "Let D be admissible data for parameters P, with K = ℚ(√−d), CM field E with places τ, k = r + 1 − m (m lifts, r the rank of the target) and M = p₀p₁; let p ≤ k be a prime that does not split in K, with ι_p : ℂ → ℂ_p and v the p-adic valuation. Let l be a degree near the weights, κ(τ) ≤ l_τ ≤ κ(τ) + x^42 at every τ, with κ(τ) the weight at τ and x the first scale of the data; let w, indexed by a finite set J with multiplicities c, be a tight frame of length M; and let the form μ_(i₀), with μ_(iτ) = ι_p(periodFactor · conj(τ(w_i))), have ‖μ_(i₀τ)‖ = 1 at every τ. Then the least valuation on twelve copies along w satisfies v(l!) + val₁₂(l) ≤ S_p + Σ_τ v(B_τ), with S_p the total of the prime sums and B_τ the product of the ⌈6b/k⌉ integers after (l_τ − ⌈6b/k⌉)₊, b the weight at the b-places.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "3e890e8cc8483bdcf8ccb01e68490ed55f5809b1e31b4ea4e428a15f810ac2c7"
+  }
+}
