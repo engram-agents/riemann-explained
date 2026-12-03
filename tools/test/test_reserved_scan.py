@@ -44,12 +44,39 @@ end New.Target
 def pointsOver (x : Nat) : Nat := x
 end New.Side
 """)
+    write(src/"New/Ωmega.lean", """namespace New.Ωmega
+/-- Greek declaration. -/
+def σ : Nat := 0
+end New.Ωmega
+""")
     for a in (["git","init","-q"],["git","config","user.email","test@example.invalid"],["git","config","user.name","test"],["git","add","."],["git","commit","-qm","fixture"]): subprocess.run(a,cwd=lean,check=True)
     pin=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lean,text=True).strip()
     note=td/"notation.json"; note.write_text(json.dumps({"rows":[{"id":"row-z","symbol":"z","synonyms":[["zed"]]},{"id":"row-e","symbol":"e","synonyms":[]}]}),encoding="utf-8")
     def reading(n,c,b):
         p=td/n; p.write_text("## What this proof uses\n- {lean "+c+"}\n\n## Proof\n"+b+"\n",encoding="utf-8"); return p
     return lean,pin,note,reading
+def public_history_checks(repo, lean):
+    repo, lean = Path(repo), Path(lean)
+    path542 = "readings/en/layered/New.Exchange.eq_zero_of_petersson_translate_eq_zero.md"
+    path544 = "readings/en/layered/New.Lift.KummerChart.PairingSide.SidePairing.isScaledCupCoboundary_of_cut_windows.md"
+    cases = (("9baa4ef5ab1e9a0725550c5127b9314ca49e9435", path542, "k", "AdmissibleData.lean", True),
+             ("dca875efd9eef3bbc04e83eade6e0e6992a319af", path542, "k", "", False),
+             ("152f1c99b791603f23b4887c252d1fcefdc8ad59", path544, "μ", "SidePoints.lean", True),
+             ("ab79b07fedf128ea89aec13503a460575e875d20", path544, "μ", "", False))
+    with tempfile.TemporaryDirectory() as td:
+        for number, (rev, path, token, origin, want) in enumerate(cases):
+            shown = subprocess.run(["git", "-C", str(repo), "show", rev + ":" + path], text=True, capture_output=True)
+            ok(shown.returncode == 0, (rev, shown.stderr))
+            reading = Path(td) / ("reading-%d.md" % number)
+            reading.write_text(shown.stdout, encoding="utf-8")
+            r = run(reading, "--lean-repo", lean)
+            found = [line for line in r.stdout.splitlines() if repr(token) in line]
+            ok(r.returncode == 1 if want else r.returncode in (0, 1), (rev, r.returncode, r.stdout, r.stderr))
+            ok(bool(found) == want and (not origin or origin in "\n".join(found)), (rev, r.stdout, r.stderr))
+            limited = run(reading, "--notation-only")
+            ok(not [line for line in limited.stdout.splitlines() if repr(token) in line], (rev, limited.returncode, limited.stdout, limited.stderr))
+    print("reserved_scan public-history target checks: PASS")
+
 def real_draft_checks(root, lean):
     root, lean = Path(root), Path(lean)
     cases = (("pettranslate/reading-d3.md", "k", "AdmissibleData.lean", True),
@@ -66,7 +93,7 @@ def real_draft_checks(root, lean):
         ok(not limited_found, (rel, limited.returncode, limited.stdout, limited.stderr))
     print("reserved_scan real-draft target checks: PASS")
 
-def main(real_root=None, lean_repo=None):
+def main(real_root=None, public_repo=None, lean_repo=None):
   with tempfile.TemporaryDirectory() as td:
     lean,pin,note,reading=fixture(td)
     args=("--notation",note,"--lean-repo",lean,"--pin",pin)
@@ -87,6 +114,7 @@ def main(real_root=None, lean_repo=None):
     fields=reading("fields.md","New.Target.foo","fields `longField` and `q`"); r=run(fields,*args); ok(r.returncode==1 and "'q'" in r.stdout and "structure field" in r.stdout and "'longField'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
     fake=reading("fake.md","New.Target.foo","literal ``{lean New.Nope.missing}`` and `q`"); r=run(fake,*args); ok(r.returncode==1 and "missing declaration" not in r.stderr,(r.returncode,r.stdout,r.stderr))
     hinted_ok=reading("hinted-ok.md","New.Target.foo in New/Target.lean","`q`"); r=run(hinted_ok,*args); ok(r.returncode==1 and "New/Target.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    greek=reading("greek.md","New.Ωmega.σ in New/Ωmega.lean","`σ`"); r=run(greek,*args); ok(r.returncode==1 and "New/Ωmega.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     no=reading("no.md","New.Target.foo","no span")
     r=run(no,*args); ok(r.returncode==2 and "code spans" in r.stderr,(r.returncode,r.stdout,r.stderr))
     absent=Path(td)/"absent.md"; absent.write_text("## What this proof uses\nnone\n\n`k`\n",encoding="utf-8")
@@ -106,10 +134,12 @@ def main(real_root=None, lean_repo=None):
     r=run(mu,"--notation",note,"--lean-repo",lean,"--pin",pin2); ok(r.returncode==2 and "ambiguous" in r.stderr,(r.returncode,r.stdout,r.stderr))
   print("reserved_scan contract tests: PASS")
   if real_root is not None: real_draft_checks(real_root, lean_repo)
+  if public_repo is not None: public_history_checks(public_repo, lean_repo)
 if __name__=="__main__":
   parser=argparse.ArgumentParser()
   parser.add_argument("--real-drafts-root", type=Path)
   parser.add_argument("--lean-repo", type=Path)
+  parser.add_argument("--public-history-repo", type=Path)
   args=parser.parse_args()
-  if (args.real_drafts_root is None) != (args.lean_repo is None): parser.error("--real-drafts-root and --lean-repo must be given together")
-  main(args.real_drafts_root,args.lean_repo)
+  if args.lean_repo is None and (args.real_drafts_root is not None or args.public_history_repo is not None): parser.error("history checks require --lean-repo")
+  main(args.real_drafts_root,args.public_history_repo,args.lean_repo)
