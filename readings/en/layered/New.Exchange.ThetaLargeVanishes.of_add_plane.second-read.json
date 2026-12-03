@@ -1,0 +1,37 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "ef684f31c608f890d25128f1f9281267d68572f8ae4618ea1ba5c2f95b019310",
+  "steps": [
+    "a39aa16298f02595b14fe5d6112eb6ea6cf36df97b4158e380ad7e299a9b9621",
+    "5e1aabc8e71c0d73495bc008d3bc28a448683c5d2675980e9149fb487bcb9264",
+    "f9c38a41c307c72a22ee8208b827df0619266230600f680ae8231423b2be017b",
+    "9a027fcc817c62a553b68824cbca89407bcb4cb1b84e848688b80cb267478c08",
+    "75fc3efe0491e48ed185dd89796d2b975d35133cb96ed76f907bcf8d611f64f1",
+    "dc6d32a8016ee354e7d11708a753c528846af0579e9d588af33e824b13cdd793",
+    "7aee7dcc1855026837fb9423271b439909048fc8eae0adc4937a63ba1d6f2b6b"
+  ],
+  "uses": [
+    "cd0fbe3ed534d86b07e95dc69b64987efcdb92dd3e32cedc74ecfdd5b0d94390",
+    "b08753b151b7b233f7a9ed15b572f49a426da55e3fb47786a0124131f9b5824f",
+    "d98157d4a0dfaf5edeb506ca344356f52e721760274e693914d3e976f96b7971",
+    "5ecb7042cc00039d243c5f4744ca23bd3cce4ef2f484c1dc3b3181ebf3fa4ec0",
+    "bb00278658337663e7537942d7427962aaa22e9454620d97a8f1f25688623ed3",
+    "ee0f43889953a19d22d3a8ba413bad0c87399dcda7add00e730097930b882941",
+    "12dc4912e9a47c347fd43706240e4394d7c28142c2a03947d32ff6aca78ceb2d",
+    "0a55d666d56304e3fff68ace1ffb17210367ab0a64f323a84e7f3ed09f2d5f73",
+    "524fd119d46010b0ef7baf1f2ffa6796d3badd4134c9c3e0aaad69dbdb4e95e4"
+  ],
+  "not_opened": [
+    "f657a45f2133e3e92714256176934aa6c760812a186fe504effd7b843a45b9a3",
+    "c05b85aa30ebf19187864275b04dea7a664298d550cd189e262de62cd74b7ecd"
+  ],
+  "about": "2c49a1755ac6611737e4bafc654805d5c4bd9d289ae468ff6642cfb9aaab4cf6",
+  "statement": "Let `E` be a CM field with Weil data, `𝔠` a split tame character of weight `μ`, and `k` a natural number with `k ≤ μ` at every infinite place. Let `A` and `X` be adapted splittings (orthonormal at the infinite and integral at the finite places) `W′ = W ⊕ H` and `V′ = V ⊕ H` of hermitian spaces, `H` a hyperbolic plane, with `W` of even rank and `−k ≤ rk V − rk W / 2`. Let `σ` order an index set `b` with the basis of `V` as the basis of `W`, and `σ′` likewise for `V′`, `W′`. If the theta integral of `(W′, V′)` for `σ′` vanishes, so does that of `(W, V)` for `σ`. Vanishing means: zero at every point of the unitary group, on all Schwartz vectors and on the standard row data of all integral matrices with rows `b` at the ramified places of `𝔠`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "f5b1adc3633430d2308c41d36aca89be53b053516ab911740e39a9a420388a7b"
+  }
+}
