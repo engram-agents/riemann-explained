@@ -1,0 +1,45 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "c0adc9a68230da9a80a2da910bce90f33292c4ac6b0993f47542f4d9248fc362",
+  "steps": [
+    "2f3ff6775cd32fe34e44f3c24ae53a561e44793cab412a0175e292375cff543c",
+    "8ed84e69d23c882f5d5511af86fba5ae4f674f7ebaa33848dacf91ec2439f29d",
+    "3ed7c63191328160c6346aa16c068a3547a20143c259907421325d7a756b27bd",
+    "646d1852bf0c9a79f10dd371ba8a46264176daec016413698253c0373c3d4c0c",
+    "23aa740e10ea0ad1d95e6a7e2a0139a9c538dabaac8bedd1b34a76191cc4cb22",
+    "ca16954652d44c2588306db7f2cb44702b3fe52e5d67ee73dcbbdfcf56221bee"
+  ],
+  "uses": [
+    "2753095348282c0d42b3141ff811e49a8574c15050efbbac882dd32dd662280d",
+    "27dbb3c46b01d24e94adbd74e28b9e403cdd86c14c284231b2687f9776b18575",
+    "99930d15dc6a618afd5f52c84854666de2e3f00830be1a44781940e37b1b85cb",
+    "0fdeabab314908e28488de02a2a1c51178343f65c84eb2f8df78abaecab7f5db",
+    "6494e4da4696e22746cd0080cca612ed75380662e2dc9c8c9efa2346a4a9ff83",
+    "bbeebd754ee1b47d49e5092a9e7e8af9ff097a9b6a6f49c39711ec409ed0850d",
+    "daed6cf8044bbd3932c5d45d5c892bdf64500e0ae98052d7ffff52114897b0ec",
+    "81d3c4f218f90fce09673ffc7b74f33aab6deea141343e34aa3350a85fa06392",
+    "93a92374819d3b91f9d85c47d97872b3f2466daded8c8da8b0f175890572cd14",
+    "912dc12affa520fbb518c2fbcc50d610d50b6df9a61d972b1e518a3aed122985",
+    "b6b94e06d7a8c5b1d85d41ac73508224614c152418933e7ae8008554c7ec73a7",
+    "21f8f171c6298190b6e835448184af719656e2da6565284fd0243065759bd76f",
+    "028c7ccfc8b44fc8c2878de2c9e14e71abc1c0b132bd67a05ec9efaf211989ab",
+    "d4f4ab6c0ae76d33bc54fbb99b935df3938b5476f24262e1b98aafb70cc8d95d",
+    "4e93b6191f31cb8b0de75457247f0094c107993aa91084ce563106149a5002ca",
+    "1412300db8ed1e6c44f7c4d9d1434ce68c9cad80cb5845832a777ac6fc2a5a70",
+    "378ab49dc077d45d5f41adb43b0c51d02e5133a5971bc64b2727dd8916ef6157",
+    "10d68bd95cfaddccb961825e3dd7809986bbf84c2df78fb8978a5a383066bb4a"
+  ],
+  "not_opened": [
+    "f3433c4ea50b2a1dd1019431ded903fa725f63f14a1d614b7049642732c115fd",
+    "7866d2034c05f2293de9e8811523bf456c4bb2101757736e80293217e541ffb4"
+  ],
+  "about": "d3cb2f60542baceaa3bdc06a2a16bc0da546ca8c115ea50a67f8e1e350418c63",
+  "statement": "Let `S` be an admissible filling over a CM field `E` with Weil data (prime `N`, level `M`, size `b`, `X₀` of rank `k`); let `T` be a conjugation-stable finite set of finite places with `1/M`, `1/N` integral off `T`, and `G` a filling datum at `T`. Let `Ψ ≥ 0` at `T` be compactly supported and invariant under small translations and elements of `G`'s congruence group fixing the basis outside `X₀`, and `|τ| > N` at infinite places. For a finite set of pairs `(c, v)` with `N v* v = τ τ̄ − N²` and `x = g_c⁻¹ v` integral off `T`, `c = [g_c]`, `Σ Ψ(x − N⁻¹ τ z)` (`z` the last frame vector) is at most `c_S (1 + b⁻⁶) |classes| ∏ (|τ|² − N²)^(k−1)` (`c_S` Siegel's constant, `∏` over infinite places) times `∫ Ψ(y − N⁻¹ τ z)` over `y* y = (τ τ̄ − N²)/N`, over the modulus of `π_N` (norm `N`) at `T`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "485c57f212309ef199f88e11049287407373c8a0f1f8dcc1013ba5d011045d00"
+  }
+}
