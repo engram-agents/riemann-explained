@@ -1,0 +1,35 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "8dd7578360d4fa6e4597b2b2a32b76f0154dd96d2c56952b141a9b58fe5e68f4",
+  "steps": [
+    "ea3ba816f937ed02c73f6acb53394808cdda5569c6b055d6221a1a12956f8278",
+    "bd4119fa7078c95382b271f614525bfbd11b17a7993bd43941edb44fc0eb3395",
+    "cc268f6f789bc8dcc1d405a5e2bc0064b84e1005f33eb9b8998e3895bafcfa35",
+    "7225fbebdafe8905927b18f810041866cc2f545885491a80dc0050dfa5015c44",
+    "2931ed01ce506c2cf663bb365c66ce552400f44041e7dbb2bc1bc41edbf34283"
+  ],
+  "uses": [
+    "44b93de96f6d8e06251e377896c0068117367ca208ce74ee17f2da7c908dd06d",
+    "4e2eabdb72de8947377c9ad86036b89ffcbca093902057c774fa39832a0d887f",
+    "18c275522bfffe102c041d997b9e508d1d18ee6a8aa97ad4b3128bd2749c206c",
+    "00e31de31821ff99c248afab87ac8f34706bc9fb06c62ba452a9f8f24d4c48d9",
+    "af85eede33334e95d0ea90ee74cff3498c9a40435d20bd51f5455c57fcbbc2cd",
+    "128620f401db280121cf5854ec45f00b2e1437c9eb2e294e227d596ffc9d04c2",
+    "432baf28f0e073b35e69aad0341e186c8ac27cfd167dad35405d78224dd976ac",
+    "3455d1b2876eb61a066c14a1e1b6784007a5c58ad3250de1a84c1242c841c643",
+    "0218bc065fb0768e3efe6d2d8d8b786990f75fb01f6fb0d204243288c5653edf"
+  ],
+  "not_opened": [
+    "eb58b4be52d693c0b03e6b8b0b471b6d472e70aaf4b6ecc5e0c70635909c681e",
+    "7ab347fd59ef22faf3c99db1b8014832e5cf8e9a33da31cfb0bf0f252945e51f"
+  ],
+  "about": "411d964184cd6c56ad49c7720b8232a181f6a0877f451bf503fe241f953e5c88",
+  "statement": "Let `E` be a CM field with Weil data, `A` and `X` adapted splittings `W′ = W ⊕ H` and `V′ = V ⊕ H`, `H` a hyperbolic plane, with `W` of even rank `|n|`, `μ` weights at the infinite places, and `σ : b ⊕ r ≃ n`, `r` indexing `V`. There is a function `B` on `ℝ`, positive and real-analytic, such that each Schwartz vector `v` for `(W, V)` has a Schwartz vector `v′` for `(W′, V′)` with: for all `z > 0`, every split tame character `𝔠` of weight `μ`, every `b × n` matrix `y` over the completions at its ramified places and every adelic point `g` of `U(W)`, the theta integral of `(W, V)` at `g` of the cone integral of `v′` with exponent `z`, on the standard row datum of `y` for `σ` and the semilocal character of `𝔠`, is `B(z)` times that of `v`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "37e03e08c3cc247442eb86674e513220bb8cd43e1d48f7bb24c255b4af3fc952"
+  }
+}
