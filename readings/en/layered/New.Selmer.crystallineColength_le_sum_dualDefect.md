@@ -1,0 +1,21 @@
+## What this proof uses
+- Standing assumptions: data `D` with field `E`; a prime `ℓ`; a coefficient ring `O` (the integers of a finite Galois extension of `ℚ_ℓ`); representations `u_y` over `O` of the Galois group of `E`, for `y` in a finite set `Y`, and a representation `ρ` over `O`; a natural number `m`. {lean New.Selmer.crystallineColength_le_sum_dualDefect}
+- Places above `ℓ` (7.5.21): for each place `v` of `E` above `ℓ`, the local lattice of `ρ` at `v` is `ρ` restricted to the decomposition group at a chosen place over `v`. A chosen embedding into `ℚ̄_ℓ` maps that group by an open embedding into the Galois group of `ℚ_ℓ`. {lean New.Selmer.localLattice} {lean New.Selmer.localChart}
+- Classes of local lattices: at each `v`, the class `𝒞_v` given by `F_v`, `C_v`, `U_v`: the periods fixed by almost all elements, along `F_v` and near `1`, span `B_max` tensored with the lattice; every Hodge–Tate jump at an embedding `ι` of `O` lies in `U_v(ι)`; and each inertial `s` is killed on the periods by every `Q` with `C_v(s, Q)`. {lean New.Lift.InClass}
+- The defect: for a class and a lattice `L`, the length over `O` of the crystalline cocycles of `L` modulo those whose cup products with the crystalline cocycles of every lattice of the class are coboundaries. `L^∨(1)` is the Tate dual of `L`. {lean New.Lift.dualDefect} {lean New.Lift.GalLattice.tateDual}
+- The crystalline colength (7.5.25): Ribet's cocycles of `ρ` modulo `ℓ^m` are its cocycles with values in `(O/ℓ^m)`-vectors that obey every linear relation among the families `(u_y(g) − 1)_y`. `col_m(ρ)` is their length modulo those that also obey the crystalline relations above `ℓ`. {lean New.Selmer.crystallineColength} {lean New.Selmer.ribetCocycles}
+- Relations place by place (7.5.26): a function obeys the crystalline relations above `ℓ` exactly when, for every place `v` above `ℓ`, its restriction to the decomposition group at `v` obeys every linear relation that holds on the crystalline cocycles of `ρ` there. {lean New.Selmer.obeying_crysRelations}
+- Intersections: the length of a module modulo an intersection of finitely many submodules is at most the sum of its lengths modulo each of them. {lean New.relLength_iInf_le}
+- The local bound (7.5.75): let `Γ` embed openly in the Galois group of `ℚ_ℓ`, let `η : Γ → G`, and let the lattices of all `u_y ∘ η` and of `ρ ∘ η` lie in a class. Then Ribet's cocycles of `ρ` modulo `ℓ^m`, modulo those whose restriction along `η` obeys the relations of the crystalline cocycles of `ρ ∘ η`, have length at most the defect of the Tate dual of that lattice. {lean New.Selmer.relLength_ribetCocycles_le}
+- The conclusion (7.3.373): if at each place `v` above `ℓ` the local lattices of all `u_y` and of `ρ` lie in `𝒞_v`, then `col_m(ρ)` is at most the sum over `v` of the defects for `𝒞_v` of the Tate duals of the local lattices of `ρ`. {lean New.Selmer.crystallineColength_le_sum_dualDefect}
+
+## Proof
+1. Unfold `col_m(ρ)`. By relations place by place, the cocycles it divides out are the intersection over the places `v` above `ℓ` of those whose restriction to the decomposition group at `v` obeys the relations of the crystalline cocycles there. {lean lines 682-682}
+2. By intersections, `col_m(ρ)` is at most the sum over `v` of the lengths modulo each part. At each `v` the local bound, with `Γ` the decomposition group (open by 7.5.21) and `η` its inclusion, bounds that length by the defect of `L^∨(1)`, `L` the local lattice of `ρ`. {lean lines 683-684}
+
+## About this proof
+This is the step from local to global for Ribet's cocycles above `ℓ`. The crystalline relations are imposed place by place, so the colength of `ρ` is at most a sum of local colengths, one for each place above `ℓ`. The work is in the local bound (7.5.75), which compares each local colength with a defect on the dual side: the crystalline cocycles of the Tate dual `L^∨(1)` modulo those orthogonal under cup product to the class. Its user, 7.3.386, applies it with `ρ` the main summand `T` and with `ρ` each Tate twist `O(−i)`, and adds up the defects.
+
+## Not opened
+- The proofs of the local bound (7.5.75), of relations place by place (7.5.26) and of the bound for intersections.
+- The definitions of the classes, of the crystalline cocycles and relations, of cup products and of the chosen embedding, beyond the words above.
