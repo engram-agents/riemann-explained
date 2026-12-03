@@ -1,0 +1,52 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "dccdebb3fe989a75704e0cb47e5801ab8b548ebe97168e809f1c8386bf32c172",
+  "steps": [
+    "5c3e1272727bfb482048565d7d532b2b5f6a2f1d8c69ce108da931df649014cb",
+    "311ec78da14f61f13aee80ea5d6cac391928237e73bb35fda0028c4719b7031e",
+    "2fded36dfc67fea2460c6dd5dafb5aef434fd9f4d0ce164b4ac854a651e10dde",
+    "1ad19a6e500374149d222c5d1972a7fa0ccdcb08b959fb1d27d677aae22d1e9e",
+    "34cc6d8110699c3a86cbb76f11cfd6a94f496edbb349ca70386b5fa9246b55cf",
+    "c0caaba94db3863459b7dfe697d4760059db9a088d0d8be9a4410db84d8a65ce",
+    "c5c94a4350d055726fb47a95e280f5df3e6a06d634c3dca9ade2706313439215",
+    "6996d73857e29db9470b02fc419bfa307e9f61d789222ecfcc5083da35cba7fe",
+    "2cabfe40ea6f7feec468769e2fb3585ef438f77ee6fa2e7ae7773afd928128e0"
+  ],
+  "uses": [
+    "cfeaedf11ac35271ca62aa6788d4ff619de30765fd53c7282ab7de09ff54e45e",
+    "4d1dd808fa37001a14cb523ed1a7c4844f97f7ab6a1595ce7fab03a89f5ae301",
+    "e1678881b28afbbf6db9b58159c7750526154d7a99d01272e5456ddd60f94f05",
+    "c61f3468e93c3d48cdd537577a34fd3d0eceec4285b2606c634ccf97e9d5e11f",
+    "a685cbfb31478f1f6ca7792d2da880dbdc196050bbb2865fe0caf8bb2f5d6a45",
+    "55130b9b7aaadb13e5a9a9e31b3e933d677f6455586b4cabce2c37e11509e14f",
+    "9a1ac0b54d610678a95bde2b66838efec086ea6644634dfb5bf2a30e3564f330",
+    "2bffd658de42a5618682ff1b35e069e283d50e92ecbcc6df22f7904635ad89f1",
+    "340493d58a623acbb3b015533cd144c849f08ea4194927ec87f34a927c24dfc9",
+    "a6e82be04a9069246c9f1c9a00c9936676a6285fcc591913c20a2920a29ed4b3",
+    "adaad4b91b09b24d4ca56cd9640e625bf7f5e679df39463d0b8f3f4a1f84af01",
+    "6ce5602094b5767688fdd6c367d0ff62cc6f6df4e112554d8693e3dbee6c308a",
+    "80520b2392280c6920e507a8195bfe16065cff8bdf5dafead6863f53b4719c02",
+    "707cc34fe55a804f3098860bda9e265088d1c3445a9905b8f321bdcfddb444cd",
+    "1fd1d4615aec5b477bbc47e82994644bffa915d525d53211c56b50d1db7f3d21",
+    "b793ee15b7200b7d9b3197a3ba56d156e085c2a1bf9bbecba733ce7483012222",
+    "0a7bdac1a7cfa50ef164dc5b1fa3766fed8a4aec3c501adee08f8aa7b3d26d60",
+    "2d6e9e4376375a139d0bae7fddc2356e258c8e0611484874f617ba55f9c891d6",
+    "58cb6de96dcd21248c71dfe1ca142fd3b0dcfeb686c975431365adb7e49d9d73",
+    "ae60ccdb6ba7f452daf6878fa4cfcf497b02db29e40efcc6bf6da0bd836647c0",
+    "76813a9f602702e9b2a4d4a4ab4dfbbc7eb788101e67bb9f3eee6020e8c73ae7",
+    "c8d19400b550ddcc5f94f157fa451b2c2dbbf7803f07494f7d97b1d14f8c3a76"
+  ],
+  "not_opened": [
+    "f32b69df7d90f2a8a02a2e1c50a7f09d903572530cd50e533368a05ee5f7a4f3",
+    "5af9495d223f5282212a6b930630c6179b21214e55b6038657851124cb2042ea"
+  ],
+  "about": "0a7f416fa45bf1237b78c5cff4c560f87bb1e49e1f7d97b0a319b1fee0cbaa9b",
+  "statement": "Let `ℓ ≥ 5` be prime, `Γ` a group over `G_ℓ`, `S` a side on an unramified Kummer chart of `Γ` of degree `f`, and `c, W, η ∈ ℕ`, `η ≥ 1`. At each letter `i` let `6(c + η + W) < B_i ≤ (ℓ − 3)c − W − η`, no nonzero multiple of `ℓ` be within `6(c + η + W)` of `0` or `±B_i`, `S`'s jump set at `i` lie in `[−η, η]` ∪ `ε_i [B_i, B_i + W]`, `ε_i = ±1`, and `n_i, r_i` bound `f` times the jump count, with multiplicity, in `[−η, η]` and in all. Then some `ℤ_ℓ`-submodule `V` of the parameters of `S` has colength at most `11 Σ_i (n_i(c + 1) + r_i(W + 1))`, and for any side `T` with jump sets in `[−η, η]` ∪ `−ε_i [B_i, B_i + W]`, each pairing of `T` and `S` and parameters `ν` of `T` and `ξ ∈ V`, their cocycles' cup product is a continuous coboundary for each topology on `Γ` embedding it openly in `G_ℓ`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "5c691ed0d25be27343f2067609b8c1277e7b15d41add23d89373280076dbdd95"
+  }
+}
