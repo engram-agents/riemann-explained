@@ -21,7 +21,7 @@ def fixture(td):
 structure Data where
   m : Nat
   r : Nat
-  longField : Nat
+  dataLong : Nat
 namespace Data
 def k : Nat := 0
 def longName : Nat := 0
@@ -33,6 +33,7 @@ end New
 def foo (longBinder : Nat) : Nat := longBinder
 structure Cited where
   q : Nat
+  longField : Nat
 /-- uncited doc has `valueAt a μ x`. -/
 def uncited : Nat := 0
 end New.Target
@@ -58,7 +59,11 @@ def real_draft_checks(root, lean):
     for rel, token, origin, want in cases:
         r = run(root / rel, "--lean-repo", lean)
         found = [line for line in r.stdout.splitlines() if repr(token) in line]
+        ok(r.returncode == 1 if want else r.returncode in (0, 1), (rel, r.returncode, r.stdout, r.stderr))
         ok(bool(found) == want and (not origin or origin in "\n".join(found)), (rel, r.returncode, r.stdout, r.stderr))
+        limited = run(root / rel, "--notation-only")
+        limited_found = [line for line in limited.stdout.splitlines() if repr(token) in line]
+        ok(not limited_found, (rel, limited.returncode, limited.stdout, limited.stderr))
     print("reserved_scan real-draft target checks: PASS")
 
 def main(real_root=None, lean_repo=None):
@@ -78,7 +83,8 @@ def main(real_root=None, lean_repo=None):
     r=run(boundary,*args); ok(r.returncode==0 and "'k'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
     euler=reading("euler.md","New.Target.foo","Euler `e^x`"); r=run(euler,*args); ok(r.returncode==0 and "'e'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
     fake_doc=reading("fake-doc.md","New.Side.pointsOver","not a free `v`"); r=run(fake_doc,*args); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
-    fields=reading("fields.md","New.Target.foo","fields `longField` and `q`"); r=run(fields,*args); ok(r.returncode==1 and "longField" in r.stdout and "structure field" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    data_field=reading("data-field.md","New.Target.foo","field `dataLong`"); r=run(data_field,*args); ok(r.returncode==1 and "dataLong" in r.stdout and "New.Data field" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    fields=reading("fields.md","New.Target.foo","fields `longField` and `q`"); r=run(fields,*args); ok(r.returncode==1 and "'q'" in r.stdout and "structure field" in r.stdout and "'longField'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
     fake=reading("fake.md","New.Target.foo","literal ``{lean New.Nope.missing}`` and `q`"); r=run(fake,*args); ok(r.returncode==1 and "missing declaration" not in r.stderr,(r.returncode,r.stdout,r.stderr))
     hinted_ok=reading("hinted-ok.md","New.Target.foo in New/Target.lean","`q`"); r=run(hinted_ok,*args); ok(r.returncode==1 and "New/Target.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     no=reading("no.md","New.Target.foo","no span")
@@ -87,7 +93,14 @@ def main(real_root=None, lean_repo=None):
     r=run(absent,*args); ok(r.returncode==2 and "rests-on" in r.stderr,(r.returncode,r.stdout,r.stderr))
     missing=reading("missing.md","New.Nope.missing","`k`"); r=run(missing,*args); ok(r.returncode==2 and "missing declaration" in r.stderr,(r.returncode,r.stdout,r.stderr))
     hinted=reading("hinted.md","New.Target.foo in New/Missing.lean","`k`"); r=run(hinted,*args); ok(r.returncode==2 and "missing cited file" in r.stderr,(r.returncode,r.stdout,r.stderr))
-    write(lean/"ignored/extra.lean", "namespace New\nend New\n"); r=run(k,*args); ok(r.returncode==2 and "not clean" in r.stderr,(r.returncode,r.stdout,r.stderr)); shutil.rmtree(lean/"ignored")
+    data_path=lean/"grh/src/New/Reduction/Data/AdmissibleData.lean"
+    original=data_path.read_text(encoding="utf-8")
+    data_path.write_text(original.replace("def k : Nat := 0", "def changed : Nat := 0"),encoding="utf-8")
+    subprocess.run(["git","update-index","--assume-unchanged",str(data_path.relative_to(lean))],cwd=lean,check=True)
+    r=run(k,*args); ok(r.returncode==1 and "AdmissibleData.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    subprocess.run(["git","update-index","--no-assume-unchanged",str(data_path.relative_to(lean))],cwd=lean,check=True)
+    data_path.write_text(original,encoding="utf-8")
+    write(lean/"ignored/extra.lean", "namespace New\nend New\n"); r=run(k,*args); ok(r.returncode==1 and "AdmissibleData.lean" in r.stdout,(r.returncode,r.stdout,r.stderr)); shutil.rmtree(lean/"ignored")
     write(lean/"grh/src/New/Another.lean","namespace New.Side\ndef pointsOver : Nat := 0\nend New.Side\n")
     subprocess.run(["git","add","."],cwd=lean,check=True); subprocess.run(["git","commit","-qm","duplicate"],cwd=lean,check=True); pin2=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lean,text=True).strip()
     r=run(mu,"--notation",note,"--lean-repo",lean,"--pin",pin2); ok(r.returncode==2 and "ambiguous" in r.stderr,(r.returncode,r.stdout,r.stderr))
