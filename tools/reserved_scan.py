@@ -185,10 +185,8 @@ def data_origins(index, raws, origin):
     # Data is a structure declaration and fields are inside its own source block.
     if len(matches) != 1: die("missing declaration New.Data" if not matches else "ambiguous declaration New.Data")
     rel, line, kind, end=matches[0]
-    lines=raws[rel].splitlines()
-    for no in range(line+1, min(end, len(lines))+1):
-        m=re.match(r"\s*([A-Za-z_][\w'′]*|[\u0370-\u03ff][\w'′]*)\s*:", lines[no-1])
-        if m: add(origin, m.group(1), rel, no, 0, "New.Data field", all_names=True)
+    for token,no,parent in fields_in_structures(raws[rel], [(line, kind, key, end, ())]):
+        add(origin, token, rel, no, 0, "New.Data field", all_names=True)
     for name, rows in index.items():
         if name.startswith("New.Data."):
             for rrel,rline,rkind,rend in rows:
@@ -204,13 +202,32 @@ def binder_tokens(line):
     for mark in ("∃!", "∃", "∑", "∏"):
         for m in re.finditer(re.escape(mark) + r"\s*(" + NAME + r")(?=\s*(?:,|∈))", line): yield m.group(1)
 
+def _field_name(line):
+    """Name of a direct structure field with optional balanced parameter groups, or None."""
+    m=re.match(r"\s*(" + NAME + r")", line)
+    if not m: return None
+    name, pos=m.group(1),m.end()
+    pairs={"(":")", "{":"}", "⦃":"⦄"}
+    while True:
+        while pos < len(line) and line[pos].isspace(): pos += 1
+        if pos >= len(line) or line[pos] not in pairs: break
+        stack=[pairs[line[pos]]]; pos += 1
+        while pos < len(line) and stack:
+            char=line[pos]
+            if char in pairs: stack.append(pairs[char])
+            elif char == stack[-1]: stack.pop()
+            pos += 1
+        if stack: return None
+    while pos < len(line) and line[pos].isspace(): pos += 1
+    return name if pos < len(line) and line[pos] == ":" else None
+
 def fields_in_structures(raw, declarations):
     lines=raw.splitlines()
     for line, kind, name, end, namespaces in declarations:
         if kind != "structure": continue
         for no in range(line+1, min(end, len(lines))+1):
-            m=re.match(r"\s*([A-Za-z_][\w'′]*|[\u0370-\u03ff][\w'′]*)\s*:", lines[no-1])
-            if m: yield m.group(1), no, name
+            field=_field_name(lines[no-1])
+            if field: yield field, no, name
 
 def cited_origins(cited, index, raws, origin):
     files, outside=set(), []
