@@ -30,7 +30,7 @@ one test case.
 | `profile` | shared browser modules: today in `viewer/graph/page/` (`profile*.js`, `marks.js`, `savefile.js`, `skymigrate.js`); their home is `viewer/shared/` | beside them in `test/`; from the first profile format that ships, `test/fixtures/` holds ONE saved-profile file per format version, never deleted, each with a cell that loads it | inside each page |
 | `star-maps` | the `maps` section of the profile; its page, when it has one, in `viewer/maps/` | beside its code | inside the pages |
 | `data-build` | `tools/galaxy/` and `data/galaxy/` | `tools/galaxy/test/` | `riemann-galaxy/data/` |
-| `readings` | `readings/en/` | `tools/check_layered_readings.py` | read by `readings-view` |
+| `readings` | `readings/en/` | `tools/check_layered_readings.py`, `tools/reserved_scan.py` (hand-run free-letter/Lean-source scan) | read by `readings-view` |
 | `notes` | `docs/`, `outline/` | `tools/check_lean_blocks.py` | not on the Galaxy |
 
 **Names.** For a new component the folder name IS the component name. Three components predate this rule and do not

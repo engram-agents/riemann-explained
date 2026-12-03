@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Check a reading's free code-span letters against notation and pinned Lean source.
+
+Usage: reserved_scan.py READING.md --lean-repo GRH_LEAN [--notation FILE]
+                         [--pin SHA] [--allow SYMBOL ...] [--notation-only]
+
+Normal mode requires a clean checkout of lsernau/grh-lean at the requested
+commit.  It is deliberately a bounded text scan: it recognises declaration
+names, simple declaration binders and structure fields, plus code spans and
+non-ASCII mathematical letters in cited declaration docstrings.  It is not a
+Lean parser; an unresolved or ambiguous citation is an error, never a pass.
+"""
+import sys
+if sys.version_info[:2] < (3, 12):
+    raise SystemExit("reserved_scan.py: needs Python 3.12 or newer (tested with 3.12); this is %d.%d.%d at %s" % (sys.version_info[0], sys.version_info[1], sys.version_info[2], sys.executable))
+
+import argparse
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+from lean_decls import parse_decls
+from scan_graph import mask_comments
+
+DEFAULT_PIN = "72fead102f663d5c7a407964a13dc0cf9d977207"
+HERE = Path(__file__).resolve().parent
+NAME = r"(?:[A-Za-z_][\w'′]*|[\u0370-\u03ff][\w'′]*)"
+MARK = re.compile(r"\{lean\s+([^}]*)\}")
+CODE = re.compile(r"`([^`]*)`")
+SHORT = re.compile(r"^[^\W\d_](?:[₀-₉]*['′]*)$", re.UNICODE)
+
+class Refusal(Exception): pass
+
+def die(message):
+    raise Refusal(message)
+
+def git(lean, *args):
+    env = {k:v for k,v in os.environ.items() if k not in {"GIT_DIR","GIT_WORK_TREE","GIT_INDEX_FILE"}}
+    try:
+        return subprocess.run(["git", "-c", "safe.directory=*", "-C", str(lean), *args], text=True,
+                              capture_output=True, timeout=30, stdin=subprocess.DEVNULL, env=env)
+    except (OSError, subprocess.SubprocessError) as e:
+        die("cannot inspect Lean checkout: %s" % type(e).__name__)
+
+def read(path, label):
+    try:
+        if path.is_symlink() or not path.is_file(): die("missing %s: %s" % (label, path))
+        return path.read_text(encoding="utf-8")
+    except OSError as e: die("cannot read %s: %s" % (label, e))
+    except UnicodeError: die("cannot read %s: not UTF-8" % label)
+
+def nested_strings(value):
+    if isinstance(value, str): yield value
+    elif isinstance(value, list):
+        for x in value: yield from nested_strings(x)
+    elif isinstance(value, dict):
+        for x in value.values(): yield from nested_strings(x)
+
+def notation(path):
+    try: raw = json.loads(read(path, "notation"))
+    except json.JSONDecodeError as e: die("cannot read notation: %s" % e)
+    rows = raw.get("rows") or raw.get("concepts") if isinstance(raw, dict) else raw
+    if not isinstance(rows, list): die("cannot read notation: expected rows")
+    out = {}
+    for pos, row in enumerate(rows):
+        if not isinstance(row, dict): die("cannot read notation: row %d is not an object" % (pos+1))
+        for key in ("symbol", "synonyms"):
+            for value in nested_strings(row.get(key, [])):
+                value = value.strip()
+                if value and len(value) <= 12: out.setdefault(value, "notation row %s" % row.get("id", pos+1))
+    return out
+
+def blocked(ch):
+    return bool(ch) and (ch.isalnum() or ch == "_" or "\u0300" <= ch <= "\u036f" or ch in "!?\u2033'′.")
+
+def occurrences(text, token):
+    start = 0
+    while True:
+        i = text.find(token, start)
+        if i < 0: return
+        j = i + len(token)
+        if not blocked(text[i-1] if i else "") and not blocked(text[j] if j < len(text) else ""):
+            yield i
+        start = i + 1
+
+def citations(reading):
+    all_, rests, in_rests = [], [], False
+    for no, line in enumerate(reading.splitlines(), 1):
+        if line.startswith("## "):
+            in_rests = line.strip() == "## What this proof uses"
+        for m in MARK.finditer(line):
+            body = m.group(1).strip()
+            if body.startswith("lines "): continue
+            if not body: die("malformed citation at reading line %d" % no)
+            parts = body.split(" in ")
+            if len(parts) > 2 or not re.fullmatch(r"[A-Za-z_][\w'′]*(?:\.[A-Za-z_][\w'′]*)*", parts[0]):
+                die("malformed citation at reading line %d: %s" % (no, body))
+            hint = None
+            if len(parts) == 2:
+                hint = parts[1]
+                if not re.fullmatch(r"New(?:/[A-Za-z0-9_.'′-]+)*\.lean", hint): die("malformed cited file at reading line %d: %s" % (no, hint))
+            item = (parts[0], hint, no)
+            all_.append(item)
+            if in_rests: rests.append(item)
+    if not rests: die("missing rests-on named citation in ## What this proof uses")
+    return all_
+
+def lean_files(src):
+    if not src.is_dir() or src.is_symlink(): die("missing Lean source grh/src")
+    found=[]
+    for root, dirs, files in os.walk(src, followlinks=False):
+        dirs[:] = sorted(d for d in dirs if not (Path(root)/d).is_symlink())
+        for name in sorted(files):
+            p=Path(root)/name
+            if name.endswith(".lean"):
+                if p.is_symlink(): die("unreadable Lean file (symlink): %s" % p.relative_to(src))
+                found.append(p)
+    if not found: die("missing Lean source files")
+    return found
+
+def declaration_index(src):
+    index, raws = {}, {}
+    for p in lean_files(src):
+        raw=read(p, "Lean file")
+        rel=p.relative_to(src).as_posix()
+        raws[rel]=raw
+        for line, kind, name, end, namespaces in parse_decls(raw, mask_comments(raw)):
+            index.setdefault(name, []).append((rel, line, kind, end))
+    return index, raws
+
+def immediate_doc(lines, declaration_line):
+    i=declaration_line-2
+    while i >= 0 and not lines[i].strip(): i-=1
+    if i < 0 or "-/" not in lines[i]: return []
+    end=i
+    while i >= 0:
+        if "/--" in lines[i]: return [(n+1, lines[n]) for n in range(i,end+1)]
+        if "-/" in lines[i] and i != end: return []
+        i-=1
+    return []
+
+def doc_letters(doc):
+    got=[]
+    for line, text in doc:
+        for span in CODE.findall(text):
+            for c in span:
+                if SHORT.fullmatch(c): got.append((c,line))
+        for c in text:
+            if ord(c) > 127 and SHORT.fullmatch(c): got.append((c,line))
+    return got
+
+def decl_short(name):
+    return name.rsplit(".",1)[-1]
+
+def add(origin, token, rel, line, priority, label):
+    if not SHORT.fullmatch(token): return
+    old=origin.get(token)
+    item=(priority, rel, line, label)
+    if old is None or item < old: origin[token]=item
+
+def data_origins(index, raws, origin):
+    key="New.Data"
+    matches=index.get(key, [])
+    # Data is a structure declaration and fields are inside its own source block.
+    if len(matches) != 1: die("missing declaration New.Data" if not matches else "ambiguous declaration New.Data")
+    rel, line, kind, end=matches[0]
+    lines=raws[rel].splitlines()
+    for no in range(line+1, min(end, len(lines))+1):
+        m=re.match(r"\s*([A-Za-z_][\w'′]*|[\u0370-\u03ff][\w'′]*)\s*:", lines[no-1])
+        if m: add(origin, m.group(1), rel, no, 0, "New.Data field")
+    for name, rows in index.items():
+        if name.startswith("New.Data."):
+            for rrel,rline,rkind,rend in rows:
+                if rkind in {"def","abbrev"}: add(origin, decl_short(name), rrel, rline, 0, "New.Data %s" % rkind)
+
+def binder_tokens(line):
+    # The documented subset covers grouped binders in (), {}, ⦃⦄ and ∀/fun binders.
+    for group in re.findall(r"[({⦃]([^)}⦄]*)[:→]", line):
+        left=group.split(":",1)[0]
+        for name in re.findall(NAME, left): yield name
+    for group in re.findall(r"(?:∀|fun)\s+([^,=>]+)", line):
+        for name in re.findall(NAME, group.split(":",1)[0]): yield name
+
+def cited_origins(cited, index, raws, origin):
+    files=set()
+    for name,hint,reading_line in cited:
+        rows=index.get(name, [])
+        if not rows: die("missing declaration %s cited at reading line %d" % (name,reading_line))
+        if len(rows)!=1: die("ambiguous declaration %s cited at reading line %d" % (name,reading_line))
+        rel,line,kind,end=rows[0]
+        if hint and rel != hint: die("cited file %s at reading line %d does not contain %s (found %s)" % (hint,reading_line,name,rel))
+        files.add(rel)
+        for token,docline in doc_letters(immediate_doc(raws[rel].splitlines(),line)):
+            add(origin,token,rel,docline,1,"cited declaration docstring")
+    for rel in sorted(files):
+        raw=raws[rel]
+        for line,kind,name,end,namespaces in parse_decls(raw,mask_comments(raw)):
+            add(origin,decl_short(name),rel,line,2,"cited-file %s" % kind)
+        for no,line in enumerate(mask_comments(raw).splitlines(),1):
+            for token in binder_tokens(line): add(origin,token,rel,no,2,"cited-file binder")
+
+def main(argv=None):
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("reading", type=Path)
+    p.add_argument("--notation", type=Path, default=HERE.parent/"readings/en/notation.json")
+    p.add_argument("--lean-repo", type=Path)
+    p.add_argument("--pin", default=DEFAULT_PIN)
+    p.add_argument("--allow", action="append", default=[])
+    p.add_argument("--notation-only", action="store_true")
+    ns=p.parse_args(argv)
+    allowed={x for group in ns.allow for x in group.split(",") if x}
+    symbols=notation(ns.notation)
+    reading=read(ns.reading,"reading")
+    spans=[]
+    for no,line in enumerate(reading.splitlines(),1):
+        for span in CODE.findall(line):
+            if span: spans.append((no,span))
+    if not spans: die("reading has no code spans, so a scan checks nothing")
+    origin={}
+    if ns.notation_only:
+        print("reserved_scan: notation-only mode is limited; Lean-side collection was bypassed",file=sys.stderr)
+    else:
+        if ns.lean_repo is None: die("--lean-repo is required unless --notation-only")
+        if not re.fullmatch(r"[0-9a-f]{40}",ns.pin): die("--pin must be a full 40-character lower-case SHA")
+        head=git(ns.lean_repo,"rev-parse","HEAD")
+        if head.returncode or head.stdout.strip()!=ns.pin: die("Lean checkout HEAD does not match requested pin %s" % ns.pin)
+        status=git(ns.lean_repo,"status","--porcelain=v1","--untracked-files=all")
+        if status.returncode or status.stdout.strip(): die("Lean checkout is not clean; refusing non-pinned source")
+        src=ns.lean_repo/"grh/src"
+        index,raws=declaration_index(src)
+        cited=citations(reading)
+        data_origins(index,raws,origin)
+        cited_origins(cited,index,raws,origin)
+    hits=[]
+    for no,span in spans:
+        for token in sorted(set(symbols)|set(origin), key=lambda x:(len(x),x)):
+            if token in allowed: continue
+            if token=="e" and re.search(r"(?<![\w])e\s*\^",span):
+                # Euler e^ is not a free use, matching the established hand scan.
+                masked=re.sub(r"(?<![\w])e\s*\^", "   ^",span)
+            else: masked=span
+            if next(occurrences(masked,token), None) is not None:
+                hits.append((no,token))
+    for no,token in sorted(set(hits),key=lambda x:(x[0],x[1])):
+        if token in origin:
+            _,rel,line,label=origin[token]
+            print("CLASH %s:%d %r reserved by %s:%d (%s)" % (ns.reading,no,token,rel,line,label))
+        else: print("CLASH %s:%d %r reserved by %s" % (ns.reading,no,token,symbols[token]))
+    return 1 if hits else 0
+
+if __name__ == "__main__":
+    try: raise SystemExit(main())
+    except Refusal as e:
+        print("REFUSED: %s" % e,file=sys.stderr)
+        raise SystemExit(2)
