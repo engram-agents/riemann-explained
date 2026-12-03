@@ -20,11 +20,11 @@
 3. Let `P⁰` be `G` restricted to the line. Its constant term is `G(0)`, and by the point `0`, `Sel_{R₀}(0)` is the tied Selmer group, of length at most `β_T`, so `G(0)` has at most `β_T` factors of `ϖ`. {lean lines 320-323}
 4. Given `O′`, `f` and `y` with `v(f(y)) ≥ δ`, let `ξ` be the point of the line at `y`. Sharp polynomials at `ξ` give `P` that bounds Selmer for `R_T`, with exactly `len Sel_{R_T}(ξ)` uniformiser factors in `P(ξ)`. {lean lines 324-331}
 5. If `y` divides `α − 1`, then `v(f(α − 1)) ≥ v(f(y)) ≥ δ`, so geometric sums give `ℓ^μ | Σ_{j<ℓ^L} α^j`. With inertia and the hypothesis at `V_i`, untying bounds the length of `Sel_{R_T}(ξ)` modulo `Sel_{R₀}(ξ)` by the factors in `P¹(y)`. {lean lines 332-336}
-6. By lengths, `len Sel_{R_T}(ξ)` is that relative length plus at most `len Sel_{R₀}(ξ)`, and `G` bounds the latter by the factors in `G(ξ) = P⁰(y)`. So `P(ξ)` divides `P⁰(y) P¹(y)` in `O′`. {lean lines 337-341}
+6. By lengths, `len Sel_{R_T}(ξ)` is that relative length plus the length of its intersection with `Sel_{R₀}(ξ)`, at most `len Sel_{R₀}(ξ)`, which `G` bounds by the factors in `G(ξ) = P⁰(y)`. So `P(ξ)` divides `P⁰(y) P¹(y)` in `O′`. {lean lines 337-341}
 7. Applying `f` gives the divisibility in `ℤ̄_ℓ`. {lean lines 342-345}
 
 ## About this proof
-This makes the polynomial `P` of one Selmer datum and controls it on a line. Two polynomials are taken sharp: `G` for the tied module at the point `0`, which gives `P⁰` with at most `β_T` factors of `ϖ` in `P⁰(0)`, and `P` for the untied module at the point `ξ` of the line at `y`. At `ξ` the untied length is the tied length plus what the ties cut, so it is bounded by `G` at `ξ` and by the tie polynomial at `y`. The condition `v(f(y)) ≥ δ` with `μ ≤ L δ` is what makes the ties cut little: it is the geometric sum hypothesis of untying. Its user 7.4.255 picks `y` generic for `P⁰` and `P¹`.
+This makes the polynomial `P` of one Selmer datum and controls it on a line. Two polynomials are taken sharp: `G` for the tied module at the point `0`, which gives `P⁰` with at most `β_T` factors of `ϖ` in `P⁰(0)`, and `P` for the untied module at the point `ξ` of the line at `y`. At `ξ` the untied length is at most the tied length plus what the ties cut, so it is bounded by `G` at `ξ` and by the tie polynomial at `y`. The condition `v(f(y)) ≥ δ` with `μ ≤ L δ` is what makes the ties cut little: it is the geometric sum hypothesis of untying. Its user 7.4.255 picks `y` generic for `P⁰` and `P¹`.
 
 ## Not opened
 - The proofs of sharp polynomials (7.4.144), untying (7.4.187), the point `0` (7.4.178), restriction to the line (7.4.248), inertia (7.4.251) and geometric sums.
