@@ -1,0 +1,36 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "b5072a184989fb6dac0c4423f431c00ea9276d69310ea0c501f52d9ed6a32583",
+  "steps": [
+    "f266451d5fb2e2258d1d3eecdfd773b5dc6c81e9a8302e3525b3e8305896dfae",
+    "071c6203633a034a938dfb3aacc806eaea6bd782f512881e714249e3a05d6e36",
+    "c37bfb2ac83c4eafd548b52c4d110fa4b064fd563af4179ca198658ae2b98eb5",
+    "2c49d04d9ffac4a8a8fa63185d24cd7192dcd165cfe3b2243c5b121955f13125",
+    "b2f4bde9df91813c11930040f42b58d3cbaaee2f2baeea5f746622ce921219ef"
+  ],
+  "uses": [
+    "51159f61d1a38f1e76aa309707aed271dbd2dc53cabc35b8798936e33e768ab6",
+    "c0fd39b3607b7ae81af4233bc73ffd3462ae2c3f188350f78ba572ad2267e2d5",
+    "2526aef05a174434b05c59ba9e295cd05ce29175bb7525279b829986c437b0c3",
+    "e5d4d9f642a766f3447d0774d959df452fdb6d69edc04c1b303d6f4d377bd0c9",
+    "08acd65a675704c145dd13f9aacbd462eced149fb310d032442002dd1c60a472",
+    "7419ca3a46bb632a8d0cae53e5b09d3ecc5fa75d698ea0463843fa600acf1e85",
+    "b27a4e1767e1b519573b728642ce0e2692352ddd509ebbef2446bd4f4b25a511",
+    "22ab9e89aa896c4e7a8297704bf0db5a61d2ff596fb26f9453844780bab1e746",
+    "3d7e47197771ef363f6f3f0902996a5d28a0585535f19d6488927304d2e8a838",
+    "c1954f5a1874a6d66387aa9f0db4d920e63438d18cfc82e28dd74c2d73b49daf"
+  ],
+  "not_opened": [
+    "5397a5731990f799da423a138f5e96d7c2e8440fdbe2dab80c80f62efe8067d5",
+    "2889eb589365803c6418472b7fe2090ebba16849e2607b547557916a3895d137"
+  ],
+  "about": "9318cc04a72ac554f1010e0d351e474269a497de949ff7be3465013b2a5df020",
+  "statement": "Let `E` be a CM field with Weil data, `n` a finite set of size `2k`, `k > 1`, and `X` lift data: chosen and twist places, row lengths, and a character `μ` of `U(1)(𝔸)` of weight `−(rowLength(τ) + k)` at each infinite `τ`, with tame part trivial off these places. Let `Φ` be the index of the chosen level times the theta lift of `1` from `U(1)` to definite `U(n)`, and `C = vol[U(n)] · vol[U(1)] / Z(k)`, with `Z(k)` the Euler product at `k` of the signs `placeSign`. Then `C ≠ 0` and `‖Φ‖² = C · ∏_w (q_w − 1) · h_λ · m_λ · L(k) · R^(2k − 1)`, with `w` over the chosen places, `h_λ`, `m_λ` the hook number and dimension of the descent pair's weight `λ`, `L` the `L`-function of `y ↦ μ(y/ȳ)⁻¹` without its factors at the places of `X` and conjugates, and `R` the product of the twist places' norms.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "7e53700880b6d3af4a233e33c12ab83fb41414d2fe1da7140c85c86c2ec33b18"
+  }
+}
