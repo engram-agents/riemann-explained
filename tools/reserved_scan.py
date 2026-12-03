@@ -22,6 +22,7 @@ import subprocess
 from pathlib import Path
 from lean_decls import parse_decls
 from scan_graph import mask_comments
+from check_layered_readings import _mask
 
 DEFAULT_PIN = "72fead102f663d5c7a407964a13dc0cf9d977207"
 HERE = Path(__file__).resolve().parent
@@ -89,9 +90,11 @@ def citations(reading):
     for no, line in enumerate(reading.splitlines(), 1):
         if line.startswith("## "):
             in_rests = line.strip() == "## What this proof uses"
-        # A marker shown as literal code is prose, not a citation.
-        visible = CODE.sub("", line)
-        for m in MARK.finditer(visible):
+        # A marker shown as literal code is prose, not a citation.  Reuse the
+        # reading checker mask so multi-backtick spans behave the same here.
+        inside = _mask(line)
+        for m in MARK.finditer(line):
+            if any(inside[m.start():m.end()]): continue
             body = m.group(1).strip()
             if body.startswith("lines "): continue
             if not body: die("malformed citation at reading line %d" % no)
