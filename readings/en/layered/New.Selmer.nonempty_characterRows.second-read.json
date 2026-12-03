@@ -1,0 +1,44 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "707b5cfbe24f28e40bd4f0de7ac781bd3afa1cace6a418c56957eb2a4e12ae37",
+  "steps": [
+    "22861237ce1247c85237a31c5d76739e338e7dbc6c52b005a86d782612b9ea19",
+    "6ac0f92ce0dc9e16d4c88df3a23cc632ef530ae64bc703ed2cd4e0c232347cab",
+    "9d3f14568ca990e7dba315fd6fc85d43c4e33e740b7e178db63228f73aa71aa8",
+    "86a3f1838cd0289cb814be3b2c5c086a90607307caff20ea84835fd147e5612a"
+  ],
+  "uses": [
+    "09d7ad1132ee3066242d289a0381fd185337c54814029eb370534b9f5c3682d6",
+    "671ea84d70f19be27a869ccd2d18eebf8960c8a8bd4d13c9cd8c2ae00aab371d",
+    "b993e5cc363d31c040c7a66c1d943a7451f08154c51069e70af13c79153a350e",
+    "dfba291e32d4bd047c2f18504748601b9344ed9c3121d369b1247404009a1557",
+    "ed5d1adcd1fbf2f30c772bb6fecd2e0d877818880fd2f829ad29720f96c3ffa1",
+    "4112796883c1c5c446c025687820de58f52a2562994a0c4a4798dd5ff598da5f",
+    "88a6c5c085c14ceb3c3dd8944fcb79fa6dd96595e9db76d3b8b2940773530ee8",
+    "27070deb1a14c469171ef8800ef6964310f6d4814c5137ec3bd445ee95a0e12d",
+    "6890dd0459814e359b9630c57ce56b4bfbfa193cc6b8473558ce6ca0f45c8285",
+    "ccfb7e84f13e25f8c14e1352de3b1a9757eeee6f8d526fd5779e04db54bc99ea",
+    "24d605c37acc689aae28ff260637888d6be33745112393863a42a7a236b3445a",
+    "387e090f6c42e35bb412f8094114d5f9ace1dbe285c9d45184c1a677c7d42426",
+    "de644ef8b452be20c358ebc47b6faf8f2810d25d90e1f09e63817c534ef4b1f5",
+    "7ccf7bc4b5e4042953f42cb36d3e61444386859a112cc27ada82494623808a1b",
+    "a0a40f1326538269d074682c70018dde534ed25bb05ec6af2de0b91a77a0fb1c",
+    "6ac2f87862d0a5cc8f645879caa54b8aee612f1857875125b61bf58449b5ef11",
+    "35ae357d21214e800e1c80cc415057d07d47a3903cd3fd51788378de633e026f",
+    "bbf63707974f99fa2ffe8cc88c49be96a92b0b4cd86c7483b3dfc47befa56b67",
+    "a5de18ca993c7381a3f9fc5b10c4fbd9c2e4a5aedb3e436ec4027aaf571d3d60",
+    "1ed79782104e2f4053f5aa96a1f990f77a4a784efe91dea8dce2340a640a2844"
+  ],
+  "not_opened": [
+    "600dd6bcc1da33005c42434ae0e3055ac24aa2739a8a12d3f51d26bdba18f8a0"
+  ],
+  "about": "267c06135f0ad4e55b49cca3a88cec74c1e64f2a43cc72ad3e9339ab9153e918",
+  "statement": "Let `u_z` be matrix representations of `G` over a DVR `O`, with common coordinates on generators `δ_w`, `s₀`, `s`. Let characters `ξ_n` have `ξ_n(γ) = ξ_n(δ_w) = 1`, let `o_w(X)(X − 1)` kill each `u_z(δ_w)`, `p ≠ 0`, `ε_j(ξ_n(φ_(j,b))) ≡ 1` mod `p`, `q_n` be `C` on `ξ_n`, else `0`, and `ty` a monotone type. If each module of character cocycles for `ξ_n` has triangle cost at most `b_n` along type `n` and `s` detects it, there are weights `λ_{n,i}`, matrices `B_{n,i}` and `Γ_n` over `O[X_j]` with `v(Γ_n(0)) ≤ b_n + (#{ty_j = n} + #s) v(C)` and `Σ_i λ_{n,i} det B_{n,i} ≡ Γ_n ∏_{ty_j = n} X_j` mod `(𝔫 : ∏_{ty_j < n} X_j)`, `𝔫` spanned by monomials not dividing `∏ X_j`, and for each choice `i` a matrix of rows tied for `γ, α, c₁` of determinant `(∏_w o_w(1)) C^#s det B_{n,i_n}` on each `ξ_n`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "25277b6e621fe4dcf006a3fea72db83fd05c5131bfcd6936180c131d82ab3599"
+  }
+}
