@@ -1,0 +1,36 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "365825ab5de549a26ddef5d04933efdd6d980135148b659ba3a84f835d9cba75",
+  "steps": [
+    "836cda59df53245268aa80d9f3b8ae36ee2bab73715396d8ee130eee808aae44",
+    "43cef1ad3eaad46cc02b724074ebe34ff4b100aa075f576e16d2667112c62acd",
+    "b2dc7205182ad0458c06c0f7579a1c5028ca58f6d94e2df4879c09ef296a48d3",
+    "1c68081d1c88eb467da1085663ce57978c75ce65f831b5742f85a8bc5316db5d"
+  ],
+  "uses": [
+    "b74f8711e118cc38275b45ccd52d51e07df637583d353a7e7b42f01ba295490b",
+    "544287665d42e7c7e571b7f70872bb4bbb9e5c90f5f90088c2e2f84dbde96343",
+    "c60b6dc3dec68b9e2201b014e23cf7a233e41fdeb58d50ea8a588f59d590252c",
+    "91872734e89a51415863a685eac1e308f38c43fe7ab56dab4adbc7ed25e0d95a",
+    "345935b5f08c466a2781434f91e26857f72a995fb7877b1836aa520a7e7de8c0",
+    "55c51c68f2a1d6fd8ea8c1d213b38ed62062be8d38f4719ad51aebad258de675",
+    "cdb1e6db748a3ff8f7691e0fd66de20cfa99043d8b7b808b9551be2ec9726060",
+    "57a8402c2b9163fef633cbb5bbb7f96eabb17b950886e69faac5863d0010b536",
+    "acf8f5652d1bc2a6539c8045d671c38cdd69a585ab4e24a6218ad323a9cd9c83",
+    "3153f2d66393c613a40515b05f88bed41bf03988ac1ac3bea3e5c53cce1a6394",
+    "3ff49c674f4a4e35819825adc04a0b3870066c48249271e720a71d491c969a5b",
+    "115db5c0c1fb6a5a537f1036ddb8bb5c9d0a8e2af56ea66e0cd5cbb4fbc1f305"
+  ],
+  "not_opened": [
+    "f088ba82a573d1661f66bf129e870d4baac62984e48c9aae3be26c994b85fc8a"
+  ],
+  "about": "6439c5f8ee216e04e2bab9fd8799d248c7dae317ffd90393b773389066d17d38",
+  "statement": "Let `X` split `V′ = V ⊕ H`, `H` a hyperbolic plane, with `V`'s frame indexed by `r`; let `P` be the image in the adelic group `U(V′)` of the rational points that carry the isotropic line of `X` to itself, and `lineLevi(u, h)` the Levi element, acting by `u⁻¹` on that line, for an idele `u` and `h ∈ U(V)`. There is a real `c ≠ 0` such that, for every measurable `Ψ : U(V′) → ℂ` left invariant under every radical element `X.radicalElement ζ y` and under `P`: if `Θ(u, h, q) = |u|^(|r| + 1) Ψ(lineLevi(u, h) q)`, `|u|` the module of `u`, is integrable for the product of the quotient measures on ideles modulo `Eˣ` and on `U(V)` modulo its rational points with the Haar measure on the maximal compact subgroup `q` runs over, then `Ψ` is integrable over `P \\ U(V′)` and its integral there is `c ∫ Θ`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "0529928c5cf6b418a4b1fb06030baa879a524fa32209065cf6b4c092c53676ec"
+  }
+}
