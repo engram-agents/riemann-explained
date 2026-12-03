@@ -1,0 +1,36 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "b3a54b3eb86fc0628a520647afd5dc90394d6be492940dec4ea50daa29701a4e",
+  "steps": [
+    "b9f4682c77e9f1b456a2d88f540789673d4b3040974c33c7bac743cbadd312d3",
+    "752f7394d3e7a16f60d61e7797dc7d0c23c638684e9754c332cf7dec60d6bf7b",
+    "37520418d26f7480bc28adad99605398b0f965b1d7464551ad184c61e1b0ef2b",
+    "abc283d52dcedbc23b52fec02454b29429af8824364b39b1e265c5a524a9e717",
+    "109bd7c9e03595b6d2f0c7fe4ae16ad1cef794352447bbfa954d4078574134ae",
+    "3615d5c24371fb0273b690f7725299b45a1d8dc80a5bff4af581ab0616f22946",
+    "4770c757ec3d41f0d9ca8df009be641743d30ccb97bf1b91853020051f9679e0",
+    "6a91757bde3e11d46a0553976cbfff7f621ccc86056bea5afde7ab47b15887f0"
+  ],
+  "uses": [
+    "a29da0455e233d95566ffe4ad674f3e68a033459887c65d1f263c1efe348febb",
+    "eacf309d65e42acbe5caf327df1bbd777db2e346f53fee07cf1cc6c01b16018b",
+    "38c00bc3f8ee37b3bfca132b240f7fbab0f9095d998cb19179d7433b94dd7394",
+    "4c65746a80940c16cd742ca14bd2ac6d52d00aa621385b660ab87df7b414cff9",
+    "b749e652ed01adb3e2f64bdcc90555bf151f4a85ec90e715873ebcfaa5cf9a2f",
+    "d5798e98db0412f396b813da33db799aa170bf7ce427071fd13266cdc9ebdf20",
+    "9acc752aaabde11e9f5ba9d132741133c2f8be2d4e1481aaaba24df64fe347b8"
+  ],
+  "not_opened": [
+    "2f5e3cc2402aa36078dbc4fc20b321cad551cda84e4dc46c019d041ea115f2c9",
+    "91bee1541ebc42f624a8ca71ecd78f42fc3665174fb30b7caa8b22cb46c7fe75"
+  ],
+  "about": "31b4708354ef2e54ffd61e353abe90b73239b7a0054718aa48b054406ad30ef9",
+  "statement": "Let `E` be a CM field with Weil data, `𝔠` a split tame character of weight `μ`, and `k` a natural number with `k ≤ μ` at every infinite place. Let `W`, `V`, `W′`, `V′` be hermitian spaces over `E`, `σ` order an index set `b` and that of `V` as that of `W`, and `σ′` likewise for `V′`, `W′`. Let `j ≥ 1`, `W′` have the rank and the number of negative signs of `W ⊕ H^j` (`H` a hyperbolic plane), `V′` the number of negative signs of `V ⊕ H^j`, `W` have even rank, and `−k ≤ rk V − rk W / 2`. If the theta integral of `(W′, V′)` for `𝔠` and `σ′` vanishes at every point of the unitary group of `W′`, on all Schwartz vectors and all data `χ⁻¹(det (y′; z))` (`χ` the semilocal character of `𝔠`, `y′` integral at its ramified places), then so does that of `(W, V)` for `σ`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "927c03ddfcabaab4c864f62b824dd06ff4bbad2081fac9186952748e3817df0c"
+  }
+}
