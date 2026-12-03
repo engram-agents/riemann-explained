@@ -13,13 +13,13 @@
   ],
   "uses": [
     "f62e90c4f9f1c1369b750298c6e73fffe44b166ad8470cee507fe07743abdba5",
-    "1b2d9b9feb7393295368d2ed912b7e663fe2c5ea3e2593e87e1e34952ae87953",
+    "e34df66545f4350ed47ae85a1fd9315592631ffb13d23a2deb1a22099f7dde3b",
     "2b792e0093be6d309ca4aa60e8b728583d30a660d47547a0992f4194246c9306",
     "e52d7674c3b87cb4462c0d787a182df2524c65f232c64f1cae236d12152c5972",
     "3615cee1491a5aabd1fa75ce08f17d70409b500b0e93bcb29475ce77b3302067",
     "dec034fb6fc67b60c83d014a1febf4b01965f5d47777455ac73080614b55b8c5",
     "a0ea00adcb1945ced294565e9274fdf655483bb87245879f00e0fbae4b7e98ad",
-    "c0903f76239896649dacd206a7edb07fee45aaa86a0b129e6527996d9db86aac",
+    "29bce8e7aa497ddf398aabfe87ac81e987662856648c16fe24d3dc29251cbc8b",
     "e2e9f9a49870bfe913d4ba56ca526f2af6c5e237c743089ceb5a2529b351b0d8",
     "cacf7a29aeb38138047ad23466563dbdea59b12fe5ca0a8e63eab32fd6209c4f",
     "8d94f7907fcdf5ddf3beb05fb84b85b815cdfb10371d289ebd9a432f75c0e08e"
@@ -28,7 +28,7 @@
     "5f7f231855c4f914b2726159668383c7b23129280bc2571c6491caf463e44c98",
     "969dfacb1968c056580de337a8962197a78b6d59c154e9b8ba7fe5cd9e2e94b4"
   ],
-  "about": "afbedc7fc4aba7dc8ffff2a8077a9b1f0307747f30d718d90a5f235e16be521c",
+  "about": "bbfee95a9f611fc614a98980c5fe1025adee515fea15f522b779ba14a824c8b8",
   "statement": "Let `ℓ` be a prime, `Γ` a topological group openly embedded in `Gal(ℚ̄_ℓ/ℚ_ℓ)`, `O` the integers of a finite extension of `ℚ_ℓ`, and `𝒞` a class of `Γ`-lattices over `O` given by conditions on periods, Hodge–Tate jumps and inertia. For a homomorphism `η : Γ → G`, let finitely many `u_y` and `ρ` be matrix representations of `G` over `O` with the lattices of all `u_y ∘ η` and the lattice `L` of `ρ ∘ η` in `𝒞`. Then for each `m` the cocycles of `G` for `ρ` modulo `ℓ^m` that obey the linear relations among the families `(u_y(g) − 1)_y`, modulo those whose restriction along `η` obeys all linear relations of the crystalline cocycles of `L`, have length at most that of the crystalline cocycles of `L^∨(1)` modulo those whose cup products under every pairing with those of `𝒞` are coboundaries.",
   "statement_compared": {
     "by": "Borges",
