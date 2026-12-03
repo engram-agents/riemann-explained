@@ -1,0 +1,33 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "031b2b38b4e1cd0ff639518a9c3a73842ed7d9ff6878be84ee369b1728c292ea",
+  "steps": [
+    "ee18b4de969fed137da76d4610a9a657340bc64519c797ed7bf70092faa7642d",
+    "024590ee6672050248ffe9c47c84f72090781e9026e75241736a38dfa3d41309",
+    "8a7a1b54098f9f1c559d431358899b2d0a0392a8ab0476a06da8888143261007",
+    "871dd74da5ac71bc47a98d855faddf4bc7780af855e4004d1ee76e4c042e0796"
+  ],
+  "uses": [
+    "b55961eb7d1f68c400bfdd1bed94f1456d017781139b408b53c2c3b2670b8443",
+    "ad928c39f6bdf0259e466ff410527cb87308ce79b22048fd185569a807669dd3",
+    "898de844877585bb22d640f35b3b30cb2849dc6774473d3744ef29cdcc8ea87d",
+    "e72934dbd4a3135aeb42782b2751b6be587b9b9dd834db59540397e88b5899a2",
+    "a300a521373691f7f78495e73ba8317591e45afe791c72ab43f01c81ed5b52af",
+    "ef87f887c3f4cd4f63f4256e8f1a13929992fe04888f518ab46b6d8785b0953b",
+    "a90a53898697d63b06f0b1ecf5037713c2999d2181001ca629e1231b38e0f5a7",
+    "800ef83066f1ef735fda61d185f13d195cf712a838a4ce64f5e750fa097f2739"
+  ],
+  "not_opened": [
+    "dd366135c149a9835abb9e7784da9faf9d4490ab5e6d311c2df18fe96994375a",
+    "1eb1a6e929e2bb6ae6871f6b63ab644ee4a1eae993c37464da5a1509fecc1705"
+  ],
+  "about": "c1e443eb16c47577d5050b095035bda568f0a5e17d5586072b9157991970b941",
+  "statement": "Let `O^♭` be the tilt of the ring of integers `O_C` of `C_p`, `p^♭` its element `ξ mod p`, `𝔪` its maximal ideal, and `V` an `O^♭`-module killed by `p^♭`. Let `b` be a perfect commutative `O^♭`-algebra, one on which `y ↦ y^p` is bijective. Consider the points of `b` in tilts of `p`-adic tests, the functor `S ↦ Hom(b, S^♭)`, with coefficients `S ↦ S^♭ ⊗ V ⊗ 𝔪`, tensor products over `O^♭`. Restriction from `Hom(b, –)` on commutative `O^♭`-algebras, with coefficients `B ↦ B ⊗ V ⊗ 𝔪`, to these points is bijective on cohomology in every degree. So the points have cohomology `b ⊗ V ⊗ 𝔪` in degree `0` and `0` in every positive degree.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "9c4d0cf8ab61ebfcb1b382af3968dab54ab90ae5a583925d46f1d264b55547cc"
+  }
+}
