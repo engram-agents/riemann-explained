@@ -1,0 +1,33 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "51423c784645c012704013d83cdc95ff8c7be397e29a0451dfe9ad4edeed1a34",
+  "steps": [
+    "2ddd8d08a858d0cd8736600539f735b770ab170b4d3bac2bff06cc1fea644349",
+    "e792f8fe0e8894c03af074700430fc9f1cd2eb972332b4e701bba88e64669d29",
+    "81e898cf807958c0c5ae11989604568620f70f84b7bb1cc948bde94d58f5bedf"
+  ],
+  "uses": [
+    "57e102e5d31635c7d841e3637dfebacd7762ef5994013f084031b130a70543df",
+    "6efad2ec546d1676ce1b29e3acfc638ce2b2a7dd8f8695c5244fce120353127a",
+    "d8188c46c3b2cd0b72d6e1c03114b3941fc24ba640ced3f1db2cfa3642253816",
+    "d66b58a35dd4700bf0a8462d6c1410899b9d35d831497eed77b94415be62dddb",
+    "cfd5988a9de299a51d67504444606154ddce5ee5dcb757c25252296e82fcdcd2",
+    "c25b1566bcd1ae299dc95b91c24aef14a21442c9421921e81d7b38fb52d788c9",
+    "ba142a3f1ad1535302ccaabde6aaf9f8cfd5b22aa803ae5ebc58bad98152e3e1",
+    "d97de2c266233bcec548c5137eff5b4c996a920c81134a8e9f39e5758153ac19",
+    "d79b1c4d814e2f015cfb554181ace2dd723bc645e760e9690bb8288ecbe13aeb"
+  ],
+  "not_opened": [
+    "1c561069672360ddc8aca6d38d82188ccad96c7adf77cb3e168241b09ecaa404",
+    "313ab4734cb7957a81c9db05574c5ce0b207d7791789837b76dd2f19567573a6"
+  ],
+  "about": "dc65763d12fb0c81fa19585c9a3bc76b9db0e9ff0785a03d81175ef9ed3480a0",
+  "statement": "Let `d` be a prime `≡ 7 mod 8`, `K = ℚ(√−d)`, and `C` a CM lattice for `K`: a lattice `Λ` stable under the integers of `K`, with a point of order two modulo `Λ`, scaled so that `℘''` there is `2`, neither `ω` nor `ω̄` times the point in `Λ`, `ω = (1 + √−d)/2`, and a square root `a₁` of `12 ℘` there. For an automorphism `σ` of `ℂ` over `K`, let `Λ^σ` be the lattice of the chosen conjugate CM lattice `C^σ`, whose `a₁` is `σ(a₁)`. Then there is a complex number `u` with `|ιₚ(u)| = 1` for every prime `p` and every ring map `ιₚ : ℂ → ℂ_p`, such that for every such `σ`, `area(Λ^σ) |σ(u)|² = π e^c 2π/√d`, where `c = γ − Re L′/L(1, χ_K)` and `γ` is Euler's constant.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "b19ed17ca41995155d183ca8a6b9dd1a0cfa1f8e2d837965de1063e22e5e0fcc"
+  }
+}

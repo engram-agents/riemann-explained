@@ -1,0 +1,22 @@
+## What this proof uses
+- Standing assumptions: `d` is a prime `≡ 7 mod 8`, `K = ℚ(√−d)` and `h` is its class number. {lean New.CMLattice.chowla_selberg} {lean New.PrimeSevenModEight} {lean New.QuadField}
+- CM lattices: a CM lattice `C` is a lattice `Λ` with a point of order two modulo `Λ`, scaled so that `℘''` there is `2`, with a square root `a₁` of `12 ℘` there; `Λ` is stable under the integers of `K`, and neither `ω` nor `ω̄` times the point lies in `Λ`, `ω = (1 + √−d)/2`. Its discriminant is `disc = a₁⁴ − 64`. {lean New.CMLattice} {lean New.CMLattice.disc_eq}
+- Conjugates, places and the constant: for an automorphism `σ` of `ℂ` over `K`, `C^σ` is a chosen CM lattice whose `a₁` is `σ(a₁)`, with lattice `Λ^σ`; a `p`-adic place is a ring map `ιₚ : ℂ → ℂ_p`. The constant is `c = γ − Re L′/L(1, χ_K)`, `γ` Euler's constant. {lean New.CMLattice.galConjugate} {lean New.PadicPlace} {lean New.chowlaSelbergConst} {lean PeriodPair.area}
+- Ideals and lattices: `(v, 𝔞) ↦ v 𝔞` sends a nonzero complex number and a nonzero fractional ideal of `K` to a module over the integers of `K`. Every CM lattice is `v 𝔞` (`exists_latticeModule_eq_scaledIdeal`), and for every `𝔠` some `v 𝔠 Λ` is again a CM lattice (`exists_latticeModule_eq_scaledIdeal_mul`). {lean New.QuadField.scaledIdeal} {lean New.CMLattice.latticeModule} {lean New.CMLattice.exists_latticeModule_eq_scaledIdeal} {lean New.CMLattice.exists_latticeModule_eq_scaledIdeal_mul}
+- One ideal per class (`exists_mk_eq_and_prod_eq_one`): there are fractional ideals `𝔠_𝒞` of `K`, one in each ideal class `𝒞`, whose product is `(1)`. {lean New.QuadField.exists_mk_eq_and_prod_eq_one}
+- Units: if the lattice of `D_𝒞` is `v_𝒞 𝔞_𝒞` times that of `C_𝒞` for each class and the `𝔞_𝒞` have product `(1)`, then `∏ |ιₚ(v_𝒞)| = 1` at every `p`-adic place (`prod_norm_eq_one`). Every disc has `|ιₚ(disc)| = 1` (`norm_disc_eq_one`), and disc `≠ 0`. {lean New.CMLattice.prod_norm_eq_one} {lean New.CMLattice.norm_disc_eq_one} {lean New.weierstrass_disc_ne_zero}
+- Conjugating a multiple (`latticeModule_galConjugate_eq_mul`): if the lattice of `D` is `v 𝔞` times that of `C`, the lattice of `D^σ` is `σ(v) 𝔞` times that of `C^σ`. Areas are positive (`area_pos`). {lean New.CMLattice.latticeModule_galConjugate_eq_mul} {lean New.area_pos}
+- Kronecker's limit formula, summed (`sum_kronecker_terms`): if the lattices of `E_𝒞` are `v_𝒞 𝔞_𝒞` with the `𝔞_𝒞` one in each class, then `Σ_𝒞 (2γ − log(area(E_𝒞) / ((2/√d) π²)) − log |disc(E_𝒞)| / 6) = h (2γ − c)` {lean New.CMLattice.sum_kronecker_terms}
+- The product over conjugates (`prod_area_mul_norm_disc_galConjugate`): if the lattice of `D_𝒞` is `μ_𝒞 𝔠_𝒞 Λ` with `∏ 𝔠_𝒞 = (1)` and `u^(12h) = ∏ μ_𝒞¹² disc(D_𝒞)`, the product over `𝒞` of `area · |disc|^(1/6)` of the `D_𝒞^σ` is `(area(Λ^σ) |σ(u)|²)^h`. {lean New.CMLattice.prod_area_mul_norm_disc_galConjugate}
+
+## Proof
+1. Take ideals `𝔠_𝒞`, one in each class with product `(1)`, CM lattices `D_𝒞` with lattice `μ_𝒞 𝔠_𝒞 Λ`, and `u` with `u^(12h) = ∏ μ_𝒞¹² disc(D_𝒞)`. At each `ιₚ`, `|ιₚ(u)|^(12h)` is a product of units, so `|ιₚ(u)| = 1`. {lean lines 703-715}
+2. Fix `σ` and put `E_𝒞 = D_𝒞^σ`. If `Λ^σ` is `w` times an ideal, `E_𝒞` is `σ(μ_𝒞) 𝔠_𝒞` times it; the `𝔠_𝒞` times that ideal lie one in each class, so the summed limit formula applies to the `E_𝒞`. {lean lines 716-725}
+3. Let `B = area(Λ^σ) |σ(u)|²`. The product lemma gives `Σ_𝒞 (log area(E_𝒞) + log |disc(E_𝒞)| / 6) = h log B`, so `log B = c + log(2/√d) + 2 log π`, and as `B > 0`, `B = π e^c 2π/√d`. {lean lines 726-755}
+
+## About this proof
+The formula of Chowla and Selberg computes the area of a CM lattice from `L′/L(1, χ_K)`. Here it carries a unit: for every conjugate `σ`, `area(Λ^σ) |σ(u)|² = π e^c 2π/√d`, with one `u` that is a unit at every `p`-adic place. Kronecker's limit formula, summed over one lattice in each ideal class, gives the sum of the logarithms of the areas, each corrected by a sixth root of the discriminant. Choosing the ideals with product `(1)` lets the corrections and the scalings collapse into the single number `u`, a `12h`-th root, and the formula then reads off one area. Of its three users, one names `u` as `chowlaSelbergUnit`, and two state its unit property and the area formula for the conjugates of the curve.
+
+## Not opened
+- The proofs of Kronecker's limit formula, the product over conjugates, and the unit lemmas.
+- The construction of the conjugate lattice `C^σ`.
