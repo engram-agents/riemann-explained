@@ -1,0 +1,37 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "6feda1ed226763431e944fd7356de48e00f720c734fd6bc8e9c9745d76515e0c",
+  "steps": [
+    "85317d7f68f51f28ed357e10a7577639b1a1622a62d9b40c58ec9b0526cc10c8",
+    "82c43506b04654941b35d6622afc4efa6ff4649c2c9b89327a957f52fc4c4a9a",
+    "035fc65739f3085a5d888c7e4eb8abe6c18d957245b760606d76dbf71e2a2f15",
+    "056f877bb693b4d8d95b4479315672694d6eef54101ee3e2587a958904d5bbed",
+    "1fe576cae5a8a1b2e3701d287d821f9b18b6b5db87e84c35c0ad28bacc941a79"
+  ],
+  "uses": [
+    "1fd539f63f196238b1b45fac2af0d2819488e90a1b7563ad4bd41572fd4ca943",
+    "80b8866e54504443a26c056b0e5995ecdb092b68b1e8fce81c1e464c73d2f95e",
+    "a76852a5a2049269f5fd76b7a717c950d06d0f77407cce5a927596b7a1b87e7c",
+    "6e2f1ae87fd2fd65878901f6105c4d7c5ab30b5b70228ec2d52ba6d839e2d1ff",
+    "9bd81f58ad6f0a260f93373841fbbe81d1a01a1f7323e84e483f294d51bf16fd",
+    "86f39990ffd00ee994f18a9cf3e1ed0fd37154b64e041bcc852b6728b8ce4165",
+    "f7a5a8c14c769bbc3f3951937bb70ab1814dab6eeb5d67e509087cc533796454",
+    "b36c065267b3a59861969a20054d7df054ceb59031b9e250cf8500530152c5bf",
+    "86f2afb198e2a2f24524864168d0826e751ca3d0b63b0e4905b96adb3213ed57",
+    "cc53efd6ccbfbeba3ce361a0fc12f6c6f94f7bb3422cdbec0a7430fd0d19760d",
+    "e45eae58f7087b57a3a9147578e346a6837e67698722b3639abf6e540ede9555"
+  ],
+  "not_opened": [
+    "fb89afb4e566281192c2d78e497e63fc026a82c734cbbdab066632b13ab72bd6",
+    "3397653bb1f63afa6c911d4f438793e688251078790674fdbd23ca5f633efd4a"
+  ],
+  "about": "6b2b7f290a25af2fb3138137aaa152cfd4facf9b273f51e2109534ac9ba01572",
+  "statement": "Let ℓ be a prime, cyc the ℓ-adic cyclotomic character, and E a CM field with a primitive 5040th root of unity and at least four infinite places, inside the algebraic closure of ℚ. Let ν > 0 and k + 2 ≤ y, let cyc(γ)^b − 1 divide ℓ^h for 0 < b < k, and for every g′ let some δ with cyc(δ) = 1 be such that a set W has most Frobenius data near δ^(ℓ^ν) g′. Let J be a finite linear order with exponents ty(j) < k and test elements g_j of trivial cyc, and 4 ∣ ℓ^(3h) if J is nonempty. Then there are triangle entries f_j such that each may follow the f_i with i < j, with test element g_j and loss ℓ^(y h); in particular its map is a Kummer map of exponent ty(j), new modulo ℓ, its place lies above a new prime of the real subfield, its datum in W, and at its Frobenius element the earlier maps vanish.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "23e781f4eaf4c2ef7579d6a38b2a1933c68345f59029799a2bfc33e57916b6ed"
+  }
+}
