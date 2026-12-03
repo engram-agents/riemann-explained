@@ -27,10 +27,10 @@
     "8fcd9c287f2a898e29399cbe27b7aa81543cc95ed4fd8cdf865b3693f1c3fb1f"
   ],
   "about": "a538791ea1c6979cb6dc2ec85448ec93338e7b2ec8715f4994d0303928e28cab",
-  "statement": "Let `K` be a totally complex number field, `ℓ` a prime, `r ≠ 0`, and `B` a finite discrete Galois module of `K` in a relation setting: killed by `ℓ^r`, fixed by complex conjugations, unramified outside a finite set `S` of primes with local conditions, and fixed with the `ℓ^r`-th roots of unity by an open normal subgroup `U` containing no complex conjugation. Let `σ` fix the `ℓ`-power roots of unity, be central modulo `U` and fix no nonzero element of `B`, and let `p` be avoidable. Then some finite `T ⊇ S` of primes not dividing `p` has `#Z(∅) · #B^(#S + r₂) ≤ #(relations off T) · #B · ∏_{v ∈ S} #A_v`: `Z(∅)` is the continuous cocycles allowed at `S`, zero at complex conjugations and unramified outside `S`, `A_v` the allowed local cocycles at `v`, and `r₂` the number of infinite places.",
+  "statement": "Let `K` be a totally complex number field, `ℓ` a prime, `r ≠ 0`, and `B` a finite discrete Galois module of `K`, killed by `ℓ^r`, fixed by complex conjugations, unramified outside a finite set `S` of primes whose local conditions contain local coboundaries, and fixed with the `ℓ^r`-th roots of unity by an open normal subgroup `U` with no complex conjugation. Let `σ` fix the `ℓ`-power roots of unity, be central modulo `U` and fix no nonzero element of `B`, and let `p ≥ 1` be avoidable. Then some finite `T ⊇ S` of primes not dividing `p` has `#Z(∅) · #B^(#S + r₂) ≤ #(relations off T) · #B · ∏_{v ∈ S} #A_v`: `Z(∅)` is the continuous cocycles allowed at `S`, zero at complex conjugations and unramified outside `S`, `A_v` the allowed local cocycles at `v`, and `r₂` the number of infinite places.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-03",
-    "sha256": "e5b78ea00c2783ea72895f6a3f19852f74ea3d99315ccce26843ef9c2356a777"
+    "sha256": "10cf742ae793b5d17f28c7cd4b740fff72af98d13c562c503c2a4209eb810224"
   }
 }
