@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Contract tests for tools/reserved_scan.py, using synthetic Lean trees only."""
+import sys
+if sys.version_info[:2] < (3, 12):
+    raise SystemExit("test_reserved_scan.py: needs Python 3.12 or newer")
+import json, os, shutil, subprocess, tempfile
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+TOOL = ROOT / "tools" / "reserved_scan.py"
+PY = shutil.which("python3.12") or sys.executable
+
+def run(*args): return subprocess.run([PY, str(TOOL), *map(str,args)], text=True, capture_output=True)
+def write(p,s): p.parent.mkdir(parents=True,exist_ok=True); p.write_text(s,encoding="utf-8")
+def ok(v,m):
+    if not v: raise AssertionError(m)
+def fixture(td):
+    td=Path(td); lean=td/"lean"; src=lean/"grh/src"
+    write(src/"New/Reduction/Data/AdmissibleData.lean", """namespace New
+structure Data where
+  m : Nat
+  r : Nat
+
+def k : Nat := 0
+def longName : Nat := 0
+end New
+""")
+    write(src/"New/Target.lean", """namespace New.Target
+/-- ordinary prose only. -/
+def foo (longBinder : Nat) : Nat := longBinder
+/-- uncited doc has `valueAt a μ x`. -/
+def uncited : Nat := 0
+end New.Target
+""")
+    write(src/"New/Side.lean", """namespace New.Side
+/-- The value uses `valueAt a μ x`. -/
+def pointsOver (x : Nat) : Nat := x
+end New.Side
+""")
+    for a in (["git","init","-q"],["git","config","user.email","test@example.invalid"],["git","config","user.name","test"],["git","add","."],["git","commit","-qm","fixture"]): subprocess.run(a,cwd=lean,check=True)
+    pin=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lean,text=True).strip()
+    note=td/"notation.json"; note.write_text(json.dumps({"rows":[{"id":"row-k","symbol":"k","synonyms":[]},{"id":"row-mu","symbol":"μ","synonyms":[]}]}),encoding="utf-8")
+    def reading(n,c,b):
+        p=td/n; p.write_text("## What this proof uses\n- {lean "+c+"}\n\n## Proof\n"+b+"\n",encoding="utf-8"); return p
+    return lean,pin,note,reading
+def main():
+  with tempfile.TemporaryDirectory() as td:
+    lean,pin,note,reading=fixture(td)
+    args=("--notation",note,"--lean-repo",lean,"--pin",pin)
+    k=reading("k.md","New.Target.foo","free `2^(−k)`")
+    r=run(k,*args); ok(r.returncode==1 and "'k'" in r.stdout and "AdmissibleData.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    r=run(k,"--notation",note,"--notation-only"); ok(r.returncode==0 and "limited" in r.stderr,(r.returncode,r.stdout,r.stderr))
+    mu=reading("mu.md","New.Side.pointsOver","free `μ`")
+    r=run(mu,*args); ok(r.returncode==1 and "'μ'" in r.stdout and "Side.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    fixed=reading("fixed.md","New.Side.pointsOver","replacement `q`")
+    r=run(fixed,*args); ok("'k'" not in r.stdout and "'μ'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
+    boundary=reading("boundary.md","New.Target.foo","not free `sk`")
+    r=run(boundary,*args); ok("'k'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
+    no=reading("no.md","New.Target.foo","no span")
+    r=run(no,*args); ok(r.returncode==2 and "code spans" in r.stderr,(r.returncode,r.stdout,r.stderr))
+    absent=Path(td)/"absent.md"; absent.write_text("## What this proof uses\nnone\n\n`k`\n",encoding="utf-8")
+    r=run(absent,*args); ok(r.returncode==2 and "rests-on" in r.stderr,(r.returncode,r.stdout,r.stderr))
+    missing=reading("missing.md","New.Nope.missing","`k`"); r=run(missing,*args); ok(r.returncode==2 and "missing declaration" in r.stderr,(r.returncode,r.stdout,r.stderr))
+    write(lean/"grh/src/New/Another.lean","namespace New.Side\ndef pointsOver : Nat := 0\nend New.Side\n")
+    subprocess.run(["git","add","."],cwd=lean,check=True); subprocess.run(["git","commit","-qm","duplicate"],cwd=lean,check=True); pin2=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lean,text=True).strip()
+    r=run(mu,"--notation",note,"--lean-repo",lean,"--pin",pin2); ok(r.returncode==2 and "ambiguous" in r.stderr,(r.returncode,r.stdout,r.stderr))
+  print("reserved_scan contract tests: PASS")
+if __name__=="__main__": main()
