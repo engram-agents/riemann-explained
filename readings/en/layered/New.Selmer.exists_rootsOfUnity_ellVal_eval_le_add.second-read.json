@@ -2,19 +2,19 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-03",
-  "order": "743930e1d2d8affbeaba506fd793948a0ef47c7c5fb983020d6dbd4bb81ebbca",
+  "order": "07b33eb03f20b2c37ff8ef61134a6d96cbe31465f61b085fe72508cb9f6a25f1",
   "steps": [
-    "8b03cc7bf5b140d0bad1b496e04fc3fc9049a2b47a98067ca1c84493184c661e",
+    "76cf6acfc72c99c951e12be63a59eedc47b30a477eb7dab3f3127ef7a0592d24",
     "0af1e24d6049bc4e2681c85bd9d5f7c03580c1b754c1c981191e97fd10df4e44",
     "be18f1b8380e6067ad2866b299019bc6c9067048c89bb14b0114c31b5936ef26",
-    "5154d750a1834b27ae2d548d694400965d9eccb60ec2e6af96f43e38a6bf980c",
+    "446dcd2efe5142af8d9294c5b70b545726bbd49df5ee97c4d3ca520d09429ef8",
     "a08c9a11be8ffe11d78216113bf50f014785001c3de8741eba9e61f9fa95ed4f"
   ],
   "uses": [
     "dcee694e42229fc433536385dd40971890b9eb2836c54ac28ea0574c17a4d376",
     "50025b799447827a22ea6f8dafb74f582ae7297e4a9b4e1bffee9baaa662c58a",
     "e5c39e68a71b62cdd90382fd4cfe823db59e4356e8f2223d1c888ea23f3dc462",
-    "6ff3758ceb8e8b344f788c8fe5aec8553da6023c5a15cd3674daa31b6214df2c",
+    "22e8677711413e0cd0bcc3571dfba0ee55471c14d65222c22a128c69ee1f993c",
     "c5b44f74eb86a06f59db71dbdf2969d0ca92bbc644250904605e04207b9fce35",
     "2facd333713b16032b1e34433e93752394407a854e01e8b7cefc38a9b7768c7c",
     "2a3d0529589d0a67ddf910b54fb81fe520509b0ca6351dbaff2f0e0e0e9c17e3"
@@ -23,7 +23,7 @@
     "d8ad223a49f8f7a8bdeb10a864e6b3d05751ff6554452be4527df3003b8bbeec",
     "0d58b492b18b303e29c17da91bd06bd2606535c516d49935e6a52b636e7b0668"
   ],
-  "about": "aa3966040dcd7ab6067756acf717f3e31ed0b764042a684d0b6ac9be40ea0093",
+  "about": "4ddd05cf2b4cd0cba89aaacc93dda06fd65bae5b0f588a607e5de4b51fa4a6c6",
   "statement": "Let `ℓ` be a prime and `v` the valuation on the integers `ℤ̄_ℓ` of `ℚ̄_ℓ` with `v(ℓ) = 1`. Given a natural number `s₀`, a rational `ρ > 0`, a real `B ≥ 0` and `ε > 0`, there is `h₀` with this property. If `P_i` are finitely many polynomials over `ℤ̄_ℓ` in one set of at most `s₀` variables and `z_i` are points whose coordinates have valuation at least `ρ`, with `Σ_i v(P_i(z_i)) ≤ B`, then there are roots of unity `ζ_u`, one for each variable `u`, with `ζ_u^(ℓ^h₀) = 1`, `v(ζ_u − 1) ≤ ρ` and `v(P_i((ζ_u − 1)_u)) ≤ v(P_i(z_i)) + ε` for every `i`.",
   "statement_compared": {
     "by": "Borges",
