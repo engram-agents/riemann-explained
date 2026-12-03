@@ -231,10 +231,10 @@ def main(argv=None):
     p.add_argument("--notation", type=Path, default=HERE.parent/"readings/en/notation.json")
     p.add_argument("--lean-repo", type=Path)
     p.add_argument("--pin", default=DEFAULT_PIN)
-    p.add_argument("--allow", action="append", default=[])
+    p.add_argument("--allow", action="append", nargs="+", default=[])
     p.add_argument("--notation-only", action="store_true")
     ns=p.parse_args(argv)
-    allowed={x for group in ns.allow for x in group.split(",") if x}
+    allowed={x for groups in ns.allow for group in groups for x in group.split(",") if x}
     symbols=notation(ns.notation)
     reading=read(ns.reading,"reading")
     spans=[]

@@ -67,7 +67,7 @@ def main(real_root=None, lean_repo=None):
     args=("--notation",note,"--lean-repo",lean,"--pin",pin)
     k=reading("k.md","New.Target.foo","free `2^(−k)`")
     r=run(k,*args); ok(r.returncode==1 and "'k'" in r.stdout and "AdmissibleData.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
-    r=run(k,*args,"--allow","k"); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
+    r=run(k,*args,"--allow","k", "μ"); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
     r=run(k,"--notation",note,"--notation-only"); ok(r.returncode==0 and "limited" in r.stderr and "\'k\'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
     legacy=reading("legacy.md","New.Target.foo","notation `zed`"); r=run(legacy,"--notation",note,"--notation-only"); ok(r.returncode==1 and "notation row row-z" in r.stdout,(r.returncode,r.stdout,r.stderr))
     mu=reading("mu.md","New.Side.pointsOver","free `μ`")
