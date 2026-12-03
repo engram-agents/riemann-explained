@@ -1,0 +1,37 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "08f74f34277b0e1ae26ee75dc08594289e05b972e6ffc9eadd5a39136b269742",
+  "steps": [
+    "ffdc5a35b60b4c27b714751e574a6cd985a9f659797a5d2819a6d0e1a986a6e0",
+    "d245881839cf64032b463c87e426feb8bcfe0000846c166e4563afa35b017a2a",
+    "d04c83d84119bac1ddd8e0ec9962e009b7300e9fc43d24d1667fef3a2a72d10e",
+    "6a52936ce2eeef69f85e0e6645cac7ea63ddcc704eb13a48d629ac63aa384cf0"
+  ],
+  "uses": [
+    "93e196a4925f4f74514e638350eeb2403b34c4b36727a55b24bdbe66e6fcf656",
+    "75f3c0fcea660729b152029fad9d89ec6db2e9f519449451fbdd0115e9b78a40",
+    "b693261ecbe4b92a53fdc7a6b367820a2f65180cc96ac3c0e91c3f0df25ffdee",
+    "6acc50677879ad507615346248ad6d945f439cf8ccbc6ff17516472b622be1bf",
+    "7e5ba25767d0bd170f27eca295d2161bd2dcf5d3fb052c065e0cecde80b91b90",
+    "d7887ef53b0cc8730f4e263c3541e7ba6b675ad057e573a616466d5ccbdd94d1",
+    "abc0489e6a0033ae5f1eddc30339eadf88e8b608058a70af5f2e9bb728497d62",
+    "b86a431703ee37ea2e84542e13db79824bde9b6a8d168eba8e9eef0f5cad2995",
+    "77a8007042aad8d1996aa6e0a466855d8b8d617fb0cb483ddec91e1cd1726e9d",
+    "a1452391afce22cc822bbec1e6dd537f2613351e18d62144f5334c68e1a34667",
+    "77abaa9ded402f185ceb7a40c7acf32728d4c8dda206137afdbe10d8410e790a",
+    "50a18e06bd0dd67353f6c5b311b41dcc28fc8b6e5486afd2911d13629631adef"
+  ],
+  "not_opened": [
+    "1718b914657dd2d7484ae210dc8af0daf74461c4cf2af37d83a4c28d50b588ee",
+    "7dce220ad587dc34b1bf5409d71711b32f716973b4b27c9fb5ed6694cb707a88"
+  ],
+  "about": "7e95dc6ee0f5051a3ef4bb0e4cf061f32afde09852e46c96629b4699e50cae82",
+  "statement": "Let `E` be a CM field with Weil data, `μ` weights at the infinite places of `E`, and `k` a natural number with `k ≤ μ` at every infinite place. Let `J` be the standard positive definite space of rank `2k`, `H` a hyperbolic plane and `Y = H ⊕ J`. Then for every split tame character `𝔠` of weight `μ` there is a Schwartz vector `v` (all Fock moments finite) for the pair `(Y, Y)` at which the equal rank ratio of `Y` at `𝔠`, the squared absolute value at `1` of the theta integral of `(Y, Y)` on `v` and the datum `χ⁻¹(det)` on integral invertible matrices (`χ` the semilocal character of `𝔠`), divided by `L_*(k + 1)`, is not zero.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "3a693b2ce420b3d591ccb7b15dc3d65d19f61e3014886256749817b90c1c0916"
+  }
+}
