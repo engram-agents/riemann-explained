@@ -15,7 +15,7 @@
     "b693261ecbe4b92a53fdc7a6b367820a2f65180cc96ac3c0e91c3f0df25ffdee",
     "6acc50677879ad507615346248ad6d945f439cf8ccbc6ff17516472b622be1bf",
     "00416ac84cdf02cd93d44fea49e9bdcc40e170892c696e5bff2a9f66f15fc0e9",
-    "3a36ae756dd4ac63f20e2ea1068967bab4b6422fb45c0f1d80a7475fef920b19",
+    "3d135804fc95f7edf6c3ba723a851bb6af146fd8dcffea2b8676d87526f6ee7f",
     "d7887ef53b0cc8730f4e263c3541e7ba6b675ad057e573a616466d5ccbdd94d1",
     "abc0489e6a0033ae5f1eddc30339eadf88e8b608058a70af5f2e9bb728497d62",
     "b86a431703ee37ea2e84542e13db79824bde9b6a8d168eba8e9eef0f5cad2995",
@@ -28,7 +28,7 @@
     "1718b914657dd2d7484ae210dc8af0daf74461c4cf2af37d83a4c28d50b588ee",
     "7dce220ad587dc34b1bf5409d71711b32f716973b4b27c9fb5ed6694cb707a88"
   ],
-  "about": "9a2fa54ed7441303976427fc564ccc6fc4946ebff4a03e8426d5c512c622c2d7",
+  "about": "8afb4cea99a61139f8d67a580a20c749cfc3e2be066e5b8b1fe9deef86707757",
   "statement": "Let `E` be a CM field with Weil data, `μ` weights at the infinite places of `E`, and `k` a natural number with `k ≤ μ` at every infinite place. Let `J` be the standard positive definite space of rank `2k`, `H` a hyperbolic plane and `Y = H ⊕ J`. Then for every split tame character `𝔠` of weight `μ` there is a Schwartz vector `v` (all Fock moments finite) for the pair `(Y, Y)` at which the equal rank ratio of `Y` at `𝔠`, the squared absolute value at `1` of the theta integral of `(Y, Y)` with both characters `ν⁻¹υ^{k+1}` (`ν` the character of `𝔠`, `υ` that of the Weil data), on `v` and the datum `χ⁻¹(det)` on integral invertible matrices at the ramified places of `𝔠` (`χ` its semilocal character), the vacuum elsewhere, divided by the `L`-value product `L_*(k + 1)` of `𝔠`, is not zero.",
   "statement_compared": {
     "by": "Borges",
