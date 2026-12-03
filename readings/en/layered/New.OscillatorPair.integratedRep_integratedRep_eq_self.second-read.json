@@ -10,11 +10,11 @@
   ],
   "uses": [
     "d6e50e2a3477fa37e90dfc7149d7fa85b2b3fd2f76d3f7936135ca498f797d5b",
-    "9c164d956d6fa73bb49625b7248ba16e3e6a79ee83c47361af162b67b61d207c",
-    "a0e5f6b7d286e68990825b2c1483078f041d7bfc28369abb77b9a3d7b0aecb9d",
+    "a4e6d4364d69f386b8aab653a723b3a69c17aee5620e7f0d801f959b5d5fb338",
+    "e59e967a1e4d9e96f55e0c6732141a401795750d2c66467c47ce05d7e5a23d54",
     "8a25057065c922b4b49a80bc24f07ec0823dec5adec477391fb55b50104cb69d",
     "5e4cfb7c0decae0d99bd01c522419c1b59a79eed0948e591a4d2d854d13d07de",
-    "9d9eea9983cc1d2c7856a1cc171c38f4aea807a39102eaa348da220d57b8d373",
+    "b00d63dd21a0ad0ee5db52927450bfb98a4a12ef411639cbeac772dc60faf0fd",
     "1f48436af10cb30d29534143d32a77f0bdd19acbaa4f15dcc2c4b483765f5dc3",
     "b965b269fab02f13fce773652258acc91cb18d6f54b676ff8ba1a97d4a46e461",
     "e8fe13242afc869d8230dc41254578725991dc4b9103941ae567dc4fb3ccfeb5",
@@ -26,7 +26,7 @@
   "not_opened": [
     "e98221589f5b1e8266d3708ae8617edc03e87ea4f2b76caac4f6c811e5aa980d"
   ],
-  "about": "6f08e428349e612d23d9049ef9f9592625a42307e64235d9336ac0d481ad903a",
+  "about": "79a3acf80c6c4cdf9e49c1d475cb8a8fccbbf31da91d8b4bb09f9d16fe38909f",
   "statement": "Let `T` be dual pair data with nonempty rows `n` and columns `n′`, on the Fock space of variables `ι`, let `π` and `π′` be an oscillator pair for `T` (commuting representations of `U(ε)` and `U(ε′)`), and let `Φ` be a joint harmonic for `T` with row parameter `l` and column parameter `l′`. Let `f` be a function on `U(ε′)` with `g ↦ f(g) ‖g‖^|ι|` integrable and `∫ f(y) dsKernel l′(y⁻¹ g) dy = dsKernel l′(g)` for all `g`. Then `π′(f)` fixes `π(dsKernel l) Φ`, where `π(F) = ∫ F(g) π(g) dg` and `dsKernel l` is the discrete-series kernel of `l`.",
   "statement_compared": {
     "by": "Borges",
