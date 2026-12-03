@@ -4,8 +4,8 @@
 Usage: reserved_scan.py READING.md --lean-repo GRH_LEAN [--notation FILE]
                          [--pin SHA] [--allow SYMBOL ...] [--notation-only]
 
-Normal mode requires a clean checkout of lsernau/grh-lean at the requested
-commit.  It is deliberately a bounded text scan: it recognises declaration
+Normal mode reads regular Lean source blobs directly from the requested
+Git commit of a lsernau/grh-lean checkout.  It is deliberately a bounded text scan: it recognises declaration
 names, simple declaration binders and structure fields, plus code spans and
 non-ASCII mathematical letters in cited declaration docstrings.  It is not a
 Lean parser; an unresolved or ambiguous citation is an error, never a pass.
@@ -111,27 +111,34 @@ def citations(reading):
     if not rests: die("missing rests-on named citation in ## What this proof uses")
     return all_
 
-def lean_files(src):
-    if not src.is_dir() or src.is_symlink(): die("missing Lean source grh/src")
-    found=[]
-    for root, dirs, files in os.walk(src, followlinks=False):
-        dirs[:] = sorted(d for d in dirs if not (Path(root)/d).is_symlink())
-        for name in sorted(files):
-            p=Path(root)/name
-            if name.endswith(".lean"):
-                if p.is_symlink(): die("unreadable Lean file (symlink): %s" % p.relative_to(src))
-                found.append(p)
-    if not found: die("missing Lean source files")
-    return found
-
-def declaration_index(src):
+def pinned_declaration_index(lean, pin):
+    """Declaration index read only from regular Lean blobs in PIN, never the checkout tree."""
+    env = {k:v for k,v in os.environ.items() if k not in {"GIT_DIR","GIT_WORK_TREE","GIT_INDEX_FILE"}}
+    try:
+        listing = subprocess.run(["git", "-C", str(lean), "ls-tree", "-r", "-z", pin, "--", "grh/src"],
+                                 capture_output=True, timeout=30, stdin=subprocess.DEVNULL, env=env)
+    except (OSError, subprocess.SubprocessError) as e: die("cannot read pinned Lean tree: %s" % type(e).__name__)
+    if listing.returncode: die("cannot read pinned Lean tree")
     index, raws = {}, {}
-    for p in lean_files(src):
-        raw=read(p, "Lean file")
-        rel=p.relative_to(src).as_posix()
-        raws[rel]=raw
+    for entry in listing.stdout.split(b"\0"):
+        if not entry: continue
+        try:
+            left, raw_path = entry.split(b"\t", 1)
+            mode, typ, sha = left.split()
+            path = raw_path.decode("utf-8")
+        except (ValueError, UnicodeError): die("cannot read pinned Lean tree entry")
+        if typ != b"blob" or mode not in {b"100644", b"100755"} or not path.startswith("grh/src/") or not path.endswith(".lean"): continue
+        try:
+            blob = subprocess.run(["git", "-C", str(lean), "cat-file", "blob", sha.decode("ascii")],
+                                  capture_output=True, timeout=30, stdin=subprocess.DEVNULL, env=env)
+            raw = blob.stdout.decode("utf-8")
+        except (OSError, subprocess.SubprocessError, UnicodeError): die("cannot read pinned Lean blob %s" % path)
+        if blob.returncode: die("cannot read pinned Lean blob %s" % path)
+        rel = path[len("grh/src/"):]
+        raws[rel] = raw
         for line, kind, name, end, namespaces in parse_decls(raw, mask_comments(raw)):
             index.setdefault(name, []).append((rel, line, kind, end))
+    if not raws: die("missing Lean source files in pinned tree")
     return index, raws
 
 def immediate_doc(lines, declaration_line):
@@ -200,12 +207,11 @@ def fields_in_structures(raw, declarations):
             m=re.match(r"\s*([A-Za-z_][\w'′]*|[\u0370-\u03ff][\w'′]*)\s*:", lines[no-1])
             if m: yield m.group(1), no
 
-def cited_origins(cited, index, raws, origin, src):
+def cited_origins(cited, index, raws, origin):
     files=set()
     for name,hint,reading_line in cited:
         if hint:
-            hinted=src/hint
-            if hinted.is_symlink() or not hinted.is_file(): die("missing cited file %s at reading line %d" % (hint,reading_line))
+            if hint not in raws: die("missing cited file %s at reading line %d" % (hint,reading_line))
             rows=[row for row in index.get(name,[]) if row[0] == hint]
             if not rows: die("cited file %s at reading line %d does not contain %s" % (hint,reading_line,name))
         else:
@@ -221,7 +227,7 @@ def cited_origins(cited, index, raws, origin, src):
         declarations=parse_decls(raw,mask_comments(raw))
         for line,kind,name,end,namespaces in declarations:
             add(origin,decl_short(name),rel,line,2,"cited-file %s" % kind)
-        for token,line in fields_in_structures(raw,declarations): add(origin,token,rel,line,2,"cited-file structure field",all_names=True)
+        for token,line in fields_in_structures(raw,declarations): add(origin,token,rel,line,2,"cited-file structure field")
         for no,line in enumerate(mask_comments(raw).splitlines(),1):
             for token in binder_tokens(line): add(origin,token,rel,no,2,"cited-file binder")
 
@@ -250,13 +256,10 @@ def main(argv=None):
         if not re.fullmatch(r"[0-9a-f]{40}",ns.pin): die("--pin must be a full 40-character lower-case SHA")
         head=git(ns.lean_repo,"rev-parse","HEAD")
         if head.returncode or head.stdout.strip()!=ns.pin: die("Lean checkout HEAD does not match requested pin %s" % ns.pin)
-        status=git(ns.lean_repo,"status","--porcelain=v1","--untracked-files=all","--ignored=matching")
-        if status.returncode or status.stdout.strip(): die("Lean checkout is not clean; refusing non-pinned source")
-        src=ns.lean_repo/"grh/src"
-        index,raws=declaration_index(src)
+        index,raws=pinned_declaration_index(ns.lean_repo, ns.pin)
         cited=citations(reading)
         data_origins(index,raws,origin)
-        cited_origins(cited,index,raws,origin,src)
+        cited_origins(cited,index,raws,origin)
     hits=[]
     for no,span in spans:
         for token in sorted(set(symbols)|set(origin), key=lambda x:(len(x),x)):
