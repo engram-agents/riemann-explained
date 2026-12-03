@@ -1,0 +1,36 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "627f058687dcf7b9a977372c351d009579a876b67cf3130a10e52047202fa069",
+  "steps": [
+    "b72ef6b31174d5e9c70ec29f3823847d691b61c8075996f084845ce949c59ea6",
+    "033d139c726caa9e9dc23fbeda3bd6c501b9c9d27ed233fc4fdda65e0c02afd2",
+    "4c5cca4ac6470a50aab03e6f1865797c62a5f475ad15ef34529458fb9135cb81",
+    "5520ac58277e6d4ef666f64b23acec9924e6bd4b6877dc8304f9dce8f8705c63",
+    "0da2be12276bb5e35c6f58a93b7dc27bdb7d96d708bae2f7302e0fb023000b24"
+  ],
+  "uses": [
+    "3378f8e425ae9e782a405f84b3cab202eb9d33d898b74f6aa96c484084bb05fd",
+    "a52ec811394856ca5e4bb5820b1b13e3e5a78319a18d241fc5dd6060fb4980d2",
+    "40121b81c27a221a4f5fcd99b3f6ec5c5c4cd6119131d935bab1c70248a9debc",
+    "d3c9e46077ba03deb1e282d3d76afaf305d54bbcc22e61fd67a4bb06134a1c2f",
+    "9ff462097b55348104210368100a9b6d4d0bd0061d4f921852aa572fb71c720c",
+    "2248db75a38d476cb9da371032d893ad68f0bbf8ebb92c73727df56f70371785",
+    "bf1105f6ad379cd7c4ec21e76342e9fcb0e744dd5bcd7f58130c836af0d56e60",
+    "d9054aca79f500d577fa6e41851dcd790617b158c48cb4cc84e2cfa43cf1c547",
+    "18d525e72d308e4bb79a11f61a9333ec9bfe302f6a4bcd74b63d87508daaddc1",
+    "7e880b62aef185ee7c09c4cc6d36a66ba87fa1b2611957397b5851e82975639c"
+  ],
+  "not_opened": [
+    "d6f35cd4e0408387ff46d72b03d4793252f61e6884d023de3c97553753eec552",
+    "8fcd9c287f2a898e29399cbe27b7aa81543cc95ed4fd8cdf865b3693f1c3fb1f"
+  ],
+  "about": "a538791ea1c6979cb6dc2ec85448ec93338e7b2ec8715f4994d0303928e28cab",
+  "statement": "Let `K` be a totally complex number field, `ℓ` a prime, `r ≠ 0`, and `B` a finite discrete Galois module of `K` over a commutative ring in a relation setting: killed by `ℓ^r`, fixed by complex conjugations, unramified outside a finite set `S` of primes with local conditions there, and fixed with the `ℓ^r`-th roots of unity by an open normal subgroup `U` containing no complex conjugation. Let `σ` fix the `ℓ`-power roots of unity, be central modulo `U` and fix no nonzero element of `B`, and let `p` be avoidable. Then some finite `T ⊇ S` of primes not dividing `p` has `#Z(∅) · #B^(#S + r₂) ≤ #(relations off T) · #B · ∏_{v ∈ S} #A_v`: `Z(∅)` is the cocycles allowed at `S` and unramified outside it, `A_v` the allowed local cocycles at `v`, and `r₂` the number of infinite places.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "a54775457cae0eb2ffca8b2ff0002d572ea29a2cf80f05b04ff6113b86fe5f47"
+  }
+}
