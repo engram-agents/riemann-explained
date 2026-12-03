@@ -1,0 +1,35 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "004a836b9f542ea329e07b828f3e8e325e004bb0897a2fa3eb055408576f323e",
+  "steps": [
+    "a461e9c71e478fb3e401f5d20300af52b5364b7ebde270ca696d1f0e492b0f06",
+    "1ac43cc82b0d2fed4d8b61441807675cc59d1d114785c832f4cad508dca9af2f",
+    "52f325d98c277be0de988f8c7d88c24ae084b1977700b78f3cad2ed618c59863",
+    "cda8dca66afa18491d28c7c053d606cbb8e1bf1cb26438ad28732ccb4152074e",
+    "528370c3c1ecc097031a84ae79d725c298bb407dac03f956bafa81ee0ec1829e",
+    "e7dda592098184cbc423512e0255853a837e093f46efa8b6395dfd497bcee268"
+  ],
+  "uses": [
+    "cf9d83df8781cf1823972ac74909a206044bc82492c53edf3fbb6c0952472b2d",
+    "701849b40d06b29017586d44b3abc4f41ec1967638d48bd08f752f8c13243252",
+    "7989580ec0a4b0029f7b8b4be803c56f93b7cb9e24aa0a39ebe1b8ee32edae81",
+    "5e29286f6f35b3741fa032c9279f47fc51e223bb9e52239d696c65f09abe6e2d",
+    "401613286739a7a57c870b58ea80225284769a84c0bddcd341369a8a3760c121",
+    "f37c03d2ae5b16f3c34986a5168f5e195e3b97539bb0b3b73fdcab28ae6f47e8",
+    "32c656b8715491b31dc2be96b8855a51c1e301664e07e84e1ffac4a568654ac6",
+    "45ebcd60ca863c1739136fce44599352ec9aefe3587457a8cffa670170f700ba"
+  ],
+  "not_opened": [
+    "f96cf9be3a69622dca70664d1d045e9902efa9962eb10e50b1e240ab3cafa0d6",
+    "4d7de0c8f08e1cc6da703569ad4e1d3212f1ff012c979f4839e23d3c412bb029"
+  ],
+  "about": "f1e3e1a6f75c2288db55c5a1afee8a1063b541cc4fd66069b3ca478b748a5ab4",
+  "statement": "Let `V`, `V′` be spaces over a CM field `E`, `Y` grading `V` with `s` string vectors and `Y′` one of `V′` with `s − 1` and the same pairing constant, `Φ ∈ 𝒮(Hom(V, V′))`, `ω` the Weil action of `U(V) × U(V′)` twisted by characters `α`, `θ` the theta function. Let `W` on `Y`'s Bessel group `R` be equivariant (continuous, invariant under rational points, transforming by the unipotent character), and `y` on `U(V′)` automorphic of rapid decay. Let `F(h) = ∫ W(r) c(r, h) dr` over `R` modulo rational points, with `c(r, h)` the constant term at `Y′`'s string map of `ω(r, h) Φ`. Then `F y` is integrable over `U(V′)` modulo `[Y′]`, the rational points of `Y′`'s Bessel group, with integral `∫_r W(r) ∫_h θ(ω(r, h) Φ) y(h) dh dr`, `h` modulo the rational points of `U(V′)`, `r` modulo those of `R`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "280656e614f515cf6f33695bd3a548453501218f4f068b8a145611dd198bea3f"
+  }
+}
