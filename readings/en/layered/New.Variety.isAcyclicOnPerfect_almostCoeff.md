@@ -6,7 +6,7 @@
 - Acyclic on perfect algebras (`IsAcyclicOnPerfect`): `F`, on all commutative `O^♭`-algebras, is acyclic along `tilt` at every commutative `O^♭`-algebra `b` that is perfect. {lean New.Variety.IsAcyclicOnPerfect}
 - Almost descent (`isAcyclicAt_perfectTilt`): for `V` killed by `p^♭`, the coefficients `almostCoeff V`, restricted to perfect algebras, are acyclic along `perfectTilt` at every perfect `O^♭`-algebra. {lean New.Variety.isAcyclicAt_perfectTilt}
 - Precomposition (`precomp_of_bijective`): if a comparison is bijective along a map `u` of point functors, and `ε` is a map of functors that is bijective at every object, then it is bijective along `ε` followed by `u`. {lean New.Variety.Comparison.IsBijective.precomp_of_bijective}
-- Transfer (`transfer`): take two comparisons into the same coefficients `G`, one from `F` at `B` along `u`, the other from `F′` at `B′` along `v`, with `u` and `v` on one functor `Y`. If a bijection `F(B) → F′(B′)` matches, at every point `y` of `Y`, the two maps `y` induces into `G`, bijectivity along `u` gives it along `v`. {lean New.Variety.Comparison.IsBijective.transfer}
+- Transfer (`transfer`): take two comparisons into the same coefficients `G`, one from `F` at `B` along `u`, the other from `F′` at `B′` along `v`, with `u` and `v` from one functor `Y`. If a bijection `F(B) → F′(B′)` matches, at every point `y` of `Y`, the two maps `y` induces into `G`, bijectivity along `u` gives it along `v`. {lean New.Variety.Comparison.IsBijective.transfer}
 
 ## Proof
 1. Fix a commutative `O^♭`-algebra `b` that is perfect. {lean lines 930-930}
