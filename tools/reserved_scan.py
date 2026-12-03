@@ -38,7 +38,7 @@ def die(message):
 def git(lean, *args):
     env = {k:v for k,v in os.environ.items() if k not in {"GIT_DIR","GIT_WORK_TREE","GIT_INDEX_FILE"}}
     try:
-        return subprocess.run(["git", "-c", "safe.directory=*", "-C", str(lean), *args], text=True,
+        return subprocess.run(["git", "-C", str(lean), *args], text=True,
                               capture_output=True, timeout=30, stdin=subprocess.DEVNULL, env=env)
     except (OSError, subprocess.SubprocessError) as e:
         die("cannot inspect Lean checkout: %s" % type(e).__name__)
@@ -72,7 +72,7 @@ def notation(path):
     return out
 
 def blocked(ch):
-    return bool(ch) and (ch.isalnum() or ch == "_" or "\u0300" <= ch <= "\u036f" or ch in "!?\u2033'′.")
+    return bool(ch) and (ch.isalnum() or ch == "_" or "\u0300" <= ch <= "\u036f" or ch in "'′")
 
 def occurrences(text, token):
     start = 0
@@ -89,7 +89,9 @@ def citations(reading):
     for no, line in enumerate(reading.splitlines(), 1):
         if line.startswith("## "):
             in_rests = line.strip() == "## What this proof uses"
-        for m in MARK.finditer(line):
+        # A marker shown as literal code is prose, not a citation.
+        visible = CODE.sub("", line)
+        for m in MARK.finditer(visible):
             body = m.group(1).strip()
             if body.startswith("lines "): continue
             if not body: die("malformed citation at reading line %d" % no)
@@ -131,7 +133,8 @@ def declaration_index(src):
 
 def immediate_doc(lines, declaration_line):
     i=declaration_line-2
-    while i >= 0 and not lines[i].strip(): i-=1
+    while i >= 0 and (not lines[i].strip() or lines[i].lstrip().startswith("@[") or lines[i].strip()=="]"):
+        i-=1
     if i < 0 or "-/" not in lines[i]: return []
     end=i
     while i >= 0:
@@ -142,19 +145,23 @@ def immediate_doc(lines, declaration_line):
 
 def doc_letters(doc):
     got=[]
+    token_re=re.compile(r"(?<![\w'′])([^\W\d_](?:[₀-₉]*['′]*)?)(?![\w'′])", re.UNICODE)
     for line, text in doc:
+        # Code/math spans are tokenized, not iterated character-by-character.
         for span in CODE.findall(text):
-            for c in span:
-                if SHORT.fullmatch(c): got.append((c,line))
-        for c in text:
-            if ord(c) > 127 and SHORT.fullmatch(c): got.append((c,line))
+            for m in token_re.finditer(span):
+                if SHORT.fullmatch(m.group(1)): got.append((m.group(1),line))
+        # Outside code, only a standalone non-ASCII mathematical letter counts.
+        for m in token_re.finditer(text):
+            token=m.group(1)
+            if ord(token[0]) > 127 and SHORT.fullmatch(token): got.append((token,line))
     return got
 
 def decl_short(name):
     return name.rsplit(".",1)[-1]
 
-def add(origin, token, rel, line, priority, label):
-    if not SHORT.fullmatch(token): return
+def add(origin, token, rel, line, priority, label, all_names=False):
+    if not (all_names or SHORT.fullmatch(token)): return
     old=origin.get(token)
     item=(priority, rel, line, label)
     if old is None or item < old: origin[token]=item
@@ -168,7 +175,7 @@ def data_origins(index, raws, origin):
     lines=raws[rel].splitlines()
     for no in range(line+1, min(end, len(lines))+1):
         m=re.match(r"\s*([A-Za-z_][\w'′]*|[\u0370-\u03ff][\w'′]*)\s*:", lines[no-1])
-        if m: add(origin, m.group(1), rel, no, 0, "New.Data field")
+        if m: add(origin, m.group(1), rel, no, 0, "New.Data field", all_names=True)
     for name, rows in index.items():
         if name.startswith("New.Data."):
             for rrel,rline,rkind,rend in rows:
@@ -182,21 +189,36 @@ def binder_tokens(line):
     for group in re.findall(r"(?:∀|fun)\s+([^,=>]+)", line):
         for name in re.findall(NAME, group.split(":",1)[0]): yield name
 
-def cited_origins(cited, index, raws, origin):
+def fields_in_structures(raw, declarations):
+    lines=raw.splitlines()
+    for line, kind, name, end, namespaces in declarations:
+        if kind != "structure": continue
+        for no in range(line+1, min(end, len(lines))+1):
+            m=re.match(r"\s*([A-Za-z_][\w'′]*|[\u0370-\u03ff][\w'′]*)\s*:", lines[no-1])
+            if m: yield m.group(1), no
+
+def cited_origins(cited, index, raws, origin, src):
     files=set()
     for name,hint,reading_line in cited:
-        rows=index.get(name, [])
-        if not rows: die("missing declaration %s cited at reading line %d" % (name,reading_line))
+        if hint:
+            hinted=src/hint
+            if hinted.is_symlink() or not hinted.is_file(): die("missing cited file %s at reading line %d" % (hint,reading_line))
+            rows=[row for row in index.get(name,[]) if row[0] == hint]
+            if not rows: die("cited file %s at reading line %d does not contain %s" % (hint,reading_line,name))
+        else:
+            rows=index.get(name, [])
+            if not rows: die("missing declaration %s cited at reading line %d" % (name,reading_line))
         if len(rows)!=1: die("ambiguous declaration %s cited at reading line %d" % (name,reading_line))
         rel,line,kind,end=rows[0]
-        if hint and rel != hint: die("cited file %s at reading line %d does not contain %s (found %s)" % (hint,reading_line,name,rel))
         files.add(rel)
         for token,docline in doc_letters(immediate_doc(raws[rel].splitlines(),line)):
             add(origin,token,rel,docline,1,"cited declaration docstring")
     for rel in sorted(files):
         raw=raws[rel]
-        for line,kind,name,end,namespaces in parse_decls(raw,mask_comments(raw)):
+        declarations=parse_decls(raw,mask_comments(raw))
+        for line,kind,name,end,namespaces in declarations:
             add(origin,decl_short(name),rel,line,2,"cited-file %s" % kind)
+        for token,line in fields_in_structures(raw,declarations): add(origin,token,rel,line,2,"cited-file structure field",all_names=True)
         for no,line in enumerate(mask_comments(raw).splitlines(),1):
             for token in binder_tokens(line): add(origin,token,rel,no,2,"cited-file binder")
 
@@ -225,13 +247,13 @@ def main(argv=None):
         if not re.fullmatch(r"[0-9a-f]{40}",ns.pin): die("--pin must be a full 40-character lower-case SHA")
         head=git(ns.lean_repo,"rev-parse","HEAD")
         if head.returncode or head.stdout.strip()!=ns.pin: die("Lean checkout HEAD does not match requested pin %s" % ns.pin)
-        status=git(ns.lean_repo,"status","--porcelain=v1","--untracked-files=all")
+        status=git(ns.lean_repo,"status","--porcelain=v1","--untracked-files=all","--ignored=matching")
         if status.returncode or status.stdout.strip(): die("Lean checkout is not clean; refusing non-pinned source")
         src=ns.lean_repo/"grh/src"
         index,raws=declaration_index(src)
         cited=citations(reading)
         data_origins(index,raws,origin)
-        cited_origins(cited,index,raws,origin)
+        cited_origins(cited,index,raws,origin,src)
     hits=[]
     for no,span in spans:
         for token in sorted(set(symbols)|set(origin), key=lambda x:(len(x),x)):
