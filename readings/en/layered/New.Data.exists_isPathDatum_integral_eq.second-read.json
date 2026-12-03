@@ -1,0 +1,29 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "378f1ca6b545782474147c4685ec26ff8dfc55dfcaac9ede5a038fcff8bcea32",
+  "steps": [
+    "59d5f29a368ad3e3022e37993733cfba0629ff59890abcc3c3a7f738d9d152d2",
+    "2a253032c8cab6f6c4ec02b23abd1546c9a98e9ad02a806acc83f26a8a31ad62"
+  ],
+  "uses": [
+    "864edcf1ac23e053655b0a7cc11e448b75c70c9979385d9a179032014f9c2aad",
+    "16e84dafc155fff429959ed7c86e56ebc540799340a5806cebb418a52b2e13fa",
+    "ae699776d27321d90800448602765c9c63a4edcdc98efaeeb0c2bcbd05e3948c",
+    "d167b6f63f67624430a516cfbd96dbb2c0232fa37c34b052fa2f294c3a856a7f",
+    "c4630acfbbf9894e8e0df345a82a700c4ed81293b7d419addc28fd695a1b1787",
+    "d2b2300e0a88f7d86bdd39714ec2b3b88696ec53125d055b602b85f2df9cfeff"
+  ],
+  "not_opened": [
+    "bea4183546f112572a61a55f2aa3c0f0188942b2a374ad136a87da6c5899dfc6",
+    "067a2deec1140cd4a5f7d3e1eb4cd0c2947e7e3df21ddf93c57901d36d037669"
+  ],
+  "about": "766f9064ba45df4418f57a567fd20393026587a39470193fe5ae125a4f7f50ac",
+  "statement": "For the data `D`, with `m = D.m`, there are functions `Ψ_ϑ`, one for each `m`-fold twist `ϑ`, of tuples of matrices, each a path datum on the first path with bound `c_ϑ^{2m}`, `c_ϑ` the edge-matrix count bound of `ϑ`, and a constant `α`, as follows. Let `g` be a real point of `U(Ỹ^0_0)` and `r` a linear map from the forms of level `𝔟` on `Ỹ^m_0` to the forms on `Y₀` of level `J_M` that is a restriction map at `g`. Then for every `ϑ`, conjugate form `y′` on `Y_m` and `φ` of level `𝔟`, the integral of `y′` times the chain of theta lifts at `ϑ` of `r φ` up to `m` equals `α` times the grid period of `Ψ` at `g` on `(ϑ, y′, φ)`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "c5f39b177286b28647c8cbea65f1156facff2c1662ad35c03284338c0592dc62"
+  }
+}
