@@ -19,6 +19,7 @@ def fixture(td):
 structure Data where
   m : Nat
   r : Nat
+  longField : Nat
 namespace Data
 def k : Nat := 0
 def longName : Nat := 0
@@ -28,18 +29,21 @@ end New
     write(src/"New/Target.lean", """namespace New.Target
 /-- ordinary prose only. -/
 def foo (longBinder : Nat) : Nat := longBinder
+structure Cited where
+  q : Nat
 /-- uncited doc has `valueAt a μ x`. -/
 def uncited : Nat := 0
 end New.Target
 """)
     write(src/"New/Side.lean", """namespace New.Side
 /-- The value uses `valueAt a μ x`. -/
+@[inline]
 def pointsOver (x : Nat) : Nat := x
 end New.Side
 """)
     for a in (["git","init","-q"],["git","config","user.email","test@example.invalid"],["git","config","user.name","test"],["git","add","."],["git","commit","-qm","fixture"]): subprocess.run(a,cwd=lean,check=True)
     pin=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lean,text=True).strip()
-    note=td/"notation.json"; note.write_text(json.dumps({"rows":[{"id":"row-z","symbol":"z","synonyms":[["zed"]]}]}),encoding="utf-8")
+    note=td/"notation.json"; note.write_text(json.dumps({"rows":[{"id":"row-z","symbol":"z","synonyms":[["zed"]]},{"id":"row-v","symbol":"v","synonyms":[]}]}),encoding="utf-8")
     def reading(n,c,b):
         p=td/n; p.write_text("## What this proof uses\n- {lean "+c+"}\n\n## Proof\n"+b+"\n",encoding="utf-8"); return p
     return lean,pin,note,reading
@@ -56,8 +60,11 @@ def main():
     r=run(mu,*args); ok(r.returncode==1 and "'μ'" in r.stdout and "Side.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     fixed=reading("fixed.md","New.Side.pointsOver","replacement `q`")
     r=run(fixed,*args); ok(r.returncode==0 and "'k'" not in r.stdout and "'μ'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
-    boundary=reading("boundary.md","New.Target.foo","not free `sk`")
-    r=run(boundary,*args); ok(r.returncode==0 and "'k'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
+    boundary=reading("boundary.md","New.Target.foo","not free `sk` or `value`")
+    r=run(boundary,*args); ok(r.returncode==0 and "'k'" not in r.stdout and "'v'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
+    fields=reading("fields.md","New.Target.foo","fields `longField` and `q`"); r=run(fields,*args); ok(r.returncode==1 and "longField" in r.stdout and "structure field" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    fake=reading("fake.md","New.Target.foo","literal `{lean New.Nope.missing}` and `q`"); r=run(fake,*args); ok(r.returncode==1 and "missing declaration" not in r.stderr,(r.returncode,r.stdout,r.stderr))
+    hinted_ok=reading("hinted-ok.md","New.Target.foo in New/Target.lean","`q`"); r=run(hinted_ok,*args); ok(r.returncode==1 and "New/Target.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     no=reading("no.md","New.Target.foo","no span")
     r=run(no,*args); ok(r.returncode==2 and "code spans" in r.stderr,(r.returncode,r.stdout,r.stderr))
     absent=Path(td)/"absent.md"; absent.write_text("## What this proof uses\nnone\n\n`k`\n",encoding="utf-8")
