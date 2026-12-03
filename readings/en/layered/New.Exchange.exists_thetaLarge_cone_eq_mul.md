@@ -1,0 +1,24 @@
+## What this proof uses
+- Standing assumptions: a CM field `E` with Weil data; hermitian spaces `W`, `V`, `W′`, `V′` over `E` indexed by `n`, `r`, `n′`, `r′`; adapted splittings `A` of `W′ = W ⊕ H` and `X` of `V′ = V ⊕ H`, with `H` a hyperbolic plane; `|n|` even; weights `μ` at the infinite places; `σ : b ⊕ r ≃ n` ordering the rows of the standard data. {lean New.Exchange.exists_thetaLarge_cone_eq_mul} {lean New.Exchange.IsBaseAdapted}
+- The theta integral: `thetaLarge` of `(W, V)`, a function of a point `g` of `U(W)`, on a real vector and a datum at the ramified places of a split tame character `𝔠` of weight `μ`; the standard row datum of a `b × n` matrix `y` there uses `σ` and the semilocal character of `𝔠`. {lean New.Exchange.thetaLarge} {lean New.stdRowDatum} {lean New.Exchange.SplitTameChar}
+- The cone integral of `v′` with exponent `z`: the integral of the cone integrand over `k` in the maximal compact subgroup of `U(V′)` and archimedean ideles `α`; the integrand is the line term at `α` of `k v′` times `∏_w (α_w/|α_w|)^(2μ_w)` and `|α|^z`, `|α|` the norm of the idele that is `α` at the infinite places and `1` elsewhere. {lean New.Exchange.cone} {lean New.Exchange.coneIntegrand} {lean New.Exchange.realIdele} {lean New.ideleAbs}
+- Positive Mellin transform: a real function `ρ` of `(k, α)` has one if, for every real `z`, `ρ(k, α) |α|^z` is integrable and its integral is positive. {lean New.Exchange.HasPosMellinTransform}
+- The cone integrand (5.3.91): with `A`, `X` adapted and `|n|` even, some `ρ` with a positive Mellin transform is such that each Schwartz vector `v` for `(W, V)` has a Schwartz vector `v′` for `(W′, V′)` whose cone integrand, for every real `z` and every `(k, α)`, is `ρ(k, α) |α|^z` times a translate of `v` by a real point `h` of `U(V)`. {lean New.Exchange.exists_coneIntegrand_eq_smul} {lean New.realPairWeil}
+- Translates (5.3.92): the theta integral is unchanged when a real point `h` of `U(V)` acts on the real vector by the Weil representation twisted by `det^(targetWeight)`, the action in 5.3.91. {lean New.Exchange.thetaLarge_realPairWeil}
+- The cone kernel: the theta kernel of `(W, V)` at `g` and a point of `[U(V)]`, with the standard row datum of `y`, on the cone integrand at `(k, α)`. Its integral over `[U(V)]`, on a real vector, is the theta integral of that vector. {lean New.Exchange.coneKernel} {lean New.Exchange.integral_stdKernelForm}
+- Unfolding: for a Schwartz vector `v′` and `z > 0` the cone kernel is integrable over `[U(V)]` and the cone, and its integral is the theta integral of the cone integral of `v′`. {lean New.Exchange.integrable_coneKernel} {lean New.Exchange.integral_coneKernel}
+- Mellin integrals: if `q > 0` is measurable, `f q^s` has finite integral and `f q^u` is integrable, then `∫ f q^z` is real-analytic in `z` on `(s, u)`. Here `q = |α|`, which is positive and continuous. {lean New.analyticOnNhd_integral_mul_rpow} {lean New.ideleAbs_pos} {lean New.Exchange.continuous_ideleAbs_realIdele}
+
+## Proof
+1. Take `ρ` from 5.3.91 and put `B(z) = ∫ ρ(k, α) |α|^z`, which is positive for every `z` by the Mellin property. {lean lines 413-415}
+2. `B` is analytic: at each `z`, `ρ |α|^(z−1)` and `ρ |α|^(z+1)` are integrable, so the Mellin lemma makes `B` real-analytic on `(z − 1, z + 1)`. {lean lines 416-423}
+3. For a Schwartz vector `v`, take `v′` from 5.3.91, and fix `z > 0`, `𝔠`, `y` and `g`. {lean lines 424-428}
+4. At each `(k, α)` the cone integrand of `v′` is `ρ(k, α) |α|^z` times a translate of `v`, so the integral of the cone kernel over `[U(V)]` is `ρ(k, α) |α|^z` times the theta integral of that translate, which is that of `v` (5.3.92). {lean lines 429-436}
+5. By unfolding, the theta integral of the cone integral of `v′` is the integral of the cone kernel; integrating first over `[U(V)]` and using step 4 gives `∫ ρ(k, α) |α|^z = B(z)` times the theta integral of `v`. {lean lines 437-442}
+
+## About this proof
+This adds one hyperbolic plane to both spaces of a theta integral: the theta integrals of every Schwartz vector `v` for `(W, V)` are, up to a positive factor `B(z)`, those of the cone integral of a Schwartz vector `v′` for `(W ⊕ H, V ⊕ H)`. The work is in 5.3.91, which makes the cone integrand of `v′` a multiple of a translate of `v`; here the translate is absorbed by the invariance of the theta integral (5.3.92), and the multiples integrate to `B(z)`, a Mellin transform, so positive and analytic. One `v′` serves for every exponent `z`, every split tame character and every standard datum. Its user 5.3.94 rescales `v` by `B(z)⁻¹` to make the factor `1` at a given `z`, and 5.3.180 uses it to drop the plane from a vanishing theta integral.
+
+## Not opened
+- The proofs of 5.3.91, 5.3.92, the unfolding of the cone kernel and the Mellin lemma.
+- The definitions of the theta integral and its kernel, Schwartz vectors, adapted splittings, the line term and the Weil representation, beyond the words above.
