@@ -2,14 +2,14 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-03",
-  "order": "58cb72a9c19d48f5b6d81a8e85330c520b6270b4f41428ff05e7985319eaf085",
+  "order": "989e21551efe16942f39d82c7b52e8f3067cccb0620c4dbec78ed14225bb5a79",
   "steps": [
-    "1296d3c384ed2d4c1f380e5da8dc2a3cf0b7e20daf0820e382a2eab000c0029d",
+    "b416b9e1ebdd6ca1b769012cce588ccf1b673c5c2a6f3e29c11109135f14308b",
     "8eae7e85938c129f6f03c042ee5038d2aa3fa24e5db2c7809e51d60e5c079812",
     "9f77411ede76ef30ed24b72a0dff4280947050245367cd47aab845f796c64f39",
     "fb3b50092b05c60577a673686e1a4f78853cc5759bc1a0af3646ee83e050512d",
     "1081879848b0d8a4ec94ef899df328758ba762602fb8d98a8130e68e9da5ef86",
-    "4198476316271eb3d9d1523953802abc7bf403d8501d440de5477abe35fe5149"
+    "8d950fe5a644ea5fed211239248968d4a9c1f2bd92abb7102e32ed977a97e836"
   ],
   "uses": [
     "508c24f96934f0a1c24d4ba2877de7bc649bb009e7122f34fc2b9a093aea3968",
@@ -18,20 +18,20 @@
     "a76852a5a2049269f5fd76b7a717c950d06d0f77407cce5a927596b7a1b87e7c",
     "bcfb80932f82e99660c6c2b4508f752419654382168152ab398a849b86788008",
     "afc56486a1092302ca19869ae56393f3c0f194320051aa042eb3de20e6e2810b",
-    "e7fdfbd0042bd5710ad72fbd067a764e67608c36b2915e9a92b23d130e06f7dc",
+    "6c49647c60395614ebcb37446add4674d5b3a3ada60d462ed0863a759bf2626a",
     "ce986499fb2c2fd7d6ec1f161b3d3dd84488ee48b3c95d68c13bd50276409542",
-    "293fabc3501d3435d8fe23201f1ce63d834d7a759f768c0037606b7fa930b2ad",
-    "0199c6e85bd71d57928729ef28af59fe4ebd62fc81f5084853f3f7e5ffad3ad9",
-    "efef7e2db2543c7d5a363c669fe4cb572bcb264e11450adaff764349247ca271",
+    "2b90c3e05314e0ecc196a047329fd85b81267e8a3b63273b3b129db3eaec28cf",
+    "6e8d757f0a8374f59266f4bb0b479793f21b971d6313075be390306ab0d41c61",
+    "5f61e8beaefc32a8385fa62064d31634ce41527e434a5a95a1c9c4bf1ec48d9c",
     "52d22cd485b7fb80dab40c783aa8e8ffeac7724f2907c8a405e17d0df6ecc4ff",
-    "04c6344016b1b85c7212e3804bbdefbb9ec337e9c104db4f49f421233ffe3e67",
+    "2fb37a07cad35e6ca60f0bef6c0f2466eb2931fc765cd4807e0bd0546660ec6a",
     "8a813c0731f8e5f1000c5e84d414675a97b964d4200b80733a1abe61c6c3a157"
   ],
   "not_opened": [
     "e5292c9219a7d10fa5e0e8840c3a5939ec0621f7901b4511db323612d4a7fdbd",
     "3397653bb1f63afa6c911d4f438793e688251078790674fdbd23ca5f633efd4a"
   ],
-  "about": "4c60da1e38898b041a6da56ab2ef0b7a0313a70a956676c369511914b907cec9",
+  "about": "845389e387f8a1ff6af19b6b1ad4aa96589311b2a5282039ff9a1840cf3a23a2",
   "statement": "Let `ℓ` be a prime, `cyc` the `ℓ`-adic cyclotomic character, and `E` a CM field with a primitive `5040`-th root of unity and at least four infinite places, inside the algebraic closure of `ℚ`. Let `ν > 0`, `k + 2 ≤ y` and `4 ∣ ℓ^{3h}`, let `cyc(γ)^b − 1` divide `ℓ^h` for `0 < b < k`, let `cyc(g) = 1`, and for every `g′` let some `δ` with `cyc(δ) = 1` be such that a set `W` has most Frobenius data near `δ^{ℓ^ν} g′`. Let `s < k`, and let finitely many triangle entries `f_i` lie above distinct primes of the real subfield, with maps of Kummer type `ty(i) < k`, those of exponent `s` independent modulo `ℓ`. Then some triangle entry may follow the `f_i` as an entry of exponent `s`, with test element `g`, loss `ℓ^{yh}` and datum in `W`.",
   "statement_compared": {
     "by": "Borges",
