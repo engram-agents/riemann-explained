@@ -29,19 +29,19 @@
     "562719cbf378cd9929478ac379c0efc04e6aa238d18bb07479dd70fa9cb30e04",
     "782d90ee913362a9843ae6a4959eb8e681140be57b0a191a201a3b363dd1e346",
     "19a9e240c1f80ee797f4cab01a9d13f1c90f9cc4677b3d04cb9ac306fee6efc6",
-    "ebaad7772262ec5a0519e4bc0b4424a18b1c3085a55ebe93574daa3bd4e8bc10",
     "ea55e36d334469e52e7688b73884100e190481d48ebbf4fed51f1a55e413fa48",
     "e2911532fc7842238f16fb2607c31d127546c0e49b72abfb576abb8e16319e9e",
+    "ebaad7772262ec5a0519e4bc0b4424a18b1c3085a55ebe93574daa3bd4e8bc10",
     "67b65a727a12f3906ad75907ee51d86cbbee66d0796d97a98170953ec6f9c1b4",
     "f93530efbd366e222bf87a9f7a4b49b2bbbee5c62bf4e86dc33f3146c9b43db8",
     "a75b3e5346bce9e1c052f82490707745f6a6a3d95f0d0af1304b4234b64199a7",
     "1e32e5a1689192b4b0fd7a577d438acdbcbc5fee2bb03184b61c68d3a49e3119"
   ],
   "not_opened": [
-    "3e9c77e4bf32075c515486eb9aa5799eb79fb1fb7a57d58b232585942f29ea1d",
+    "21cc0283084475f73172af944b66db0dde59e72aadc65ce3f1ee032d4604b10e",
     "4f7b0d010294cc5fa36ac0d8858316f969c6d476bf6e70de81b248ea5b830fee"
   ],
-  "about": "006ac5790efbfd3d11b23916f548c74acfd707f5315bd2ec692a9ee87a7ababa",
+  "about": "12b79b113f3857e40590432b57df9f1b0211a2a52daa5f9215fd14f873c1c00e",
   "statement": "Let `D` be admissible data with large scale `b`, `f` infinite places, `t = 5 r` and `n_* = 2 f t³`, and let `j` be a lift index, `1 ≤ j ≤ m`, with `W_j` the hermitian space with signs `signsW j` and `F_i` the choice functions on the adelic group of `W_j`. Write `|h|` for the largest operator norm of a real point `h` of `W_j` over the infinite places; such an `h` acts on the adelic group as `(h, 1)`. Then there is a function `F₀` on the real group of `W_j`, bounded by some `C`, with `F₀(1) ≠ 0`, such that for every adelic `g` at which the lattice of `W_j` moved by `g` has first minimum at least `(5 b^24)^(−1/2)` there are coefficients `c_i` with `|Σ_i c_i F_i(g (h, 1)) − F₀(h)| ≤ 2 b^(−19 n_*) |F₀(1)| |h|^(6 n_*)` for every real `h`.",
   "statement_compared": {
     "by": "Borges",
