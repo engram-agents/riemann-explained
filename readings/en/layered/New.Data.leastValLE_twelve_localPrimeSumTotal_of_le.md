@@ -15,15 +15,15 @@
 - Unit coefficients (2.5.54): if the form `μ_(i₀)` has unit coefficients, then `val₆(ν) ≤ γ_p |ν| − v(ν!)` for every degree `ν`. {lean New.CMLattice.leastValLE_of_unit_coefficients}
 - Adding copies (2.5.43): if `val_n(ν₁) ≤ ρ₁` and `val_(n′)(ν₂) ≤ ρ₂`, then `val_(n+n′)(ν₁ + ν₂) ≤ ρ₁ + ρ₂`. {lean New.CMLattice.LeastValLE.add}
 - Legendre's errors (2.5.152): for a prime `p ≥ 3` and `l = ν′ + ν″ + η` near the weights, `v(l!) ≤ v(ν′!) + v(ν″!) + v(η!) + 3 f (log b + 2)`. {lean New.Data.sum_padicValNat_factorial_le_add}
-- The comparison (2.5.153): for a prime `p ≤ k` and `l` near the weights, if every near pair `(τ, e₁)` has `e₁ = e_τ` and `j_τ = ⌊l_τ / p^(e₁)⌋`, then `γ_p |l| − Σ_τ j_τ + 3 f (log b + 2) ≤ S_p + Σ_τ v(B_τ)`. {lean New.Data.gammaPrime_mul_degree_sub_le_localPrimeSumTotal_add}
+- The comparison (2.5.153): for a prime `p ≤ k`, `l` near the weights, and exponents `e_τ` and counts `j_τ` at every place, if every near pair `(τ, e₁)` has `e₁ = e_τ` and `j_τ = ⌊l_τ / p^(e₁)⌋`, then `γ_p |l| − Σ_τ j_τ + 3 f (log b + 2) ≤ S_p + Σ_τ v(B_τ)`. {lean New.Data.gammaPrime_mul_degree_sub_le_localPrimeSumTotal_add}
 - A larger bound (2.5.41): if `val_n(ν) ≤ ρ` and `ρ ≤ ρ′`, then `val_n(ν) ≤ ρ′`. {lean New.CMLattice.LeastValLE.mono}
 
 ## Proof
 1. As `p` does not split in `K`, `p ≥ 13` (1.3.15). {lean lines 628-629}
 2. Let `Φ₀` be the places that start a near pair, `e_τ` the exponent of one, `j_τ = ⌊l_τ / p^(e_τ)⌋` on `Φ₀` and `j_τ = 0` elsewhere, and `|j| = Σ_τ j_τ`. By 2.5.99 every near pair `(τ, e₁)` has `e₁ = e_τ`, so `j_τ = ⌊l_τ / p^(e₁)⌋`. {lean lines 630-641}
 3. Let `ν′`, `ν″` be the degrees of the couplings `z_τ^(p^(e_τ)) z_(τ⁺)`, each used `j_τ` times. Their sum is at most `l` (2.5.155), so `l = ν′ + ν″ + η` for a degree `η`. {lean lines 642-645}
-4. Six coupled copies (2.5.161, as `p > 2`) give `val₆(ν′ + ν″) ≤ γ_p |ν′ + ν″| − |j| − v(ν′!) − v(ν″!)`, as `j` vanishes off `Φ₀`. {lean lines 646-650}
-5. Six copies with unit coefficients (2.5.54) give `val₆(η) ≤ γ_p |η| − v(η!)`. Adding (2.5.43) gives `val₁₂(l) ≤ γ_p |l| − |j| − v(ν′!) − v(ν″!) − v(η!)`. {lean lines 651-659}
+4. Six coupled copies (2.5.161, as `p > 2`) give `val₆(ν′ + ν″) ≤ γ_p |ν′ + ν″| − Σ_(τ∈Φ₀) j_τ − v(ν′!) − v(ν″!)`. {lean lines 646-650}
+5. Six copies with unit coefficients (2.5.54) give `val₆(η) ≤ γ_p |η| − v(η!)`. As `j` vanishes off `Φ₀`, `Σ_(τ∈Φ₀) j_τ = |j|`, and adding (2.5.43) gives `val₁₂(l) ≤ γ_p |l| − |j| − v(ν′!) − v(ν″!) − v(η!)`. {lean lines 651-659}
 6. Legendre's errors (2.5.152, as `p ≥ 3`) give `v(l!) ≤ v(ν′!) + v(ν″!) + v(η!) + 3 f (log b + 2)`. {lean lines 660-662}
 7. Step 2 supplies the comparison (2.5.153): `γ_p |l| − |j| + 3 f (log b + 2) ≤ S_p + Σ_τ v(B_τ)`. With steps 5 and 6 this gives `val₁₂(l) ≤ S_p + Σ_τ v(B_τ) − v(l!)` (2.5.41). {lean lines 663-667}
 
