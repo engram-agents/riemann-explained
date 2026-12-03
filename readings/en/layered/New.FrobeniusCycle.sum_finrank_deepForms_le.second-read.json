@@ -26,7 +26,7 @@
     "be4573cc7248faf2e20e197fdaf3aacd9b9a20efa10b7364e937a737f471625b",
     "135191a3ef5de917fcf2fde3b272d557f6e1ad45dbf6f099d495176d054469e1"
   ],
-  "about": "81ba3d9161e63d353d667e30dffada7fb4b9ef539e109aca129b9943861d8fa2",
+  "about": "ce377e4b37241912b5a69d39491aa1b80b7999aeb35d0ebfef2f60a3c5f26590",
   "statement": "Let `T` be a Frobenius cycle with `N ≥ 1` letters, alternately even and odd, from a local ring `W` to a field `K` of characteristic `p`, with `P` its power of `p`, and let `0 < 2r ≤ k`. For every `D`, the dimensions of the deep forms of depth `δ`, for `1 ≤ δ ≤ D`, add up to at most `c_div = N n (P^(−2r) + r² / (k P))` times the number of `N`-tuples of monomials of degree `n` in `k` variables. Here a deep form of depth `δ` is a form of degree `n` in each letter, in `k` variables per letter, all of whose translates by `GL_k(W)` have only monomials of depth at least `δ`; the depth of a monomial is its total degree in the deep variables `(b, s)`, those whose letter `s` is even with `r ≤ b` or odd with `b < r`, counting `b` from `0`.",
   "statement_compared": {
     "by": "Borges",
