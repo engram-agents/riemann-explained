@@ -2,20 +2,20 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-03",
-  "order": "e7f81589d5b95f473696551fb5aca9fa3ddb54944a8d7acb997880dbc40deedb",
+  "order": "b542bfc301663da3cac8b4a42bc29fdbbd07fec543d8341f52d5651f74d423b7",
   "steps": [
-    "3183204eb3511ce5bfe9163416eb607316893910be07fd5d1c5d7f9c926ac352"
+    "56b56e6035b75e6835f704e96bbe9b13ba7b25689df228825016df3c78caaa6b"
   ],
   "uses": [
     "89a2b8805f576c2d631979fa7ec1b9c8d6db07300f51c86628642e231e380c07",
-    "3739eb515ef0577a242155e38ffdc92236d4ff2f26eb042336ad0ae7428ed793",
+    "0445f50f27b7c623fb03ccf60f9bb95029628b8d22b52b0441a1ac5e55f3480e",
     "ec94a1a39d8b711c6f8399cabf1b5302893a901165649ff78a8e6e9f40f78e71",
     "ed223294d2243bf51d9c6f952cb723d58c523992b09ad39b23bbc92aed3aac03",
     "38053d17fa4f32e46438c8c1eeccc2265d5734fd2bc02be77fa26aac8b50c2d7",
-    "70cf52b53b50ad288259d2888372d1b79305b775294a98125a6cabec783eb906",
+    "54974b339881bdd6cd9321fdf7b19789734aecdc967c026f80d186bc15955d96",
     "454d5c54decb153d23590718324ed41900173674a5fe11ba1f3456aa3d0c805d",
     "8387d50357bbc1512e0a35ab3a7fdde72db67df545f9d02df72b55dd4473df4c",
-    "442ce8c4bf036e7484ff64e718490b9c5086d903ebf3d4e3a3fc5c8c70544df7",
+    "5fa04a7729db45784bcb8731476ab8e1fdaf5811c65b405f325f0e536e727efe",
     "b5b400d02c00abe6fc4ea10fba0bf745b3d4b046fee0251e98015926472d534f"
   ],
   "not_opened": [
@@ -23,10 +23,10 @@
     "e83559fcea2583e52e0fef612545d2cbdb70f7ed6479f63165481688d0d3e212"
   ],
   "about": "826afbc7396b881ddedc359e5c001fcfaccd4c1e1695c49b3a7a219e1b3ae85b",
-  "statement": "Let `ϑ` be a tame character, `φ` a source form with a linear form `λ` on its values, `g_i = (ξ_i, y_i)` points of `U(Y_i)`, `k ≤ 2ϱ + 1`, `Y′` a grading of `Y_(k+1)` with a string of `2ϱ − k` vectors, and `z` automorphic and of rapid decay on `U(Y_(k+1))`. Let `𝒲_(k+1)` be the function that the first `k + 1` unfolding steps leave, the last along `Y′`, and `W_k` the function of the previous stage on the Bessel group `R_k` of `Y_k`. Then `𝒲_(k+1) z` is integrable over `U(Y_(k+1))` modulo the rational points of the Bessel group of `Y′`, and its integral there equals the integral over `R_k` modulo rational points of `W_k(r)` times the theta lift of `z` with the datum of lift `k + 1`, under the Weil action twisted by the chain character, at `r g_k`.",
+  "statement": "Let `ϑ` be a tame character, `φ` a source form with a linear form `λ` on its values, `g_i = (ξ_i, y_i)` points of `U(Y_i)`, `k ≤ 2ϱ + 1`, `Y′` a grading of `Y_(k+1)` with a string of `2ϱ − k` vectors (none at `k = 2ϱ + 1`), and `z` automorphic and of rapid decay on `U(Y_(k+1))`. Let `𝒲_(k+1)` be the function that the first `k + 1` unfolding steps leave, the last along `Y′`, and `W_k` the function of the previous stage on the Bessel group `R_k` of `Y_k`. Then `𝒲_(k+1) z` is integrable over `U(Y_(k+1))` modulo the rational points of the Bessel group of `Y′`, and its integral there equals the integral over `R_k` modulo rational points of `W_k(r)` times the theta lift of `z` with the datum of lift `k + 1`, under the Weil action twisted by the chain character, at `r g_k`.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-03",
-    "sha256": "68c325aa450d533cd56de59053812d0bf73ea739dd36216b5b382b29f23aac2a"
+    "sha256": "f32485b6d380e761d39db5559867dae2309102b6e06d10e5d049a4d2f39e6597"
   }
 }
