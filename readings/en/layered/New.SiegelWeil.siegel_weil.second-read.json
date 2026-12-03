@@ -17,7 +17,7 @@
   "uses": [
     "b008bb0e82451c83c707e1fa212861352495819bd2a5ba228614bb228eb42675",
     "a55947c34603d54a900cebca039e03f0d68d19eeabafcc96b62d14e60cf8d8b2",
-    "a2aad824fcfbcf702657f5ded208f4fd44b035c90c931162d09a8ec4444ecfee",
+    "e4c3bb03482bc6a48df224e93f09740d238d2af04a8d05e54f6662a411b5c000",
     "4ab5c89f721e5a11c5f6544a9eb7405e5213f35f45348bc090af08c4bb0f4db6",
     "a3cb642cdd4af2325240df19c97b9e9c40f074b61df4817afa38f2a79e0105e8",
     "d0fa88d1e9469a84e8775fc0e3c7630626b39f6fc0bab4804e1719f25cab13db",
@@ -27,8 +27,8 @@
     "b0624c3bcef2ee87b9d7e0a2abc0feb918b63d813d1784fa1ef13968a7e9a06d",
     "8bfe1e3faafbe4752fdd4ab8667a73e5a2b4b22cc292e172605a8821546677be",
     "57bb76207dc32287604bdbcfd0324b37d94ee73561e38a7aff596396d5013c2e",
-    "2ff309be6aab59fb173b6236496b5d08b98f8b3fbbc3b7b9ba446d5a3794389a",
-    "8229f53a7b2a5ff6305274b0d383f99164bb2389f9a00d8899b880e670bd24b1",
+    "82d712583f5058586f0657f6b99f553c931151a8e6ea5a924c7069e2e6c209f5",
+    "300081e6e2565663beda7b6f02c9011ee376a1b5b9ef80c0f4d249de2d6877d4",
     "6e1703726bd0cc04b2a5859d508cf9ce3994a836ab3c0cdf1dfed2bcbe6c5879",
     "1fd61d908a7ea4f7adbc5397c1226c04172bddd1c4f8ebce788bf1766352d09d",
     "6f00b925a1d330b9d3a367075cce120f906accb0b3c71a4c41db9c014d8d77f4",
@@ -38,11 +38,11 @@
     "83abd4b5e0d8278ce2a873a8a3926ac335479485fcfbdf3b25761f7fe605f3a4",
     "c7e264f69c491f2f0638ca20768ff9adbe58ee12bc044e36dd05782c06837d94"
   ],
-  "about": "3d503bdb37a85c9daf717c8fa94f9059a38cb3b359e8a04f9a00845b675d0d27",
-  "statement": "The Siegel–Weil formula in Weil's range. Let E be a CM field with Weil data, and S and T hermitian spaces over E, with S split into p hyperbolic planes and the rank of T greater than 2p. Let ω be the Weil representation of U(S)(𝔸) × U(T)(𝔸) on a space of test functions f on Hom(S, T), and θ its theta functional. For a Lagrangian L of S (a subspace equal to its own orthogonal), the zero term along L sends f to the mean of θ(ϱ(z) f) over the maps z : S → T vanishing on L, adelic modulo rational, with ϱ the Heisenberg operators. Then the operator norms of the zero terms are summable over the Lagrangians L, and for every f the function h ↦ θ(ω(1, h) f) is integrable over [U(T)], with ∫ θ(ω(1, h) f) dh = vol([U(T)]) Σ_L (zero term of f along L).",
+  "about": "bcc0341fec1636c22852c08c097ce4bc23a0e1990c4fd2ec1dcdd3a61f0a4110",
+  "statement": "The Siegel–Weil formula in Weil's range. Let E be a CM field with Weil data, and S and T hermitian spaces over E, with S split into p hyperbolic planes and the rank of T greater than 2p. Let ω be the twisted Weil representation of U(S)(𝔸) × U(T)(𝔸) on a space of test functions f on Hom(S, T), and θ its theta functional. For a Lagrangian L of S (a subspace equal to its own orthogonal), the zero term along L sends f to the mean of θ(ϱ(z) f) over the maps z : S → T vanishing on L, adelic modulo rational, with ϱ the Heisenberg operators. Then the operator norms of the zero terms are summable over the Lagrangians L, and for every f the function h ↦ θ(ω(1, h) f) is integrable over [U(T)], with ∫ θ(ω(1, h) f) dh = vol([U(T)]) Σ_L (zero term of f along L), vol being the total mass of dh.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-03",
-    "sha256": "935a749e9c229185130a64a48e7daf443c6404e91179bf7454a3673982ea936f"
+    "sha256": "ca21d339dd00421267e085895a6056062a72420c6c48ebb4b1f290fb9c5f92bd"
   }
 }
