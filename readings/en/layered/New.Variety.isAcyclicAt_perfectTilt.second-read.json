@@ -14,22 +14,22 @@
     "18435c2e337ae24a457cd5909ec153ad611cc3f83ffe75b0c33dd519c217ee57",
     "899f6f8fc653dd006c02121a70fac9af15051c1783f561233902a3f3c80bde12",
     "267f06301aac5ca847c47c7f43aa0fc0cfcd8babaaf651c1b24945f9b20a6217",
-    "357e8091c217486794ea7a0d8e5ff8c14506cd25c0ba3bcd698cb607a033ff2c",
-    "f9d02cf6db364b47dc653734d54d981e839b1b41748138f864fc03cf35f0ae14",
+    "e756307b5a26e6ef68188436003b75c5d268b3f2098c78cb7767553359f2987e",
+    "5c8e815e523e29750ddd43f698d453960d2b1fb0a9b4f9c09aa29269971c3f19",
     "4cc34ac782383f6e0575fc4a9805d24139a2c54b2327357839df19c53477ccf3",
-    "7896bca4b6babf6bb9fbe72b6e52de1783cf44c0512db8e846dbb6fb18b1d82f",
+    "8959e50a20dd0363113d47073541cade74efdafffbb4e4a675372ad420621e03",
     "d647b054a765d49ecfb45790da0f0bf7cfbca221f489107fce6220293fc1c59e",
-    "4ce9c1c5719d2d7eb10fbf554cfb2ddb6cac121fd48c1dc31e9a6bc4219e7140"
+    "d28c2638c858ba3352e588fbd00d497d6fb11b5ddd50427a3546aead2465868e"
   ],
   "not_opened": [
-    "fc597ccfea8132282fc889908f6d60407c6c95e1e49e4d12f767f7a60705ff2b",
-    "4ebd38a64f76071a17d6779016b8ec769966c7144bef47e586a21ab1f5d209bc"
+    "d6f35cd4e0408387ff46d72b03d4793252f61e6884d023de3c97553753eec552",
+    "10b4e2a280d67ad5acebe691f21722dcdfd05dbd96a97ea09273465c8c61ea0b"
   ],
   "about": "cf12f9c6307b93f1ebca7c06ab267ea0bbf0f618faf2b8af95752528e2d7110b",
-  "statement": "Let `O^♭` be the tilt of the ring of integers `O_C` of `C_p`, `p^♭` its element `ξ mod p`, `𝔪` its maximal ideal, and `V` an `O^♭`-module killed by `p^♭`. Let `b` be a perfect `O^♭`-algebra, one on which `y ↦ y^p` is bijective, and give each perfect `O^♭`-algebra `B` the coefficients `B ⊗ V ⊗ 𝔪`, tensor products over `O^♭`. Then the coefficients are acyclic at `b` along `perfectTilt`, which sends a `p`-adic test `S` to its tilt `S^♭`: restriction from the cohomology of `Hom(b, –)` on perfect `O^♭`-algebras to that of the points `Hom(b, S^♭)` in tilts of tests is bijective in every degree, so the latter is `b ⊗ V ⊗ 𝔪` in degree `0` and `0` above.",
+  "statement": "Let `O^♭` be the tilt of the ring of integers `O_C` of `C_p`, `p^♭` its element `ξ mod p`, `𝔪` its maximal ideal, and `V` an `O^♭`-module killed by `p^♭`. Let `b` be a perfect `O^♭`-algebra, one on which `y ↦ y^p` is bijective, and give each perfect `O^♭`-algebra `B` the coefficients `B ⊗ V ⊗ 𝔪`, tensor products over `O^♭`. Then the coefficients are acyclic at `b` along `perfectTilt`, which sends a `p`-adic test `S` to its tilt `S^♭`: restriction from the cohomology of `Hom(b, –)` on perfect `O^♭`-algebras to that of the points `Hom(b, S^♭)` in tilts of tests, with coefficients `S^♭ ⊗ V ⊗ 𝔪`, is bijective in every degree, so the latter is `b ⊗ V ⊗ 𝔪` in degree `0` and `0` above.",
   "statement_compared": {
     "by": "Borges",
     "date": "2026-12-03",
-    "sha256": "c659d8771b51b322c8ffe45b53633f44997161d14a342a28f72c94a6e73e19d7"
+    "sha256": "08c13e3a60e79c3ff197685c07b230d4723ed8b792e77fb264bebe044189a6e7"
   }
 }
