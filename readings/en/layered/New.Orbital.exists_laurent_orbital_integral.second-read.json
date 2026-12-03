@@ -1,0 +1,40 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "84ff11da16367190667e7b6905b1d864be023a93f07bf74b1fa19ac80b6f536b",
+  "steps": [
+    "57086793d967165727b9207ccd3be2fc2a1876435ffc7c833d1df8f406dbdcb6",
+    "ddbfcbc58ada952d0502e828df417534559e36b35542e704d35f13c7591cb5f0",
+    "6e02bb99c2d73757f969fccc10130d844ec75ffa937c15f8c8c89474592588f5",
+    "55b3353f12e0a8982835f6685fefdc74ddfba64df21c242975aa22fb4ab96edf",
+    "0e95d424098722b72f647eb371e25ed4096ed785862c1a2c0e01f738fd8a11f7",
+    "c869363af875d6e318fab355afb379b3da785372f2e2e43c4a3f2cb80152af03"
+  ],
+  "uses": [
+    "cce1bb369a8eeb015944fbed20937a5934e6c162dfc22488e2549d425072d45a",
+    "f8e311edf0f94a69ad6f21ea25d104c6c90915cb75ce22abbd666a8aaac453fe",
+    "78268f51236290d417a9a3fa29e0f77df1a7a3caa4d5511575f6b0e90d3303a9",
+    "b2bf127cadb2ed2a6225d24022d58e7c25d0911b77c2eec3e0d04eb2fbdc1c57",
+    "002298d607e56c05567a75b9185fb8f1248342e19c42f0bfeca27457f972ede4",
+    "77ee7d177e1cd9f796b3b624f74bca44cc8880942557b901d92547d951d73567",
+    "11e4a514ff85ca4fa123747add898f74b0bfa7bc307c2e0358216f9241e08469",
+    "65347ac7eb466be9d67ed22739a5e8098ba6d51543a3792298604eb0c6b4b293",
+    "e08ff5545e6793b73f85e6abe51089cc2a867d5ea89926dc812dc265b4a8648d",
+    "1c1371fa0e902f548b78fd83b1ac80d31709e1d957ebdccc3b946f5c9bbf43ab",
+    "766022d5850e6f10b0ced6a892b19837bd1336d3c15169e9c46d9013912641c2",
+    "4fc18a5a50481cbf2232ee88bbf31ffff49a918d4e6f8c8f7f117ba1f0f2829a",
+    "debb4b28a1678e98ac575d26006576e9ba43121b709098628cfa2488fb6ece40"
+  ],
+  "not_opened": [
+    "486b3f4da8f0e7195f51e4dd1fd90453e1aef996a53fff025517b8b2550f95e6",
+    "686818f2a33721c9715c517b0e9d9cbe65425d74fd72400c03844b87cf24614d"
+  ],
+  "about": "bca3409abca7c6bc4f03a7ba470d5ce0720dc05f14b20ba67841b0d676d70ca1",
+  "statement": "Let n be a nonempty finite index set, ε signs on n, and l = 2λ a Harish-Chandra parameter of gap 500|n|³ + 10|n|⁵. Put D = ((−l).rootProd Ne)^(4|n|² + 1), a power of the product of the noncompact root differences; V_K = l.rootProd Eq, the Weyl denominator of K; and Θ(z) = deg_λ ∫ c_λ(g⁻¹ z g) dg over U(diag ε), the normalised orbital integral of the matrix coefficient c_λ at a torus point z. Then some Laurent polynomial P is IsOrbitalLaurent for D: P is antisymmetric under the Weyl group of K, P(z) = V_K(z) D(z) Θ(z) on the torus, and P = D · τ for a formal series τ with τ(Λ + δ_K) = 1, where Λ is the lowest K-type and δ_K = l.lowerCount Eq, each exponent of τ occurring in an alternant of some μ with μ − Λ − δ_K in the root cone of l.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "1bc40e643879782b132758a763846676b820923ca6c533dfe30b79ce805d7cbc"
+  }
+}
