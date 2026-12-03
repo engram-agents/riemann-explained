@@ -11,6 +11,7 @@ TOOL = ROOT / "tools" / "reserved_scan.py"
 PY = shutil.which("python3.12") or sys.executable
 
 def run(*args): return subprocess.run([PY, str(TOOL), *map(str,args)], text=True, capture_output=True)
+def run_combined(*args): return subprocess.run([PY, str(TOOL), *map(str,args)], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 def write(p,s): p.parent.mkdir(parents=True,exist_ok=True); p.write_text(s,encoding="utf-8")
 def ok(v,m):
     if not v: raise AssertionError(m)
@@ -35,6 +36,7 @@ structure Cited where
   q : Nat
   longField : Nat
   weight_pos (v : Nat) : Nat
+  /- phantom : Nat -/
 /-- uncited doc has `valueAt a μ x`. -/
 def uncited : Nat := 0
 end New.Target
@@ -55,6 +57,8 @@ def existsCase : Prop := ∃ α, True
 def uniqueCase : Prop := ∃! β, True
 def sumCase := ∑ γ ∈ s, γ
 def prodCase := ∏ δ ∈ s, δ
+def multiCase : Prop := ∃ χ ψ, True
+def typedCase : Prop := ∃ ω : Nat, True
 end New.Forms
 """)
     for a in (["git","init","-q"],["git","config","user.email","test@example.invalid"],["git","config","user.name","test"],["git","add","."],["git","commit","-qm","fixture"]): subprocess.run(a,cwd=lean,check=True)
@@ -67,9 +71,9 @@ def public_history_checks(repo, lean):
     repo, lean = Path(repo), Path(lean)
     path542 = "readings/en/layered/New.Exchange.eq_zero_of_petersson_translate_eq_zero.md"
     path544 = "readings/en/layered/New.Lift.KummerChart.PairingSide.SidePairing.isScaledCupCoboundary_of_cut_windows.md"
-    cases = (("9baa4ef5ab1e9a0725550c5127b9314ca49e9435", path542, "k", "AdmissibleData.lean", True),
+    cases = (("9baa4ef5ab1e9a0725550c5127b9314ca49e9435", path542, "k", "AdmissibleData.lean:200", True),
              ("dca875efd9eef3bbc04e83eade6e0e6992a319af", path542, "k", "", False),
-             ("152f1c99b791603f23b4887c252d1fcefdc8ad59", path544, "μ", "SidePoints.lean", True),
+             ("152f1c99b791603f23b4887c252d1fcefdc8ad59", path544, "μ", "SidePoints.lean:253", True),
              ("ab79b07fedf128ea89aec13503a460575e875d20", path544, "μ", "", False))
     with tempfile.TemporaryDirectory() as td:
         for number, (rev, path, token, origin, want) in enumerate(cases):
@@ -82,7 +86,7 @@ def public_history_checks(repo, lean):
             ok(r.returncode == 1 if want else r.returncode in (0, 1), (rev, r.returncode, r.stdout, r.stderr))
             ok(bool(found) == want and (not origin or origin in "\n".join(found)), (rev, r.stdout, r.stderr))
             limited = run(reading, "--notation-only")
-            ok(not [line for line in limited.stdout.splitlines() if repr(token) in line], (rev, limited.returncode, limited.stdout, limited.stderr))
+            ok(limited.returncode in (0, 1) and not [line for line in limited.stdout.splitlines() if repr(token) in line], (rev, limited.returncode, limited.stdout, limited.stderr))
     print("reserved_scan public-history target checks: PASS")
 
 def real_draft_checks(root, lean):
@@ -124,10 +128,14 @@ def main(real_root=None, public_repo=None, lean_repo=None):
     hinted_ok=reading("hinted-ok.md","New.Target.foo in New/Target.lean","`q`"); r=run(hinted_ok,*args); ok(r.returncode==1 and "New/Target.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     greek=reading("greek.md","New.Ωmega.σ in New/Ωmega.lean","`σ`"); r=run(greek,*args); ok(r.returncode==1 and "New/Ωmega.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     binders=reading("binders.md","New.Forms.existsCase","`α` `β` `γ` `δ`"); r=run(binders,*args); ok(r.returncode==1 and all("Forms.lean:%d" % n in r.stdout for n in (2,3,4,5)),(r.returncode,r.stdout,r.stderr))
+    exists_more=reading("exists-more.md","New.Forms.existsCase","`χ` `ψ` `ω`"); r=run(exists_more,*args); ok(r.returncode==1 and all("Forms.lean:%d" % n in r.stdout for n in (6,7)),(r.returncode,r.stdout,r.stderr))
     fake_binders=reading("fake-binders.md","New.Forms.existsCase","`αβ` `ε`"); r=run(fake_binders,*args); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
     projection=reading("projection.md","New.Target.foo","`Cited.q` `Cited.weight_pos`"); r=run(projection,*args); ok(r.returncode==1 and "New/Target.lean:5" in r.stdout and "New/Target.lean:7" in r.stdout,(r.returncode,r.stdout,r.stderr))
-    partial_only=reading("partial-only.md","Mathlib.Foo.bar","`w`"); r=run(partial_only,*args); ok(r.returncode==0 and "PARTIAL" in r.stderr and "outside-New" in r.stderr,(r.returncode,r.stdout,r.stderr))
-    partial_hit=Path(td)/"partial-hit.md"; partial_hit.write_text("## What this proof uses\n- {lean Mathlib.Foo.bar} {lean New.Target.foo}\n\n## Proof\n`q`\n",encoding="utf-8"); r=run(partial_hit,*args); ok(r.returncode==1 and "PARTIAL" in r.stderr and "New/Target.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    field_citation=reading("field-citation.md","New.Target.Cited.weight_pos","`q`"); r=run(field_citation,*args); ok(r.returncode==1 and "New/Target.lean:5" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    data_field_citation=reading("data-field-citation.md","New.Data.dataLong","`k`"); r=run(data_field_citation,*args); ok(r.returncode==1 and "AdmissibleData.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    phantom=reading("phantom.md","New.Target.foo","`phantom`"); r=run(phantom,*args); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
+    partial_only=reading("partial-only.md","Mathlib.Foo.bar","`w`"); r=run_combined(partial_only,*args); ok(r.returncode==0 and r.stdout.splitlines()[-1].startswith("PARTIAL"),(r.returncode,r.stdout))
+    partial_hit=Path(td)/"partial-hit.md"; partial_hit.write_text("## What this proof uses\n- {lean Mathlib.Foo.bar} {lean New.Target.foo}\n\n## Proof\n`q`\n",encoding="utf-8"); r=run_combined(partial_hit,*args); ok(r.returncode==1 and r.stdout.splitlines()[-1].startswith("PARTIAL") and "New/Target.lean" in r.stdout,(r.returncode,r.stdout))
     no=reading("no.md","New.Target.foo","no span")
     r=run(no,*args); ok(r.returncode==2 and "code spans" in r.stderr,(r.returncode,r.stdout,r.stderr))
     absent=Path(td)/"absent.md"; absent.write_text("## What this proof uses\nnone\n\n`k`\n",encoding="utf-8")
