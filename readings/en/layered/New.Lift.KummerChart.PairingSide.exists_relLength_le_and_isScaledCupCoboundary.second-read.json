@@ -16,7 +16,7 @@
   ],
   "uses": [
     "cfeaedf11ac35271ca62aa6788d4ff619de30765fd53c7282ab7de09ff54e45e",
-    "4d1dd808fa37001a14cb523ed1a7c4844f97f7ab6a1595ce7fab03a89f5ae301",
+    "95917d0423f86a0ea4ebde6d6c1cc6746c1e8d782013c9132805865aa162f143",
     "e1678881b28afbbf6db9b58159c7750526154d7a99d01272e5456ddd60f94f05",
     "c61f3468e93c3d48cdd537577a34fd3d0eceec4285b2606c634ccf97e9d5e11f",
     "a685cbfb31478f1f6ca7792d2da880dbdc196050bbb2865fe0caf8bb2f5d6a45",
@@ -30,9 +30,9 @@
     "80520b2392280c6920e507a8195bfe16065cff8bdf5dafead6863f53b4719c02",
     "707cc34fe55a804f3098860bda9e265088d1c3445a9905b8f321bdcfddb444cd",
     "1fd1d4615aec5b477bbc47e82994644bffa915d525d53211c56b50d1db7f3d21",
-    "b793ee15b7200b7d9b3197a3ba56d156e085c2a1bf9bbecba733ce7483012222",
+    "7c8a972d9ebe3bc20abc9a97ed9624bcc5fee84a74e779da4cf0ccd745a68940",
     "0a7bdac1a7cfa50ef164dc5b1fa3766fed8a4aec3c501adee08f8aa7b3d26d60",
-    "2d6e9e4376375a139d0bae7fddc2356e258c8e0611484874f617ba55f9c891d6",
+    "c3af42eedcd3e5c777325e3268b994b8e80875640579721c79dee9d969167986",
     "58cb6de96dcd21248c71dfe1ca142fd3b0dcfeb686c975431365adb7e49d9d73",
     "ae60ccdb6ba7f452daf6878fa4cfcf497b02db29e40efcc6bf6da0bd836647c0",
     "76813a9f602702e9b2a4d4a4ab4dfbbc7eb788101e67bb9f3eee6020e8c73ae7",
@@ -43,10 +43,10 @@
     "5af9495d223f5282212a6b930630c6179b21214e55b6038657851124cb2042ea"
   ],
   "about": "0a7f416fa45bf1237b78c5cff4c560f87bb1e49e1f7d97b0a319b1fee0cbaa9b",
-  "statement": "Let `ℓ ≥ 5` be prime, `Γ` a group over `G_ℓ`, `S` a side on an unramified Kummer chart of `Γ` of degree `f`, and `c, W, η ∈ ℕ`, `η ≥ 1`. At each letter `i` let `6(c + η + W) < B_i ≤ (ℓ − 3)c − W − η`, no nonzero multiple of `ℓ` be within `6(c + η + W)` of `0` or `±B_i`, `S`'s jump set at `i` lie in `[−η, η]` ∪ `ε_i [B_i, B_i + W]`, `ε_i = ±1`, and `n_i, r_i` bound `f` times the jump count, with multiplicity, in `[−η, η]` and in all. Then some `ℤ_ℓ`-submodule `V` of the parameters of `S` has colength at most `11 Σ_i (n_i(c + 1) + r_i(W + 1))`, and for any side `T` with jump sets in `[−η, η]` ∪ `−ε_i [B_i, B_i + W]`, each pairing of `T` and `S` and parameters `ν` of `T` and `ξ ∈ V`, their cocycles' cup product is a continuous coboundary for each topology on `Γ` embedding it openly in `G_ℓ`.",
+  "statement": "Let `ℓ ≥ 5` be prime, `Γ` a group over `G_ℓ`, `S` a side on an unramified Kummer chart of `Γ` of degree `f`, and `c, W, η ∈ ℕ`, `η ≥ 1`. At each letter `i` let `6(c + η + W) < B_i ≤ (ℓ − 3)c − W − η`, no nonzero multiple of `ℓ` be within `6(c + η + W)` of `0` or `±B_i`, `S`'s jump set at `i` lie in `[−η, η]` ∪ `ε_i [B_i, B_i + W]`, `ε_i = ±1`, and `n_i, r_i` bound `f` times the jump count with multiplicity in `[−η, η]` and in all. Then some `ℤ_ℓ`-submodule `V` of `S`'s parameters has colength at most `11 Σ_i (n_i(c + 1) + r_i(W + 1))`, and for any side `T` on the chart with jump sets in `[−η, η]` ∪ `−ε_i [B_i, B_i + W]`, each pairing of `T` and `S` and parameters `ν` of `T` and `ξ ∈ V`, their cocycles' cup product is a continuous coboundary for each topology embedding `Γ` openly in `G_ℓ`.",
   "statement_compared": {
     "by": "Halley",
     "date": "2026-12-03",
-    "sha256": "5c691ed0d25be27343f2067609b8c1277e7b15d41add23d89373280076dbdd95"
+    "sha256": "eee222746e3bf395d60e597b1ae0169493efb9d0ddb9908388a207ad06e8618a"
   }
 }
