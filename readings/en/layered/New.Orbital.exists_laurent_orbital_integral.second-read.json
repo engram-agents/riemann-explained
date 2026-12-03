@@ -30,7 +30,7 @@
     "486b3f4da8f0e7195f51e4dd1fd90453e1aef996a53fff025517b8b2550f95e6",
     "686818f2a33721c9715c517b0e9d9cbe65425d74fd72400c03844b87cf24614d"
   ],
-  "about": "31350ceccee142810e981d2f1e2aca1629fd1ce1dd30cb6b855544178df80bf9",
+  "about": "2757f30ae41d59a478badcf360fa02d0fa5317d35842cbc0ad2943a57ca7cafd",
   "statement": "Let n be a nonempty finite index set, ε signs on n, and l = 2λ a Harish-Chandra parameter of gap 500|n|³ + 10|n|⁵. Put D = ((−l).rootProd Ne)^(4|n|² + 1), a power of the product of the noncompact root differences; V_K = l.rootProd Eq, the Weyl denominator of K; and Θ(z) = deg_λ ∫ c_λ(g⁻¹ diag(z) g) dg over U(diag ε), the normalised orbital integral of the matrix coefficient c_λ at a torus point z. Then some Laurent polynomial P is IsOrbitalLaurent for D: P is antisymmetric under the Weyl group of K, P(z) = V_K(z) D(z) Θ(z) on the torus, and P = D · τ for a formal series τ with τ(Λ + δ_K) = 1, where Λ is the lowest K-type and δ_K = l.lowerCount Eq, each exponent of τ occurring in an alternant of some μ with μ − Λ − δ_K in the root cone of l.",
   "statement_compared": {
     "by": "Halley",
