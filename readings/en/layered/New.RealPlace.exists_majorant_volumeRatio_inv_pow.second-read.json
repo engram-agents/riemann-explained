@@ -1,0 +1,45 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-03",
+  "order": "ce6623056186e449697b458ebf2c1a6d89b749c9a6c35be447a408e305b27f3f",
+  "steps": [
+    "056940bcd4f2a58a561176e0030dbee6c65012cdb11eeb0a712349dc65c46c9d",
+    "2ec675580e684eaf5e67bcf8445745fdd9435bed4aeea54724549afb00b4867c",
+    "d925aa081c429415594a5d0433a30aff971e44e95c33b9155f49d635170f74fb",
+    "8ba6650d0bdca07284f148bbf6a59e79419e1cd34d27c17dd759d8491bf36f11",
+    "9902eee20ca4e8cbd3a07d99dc554a3a96cb6c873ea1a5526921aee6e6d21972",
+    "d216c24b11606f833fd23aaf339f806babf6e2982ad16446daa04141fd0fd466",
+    "27fa831e1ea79da9378b5e7c47013eb7426dd0562ea56c71c88dc152a1cf675f",
+    "47abf173891c4b6819b6cf41c6a98dbe4a202b242928fe0be295f915521c3c29",
+    "a80e653fea9da37691bd9d515e2897b8c111501b09ebbdd1273a6454bed6f647",
+    "84fb63f48b8a998b77004180ff11a1295983201ff5edffd93618f96ec710e3b9"
+  ],
+  "uses": [
+    "98e5e4f8e46d96acce4e5c7f7583826189239afa3ab82cfdf03f9478ed5891cd",
+    "ca004ed0d4bd39eed492b5e4cd2c7d6ddf3013e85b8a105d5b208de617b1d0f4",
+    "d8c233da7796dd217544d60f84a574c7760da26550da58480ef0a33c0e1fff5b",
+    "b831b328564af1e887348cd88cbb475d72ab680eb38b555650260c51e84aa6e5",
+    "b42f8bda69ced58d4e473f87879378e9b3ef3277b4130bab88266593f8958671",
+    "c264dd030c477c72e5e4132618f3f315629727b2e84d827cf3943a44a1a9ffb0",
+    "00398a0806c926250e8f811b5a45c0841376f1eb367e5871a8a7db052460e08d",
+    "c92cb0ac6a35fd8d6d06c810d96ee7275fa74cf622c885eb1ac0efd85274dce2",
+    "6f8ab3563266070b9f7d9a0571a3b0af33f433e1601fa4fb75e7d8b9fd98a766",
+    "bd8dd2ea82772e2d6fc82789cee077511f50657da2903e05fb73941fa0b51b2e",
+    "b694475f1c1cd19884f0a68e0c54d3fb0d37f2fe4310a953556a88baddb1b985",
+    "940de80c916b41eed6ad35adf5d78ebc8d7bd6d10d59b7d91bb4dcf59e714ac2",
+    "656d2b98a8fcbf73d8602ccdfafa524427ed5d6340e8dc1f49b2fddfeba9a89c",
+    "20cf3e4f0a686ebfa95399df3aa118d9d64d9f5d4c5d8afd35568b0bdfc384f2"
+  ],
+  "not_opened": [
+    "f0cff8593cf09233834436da33a748e81856d9218af634389384c936889186fa",
+    "34d6c994d1dc1548ba4e78a4567fe26fa691102e3e7265631c850e7bc416038b"
+  ],
+  "about": "f2a1332d110917e3c423246fac7cf4849eeb501388a9bc108998985029a465e5",
+  "statement": "Let `y ∈ G₁` lie in the frame box of radius `ρ` (each vector of `y⁻¹ f` has length at most `ρ`), let `besselLength(y) ≤ θ`, and let `X₀` have dimension `k ≥ 7`. Let `j ≤ ϱ + 1` and `i = min(ϱ, j)`, let norm-one pairs occur for `γ₀ ∈ G₁` from level `j`, let `Z` be the matrix of products of the frames `f` and `γ₀ f`, and let its block `δ` at the subframe `e₁, …, e_i, z` have `det δ ≠ 0`. Then there is a measurable `φ` with values in `[0, ∞]`, on `i`-tuples `A` of vectors of `X₀`, with `∫ φ ≤ (2ρ²)^((i + 1) i) (2^(i + 1) θ^(2(j − i)))^k / |det δ|^(k + i)` and `ν(y)^(−(k + i)) ≤ φ(A)` for every `γ ∈ G₁` with the same `Z` and norm-one pairs from `j` whose `X₀` part on the subframe is that of `γ₀` plus `Aᴴ` times the first `i` rows of `δ`. Here `ν(y)` is the volume ratio of `γ` at `y`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-03",
+    "sha256": "7e9b1776129840b7099fd5af933405169f6268df1cd427ea07c6f5de79d7d6f9"
+  }
+}
