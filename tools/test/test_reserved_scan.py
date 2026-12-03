@@ -19,9 +19,10 @@ def fixture(td):
 structure Data where
   m : Nat
   r : Nat
-
+namespace Data
 def k : Nat := 0
 def longName : Nat := 0
+end Data
 end New
 """)
     write(src/"New/Target.lean", """namespace New.Target
@@ -38,7 +39,7 @@ end New.Side
 """)
     for a in (["git","init","-q"],["git","config","user.email","test@example.invalid"],["git","config","user.name","test"],["git","add","."],["git","commit","-qm","fixture"]): subprocess.run(a,cwd=lean,check=True)
     pin=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lean,text=True).strip()
-    note=td/"notation.json"; note.write_text(json.dumps({"rows":[{"id":"row-k","symbol":"k","synonyms":[]},{"id":"row-mu","symbol":"μ","synonyms":[]}]}),encoding="utf-8")
+    note=td/"notation.json"; note.write_text(json.dumps({"rows":[{"id":"row-z","symbol":"z","synonyms":[["zed"]]}]}),encoding="utf-8")
     def reading(n,c,b):
         p=td/n; p.write_text("## What this proof uses\n- {lean "+c+"}\n\n## Proof\n"+b+"\n",encoding="utf-8"); return p
     return lean,pin,note,reading
@@ -48,13 +49,14 @@ def main():
     args=("--notation",note,"--lean-repo",lean,"--pin",pin)
     k=reading("k.md","New.Target.foo","free `2^(−k)`")
     r=run(k,*args); ok(r.returncode==1 and "'k'" in r.stdout and "AdmissibleData.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
-    r=run(k,"--notation",note,"--notation-only"); ok(r.returncode==0 and "limited" in r.stderr,(r.returncode,r.stdout,r.stderr))
+    r=run(k,"--notation",note,"--notation-only"); ok(r.returncode==0 and "limited" in r.stderr and "\'k\'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
+    legacy=reading("legacy.md","New.Target.foo","notation `zed`"); r=run(legacy,"--notation",note,"--notation-only"); ok(r.returncode==1 and "notation row row-z" in r.stdout,(r.returncode,r.stdout,r.stderr))
     mu=reading("mu.md","New.Side.pointsOver","free `μ`")
     r=run(mu,*args); ok(r.returncode==1 and "'μ'" in r.stdout and "Side.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     fixed=reading("fixed.md","New.Side.pointsOver","replacement `q`")
-    r=run(fixed,*args); ok("'k'" not in r.stdout and "'μ'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
+    r=run(fixed,*args); ok(r.returncode==0 and "'k'" not in r.stdout and "'μ'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
     boundary=reading("boundary.md","New.Target.foo","not free `sk`")
-    r=run(boundary,*args); ok("'k'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
+    r=run(boundary,*args); ok(r.returncode==0 and "'k'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
     no=reading("no.md","New.Target.foo","no span")
     r=run(no,*args); ok(r.returncode==2 and "code spans" in r.stderr,(r.returncode,r.stdout,r.stderr))
     absent=Path(td)/"absent.md"; absent.write_text("## What this proof uses\nnone\n\n`k`\n",encoding="utf-8")
