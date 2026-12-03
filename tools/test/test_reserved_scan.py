@@ -3,6 +3,7 @@
 import sys
 if sys.version_info[:2] < (3, 12):
     raise SystemExit("test_reserved_scan.py: needs Python 3.12 or newer")
+import argparse
 import json, os, shutil, subprocess, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,7 +48,19 @@ end New.Side
     def reading(n,c,b):
         p=td/n; p.write_text("## What this proof uses\n- {lean "+c+"}\n\n## Proof\n"+b+"\n",encoding="utf-8"); return p
     return lean,pin,note,reading
-def main():
+def real_draft_checks(root, lean):
+    root, lean = Path(root), Path(lean)
+    cases = (("pettranslate/reading-d3.md", "k", "AdmissibleData.lean", True),
+             ("pettranslate/reading-d4.md", "k", "", False),
+             ("cupwindows/reading-d2.md", "μ", "SidePoints.lean", True),
+             ("cupwindows/reading-d3.md", "μ", "", False))
+    for rel, token, origin, want in cases:
+        r = run(root / rel, "--lean-repo", lean)
+        found = [line for line in r.stdout.splitlines() if repr(token) in line]
+        ok(bool(found) == want and (not origin or origin in "\n".join(found)), (rel, r.returncode, r.stdout, r.stderr))
+    print("reserved_scan real-draft target checks: PASS")
+
+def main(real_root=None, lean_repo=None):
   with tempfile.TemporaryDirectory() as td:
     lean,pin,note,reading=fixture(td)
     args=("--notation",note,"--lean-repo",lean,"--pin",pin)
@@ -75,4 +88,11 @@ def main():
     subprocess.run(["git","add","."],cwd=lean,check=True); subprocess.run(["git","commit","-qm","duplicate"],cwd=lean,check=True); pin2=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lean,text=True).strip()
     r=run(mu,"--notation",note,"--lean-repo",lean,"--pin",pin2); ok(r.returncode==2 and "ambiguous" in r.stderr,(r.returncode,r.stdout,r.stderr))
   print("reserved_scan contract tests: PASS")
-if __name__=="__main__": main()
+  if real_root is not None: real_draft_checks(real_root, lean_repo)
+if __name__=="__main__":
+  parser=argparse.ArgumentParser()
+  parser.add_argument("--real-drafts-root", type=Path)
+  parser.add_argument("--lean-repo", type=Path)
+  args=parser.parse_args()
+  if (args.real_drafts_root is None) != (args.lean_repo is None): parser.error("--real-drafts-root and --lean-repo must be given together")
+  main(args.real_drafts_root,args.lean_repo)
