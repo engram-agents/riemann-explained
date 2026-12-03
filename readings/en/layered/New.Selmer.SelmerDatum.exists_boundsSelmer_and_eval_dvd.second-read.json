@@ -1,0 +1,42 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "88eb84d5b6da6e12f11cbcb27411a72828e5d79a061b5362d7323cca08a38753",
+  "steps": [
+    "fe4600c8157da4f806c2846dd6f7046c646b0f2933536f71beb9063f824599a4",
+    "0a38d4266796634bce9d8bb2e6c2e4a0de7200879a63ed99d65e86e8219ef979",
+    "461290657215caef98ee6de298f49966b11403dfd203798902d95ddc06e42dac",
+    "9e23b560eeafbd360cd08c026296f674ddfd7a80e3821af875f2729552005799",
+    "0efe5ab1eb8cd2f0e65d6eadc9bf4ae060a6cf0899422ac06f1e6ca472b01377",
+    "7602508ae5f9e77bae8ad17d4a1aa68ec5a1b0f8feb8ed7bda9d299ab4f975ce",
+    "78cdd72ad5f6c39626ec0cc18b11246717a9f5134bd807250a7a9318d61cf5ef"
+  ],
+  "uses": [
+    "9b9777f1b0a3e96df320a2c0d36881c63cd3de3bde7494fc8aa10be96cfe3d80",
+    "9e13159a779000eae4a6c58acb3ea0034f322a6f2bfbf8ba5e80df190b296db4",
+    "5b7a8e49031b944d12fc82c35b8d2345e0a97e9cae99dc67446af46dad7e3f9b",
+    "78cff29dc1c426987b5abc6e9a912a82259b054cca4e79bcbfd56597bcb4c5b5",
+    "9fdfa7638155597839712dcd5f4f4c82d7faf9976f41b533cd735f1cb97513cf",
+    "50fcf9b803e7bd5bfa81b505258311d93380db3617c1d900674f7449090081d4",
+    "f9f8312e462a0b5311d56ec067307776dfbb69fdb21b51fc52cac62bace0f42a",
+    "15101a869016f2368be5363ee3a195bfe7465518c8814fa4fe3755bf20b3cf67",
+    "8a25bd4248a4a159597dae02d2028125f18b5bcdf727ed99538ba6a9e377d0b9",
+    "32d51226aff0df039047f125f287565be819bedbdf8601fb8421bc9a73302463",
+    "c629fa689e01f6f3814601cd84d73464d9dc56200b2b02f14912b2e7de9556c1",
+    "0ad99400fef08dfc3988aca659e087629e12ac43343e8c3f52554dda4562aebb",
+    "0ee5eb0724f1bc9972ced0519f5f5a58ba0778322b951909acdd9144f32accc2",
+    "038cbabb6ecc6c1c56cf1c7119278cc1c85af1c0e789b84bafcb4ac2dd1d9881"
+  ],
+  "not_opened": [
+    "dc3c60367ad9cedff0f0664306ed7d8c95df060c5bbd15ccbffea937fe9c566e",
+    "826dc5990ad01cf4a44e5e13a585afa4cada95bd42e06301dd1de0e2a3b26519"
+  ],
+  "about": "65eb916dfe04b2f707a227c562ebf53766e310c7e0c8512606a54308c6da5307",
+  "statement": "Let `O` be an `ℓ`-adic integer ring, uniformiser `ϖ`, `T` a Selmer datum over `O`, number `β_T`, `Q` tied primes for `V`, first prime `P₀`, characters `λ_𝔮` to `ℤ/ℓ^L`, slopes `s_𝔮` for the index `i`. Let `L ≠ 0`, `δ ≤ 1`, `μ ≤ L δ`, let elements with `V_i` act trivially on `T` mod `ℓ^μ`, and let the Selmer group of `T` mod `ℓ^μ` tied at `Q ∖ {P₀}` have length at most `β_T`. Then some `P⁰` has at most `β_T` factors of `ϖ` in `P⁰(0)` and, for each DVR `O′` of characteristic 0 over `O`, `f : O′ → ℤ̄_ℓ` reflecting divisibility and `y ∈ O′` with `v(f(y)) ≥ δ` (`v(ℓ) = 1`), some `P` over `O` in variables `X_𝔮` bounds Selmer mod `ℓ^μ` for `λ_𝔮`, `T`'s relations and the places of `T`, `Q` and conjugates, and, through `f`, `P(y, s_𝔮 y, …)` divides `P⁰(y) P¹(y)` in `ℤ̄_ℓ` (`P¹`: tie polynomial).",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "2b5c3890ab0a4b9e09a08aaf2508e4dcc67095763349d075811d54cba45f3bfe"
+  }
+}
