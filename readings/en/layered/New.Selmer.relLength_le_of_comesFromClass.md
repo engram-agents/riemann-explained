@@ -6,7 +6,7 @@
 - The defect: for the class and a lattice `L`, `H_L` is the module of maps `Γ → L` whose cup products, under every pairing, with the crystalline cocycles of every lattice of the class are coboundaries, and the defect of `L` is the length over `O` of its crystalline cocycles modulo `H_L`. `L^∨(1)` is the Tate dual of `L`. {lean New.Lift.cupOrthogonal} {lean New.Lift.dualDefect} {lean New.Lift.GalLattice.tateDual}
 - Coming from the class (7.5.70): a map `s` from `Γ` to vectors modulo `ℓ^m` comes from the class if `s = τ ∘ z` for a lattice `Y` of the class, a crystalline cocycle `z` of `Y`, and an `O`-linear map `τ` from `Y` to those vectors, equivariant for `Γ` acting on them through `σ`. {lean New.Selmer.ComesFromClass} {lean New.QuotSpan}
 - Lengths: the length of `S` modulo `T` is the length of `S / (S ∩ T)`. If the cardinality of one module divides that of another, its length is at most the other's. {lean New.relLength} {lean New.length_le_of_card_dvd}
-- Reduction (7.5.71): a vector over `O` reduces to `0` modulo `ℓ^m` exactly when it lies in `ℓ^m O^n`. `ℓ^m` kills every element of `O` modulo a divisor of `ℓ^m`. {lean New.Selmer.ker_compLeft_mkQ_eq_pPowMultiples} {lean New.Selmer.nsmul_quot_eq_zero}
+- Reduction (7.5.71): a vector over `O` reduces to `0` modulo `ℓ^m` exactly when its entries lie in `ℓ^m O`. `ℓ^m` kills every element of `O` modulo a divisor of `ℓ^m`. {lean New.Selmer.ker_compLeft_mkQ_eq_pPowMultiples} {lean New.Selmer.nsmul_quot_eq_zero}
 - A perfect pairing: some `ℤ_ℓ`-linear form `f` on `O` makes `(φ, u) ↦ f(φ(u))` a perfect pairing over `ℤ_ℓ` of the `O`-dual of `L` and `L`. {lean New.Selmer.exists_perfect_pairing}
 - Lattices of the class: a lattice of the class is potentially crystalline, and the Tate dual of one lies in a class with the same filter, so it is potentially crystalline too. {lean New.Lift.InClass.isPotentiallyCrystalline} {lean New.Lift.InClass.dual}
 - Crystalline cocycles: the coboundary `g ↦ g u − u` is one; each obeys `z(gh) = z(g) + g z(h)`; and, for a potentially crystalline lattice, composed with an additive map whose values `ℓ^m` kills, each is continuous. {lean New.Period.crysCocycles.coboundary_mem} {lean New.Period.crysCocycles.apply_mul} {lean New.Period.crysCocycles.continuous_comp}
@@ -14,15 +14,15 @@
 - Local duality: let `L`, `L′` be potentially crystalline in perfect equivariant duality `b` into `ℤ_ℓ(1)`. If the reductions `C` modulo `ℓ^m` of the crystalline cocycles of `L` and the maps in `S` are continuous cocycles whose lifts have coboundary cup products with `H` under `b`, then `[S : S ∩ C]` divides `[Z′ : H ∩ Z′]`, `Z′` the crystalline cocycles of `L′`. {lean New.Period.IsPotentiallyCrystalline.relIndex_dvd_of_orthogonal}
 
 ## Proof
-1. Let `L` be the lattice of `σ`, which lies in the class. A perfect pairing gives `f`, and `b` is the resulting identification of `L^∨(1)` with the `ℤ_ℓ`-dual of `L`. {lean lines 122-130}
+1. Let `L` be the lattice of `σ`, which lies in the class. A perfect pairing gives `f`, `b` is the resulting identification of `L^∨(1)` with the `ℤ_ℓ`-dual of `L`, and `O` modulo `ℓ^m` gets the discrete topology. {lean lines 122-130}
 2. The reduction `π` of `L` modulo `ℓ^m` is onto, equivariant, and has kernel `ℓ^m L` by 7.5.71. {lean lines 131-137}
 3. For `Y` in the class, an `O`-linear `q : Y → L` and a crystalline cocycle `z` of `Y`, the map `π ∘ q ∘ z` is continuous, as `Y` is potentially crystalline and `ℓ^m` kills the values of `π`. {lean lines 138-142}
-4. So `L / ℓ^m L` is a discrete `Γ`-module `V`: by step 3 for `Y = L` and the coboundary of `u`, `g ↦ g π(u)` is continuous. {lean lines 143-148}
+4. So `L / ℓ^m L` is a discrete `Γ`-module `V`: by step 3 for `Y = L` and the coboundary of `u`, `g ↦ g π(u)`, the reduced coboundary plus `π(u)`, is continuous. {lean lines 143-148}
 5. Let `C` be the reductions modulo `ℓ^m` of the crystalline cocycles of `L`, and `H = H_{L^∨(1)}`. {lean lines 149-150}
 6. Let `s = τ ∘ z` come from the class through `Y`. As `Y` is projective, `τ = π ∘ q` for an `O`-linear `q : Y → L`, which is then equivariant modulo `ℓ^m L`. {lean lines 151-158}
 7. By 7.5.72, the form `y ⊗ φ ↦ φ(q(y))` with `f` is a pairing `P` of `Y` and `L^∨(1)` modulo `ℓ^m`. {lean lines 159-164}
-8. So `s` is a continuous cocycle (step 3), and the cup products of its lift `q ∘ z` with each `c ∈ H` under `b` are those of `z` and `c` under `P`, which are coboundaries as `c ∈ H`. {lean lines 165-168}
-9. The reductions in `C` come from the class through `L` itself and `π`, and the members of `W` by hypothesis. So local duality with `S = W` gives that `[W : W ∩ C]` divides `[Z′ : H ∩ Z′]`, `Z′` the crystalline cocycles of `L^∨(1)`. {lean lines 169-177}
+8. So `s` is continuous (step 3) and a cocycle (as `z` is), and the cup products of its lift `q ∘ z` with each `c ∈ H` under `b` are those of `z` and `c` under `P`, which are coboundaries as `c ∈ H`. {lean lines 165-168}
+9. `b` is equivariant into `ℤ_ℓ(1)`, the reductions in `C` come from the class through `L` itself and `π`, and the members of `W` by hypothesis. So local duality with `S = W` gives that `[W : W ∩ C]` divides `[Z′ : H ∩ Z′]`, `Z′` the crystalline cocycles of `L^∨(1)`. {lean lines 169-177}
 10. These indices are the cardinalities of `W / (W ∩ C)` and `Z′ / (Z′ ∩ H)`, so by lengths the length of `W` modulo `C` is at most the defect of `L^∨(1)`. {lean lines 178-180}
 
 ## About this proof
