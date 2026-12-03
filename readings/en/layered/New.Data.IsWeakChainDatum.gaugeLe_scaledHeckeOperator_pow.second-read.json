@@ -1,0 +1,36 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "4e0f7841ab58fba1be9ea1a19673c5126d0a892f991ce66b7107d3e7b0db79c9",
+  "steps": [
+    "90ffe744a1a799cf2f513b73353472cafa8bab50e9867ef02b9fc2d6c578b301",
+    "522e94910573fb9f5a4703554e02f6285902edf8c0763d45c7569c5ccaa2b2f5",
+    "6bf56738c7d27eee8a803c39ef69cdf3262f4436734327d4c78555e323f66a1c",
+    "c0544d0cc9a9edec63e909fca2d1967aac905a534c19eaf59689fd8d254d2a38"
+  ],
+  "uses": [
+    "a48c4207974362d0036e3da0d0f6acc2a157c60187fcd8d3b74f76dbbfa7e3f2",
+    "77694104d6592eb107331f0f015aa34b1821c31d2e7d8348ed3af0dde551a7a2",
+    "baaef1bcd266766bb44bb27909a0c755dcb4678b90d89a64ed3343d7011cd011",
+    "7536a7e01e83969fa7e958b81e14dec4551f3211021f80aa4eb638c9689d7764",
+    "e341c226e11799e7e2821e160eb975ca6273e2acc773b26695fe90000950af8a",
+    "98516c119926baa358451b3a5b5f00361d1736a685e659c782e0c08791bb3110",
+    "f85bb20c3d656a8174c6218e42fab94883ef25e12813c23d4609efdd57a74a35",
+    "5e0339ce15fc0165c3cee2acd41f561e3bbe6fe8570c5c31f6fd6d135d3e206e",
+    "36ed754db78dd21459d4158f3245bb7734fd89199b4f4eb843b72be9a29a3034",
+    "e9478313d84b31c4e18bea86ebdcdcb3ed223f5887f74eed96c26aaaf66d87e5",
+    "e6503aba964680fe84dec92418968c17afaf4a2de5bd9f00e5b9d5d182510c2e"
+  ],
+  "not_opened": [
+    "a27f47e8d91510838cd79e687985e2f72017fcc8832770e45b5dc118713bc7a9",
+    "537ac850538df62f82c157badb4e81ca1a0233f1403b4180ca8f0eff73441185"
+  ],
+  "about": "07d3349682ed355e91b246171c0cb9cd498bb788b46efd8142085534e48ecce7",
+  "statement": "Let `D` be data, `p` a prime with `ιₚ : ℂ → ℂ_p`, `ϑ` a twist with `p` prime to `N(ϑ)`, `Ψ` a weak chain datum for `ϑ`, `Λ` a marked set of primes of `E` above `p`, and `v` an integral source form. Let `m` be the number of lifts, `𝔯` the least integer with `m ≤ p^𝔯`, and `Y` the product over `l ∈ Λ` of `p^(A_l) T_l`, with `T_l` the Hecke operator at `l` of index `𝔯` and `A_l` `a` times the number of a-places inducing `l`. Then `restrictedChain ϑ Ψ (Y^m v)` has gauge at most `p^c` at `1`, where `c` is the sum over `j < m` of `#Λ ν_p` plus the lift loss of lift `j`: `ν_p = 𝔯 f (n_m + 𝔯)`, `f` the number of infinite places of `E`, `n_m` the rank of `X_m`; the lift loss is `𝔯` times the number of low columns of lift `j` at the places inducing a prime of `Λ`, less its divisibility bound there.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "ee87f4ab08928accd46e288990698e1cf93e0c3c644f0e2e1d12d0aea6e2da16"
+  }
+}
