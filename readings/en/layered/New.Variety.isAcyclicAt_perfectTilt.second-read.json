@@ -1,0 +1,35 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-03",
+  "order": "d6009b40b2bcf6b01c765fe2cab86458bd7655c4934c0b6ad227a2ddf8161e02",
+  "steps": [
+    "eb8e58c609346c0b61a9e68f9837a0fc538ded425f39fa9152d2abe86e4e4368",
+    "7b85e049cb469a973aac0f877cb8dd139d10e30c4916744f579a335c9e2c0122",
+    "0368abbc8be5805890128a731b556171255e3e0cb703d4911cae7a4b2398b701",
+    "34d5cf99adb14ca221d7133d6226ef6e57847f976763144f550ec37672f65317"
+  ],
+  "uses": [
+    "b36159363c7a74424493f72f843e707732a840417a44b6cefdfc5097a0d3bd6f",
+    "18435c2e337ae24a457cd5909ec153ad611cc3f83ffe75b0c33dd519c217ee57",
+    "899f6f8fc653dd006c02121a70fac9af15051c1783f561233902a3f3c80bde12",
+    "267f06301aac5ca847c47c7f43aa0fc0cfcd8babaaf651c1b24945f9b20a6217",
+    "357e8091c217486794ea7a0d8e5ff8c14506cd25c0ba3bcd698cb607a033ff2c",
+    "f9d02cf6db364b47dc653734d54d981e839b1b41748138f864fc03cf35f0ae14",
+    "4cc34ac782383f6e0575fc4a9805d24139a2c54b2327357839df19c53477ccf3",
+    "7896bca4b6babf6bb9fbe72b6e52de1783cf44c0512db8e846dbb6fb18b1d82f",
+    "d647b054a765d49ecfb45790da0f0bf7cfbca221f489107fce6220293fc1c59e",
+    "4ce9c1c5719d2d7eb10fbf554cfb2ddb6cac121fd48c1dc31e9a6bc4219e7140"
+  ],
+  "not_opened": [
+    "fc597ccfea8132282fc889908f6d60407c6c95e1e49e4d12f767f7a60705ff2b",
+    "4ebd38a64f76071a17d6779016b8ec769966c7144bef47e586a21ab1f5d209bc"
+  ],
+  "about": "cf12f9c6307b93f1ebca7c06ab267ea0bbf0f618faf2b8af95752528e2d7110b",
+  "statement": "Let `O^♭` be the tilt of the ring of integers `O_C` of `C_p`, `p^♭` its element `ξ mod p`, `𝔪` its maximal ideal, and `V` an `O^♭`-module killed by `p^♭`. Let `b` be a perfect `O^♭`-algebra, one on which `y ↦ y^p` is bijective, and give each perfect `O^♭`-algebra `B` the coefficients `B ⊗ V ⊗ 𝔪`, tensor products over `O^♭`. Then the coefficients are acyclic at `b` along `perfectTilt`, which sends a `p`-adic test `S` to its tilt `S^♭`: restriction from the cohomology of `Hom(b, –)` on perfect `O^♭`-algebras to that of the points `Hom(b, S^♭)` in tilts of tests is bijective in every degree, so the latter is `b ⊗ V ⊗ 𝔪` in degree `0` and `0` above.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-03",
+    "sha256": "c659d8771b51b322c8ffe45b53633f44997161d14a342a28f72c94a6e73e19d7"
+  }
+}
