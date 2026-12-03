@@ -49,6 +49,13 @@ end New.Side
 def σ : Nat := 0
 end New.Ωmega
 """)
+    write(src/"New/Forms.lean", """namespace New.Forms
+def existsCase : Prop := ∃ α, True
+def uniqueCase : Prop := ∃! β, True
+def sumCase := ∑ γ ∈ s, γ
+def prodCase := ∏ δ ∈ s, δ
+end New.Forms
+""")
     for a in (["git","init","-q"],["git","config","user.email","test@example.invalid"],["git","config","user.name","test"],["git","add","."],["git","commit","-qm","fixture"]): subprocess.run(a,cwd=lean,check=True)
     pin=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lean,text=True).strip()
     note=td/"notation.json"; note.write_text(json.dumps({"rows":[{"id":"row-z","symbol":"z","synonyms":[["zed"]]},{"id":"row-e","symbol":"e","synonyms":[]}]}),encoding="utf-8")
@@ -115,6 +122,11 @@ def main(real_root=None, public_repo=None, lean_repo=None):
     fake=reading("fake.md","New.Target.foo","literal ``{lean New.Nope.missing}`` and `q`"); r=run(fake,*args); ok(r.returncode==1 and "missing declaration" not in r.stderr,(r.returncode,r.stdout,r.stderr))
     hinted_ok=reading("hinted-ok.md","New.Target.foo in New/Target.lean","`q`"); r=run(hinted_ok,*args); ok(r.returncode==1 and "New/Target.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     greek=reading("greek.md","New.Ωmega.σ in New/Ωmega.lean","`σ`"); r=run(greek,*args); ok(r.returncode==1 and "New/Ωmega.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    binders=reading("binders.md","New.Forms.existsCase","`α` `β` `γ` `δ`"); r=run(binders,*args); ok(r.returncode==1 and all("Forms.lean:%d" % n in r.stdout for n in (2,3,4,5)),(r.returncode,r.stdout,r.stderr))
+    fake_binders=reading("fake-binders.md","New.Forms.existsCase","`αβ` `ε`"); r=run(fake_binders,*args); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
+    projection=reading("projection.md","New.Target.foo","`Cited.q`"); r=run(projection,*args); ok(r.returncode==1 and "New/Target.lean:5" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    partial_only=reading("partial-only.md","Mathlib.Foo.bar","`w`"); r=run(partial_only,*args); ok(r.returncode==0 and "PARTIAL" in r.stderr and "outside-New" in r.stderr,(r.returncode,r.stdout,r.stderr))
+    partial_hit=Path(td)/"partial-hit.md"; partial_hit.write_text("## What this proof uses\n- {lean Mathlib.Foo.bar} {lean New.Target.foo}\n\n## Proof\n`q`\n",encoding="utf-8"); r=run(partial_hit,*args); ok(r.returncode==1 and "PARTIAL" in r.stderr and "New/Target.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     no=reading("no.md","New.Target.foo","no span")
     r=run(no,*args); ok(r.returncode==2 and "code spans" in r.stderr,(r.returncode,r.stdout,r.stderr))
     absent=Path(td)/"absent.md"; absent.write_text("## What this proof uses\nnone\n\n`k`\n",encoding="utf-8")
