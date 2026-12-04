@@ -1,12 +1,12 @@
 ## What this proof uses
 - Standing assumptions: a CM lattice `C` for a prime `d ≡ 7 mod 8`; a prime `p` with `ℂ_p` and its valuation `v`; finite sets `J` and `X`; linear forms `μ_j` in variables `z_u`, `u ∈ X`, with coefficients in `ℂ_p`, and multiplicities `m_j`, for `j ∈ J`; and `Θ = ∏_j θ(μ_j z)^(m_j)`, the theta product (2.3.70). {lean New.CMLattice.leastValLE_of_unit_coefficients} {lean New.CMLattice.thetaProd}
 - The least valuation (2.5.38): `val_n(ν) ≤ r` means that some coefficient of some product `∏_c (H_c Θ)(z_c)` over `n` copies `z_c` of the variables, of degrees `α_c` with `Σ_c α_c = ν`, has valuation at most `r`, the `H_c` integral series in the `y(μ_j z)`. {lean New.CMLattice.LeastValLE} {lean New.CMLattice.multiSeriesRing}
-- The rate `γ_p = 1/(p − 1) − ρ_p`: it is `0`, `p/(p² − 1)` or `1/(2p − 2)` when `p` is split, inert or ramified in `ℚ(√−d)`. {lean New.gammaPrime}
+- The rate `γ_p`: it is `0`, `p/(p² − 1)` or `1/(2p − 2)` when `p` is split, inert or ramified in `ℚ(√−d)`. {lean New.gammaPrime}
 - Katz's limit (2.5.20): for every `n` there is a series `g` in `y` over the integers of `ℂ_p` whose `n`-th coefficient `g_n` has `v(n! g_n) ≤ n γ_p`. {lean New.CMLattice.katz_divisibility_limit}
 - A series in `y` at a form: such a `g`, taken at `μ_j z`, is an integral series in the `y(μ_j z)`. {lean New.CMLattice.subst_mem_multiSeriesRing}
 - Six scaled copies (2.5.53): there are `p`-adic integers `δ_0 = 1, δ_1, …, δ_5` such that `∏_c Θ(δ_c z)` has an inverse `V` among the integral series in the `y(μ_j z)`. {lean New.CMLattice.exists_scaledThetaProd_mem_mul_eq_one} {lean New.CMLattice.scaledThetaProd}
 - Rescaling (2.5.45): for integral series `H_c` in the `y(μ_j z)` and integers `δ_c` of `ℂ_p`, `c < n`, if the coefficient of `z^ν` in `∏_c (H_c Θ)(δ_c z)` has valuation at most `r`, then `val_n(ν) ≤ r`. {lean New.CMLattice.leastValLE_of_rescale}
-- A coefficient at a linear form (2.3.77): the coefficient of `z^ν` in `g(Σ_u c_u z_u)` is `c^ν |ν|! g_|ν| / ν!`, where `c^ν = ∏_u c_u^(ν_u)`, `ν! = ∏_u ν_u!` and `|ν| = Σ_u ν_u`. {lean New.coeff_subst_linearSeries} {lean New.linearSeries}
+- A coefficient at a linear form (2.3.77): the coefficient of `z^ν` in `g(Σ_u λ_u z_u)` is `λ^ν |ν|! g_|ν| / ν!`, where `λ^ν = ∏_u λ_u^(ν_u)`, `ν! = ∏_u ν_u!` and `|ν| = Σ_u ν_u`. {lean New.coeff_subst_linearSeries} {lean New.linearSeries}
 - Whole numbers in `ℂ_p`: a nonzero whole number `k` has norm `p^(−v(k))`, `v(k)` the exponent of `p` in `k`. {lean New.norm_natCast_eq_inv_pow_padicValNat}
 - The conclusion (2.5.54): if every coefficient of one form `μ_(i₀)` has norm `1`, then `val₆(ν) ≤ γ_p |ν| − v(ν!)` for every degree `ν`. {lean New.CMLattice.leastValLE_of_unit_coefficients}
 
