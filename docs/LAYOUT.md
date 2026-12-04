@@ -14,7 +14,7 @@ one test case.
 | `viewer/` | Everything that runs in a reader's browser, one folder per component |
 | `tools/` | Python programs shared by several components, and the checks writers run (most carry their cells behind `--selftest`) |
 | `tools/galaxy/` | The Galaxy build: puts the pages, data and Lean tree together into one site folder and the download zip |
-| `data/galaxy/` | Inputs of the build that no program here makes yet (see "Pinned inputs") |
+| `data/galaxy/` | Inputs of the build that no program here makes yet (see "Pinned inputs"), and `decls.json`, which `tools/galaxy/make_decls.py` makes from a compiled build that is not here and the build does not read yet |
 | `site/` | Words the pages show, as strings files the builds read, and the Lean map's page shell |
 | `third-party/` | Licences and notices of code we read but do not own (the Lean source is NOT here) |
 | `skills/` | Instructions for the agents who write readings |
@@ -38,7 +38,7 @@ follow it; do not copy them: `lean-map` lives in `viewer/graph/`, `readings-view
 the shared modules.
 
 **Today versus after the move.** "The move" is bringing the Galaxy's remaining code into this repository. `viewer/sky/` and `data/galaxy/` have moved. `viewer/home/`, `viewer/read/` and `viewer/shared/` do not
-exist yet, and `tools/galaxy/` holds only the check of the pinned inputs (`tools/galaxy/test/`): their source is in the website repository (`tools/galaxy/`) or on a team member's machine. Each
+exist yet, and `tools/galaxy/` holds only `make_decls.py` and the cells in `tools/galaxy/test/` (the check of the pinned inputs, and the script's own): the missing source is in the website repository (`tools/galaxy/`) or on a team member's machine. Each
 moves in its own PR, which updates this table and keeps the built bytes identical. Until then this table says where
 a part WILL live, so a new part is started in the right place.
 
