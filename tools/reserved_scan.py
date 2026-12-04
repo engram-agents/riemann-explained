@@ -13,7 +13,7 @@ Lean parser. It collects simple grouped binders `(x : T)`, `{x : T}`, `⦃x : T�
 An unresolved or ambiguous `New.*` citation is an error, never a pass. Non-`New` citations are reported
 as partial coverage without changing the exit status.  Existential binders may be a simple whitespace-separated
 sequence before `,`, `:` or `∈`; arbitrary Lean syntax remains outside this scanner's grammar. Structure-field
-collection masks comments plus ordinary and raw double-quoted strings while preserving physical line numbers.
+collection masks comments plus ordinary/raw strings and character literals while preserving physical line numbers.
 """
 import sys
 if sys.version_info[:2] < (3, 12):
@@ -236,7 +236,7 @@ def _field_name(line):
     return name if pos < len(line) and line[pos] == ":" else None
 
 def mask_structure_fields(text):
-    """Mask comments and Lean ordinary/raw strings, retaining newlines for field locations.
+    """Mask comments, Lean ordinary/raw strings, and character literals for field locations.
 
     This deliberately recognizes only the string forms needed to keep string contents
     from looking like direct fields; it is not a general Lean lexer.
@@ -263,6 +263,12 @@ def mask_structure_fields(text):
                 i += 1; blank(i)
             elif text[i] == '"': mode = None
             i += 1
+        elif mode == "character":
+            blank(i)
+            if text[i] == "\\" and i + 1 < len(text):
+                i += 1; blank(i)
+            elif text[i] in {"'", "\n"}: mode = None
+            i += 1
         elif isinstance(mode, int):
             suffix = "#" * mode
             if text.startswith('"' + suffix, i):
@@ -274,6 +280,8 @@ def mask_structure_fields(text):
             blank(i); blank(i + 1); i += 2; mode = "line-comment"
         elif text.startswith("/-", i):
             blank(i); blank(i + 1); i += 2; depth = 1; mode = "block-comment"
+        elif text[i] == "'" and not blocked(text[i - 1] if i else ""):
+            blank(i); i += 1; mode = "character"
         elif text[i] == '"':
             blank(i); i += 1; mode = "string"
         elif text[i] == "r":

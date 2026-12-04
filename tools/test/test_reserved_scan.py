@@ -73,6 +73,8 @@ structure C where
   rawPhantom : Nat
   -- raw-string comment marker
   "#
+  quote : Char := '"'
+  apostrophe : Char := '\\''
   sibling' : Nat
   μ : Nat
 end New.T
@@ -151,7 +153,7 @@ def main(real_root=None, public_repo=None, lean_repo=None):
     field_citation=reading("field-citation.md","New.Target.Cited.weight_pos","`q`"); r=run(field_citation,*args); ok(r.returncode==1 and "New/Target.lean:5" in r.stdout,(r.returncode,r.stdout,r.stderr))
     data_field_citation=reading("data-field-citation.md","New.Data.dataLong","`k`"); r=run(data_field_citation,*args); ok(r.returncode==1 and "AdmissibleData.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     phantom=reading("phantom.md","New.Target.foo","`phantom`"); r=run(phantom,*args); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
-    string_fields=reading("string-fields.md","New.T.C.message","`C.message` `C.rawMessage` `C.sibling'` `C.μ`"); r=run(string_fields,*args); ok(r.returncode==1 and all(repr(token) in r.stdout and ("Strings.lean:%d" % line) in r.stdout for token,line in (("C.message",3),("C.rawMessage",7),("C.sibling'",11),("C.μ",12))),(r.returncode,r.stdout,r.stderr))
+    string_fields=reading("string-fields.md","New.T.C.message","`C.message` `C.rawMessage` `C.quote` `C.apostrophe` `C.sibling'` `C.μ`"); r=run(string_fields,*args); ok(r.returncode==1 and all(repr(token) in r.stdout and ("Strings.lean:%d" % line) in r.stdout for token,line in (("C.message",3),("C.rawMessage",7),("C.quote",11),("C.apostrophe",12),("C.sibling'",13),("C.μ",14))),(r.returncode,r.stdout,r.stderr))
     string_phantom=reading("string-phantom.md","New.T.C.phantom","`q`"); r=run(string_phantom,*args); ok(r.returncode==2 and "missing declaration New.T.C.phantom" in r.stderr,(r.returncode,r.stdout,r.stderr))
     raw_string_phantom=reading("raw-string-phantom.md","New.T.C.rawPhantom","`q`"); r=run(raw_string_phantom,*args); ok(r.returncode==2 and "missing declaration New.T.C.rawPhantom" in r.stderr,(r.returncode,r.stdout,r.stderr))
     partial_only=reading("partial-only.md","Mathlib.Foo.bar","`w`"); r=run_combined(partial_only,*args); ok(r.returncode==0 and r.stdout.splitlines()[-1].startswith("PARTIAL"),(r.returncode,r.stdout))
