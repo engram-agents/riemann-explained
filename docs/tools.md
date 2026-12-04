@@ -613,6 +613,7 @@ and its proof. `structure`, `class` and `inductive` have no proof part; for any 
 that no `let` or `have` owns, the word `where`, or a `|` that begins its line and has `=>` on the line. It reads text only and never
 executes anything. `cut_declaration(text, start, end, name_off)` returns the kind, the cut kind, the part (doc comment and statement) and the
 text a reader is said to have compared with. The host build of layered readings hashes that text. `python3 tools/lean_statement_cut.py --selftest`
+checks it. A second copy is in `engram-agents/riemann-readings`; change both in one pass.
 
 **`tools/import_closure.py`** is the size-and-folder summary of one closure. `in_closure.py` answers the
 per-site questions. Both read the import lines through the same header reader in `scan_graph.py`, so they
