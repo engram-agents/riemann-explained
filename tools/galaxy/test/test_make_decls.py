@@ -170,6 +170,15 @@ class Output(Cells):
             os.umask(mask)
         self.assertEqual(os.stat(self.out).st_mode & 0o777, 0o644)
 
+    def test_a_new_output_follows_another_umask(self):
+        self.good()
+        mask = os.umask(0o027)
+        try:
+            self.written()
+        finally:
+            os.umask(mask)
+        self.assertEqual(os.stat(self.out).st_mode & 0o777, 0o640)
+
     def test_nothing_from_the_folder_is_run_and_nothing_is_written_under_it(self):
         self.good()
         marker = os.path.join(self.base, "ran")
@@ -388,6 +397,36 @@ class Arguments(Cells):
             with self.subTest(out=out):
                 self.nothing_written(2, "--ilean-dir", self.lib, "--out", out)
                 self.assertEqual(snapshot(self.lib), before)
+
+    def test_an_output_under_the_real_folder_is_refused_when_the_folder_is_given_as_a_link(self):
+        self.good()
+        os.mkdir(os.path.join(self.lib, "sub"))
+        link = os.path.join(self.base, "liblink")
+        os.symlink(self.lib, link)
+        before = snapshot(self.lib)
+        for out in (os.path.join(self.lib, "decls.json"), os.path.join(self.lib, "sub", "decls.json")):
+            with self.subTest(out=out):
+                e = self.nothing_written(2, "--ilean-dir", link, "--out", out)
+                self.assertIn("inside --ilean-dir", e)
+                self.assertEqual(snapshot(self.lib), before)
+
+    def test_an_output_in_a_sibling_folder_whose_name_starts_with_the_folder_name_is_accepted(self):
+        self.good()
+        sibling = self.lib + "-out"
+        os.mkdir(sibling)
+        rc, o, e = self.run_script("--ilean-dir", self.lib, "--out", os.path.join(sibling, "decls.json"))
+        self.assertEqual((rc, e), (0, ""))
+        self.assertEqual(os.listdir(sibling), ["decls.json"])
+
+    def test_an_output_that_names_no_file(self):
+        self.good()
+        for out in ("x/", ".", ""):
+            with self.subTest(out=out):
+                rc, o, e = self.run_script("--ilean-dir", self.lib, "--out", out, cwd=self.where)
+                self.assertEqual(rc, 2, e)
+                self.assertIn("does not name a file", e)
+                self.assertNotIn("Traceback", e)
+                self.assertEqual(os.listdir(self.where), [])
 
     def test_an_output_that_cannot_be_written(self):
         self.good()

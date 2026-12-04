@@ -685,9 +685,11 @@ The edge decoder is a port of `rests.js` and returns what it returns, error kind
 `data/galaxy/decls.json` (the Galaxy build does not read it yet): one JSON object, module name to the `decls` object of that
 module's `.ilean`, with keys sorted at every level, no spaces, UTF-8 and one final newline. Every `.ilean` under DIR (a
 build's `lib/lean` folder) is read as JSON data only; nothing there is run or written. A symlink or other non-regular
-`.ilean`, a linked or unlistable folder, a `version` that is not the integer 5, a `module` that does not match the path, a
-duplicate JSON key, a declaration without exactly eight non-negative integers, or two files with one module name is
-refused, every fault of the run on its own stderr line, and FILE is left as it was. Exit 0 written; 1 refused (also no
+`.ilean`, a linked or unlistable folder, a file that cannot be read or is not a UTF-8 JSON object, a `version` that is not
+the integer 5, a `module` that is missing, not text or does not match the path, a duplicate JSON key, a `decls` that is
+missing or not an object, a declaration without exactly eight non-negative integers, a name that is not valid text, or two
+files with one module name is refused, every fault of the run on its own stderr line (each duplicated key name once per
+file), and FILE is left as it was. Exit 0 written; 1 refused (also no
 `.ilean` found, or FILE cannot be written); 2 usage error, DIR not a folder, or FILE inside DIR. It has no `--selftest`:
 its cells are `python3 -I -B tools/galaxy/test/test_make_decls.py -v` (set `ILEAN_DIR` to a build's `lib/lean` to compare
 its output with the committed file). It carries the Python-floor guard; `check_python_floor.py` does not walk

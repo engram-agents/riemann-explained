@@ -8,8 +8,9 @@ the eight integers of its ranges, copied unchanged. Keys are sorted at every lev
 UTF-8 and ends with one newline, so the same input gives the same bytes. Nothing in DIR is run and nothing is written
 under it.
 
-Refused, with one line on stderr for each fault of the run (sorted; the file named by its path under DIR), exit 1, and
-FILE neither created nor changed: a symlink or anything that is not a regular file under the `.ilean` name; a linked
+Refused, with one line on stderr for each fault of the run (sorted; the file named by its path under DIR; each
+duplicated key name once per file, however many objects of the file give it twice), exit 1, and FILE neither created
+nor changed: a symlink or anything that is not a regular file under the `.ilean` name; a linked
 folder; a folder or file that cannot be read; a file that is not a UTF-8 JSON object; a key given twice in one JSON
 object; a `version` that is not the integer 5; a `module` that is missing, not text, or not the file's path without
 `.ilean` with "." for "/"; a `decls` that is not an object; a value in it that is not a list of exactly eight

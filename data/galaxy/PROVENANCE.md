@@ -1,7 +1,7 @@
 # Pinned inputs of the Galaxy build
 
-A file here is an input of a build and no program in this repository makes it yet. One exception to that: the last step of `decls.json`
-is made by a program here, from a compiled build that is not here. Each file has ONE line below: what it is, who made it,
+A file here is an input of a build and no program in this repository makes it yet. `decls.json` is an exception to both: no build reads
+it yet, and a program here (`tools/galaxy/make_decls.py`) makes its last step, from a compiled build that is not here. Each file has ONE line below: what it is, who made it,
 from what, and its sha256. There are two exceptions. The folder `edges/` has one line for the whole folder: its sha256 is that of the
 list `edges.sha256`, and the list has one line for each file under `edges/` (sha256sum format, sorted by name in C order). The names in the list are
 relative to `edges/`, so `sha256sum -c ../edges.sha256` is run from inside `data/galaxy/edges/`. And
