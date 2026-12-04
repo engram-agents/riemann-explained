@@ -34,7 +34,7 @@
     "9cff532d14c0aad0297c5d9bf77597f18ccd6ecc805678df945e99820a55aa31",
     "fa850a0e3586879cdcdd154406f95034e8fe241cfa28d850411d1a1e3a24040b"
   ],
-  "about": "570f0b69c517d0e8342376d87482ba6d96729087b74a91ad8608adc09ff460e0",
+  "about": "867f12651012ac9fc77dc2f63e7b18376950b005ffdfe7cf96c6a1f179c19746",
   "statement": "Let `K` be a number field with a chosen complex embedding `Φ_w` for each infinite place `w`, and let `ψ ≠ 1` be a character of the finite ideles of `K` of type `n`, with integers `n_w` at the infinite places: its kernel is open and `ψ(y) ∏_w (Φ_w(y)/|Φ_w(y)|)^(n_w) = 1` for every `y ∈ K^×`, read as a finite idele by the diagonal embedding. Then there are a finite set `T` of finite places and complex functions `F`, `G` of a real variable, both analytic at `1`, with `G(1) ≠ 0` and `F(s) = G(s) L_T(s)` for every real `s > 1`. Here `L_T(s) = ∏_v (1 − c_T(v) q_v^(−s))⁻¹` is the Euler product over the finite places `v`, with `q_v` the norm of `v`, `c_T(v) = 0` for `v ∈ T` and `c_T(v) = ψ(ϖ_v)` otherwise, `ϖ_v` the chosen uniformiser of `K_v` placed at `v`.",
   "statement_compared": {
     "by": "Borges",
