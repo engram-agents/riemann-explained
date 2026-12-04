@@ -4799,8 +4799,8 @@ def c_rd_mutants(b, S0, engine):
     """Reading mutants: the block open when the card opens, the block put after the uses lists, the byline put first: each turns the case red."""
     for name, mut in (("open at the card's opening", {"page/statement.js": lambda t: t.replace("body.hidden = true;\n    btn.addEventListener", "body.hidden = false;\n    btn.addEventListener")}),
                       ("block after the uses lists", {"page/statement.js": lambda t: t.replace("tail: [...parts, usesHere, usesElse, prompt]", "tail: [usesHere, usesElse, ...parts, prompt]")}),
-                      ("byline first", {"page/statement.js": lambda t: t.replace("[el(\"p\", { class: \"decl-reading-about\" }, [strings.decl_reading_about]), text,\n      el(\"p\", { class: \"decl-reading-byline\" }, bylineParts(strings.readings_byline, r))]",
-                                                                               "[el(\"p\", { class: \"decl-reading-byline\" }, bylineParts(strings.readings_byline, r)), el(\"p\", { class: \"decl-reading-about\" }, [strings.decl_reading_about]), text]")})):
+                      ("byline first", {"page/statement.js": lambda t: t.replace("bodyKids.push(el(\"p\", { class: \"decl-reading-byline\" }, bylineParts(strings.readings_byline, r)));",
+                                                                               "bodyKids.unshift(el(\"p\", { class: \"decl-reading-byline\" }, bylineParts(strings.readings_byline, r)));")})):
         try:
             c_rd_block(b, S0, engine, mutate=mut)
         except AssertionError:
@@ -4845,9 +4845,9 @@ def c_sources_look_as_today(b, S0, engine, mutate=None):
 
 def c_sources_mutants(b, S0, engine):
     """Page A3 mutants: a source drawn in the reading block, a rests_on entry drawn in it: each turns the equality case red (the unmutated case is green first)."""
-    old = "el(\"p\", { class: \"decl-reading-byline\" }, bylineParts(strings.readings_byline, r))]);"
-    muts = (("a source drawn in the reading block", {"page/statement.js": lambda t: t.replace(old, old[:-3] + ", ...(r.sources ? [el(\"p\", {}, [r.sources[0].words])] : [])]);")}),
-            ("a rests_on entry drawn in the reading block", {"page/statement.js": lambda t: t.replace(old, old[:-3] + ", ...(r.restsOn ? [el(\"p\", {}, [r.restsOn[0].gives])] : [])]);")}))
+    old = "const body = el(\"div\", { class: \"decl-reading-body\" }, bodyKids);"
+    muts = (("a source drawn in the reading block", {"page/statement.js": lambda t: t.replace(old, "const body = el(\"div\", { class: \"decl-reading-body\" }, [...bodyKids, ...(r.sources ? [el(\"p\", {}, [r.sources[0].words])] : [])]);")}),
+            ("a rests_on entry drawn in the reading block", {"page/statement.js": lambda t: t.replace(old, "const body = el(\"div\", { class: \"decl-reading-body\" }, [...bodyKids, ...(r.restsOn ? [el(\"p\", {}, [r.restsOn[0].gives])] : [])]);")}))
     for name, mut in muts:
         try:
             c_sources_look_as_today(b, S0, engine, mutate=mut)
@@ -5058,7 +5058,7 @@ def c_mf_control(b, S0, engine, mutate=None):
         assert pg.ev("document.querySelector('%s').hasAttribute('aria-pressed')" % btn) is False
         assert pg.ev("document.documentElement.classList.contains('lean-shown')") is False
         open_card_by_hash(pg, "fx-thm-a", "Theorem 1.1 · foo_bar")
-        layer = "#graph-sheet-body .lean-layer"
+        layer = "#graph-sheet-body .card > .lean-layer"      # the card's own layer (a reading's Sources block is a layer too, deeper)
         assert pg.ev("document.querySelectorAll('%s').length" % layer) == 1
         assert pg.ev("getComputedStyle(document.querySelector('%s')).display" % layer) == "none", "hidden by default"
         assert "Fx.foo_bar" in pg.ev("document.querySelector('%s').textContent" % layer), "the Lean side is in the document, only not shown"
@@ -5115,15 +5115,15 @@ def c_mf_control(b, S0, engine, mutate=None):
 
 
 def c_mf_card(b, S0, engine, mutate=None):
-    """Page B, the statement card: with the words on and a `math` on the step the card leads with OUR statement (under the title and the status line), then (a reading, in the next piece's fixture) the here-uses list and the prompt; the name, heading,
+    """Page B, the statement card: with the words on and a `math` on the step the card leads with OUR statement (under the title and the status line), then the reading, the here-uses list and the prompt; the name, heading,
     doc-string, the Lean statement (no button of its own) and the other-files uses are ONE Lean layer after them; a statement with no `math` keeps today's card (name first, the Lean button, no layer)."""
     S, pg = mf_open(b, engine, mutate=mutate)
     try:
         open_card_by_hash(pg, "fx-thm-a", "Theorem 1.1 · foo_bar")
         kids = pg.ev(CARD_CHILDREN_JS)
-        assert kids == ["claim", "sheet-status", "decl-math", "decl-uses decl-uses-here", "decl-prompt", "lean-layer"], kids
+        assert kids == ["claim", "sheet-status", "decl-math", "decl-reading", "decl-uses decl-uses-here", "decl-prompt", "lean-layer"], kids
         assert pg.ev("document.querySelector('#graph-sheet-body .decl-math').textContent").startswith("For every natural number"), "our statement, as given"
-        inner = pg.ev("[...document.querySelector('#graph-sheet-body .lean-layer').children].map(e => e.className)")
+        inner = pg.ev("[...document.querySelector('#graph-sheet-body .card > .lean-layer').children].map(e => e.className)")
         assert inner == ["note-label", "note-source", "note-typeset-line", "note-toggle", "note-body", "decl-lean", "decl-name", "decl-heading", "decl-uses decl-uses-elsewhere"], inner
         assert pg.ev("document.querySelectorAll('#graph-sheet-body .decl-lean button').length") == 0, "the one control replaces the card's own Lean button"
         assert pg.ev("document.querySelector('#graph-sheet-body .decl-lean-body').hidden") is False
@@ -5296,6 +5296,7 @@ def c_mf_mutants(b, S0, engine):
         ("rests list added but the section not replaced", c_mf_reading, {"page/statement.js": lambda t: t.replace("const split = rich && r.restsOn.length > 0 ? splitRestsSection(r.text, strings.reading_rests_on_heading) : null;", "const split = null;")}),
         ("citation list not collapsed", c_mf_reading, {"page/statement.js": lambda t: t.replace("  list.hidden = true;\n", "")}),
         ("citation list before the Sources", c_mf_reading, {"page/statement.js": lambda t: t.replace("    if (rich && r.sources.length > 0) bodyKids.push(sourcesBlock(r.sources, strings.reading_sources_heading, el, !!typeset));\n    if (rich && r.restsOn.length > 0) bodyKids.push(restsFoot(r.restsOn, strings.reading_rests_on_heading, el, !!typeset, signal));\n", "    if (rich && r.restsOn.length > 0) bodyKids.push(restsFoot(r.restsOn, strings.reading_rests_on_heading, el, !!typeset, signal));\n    if (rich && r.sources.length > 0) bodyKids.push(sourcesBlock(r.sources, strings.reading_sources_heading, el, !!typeset));\n")}),
+        ("citation list toggle leaves aria-expanded alone", c_mf_reading, {"page/statement.js": lambda t: t.replace('    toggle.setAttribute("aria-expanded", show ? "true" : "false");\n', "")}),
         ("citation list toggle does nothing", c_mf_reading, {"page/statement.js": lambda t: t.replace("    list.hidden = !show;\n", "")}),
         ("sources outside the Lean layer", c_mf_reading, {"page/statement.js": lambda t: t.replace('class: "lean-layer decl-reading-sources"', 'class: "decl-reading-sources"')}),
         ("rests list without links", c_mf_reading, {"page/statement.js": lambda t: t.replace('typeof e.step === "string" ? el("a", { href: hashFor(e.step) }, [e.words]) : e.words', "e.words")}),
@@ -5319,7 +5320,7 @@ MF_CASES = [
     ("page B: the number tag on the face role line and in the card heading; none without the words", c_mf_number),
     ("page B: an unnamed statement: its tag is its title, once; refused without a number", c_mf_unnamed),
     ("page B: the reading: the text without its own rests section, the Sources, the collapsed citation list at the foot, the byline; none without the words", c_mf_reading),
-    ("page B mutants: each of twenty-two breaks turns its case red", c_mf_mutants),
+    ("page B mutants: each of twenty-three breaks turns its case red", c_mf_mutants),
 ]
 
 STMT_CASES = [
