@@ -21,8 +21,9 @@ PILL = os.path.join(HERE, "..", "..", "data", "galaxy", "pill.html")
 PAGE_SHA256 = "0117cb6510a3f7a1869e0e2dd561108ccfe2279425e37217b6cccf224012e6c7"
 WANTED_ADDRESS = "api/wanted"      # this release asks for nothing there, and the built page may not name it
 # The site's pill is fixed at 64 px from the top (its own CSS) and is 34 px high, so it ends at 98 px; on a phone the page's subtitle wraps into that box and
-# lies under it. From the width where it wraps (600 px and narrower) the subtitle starts below the pill: 98 px + 6 px, less the 31 px the heading ends at (both
-# count the same safe-area inset). Ariadne's ruling A for the v7.9 pill: no header text node meets the pill's box at any width; the words are the same.
+# lies under it. At 600 px and narrower (the width where the subtitle wraps) the subtitle now starts at least 6 px below the pill: 98 px + 6 px, less the 31 px
+# a one-line heading ends at (the pill's top and the header's top both add the same safe-area inset). Where the heading wraps to two lines the gap is larger.
+# No header text meets the pill's box at any width; the words are the same.
 HEADER_CLEARS_PILL = "<style>@media (max-width:600px){header p{margin-top:73px}}</style>\n"
 NUMBER = re.compile(r"[0-9]+(?:\.[0-9]+)*")
 

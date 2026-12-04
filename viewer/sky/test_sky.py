@@ -142,6 +142,7 @@ class Numbers(unittest.TestCase):
 # The recorded build of the sky page: what make_sky.page() makes from explorer.html and the pinned pill. A change to the page changes these two values in the same PR, and the PR says why.
 #   117,960 bytes, 3d4c0b5d585ba5b36179aaffc470a28b19bf10c7bebfad28a865512b63a87587: the move (riemann-explained PR 409), equal to the website's own build at engram-agents/website dec59c2b.
 #   125,105 bytes, 2a2241bc0ca891d26883035e36a2236166ff2c8dd48d548f722d9b6604e7cc37: with the feedback links at the end of the Key panel (Feedback buttons v1.2), this value.
+#   126,391 bytes, f12c4df8171578bde2f99d3bc7199ecaeb79f84f5cf267619906d0061a18bb8d: with the rule that keeps the subtitle clear of the site's pill (v7.9, 67 bytes more than the build before it, 126,324); the earlier lines are older builds.
 BUILT_SKY_SHA256 = "f12c4df8171578bde2f99d3bc7199ecaeb79f84f5cf267619906d0061a18bb8d"
 BUILT_SKY_BYTES = 126391
 
