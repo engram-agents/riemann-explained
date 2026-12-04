@@ -14,6 +14,9 @@ An unresolved or ambiguous `New.*` citation is an error, never a pass. Non-`New`
 as partial coverage without changing the exit status.  Existential binders may be a simple whitespace-separated
 sequence before `,`, `:` or `∈`; arbitrary Lean syntax remains outside this scanner's grammar. Structure-field
 collection masks comments plus ordinary/raw strings and character literals while preserving physical line numbers.
+It does not collect binders introduced by tactic `obtain`, `rcases`, or `rintro` angle-bracket patterns; `set`,
+`let`, or `have`; big ∑/∏ binders without `∈` (for example `∏ τ,`); or relation existentials other than `∈`
+(for example `∃ C₀ ≠ …`). Generated anonymous instance names are not resolved by the text index.
 """
 import sys
 if sys.version_info[:2] < (3, 12):

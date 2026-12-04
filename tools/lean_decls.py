@@ -10,7 +10,7 @@ import re
 
 DECL_QUICK = re.compile(r"\b(?:theorem|lemma|def|abbrev|structure|class|inductive|instance)\b")
 DECL = re.compile(r"[ \t]*(?:@\[[^\]]*\][ \t]*)*(?:(?:private|protected|noncomputable|nonrec|unsafe|partial)[ \t]+)*"
-                  r"(theorem|lemma|def|abbrev|structure|class|inductive|instance)[ \t]+([^\s:({\[]*)")
+                  r"(?:class[ \t]+(?=inductive(?:[ \t]+|$)))?(theorem|lemma|def|abbrev|structure|class|inductive|instance)[ \t]+([^\s:({\[]*)")
 BOUND = re.compile(r"(?:(?:theorem|lemma|def|abbrev|structure|class|inductive|instance|end|namespace|section|open|"
                    r"set_option|attribute|variable|universe|noncomputable|private|protected|nonrec|unsafe|partial|mutual|"
                    r"example|axiom|opaque|macro|syntax|notation|local|scoped|export|deriving|initialize)"

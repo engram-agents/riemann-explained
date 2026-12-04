@@ -7,11 +7,25 @@ import argparse
 import json, os, shutil, subprocess, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from lean_decls import parse_decls
+from scan_graph import mask_comments
 TOOL = ROOT / "tools" / "reserved_scan.py"
 PY = shutil.which("python3.12") or sys.executable
+ROOT_CLASS_SOURCE = """namespace New.Variety
+class P where
+  plain : Nat
+class inductive _root_.New.Variety.HasProjEmbedding (s : X) : Prop
+  | mk
+end New.Variety
+"""
 
 def run(*args): return subprocess.run([PY, str(TOOL), *map(str,args)], text=True, capture_output=True)
 def run_combined(*args): return subprocess.run([PY, str(TOOL), *map(str,args)], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+def help_text():
+    r=subprocess.run([PY,str(TOOL),"--help"],text=True,capture_output=True)
+    ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
+    return " ".join(r.stdout.split())
 def write(p,s): p.parent.mkdir(parents=True,exist_ok=True); p.write_text(s,encoding="utf-8")
 def ok(v,m):
     if not v: raise AssertionError(m)
@@ -79,6 +93,7 @@ structure C where
   μ : Nat
 end New.T
 ''')
+    write(src/"New/Root.lean", ROOT_CLASS_SOURCE)
     for a in (["git","init","-q"],["git","config","user.email","test@example.invalid"],["git","config","user.name","test"],["git","add","."],["git","commit","-qm","fixture"]): subprocess.run(a,cwd=lean,check=True)
     pin=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lean,text=True).strip()
     note=td/"notation.json"; note.write_text(json.dumps({"rows":[{"id":"row-z","symbol":"z","synonyms":[["zed"]]},{"id":"row-e","symbol":"e","synonyms":[]}]}),encoding="utf-8")
@@ -124,6 +139,11 @@ def real_draft_checks(root, lean):
     print("reserved_scan real-draft target checks: PASS")
 
 def main(real_root=None, public_repo=None, lean_repo=None):
+  help=help_text()
+  for term in ("`obtain`", "`rcases`", "`rintro` angle-bracket patterns", "`set`", "`let`", "`have`", "big ∑/∏ binders without `∈`", "`∏ τ,`", "relation existentials other than `∈`", "`∃ C₀ ≠ …`", "Generated anonymous instance names are not resolved by the text index"):
+    ok(term in help,(term,help))
+  root_rows=parse_decls(ROOT_CLASS_SOURCE,mask_comments(ROOT_CLASS_SOURCE))
+  ok(root_rows == [(2,"class","New.Variety.P",3,("New","Variety")),(4,"inductive","New.Variety.HasProjEmbedding",5,("New","Variety"))],root_rows)
   with tempfile.TemporaryDirectory() as td:
     lean,pin,note,reading=fixture(td)
     args=("--notation",note,"--lean-repo",lean,"--pin",pin)
@@ -156,6 +176,9 @@ def main(real_root=None, public_repo=None, lean_repo=None):
     string_fields=reading("string-fields.md","New.T.C.message","`C.message` `C.rawMessage` `C.quote` `C.apostrophe` `C.sibling'` `C.μ`"); r=run(string_fields,*args); ok(r.returncode==1 and all(repr(token) in r.stdout and ("Strings.lean:%d" % line) in r.stdout for token,line in (("C.message",3),("C.rawMessage",7),("C.quote",11),("C.apostrophe",12),("C.sibling'",13),("C.μ",14))),(r.returncode,r.stdout,r.stderr))
     string_phantom=reading("string-phantom.md","New.T.C.phantom","`q`"); r=run(string_phantom,*args); ok(r.returncode==2 and "missing declaration New.T.C.phantom" in r.stderr,(r.returncode,r.stdout,r.stderr))
     raw_string_phantom=reading("raw-string-phantom.md","New.T.C.rawPhantom","`q`"); r=run(raw_string_phantom,*args); ok(r.returncode==2 and "missing declaration New.T.C.rawPhantom" in r.stderr,(r.returncode,r.stdout,r.stderr))
+    plain_class=reading("plain-class.md","New.Variety.P","`P`"); r=run(plain_class,*args); ok(r.returncode==1 and "New/Root.lean:2" in r.stdout and "cited-file class" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    class_inductive=reading("class-inductive.md","New.Variety.HasProjEmbedding","`q`"); r=run(class_inductive,*args); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
+    phantom_inductive=reading("phantom-inductive.md","New.Variety.inductive","`q`"); r=run(phantom_inductive,*args); ok(r.returncode==2 and "missing declaration New.Variety.inductive" in r.stderr,(r.returncode,r.stdout,r.stderr))
     partial_only=reading("partial-only.md","Mathlib.Foo.bar","`w`"); r=run_combined(partial_only,*args); ok(r.returncode==0 and r.stdout.splitlines()[-1].startswith("PARTIAL"),(r.returncode,r.stdout))
     partial_hit=Path(td)/"partial-hit.md"; partial_hit.write_text("## What this proof uses\n- {lean Mathlib.Foo.bar} {lean New.Target.foo}\n\n## Proof\n`q`\n",encoding="utf-8"); r=run_combined(partial_hit,*args); ok(r.returncode==1 and r.stdout.splitlines()[-1].startswith("PARTIAL") and "New/Target.lean" in r.stdout,(r.returncode,r.stdout))
     no=reading("no.md","New.Target.foo","no span")
