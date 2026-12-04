@@ -79,6 +79,7 @@ test("reading: not an object, a missing key, an extra key, or a key that is not 
   bad((r) => { r.extra = "x"; });
   for (const k of ["text", "by", "second_read_by", "date"]) {
     bad((r) => { r[k] = ""; });
+    if (k === "by" || k === "second_read_by") bad((r) => { r[k] = " \u00a0\u2028\u3000 "; });      // a name of white space only that holds no control or format character: only the new check refuses it (JS trim; the builder refuses it too)
     bad((r) => { r[k] = 7; });
     bad((r) => { r[k] = null; });
   }
