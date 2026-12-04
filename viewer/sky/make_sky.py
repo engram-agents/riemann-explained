@@ -24,7 +24,10 @@ WANTED_ADDRESS = "api/wanted"      # this release asks for nothing there, and th
 # lies under it. At 600 px and narrower (the width where the subtitle wraps) the subtitle now starts at least 6 px below the pill: 98 px + 6 px, less the 31 px
 # a one-line heading ends at (the pill's top and the header's top both add the same safe-area inset). Where the heading wraps to two lines the gap is larger.
 # No header text meets the pill's box at any width; the words are the same.
-HEADER_CLEARS_PILL = "<style>@media (max-width:600px){header p{margin-top:73px}}</style>\n"
+# At 400 px and narrower (every phone in portrait) the moved subtitle would lie on the labels the sky draws in its first view (Luria's QA, 12-04; Ariadne's rulings, crossings 49489 and 49578:
+# 360 px held only for today's star file and tall screens; the labels move with the data and the screen), so there it is not shown and the Key carries the same sentence, word for word, as its first line at every width.
+HINT = "Drag to move, pinch or scroll to zoom, tap a cloud or a star."
+HEADER_CLEARS_PILL = "<style>@media (max-width:600px){header p{margin-top:73px}}@media (max-width:400px){header p{display:none}}#keypanel .keyhint{margin:0 0 8px}</style>\n"
 NUMBER = re.compile(r"[0-9]+(?:\.[0-9]+)*")
 
 
@@ -50,6 +53,7 @@ def edits(pill):
         # in the built folder index.html is the sky and Home is home.html
         ("intro about link", 'introAbout: "index.html"', 'introAbout: "home.html"'),
         ("nav home link", '["Home", "index.html"]', '["Home", "home.html"]'),
+        ("key holds the hint", '<h2>Key</h2><ul id="keylist"></ul>', '<h2>Key</h2><p class="keyhint">' + HINT + '</p><ul id="keylist"></ul>'),
         ("navigation pill", "</body>\n</html>\n", HEADER_CLEARS_PILL + pill + "</body>\n</html>\n"),
     ]
 
