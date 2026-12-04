@@ -1,0 +1,36 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-04",
+  "order": "a3a7250dea1c13e5dd1120c1f573ab4d20bbdfba2e95eaa79a72f642fb72beec",
+  "steps": [
+    "64d30d56c95a372f959f577abeab993012349198d7c16e4809cc73b50275c7fb",
+    "a89587aad5c54ee171df86de996ab8307afabd68fecf1bdc27bc50b5666e3900",
+    "c0262e77cccc5d954fd136b366d1a2fbfdb64d400d4e3bf6ad2f8736856abbcc"
+  ],
+  "uses": [
+    "e9d188aa345df9cae4d02726303411355aa240da42b7b78b6da88ca960dbd0dd",
+    "f4fb66979d882ed9b1c72cf6fc420e7aa770c6c6cfb74a6abd29505b6b349c8b",
+    "60906115445cc35faed9a485b86acad412b6095d8a0147738bc038a77c4ce445",
+    "91777b1e2f395e7cb2535198954f998b2c3c626293e71ec15848365d46b05334",
+    "c31a9f51033841868dfaa645e0e5a12cb19880bc6c43857a1c54ffb1a3f0be37",
+    "cc0b2f677044f33fdedccbd0117203741fd02d0ce94cdd35473f9e045de95d49",
+    "6d88800d94170bed47fc5e9f11eb68ddd3b814cc904690c9b9c2e878f72bd0aa",
+    "e716c03a85966ac141debe04bc5a6129bf48c29c10fda54b2bc1a3dd75ef80e7",
+    "2c9638c72572e8c164e1732d3ddb5193c8d58350384b752fec5d2f9527e3d1a0",
+    "8e27101c3092b2ee4268fc84141b4a24952bc17f425ab3972decf1fbd507312a",
+    "01aef29268248af2b2220e27ecd1033f018ec3f318d0b17d9b796cf6f963a71e"
+  ],
+  "not_opened": [
+    "daaa78822bcf5a2d8777dff203e2ba23662dc8fc61063575fbc8cb15bc7d2a79",
+    "83027772d32f801a5dcf7bb15d1b5743f49da335e606884aa6a364f24f0fa615",
+    "9a087312b2ca63c4c076062b09f7e56f3d3fa3d3705133b0d515b68cfe3be967"
+  ],
+  "about": "a6143d856f845d4896148adfbcf68622a4499f839d9dbd9f0608cd80cb97d53b",
+  "statement": "Let `D` be data for the parameters `P`, `Ψ` a chain datum for the trivial twist, `σ` an automorphism of `ℂ`, and `φ` a source form whose `σ`-conjugate values have Gram squared norm at most `e^B` at every finite adelic point of the unitary group of `X_0`. Then at every finite adelic point of the unitary group of `Y_m`, the `σ`-conjugate values of the composite lift of `φ` by `Ψ` have Gram squared norm at most `exp(B + h_main − m · rem + 2 Σ_p gain_p log p + f a log³ b)`, the sum running over the small non-split primes, the primes `p < x₁` that do not split in `K = ℚ(√−d)`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-04",
+    "sha256": "edcba81375dd93632858aca37a7a32e62649cf14f1ead4b75cc81ca1341cc0ad"
+  }
+}
