@@ -874,6 +874,17 @@ with sync_playwright() as pw:
     mk = "(() => { const s = document.querySelector('#keypanel li.kmade summary'); return getComputedStyle(s, '::before').content; })()"
     shut = kp.ev(mk); kp.page.click("#keypanel li.kmade summary"); kp.settle(150); opened = kp.ev(mk); kp.page.click("#keypanel li.kmade summary"); kp.settle(150)
     check("Key legend: the closed tray shows a right-pointing marker, the open one a down-pointing marker, and a second tap closes it again", shut == '"▸"' and opened == '"▾"' and not kp.ev("document.querySelector('#keypanel li.kmade details').open"), str((shut, opened)))
+    xr = kp.ev("""(() => {
+      const li = [...document.querySelectorAll('#keylist li.kxrow')], l = li[0], px = (cv, x, y) => { const r = cv.width / parseFloat(cv.style.width); return [...cv.getContext('2d').getImageData(Math.round(x * r), Math.round(y * r), 1, 1).data]; };
+      if (li.length !== 1) return { n: li.length };
+      const cs = [...l.querySelectorAll('canvas')], a = cs[0], b = cs[1], row = l.getBoundingClientRect(), tray = document.querySelector('#keylist li.kmade');
+      return { n: 1, beforeTray: !!(tray && (l.compareDocumentPosition(tray) & 4)), text: l.textContent, canvases: cs.length, hidden: cs.every((c) => c.getAttribute('aria-hidden') === 'true'), inside: cs.every((c) => { const q = c.getBoundingClientRect(); return q.left >= row.left - 1 && q.right <= row.right + 1 && q.top >= row.top - 1 && q.bottom <= row.bottom + 1; }),
+        blue: px(a, 14, 9), gold: px(a, 14, 19), solid: px(b, 5, 9), dashOn: px(b, 5, 19), dashGap: px(b, 10, 19), solidGap: px(b, 10, 9), empty: px(a, 14, 2) };
+    })()""")
+    check("Key lines row (QA finding 2): one row above the tray, the exact 11 words, two drawn markers inside the row and hidden from assistive tech", xr.get("n") == 1 and xr["text"] == "Blue line: rests on. Gold line: used by. Dashed: proof only." and len(xr["text"].split()) <= 12 and xr["canvases"] == 2 and xr["hidden"] and xr["inside"] and xr["beforeTray"], str(xr))
+    def cos2(a, b): import math; a = a[:3]; return sum(x * y for x, y in zip(a, b)) / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
+    check("Key lines row: the first marker draws a blue line over a gold line in the sky's two colours; nothing between them", xr.get("n") == 1 and xr["blue"][3] >= 200 and cos2(xr["blue"], [0x7a, 0xa2, 0xff]) > 0.995 and xr["gold"][3] >= 200 and cos2(xr["gold"], [0xff, 0xd1, 0x66]) > 0.995 and xr["empty"][3] == 0, str(xr))
+    check("Key lines row: the second marker draws a solid line over a dashed one (the dashed one has a gap where the solid one does not)", xr.get("n") == 1 and xr["solid"][3] >= 200 and xr["solidGap"][3] >= 200 and xr["dashOn"][3] >= 200 and xr["dashGap"][3] <= 40, str(xr))
     pix = kp.ev("""(() => {
       const rows = [...document.querySelectorAll('#keylist li.krow')], px = (cv, x, y) => { const r = cv.width / parseFloat(cv.style.width); return [...cv.getContext('2d').getImageData(Math.round(x * r), Math.round(y * r), 1, 1).data]; };
       const w = (cv) => parseFloat(cv.style.width), cs = (i) => [...rows[i].querySelectorAll('canvas')];
