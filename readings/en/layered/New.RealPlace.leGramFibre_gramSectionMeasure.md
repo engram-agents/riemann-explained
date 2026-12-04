@@ -15,7 +15,7 @@
 - The density at the frame (4.3.163): for `Z ∈ Ω`, `|det Z|^(2(k − 1)) 2^(−ϱ) sphereMass(k, ν(Z)²) = σ(k)/2^(ϱ+1) · 𝗀(Z)^(k − 1)`. {lean New.RealPlace.enorm_det_pow_mul_sphereMass}
 - Sections in coordinates (4.3.158): for `Z ∈ Ω`, `γ_Z E = y′(T′) Z` with `T′ = Z⁻¹ᴴ (Eᴴ J₁ E) Z⁻¹`. {lean New.RealPlace.dualFrameOfGram_mul_eq_gramSection_mul}
 - Fibre measures: `l` is at most the fibre measure `dω / dλ` of a map `Φ` over `b` if, for every lower semicontinuous `K ≥ 0`, a bound `∫_{Φ ∈ S} K dω ≤ C λ(S)` for all open `S` inside some fixed neighbourhood of `b` gives `∫ K dl ≤ C`. {lean New.LeFibreMeasure} {lean New.LeGramFibre}
-- Fibre bounds from coordinates: let `Φ`, `ψ` and `w` be measurable, and let `ψ_τ(q)`, for `τ` in a neighbourhood `V` of `b`, satisfy `Φ(ψ_τ(q)) = τ` for almost every `q` with `w_τ(q) ≠ 0`, and let `∫_V dλ(τ) ∫ w_τ K(ψ_τ) dα ≤ ∫ K dω` for measurable `K ≥ 0`. {lean New.LeFibreMeasure.of_coordinates}
+- Fibre bounds from coordinates: let `Φ` be measurable and `ψ` and `w` jointly measurable in `(τ, q)`, and let `ψ_τ(q)`, for `τ` in a neighbourhood `V` of `b`, satisfy `Φ(ψ_τ(q)) = τ` for almost every `q` with `w_τ(q) ≠ 0`, and let `∫_V dλ(τ) ∫ w_τ K(ψ_τ) dα ≤ ∫ K dω` for measurable `K ≥ 0`. {lean New.LeFibreMeasure.of_coordinates}
 - Fibre bounds from coordinates, continued: if `ψ_τ(q)` and `w_τ(q)` are continuous in `τ` at `b` for almost every `q`, the image of `w_b dα` under `ψ_b` is at most the fibre measure `dω / dλ` of `Φ` over `b`. {lean New.LeFibreMeasure.of_coordinates}
 - The conclusion (4.3.165): the image of `m` under `g ↦ g E` is at most the fibre measure `dY / dτ` of the Gram map `Y ↦ Yᴴ J₁ Y` over `τ₀`, `dY` Lebesgue measure. {lean New.RealPlace.leGramFibre_gramSectionMeasure}
 
@@ -24,7 +24,7 @@
 2. Put the weight `w_τ(q) = |det Z|^(2(k − 1)) 2^(−ϱ) sphereMass(k, 1 + T′_τ(Z)_{last,last})`, and let `τ₀` be the Gram coordinates of `E`. {lean lines 532-537}
 3. For almost every `q`, `Z ∈ Ω`; and by the corner, at `τ₀` the radius `1 + T′_{τ₀}(Z)_{last,last}` is `ν(Z)²`. {lean lines 538-542}
 4. The tuples lie on their fibres: for every `τ` and almost every `q`, if `w_τ(q) ≠ 0` the sphere mass is not `0`, so `1 + T′_τ(Z)_{last,last} > 0`; as `Z ∈ Ω` by step 3, `det Z ≠ 0`, and moved tuples give `ψ_τ(q)` the Gram coordinates `τ`. {lean lines 543-548}
-5. For almost every `q`, `ψ_τ(q)` and `w_τ(q)` are continuous in `τ` at `τ₀`: `ψ` is, as `y′` is continuous, and at `τ₀` the radius is `ν(Z)² > 0`, where the sphere mass is continuous. {lean lines 549-554}
+5. For almost every `q`, `ψ_τ(q)` and `w_τ(q)` are continuous in `τ` at `τ₀`: `ψ` is, as `T′_τ(Z)` is continuous in `τ` and `y′` is continuous, and at `τ₀` the radius is `ν(Z)² > 0`, where the sphere mass is continuous. {lean lines 549-554}
 6. For measurable `K ≥ 0`, `∫ dτ ∫ w_τ K(ψ_τ) dμ ≤ ∫ K dY`: exchanging the integrals, the coordinates turn the integral over `τ` and `s` at each `Z ∈ Ω` into `∫ K(J₁ E Z + R p) dp`, and the cell is enough. {lean lines 555-565}
 7. At `τ₀`, for almost every `q`, the weight is `σ(k)/2^(ϱ+1) · 𝗀(Z)^(k − 1)` by the density at the frame, and `ψ_{τ₀}(q) = s γ_Z E` by sections in coordinates. So the image of `m` under `g ↦ g E` is the image of `w_{τ₀} dμ` under `ψ_{τ₀}`. {lean lines 566-576}
 8. Fibre bounds from coordinates, with `V` all `τ` and steps 4, 5 and 6, bound that image by the fibre measure of the Gram map over `τ₀`; the measurability it asks of the Gram map, `ψ` and `w` is automatic. {lean lines 577-579}
