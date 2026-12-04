@@ -22,7 +22,7 @@
     "6c1dbd0420e43a1e141f12d0d2385ee3bb7a289760d6d90f1906bc1f783cc0ff",
     "21c2e0bba6c7449f7d48fa3f622f40ea49f8a1e5b10272aadd5d5fcbb331af2e"
   ],
-  "about": "39e274b0c63f0566bd3e9487090917d0e0b2ad94c5d1aec4ee23dcd8186c2983",
+  "about": "70437f4f9642a21df821ac357ef8e9a735686770efce6782b34e6995f05c39bd",
   "statement": "Let E be a CM field with complex embeddings and a base place, n a finite index set with |n| odd, 𝔑 a neat level in the integers of E, and f a regular element of the Hecke algebra of level 𝔑. Let w₀ ≠ w̄₀ be a finite place, J ≤ GL_n(E_{w₀}) and χ a character of J, with (J, χ) a cuspidal type and f of the type at w₀. For a weight ω and ε true or false, countTerm ε f ω C is the term of a class C (a GL_n(E)-orbit of marked triples). Suppose that for ε true and for ε false, with weight 1, the terms are nonzero on finitely many classes. Then for every weight ω the sums over all classes of countTerm true f ω and countTerm false f ω are equal. This is the marked and definite orbit sums, written through countTerm with one finiteness hypothesis for both counts.",
   "statement_compared": {
     "by": "Halley",
