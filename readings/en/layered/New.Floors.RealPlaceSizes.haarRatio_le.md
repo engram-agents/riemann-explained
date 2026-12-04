@@ -14,11 +14,11 @@
 ## Proof
 1. The Haar measure of `G₁` is invariant under `g ↦ g⁻¹`, so by the ratio the image of `𝖬` under inversion is `c` times Haar measure. {lean lines 503-506}
 2. With inversion, `c` times Haar measure is at most `volU(r)/volU(|X₀|)` times Haar measure. {lean lines 507-509}
-3. Let `B` be the set of `g ∈ G₁` of operator norm at most `2`. It has nonzero Haar measure by sublevel sets, as the identity has norm below `2`, and finite Haar measure, as it is compact by balls. {lean lines 510-512}
+3. Let `B` be the set of `g ∈ G₁` of operator norm at most `2`. It has nonzero Haar measure by sublevel sets, as Haar measure is positive on nonempty open sets and the identity has norm below `2`, and finite Haar measure, as it is compact by balls. {lean lines 510-512}
 4. Evaluating step 2 on `B` gives `c · vol(B) ≤ volU(r)/volU(|X₀|) · vol(B)`, and dividing by `vol(B)`, neither `0` nor `∞`, gives `c ≤ volU(r)/volU(|X₀|)`. {lean lines 513-515}
 
 ## About this proof
-The bound on `c` is read off from the bound on the inverted measure (4.7.334). As Haar measure is invariant under inversion, inverting `𝖬 = c · Haar` changes nothing on the right, so the two measures `c · Haar` and `volU(r)/volU(|X₀|) · Haar` compare. Two multiples of one measure compare as numbers once they are tested on a set whose measure is neither `0` nor `∞`; the closed ball of radius `2` around the identity is such a set. Its user, 4.7.338, uses the bound to show that `c` is finite and that `(volU(|X₀|)/volU(r)) · c ≤ 1`.
+The bound on `c` is read off from the bound on the inverted measure (4.7.334). As Haar measure is invariant under inversion, inverting `𝖬 = c · Haar` changes nothing on the right, so the two measures `c · Haar` and `volU(r)/volU(|X₀|) · Haar` compare. Two multiples of one measure compare as numbers once they are tested on a set whose measure is neither `0` nor `∞`; the elements of `G₁` of operator norm at most `2` form such a set, as they contain a neighbourhood of the identity and are compact. Its user, 4.7.338, uses the bound to show that `c` is finite and that `(volU(|X₀|)/volU(r)) · c ≤ 1`.
 
 ## Not opened
 - The proofs of inversion (4.7.334), the ratio (4.7.335), balls and sublevel sets, and the invariance of the Haar measure of `G₁` under inversion.

@@ -2,11 +2,11 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-04",
-  "order": "95665cb6b321de59e03b4e1c7aac784957f4edb6186182334e4f7824cce95267",
+  "order": "73eca42d1927e453c836de94144905b8f83bbfcccace1ff36ff7127855529d0d",
   "steps": [
     "b03e706bbb55cfb50fe34e6cfcaa9a76552cc596dc446f5e549af5a32c8eb059",
     "6bc5c3e79d73536e149d29945760bedafe1311efd2b924c5d7e6a63e57923a9a",
-    "7a17492bd2343d139f56f00b8d53e506bbe34208b683038a1b93bc07b222bfed",
+    "a029463eb74c924f93e06d64a5817ad4231f40d0a61205ed7f0505479167dbec",
     "bba29cf336cc74e622e7b693a1f164ea3afa40ffaaad1ca8b51561b21b726721"
   ],
   "uses": [
@@ -26,7 +26,7 @@
     "bd60931ffec1b0c67b7aa33d0dfb118d4df28b143d87a7b71dd1e7a29b40234c",
     "77a8337b502958514731034044cf576db40706eac1cb16c3251b892b5fcf1b15"
   ],
-  "about": "7bc86d54af11687d6dddc7b0431c26bfd09497d3b55562f2598cc4a98c842599",
+  "about": "ed4e554e205ceb7f567ea0947d923f085e120e0b913f5f4875554966afe0fad3",
   "statement": "Let `𝔰` be a shape with `ϱ` hyperbolic planes, `n = ϱ + 1`, `r` the rank of the whole space, `G₁` its unitary group, `|X₀|` the rank of the positive summand `X₀`, and `volU(j)` the volume of the unitary group `U(j)`; let a box radius `ρ`, an exponent `s` and a base `b` satisfy `ρ = b^(6n+2)`, `8r ≤ ρ`, `|X₀| = s + 3n + 6`, `10⁹n³ < s`, `n⁷ ≤ |X₀|`, `10⁸ ≤ ϱ` and `2 ≤ b`. Let `𝖬` be `groupMeasure` of the place datum at `ℂ` and `c = haarRatio`, the constant with `𝖬` equal to `c` times the Haar measure of `G₁`. Then `c ≤ volU(r)/volU(|X₀|)`.",
   "statement_compared": {
     "by": "Borges",
