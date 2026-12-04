@@ -1,0 +1,44 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-04",
+  "order": "eaa78175227e2bc08bbe9e5637f7504cc111bd2f87bc4bcfbb1937bbfbb12632",
+  "steps": [
+    "ae246edbaa2cc3d8c504e196e3d7b6af302bec14abb5b83c2c80b8912d0567c6",
+    "6da32cbe15dd22eb6448b7d44f4fc37db37a1cbf113a84996278f9d721ef35d6",
+    "7de5ec78a7ae637bf5ccc5232e86e18682a6b7846afae3d12991c3c3fb1dfa2a",
+    "9c05c0fb4b14218637de7b11a7e1275de41b33779be722733a983f4c675b01f7",
+    "2a6438f98efd478dd8190ca180c5fdd5887a7bc49f152ea6f2630effa757a724",
+    "a239d5f219d45377c03a02f5be5d4eaac7c011708dbc04a7453cff222f02bcd8",
+    "6f782f0579a76eada12e11ccf21cbd9048e19456ca1d8c37932b53bb00460ffb",
+    "4571b4cef60942a8ab88789397a06c968b9120913ba4bc8fed808ad4f29e74ec",
+    "f2ce0beb17ae60b503e7e3e2036120b1442ff0591ad8c87f82ae2d6730aa16e0",
+    "5021ee24f877d48025cc60b24d160814686350573ff12e38a606162f96799a7a"
+  ],
+  "uses": [
+    "1fcc20cf36cef193d56c386a98f4bcb34415bfe16be175d97e5f3b2f65f15381",
+    "217398b176e2e8d2a26aef6bb697dbed156a536bb71254e875e0890c125a82eb",
+    "204fe2bf57b36d9b4fa3b891096474eb49d9039e0a94fc659619706db1e99004",
+    "58f52ee41ea1182636ac214549cdc88679ae188a0a84cb05d57f47f090108369",
+    "a29af9b0f834671240af49b59ed2faf5ec54da8e5277d5ceffa069ec81fa9528",
+    "470a2968167ab45827e31005b0c5171f4bef4a69bf9690f55aa6f78ee4e352f9",
+    "974f8644c5b3e731cdd983b9f111ac7199151c32646f473938913457b2549f1b",
+    "cdd87932fdc046bc91387c6ba4dab65b8ac0756797996bfebdac633a108b4b45",
+    "d108f281ce87ed4ee4f262ea0f29d741e6e5405eacb05c858e3518e28dbd32bf",
+    "b21f9df50a7356fa97ac2f973fa90fb56b977203eefee05754904bb517b510cd",
+    "d2b3793914fa4195b29db17cdf07b5e4df7341c9cfbc8ad317ba0fc0c39c0c41",
+    "e0e2d82b6f88d1b473e00aad51dbc4d88ad1123e28d05e508ab00dbe760dc4b2",
+    "405169e09665677904bfb1aba759adb906675af2a2c2b1f255ecbbccdf761f8e"
+  ],
+  "not_opened": [
+    "9cff532d14c0aad0297c5d9bf77597f18ccd6ecc805678df945e99820a55aa31",
+    "fa850a0e3586879cdcdd154406f95034e8fe241cfa28d850411d1a1e3a24040b"
+  ],
+  "about": "867f12651012ac9fc77dc2f63e7b18376950b005ffdfe7cf96c6a1f179c19746",
+  "statement": "Let `K` be a number field with a chosen complex embedding `Φ_w` for each infinite place `w`, and let `ψ ≠ 1` be a character of the finite ideles of `K` of type `n`, with integers `n_w` at the infinite places: its kernel is open and `ψ(y) ∏_w (Φ_w(y)/|Φ_w(y)|)^(n_w) = 1` for every `y ∈ K^×`, read as a finite idele by the diagonal embedding. Then there are a finite set `T` of finite places and complex functions `F`, `G` of a real variable, both analytic at `1`, with `G(1) ≠ 0` and `F(s) = G(s) L_T(s)` for every real `s > 1`. Here `L_T(s) = ∏_v (1 − c_T(v) q_v^(−s))⁻¹` is the Euler product over the finite places `v`, with `q_v` the norm of `v`, `c_T(v) = 0` for `v ∈ T` and `c_T(v) = ψ(ϖ_v)` otherwise, `ϖ_v` the chosen uniformiser of `K_v` placed at `v`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-04",
+    "sha256": "b7ec993b2d9e3b3084aa6351b1050ade62a3ca22b368252368c5d2fff6fb0aff"
+  }
+}
