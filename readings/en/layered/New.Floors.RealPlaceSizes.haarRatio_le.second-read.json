@@ -1,0 +1,36 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-04",
+  "order": "763fa9f867e9ee13dea9c46e724a14bc094315f5d7e0de76b565aa923a93feb8",
+  "steps": [
+    "b03e706bbb55cfb50fe34e6cfcaa9a76552cc596dc446f5e549af5a32c8eb059",
+    "6bc5c3e79d73536e149d29945760bedafe1311efd2b924c5d7e6a63e57923a9a",
+    "09743c990bb8e5a1a6b7f12b3f107456d4d01c7be16883206674ec017d5db4ba",
+    "bba29cf336cc74e622e7b693a1f164ea3afa40ffaaad1ca8b51561b21b726721"
+  ],
+  "uses": [
+    "b4b5127b7930312b1de37c63905b275504f0b324faa560a623dfebf7c3f1a2ec",
+    "4db7b7b25695e043d3a4fcf8d604d86318f0b010e103840c6daafa0a620cd9f0",
+    "967bb06032f743123c2110bf349e1e2483516cfc6919a8855facbc7d5d8af0af",
+    "0b403c01e0d0621fd5716f84e7c8c3883ca7b6e427f2b42240f259a29ed5f853",
+    "86fb96a25cd95304e7c92ad5e1a2d97f7403aeb1e3bf9b459bc1bc244c57e155",
+    "765d026891276b4b59a3fae66054af7b29430d5b77d3a4cfcfeeb44b1914c516",
+    "5bfc6522ed55b9e49a11178c317db3e0bc64acf27f7863eee89825c8742abadf",
+    "1459d30259d244b3962017d1f71df159f66ffa5071d582a035773c7b060ab7de",
+    "4f05dfbcab7686a856b550f2056a58fcc26d897fdad8161908066765bb3a8913",
+    "c682ffb73d780de824fdeaa01d3ed9b9f27bcf1c6946fccb092d744c1c443741",
+    "a483db1a81cd08464d67de9c6812940dcd15d1e5dddd4480204308f496c56975"
+  ],
+  "not_opened": [
+    "e710a183b1ec0a6ac8b10b79172a028282ff969a725f19e86fee58a05ec7f424",
+    "77a8337b502958514731034044cf576db40706eac1cb16c3251b892b5fcf1b15"
+  ],
+  "about": "ed4e554e205ceb7f567ea0947d923f085e120e0b913f5f4875554966afe0fad3",
+  "statement": "Let `𝔰` be a shape with `ϱ` hyperbolic planes, `n = ϱ + 1`, `r` the rank of the whole space, `G₁` its unitary group, `|X₀|` the rank of the positive summand `X₀`, and `volU(j)` the volume of the unitary group `U(j)`; let a box radius `ρ`, an exponent `s` and a base `b` satisfy `ρ = b^(6n+2)`, `8r ≤ ρ`, `|X₀| = s + 3n + 6`, `10⁹n³ < s`, `n⁷ ≤ |X₀|`, `10⁸ ≤ ϱ` and `2 ≤ b`. Let `𝖬` be `groupMeasure` of the place datum at `ℂ` and `c = haarRatio`, the constant with `𝖬` equal to `c` times the Haar measure of `G₁`. Then `c ≤ volU(r)/volU(|X₀|)`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-04",
+    "sha256": "c8b86a09fa17181634ccacc00bff76d3ccdeb46c099fe3789cf778b6cc79ea0b"
+  }
+}
