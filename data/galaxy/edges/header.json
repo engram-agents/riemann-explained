@@ -1,0 +1,598 @@
+{
+ "block": 256,
+ "edition": "readable",
+ "files": [
+  {
+   "bytes": 381312,
+   "file": "routes.bin",
+   "gzip_bytes": 102012,
+   "sha256": "42761127351067161a4d570ce6db4059d129003fd93404517a86e68fa10f2bb0"
+  },
+  {
+   "bytes": 53312,
+   "file": "edges-000.bin",
+   "gzip_bytes": 21877,
+   "sha256": "9d304081582eccf79f7b4526deead3ca2be634c6f0320a1131f21376e689f855"
+  },
+  {
+   "bytes": 53192,
+   "file": "edges-001.bin",
+   "gzip_bytes": 24263,
+   "sha256": "c2222cfac284e85079ca6c1face7dc7814c3600158e24b7459e8d916fa14e710"
+  },
+  {
+   "bytes": 43344,
+   "file": "edges-002.bin",
+   "gzip_bytes": 19696,
+   "sha256": "4c4d891180965edad7f65b6927ddbb3275a20b596f556d84e4cf91e8c46ca9a9"
+  },
+  {
+   "bytes": 51128,
+   "file": "edges-003.bin",
+   "gzip_bytes": 24500,
+   "sha256": "341f4e199a91efe2a72a9aeaafa618346bd8030a521f3726b1ca42c3d52674c4"
+  },
+  {
+   "bytes": 38616,
+   "file": "edges-004.bin",
+   "gzip_bytes": 17443,
+   "sha256": "709b56db947074a034cced99f8f990077249a7293fab8c2352ea128707061438"
+  },
+  {
+   "bytes": 37276,
+   "file": "edges-005.bin",
+   "gzip_bytes": 18101,
+   "sha256": "96d4be410045bb666c57ffa2bc6fef2e305a2b761a0ebffa9f0d73267e5ff4af"
+  },
+  {
+   "bytes": 27092,
+   "file": "edges-006.bin",
+   "gzip_bytes": 11925,
+   "sha256": "d44e05a70b1d4c56812798184249fa697d635ad788100c5957c75b2c8b3b836a"
+  },
+  {
+   "bytes": 37848,
+   "file": "edges-007.bin",
+   "gzip_bytes": 17080,
+   "sha256": "332b191e2c93cb4487fd409866909952a8afae8a1b14bcde1e4559e6de2381ab"
+  },
+  {
+   "bytes": 39780,
+   "file": "edges-008.bin",
+   "gzip_bytes": 18533,
+   "sha256": "a6c6ccdcb2a836b163811123c54ef546a37574d2a0607e7ccb2c08faedcf3706"
+  },
+  {
+   "bytes": 31180,
+   "file": "edges-009.bin",
+   "gzip_bytes": 15062,
+   "sha256": "cda69ed1f18064e55457eb843ed38cdf36ac40b942045809bbcfc8c4fefb0cff"
+  },
+  {
+   "bytes": 22032,
+   "file": "edges-010.bin",
+   "gzip_bytes": 9456,
+   "sha256": "6ba15b56e29dfdd7916d5807575f1ba3af6a64609b2c7c84d41461d29c15bec5"
+  },
+  {
+   "bytes": 31084,
+   "file": "edges-011.bin",
+   "gzip_bytes": 13448,
+   "sha256": "b818730e28475651210c72f22662f1c247d9bbfc16288c338ba286948bb22dd1"
+  },
+  {
+   "bytes": 25832,
+   "file": "edges-012.bin",
+   "gzip_bytes": 12151,
+   "sha256": "507ded5c01fadb6f66ed172eafd53b3aa6a2a7fc515e338dd944f80ab61a81a5"
+  },
+  {
+   "bytes": 30952,
+   "file": "edges-013.bin",
+   "gzip_bytes": 14208,
+   "sha256": "a941b36361fd9e2e8fad0f9ff4b1fb3a9a8f53cf1f127c5ed2986c7119f5f530"
+  },
+  {
+   "bytes": 27468,
+   "file": "edges-014.bin",
+   "gzip_bytes": 13571,
+   "sha256": "d1542c0f1d11ef30dfead4cae6ec1ac7313260ff5bddffbd3a98c67d5807999f"
+  },
+  {
+   "bytes": 22236,
+   "file": "edges-015.bin",
+   "gzip_bytes": 9863,
+   "sha256": "18ba143101a50f6e51702aa395c1e842c6989167afe528e397dbfe060e59c48d"
+  },
+  {
+   "bytes": 20916,
+   "file": "edges-016.bin",
+   "gzip_bytes": 9185,
+   "sha256": "bd4ccf9dc53b99560fc3b161056de5a0f1888e348a3af87d39f209a11eb9c2b5"
+  },
+  {
+   "bytes": 23796,
+   "file": "edges-017.bin",
+   "gzip_bytes": 10168,
+   "sha256": "abb472c32227cce01f1ade297715651b24f6f52661ab50ee011ba6dae0921f1a"
+  },
+  {
+   "bytes": 22948,
+   "file": "edges-018.bin",
+   "gzip_bytes": 10433,
+   "sha256": "62514074cf9bf99414da47049bbf2d5b4c3eb8bf9959f6bd83300c2dec6a47cb"
+  },
+  {
+   "bytes": 24020,
+   "file": "edges-019.bin",
+   "gzip_bytes": 10744,
+   "sha256": "91cada3afec7ae910cde60d41f074cee426a589a5775756b8457e40d0dbcbe7b"
+  },
+  {
+   "bytes": 20644,
+   "file": "edges-020.bin",
+   "gzip_bytes": 10155,
+   "sha256": "90879bfb7f3b18f74bdaa548417a81102528c65978b02e2a08aa16359d5c29fc"
+  },
+  {
+   "bytes": 15944,
+   "file": "edges-021.bin",
+   "gzip_bytes": 7597,
+   "sha256": "703d3775543d6a837ca4718fb8a6d3be738215a846c5c6f4e898c052e0ac3219"
+  },
+  {
+   "bytes": 20412,
+   "file": "edges-022.bin",
+   "gzip_bytes": 8732,
+   "sha256": "025e76e3604a6b524cbae424a00debf4b44699c06183ce322a246dd0f1f8f12f"
+  },
+  {
+   "bytes": 22892,
+   "file": "edges-023.bin",
+   "gzip_bytes": 9462,
+   "sha256": "cb7765aff37168022be466bd77bf2e87a2a98bf6bd0dfefc8476526194de29fd"
+  },
+  {
+   "bytes": 20432,
+   "file": "edges-024.bin",
+   "gzip_bytes": 9088,
+   "sha256": "001c5bc9a2815a1087d336ab500bb1dbc676aea4a95a88b2c4a039bf91ac8a3e"
+  },
+  {
+   "bytes": 23084,
+   "file": "edges-025.bin",
+   "gzip_bytes": 10474,
+   "sha256": "cb6e71e320dbaba600017f30a8bb0d88d2f9a807b0606d4397098943b347a091"
+  },
+  {
+   "bytes": 23600,
+   "file": "edges-026.bin",
+   "gzip_bytes": 10367,
+   "sha256": "89c12ddc5e56285743bd726d78963d9aa1c5da8a9e8a2b93631443ec9966e75a"
+  },
+  {
+   "bytes": 19948,
+   "file": "edges-027.bin",
+   "gzip_bytes": 9113,
+   "sha256": "425f5be6151af82cbe38f7659ecf95ba99c233833d9f68bfd59e5d9831203898"
+  },
+  {
+   "bytes": 17424,
+   "file": "edges-028.bin",
+   "gzip_bytes": 8420,
+   "sha256": "785e0ef65f2016dbc856d39bce73a43cb6c0697baf5a40b27a335e96d6cd57c3"
+  },
+  {
+   "bytes": 16272,
+   "file": "edges-029.bin",
+   "gzip_bytes": 7769,
+   "sha256": "f76da3f593aa9930c808a9f362985e4e107a8ed2f8695f46f30f10ea40ae3f88"
+  },
+  {
+   "bytes": 20180,
+   "file": "edges-030.bin",
+   "gzip_bytes": 8681,
+   "sha256": "31885ae2ed2d600f5b7cf843c525b16db30eb0ae0613c9cd40cfa2561c8c579c"
+  },
+  {
+   "bytes": 18332,
+   "file": "edges-031.bin",
+   "gzip_bytes": 7797,
+   "sha256": "0acfe1ce6eb655a7f3de6733177f39d060e0f67b864e2eb2e81ca3850377e2ac"
+  },
+  {
+   "bytes": 16072,
+   "file": "edges-032.bin",
+   "gzip_bytes": 7185,
+   "sha256": "bc68cfe6cedcfde3070bfa9d4eb73bb4abc2c9285b26a89874b059687e131260"
+  },
+  {
+   "bytes": 22536,
+   "file": "edges-033.bin",
+   "gzip_bytes": 10055,
+   "sha256": "a87726dcb5153baefc55f7b9936aee9105135344efe373a0f3cee5c0c8d6c735"
+  },
+  {
+   "bytes": 19880,
+   "file": "edges-034.bin",
+   "gzip_bytes": 8361,
+   "sha256": "9525476bb94a05bb6c696de53c69a9a063de5dfb2facf163af1acd52fdf53b6f"
+  },
+  {
+   "bytes": 15776,
+   "file": "edges-035.bin",
+   "gzip_bytes": 7555,
+   "sha256": "bb76ecd56ce1adcab9d8a64da4b2f92de411df03a6e40b8c06f9ca1fe7c4693a"
+  },
+  {
+   "bytes": 15816,
+   "file": "edges-036.bin",
+   "gzip_bytes": 7576,
+   "sha256": "587e13d2ff4f4f73282993fa61e3c90ef8f5660f1cbedee86b8ec433a7841611"
+  },
+  {
+   "bytes": 17012,
+   "file": "edges-037.bin",
+   "gzip_bytes": 7666,
+   "sha256": "bf9381f5d676aa48acd125ef22e43b6f5fa22a606de2ab9b62dd416a0a1bbac8"
+  },
+  {
+   "bytes": 19424,
+   "file": "edges-038.bin",
+   "gzip_bytes": 8407,
+   "sha256": "40c000a6799199637a4545430de7055ee39f1bb6fa1709807e0c54573fd5a74b"
+  },
+  {
+   "bytes": 16148,
+   "file": "edges-039.bin",
+   "gzip_bytes": 6993,
+   "sha256": "b01f34ca299cb40c49d7dfc498f945c95f7ba8b795bda26e2716d8a5d5999e95"
+  },
+  {
+   "bytes": 16804,
+   "file": "edges-040.bin",
+   "gzip_bytes": 7395,
+   "sha256": "6c26b87e63ab88da1243cbf0c8e32d018deb581b0d5ba54fd93943ce39b41a04"
+  },
+  {
+   "bytes": 19556,
+   "file": "edges-041.bin",
+   "gzip_bytes": 8356,
+   "sha256": "427fb83c100d8025518b57b71aecff9bb9eeddf03426cec6bad7840c36572e23"
+  },
+  {
+   "bytes": 15436,
+   "file": "edges-042.bin",
+   "gzip_bytes": 6934,
+   "sha256": "2b84b401315edf92a1a09f995bc5a8deb90973a20c2a5d0c27fe421b216d6430"
+  },
+  {
+   "bytes": 14616,
+   "file": "edges-043.bin",
+   "gzip_bytes": 6948,
+   "sha256": "3c50052891e124dfb17e01219ff508892fc13f48fb0ae030bc8e4fe7b1072a45"
+  },
+  {
+   "bytes": 13940,
+   "file": "edges-044.bin",
+   "gzip_bytes": 6344,
+   "sha256": "289c0f7c837b14d7dd88b3c18ff38027ca5cf30c5794e48ba14debbe311057d1"
+  },
+  {
+   "bytes": 19832,
+   "file": "edges-045.bin",
+   "gzip_bytes": 8442,
+   "sha256": "e68d7f558a2c274ab891347e9a816ee1fb61352ce056a38e451a1671258437c3"
+  },
+  {
+   "bytes": 15852,
+   "file": "edges-046.bin",
+   "gzip_bytes": 6796,
+   "sha256": "361e58e93b466a75d800256b413b9527677ec286e7803b0c40a97cb7b459fe90"
+  },
+  {
+   "bytes": 17360,
+   "file": "edges-047.bin",
+   "gzip_bytes": 7700,
+   "sha256": "8d6ec4791f5daea4e5918dc8f402176ac9e2ef86ce88d9b65e9d552d738c17af"
+  },
+  {
+   "bytes": 16984,
+   "file": "edges-048.bin",
+   "gzip_bytes": 7220,
+   "sha256": "998e89d30bee1117ca547e19cc8d1ea3d2dd3f3231de273e204164f215f4d0aa"
+  },
+  {
+   "bytes": 13208,
+   "file": "edges-049.bin",
+   "gzip_bytes": 6247,
+   "sha256": "2d056befac0b6dadc4ec11271785b9e9044857e3616e7a70d67cfb23fae48725"
+  },
+  {
+   "bytes": 13756,
+   "file": "edges-050.bin",
+   "gzip_bytes": 6292,
+   "sha256": "ef476621165259a99e415d8e4b2764ad85362af0d34db53db5046e662eefab4e"
+  },
+  {
+   "bytes": 19736,
+   "file": "edges-051.bin",
+   "gzip_bytes": 8274,
+   "sha256": "b3f25bc4f118baa8de8d013fe10ee14e57a8f23d574e981fe1107dac7cb76a59"
+  },
+  {
+   "bytes": 14996,
+   "file": "edges-052.bin",
+   "gzip_bytes": 6593,
+   "sha256": "510e02bee189869a55f7dc383eadc799648f3deca51196f1451bc79828f216e8"
+  },
+  {
+   "bytes": 17488,
+   "file": "edges-053.bin",
+   "gzip_bytes": 7650,
+   "sha256": "2c9cfb474075e6ecd734ee8f36ece1879e72eeecf0bcbf965bc7761f2e3419c3"
+  },
+  {
+   "bytes": 12472,
+   "file": "edges-054.bin",
+   "gzip_bytes": 5867,
+   "sha256": "309f1bdc1937b66b59a82be82668de54a5f0847860e3978817c417a7b8012d03"
+  },
+  {
+   "bytes": 14016,
+   "file": "edges-055.bin",
+   "gzip_bytes": 6198,
+   "sha256": "ff55ef73ac33691b83cb238055f5caa86db18c76fd1da6a9172a2f393e5c4b7b"
+  },
+  {
+   "bytes": 19880,
+   "file": "edges-056.bin",
+   "gzip_bytes": 8288,
+   "sha256": "d497e5efe9caf705983f2dbd5c157b785fd97a435fd6210807f504e5842b3644"
+  },
+  {
+   "bytes": 15172,
+   "file": "edges-057.bin",
+   "gzip_bytes": 6833,
+   "sha256": "8697d5a9d7430c1c3755acefe992aa9ebaf156a70e0db0dac7e1c6ccd66a2a60"
+  },
+  {
+   "bytes": 17604,
+   "file": "edges-058.bin",
+   "gzip_bytes": 7604,
+   "sha256": "66157090680345fc81613a53897f37daeea9b9634b0e466221f38ff18934ea72"
+  },
+  {
+   "bytes": 11460,
+   "file": "edges-059.bin",
+   "gzip_bytes": 5402,
+   "sha256": "1158c1f67e4e589c3780fc70978dc76178dd744f76569064e728da2c4e8aa0ef"
+  },
+  {
+   "bytes": 18012,
+   "file": "edges-060.bin",
+   "gzip_bytes": 7909,
+   "sha256": "ac5950b2bc1edff0b6fbbd73366671f7225b0fbaca38834b19c7072d06551e75"
+  },
+  {
+   "bytes": 16504,
+   "file": "edges-061.bin",
+   "gzip_bytes": 7233,
+   "sha256": "032223398863ca0fad0bf256ab42005fe10cfad45639233e9d5a183419bebdea"
+  },
+  {
+   "bytes": 18096,
+   "file": "edges-062.bin",
+   "gzip_bytes": 7562,
+   "sha256": "81d84f80ed5be8e4fa0a99f140bf124c24ad4b843b35cd54420031f35ef5595a"
+  },
+  {
+   "bytes": 12308,
+   "file": "edges-063.bin",
+   "gzip_bytes": 5653,
+   "sha256": "9a58c189d633a80c3d31ce5aae10d69efb3c12365da7263a1e8c9d4db3dc20f4"
+  },
+  {
+   "bytes": 15548,
+   "file": "edges-064.bin",
+   "gzip_bytes": 6731,
+   "sha256": "b7081fe878be115d9034ad8d4edff6f5c58b57558b945eeafd0d5cd1790ff57c"
+  },
+  {
+   "bytes": 16628,
+   "file": "edges-065.bin",
+   "gzip_bytes": 7501,
+   "sha256": "73e2f68b9ab8a8c9b2625e8331b45f196e208926022a2cf6954be40c7298b7e8"
+  },
+  {
+   "bytes": 24428,
+   "file": "edges-066.bin",
+   "gzip_bytes": 10329,
+   "sha256": "906b1cf2ba436e0ae6a59f6dc235770f8a6862fade396738d2b013dfaafbbc61"
+  },
+  {
+   "bytes": 17444,
+   "file": "edges-067.bin",
+   "gzip_bytes": 7885,
+   "sha256": "c4d44667197a461ac0842064ce136ebb8925b20150ea7e59264193e58d60bbd7"
+  },
+  {
+   "bytes": 16376,
+   "file": "edges-068.bin",
+   "gzip_bytes": 7022,
+   "sha256": "106b9319158d3869131744d3cfeae2fa30302cb5f088cb7bd2c823e841b79c35"
+  },
+  {
+   "bytes": 18964,
+   "file": "edges-069.bin",
+   "gzip_bytes": 8025,
+   "sha256": "679e100e514429643d8235a29f2020158e48318b1bab6dd009f73e99703b9edc"
+  },
+  {
+   "bytes": 20756,
+   "file": "edges-070.bin",
+   "gzip_bytes": 9048,
+   "sha256": "41331d55d007a5253a87615c31da48ebd8be562ea7e46b5c7f354b90eb23f454"
+  },
+  {
+   "bytes": 16404,
+   "file": "edges-071.bin",
+   "gzip_bytes": 7447,
+   "sha256": "ff90247d922a0249784c86b5d0a2d2d92acafbb0af736db22b05273fb5e310f8"
+  },
+  {
+   "bytes": 16700,
+   "file": "edges-072.bin",
+   "gzip_bytes": 7330,
+   "sha256": "cbd01da0cffc92411f66878715e9589675e114e38239502a4ab9dfd4d7d9a072"
+  },
+  {
+   "bytes": 17228,
+   "file": "edges-073.bin",
+   "gzip_bytes": 7379,
+   "sha256": "642d42e0625c4d2e6bfe83748f6627a79613ea8fac693516e2c7dcdd6c41998c"
+  },
+  {
+   "bytes": 20256,
+   "file": "edges-074.bin",
+   "gzip_bytes": 8634,
+   "sha256": "3033d3af345aca25f3424f83045f5967955533582445936cfd4d769503a05ccd"
+  },
+  {
+   "bytes": 12380,
+   "file": "edges-075.bin",
+   "gzip_bytes": 5524,
+   "sha256": "ecc4d20220cc578e75b5b8854cf7dbe0dc0ff5e67a38b4daccbe86f7094d7e05"
+  },
+  {
+   "bytes": 18016,
+   "file": "edges-076.bin",
+   "gzip_bytes": 7426,
+   "sha256": "ff98faf061e1354f652dd70b67f2120165e1b402dc979199d9bc81521bb00266"
+  },
+  {
+   "bytes": 16704,
+   "file": "edges-077.bin",
+   "gzip_bytes": 7210,
+   "sha256": "5afb748fd497b76c67e23af374d54cdefc34f2cfb0aa541a14d2acd870fba482"
+  },
+  {
+   "bytes": 16400,
+   "file": "edges-078.bin",
+   "gzip_bytes": 7233,
+   "sha256": "325162a940066885902c9e670786414dc939bd96f1ce05cafc6bde19f1444531"
+  },
+  {
+   "bytes": 18876,
+   "file": "edges-079.bin",
+   "gzip_bytes": 7680,
+   "sha256": "cf2e50a49e6fd2ff4d9c01fde56698eb0c3387c142f3b0c703b8f445988a129c"
+  },
+  {
+   "bytes": 16808,
+   "file": "edges-080.bin",
+   "gzip_bytes": 7049,
+   "sha256": "11075152e6621ba36c3faeba2af251ba00b0958e9e908d63d9d3372835fa48ac"
+  },
+  {
+   "bytes": 14816,
+   "file": "edges-081.bin",
+   "gzip_bytes": 6321,
+   "sha256": "d6563a9b4f2f02ac1af554cdda5d5c72a925d94f561dd0922432d12f9b116128"
+  },
+  {
+   "bytes": 19476,
+   "file": "edges-082.bin",
+   "gzip_bytes": 7931,
+   "sha256": "de9d5491ea3f98fffe2a491de23e2a060dadfed7d9499243f864b993022ccbbf"
+  },
+  {
+   "bytes": 14612,
+   "file": "edges-083.bin",
+   "gzip_bytes": 6245,
+   "sha256": "fa13f81c90ab9eb6cd4412707d9fe36d629073e00b5cc050fea69aa9065a55f5"
+  },
+  {
+   "bytes": 16092,
+   "file": "edges-084.bin",
+   "gzip_bytes": 6604,
+   "sha256": "ad385718f9c786d223358a4fec2e980c4bb49e34c5c814c8e5bc130857413d10"
+  },
+  {
+   "bytes": 14672,
+   "file": "edges-085.bin",
+   "gzip_bytes": 6256,
+   "sha256": "60569467b10054fa5c1de48ed377d4d4f266f8fd3970fffe1629f937f8382425"
+  },
+  {
+   "bytes": 15980,
+   "file": "edges-086.bin",
+   "gzip_bytes": 6512,
+   "sha256": "2fa42bf70196cfc56fb4d17d9c71f205b34808be31982a7aa489f3bba2c6ecfc"
+  },
+  {
+   "bytes": 12148,
+   "file": "edges-087.bin",
+   "gzip_bytes": 4853,
+   "sha256": "9ea3c725b662003139f945cf5b70476709435ad8c0e996a039fd4a68a9db0da8"
+  },
+  {
+   "bytes": 11024,
+   "file": "edges-088.bin",
+   "gzip_bytes": 4393,
+   "sha256": "193fd0585b26baff085e38aeb00183142d315c77b0cc8676407e197a64df353a"
+  },
+  {
+   "bytes": 8256,
+   "file": "edges-089.bin",
+   "gzip_bytes": 3406,
+   "sha256": "1c87e604e557a30f2c047d7748c23fb0d7659ed0c68edff617e1e348e18b933a"
+  },
+  {
+   "bytes": 7100,
+   "file": "edges-090.bin",
+   "gzip_bytes": 2815,
+   "sha256": "2a76328bc0f9d6add43e259c5ecce967f8441d1596e6fbf354b81647579d52b4"
+  },
+  {
+   "bytes": 5504,
+   "file": "edges-091.bin",
+   "gzip_bytes": 2173,
+   "sha256": "da51bd4fdd1f8fa8dde8a6583561c593b01799c8c395b23bf2610295bc198b35"
+  },
+  {
+   "bytes": 5616,
+   "file": "edges-092.bin",
+   "gzip_bytes": 2268,
+   "sha256": "d8674224fc41b37836fbb5967e87aa0ab8550ab2da149e21a6ae9f541e7edbba"
+  },
+  {
+   "bytes": 624,
+   "file": "edges-093.bin",
+   "gzip_bytes": 352,
+   "sha256": "78f7165869b172752cbea3e092bc95c7aea896b4b44b7da21524232ee079f48d"
+  }
+ ],
+ "flags": {
+  "1": 57192,
+  "2": 82527,
+  "3": 28679
+ },
+ "format": "EDG1 v1: little-endian; routes.bin = four u32[N] arrays: 1 via_tree (the star file's via), 2 route_home_all (next star on one shortest route home by all uses: fewest uses, ties by importance then index), 3 route_home_proof (same by proof uses), 4 steps_home_proof; 0xFFFFFFFF = none; lists in edges files are ordered by importance (the star file's users column, descending) then index; edges-NNN.bin = 'EDG1', u32 first, u32 count, then for OUT (stars a star uses) and IN (stars that use it): u32 offsets[count+1], u32 targets[offsets[-1]], u8 flags[offsets[-1]] padded to 4 bytes; flag 1 statement, 2 proof, 3 both; targets are node indices of the star file, sorted",
+ "importance": "the star file's `users` column (cited_by); ties by node index. Note: `importance` (the star file's `users` column) counts users INSIDE the final theorem's tree only, while the IN lists hold ALL users, so a list can be longer than `users` (2,607 readable and 1,320 compact stars; riemannHypothesis: users 0, one IN edge from riemannZeta_eq_zero_re).",
+ "names_only": true,
+ "node_order_rule": "sha256 of the node names joined by LF, in the star file's node order",
+ "node_order_sha256": "35b218050b12f188b0b9f582d292e35dffaa8f32244e90d8f107a8e6a83b4795",
+ "pairs": 168398,
+ "pin": "72fead102f663d5c7a407964a13dc0cf9d977207",
+ "route_check": {
+  "mismatches": 0,
+  "reached_by_all": 22423,
+  "reached_by_proof": 22144,
+  "star_file_via_equals_shortest_route_by_all_uses": true
+ },
+ "star_file_nodes": 23832,
+ "total_bytes": 2258116,
+ "total_gzip_bytes": 934494,
+ "where": "flag 3 (both) means the use occurs in the statement AND the proof: the page draws it as a statement use"
+}

@@ -1,0 +1,2 @@
+# The pinned inputs are compared byte for byte with their sha256: git never converts their line endings.
+data/galaxy/** -text

@@ -14,7 +14,7 @@ one test case.
 | `viewer/` | Everything that runs in a reader's browser, one folder per component |
 | `tools/` | Python programs shared by several components, and the checks writers run (most carry their cells behind `--selftest`) |
 | `tools/galaxy/` | The Galaxy build: puts the pages, data and Lean tree together into one site folder and the download zip |
-| `data/galaxy/` | Inputs the build reads that no program here makes yet (see "Pinned inputs") |
+| `data/galaxy/` | Inputs of the build that no program here makes yet (see "Pinned inputs") |
 | `site/` | Words the pages show, as strings files the builds read, and the Lean map's page shell |
 | `third-party/` | Licences and notices of code we read but do not own (the Lean source is NOT here) |
 | `skills/` | Instructions for the agents who write readings |
@@ -37,8 +37,8 @@ one test case.
 follow it; do not copy them: `lean-map` lives in `viewer/graph/`, `readings-view` in `viewer/read/`, and `profile` in
 the shared modules.
 
-**Today versus after the move.** "The move" is bringing the Galaxy's remaining code into this repository. `viewer/sky/` and `data/galaxy/` have moved. `viewer/home/`, `viewer/read/`, `viewer/shared/` and
-`tools/galaxy/` do not exist yet: their source is in the website repository (`tools/galaxy/`) or on a team member's machine. Each
+**Today versus after the move.** "The move" is bringing the Galaxy's remaining code into this repository. `viewer/sky/` and `data/galaxy/` have moved. `viewer/home/`, `viewer/read/` and `viewer/shared/` do not
+exist yet, and `tools/galaxy/` holds only the check of the pinned inputs (`tools/galaxy/test/`): their source is in the website repository (`tools/galaxy/`) or on a team member's machine. Each
 moves in its own PR, which updates this table and keeps the built bytes identical. Until then this table says where
 a part WILL live, so a new part is started in the right place.
 
@@ -58,9 +58,10 @@ a part WILL live, so a new part is started in the right place.
    states their counts (cells passed, mutants killed).
 4. **The built site is never committed here.** `tools/galaxy/` builds it into a folder outside git, plus the download
    zip and a manifest of every file's sha256. The website repository keeps a pinned copy of that release.
-5. **Pinned inputs.** A file the build reads that no program here makes yet (a layout file, a name table, an image)
-   goes in `data/galaxy/` with one line in `data/galaxy/PROVENANCE.md`: who made it, from what, and its sha256. A
-   check compares every such file with its line. Outside code (the Lean source, Mathlib) is named by a commit sha,
+5. **Pinned inputs.** An input of the build that no program here makes yet (a layout file, a name table, an image)
+   goes in `data/galaxy/` with one line in `data/galaxy/PROVENANCE.md`: who made it, from what, and its sha256 (the
+   folder `edges/` has one line, and its files are listed in `data/galaxy/edges.sha256`). A check compares every such
+   file with its line: `python3 -I -B tools/galaxy/test/test_pins.py -v` (`pins.json`, below, needs no line). Outside code (the Lean source, Mathlib) is named by a commit sha,
    never a branch, in `data/galaxy/pins.json`.
 6. **Words a reader sees** go in a strings file under `site/` when the page reads one. Pages that keep their words in
    the code keep them until they next change.
