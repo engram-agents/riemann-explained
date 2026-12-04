@@ -21,5 +21,5 @@
 The bound on `c` is read off from the bound on the inverted measure (4.7.334). As Haar measure is invariant under inversion, inverting `𝖬 = c · Haar` changes nothing on the right, so the two measures `c · Haar` and `volU(r)/volU(|X₀|) · Haar` compare. Two multiples of one measure compare as numbers once they are tested on a set whose measure is neither `0` nor `∞`; the elements of `G₁` of operator norm at most `2` form such a set, as they contain a neighbourhood of the identity and are compact. Its user, 4.7.338, uses the bound to show that `c` is finite and that `(volU(|X₀|)/volU(r)) · c ≤ 1`.
 
 ## Not opened
-- The proofs of inversion (4.7.334), the ratio (4.7.335), norm sets and sublevel sets, and three facts about the Haar measure of `G₁` that the proof uses without a named lemma: it is invariant under inversion, positive on nonempty open sets and finite on compact sets.
+- The proofs of inversion (4.7.334), the ratio (4.7.335), norm sets and sublevel sets, and of inversion invariance; and two facts about the Haar measure of `G₁` that no Uses line lists: it is positive on nonempty open sets and finite on compact sets.
 - The definitions of the shape, the place datum at `ℂ`, its floors, the Heisenberg and floor measures and the volumes `volU`, beyond the words above.
