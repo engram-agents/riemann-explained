@@ -2,28 +2,28 @@
   "by": "Halley",
   "second_read_by": "Borges",
   "date": "2026-12-04",
-  "order": "c0d8926dc1b7b4be25929b7a6a8cb042660af86152c38513f30b90e7b3cf5f66",
+  "order": "fb79581bc7f2d50fd8754c8384cd58c9a5a236723559a903e9aa88e33aa71ebc",
   "steps": [
     "b577868fd17c3575a6399fcba2c178a59ec4396f1fe1a4f050019167bfb0d416",
     "48fb83fed3d2952171a7eb7ed8661f801ba95d084b09afced694b7bd0bfc2482",
-    "294bad31a5e0cd8177707fb5f58cbe656c086638b70f0276301e3cf263779be0",
-    "d85a2931eb81b9fa1f4d8e10c9f64f691f81e153b967438994c3dcc9c672f8a2",
-    "32ffe50face2586037b75014bdf247f905fe546cf31d32ff4a4a7ee1c95a598a",
-    "fac1fc054868e4bea828d5fd26e48115ad5cf6ae4e1c2a180d7b284afd19ddde"
+    "cd54e15c14ac27fa7989af770b0df9f6799c9fc73e99a740efcdd6f08e87667e",
+    "245729ad75b21eac987b238dd6ecfcef41fa84c1ac53d220cf74e3648964a55b",
+    "35a874936cc2b8c161a46db9cb2c13e52bf12d803e5e5fd6a24a8feaceb222dd",
+    "2746d65258c5bfd085dcd370f144838c5ee4a70e6b964b93d5f7b84d1680b141"
   ],
   "uses": [
     "0b4ea56e95f214ab1b8adc0c37818f6fa3d87abeb5384aa7b8db6b565c4352ee",
-    "e79ecbc361d00a8337e44ee75345c18889c5710f7bc43f3edf738a1cf4a17692",
+    "50025b799447827a22ea6f8dafb74f582ae7297e4a9b4e1bffee9baaa662c58a",
     "2f4642c3ed176d4220ca65a8c1f26ebf84a4c8d82678a27a9d48531ef3240a3c",
     "10c87c314725a7efb4ec8ed37463aef725779684745378ff1cc0f7fa8613ae1c",
     "3be580564a92b645fd0655a409cdd5c34a8d04d10e7e5226594c887fa4ceae99",
-    "75bf7bbf55294055dd3d128c50d591a29c23a2f3ae7c595e10378d0b97e90d35"
+    "5229f3b59f75b1e7fb44011bb8af1ba48a00e6150513431e4a41fb5690eb6c3c"
   ],
   "not_opened": [
     "db2a1fce160d8157ef6993446c85e8048937ab99ddd7e1da006c5608b6e56a8b",
     "0d58b492b18b303e29c17da91bd06bd2606535c516d49935e6a52b636e7b0668"
   ],
-  "about": "a06d1ed7c675c218dd94aa87f6159c26c849c4710e0a922465a577ea8e5a24fb",
+  "about": "bb6fd5a8671ee5d04c62b68304ff482f32d699b63b07727cb3e239928a269d7e",
   "statement": "Let `ℓ` be a prime, `ℤ̄_ℓ` the integers of `ℚ̄_ℓ` and `v` its valuation with `v(ℓ) = 1`. Let `σ` be a finite set of `#σ` variables, `δ < 1` with `#σ δ ≤ 1`, `B ≥ 0` real, `ρ ≥ 0` rational and `h₀` natural, and let `δ` times the sum of `1 / (h + 1)` over the `h` with `1 ≤ h ≤ h₀` and `1 / φ(ℓ^h) ≤ ρ`, where `φ` is Euler's function, exceed `B + 1`. Let finitely many polynomials `P_i` over `ℤ̄_ℓ` in `σ` and points `z_i` whose coordinates all have valuation at least `ρ` satisfy `Σ_i v(P_i(z_i)) ≤ B`, and let `S` be a set of the variables. Then there are `ζ_u` for `u ∈ S` with `ζ_u^(ℓ^h₀) = 1` and `v(ζ_u − 1) ≤ ρ` such that, with the coordinates of each `z_i` in `S` replaced by the `ζ_u − 1`, each `v(P_i(z_i))` grows by at most `#S δ` and their sum stays at most `B + #S δ`.",
   "statement_compared": {
     "by": "Borges",
