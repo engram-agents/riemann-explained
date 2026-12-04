@@ -1,6 +1,6 @@
 ## What this proof uses
 - Standing assumptions: a CM field `E` with a primitive 5040th root of unity and `f` infinite places; filling data `S` with level `M = S.M`, prime `N = S.N`, `ϱ` hyperbolic planes and `k` the rank of `X₀`; classes `c`, `c′`; a term `γ` and any `γ′`; a cell rank `j ≤ ϱ + 1`; `j − ϱ` is `0` for `j ≤ ϱ`. {lean New.Filling.nonempty_linkSplitting}
-- Links: `link γ` is a space of rank `k + 1` of pairs of middle vectors (4.4.251); `rk` is the rank of a space. `commonLink γ γ′` is the space of vectors of `X₀` that are the first entry of a pair, orthogonal to `z`, lying in both links. {lean New.Filling.finrank_link} {lean New.Filling.commonLink}
+- Links: `link γ` is a space of rank `k + 1` of pairs of middle vectors (4.4.251); `rk` is the rank of a space. `commonLink γ γ′` is the space of vectors of `X₀` that are the first entry of a pair, orthogonal to `z`, lying in both links. {lean New.Filling.finrank_link} {lean New.commonLink}
 - The corank: `S.linkCorank γ γ′ = k + 1 − rk(link γ ∩ link γ′)`, the codimension of the intersection in each link. {lean New.Filling.linkCorank}
 - The metric and the forms: `Q = S.linkMetric` is a hermitian metric on pairs of middle vectors, and the two `z`-forms are the `z`-rows of the middle Gram matrix in either copy. {lean New.Filling.linkMetric}
 - Squared discriminants: for rational columns `v` and an adelic change of basis `g`, `D(v; g) = S.linkDiscSq v g = |Nm det(vᴴ Q v)| · [det g]²`, `[·]` the generalised index. {lean New.Filling.linkDiscSq}
