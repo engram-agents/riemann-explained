@@ -11,7 +11,8 @@ non-ASCII mathematical letters in cited declaration docstrings.  It is not a
 Lean parser. It collects simple grouped binders `(x : T)`, `{x : T}`, `⦃x : T⦄`, `∀ x`, `fun x`,
 `∃ x`, `∃! x`, `∑ x ∈`, and `∏ x ∈`; it does not parse arbitrary Lean syntax.
 An unresolved or ambiguous `New.*` citation is an error, never a pass. Non-`New` citations are reported
-as partial coverage without changing the exit status.
+as partial coverage without changing the exit status.  Existential binders may be a simple whitespace-separated
+sequence before `,`, `:` or `∈`; arbitrary Lean syntax remains outside this scanner's grammar.
 """
 import sys
 if sys.version_info[:2] < (3, 12):
@@ -141,6 +142,13 @@ def pinned_declaration_index(lean, pin):
         raws[rel] = raw
         for line, kind, name, end, namespaces in parse_decls(raw, mask_comments(raw)):
             index.setdefault(name, []).append((rel, line, kind, end))
+    # A structure field is addressable as its exact parent.field name, even
+    # when parse_decls (intentionally) does not treat fields as declarations.
+    # Do not add unqualified aliases here: citations must resolve exactly.
+    for rel, raw in raws.items():
+        declarations = parse_decls(raw, mask_comments(raw))
+        for token, line, parent in fields_in_structures(raw, declarations):
+            index.setdefault(parent + "." + token, []).append((rel, line, "field", line))
     if not raws: die("missing Lean source files in pinned tree")
     return index, raws
 
@@ -199,8 +207,13 @@ def binder_tokens(line):
         for name in re.findall(NAME, left): yield name
     for group in re.findall(r"(?:∀|fun)\s+([^,=>]+)", line):
         for name in re.findall(NAME, group.split(":",1)[0]): yield name
-    for mark in ("∃!", "∃", "∑", "∏"):
-        for m in re.finditer(re.escape(mark) + r"\s*(" + NAME + r")(?=\s*(?:,|∈))", line): yield m.group(1)
+    for mark in ("∃!", "∃"):
+        # Lean permits adjacent existential binders, e.g. `∃ x y, ...`,
+        # as well as typed binders such as `∃ x : T, ...`.
+        for m in re.finditer(re.escape(mark) + r"\s+(" + NAME + r"(?:\s+" + NAME + r")*)\s*(?=[:,∈])", line):
+            yield from re.findall(NAME, m.group(1))
+    for mark in ("∑", "∏"):
+        for m in re.finditer(re.escape(mark) + r"\s*(" + NAME + r")(?=\s*∈)", line): yield m.group(1)
 
 def _field_name(line):
     """Name of a direct structure field with optional balanced parameter groups, or None."""
@@ -222,7 +235,9 @@ def _field_name(line):
     return name if pos < len(line) and line[pos] == ":" else None
 
 def fields_in_structures(raw, declarations):
-    lines=raw.splitlines()
+    # Comment masking preserves line numbers, so field diagnostics remain
+    # pinned-source locations while commented-out field-shaped text is inert.
+    lines=mask_comments(raw).splitlines()
     for line, kind, name, end, namespaces in declarations:
         if kind != "structure": continue
         for no in range(line+1, min(end, len(lines))+1):
@@ -299,15 +314,18 @@ def main(argv=None):
             else: masked=span
             if next(occurrences(masked,token), None) is not None:
                 hits.append((no,token))
-    if not ns.notation_only and outside:
-        for name, line in outside:
-            print("NOTICE: skipped outside-New citation %s at reading line %d" % (name, line), file=sys.stderr)
-        print("PARTIAL: %d outside-New citation(s) skipped" % len(outside), file=sys.stderr)
     for no,token in sorted(set(hits),key=lambda x:(x[0],x[1])):
         if token in origin:
             _,rel,line,label=origin[token]
             print("CLASH %s:%d %r reserved by %s:%d (%s)" % (ns.reading,no,token,rel,line,label))
         else: print("CLASH %s:%d %r reserved by %s" % (ns.reading,no,token,symbols[token]))
+    if not ns.notation_only and outside:
+        # stdout may be block-buffered when callers combine streams.  Flush it
+        # before the final partial-coverage diagnostic so PARTIAL remains last.
+        sys.stdout.flush()
+        for name, line in outside:
+            print("NOTICE: skipped outside-New citation %s at reading line %d" % (name, line), file=sys.stderr)
+        print("PARTIAL: %d outside-New citation(s) skipped" % len(outside), file=sys.stderr)
     return 1 if hits else 0
 
 if __name__ == "__main__":

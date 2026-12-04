@@ -36,7 +36,9 @@ structure Cited where
   q : Nat
   longField : Nat
   weight_pos (v : Nat) : Nat
-  /- phantom : Nat -/
+  /-
+  phantom : Nat
+  -/
 /-- uncited doc has `valueAt a μ x`. -/
 def uncited : Nat := 0
 end New.Target
@@ -116,6 +118,7 @@ def main(real_root=None, public_repo=None, lean_repo=None):
     legacy=reading("legacy.md","New.Target.foo","notation `zed`"); r=run(legacy,"--notation",note,"--notation-only"); ok(r.returncode==1 and "notation row row-z" in r.stdout,(r.returncode,r.stdout,r.stderr))
     mu=reading("mu.md","New.Side.pointsOver","free `μ`")
     r=run(mu,*args); ok(r.returncode==1 and "'μ'" in r.stdout and "Side.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
+    r=run(mu,"--notation",note,"--notation-only"); ok(r.returncode==0 and "'μ'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
     fixed=reading("fixed.md","New.Side.pointsOver","replacement `q`")
     r=run(fixed,*args); ok(r.returncode==0 and "'k'" not in r.stdout and "'μ'" not in r.stdout,(r.returncode,r.stdout,r.stderr))
     boundary=reading("boundary.md","New.Target.foo","not free `sk` or `value`")
@@ -128,7 +131,7 @@ def main(real_root=None, public_repo=None, lean_repo=None):
     hinted_ok=reading("hinted-ok.md","New.Target.foo in New/Target.lean","`q`"); r=run(hinted_ok,*args); ok(r.returncode==1 and "New/Target.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     greek=reading("greek.md","New.Ωmega.σ in New/Ωmega.lean","`σ`"); r=run(greek,*args); ok(r.returncode==1 and "New/Ωmega.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     binders=reading("binders.md","New.Forms.existsCase","`α` `β` `γ` `δ`"); r=run(binders,*args); ok(r.returncode==1 and all("Forms.lean:%d" % n in r.stdout for n in (2,3,4,5)),(r.returncode,r.stdout,r.stderr))
-    exists_more=reading("exists-more.md","New.Forms.existsCase","`χ` `ψ` `ω`"); r=run(exists_more,*args); ok(r.returncode==1 and all("Forms.lean:%d" % n in r.stdout for n in (6,7)),(r.returncode,r.stdout,r.stderr))
+    exists_more=reading("exists-more.md","New.Forms.existsCase","`χ` `ψ` `ω`"); r=run(exists_more,*args); ok(r.returncode==1 and all(("'%s'" % token) in r.stdout and ("Forms.lean:%d" % line) in r.stdout for token,line in (("χ",6),("ψ",6),("ω",7))),(r.returncode,r.stdout,r.stderr))
     fake_binders=reading("fake-binders.md","New.Forms.existsCase","`αβ` `ε`"); r=run(fake_binders,*args); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
     projection=reading("projection.md","New.Target.foo","`Cited.q` `Cited.weight_pos`"); r=run(projection,*args); ok(r.returncode==1 and "New/Target.lean:5" in r.stdout and "New/Target.lean:7" in r.stdout,(r.returncode,r.stdout,r.stderr))
     field_citation=reading("field-citation.md","New.Target.Cited.weight_pos","`q`"); r=run(field_citation,*args); ok(r.returncode==1 and "New/Target.lean:5" in r.stdout,(r.returncode,r.stdout,r.stderr))
