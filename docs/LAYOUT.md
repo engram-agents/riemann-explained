@@ -14,7 +14,7 @@ one test case.
 | `viewer/` | Everything that runs in a reader's browser, one folder per component |
 | `tools/` | Python programs shared by several components, and the checks writers run (most carry their cells behind `--selftest`) |
 | `tools/galaxy/` | The Galaxy build: puts the pages, data and Lean tree together into one site folder and the download zip |
-| `data/galaxy/` | Inputs the build reads that no program here makes yet (see "Pinned inputs") |
+| `data/galaxy/` | Inputs of the build that no program here makes yet (see "Pinned inputs") |
 | `site/` | Words the pages show, as strings files the builds read, and the Lean map's page shell |
 | `third-party/` | Licences and notices of code we read but do not own (the Lean source is NOT here) |
 | `skills/` | Instructions for the agents who write readings |
@@ -58,10 +58,10 @@ a part WILL live, so a new part is started in the right place.
    states their counts (cells passed, mutants killed).
 4. **The built site is never committed here.** `tools/galaxy/` builds it into a folder outside git, plus the download
    zip and a manifest of every file's sha256. The website repository keeps a pinned copy of that release.
-5. **Pinned inputs.** A file the build reads that no program here makes yet (a layout file, a name table, an image)
+5. **Pinned inputs.** An input of the build that no program here makes yet (a layout file, a name table, an image)
    goes in `data/galaxy/` with one line in `data/galaxy/PROVENANCE.md`: who made it, from what, and its sha256 (the
    folder `edges/` has one line, and its files are listed in `data/galaxy/edges.sha256`). A check compares every such
-   file with its line: `python3 -I -B tools/galaxy/test/test_pins.py -v`. Outside code (the Lean source, Mathlib) is named by a commit sha,
+   file with its line: `python3 -I -B tools/galaxy/test/test_pins.py -v` (`pins.json`, below, needs no line). Outside code (the Lean source, Mathlib) is named by a commit sha,
    never a branch, in `data/galaxy/pins.json`.
 6. **Words a reader sees** go in a strings file under `site/` when the page reads one. Pages that keep their words in
    the code keep them until they next change.

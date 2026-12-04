@@ -66,9 +66,11 @@ def table_lines(text, out):
     pins = {}
     for number, line in enumerate(text.split("\n"), 1):
         line = line.strip()
+        at = "%s line %d" % (TABLE, number)
+        if re.match(r"`[^`|]+`\s*\|", line):          # a row to a Markdown reader, so it may not be passed over
+            out.append("%s: a table row without its leading |: %r" % (at, line))
         if not line.startswith("|") or line in HEADER_ROWS:
             continue
-        at = "%s line %d" % (TABLE, number)
         cells = [c.strip() for c in line.split("|")[1:-1]]
         named = re.fullmatch("`([^`]+)`", cells[0]) if len(cells) == 4 and line.endswith("|") else None
         if not named:
@@ -130,6 +132,9 @@ def compare(folder, files, name, pinned, where, out):
 
 def problems(folder):
     """Every reason why `folder` does not match its pins, one string each; an empty list means it passes."""
+    folder = folder.rstrip(os.sep) or os.sep       # with a trailing separator a link would not look like one
+    if os.path.islink(folder):
+        return ["%s: the folder itself is a symlink" % folder]
     out = []
     files = walk(folder, out)
     if TABLE not in files:
@@ -342,6 +347,24 @@ class BadTable(Cells):
                                                "| `name` | what | made by | `sha256` |: %r" % bad])
 
 
+class RowsWithoutALeadingPipe(Cells):
+    def test_a_table_row_without_its_leading_pipe_is_refused_not_skipped(self):
+        for bad in ("`a.html` | what | who | `%s` |" % ZEROS, "`new.json` | what | who | `%s`" % ZEROS,
+                    "`x`|y", "  `edges/` | what"):
+            with self.subTest(bad=bad):
+                d = self.folder()
+                self.table(d, ROW_A, ROW_E, bad + "\n")
+                self.assertEqual(problems(d), ["PROVENANCE.md line 9: a table row without its leading |: %r" % bad.strip()])
+
+    def test_prose_that_names_files_in_backticks_passes(self):
+        for prose in ("`pins.json`, when it exists, needs no line.", "`a.html` is one file; `b | c` is another.",
+                      "Run `x` | then read.", "`a` or `b` | both"):
+            with self.subTest(prose=prose):
+                d = self.folder()
+                self.table(d, ROW_A, ROW_E, "\n" + prose + "\n")
+                self.assertEqual(problems(d), [])
+
+
 class NoTable(Cells):
     def test_a_provenance_with_no_table_line_is_refused(self):
         for text in ("", "# Pinned inputs\n\nNothing here.\n", HEAD):
@@ -399,7 +422,41 @@ class BadList(Cells):
         self.assertEqual(problems(d), [])
 
 
+class NotAFile(Cells):
+    def pipe(self, path):
+        if not hasattr(os, "mkfifo"):
+            self.skipTest("this system has no os.mkfifo")
+        try:
+            os.mkfifo(path)
+        except OSError as error:
+            self.skipTest("cannot make a named pipe here: %s" % error)
+
+    def test_a_named_pipe_is_refused(self):
+        for name in ("pipe", "edges/pipe"):
+            with self.subTest(name=name):
+                d = self.folder()
+                self.pipe(os.path.join(d, name))
+                self.assertEqual(problems(d), ["%s: not a regular file" % name])
+
+    def test_a_pinned_file_replaced_by_a_named_pipe_is_refused_and_not_read(self):
+        d = self.folder()
+        os.remove(os.path.join(d, "a.html"))
+        self.pipe(os.path.join(d, "a.html"))      # reading it would wait for a writer that never comes
+        self.assertEqual(problems(d), ["a.html: not a regular file",
+                                       "a.html: has a line in PROVENANCE.md but the file is missing"])
+
+
 class Links(Cells):
+    def test_a_folder_that_is_itself_a_symlink_is_refused(self):
+        d = self.folder()
+        outside = tempfile.mkdtemp(prefix="pins-link-")
+        self.addCleanup(shutil.rmtree, outside)
+        link = os.path.join(outside, "galaxy")
+        os.symlink(d, link)                       # it leads to a folder that passes
+        for given in (link, link + os.sep):
+            with self.subTest(given=given):
+                self.assertEqual(problems(given), ["%s: the folder itself is a symlink" % link])
+
     def test_a_symlink_is_refused(self):
         cases = (("link", "a.html"),             # to a file beside it
                  ("edges/link", "b.txt"),
