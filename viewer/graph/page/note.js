@@ -195,7 +195,7 @@ function typesetSpan(sp, el) {
 }
 
 /* The inline children with the maths face: a plain string for text, el("span") for a maths span, el("code") for the rest. */
-function typesetChildren(text, el) {
+export function typesetChildren(text, el) {
   return titleSegments(text).map((seg) => (seg.kind !== "code" ? seg.text : typesetSpan(seg.text, el)));
 }
 

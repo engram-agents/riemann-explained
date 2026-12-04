@@ -18,10 +18,60 @@
    Everything the data gives (name, text, prompt, heading, titles) enters as a text node through el() and renderNote; nothing is parsed, nothing is filled into
    the prompt, and every listener carries the page's abort signal. The two buttons live inside the card body, never in the sheet's tools row (amendment 2). */
 import { hashFor, titleChildren } from "./dom.js";
-import { renderNote } from "./note.js";
+import { renderNote, typesetChildren } from "./note.js";
 import { mathsWordsOn } from "./data.js";
 
+/* One line as inline children, as renderNote draws it: code spans as code, or set as maths with `typeset` (page B: the rests_on list and the Sources, which sit beside text drawn that way). */
+const inlineNote = (text, el, typeset) => (typeset ? typesetChildren(text, el) : titleChildren(text, el));
+
 const fill = (template, n) => String(template).replace("{n}", () => String(n));
+
+/* PAGE B, the reading's "What it rests on" section (Ariadne 40822). The reading's text holds the section the builder derives `rests_on` from: a heading line `## ` + the heading word (compared as the
+   builder does, after cutting trailing spaces) and bullets `- ...` up to the next heading line or the end. splitRestsSection(text, heading) -> { before, after } (the text above the heading line and
+   from the next heading line on, each possibly empty) when the section is found AND holds nothing but bullets and blank lines; otherwise null, and the page draws the text whole with the list after it, so
+   a future builder change can never make the page drop prose. The page names no heading word: the caller passes strings.reading_rests_on_heading. */
+const ANY_HEADING = /^#{1,6}\s/;
+export function splitRestsSection(text, heading) {
+  const lines = String(text).split(/\r?\n/);      // the renderer takes CRLF too: so does the splitter (the builder refuses a carriage return, this is a net)
+  const at = lines.findIndex((l) => l.replace(/ +$/, "") === "## " + heading);
+  if (at < 0) return null;
+  let end = at + 1;
+  while (end < lines.length && !ANY_HEADING.test(lines[end])) {
+    if (lines[end].trim() !== "" && !lines[end].startsWith("- ")) return null;
+    end++;
+  }
+  return { before: lines.slice(0, at).join("\n"), after: lines.slice(end).join("\n") };
+}
+
+/* The structured rests_on list: one li per entry: the human name (`words`), a link to its card when the entry has a `step`, then ": " and what it gives (code spans set as code); an on-map entry's Lean name
+   is a span in the Lean layer. Sources: ONE Lean-layer block: a result = its words, the Lean name and `path:line`; a quote = `path:from-to` (`path:from` for one line); unopened = its text. No word of ours. */
+function restsList(restsOn, el, typeset) {
+  return el("ul", { class: "decl-reading-rests" }, restsOn.map((e) => {
+    const kids = [typeof e.step === "string" ? el("a", { href: hashFor(e.step) }, [e.words]) : e.words, ": ", ...inlineNote(e.gives, el, typeset)];      // the same inline path as the text around it: the maths face when it is on
+    if (typeof e.name === "string") kids.push(el("span", { class: "lean-layer" }, [" ", el("code", {}, [e.name])]));
+    return el("li", {}, kids);
+  }));
+}
+/* The citation list at the foot: its heading is the toggle, collapsed by default (aria-expanded false, the list hidden); a click opens and closes it. */
+function restsFoot(restsOn, heading, el, typeset, signal) {
+  const toggle = el("button", { type: "button", class: "decl-reading-rests-toggle", "aria-expanded": "false" }, [heading]);
+  const list = restsList(restsOn, el, typeset);
+  list.hidden = true;
+  toggle.addEventListener("click", () => {
+    const show = list.hidden;
+    list.hidden = !show;
+    toggle.setAttribute("aria-expanded", show ? "true" : "false");
+  }, { signal });
+  return el("div", { class: "decl-reading-rests-foot" }, [toggle, list]);
+}
+function sourcesBlock(sources, heading, el, typeset) {
+  const row = (e) => {
+    if (e.kind === "result") return [e.words, " ", el("code", {}, [e.lean]), " ", el("code", {}, [e.path + ":" + e.line])];
+    if (e.kind === "quote") return [el("code", {}, [e.path + ":" + (e.from === e.to ? e.from : e.from + "-" + e.to)])];
+    return inlineNote(e.text, el, typeset);
+  };
+  return el("div", { class: "lean-layer decl-reading-sources" }, [el("p", { class: "decl-reading-sources-heading" }, [heading]), el("ul", {}, sources.map((e) => el("li", {}, row(e))))]);
+}
 
 /* The byline of a reading: the template (readings_byline) with {by}, {second_read_by} and {date} filled from the reading, every piece a TEXT node (a function-free split, so
    no pattern in a name or a template is ever interpreted). A placeholder that is not one of the three stays as written. */
@@ -120,9 +170,19 @@ export function buildStatement({ strings, decl, hasNote, titleOf, el, doc, signa
     const r = decl.reading;
     const btn = el("button", { type: "button", class: "sheet-tool sheet-tool-main", "aria-expanded": "false" }, [strings.decl_reading_show]);   // the filled main style: a card that has a reading says so (Lei, 11-27)
     const text = el("div", { class: "decl-reading-text" }, []);
-    text.appendChild(renderNote(r.text, el, !!typeset));
-    const body = el("div", { class: "decl-reading-body" }, [el("p", { class: "decl-reading-about" }, [strings.decl_reading_about]), text,
-      el("p", { class: "decl-reading-byline" }, bylineParts(strings.readings_byline, r))]);
+    const drawText = (t) => { if (t.trim() !== "") text.appendChild(renderNote(t, el, !!typeset)); };
+    /* Maths-first (words on, a reading that carries `rests_on` and `sources`): the structured list takes the place of the text's own "What it rests on" bullets, and the Sources are one Lean-layer block. */
+    const rich = mathsWordsOn(strings) && Array.isArray(r.restsOn) && Array.isArray(r.sources);
+    const split = rich && r.restsOn.length > 0 ? splitRestsSection(r.text, strings.reading_rests_on_heading) : null;
+    if (split) {
+      drawText(split.before);      // the text's own section is taken out; the list stands at the foot (Ariadne's ruling on 162)
+      drawText(split.after);
+    } else drawText(r.text);      // the section was not found whole: the text is drawn as it is, no prose is dropped, and the list still stands at the foot
+    const bodyKids = [el("p", { class: "decl-reading-about" }, [strings.decl_reading_about]), text];
+    if (rich && r.sources.length > 0) bodyKids.push(sourcesBlock(r.sources, strings.reading_sources_heading, el, !!typeset));
+    if (rich && r.restsOn.length > 0) bodyKids.push(restsFoot(r.restsOn, strings.reading_rests_on_heading, el, !!typeset, signal));
+    bodyKids.push(el("p", { class: "decl-reading-byline" }, bylineParts(strings.readings_byline, r)));
+    const body = el("div", { class: "decl-reading-body" }, bodyKids);
     body.hidden = true;
     btn.addEventListener("click", () => {
       const show = body.hidden;
