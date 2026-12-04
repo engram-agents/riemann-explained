@@ -19,6 +19,12 @@ class inductive _root_.New.Variety.HasProjEmbedding (s : X) : Prop
   | mk
 end New.Variety
 """
+BARE_CLASS_INDUCTIVE_SOURCE = """namespace New.Variety
+class inductive
+class Q where
+  q : Nat
+end New.Variety
+"""
 
 def run(*args): return subprocess.run([PY, str(TOOL), *map(str,args)], text=True, capture_output=True)
 def run_combined(*args): return subprocess.run([PY, str(TOOL), *map(str,args)], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -144,6 +150,8 @@ def main(real_root=None, public_repo=None, lean_repo=None):
     ok(term in help,(term,help))
   root_rows=parse_decls(ROOT_CLASS_SOURCE,mask_comments(ROOT_CLASS_SOURCE))
   ok(root_rows == [(2,"class","New.Variety.P",3,("New","Variety")),(4,"inductive","New.Variety.HasProjEmbedding",5,("New","Variety"))],root_rows)
+  bare_rows=parse_decls(BARE_CLASS_INDUCTIVE_SOURCE,mask_comments(BARE_CLASS_INDUCTIVE_SOURCE))
+  ok(bare_rows == [(3,"class","New.Variety.Q",4,("New","Variety"))],bare_rows)
   with tempfile.TemporaryDirectory() as td:
     lean,pin,note,reading=fixture(td)
     args=("--notation",note,"--lean-repo",lean,"--pin",pin)
