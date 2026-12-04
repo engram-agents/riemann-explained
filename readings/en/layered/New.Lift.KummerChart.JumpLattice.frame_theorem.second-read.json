@@ -1,0 +1,63 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-04",
+  "order": "bb07dbbf7c00866a17696dfe532bfe6788b79a9b86e4f4d022afe6489f99c0b6",
+  "steps": [
+    "a52bf16efd6f2e814aa0bc0a71433662923e73b3d50798e39f2080e03f3f201a",
+    "30ef909e2305cf5374da7b680847f256c068ec63982b480ac73380e87d0a01f2",
+    "71efaf4f4777cc95c3809f34ed7e2a4bfbd73a8b990a419fecac6a56a20f6818",
+    "4f2af43f13defc021d3ede1fa713764efbc61bb4f5b906182ac72836cd1122e6",
+    "dc68c5e67cc2e553faad3ad3af2d1c43914c44dd70a3efc1dd2384b44ec6ce6d",
+    "01fd54dbe3137e00c234f1f8081af76e520a0f39f0155dbe7d0cbe365aacfc12",
+    "a28c1c62470c2b595b75d2d325acb1727ff73b061287368d7c987fb9d31882b4",
+    "8cad4d0a31ea313e1d980440bcec86785b14e984a31592211e18b24cfcd1e86b",
+    "75ea5df5036e6443d62c7d382c7718c046496f032a2e63e874de390c54b468a6",
+    "f861bce0255c4dbd89a93b609b872fe595f1a3261b1681d848d1558b52769196",
+    "0a44097c055bd4917a99361e92181bcf72d1e0a3c9a71ed6fa811b21f0f59457",
+    "5daea4d4501073ef126b35ac0bb131001a690a789e8a3551a865dd4b099a5f56",
+    "660a2ecc5af709d079eaa498e98cdd64314846a04743531ea15cac91e827d305"
+  ],
+  "uses": [
+    "2e5fcfd22ee2c072168bdf04219802c5172b5059166a51c61e619e44419222c2",
+    "488e8fc02166ef8569b2b91c0ae04ba4ee4875522be24dc0f3aeecb1f75f5aae",
+    "28003ebbd6933fe8ca5eb656fb4fb74f48d4a774c3618fc9dd75d2678af16b19",
+    "4a789ad2c95063dbdc385eea1215daa840c47e291a7272e2adac1818131eb170",
+    "594b4d7241ef704773b2038b286d6e8e39bb859c558c3a9fd1f28197d3c1dc2d",
+    "8a1cb5b033b301be20b92aa9330b3896eb747227da42d9c578fea5d83c2d66a3",
+    "26975b08452bf12f7ba781d04dd2f7a471f81bd73b82a9671fe4aeac064c42e0",
+    "41d91a4e4161b91425b944fe4e179e0d0efc2319b09668e8d1dcf582b4ed18aa",
+    "375ca16d1310a9d58958cce6f2d29c210c99136d1f6a5a6d738e668efc139f39",
+    "4deb41e0ed3af687723d2446a7156bdd9c44bc114ca494a5dad090b3a139d8c3",
+    "3e086ed78557841220fcd0b03167317bce62a9e000568ab023f16d2e00bfb6d2",
+    "9c722491c2aae40bd8bec9c476a8a31f5a327902e0b68cf692aff0ea0882372e",
+    "5a0936e5e76507a51e0627499824a3d304583f703351bd240e880e92deccc92b",
+    "6033d925218021a68d208a62bf9beb29688b4439f57d327684ccd0d7469f43a5",
+    "29e8ec7e745d1ba431828f7cf26b57c6fc8a96e88d31e8b012816569bcc03ea0",
+    "5c89f6824027595676179b2d08b073255d2c93c159ac1fc07937032477ca850b",
+    "281192d286afe558bee78619baac6f2b13b1025233b105230f122b80978960ef",
+    "dc38edd39781b4209a9039b7af864c60f0e372992a3fe5893122d3e920a54023",
+    "938649b1fe712a0b8e1915e0ba245c4ba44321f4dcfe60e2d1e3f0d2239c8c29",
+    "56cd6fc94b39eef333883e40dad3cd90ee18c7952fa28b95b410439e469eee6c",
+    "bec3343dd6bfb30555821cc7829031229febf1a32f8043b35508bd01d2ea8427",
+    "3a11a8e39748d10d3a0df05ce23f19b48cdf88132654688b02d034f9ceb643ac",
+    "8a7061aa0e8cfdbc8bb5201af7c6adf404e72e14e5fb39f521c19da8db90467f",
+    "ce0f9a5e462464f7eaf47a651126ebd60d2ec41a763edc7e03f56a47061cb22d",
+    "1051ee8788d93a81cfefea0be3c9661bee1ba280e373cb768e3cf47bc1d65e7c",
+    "a2fced80878b619d864f55190d223d1999826c46c179d7f3236d4c7f9924b5ce",
+    "3c28ce4b1ee85e4de84fd88f1204affe63f7467d23f617601260ad2dbe21f609"
+  ],
+  "not_opened": [
+    "dfb104033bc4a97d9f36e3ee4a75a59b88f1e78ffd89b3ed443e4f25fa8c4da7",
+    "2a8f159f53827f3fec1c432e7b94b0135ecb2db146e01907cf8e3f4d946a3886",
+    "768dd5a1fbf5363adf8932ee4f318f1addd4d1be9b799af808018f0341e799ab",
+    "683a34493a99367b4efcfc3178b95054313ce67e411f912cbd9d5872dc3b24f8"
+  ],
+  "about": "77b26a0ea2cc3351d7ac581a6346c3380dbb6baa18d40740792d0f3d6d312e80",
+  "statement": "Let `L` be a lattice with jump sets over a Kummer chart. The chart's ring `S`, `E` and subgroup `Γ′`, the Frobenius `φ`, `τ`, the jump bound `b` of `L`, the forms of `L` and its crystalline forms, the Kisin lattice `𝔄`, the value-field points `V(Q)`, the bicommutant `S_B` and the Kisin module `𝔐 = V(𝔄)` are defined in the Uses lines. Then `L` has nine properties: (a) relations kept by `S`-linear maps; (b) a span bound for `p^{4δ} V(φ^l 𝔄)`; (c) `𝔄 = A_inf 𝔐`; (d) `E^b μ(𝔐) ⊂ S_B` for crystalline `μ`; (e) a divisibility test; (f) `τ^b 𝔄 ⊂ A_inf ⊗ L`; (g) `τ^b (A_inf ⊗ L) ⊂ 𝔄`; (h) `E^b φ(𝔐) ⊂ 𝔐`; (i) a common basis of `𝔐` over `S` and `𝔄` over `A_inf`. (a), (b), (e) and (i) are shortened: each is stated in full in the reading's first step and as a field of Lean's `FrameProperties`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-04",
+    "sha256": "9203c558d07e48d700f9f89d3d2a35fbcb0875a41d9f31790f91fadcbbd6d949"
+  }
+}
