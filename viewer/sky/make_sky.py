@@ -20,6 +20,10 @@ PILL = os.path.join(HERE, "..", "..", "data", "galaxy", "pill.html")
 # The sha256 of explorer.html. A new page means a new value here (the file and this value change in one PR).
 PAGE_SHA256 = "0117cb6510a3f7a1869e0e2dd561108ccfe2279425e37217b6cccf224012e6c7"
 WANTED_ADDRESS = "api/wanted"      # this release asks for nothing there, and the built page may not name it
+# The site's pill is fixed at 64 px from the top (its own CSS) and is 34 px high, so it ends at 98 px; on a phone the page's subtitle wraps into that box and
+# lies under it. From the width where it wraps (600 px and narrower) the subtitle starts below the pill: 98 px + 6 px, less the 31 px the heading ends at (both
+# count the same safe-area inset). Ariadne's ruling A for the v7.9 pill: no header text node meets the pill's box at any width; the words are the same.
+HEADER_CLEARS_PILL = "<style>@media (max-width:600px){header p{margin-top:73px}}</style>\n"
 NUMBER = re.compile(r"[0-9]+(?:\.[0-9]+)*")
 
 
@@ -45,7 +49,7 @@ def edits(pill):
         # in the built folder index.html is the sky and Home is home.html
         ("intro about link", 'introAbout: "index.html"', 'introAbout: "home.html"'),
         ("nav home link", '["Home", "index.html"]', '["Home", "home.html"]'),
-        ("navigation pill", "</body>\n</html>\n", pill + "</body>\n</html>\n"),
+        ("navigation pill", "</body>\n</html>\n", HEADER_CLEARS_PILL + pill + "</body>\n</html>\n"),
     ]
 
 

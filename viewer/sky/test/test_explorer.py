@@ -14,6 +14,7 @@ from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.environ.get("SKY_PAGE") or os.path.join(os.path.dirname(HERE), "explorer.html")
+MAKE_SKY = os.environ.get("SKY_MAKE") or os.path.join(os.path.dirname(HERE), "make_sky.py")      # the builder of the site's form of the page (a copy may be named here, to try a change to it)
 _TMP = tempfile.mkdtemp(prefix="sky-cells-"); atexit.register(shutil.rmtree, _TMP, ignore_errors=True)
 ROOT = os.path.join(_TMP, "site"); os.makedirs(os.path.join(ROOT, "test"))
 shutil.copy(PAGE, os.path.join(ROOT, "index.html"))
@@ -387,6 +388,22 @@ with sync_playwright() as pw:
         check(f"v7 pill {w}x{h}: the site pill sits under the hint and overlaps nothing in the header, the tools or the 'Find a name' box (seen on the live site 2026-11-30), and stays inside the window", bad == [], str(bad))
         fb = pq.page.query_selector(".xfind"); (pq.page.click("#intro button") if pq.page.query_selector("#intro") else None); pq.page.click(".xfind", timeout=4000) if fb else None
         check(f"v7 pill {w}x{h}: the 'Find a name' box exists and takes a click (it gets the focus)", fb is not None and pq.ev("document.activeElement && document.activeElement.classList.contains('xfind')"), str(fb)); pq.close()
+    # v7.9: the site's own pill, fixed at the top right of the BUILT page, may not lie over the header's words (Ariadne 44377; seen on the live site and on the PR 106 preview at 390 x 844)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("make_sky_under_test", MAKE_SKY); ms = importlib.util.module_from_spec(spec); spec.loader.exec_module(ms)
+    fb_dir = os.path.join(ROOT, "test", "fx5b"); shutil.rmtree(fb_dir, ignore_errors=True); os.makedirs(fb_dir); shutil.copy(os.path.join(fx, "stars.json"), fb_dir); shutil.copytree(os.path.join(fx, "edges64"), os.path.join(fb_dir, "edges"))
+    try: built = ms.fill(open(PAGE, encoding="utf-8").read(), open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "..", "data", "galaxy", "pill.html"), encoding="utf-8", newline="").read()); built_err = None
+    except ms.Refused as e: built, built_err = "", str(e)[:160]
+    check("v7.9 pill: the built page can be made from the page under test (the builder's edits all find their targets)", built_err is None, str(built_err))
+    open(os.path.join(fb_dir, "built.html"), "w", encoding="utf-8").write(built or "<!doctype html>")
+    PILL_CLEAR_JS = """(() => { const R = (r) => [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], pill = document.querySelector('nav.atlaspill'); if (!pill) return ['no site pill']; const P = pill.getBoundingClientRect(), out = [], seen = []; const walker = document.createTreeWalker(document.querySelector('header'), NodeFilter.SHOW_TEXT); let n;
+      while ((n = walker.nextNode())) { if (!n.textContent.trim()) continue; seen.push(n.textContent.trim().length); const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) { if (r.width && r.height && !(r.right <= P.left || r.left >= P.right || r.bottom <= P.top || r.top >= P.bottom)) out.push(n.textContent.trim().slice(0, 24) + ' ' + R(r) + ' vs pill ' + R(P)); } }
+      if (P.right > innerWidth + 0.5 || P.left < -0.5) out.push('pill outside the window'); if (seen.length < 2) out.push('the header words are missing'); return out; })()"""
+    for w, h in ((390, 844), (360, 640), (320, 568), (600, 800), (601, 800), (1280, 800)):
+        pb = Pg(p, "", w, h, path="test/fx5b/built.html"); bad = pb.ev(PILL_CLEAR_JS)
+        check(f"v7.9 pill {w}x{h}: on the built page no word of the header (the title and the hint) meets the site pill's box, and the pill stays inside the window", bad == [], str(bad))
+        top = pb.ev("document.querySelector('header p').getBoundingClientRect().top")      # 600 px and narrower: the hint starts 6 px below the pill (98 + 6); wider: it stays where the page puts it (33)
+        check(f"v7.9 pill {w}x{h}: the hint starts " + ("below the pill with a 6 px gap" if w <= 600 else "where the page puts it, the pill is not in its way"), (top >= 103.5) if w <= 600 else abs(top - 33) < 1.5, str(top)); pb.close()
     pn = Pg(p, "sample=v3", 390, 844); check("v6 pill: the plain form has no pill", pn.ev("document.querySelectorAll('nav.sitepill').length") == 0, ""); pn.close()
     pg.ev("[...document.querySelectorAll('#xtray button')].find(b => b.textContent.trim() === 'Open this result').click()"); pg.settle(500)
     check("v6 open: the Open button goes to the star's own page (read.html#s<index>) and leaves no placeholder box", pg.page.url.endswith("read.html#s" + str(ks)) or pg.page.url.endswith("/read.html"), pg.page.url)

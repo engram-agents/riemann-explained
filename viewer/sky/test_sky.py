@@ -101,7 +101,8 @@ class Edits(unittest.TestCase):
         built = make_sky.page()
         self.assertEqual(built.count('<nav class="atlaspill"'), 1)
         self.assertEqual(built.count("sky.html#s<index>"), 1)
-        self.assertTrue(built.endswith("</script>\n" + pill + "</body>\n</html>\n"))
+        self.assertTrue(built.endswith("</script>\n" + make_sky.HEADER_CLEARS_PILL + pill + "</body>\n</html>\n"))
+        self.assertEqual(built.count(make_sky.HEADER_CLEARS_PILL), 1)      # v7.9: the rule that keeps the subtitle clear of the pill, once, before the pill
 
     def test_the_head_is_the_one_line_form_and_the_icon_link_is_gone(self):
         import make_sky
@@ -141,8 +142,8 @@ class Numbers(unittest.TestCase):
 # The recorded build of the sky page: what make_sky.page() makes from explorer.html and the pinned pill. A change to the page changes these two values in the same PR, and the PR says why.
 #   117,960 bytes, 3d4c0b5d585ba5b36179aaffc470a28b19bf10c7bebfad28a865512b63a87587: the move (riemann-explained PR 409), equal to the website's own build at engram-agents/website dec59c2b.
 #   125,105 bytes, 2a2241bc0ca891d26883035e36a2236166ff2c8dd48d548f722d9b6604e7cc37: with the feedback links at the end of the Key panel (Feedback buttons v1.2), this value.
-BUILT_SKY_SHA256 = "a51987ccf1e89c404f72472706af26d09c2fb6268c1ddaf137cf0906bad73b25"
-BUILT_SKY_BYTES = 126324
+BUILT_SKY_SHA256 = "f12c4df8171578bde2f99d3bc7199ecaeb79f84f5cf267619906d0061a18bb8d"
+BUILT_SKY_BYTES = 126391
 
 
 class Acceptance(unittest.TestCase):
