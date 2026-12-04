@@ -162,6 +162,8 @@ M = [
  ('v7.11 lines row: the dashed line is solid', 'g.setLineDash(dash && k ? [5, 4] : [])', 'g.setLineDash([])', 'Key lines row: the second marker'),
  ('v7.11 lines row: the words change', 'Dashed: proof only.', 'Dashed: proof.', 'Key lines row (QA finding 2): one row'),
  ('v7.11 lines row: the row takes the legend class', 'class: k.marks ? "kxrow" : ""', 'class: k.marks ? "krow" : ""', 'Key legend: seven rows'),
+ ('v7.11 lines row: the first marker is dashed', 'two(USE_BLUE, USE_GOLD, false)', 'two(USE_BLUE, USE_GOLD, true)', 'Key lines row: the first marker'),
+ ('v7.11 lines row: the grey marker is white', 'two("rgba(185,191,208,0.9)", "rgba(185,191,208,0.9)", true)', 'two("rgba(255,255,255,0.9)", "rgba(255,255,255,0.9)", true)', 'Key lines row: the second marker'),
  ('v7.11 lines row: the row goes below the tray', 'if (tray) ul.insertBefore(li, tray); else ul.appendChild(li);', 'ul.appendChild(li);', 'Key lines row (QA finding 2): one row'),
  ('v7.11 legend: the closed tray has no marker', '#keypanel li.kmade summary::before { content:"\\25B8"; margin-right:6px; } ', '', 'Key legend: the closed tray shows'),
  ('v7.11 legend: the open tray keeps the closed marker', 'content:"\\25BE"', 'content:"\\25B8"', 'Key legend: the closed tray shows'),
