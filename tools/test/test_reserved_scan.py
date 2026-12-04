@@ -63,6 +63,20 @@ def multiCase : Prop := ∃ χ ψ, True
 def typedCase : Prop := ∃ ω : Nat, True
 end New.Forms
 """)
+    write(src/"New/Strings.lean", '''namespace New.T
+structure C where
+  message : String := "
+  phantom : Nat
+  /- ordinary-string comment marker -/
+  "
+  rawMessage : String := r#"
+  rawPhantom : Nat
+  -- raw-string comment marker
+  "#
+  sibling' : Nat
+  μ : Nat
+end New.T
+''')
     for a in (["git","init","-q"],["git","config","user.email","test@example.invalid"],["git","config","user.name","test"],["git","add","."],["git","commit","-qm","fixture"]): subprocess.run(a,cwd=lean,check=True)
     pin=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lean,text=True).strip()
     note=td/"notation.json"; note.write_text(json.dumps({"rows":[{"id":"row-z","symbol":"z","synonyms":[["zed"]]},{"id":"row-e","symbol":"e","synonyms":[]}]}),encoding="utf-8")
@@ -137,6 +151,9 @@ def main(real_root=None, public_repo=None, lean_repo=None):
     field_citation=reading("field-citation.md","New.Target.Cited.weight_pos","`q`"); r=run(field_citation,*args); ok(r.returncode==1 and "New/Target.lean:5" in r.stdout,(r.returncode,r.stdout,r.stderr))
     data_field_citation=reading("data-field-citation.md","New.Data.dataLong","`k`"); r=run(data_field_citation,*args); ok(r.returncode==1 and "AdmissibleData.lean" in r.stdout,(r.returncode,r.stdout,r.stderr))
     phantom=reading("phantom.md","New.Target.foo","`phantom`"); r=run(phantom,*args); ok(r.returncode==0,(r.returncode,r.stdout,r.stderr))
+    string_fields=reading("string-fields.md","New.T.C.message","`C.message` `C.rawMessage` `C.sibling'` `C.μ`"); r=run(string_fields,*args); ok(r.returncode==1 and all(repr(token) in r.stdout and ("Strings.lean:%d" % line) in r.stdout for token,line in (("C.message",3),("C.rawMessage",7),("C.sibling'",11),("C.μ",12))),(r.returncode,r.stdout,r.stderr))
+    string_phantom=reading("string-phantom.md","New.T.C.phantom","`q`"); r=run(string_phantom,*args); ok(r.returncode==2 and "missing declaration New.T.C.phantom" in r.stderr,(r.returncode,r.stdout,r.stderr))
+    raw_string_phantom=reading("raw-string-phantom.md","New.T.C.rawPhantom","`q`"); r=run(raw_string_phantom,*args); ok(r.returncode==2 and "missing declaration New.T.C.rawPhantom" in r.stderr,(r.returncode,r.stdout,r.stderr))
     partial_only=reading("partial-only.md","Mathlib.Foo.bar","`w`"); r=run_combined(partial_only,*args); ok(r.returncode==0 and r.stdout.splitlines()[-1].startswith("PARTIAL"),(r.returncode,r.stdout))
     partial_hit=Path(td)/"partial-hit.md"; partial_hit.write_text("## What this proof uses\n- {lean Mathlib.Foo.bar} {lean New.Target.foo}\n\n## Proof\n`q`\n",encoding="utf-8"); r=run_combined(partial_hit,*args); ok(r.returncode==1 and r.stdout.splitlines()[-1].startswith("PARTIAL") and "New/Target.lean" in r.stdout,(r.returncode,r.stdout))
     no=reading("no.md","New.Target.foo","no span")

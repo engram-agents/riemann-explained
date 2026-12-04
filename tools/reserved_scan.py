@@ -12,7 +12,8 @@ Lean parser. It collects simple grouped binders `(x : T)`, `{x : T}`, `⦃x : T�
 `∃ x`, `∃! x`, `∑ x ∈`, and `∏ x ∈`; it does not parse arbitrary Lean syntax.
 An unresolved or ambiguous `New.*` citation is an error, never a pass. Non-`New` citations are reported
 as partial coverage without changing the exit status.  Existential binders may be a simple whitespace-separated
-sequence before `,`, `:` or `∈`; arbitrary Lean syntax remains outside this scanner's grammar.
+sequence before `,`, `:` or `∈`; arbitrary Lean syntax remains outside this scanner's grammar. Structure-field
+collection masks comments plus ordinary and raw double-quoted strings while preserving physical line numbers.
 """
 import sys
 if sys.version_info[:2] < (3, 12):
@@ -234,12 +235,65 @@ def _field_name(line):
     while pos < len(line) and line[pos].isspace(): pos += 1
     return name if pos < len(line) and line[pos] == ":" else None
 
+def mask_structure_fields(text):
+    """Mask comments and Lean ordinary/raw strings, retaining newlines for field locations.
+
+    This deliberately recognizes only the string forms needed to keep string contents
+    from looking like direct fields; it is not a general Lean lexer.
+    """
+    out, i, mode, depth = list(text), 0, None, 0
+    def blank(pos):
+        if out[pos] != "\n": out[pos] = " "
+    while i < len(text):
+        if mode == "line-comment":
+            if text[i] == "\n": mode = None
+            else: blank(i)
+            i += 1
+        elif mode == "block-comment":
+            if text.startswith("/-", i):
+                blank(i); blank(i + 1); depth += 1; i += 2
+            elif text.startswith("-/", i):
+                blank(i); blank(i + 1); depth -= 1; i += 2
+                if not depth: mode = None
+            else:
+                blank(i); i += 1
+        elif mode == "string":
+            blank(i)
+            if text[i] == "\\" and i + 1 < len(text):
+                i += 1; blank(i)
+            elif text[i] == '"': mode = None
+            i += 1
+        elif isinstance(mode, int):
+            suffix = "#" * mode
+            if text.startswith('"' + suffix, i):
+                for pos in range(i, i + 1 + mode): blank(pos)
+                i += 1 + mode; mode = None
+            else:
+                blank(i); i += 1
+        elif text.startswith("--", i):
+            blank(i); blank(i + 1); i += 2; mode = "line-comment"
+        elif text.startswith("/-", i):
+            blank(i); blank(i + 1); i += 2; depth = 1; mode = "block-comment"
+        elif text[i] == '"':
+            blank(i); i += 1; mode = "string"
+        elif text[i] == "r":
+            end = i + 1
+            while end < len(text) and text[end] == "#": end += 1
+            if end < len(text) and text[end] == '"':
+                for pos in range(i, end + 1): blank(pos)
+                mode = end - i - 1; i = end + 1
+            else: i += 1
+        else: i += 1
+    return "".join(out)
+
 def fields_in_structures(raw, declarations):
-    # Comment masking preserves line numbers, so field diagnostics remain
-    # pinned-source locations while commented-out field-shaped text is inert.
-    lines=mask_comments(raw).splitlines()
+    # This mask preserves line numbers, so diagnostics remain pinned-source
+    # locations while comments and string contents stay inert.
+    lines=None
     for line, kind, name, end, namespaces in declarations:
         if kind != "structure": continue
+        if lines is None:
+            lines=mask_structure_fields(raw).splitlines()
         for no in range(line+1, min(end, len(lines))+1):
             field=_field_name(lines[no-1])
             if field: yield field, no, name
