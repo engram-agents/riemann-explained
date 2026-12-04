@@ -181,6 +181,9 @@ M = [
  ('v7.11 legend: the sparkle has no size', """.replace('width="14" height="14"', 'width="22" height="22"')""", """.replace('width="14" height="14"', 'width="0" height="0"')""", 'Key legend: the sparkle in the white-point row is drawn'),
  ('v7.11 legend: the dim and the bright marker are equally bright', 'legendPoint(0, hex(KIND_HEX[1]), BRIGHT[0], false, 12)', 'legendPoint(0, hex(KIND_HEX[1]), BRIGHT[3], false, 12)', "Key legend: the 'bigger, brighter' pair"),
  ('v7.11 legend: the cloud row is gone', '    ["A cloud is one part, named on the sky.", () => [legendCloud()]],\n', '', 'Key legend: seven rows'),
+ ('v7.13 search rows: the full Lean path comes back as a second line', 'res.forEach((r) => ul.appendChild(row(r.id, null)));', 'res.forEach((r) => ul.appendChild(row(r.id, r.repo !== r.name ? r.repo : null)));', 'v7.13 search rows'),
+ ('v7.13 search rows: the title is the Lean path, not the display', 'const nm_ = mk("span", { class: "xname", text: nameOf(i) });', 'const nm_ = mk("span", { class: "xname", text: repoName(i) });', 'v7.13 search rows'),
+ ('v7.13 search rows: the Lean path moves into the title line', 'res.forEach((r) => ul.appendChild(row(r.id, null)));', 'res.forEach((r) => ul.appendChild(row(r.id, r.repo)));', 'v7.13 search rows'),
 ]
 
 M = M[int(os.environ.get("MUT_FROM", "0")):int(os.environ.get("MUT_TO", str(len(M))))]
