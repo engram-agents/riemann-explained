@@ -10,7 +10,7 @@ Run it on an idle machine and wait for its last line ("killed N of N"); never ki
 Real Chrome through Playwright, no CI here: the author runs it by hand and the PR states the count.
 """
 import concurrent.futures as cf
-import os, subprocess, sys, tempfile
+import os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); PAGE = os.path.join(os.path.dirname(HERE), "explorer.html"); CELLS = os.path.join(HERE, "test_explorer.py")
 M = [
  ("the line does not follow the camera", "if (XP) updateOrient(); needDraw = false;", "needDraw = false;", "zoomed in on a cloud"),
@@ -27,7 +27,7 @@ M = [
  ("F4: a choose leaves the tray shut", 'if (!matchMedia("(min-width:1024px)").matches && X.tray < 1) X.tray = 1;', "", "v5.1 F4"),
  ("F6: In view in citation order again", "(V3 ? RESTS_RANK[S.kindname[a]] - RESTS_RANK[S.kindname[b]] : 0) || ", "", "v5.1 F6"),
  ("the line puts the name first again", 'orient_line: "Zoom {z}× · {name}"', 'orient_line: "{name} · zoom {z}×"', "zoomed in on a cloud"),
- ("the layout sentences left out of the Key", 'exists."], ...KEY_LAYOUT.map((t) => [t])];', 'exists."]];', "layout Key"),
+ ("the layout sentences left out of the Key", 'for (const t of KEY_LAYOUT) { const p = document.createElement("p");', 'for (const t of []) { const p = document.createElement("p");', "layout Key"),
  ("v6 the home button says Home again", 'btn_home: "Path to the final theorem"', 'btn_home: "Home"', "v7.5 labels"),
  ("the chosen star named twice again", "if (txt === nameOf(X.chosen) && Math.hypot(tx - ccx, ty - ccy) < 40 * DPR) continue;", "", "v5.1: the chosen star's name"),
  ("the long name pushes the mark up again", ".xname { font-weight:600; min-width:0; flex:1 1 6rem;", ".xname { font-weight:600; min-width:0;", "v5.1 row"),
@@ -101,7 +101,7 @@ M = [
  ("v7.5 the sparkle on every Open button", 'if (D.S.read[i]) ob_.insertAdjacentHTML("afterbegin", SPARKLE_SVG);', 'if (true) ob_.insertAdjacentHTML("afterbegin", SPARKLE_SVG);', "v7.5 card"),
  ("v7.5 no sparkle in the list rows", 'if (D.S.read[i]) nm_.insertAdjacentHTML("beforeend", SPARKLE_SVG);', "", "v7.5 path"),
  ("v7.5 the sparkle is not in the AI colour", ".xsparkle { color:#e8c27a;", ".xsparkle { color:#ff0000;", "v7.5 sparkle"),
- ("v7.5 the Key does not tie the white point to the sparkle", ' ["A white point in a star on the sky, and the sparkle in lists and on the button: an AI reading exists."],', "", "v7.5 sparkle"),
+ ("v7.5 the Key does not tie the white point to the sparkle", '["White point or sparkle: we have read it; an AI reading exists.",', '["White point: we have read it.",', "Key legend"),
  ("v7.5 the reading line is back on top", 'sec.appendChild(mk("h3", { text: nameOf(i) }));', 'sec.appendChild(mk("h3", { text: nameOf(i) })); sec.appendChild(mk("p", { class: "xinfo xreading", "data-reading": "1", text: D.S.read[i] ? "Has a reading" : "No reading yet" }));', "v7.5 card"),
  ("v7.5 no Path tab", '...(rtP ? [["path", STR.tab_path]] : [])', "...[]", "v7.5 path"),
  ("v7.5 the Path tab zooms in", "const k = Math.min(cam.k, 0.82 * Math.min(", "const k = Math.min(1e9, 0.82 * Math.min(", "v7.5 path"),
@@ -153,9 +153,30 @@ M = [
  ('v7.10 feedback: a word changed', 'Report a problem</a>', 'Report a bug</a>', 'feedback cell 6'),
  ('v7.10 feedback: the escape set is narrowed to parentheses', '.replace(/[!\'()*]/g, (ch)', '.replace(/[()]/g, (ch)', 'feedback cell 3b (escape set)'),
  ('v7.10 feedback: any origin that starts with the site counts', 'here.origin === FEEDBACK.site && ', 'here.origin.startsWith(FEEDBACK.site) && ', 'feedback cell 3a (exact origin)'),
+ ('v7.11 legend: the ring marker is drawn as a disc', 'kind === 1 ? smooth(0.2, 0, Math.abs(d - 0.62)) * 0.95', 'kind === 1 ? smooth(1, 0.5, d) * 0.4', 'Key legend: a filled marker'),
+ ("v7.11 legend: the ring radius differs from the sky's", 'Math.abs(d - 0.62)', 'Math.abs(d - 0.5)', "Key legend: the legend's marker formulas"),
+ ('v7.11 legend: the read marker loses its white centre', 'if (read && kind < 1.5) { const w', 'if (false && kind < 1.5) { const w', 'Key legend: a filled marker'),
+ ('v7.11 legend: the four-ray marker is tiny', 'spike(14, 14, SPIKE_ARM, "rgba(255,244,214,0.95)", g, 3 * r)', 'spike(14, 14, 3, "rgba(255,244,214,0.95)", g, 3 * r)', 'Key legend: the four-ray marker'),
+ ('v7.11 legend: the closed tray has no marker', '#keypanel li.kmade summary::before { content:"\\25B8"; margin-right:6px; } ', '', 'Key legend: the closed tray shows'),
+ ('v7.11 legend: the open tray keeps the closed marker', 'content:"\\25BE"', 'content:"\\25B8"', 'Key legend: the closed tray shows'),
+ ('v7.11 legend: the cloud does not fade', 'gr.addColorStop(1, `rgba(${c},0)`)', 'gr.addColorStop(1, `rgba(${c},0.75)`)', 'Key legend: the four-ray marker'),
+ ('v7.11 legend: every colour marker has the first colour', 'KIND_HEX.map((h) => legendPoint(0, hex(h), 1, false, 13))', 'KIND_HEX.map((h) => legendPoint(0, hex(KIND_HEX[0]), 1, false, 13))', 'Key legend: the five colour markers'),
+ ('v7.11 legend: the markers leave their rows', '#keypanel .kmark { position:static; inset:auto; ', '#keypanel .kmark { ', 'Key legend: seven rows'),
+ ('v7.11 legend: the layout tray is open', 'd.appendChild(sm); texts.push(sm.textContent);', 'd.open = true; d.appendChild(sm); texts.push(sm.textContent);', 'Key legend: at 390 x 800'),
+ ('v7.11 legend: a legend row says other words', '"Four rays: the main result of its part."', '"Four rays: the biggest result."', 'Key legend: seven rows'),
+ ('v7.11 legend: the white-point row loses its sparkle', 'true, 26), legendSparkle()]],', 'true, 26)]],', 'v7.5 sparkle: never on the sky'),
+ ('v7.11 legend: the marks box is narrower than the colour row', 'flex:none; width:80px; }', 'flex:none; width:70px; }', 'Key legend: seven rows'),
+ ('v7.11 legend: the tray summary is a small target', 'color:var(--muted); min-height:40px; display:flex; align-items:center; }', 'color:var(--muted); }', "Key legend: the 'How this sky was made' summary"),
+ ('v7.11 legend: the markers are read aloud', 'cv.setAttribute("aria-hidden", "true"); return [cv, r];', 'return [cv, r];', 'Key legend: every drawn marker is hidden'),
+ ('v7.11 legend: the sparkle keeps its role', """.replace('role="img" aria-label="AI reading available" ', 'aria-hidden="true" ')""", """.replace('role="img" aria-label="AI reading available" ', '')""", 'Key legend: every drawn marker is hidden'),
+ ('v7.11 legend: the placement drawing is empty', 'g.fillStyle = "#fff"; g.beginPath(); g.arc(14, 14, 2.4, 0, 6.2832); g.fill(); });', '});', 'Key legend: the placement drawing'),
+ ('v7.11 legend: the sparkle has no size', """.replace('width="14" height="14"', 'width="22" height="22"')""", """.replace('width="14" height="14"', 'width="0" height="0"')""", 'Key legend: the sparkle in the white-point row is drawn'),
+ ('v7.11 legend: the dim and the bright marker are equally bright', 'legendPoint(0, hex(KIND_HEX[1]), BRIGHT[0], false, 12)', 'legendPoint(0, hex(KIND_HEX[1]), BRIGHT[3], false, 12)', "Key legend: the 'bigger, brighter' pair"),
+ ('v7.11 legend: the cloud row is gone', '    ["A cloud is one part, named on the sky.", () => [legendCloud()]],\n', '', 'Key legend: seven rows'),
 ]
 
 M = M[int(os.environ.get("MUT_FROM", "0")):int(os.environ.get("MUT_TO", str(len(M))))]
+if os.environ.get("MUT_MATCH"): M = [e for e in M if re.search(os.environ["MUT_MATCH"], e[0] + " " + e[3], re.I)]      # only the mutants whose name or cell filter matches this regex
 def run(args):
     k, (name, old, new, only) = args
     s = open(PAGE, encoding="utf-8").read()
