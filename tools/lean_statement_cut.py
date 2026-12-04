@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """The statement/proof cut of a Lean declaration: the one rule of record, as a library. Read-only, no command.
 
+This file has a second copy in `engram-agents/riemann-readings` (where the layered build loads it); change both in one pass.
+
 A declaration is given as text and the range the compiled index records for it. The cut says where its STATEMENT ends and its
 PROOF (or body) begins, by a text rule over the source, never by Lean's own parse. The host build of layered readings
 (`tools/build_layered_readings.py` in engram-agents/riemann-readings) hashes the statement part of a declaration, not the proof, so this rule decides what a second reader
