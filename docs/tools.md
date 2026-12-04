@@ -597,7 +597,7 @@ sha256 of the texts read, and `about`, one sha256. An item is `checked` when its
 unchecked item by its current path (`1`, `2.1`, `u1`, `about`, `n1`) and its first words, and says when a sidecar hash matches
 nothing (a stale read, which does not change the status). It also lists the steps and Uses lines with no Lean place (`no Lean place (N): 3, u1`) and how many of those are checked (`checked with no Lean place: C of N`). The hash of a step covers its comment with the step's own leading whitespace removed, so only a change of the comment's
 indent relative to its step changes it, and a step moved with its comment (promoted, demoted) keeps it. `by` and `second_read_by`
-are compared after strip and casefold; each is at most 80 characters and holds no control or format character (Unicode category Cc or Cf), and `date` is a real
+are compared after strip and casefold; each is at most 80 characters, is not white space only (as the builder says) and holds no control or format character (Unicode category Cc or Cf), and `date` is a real
 day written `YYYY-MM-DD` (ASCII digits, a year of at least 100, no other format), else `LREAD-SIDECAR` naming the key; these are the page's own limits. A sentence ends at `.`, `?` or `!` followed by whitespace, and at the full-width stops
 `。`, `！` and `？` with no whitespace needed; the full-width comma and semicolon do not end one; the limits (2 sentences, 280
 code points) are the same for any language. `$$ ... $$` is one maths span. Things to know when writing: a dollar amount must be

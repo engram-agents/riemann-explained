@@ -542,6 +542,7 @@ function readingOf(raw, id) {
   if (!keysAre(raw, withSources ? ["text", "by", "second_read_by", "date", "sources", "rests_on"] : ["text", "by", "second_read_by", "date"])) throw bad("that is not exactly {text, by, second_read_by, date} or those and {sources, rests_on} together");
   for (const k of ["text", "by", "second_read_by", "date"]) if (!isStr(raw[k]) || raw[k] === "") throw bad("whose " + k + " is not a non-empty string");
   if (new TextEncoder().encode(raw.text).length > READING_TEXT_MAX_BYTES) throw bad("whose text is over " + READING_TEXT_MAX_BYTES + " bytes");
+  for (const k of ["by", "second_read_by"]) if (raw[k].trim() === "") throw bad("whose " + k + " is white space only (the builder refuses a name that is)");
   for (const k of ["by", "second_read_by"]) if ([...raw[k]].length > READING_NAME_MAX || /[\p{Cc}\p{Cf}]/u.test(raw[k])) throw bad("whose " + k + " is over " + READING_NAME_MAX + " characters or holds a control or format character");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(raw.date) || !realDay(raw.date)) throw bad("whose date is not a real day, YYYY-MM-DD");
   const out = { text: raw.text, by: raw.by, secondReadBy: raw.second_read_by, date: raw.date };
