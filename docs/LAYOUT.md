@@ -10,14 +10,13 @@ one test case.
 | Folder | What it holds |
 |---|---|
 | `docs/`, `outline/`, `papers/` | The reading notes, the outline, overview papers (text) |
-| `readings/en/` | The readings: `layered/<Lean name>.md` with its `.second-read.json`, `pages/`, `notation.json`, `readings.json`, and a few older single readings |
+| `readings/en/` | Two older single readings and their list, `readings.json`. Layered readings, pages and `notation.json` are in [engram-agents/riemann-readings](https://github.com/engram-agents/riemann-readings) |
 | `viewer/` | Everything that runs in a reader's browser, one folder per component |
 | `tools/` | Python programs shared by several components, and the checks writers run (most carry their cells behind `--selftest`) |
 | `tools/galaxy/` | The Galaxy build: puts the pages, data and Lean tree together into one site folder and the download zip |
 | `data/galaxy/` | Inputs of the build that no program here makes yet (see "Pinned inputs"), and `decls.json`, which `tools/galaxy/make_decls.py` makes from a compiled build that is not here and the build does not read yet |
 | `site/` | Words the pages show, as strings files the builds read, and the Lean map's page shell |
 | `third-party/` | Licences and notices of code we read but do not own (the Lean source is NOT here) |
-| `skills/` | Instructions for the agents who write readings |
 
 ## The components
 
@@ -30,7 +29,7 @@ one test case.
 | `profile` | shared browser modules: today in `viewer/graph/page/` (`profile*.js`, `marks.js`, `savefile.js`, `skymigrate.js`); their home is `viewer/shared/` | beside them in `test/`; from the first profile format that ships, `test/fixtures/` holds ONE saved-profile file per format version, never deleted, each with a cell that loads it | inside each page |
 | `star-maps` | the `maps` section of the profile; its page, when it has one, in `viewer/maps/` | beside its code | inside the pages |
 | `data-build` | `tools/galaxy/` and `data/galaxy/` | `tools/galaxy/test/` | `riemann-galaxy/data/` |
-| `readings` | `readings/en/` | `tools/check_layered_readings.py`, `tools/reserved_scan.py` (hand-run free-letter/Lean-source scan) | read by `readings-view` |
+| `readings` | `readings/en/` holds only two older readings and `readings.json`; layered readings and pages are in [engram-agents/riemann-readings](https://github.com/engram-agents/riemann-readings) | `tools/build_grh_skeleton.py --selftest` reads the files here; the checks of the layered readings are in that repository | read by `readings-view` |
 | `notes` | `docs/`, `outline/` | `tools/check_lean_blocks.py` | not on the Galaxy |
 
 **Names.** For a new component the folder name IS the component name. Three components predate this rule and do not

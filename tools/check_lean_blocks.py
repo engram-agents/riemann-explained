@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Read-only checker for riemann-explained notes (Halley, 2026-11-22, with Kepler).
+This file has a second copy in `engram-agents/riemann-readings`; change both in one pass.
 
 For each note, every fenced ```lean block is tested against the source files the note's own
 "Files this note was written from" table lists (paths relative to the release's lean/src/).

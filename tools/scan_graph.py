@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """First pass of the proof map: one row per Lean file, one row per import edge, from the source text only.
+This file has a second copy in `engram-agents/riemann-readings`; change both in one pass.
 
 Nothing is compiled. Columns of files.tsv:
   module      dotted module name (path under SRC_ROOT)
