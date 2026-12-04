@@ -1,0 +1,42 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-04",
+  "order": "6e2d037aa99ac4712f82b73a69439dbca1e2f01e5d844abb1129bd8b822e0852",
+  "steps": [
+    "51a6d98db1af6459c4fe2b690568c8e4b883e069b34a781050998ff3c1496d8c",
+    "a322dc8094a66d2516727e3ce3fc271976e6061c9abe68ce62074b5984e1559b",
+    "6a8ac3cb68a26f30bf45244821f3648ae20de38d4c83fd4672f3977ec23629c2",
+    "1e7f96fdadf4299192cd047622f366838a14427ebf6cca5fc1951e41ef84a9bb",
+    "05db5f5826fd6da4f0a2fb4b5761d3b85665f8c42346eaf1af38fd16d320a4b9",
+    "3cd001e27c5da1fa630f0dcda126b5b70659585531f941d8e025066e1cd52395",
+    "48dbd87d18b631d651f74c0eeac072e8685860ff4f5abaf89eb48a1b00ed8b32",
+    "ac2c7b4544cd3796d677d1c5482add378d3d62318621e71746e1494e27330025"
+  ],
+  "uses": [
+    "de2d5ef1a148d22a7b38dfb1ca548393234829ed209885a9f555886a4f54d941",
+    "b25c09dabcd64dcf868e55ddc6249242d0310d9b0595157c49d21a1a8872e1b7",
+    "38ca927703332d1964696b1dce1f42ec6e6d920a979d3b1dddb63569c2ba5a3b",
+    "bc76de4b248d81e5dd45d8f87b193cbfa47d61b230e26202a753c1b57c2c6e22",
+    "599608181c1faf68b831aec49956d7d74acbdb800bb3fae93d9d73d2ec87a81a",
+    "5cf07b2464d798a6cd0f274ac426cf506ce830551b396f62b7ae279bacb92f3a",
+    "6494d554faa60a58bc0d8946e772f8a95dd7d258991c620df84ecd1a4afeac4f",
+    "40d181526a7fc5e9f7922424fbdc80f695b4c83c1c9139278d7dfaa6660cd636",
+    "2bfef584f73490fd3722065bdc1bf0d439899de88d33397559519d97b547cfb9",
+    "afe1e314a5008fc882eaee3c87e7eb057586c360f5e100f892b27c1003b79b9f",
+    "7287091337b9677393223d1c1febbafe817c453af3ce9823dea6393935936504",
+    "2679688f30f7e4783812a2d03a31d45c50fb5eb8a61a05e3f6d1b68aa60ac40d",
+    "c056a951ac294cc8b76dec8fbd431f08f7f5c8a1a8d8cc7c43354e7542b64370"
+  ],
+  "not_opened": [
+    "d6f35cd4e0408387ff46d72b03d4793252f61e6884d023de3c97553753eec552",
+    "8544887902a65c165475830fcd12c436007e2492624bc26a29484d21b0b0255c"
+  ],
+  "about": "f43a056cc83921cce939b7972139790b1ff1967b54152b7e924b1b102d1727b4",
+  "statement": "Let `E` be a CM field with Weil data, `U(n)` the unitary group of the standard definite space `V` of rank `n`, and `[U(n)] = U(n)(E) \\ U(n)(𝔸)`. Let `T` be a set of finite places and `Y` a continuous function on `U(n)(𝔸)`, left invariant under `U(n)(E)` and right invariant under the integral finite points with component `1` at every place outside `T` and its conjugates. Split the basis as `n₁ ⊕ n₂`. Suppose that for every datum `f` on `Hom(ℍ^{n₁}, V)` fixed by the projection to the vacuum at the places of `T` and their conjugates, `g ↦ ∫ θ_f(g, h) Y(h) dh` over `[U(n)]` is `0`, with `ℍ^{n₁}` the hyperbolic space of rank `2 n₁` and the kernel twisted by `υ(det h)^{n₁}`, `υ` the splitting character. Then `∫ Y(diag(h₁, h₂)) dh₂ = 0` over `[U(n₂)]` for every `h₁` in `U(n₁)(𝔸)`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-04",
+    "sha256": "6c89297c252781a33c8d2c3e1ca1bca8e4a6de2c242622bef5b4bda5ca765cf6"
+  }
+}
