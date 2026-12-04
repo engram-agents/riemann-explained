@@ -1,0 +1,32 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-04",
+  "order": "ea1de99f3c3aab0b528a4072dd1ae32fc6d5f95c452907843b6c7fdff54c67cf",
+  "steps": [
+    "ff5f04e158f5e377bc2a18aa55b65a6b915358f3d09412f521026906ce28a910",
+    "1d37f8b2e0a9aea25b03217ca37880a68771ee2b45c34f8b4bc7a259729ba7c2"
+  ],
+  "uses": [
+    "96531273d7af675c2ada1e29f34fb0e3be37101c4880f0d9dee2e74b46ed67e6",
+    "3a6b7798fee4c536ad61d8c2099d480c4ef0b357dc9c8a7b01642fa37273969d",
+    "dd795f837750933dd7f492b193bd31eed9380d07c31b704669b44595836f9770",
+    "ec0923fb21fadddf082ca2a0755a602de63d85156e7ed3d0e5239b677ba4d27f",
+    "65b6916ae3a207a5d246e76a49e784c10ef342c3672856144f16f0fabd20c53b",
+    "7c684da9daa18b454ad47e3a143172882858c4b1aff41e42af56b058ab3e66e4",
+    "818c6bffffa2cc15e2c8a6ba710a4716c060f92e692156e4e5e408d1615198d4",
+    "42dc65157c9fd6473209ee529562f749a20fff9c1d7fc109493eaa0b1545fe35",
+    "542d8999efe3aae1e3e4f67ca0be62eba4ac1bb30531dfb4245c66767cbf3405"
+  ],
+  "not_opened": [
+    "da544597cbd3c9c634a5f9cb9f0c700b7a0bd124cfaf3f52cf35e51e62732880",
+    "56576b582e324f5ddc250972dcc2e07e2d3cba578d4c2b93f3290c08ffa1960c"
+  ],
+  "about": "a01d7b4ced545a68d289bdf2a2308aefb203c1ee2d370f434a15160d8a377066",
+  "statement": "For the data `D`, with `m = D.m`, there are a constant `C` and, for each `m`-fold twist `ϑ`, a path datum `Ψ_ϑ` on the first path (edges `(z, 0, i) → (z, 0, i + 1)`, `i < m`, in both grids) with bound `c_ϑ^{2m}`, `c_ϑ` the edge-matrix count bound of `ϑ`: it depends only on the matrices of the path's edges, is fixed by admissible node families up to the edge characters, vanishes unless its vertical edges carry left-invertible matrices, and its values are sums of at most `c_ϑ^{2m}` roots of unity. For every `ϑ`, real point `g` of `U(Ỹ^0_0)`, conjugate form `y′` on `Y_m` and form `φ` on `Ỹ^m_0`, the diagonal period at `g` of `y′` and `φ`, moved down the first column by transposed lifts, `y′` at `ϑ` and `φ` at the trivial twist, is `C` times the grid period of `Ψ` at `g` on `(ϑ, y′, φ)`.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-04",
+    "sha256": "730bb4315cb3a108aa1b830af9cc8b47f6514e799d817f8eccc04e6ac8e164d6"
+  }
+}
