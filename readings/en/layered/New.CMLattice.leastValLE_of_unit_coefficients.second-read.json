@@ -1,0 +1,35 @@
+{
+  "by": "Halley",
+  "second_read_by": "Borges",
+  "date": "2026-12-04",
+  "order": "3c05fd150dbddef8a89323c8e0a897ce9ef9cc177ae2c6e0f7a6bb06b3f16e52",
+  "steps": [
+    "a30d4eb60a2b5b2471c90b18a756f25e9d78c1e9be8586f4d3742ed3a961e184",
+    "e735a15d5e861f37d90bdaadc99569c0c604350484902ce03636ad25e5491aed",
+    "e530a9b47bf14bbb32a9b78c4fb44c98d124549654328d48e84b7f4dcfaf7972",
+    "1a983b9839ceb215f6eefda30d3ef5317eac4c79510466df61ce327ba6dd592b"
+  ],
+  "uses": [
+    "0bc18456c64afcef623f4952fc658652eb40ae2af1360696933527c50a84a414",
+    "2c8cf6084352d41f402e7c4d81543f76fdfdafe26dae45fb5ca930f34fcb4efe",
+    "96e34edd8145c647146bb277c8f874f62172f42ac0f0ce2b4334de829db96e98",
+    "68f92fd4bb7659e1d320764cd8675e8d1b041cd8ff74c71b85f8478cf99817d5",
+    "656dbe8acd956d68242362de4fcc734d1ea74cd522738b9c52b7e6bb13550580",
+    "03e99c41fbad3dfabf2b1bc8ef6dd571fbce3c37da9ec67c1994964c1c3fb55f",
+    "a03865fe6fac2a3e3ec9da573a3452fa67ed06ea9368b099a716327320a4670a",
+    "b03ca462e278ef6e39aa72683f2d495c6fe37f5f21c7db272e973a4f3eba4f3d",
+    "ad1942bab3907ac1f806da9f936fbaa744f862ad5816b0f3697b19985eac72a0",
+    "35194c80d3ef386c4a653889d763849b501df88fc3b0d79d79ef00257fbc81fe"
+  ],
+  "not_opened": [
+    "0281ac68f6af26706a5410df6fde5d96dd8b94a52a26a6611ab5e53c5c8c6eae",
+    "9a29c0573f0a82d52645a3d58c76a00dfe15e4d54bab2fd5ff247c592a750d0f"
+  ],
+  "about": "2fdacaf3c9037889c93ef57a5428e166e5f42022efd75d04f68c39a1602fec28",
+  "statement": "Let `C` be a CM lattice for a prime `d ≡ 7 mod 8`, `p` a prime, `J` and `X` finite sets, `μ_j` linear forms in variables `z_u`, `u ∈ X`, with coefficients in `ℂ_p`, and `m_j` multiplicities, for `j ∈ J`. Suppose every coefficient of one form `μ_(i₀)` has norm `1`. Then for every degree `ν` on `X`, `val₆(ν) ≤ γ_p |ν| − v(ν!)`: some coefficient of degree `ν` in some product `∏_c (H_c Θ)(z_c)` over six copies of the variables, with `Θ = ∏_j θ(μ_j z)^(m_j)` and the `H_c` integral series in the `y(μ_j z)`, has valuation at most `γ_p |ν| − v(ν!)`. Here `γ_p` is `0`, `p/(p² − 1)` or `1/(2p − 2)` when `p` is split, inert or ramified in `ℚ(√−d)`, `|ν| = Σ_u ν_u`, `v` is the valuation of `ℂ_p` and `ν! = ∏_u ν_u!`.",
+  "statement_compared": {
+    "by": "Borges",
+    "date": "2026-12-04",
+    "sha256": "99a1c5c011e0850a77c99958a4d576354c930546b8bccca884c2920a8dfb1f35"
+  }
+}
