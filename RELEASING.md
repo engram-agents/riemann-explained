@@ -127,7 +127,7 @@ CI runs two small checks on every PR into `dev` (`.github/workflows/pr-checks.ym
 
 **On the release PR:**
 - The check fails when `Unreleased` is not empty.
-- The check fails when, for any reading in `readings/en/layered/`, the top-level `statement` field of its sidecar `<name>.second-read.json` is missing, not a string, blank after trimming, longer than 800 characters, or contains a line break. (The 25 existing statements run from 112 to 690 characters, median 278, measured 11-30; a statement is one paragraph of plain words, not one short line.)
+- The check fails when, for any reading at the readings-repo edition tag this release is built from (`readings/en/layered/` in engram-agents/riemann-readings), the top-level `statement` field of its sidecar `<name>.second-read.json` is missing, not a string, blank after trimming, longer than 800 characters, or contains a line break. (A statement is one paragraph of plain words, not one short line.)
 
   Missing statements are added in ordinary PRs before the release PR. The release PR only verifies them (step 2's "change nothing else" holds). Between releases, a data refresh may put a reading on the site without one, and its page then says `No plain-words statement yet.`
 - The check fails when the new top version does not follow the previous one by exactly one step: one MAJOR, one MINOR or one PATCH, with the lower parts reset to 0 (`0.4.2` may become `0.4.3`, `0.5.0` or `1.0.0`, nothing else). When there is no previous version, the only version allowed is `0.1.0`.

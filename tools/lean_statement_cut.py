@@ -3,7 +3,7 @@
 
 A declaration is given as text and the range the compiled index records for it. The cut says where its STATEMENT ends and its
 PROOF (or body) begins, by a text rule over the source, never by Lean's own parse. The host build of layered readings
-(`build_layered_readings.py`) hashes the statement part of a declaration, not the proof, so this rule decides what a second reader
+(`tools/build_layered_readings.py` in engram-agents/riemann-readings) hashes the statement part of a declaration, not the proof, so this rule decides what a second reader
 is said to have compared with.
 
 CONTRACT (cases are named by these tags; the self-test plants small made-up Lean text)

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""The text rule for reading Lean declarations: the regexes and `parse_decls`, shared by the tools that read them."""
+"""The text rule for reading Lean declarations: the regexes and `parse_decls`, shared by the tools that read them.
+This file has a second copy in `engram-agents/riemann-readings`; change both in one pass.
+"""
 
 import sys
 if sys.version_info[:2] < (3, 12):
