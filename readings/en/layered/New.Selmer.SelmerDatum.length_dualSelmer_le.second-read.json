@@ -1,0 +1,43 @@
+{
+  "by": "Borges",
+  "second_read_by": "Halley",
+  "date": "2026-12-04",
+  "order": "923a8a974c10b48746cda0b3c5e6c4e1f700fc392223e45bb83c1616a1cdcb02",
+  "steps": [
+    "c3b7fd7d242c329c02b3c9b60a1ed9eabf79e86c1a9e99bc709534707c0d4452",
+    "23b88f4c0c8d84ce6cb209e7bbb6490a68a7e76af04980518a627daee0f6f32d",
+    "8501a47f8930fd56c9a57f774bcb6e195f3282ccb5410eeeb118f5a012466843",
+    "7e797278efb0140e893b5a68f066666b0d4f0342c97fe6b221248786c1ec6f82",
+    "a9a8afdd8d17c5c2c6d7da8f18f8274366bdcd143c48bf06b9ce392649a328c0",
+    "5837479e7be8999280a77ff0a8aaace1f66d07f46cc57088528609329ccd2200"
+  ],
+  "uses": [
+    "24b0713ebd6816d8a726a9663ddb18aaf77614b1570f2ca1bb855c95aacabd5d",
+    "eea7d1693b92aff67d9d244d23ed68c9ca7953bef3fd17b818698177092b6081",
+    "41b144342da3224ba32c96a2c1948b99fa4399b14d21e73f7ce29411746e93c4",
+    "834f9cc476918b77ebbec569bb355154c25d802364211f653a33f22cf85fdad7",
+    "83eefd5c03ece234437322f325e982ecdc8a2657599677641856b463fa6f8902",
+    "aa55a2d29401fca809a59313bfd949b53446912a87334c8440dff764d98520a4",
+    "f37dd5279692be9456eacf556706304d2017de9449ce63ff7d439cbd841479d1",
+    "717475bafefef1cc9a2d934b98f7b7115e682d76510bdc703219d27a7f3d6714",
+    "5d810d3de4f5f421597585134dcb66097b1b36e8350496034dc9148fb8882bd2",
+    "b2b4d27d550c9b8c6fddd5a2eb18100f18e7ce3a7a8749fe66e78caaafc53b57",
+    "ebb37983dd4adc34e133de6e42283f1bb978fdb4e0586ee5a1eca038eaf61a66",
+    "a7fd2e19acc0e66af928e7d9ae995476d1173c011c55f6623f7bd114b0eda224",
+    "afdf16245ef63449d28f8ac2c68a863d35a994c794a2fbd0eb185841d4bc642a",
+    "f1a7a2bba3829221674ecf673c7a4e87a5a983baa01aea93437c7344e97c6b31",
+    "0c8b64faa03c4a4953eb6032491adf875e402bc9abb3d3d214aef6b6017c1982",
+    "ead62bdc664a2c2e434b1fff866b33c33d04da708f96faed8682fafa3a1513b7"
+  ],
+  "not_opened": [
+    "490f691427de2399a7cd55169a7216c707fd1185941dc2723dc6cb04c7151fc8",
+    "0dc42594b156f0c5d0e22ef8c54df4abf46946f1643d84996bb4f1b96869cb16"
+  ],
+  "about": "8eac760553423c39d322c189e76d5655b53d5243c60ae7add6c4946a8e96718a",
+  "statement": "Let T be a Selmer datum over the integers O of a finite extension of ℚ_ℓ, for a CM field E, a finite set S₀ of finite places and an element g₀, and i a datum index. Let Q be a set of tied primes for S₀, V, W and L with first prime P₀ and data ξ, where V_i(g) means g acts trivially on T modulo ℓ^μ, with μ < L, and q ∣ ℓ^μ. Suppose a member of T's tied Selmer group for Q modulo q has a value with a unit coordinate and, at every new auxiliary prime P for i, takes at P's Frobenius element φ and at φ^{-c} (the inverse of φ's complex conjugate) the values at its tame generator γ and γ^{-c} of a class with Q's ties that may also ramify at P and P̄. Then the dual Selmer group for any places A_v of ℚ̄ over the finite places v of E and finite set R of them has length at most the global term of T.",
+  "statement_compared": {
+    "by": "Halley",
+    "date": "2026-12-04",
+    "sha256": "b13f600de57a898278e68c6dd1a4b8fb00c7c2524b5baf7eb6b79d8e6fce81a7"
+  }
+}
