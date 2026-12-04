@@ -295,4 +295,13 @@ body:has(#graph-sheet:not([hidden])) { padding-bottom: var(--tray-h); }
 .graph-sheet-body .decl-math { margin: 12px 0 0; font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; }
 .decl-math p { margin: 0 0 8px; }
 .decl-math code { font-family: inherit; font-size: inherit; }
-.graph-sheet-body .lean-layer { margin: 14px 0 0; padding: 4px 0 0 10px; border-left: 3px solid var(--rule); }
+.graph-sheet-body .card > .lean-layer { margin: 14px 0 0; padding: 4px 0 0 10px; border-left: 3px solid var(--rule); }      /* the card's own layer only: the Lean-name spans and the Sources block inside a reading are layers too, drawn without a frame */
+.decl-reading-sources { margin: 10px 0 0; }
+.graph-sheet-body .decl-reading-sources-heading { margin: 0 0 4px; font-family: var(--sans); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.decl-reading-sources ul, .decl-reading-rests { margin: 4px 0 0; padding-left: 18px; }
+.decl-reading-sources li, .decl-reading-rests li { margin: 0 0 4px; font-size: 14px; overflow-wrap: anywhere; }
+.decl-reading-sources code { font-family: var(--mono); font-size: 13px; }
+.decl-reading-rests-foot { margin: 10px 0 0; }
+.graph-sheet-body .decl-reading-rests-toggle { display: block; margin: 0; padding: 4px 0; background: none; border: 0; font-family: var(--sans); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); text-align: left; cursor: pointer; }
+.decl-reading-rests-toggle::before { content: "\25B8  "; }
+.decl-reading-rests-toggle[aria-expanded="true"]::before { content: "\25BE  "; }

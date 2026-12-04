@@ -629,9 +629,9 @@ MATHS_WORDS = {"lean_sources_show": "Show the Lean sources", "lean_sources_hide"
                "key_lean_sources_text": "Made-up key sentence: nothing is deleted."}
 
 
-def maths_build():
+def maths_build(base=None):
     """(index, steps): statements_build plus `number` on every statement card and on its closed entry in the file step, `math` and `human` on the statements that have a row, and `notation` on the file step."""
-    index, steps = statements_build()
+    index, steps = (base or statements_build)()
     for sid, (num, math, human) in MATHS_ROWS.items():
         steps[sid]["card"]["number"] = num
         for c in steps["fx-stmt-file"]["children"]:
@@ -647,9 +647,9 @@ def maths_build():
 
 
 def mathsfirst_build():
-    """(index, steps): maths_build plus the eleven maths-first words (page B): the tree the surface is drawn from. `maths` itself holds the data keys and NONE of the words, so the pair
+    """(index, steps): maths_build over the sources sample (a reading with sources and rests_on on fx-thm-a) plus the eleven maths-first words (page B): the tree the surface is drawn from. `maths` itself holds the data keys and NONE of the words, so the pair
     case (maths against statements, byte-equal) still says what it says: keys alone draw nothing."""
-    index, steps = maths_build()
+    index, steps = maths_build(sources_build)      # the readings sample with sources and rests_on on fx-thm-a, then the maths keys and the words
     index["strings"].update(MATHS_WORDS)
     return index, steps
 

@@ -2,7 +2,8 @@
    and the foot '{n} parts' when the step has children. The title is the contract's `title` field and nothing else:
    the builder already resolved which line it is. Colour and frame come from the enumerated kind and state tables. */
 import { el, titleChildren } from "./dom.js";
-import { KIND_CLASS, STATE_CLASS, cueWordsOn, mathsWordsOn } from "./data.js";
+import { KIND_CLASS, STATE_CLASS, cueWordsOn, numberTag } from "./data.js";
+export { numberTag };      // the tag lives in data.js (a card with no title takes it as its title); the face and the callers import it from here as before
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -31,16 +32,6 @@ export function cueText(strings, readingCount, childCount) {
   return readingCount === 1 ? strings.count_reading_one : strings.count_reading_many.replace("{n}", () => String(readingCount));
 }
 
-/* THE NUMBER TAG (page B, Ariadne 40695 and 40713): `Theorem 2.1`, the template decl_number_tag with {kind} and {number} filled as TEXT. The kind word is the one the card's kind row already names
-   (cardWords: kind -> a strings key, the same word the sheet's status line uses, so it is the page's translated word); a kind with no such row falls back to the card's `role` as written, else to
-   nothing (the tag is then the number alone). null unless the maths-first words are on and the card carries a number. */
-export function numberTag(strings, cardWords, kind, role, number) {
-  if (!mathsWordsOn(strings) || typeof number !== "string" || number === "") return null;
-  const word = cardWords && typeof kind === "string" && own(cardWords, kind) && own(strings, cardWords[kind]) ? strings[cardWords[kind]] : (typeof role === "string" ? role : "");
-  const fills = { "{kind}": word, "{number}": number };      // ONE pass: a kind word or a role that itself holds `{number}` is never filled again
-  return strings.decl_number_tag.replace(/\{kind\}|\{number\}/g, (m) => fills[m]).trim();
-}
-
 /* makeRenderFace(strings, countWords, childCountWords, cardWords) -> renderFace(nodeSpec) -> Element, the engine's one-argument face function. */
 export function makeRenderFace(strings, countWords = {}, childCountWords = {}, cardWords = {}) {
   return function renderFace(spec) {
@@ -48,8 +39,9 @@ export function makeRenderFace(strings, countWords = {}, childCountWords = {}, c
     if (!d || !own(KIND_CLASS, d.kind) || !own(STATE_CLASS, d.state) || typeof d.title !== "string")
       throw new TypeError("a card without a drawable kind, state and title");
     const kids = [];
-    const tag = numberTag(strings, cardWords, d.kind, d.role, d.number);
-    if (tag !== null) kids.push(el("span", { class: "face-role" }, [tag]));      // the number tag takes the role line (maths-first words on, a numbered card)
+    const tag = d.unnamed === true ? null : numberTag(strings, cardWords, d.kind, d.role, d.number);      // an unnamed statement's title IS the tag: it is not said twice
+    if (d.unnamed === true) { /* no role line */ }
+    else if (tag !== null) kids.push(el("span", { class: "face-role" }, [tag]));      // the number tag takes the role line (maths-first words on, a numbered card)
     else if (typeof d.role === "string" && d.role !== "") kids.push(el("span", { class: "face-role" }, [d.role]));
     kids.push(el("div", { class: "face-title" }, titleChildren(d.title)));
     if (spec.childCount > 0) kids.push(el("div", { class: "face-foot" }, [footText(strings, countWords, d.childKind, spec.childCount, d.kind, childCountWords)]));
