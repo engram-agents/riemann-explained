@@ -2,16 +2,16 @@
   "by": "Borges",
   "second_read_by": "Halley",
   "date": "2026-12-04",
-  "order": "3de90930a9e71f1f019d6d953a95875672fdcd98e9a34065ccce7239f30587d1",
+  "order": "441b4fd90eade32312dad0fd8e984690e592595ead7be5ca4547319105723fa7",
   "steps": [
     "9ec53a1bbda52dc7f4cad0f3c2933e8c70a2fc540efadd9b8faffafd3e5e7fe5",
     "5d5e8e14aa91a66f2c11ea6d084bb70d97b92c6db8d79487bf5f695c97ea0b69",
     "87c2053bee8370d79fe16345055d0d60fe67ffd00e8f179a3625d78ca2cc20c3",
-    "34466848bd56d5ead87e737eedd1e37db6927606b893f24689006822efd99df5",
-    "e66b679d77b6a384f44a86a2666ea0a6e9c762a8db6c11e341a7f4ae7f92971c",
+    "7b652d8696b9687968a38e9476158c5b8ff0d5ba4b60b535d0b25d466bc3610c",
+    "b1634f33b93d92e7999d0c2f0c6d8cdc728903992856c84b007b6b20020e8d05",
     "bad9e258292c29975d6d9dc96546b34d63156d0b79a87c60836781dade4e150f",
     "f121de2c46f42bfabfb3bd376b6d2583f92ac9dc7a7ee4a8b139930a7321f9ab",
-    "1387ad740ac7aff194a7c1a8a4c7a108dc67d71f19d5e041a04a3c65eb4a6cb9"
+    "f8b0ce59754a0ca212864c8ca91062d177db22ca8bb39b5422019a61c80e850a"
   ],
   "uses": [
     "d857816efe3f70c6f0aec2c6c9ec6429fa54ec34c0dfc67d7b7f5f1e5159fb8e",
@@ -22,23 +22,23 @@
     "83d00927a92d08998d53e9b8d56151b7516537e8b73c3c1b0df5413350d3ef79",
     "1d3161355971b9379c89c22c1fc6edc50a6843115a09a6cacc3a0d5b46959bae",
     "8c73152d23d3ecc8319b6682066f36fce59cc8322ba216289ed0e0b9970d1ff9",
-    "8f79ea2ea377f99ca8aaa1e97627df2617392d33db47aadb2fe0d85062a05624",
+    "46d1785794c888f42fbe839b513af44887a082865a9cefe20b3edf0a1198d9c7",
     "b5d4a071e41375e3a0da228eb53e8c4201161401016c162e94596bbb95e963c4",
     "50c1fa7675fe89594b70e4ae6377e02be03e6e0c2476a285f5e7e526a9c4a19f",
     "3d9497f8453dca403f943885c44ca4573f3295a4ab1801dd34c208778b0861f6",
     "f517726bc0d01e02371af1dea13e30a535231112e9a9860aba44a5f1234df5ed",
     "a98f3248d1c312a7b9faf931a98a7481497b329c2da08189061bca4496d50f71",
     "d6b72502aabb0bcd19b784660e0d8894e34356ab61a179d74c14f6eeb4b54f6d",
-    "1c6d0a4594c1abc39ccddfda2d152e832bc1e9914b31f75692387af1f6481266",
-    "53889e3c6d75f8723628e0590b300bd8d230d0eeef13dc191ffe66c817f48c7e",
-    "44af3f5f5449eeaf0e4ed1468ff9330d38e566a11da61e8220ac788ed705a91d",
+    "4004c618810e4fe9a5077b5feb4466bf0f5dad855ccc80a166aa7cd25a450fc8",
+    "d1fc88970e39ca4245bfc59c757f0d34b0b70b4cd6b2d43b0026f1148060f0c7",
+    "99a43087b2cf238e49a272424db67ea966bfd7275e6d3ac6e21a8b5c81aaf055",
     "01e1aab97de40a68e41f0917bf73da653e86f451923b1284cc50f4b88cd44f2f"
   ],
   "not_opened": [
-    "e92f19f2c5f59bdb52c3fe210b8d9c1892cefd8b0a6f20bc66c31a9b5e1e684c",
+    "0f49564128a7344955cdcb9bb36aa512bcee3eac3490b546789be91ab34f38c8",
     "d5763e58a28c50e06935e60d8326f2ec0086f3c697b831a82a22bd8068e883a2"
   ],
-  "about": "ed565778e5dde370ceebe27527df6de07500cffeb99ad8a7d6c196643fefe51d",
+  "about": "9954a5ed2ef3aff1a2e24df75a13abbfaf60deba2994efb65bd4a3cfe7416001",
   "statement": "Let G₁ be the unitary group of the hermitian form J₁ made of ϱ hyperbolic planes, the standard positive form on k coordinates and one vector z of norm −1, and E the matrix with columns the frame e₁, …, e_ϱ, z. Let Ω be the open set of invertible (ϱ+1)×(ϱ+1) matrices Z whose inverse has last diagonal entry of modulus < 1, 𝗀(Z) = |det Z|² − |det Z₀|² with Z₀ the upper left ϱ×ϱ block, and γ_Z ∈ G₁ the section whose products of the frame with its image form Z. Let ds be Lebesgue measure on the unipotent part of the frame's fixer times the Haar probability measure on U(k). Then the image under g ↦ gE of the law of s γ_Z under π^k/(2^ϱ (k−1)!) · 𝗀(Z)^(k−1) dZ ds, Z ∈ Ω, is at most the fibre measure dY/dT of the Gram map Y ↦ T = Yᴴ J₁ Y over Eᴴ J₁ E, dT Lebesgue measure in T's real coordinates.",
   "statement_compared": {
     "by": "Halley",
