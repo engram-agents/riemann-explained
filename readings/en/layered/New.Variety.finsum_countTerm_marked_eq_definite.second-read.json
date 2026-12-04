@@ -1,7 +1,7 @@
 {
   "by": "Borges",
   "second_read_by": "Halley",
-  "date": "2026-12-02",
+  "date": "2026-12-04",
   "order": "5d8d62e4b8a251ad9e40e0c3463c688c86c0d272e5e7ff312b91e5b2804290f8",
   "steps": [
     "3e42581c4c8cb49bc6d6bba64c0ee8f3ccae758c313e1679ebc3158356a4e874"
@@ -22,11 +22,11 @@
     "6c1dbd0420e43a1e141f12d0d2385ee3bb7a289760d6d90f1906bc1f783cc0ff",
     "21c2e0bba6c7449f7d48fa3f622f40ea49f8a1e5b10272aadd5d5fcbb331af2e"
   ],
-  "about": "0695d47f58b4e69f2014ddd9dcea634894d84e32b5a14171097bde669f2b4176",
-  "statement": "Let E be a CM field with complex embeddings and a base place, n a finite index set with |n| odd, and 𝔑 a neat level in the integers of E. Let f in the Hecke algebra of level 𝔑 be regular (f(g⁻¹y⁻¹g) ≠ 0 with y ∈ GL_n(E), g finite-adelic, only if y has separable characteristic polynomial) and of cuspidal type (J, χ) at a finite place w₀ ≠ w̄₀: χ is a character of J ≤ GL_n(E_{w₀}), nontrivial on J ∩ (1 + π M_n (1 − π)) for every idempotent π ≠ 0, 1 over E_{w₀}, and in every representation f sends vectors of level 𝔑 to vectors on which J acts by χ through conjAtSplit w₀. Suppose that with weight 1 the marked terms and the definite terms are each nonzero on finitely many GL_n(E)-orbits of marked triples. Then for every weight ω the marked and the definite terms have equal sums over all orbits.",
+  "about": "70437f4f9642a21df821ac357ef8e9a735686770efce6782b34e6995f05c39bd",
+  "statement": "Let E be a CM field with complex embeddings and a base place, n a finite index set with |n| odd, 𝔑 a neat level in the integers of E, and f a regular element of the Hecke algebra of level 𝔑. Let w₀ ≠ w̄₀ be a finite place, J ≤ GL_n(E_{w₀}) and χ a character of J, with (J, χ) a cuspidal type and f of the type at w₀. For a weight ω and ε true or false, countTerm ε f ω C is the term of a class C (a GL_n(E)-orbit of marked triples). Suppose that for ε true and for ε false, with weight 1, the terms are nonzero on finitely many classes. Then for every weight ω the sums over all classes of countTerm true f ω and countTerm false f ω are equal. This is the marked and definite orbit sums, written through countTerm with one finiteness hypothesis for both counts.",
   "statement_compared": {
     "by": "Halley",
-    "date": "2026-12-02",
-    "sha256": "6732c71929beb158d4d9892e06e79217e762fa0c13ba90118b88896cbbc77808"
+    "date": "2026-12-04",
+    "sha256": "860148a116238809b90469788bf55660b2c4f72fa2dd81aa64c88fe2f12740d7"
   }
 }
