@@ -41,7 +41,7 @@ Every release has a release version. A release may change the program, the data,
 
 `CHANGELOG.md`, at the top of this repository:
 
-- An `## [Unreleased]` section always stays on top. **Every PR that changes what a visitor sees or can do adds one line there, inside `Unreleased`**. This covers the program (`viewer/`, `site/`) and the readings and data (`readings/`, the build tools). A layered reading is changed in `engram-agents/riemann-readings`; it reaches a visitor when the website's build moves to a new edition tag, and its line is added here for that release. Each line goes under `Added`, `Changed`, `Fixed`, `Removed` or `Security`.
+- An `## [Unreleased]` section always stays on top. **Every PR that changes what a visitor sees or can do adds one line there, inside `Unreleased`**. This covers the program (`viewer/`, `site/`) and the readings and data kept here (`readings/en/`, `data/`, the build tools). A layered reading is changed in `engram-agents/riemann-readings`; it reaches a visitor when the website's build moves to a new edition tag, and its line is added here for that release. Each line goes under `Added`, `Changed`, `Fixed`, `Removed` or `Security`.
 - A PR that changes nothing a visitor sees says so in its description, on a line starting `No changelog:` with the reason. The peer reviewer checks that the reason is true.
 - Lines are written for a visitor. They never name an internal file, a PR number or an agent.
 - A released version is a section `## [x.y.z] - YYYY-MM-DD`. Its date is the day it went live on the website (UTC). It starts with `### Highlights`: two or three plain sentences a first-time visitor understands. The detailed lines come after.
