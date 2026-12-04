@@ -6,7 +6,6 @@ This repository has no CI: the reviewer runs it (docs/LAYOUT.md, rule 3).
 """
 import hashlib
 import os
-import re
 import shutil
 import sys
 import tempfile
@@ -139,7 +138,6 @@ class Numbers(unittest.TestCase):
         make_sky.check_numbers({"stars": {"x": [0]}, "numbers": None})
 
 
-PROVENANCE = os.path.join(HERE, "..", "..", "data", "galaxy", "PROVENANCE.md")
 # The recorded build of the sky page: what make_sky.page() makes from explorer.html and the pinned pill. A change to the page changes these two values in the same PR, and the PR says why.
 #   117,960 bytes, 3d4c0b5d585ba5b36179aaffc470a28b19bf10c7bebfad28a865512b63a87587: the move (riemann-explained PR 409), equal to the website's own build at engram-agents/website dec59c2b.
 #   119,997 bytes, 3572993b678279622b72c3e9dbf61ca1ca0d5413e49caa68415c6ae27f367311: with the feedback links at the end of the Key panel (Feedback buttons v1.2), this value.
@@ -157,24 +155,8 @@ class Acceptance(unittest.TestCase):
         print("sky page: %d bytes, sha256 %s (recorded: %d bytes, %s)" % (got[1], got[0], BUILT_SKY_BYTES, BUILT_SKY_SHA256))
         self.assertEqual(got, (BUILT_SKY_SHA256, BUILT_SKY_BYTES))
 
-    def test_every_pinned_input_matches_its_provenance_line(self):
-        text = read(PROVENANCE)
-        rows = [r for r in text.splitlines() if r.startswith("| `")]
-        self.assertTrue(rows, "PROVENANCE.md names no file")
-        for row in rows:
-            name = re.match(r"\| `([^`]+)`", row).group(1)
-            line_sha = re.findall(r"`([0-9a-f]{64})`", row)
-            self.assertEqual(len(line_sha), 1, "%s: the line must carry exactly one sha256" % name)
-            with open(os.path.join(HERE, "..", "..", "data", "galaxy", name), "rb") as f:
-                have = hashlib.sha256(f.read()).hexdigest()
-            self.assertEqual(have, line_sha[0], "%s: the file has sha256 %s, its provenance line says %s" % (name, have, line_sha[0]))
 
-    def test_every_file_in_data_galaxy_has_a_provenance_line(self):
-        folder = os.path.join(HERE, "..", "..", "data", "galaxy")
-        named = {re.match(r"\| `([^`]+)`", r).group(1) for r in read(PROVENANCE).splitlines() if r.startswith("| `")}
-        files = {f for f in os.listdir(folder) if f != "PROVENANCE.md" and not f.startswith(".")}
-        self.assertEqual(files - named, set(), "a file in data/galaxy/ has no provenance line")
-        self.assertEqual(named - files, set(), "a provenance line names a file that is not in data/galaxy/")
+# data/galaxy is compared with its PROVENANCE.md by tools/galaxy/test/test_pins.py.
 
 
 if __name__ == "__main__":

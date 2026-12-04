@@ -52,6 +52,8 @@ def walk(folder, out):
                     files.add(name)
                 elif not stat.S_ISDIR(mode):
                     out.append("%s: not a regular file" % name)
+                elif not os.listdir(path):
+                    out.append("%s: an empty folder (no line can cover it)" % name)
     return files
 
 
@@ -83,6 +85,8 @@ def table_lines(text, out):
             digest = re.fullmatch("`(%s)`" % HEX, cells[3])
             if not digest:
                 out.append("%s: the sha256 of %s is not 64 lower-case hex digits in backticks: %r" % (at, name, cells[3]))
+            elif len(re.findall("`%s`" % HEX, line)) > 1:
+                out.append("%s: the line of %s carries more than one sha256" % (at, name))
             pins[name] = digest.group(1) if digest else None
     return pins
 
@@ -252,6 +256,13 @@ class Uncovered(Cells):
                 self.put(d, name, b"x\n")
                 self.assertEqual(problems(d), ["%s: no line in PROVENANCE.md" % name])
 
+    def test_an_empty_folder_is_refused(self):
+        for name in ("empty", ".hidden", "edges/empty", "sub/deeper"):
+            with self.subTest(name=name):
+                d = self.folder()
+                os.makedirs(os.path.join(d, name))
+                self.assertEqual(problems(d), ["%s: an empty folder (no line can cover it)" % name])
+
     def test_a_file_under_edges_with_no_entry_is_refused(self):
         for name in ("edges/d.txt", "edges/pins.json", "edges/sub/b.txt"):
             with self.subTest(name=name):
@@ -291,6 +302,13 @@ class BadTable(Cells):
                 self.table(d, "| `a.html` | what | who | %s |\n" % bad, ROW_E)
                 self.assertEqual(problems(d), ["PROVENANCE.md line 7: the sha256 of a.html is not 64 lower-case hex "
                                                "digits in backticks: %r" % bad])
+
+    def test_a_line_with_a_second_sha_in_another_cell_is_refused(self):
+        for second in (sha(A), ZEROS):
+            with self.subTest(second=second):
+                d = self.folder()
+                self.table(d, "| `a.html` | what | was `%s` | `%s` |\n" % (second, sha(A)), ROW_E)
+                self.assertEqual(problems(d), ["PROVENANCE.md line 7: the line of a.html carries more than one sha256"])
 
     def test_a_second_line_for_one_file_is_refused(self):
         for second in (ROW_A, row("a.html", ZEROS)):
