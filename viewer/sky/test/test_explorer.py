@@ -14,6 +14,7 @@ from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.environ.get("SKY_PAGE") or os.path.join(os.path.dirname(HERE), "explorer.html")
+MAKE_SKY = os.environ.get("SKY_MAKE") or os.path.join(os.path.dirname(HERE), "make_sky.py")      # the builder of the site's form of the page (a copy may be named here, to try a change to it)
 _TMP = tempfile.mkdtemp(prefix="sky-cells-"); atexit.register(shutil.rmtree, _TMP, ignore_errors=True)
 ROOT = os.path.join(_TMP, "site"); os.makedirs(os.path.join(ROOT, "test"))
 shutil.copy(PAGE, os.path.join(ROOT, "index.html"))
@@ -387,6 +388,46 @@ with sync_playwright() as pw:
         check(f"v7 pill {w}x{h}: the site pill sits under the hint and overlaps nothing in the header, the tools or the 'Find a name' box (seen on the live site 2026-11-30), and stays inside the window", bad == [], str(bad))
         fb = pq.page.query_selector(".xfind"); (pq.page.click("#intro button") if pq.page.query_selector("#intro") else None); pq.page.click(".xfind", timeout=4000) if fb else None
         check(f"v7 pill {w}x{h}: the 'Find a name' box exists and takes a click (it gets the focus)", fb is not None and pq.ev("document.activeElement && document.activeElement.classList.contains('xfind')"), str(fb)); pq.close()
+    # v7.9: the site's own pill, fixed at the top right of the BUILT page, may not lie over the header's words (seen on the live site and on a preview at 390 x 844)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("make_sky_under_test", MAKE_SKY); ms = importlib.util.module_from_spec(spec); spec.loader.exec_module(ms)
+    fb_dir = os.path.join(ROOT, "test", "fx5b"); shutil.rmtree(fb_dir, ignore_errors=True); os.makedirs(fb_dir); shutil.copy(os.path.join(fx, "stars.json"), fb_dir); shutil.copytree(os.path.join(fx, "edges64"), os.path.join(fb_dir, "edges"))
+    def slurp(path, **kw):
+        with open(path, encoding="utf-8", **kw) as f: return f.read()
+    try: built = ms.fill(slurp(PAGE), slurp(os.path.join(os.path.dirname(os.path.dirname(HERE)), "..", "data", "galaxy", "pill.html"), newline="")); built_err = None
+    except ms.Refused as e: built, built_err = "", str(e)[:160]
+    check("v7.9 pill: the built page can be made from the page under test (the builder's edits all find their targets)", built_err is None, str(built_err))
+    with open(os.path.join(fb_dir, "built.html"), "w", encoding="utf-8") as f: f.write(built or "<!doctype html>")
+    PILL_CLEAR_JS = """(() => { const R = (r) => [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], pill = document.querySelector('nav.atlaspill'); if (!pill) return ['no site pill']; const P = pill.getBoundingClientRect(), out = [], seen = []; const walker = document.createTreeWalker(document.querySelector('header'), NodeFilter.SHOW_TEXT); let n;
+      while ((n = walker.nextNode())) { if (!n.textContent.trim()) continue; seen.push(n.textContent.trim().length); const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) { if (r.width && r.height && !(r.right <= P.left || r.left >= P.right || r.bottom <= P.top || r.top >= P.bottom)) out.push(n.textContent.trim().slice(0, 24) + ' ' + R(r) + ' vs pill ' + R(P)); } }
+      if (P.right > innerWidth + 0.5 || P.left < -0.5) out.push('pill outside the window'); if (seen.length < (innerWidth <= 600 ? 1 : 2)) out.push('the header words are missing'); return out; })()"""
+    HINT_SIZES = ((600, 800), (600, 640), (540, 640), (412, 640), (401, 640), (400, 640), (390, 844), (375, 667), (360, 640), (320, 568), (601, 480), (601, 640), (768, 1024), (1024, 600), (1280, 600), (1280, 800))
+    for w, h in HINT_SIZES:
+        pb = Pg(p, "", w, h, path="test/fx5b/built.html"); bad = pb.ev(PILL_CLEAR_JS)
+        check(f"v7.9 pill {w}x{h}: on the built page no word of the header (the title and the hint) meets the site pill's box, and the pill stays inside the window", bad == [], str(bad))
+        shown = pb.ev("getComputedStyle(document.querySelector('header p')).display") != "none"      # 600 px and narrower: the subtitle is not shown (moved below the pill it lies on the sky's labels); the Key carries its sentence
+        key1 = pb.ev("(() => { const e = document.querySelector('#keypanel h2 + p.keyhint'); return e ? e.textContent : null; })()"); hint = pb.ev("document.querySelector('header p').textContent")
+        check(f"v7.9 hint {w}x{h}: the Key's first line is the subtitle's sentence, word for word", key1 == hint and key1 == "Drag to move, pinch or scroll to zoom, tap a cloud or a star.", str(key1) + " | " + str(hint))
+        if w <= 600: check(f"v7.9 hint {w}x{h}: at 600 px and narrower the subtitle is not shown (the Key carries it)", not shown, "shown")
+        else:
+            top = pb.ev("document.querySelector('header p').getBoundingClientRect().top")      # 601 px and wider: the subtitle stays where the page puts it, and the pill is not in its way
+            check(f"v7.9 pill {w}x{h}: the hint is shown where the page puts it", shown and abs(top - 33) < 1.5, str(top))
+    # v7.9 review fold (Luria's QA): the hint moved clear of the pill must not land on the labels the sky draws. The real star file, the first view, the built page: no word of the hint meets a label the sky drew in its last frame.
+    fr_dir = os.path.join(ROOT, "test", "fx5r"); shutil.rmtree(fr_dir, ignore_errors=True); os.makedirs(fr_dir)
+    gal = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "data", "galaxy")      # the repository's own star file
+    check("v7.9 labels: the real star file and the built page are there to be measured", bool(built) and os.path.exists(os.path.join(gal, "stars.json")) and os.path.isdir(os.path.join(gal, "edges")), gal)
+    if built and os.path.exists(os.path.join(gal, "stars.json")):
+        shutil.copy(os.path.join(gal, "stars.json"), fr_dir); shutil.copytree(os.path.join(gal, "edges"), os.path.join(fr_dir, "edges")); shutil.copy(os.path.join(fb_dir, "built.html"), fr_dir)
+        LABEL_SPY = """(() => { const c = CanvasRenderingContext2D.prototype, ft = c.fillText, cr = c.clearRect; window.__labels = [];
+          c.clearRect = function (...a) { if (this.canvas && this.canvas.id === 'fg') window.__labels = []; return cr.apply(this, a); };
+          c.fillText = function (txt, x, y, ...r) { if (this.canvas && this.canvas.id === 'fg') { const m = this.measureText(txt), s = parseFloat((/([0-9.]+)px/.exec(this.font) || [0, 12])[1]), d = this.canvas.width / innerWidth, al = this.textAlign, x0 = al === 'right' || al === 'end' ? x - m.width : al === 'center' ? x - m.width / 2 : x; window.__labels.push({ t: String(txt), b: [x0 / d, (y - s) / d, (x0 + m.width) / d, (y + s * 0.3) / d] }); } return ft.call(this, txt, x, y, ...r); }; })();"""
+        HINT_OVER_LABELS_JS = """(() => { const out = [], seen = []; const L = window.__labels || [], walker = document.createTreeWalker(document.querySelector('header p'), NodeFilter.SHOW_TEXT);
+          let n; while ((n = walker.nextNode())) { if (!n.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) { seen.push(1); for (const l of L) if (r.left < l.b[2] && r.right > l.b[0] && r.top < l.b[3] && r.bottom > l.b[1]) out.push(l.t); } }
+          return { labels: L.length, words: seen.length, over: [...new Set(out)] }; })()"""
+        WIDER = LABEL_SPY + " document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'header, header p, header h1 { font-family: Verdana, \\'DejaVu Sans\\', sans-serif !important; }'; document.head.appendChild(s); });"      # the header in a wider face (the Linux page font, DejaVu Sans, is wider than a Mac's): the hint wraps lower, as it did in Kepler's gate
+        for w, h, leg in [(w_, h_, "") for w_, h_ in HINT_SIZES] + [(w_, h_, " in a wider face") for w_, h_ in HINT_SIZES]:
+            pr = Pg(p, "", w, h, path="test/fx5r/built.html", pre=lambda ctx, page, spy=(WIDER if leg else LABEL_SPY): ctx.add_init_script(spy)); pr.settle(1500); got = pr.ev(HINT_OVER_LABELS_JS)
+            check(f"v7.9 labels {w}x{h}{leg}: on the built page with the real star file no word of the header (the title and the hint) is drawn over a label the sky draws in its first view", got["labels"] >= 3 and (got["words"] >= 1 or w <= 600) and not got["over"], str(got)); pr.close()
     pn = Pg(p, "sample=v3", 390, 844); check("v6 pill: the plain form has no pill", pn.ev("document.querySelectorAll('nav.sitepill').length") == 0, ""); pn.close()
     pg.ev("[...document.querySelectorAll('#xtray button')].find(b => b.textContent.trim() === 'Open this result').click()"); pg.settle(500)
     check("v6 open: the Open button goes to the star's own page (read.html#s<index>) and leaves no placeholder box", pg.page.url.endswith("read.html#s" + str(ks)) or pg.page.url.endswith("/read.html"), pg.page.url)

@@ -20,6 +20,12 @@ PILL = os.path.join(HERE, "..", "..", "data", "galaxy", "pill.html")
 # The sha256 of explorer.html. A new page means a new value here (the file and this value change in one PR).
 PAGE_SHA256 = "0117cb6510a3f7a1869e0e2dd561108ccfe2279425e37217b6cccf224012e6c7"
 WANTED_ADDRESS = "api/wanted"      # this release asks for nothing there, and the built page may not name it
+# The site's pill is fixed at 64 px from the top (its own CSS) and is 34 px high, so it ends at 98 px; at 600 px and narrower the page's subtitle wraps into that box and lies under it.
+# Moving the subtitle below the pill puts it over the sky, where the sky draws its labels (Luria's QA, 12-04, with the real star file). Ariadne's rulings (crossings 49489, 49578, 49831):
+# a width rule for a narrower range held only for today's star file, the font and tall screens (Kepler's sweep on Linux, DejaVu Sans: over a label across 401 to 600 px at 640 high), so at 600 px
+# and narrower the subtitle is not shown, and the Key carries the same sentence, word for word, as its first line at every width. From 601 px the subtitle stays where the page puts it (no pill in its way).
+HINT = "Drag to move, pinch or scroll to zoom, tap a cloud or a star."
+HEADER_CLEARS_PILL = "<style>@media (max-width:600px){header p{display:none}}#keypanel .keyhint{margin:0 0 8px}</style>\n"
 NUMBER = re.compile(r"[0-9]+(?:\.[0-9]+)*")
 
 
@@ -45,7 +51,8 @@ def edits(pill):
         # in the built folder index.html is the sky and Home is home.html
         ("intro about link", 'introAbout: "index.html"', 'introAbout: "home.html"'),
         ("nav home link", '["Home", "index.html"]', '["Home", "home.html"]'),
-        ("navigation pill", "</body>\n</html>\n", pill + "</body>\n</html>\n"),
+        ("key holds the hint", '<h2>Key</h2><ul id="keylist"></ul>', '<h2>Key</h2><p class="keyhint">' + HINT + '</p><ul id="keylist"></ul>'),
+        ("navigation pill", "</body>\n</html>\n", HEADER_CLEARS_PILL + pill + "</body>\n</html>\n"),
     ]
 
 
