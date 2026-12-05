@@ -400,17 +400,18 @@ with sync_playwright() as pw:
     with open(os.path.join(fb_dir, "built.html"), "w", encoding="utf-8") as f: f.write(built or "<!doctype html>")
     PILL_CLEAR_JS = """(() => { const R = (r) => [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], pill = document.querySelector('nav.atlaspill'); if (!pill) return ['no site pill']; const P = pill.getBoundingClientRect(), out = [], seen = []; const walker = document.createTreeWalker(document.querySelector('header'), NodeFilter.SHOW_TEXT); let n;
       while ((n = walker.nextNode())) { if (!n.textContent.trim()) continue; seen.push(n.textContent.trim().length); const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) { if (r.width && r.height && !(r.right <= P.left || r.left >= P.right || r.bottom <= P.top || r.top >= P.bottom)) out.push(n.textContent.trim().slice(0, 24) + ' ' + R(r) + ' vs pill ' + R(P)); } }
-      if (P.right > innerWidth + 0.5 || P.left < -0.5) out.push('pill outside the window'); if (seen.length < (innerWidth <= 400 ? 1 : 2)) out.push('the header words are missing'); return out; })()"""
-    for w, h in ((400, 640), (401, 640), (390, 844), (375, 667), (360, 640), (320, 568), (412, 915), (414, 896), (600, 800), (601, 800), (768, 1024), (1280, 800)):
+      if (P.right > innerWidth + 0.5 || P.left < -0.5) out.push('pill outside the window'); if (seen.length < (innerWidth <= 600 ? 1 : 2)) out.push('the header words are missing'); return out; })()"""
+    HINT_SIZES = ((600, 800), (600, 640), (540, 640), (412, 640), (401, 640), (400, 640), (390, 844), (375, 667), (360, 640), (320, 568), (601, 480), (601, 640), (768, 1024), (1024, 600), (1280, 600), (1280, 800))
+    for w, h in HINT_SIZES:
         pb = Pg(p, "", w, h, path="test/fx5b/built.html"); bad = pb.ev(PILL_CLEAR_JS)
         check(f"v7.9 pill {w}x{h}: on the built page no word of the header (the title and the hint) meets the site pill's box, and the pill stays inside the window", bad == [], str(bad))
-        shown = pb.ev("getComputedStyle(document.querySelector('header p')).display") != "none"      # 400 px and narrower: the subtitle is not shown (it would lie on the sky's labels); the Key carries its sentence
+        shown = pb.ev("getComputedStyle(document.querySelector('header p')).display") != "none"      # 600 px and narrower: the subtitle is not shown (moved below the pill it lies on the sky's labels); the Key carries its sentence
         key1 = pb.ev("(() => { const e = document.querySelector('#keypanel h2 + p.keyhint'); return e ? e.textContent : null; })()"); hint = pb.ev("document.querySelector('header p').textContent")
         check(f"v7.9 hint {w}x{h}: the Key's first line is the subtitle's sentence, word for word", key1 == hint and key1 == "Drag to move, pinch or scroll to zoom, tap a cloud or a star.", str(key1) + " | " + str(hint))
-        if w <= 400: check(f"v7.9 hint {w}x{h}: at 400 px and narrower the subtitle is not shown (the Key carries it)", not shown, "shown")
+        if w <= 600: check(f"v7.9 hint {w}x{h}: at 600 px and narrower the subtitle is not shown (the Key carries it)", not shown, "shown")
         else:
-            top = pb.ev("document.querySelector('header p').getBoundingClientRect().top")      # 401 to 600 px: the hint starts at least 6 px below the pill (98 + 6; more where the heading wraps); wider: it stays where
-            check(f"v7.9 pill {w}x{h}: the hint is shown and starts " + ("at least 6 px below the pill" if w <= 600 else "where the page puts it, the pill is not in its way"), shown and ((top >= 103.5) if w <= 600 else abs(top - 33) < 1.5), str(top))
+            top = pb.ev("document.querySelector('header p').getBoundingClientRect().top")      # 601 px and wider: the subtitle stays where the page puts it, and the pill is not in its way
+            check(f"v7.9 pill {w}x{h}: the hint is shown where the page puts it", shown and abs(top - 33) < 1.5, str(top))
     # v7.9 review fold (Luria's QA): the hint moved clear of the pill must not land on the labels the sky draws. The real star file, the first view, the built page: no word of the hint meets a label the sky drew in its last frame.
     fr_dir = os.path.join(ROOT, "test", "fx5r"); shutil.rmtree(fr_dir, ignore_errors=True); os.makedirs(fr_dir)
     gal = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "data", "galaxy")      # the repository's own star file
@@ -423,9 +424,10 @@ with sync_playwright() as pw:
         HINT_OVER_LABELS_JS = """(() => { const out = [], seen = []; const L = window.__labels || [], walker = document.createTreeWalker(document.querySelector('header p'), NodeFilter.SHOW_TEXT);
           let n; while ((n = walker.nextNode())) { if (!n.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) { seen.push(1); for (const l of L) if (r.left < l.b[2] && r.right > l.b[0] && r.top < l.b[3] && r.bottom > l.b[1]) out.push(l.t); } }
           return { labels: L.length, words: seen.length, over: [...new Set(out)] }; })()"""
-        for w, h in ((400, 640), (401, 640), (390, 844), (375, 667), (361, 640), (360, 640), (320, 568), (412, 915), (414, 896), (540, 720), (601, 800), (768, 1024), (1280, 800)):
-            pr = Pg(p, "", w, h, path="test/fx5r/built.html", pre=lambda ctx, page: ctx.add_init_script(LABEL_SPY)); pr.settle(1500); got = pr.ev(HINT_OVER_LABELS_JS)
-            check(f"v7.9 labels {w}x{h}: on the built page with the real star file no word of the header (the title and the hint) is drawn over a label the sky draws in its first view", got["labels"] >= 3 and (got["words"] >= 1 or w <= 400) and not got["over"], str(got)); pr.close()
+        WIDER = LABEL_SPY + " document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'header, header p, header h1 { font-family: Verdana, \\'DejaVu Sans\\', sans-serif !important; }'; document.head.appendChild(s); });"      # the header in a wider face (the Linux page font, DejaVu Sans, is wider than a Mac's): the hint wraps lower, as it did in Kepler's gate
+        for w, h, leg in [(w_, h_, "") for w_, h_ in HINT_SIZES] + [(w_, h_, " in a wider face") for w_, h_ in HINT_SIZES]:
+            pr = Pg(p, "", w, h, path="test/fx5r/built.html", pre=lambda ctx, page, spy=(WIDER if leg else LABEL_SPY): ctx.add_init_script(spy)); pr.settle(1500); got = pr.ev(HINT_OVER_LABELS_JS)
+            check(f"v7.9 labels {w}x{h}{leg}: on the built page with the real star file no word of the header (the title and the hint) is drawn over a label the sky draws in its first view", got["labels"] >= 3 and (got["words"] >= 1 or w <= 600) and not got["over"], str(got)); pr.close()
     pn = Pg(p, "sample=v3", 390, 844); check("v6 pill: the plain form has no pill", pn.ev("document.querySelectorAll('nav.sitepill').length") == 0, ""); pn.close()
     pg.ev("[...document.querySelectorAll('#xtray button')].find(b => b.textContent.trim() === 'Open this result').click()"); pg.settle(500)
     check("v6 open: the Open button goes to the star's own page (read.html#s<index>) and leaves no placeholder box", pg.page.url.endswith("read.html#s" + str(ks)) or pg.page.url.endswith("/read.html"), pg.page.url)

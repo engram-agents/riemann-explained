@@ -145,9 +145,10 @@ class Numbers(unittest.TestCase):
 #   117,960 bytes, 3d4c0b5d585ba5b36179aaffc470a28b19bf10c7bebfad28a865512b63a87587: the move (riemann-explained PR 409), equal to the website's own build at engram-agents/website dec59c2b.
 #   125,105 bytes, 2a2241bc0ca891d26883035e36a2236166ff2c8dd48d548f722d9b6604e7cc37: with the feedback links at the end of the Key panel (Feedback buttons v1.2), this value.
 #   126,391 bytes, f12c4df8171578bde2f99d3bc7199ecaeb79f84f5cf267619906d0061a18bb8d: with the rule that keeps the subtitle clear of the site's pill (v7.9, 67 bytes more than the build before it, 126,324); the earlier lines are older builds.
-#   126,557 bytes, feed91acb1aa0139a37be58f7bd36eeb98085ec9be9bbd322688425a2a510c89: the subtitle is not shown at 400 px and narrower and the Key holds its sentence as its first line (v7.9 QA fold, Ariadne 49489 and 49578; 166 bytes more).
-BUILT_SKY_SHA256 = "feed91acb1aa0139a37be58f7bd36eeb98085ec9be9bbd322688425a2a510c89"
-BUILT_SKY_BYTES = 126557
+#   126,557 bytes, feed91acb1aa0139a37be58f7bd36eeb98085ec9be9bbd322688425a2a510c89: (superseded before merge) the subtitle was not shown at 400 px and narrower, with the Key holding its sentence.
+#   126,506 bytes, 594e7d306f2d346d90e738311a2eb7ff962072c3bed6165ea8d900bb0ec1b26f: the subtitle is not shown at 600 px and narrower, and the Key holds its sentence as its first line (v7.9 QA fold, Ariadne 49489, 49578 and 49831).
+BUILT_SKY_SHA256 = "594e7d306f2d346d90e738311a2eb7ff962072c3bed6165ea8d900bb0ec1b26f"
+BUILT_SKY_BYTES = 126506
 
 
 class Acceptance(unittest.TestCase):
