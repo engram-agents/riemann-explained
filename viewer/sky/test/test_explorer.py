@@ -473,12 +473,14 @@ with sync_playwright() as pw:
         m = re_.search(r'<meta\s+' + attr + r'="' + re_.escape(key) + r'"\s+content="([^"]*)"', heads); return m.group(1).strip() if m else ""
     check("377 head: a non-empty description, og:title and og:description in the served head", all([meta("name", "description"), meta("property", "og:title"), meta("property", "og:description")]),
           str({k: meta(a, k) for a, k in (("name", "description"), ("property", "og:title"), ("property", "og:description"))}))
+    check("377 head: the served <head> says 'prototype' nowhere (any case), so no link preview can show it", "prototype" not in heads.lower(), re_.findall(r".{0,40}prototype.{0,40}", heads, re_.I)[:3])
     check("377 head: og:title is the served title", meta("property", "og:title") == (served.group(1) if served else None), meta("property", "og:title"))
-    SEATS = ("ariadne", "halley", "kepler", "borges", "luria", "clio", "zephyr", "mira", "aleph", "menard")
+    SEATS = ("ariadne", "halley", "kepler", "borges", "luria", "clio", "zephyr", "mira", "aleph", "menard", "sol", "lei")      # whole words: "sol" must not fire on "console"
+    seat_re = re_.compile(r"\b(" + "|".join(SEATS) + r")\b")
     comments = [c.lower() for c in re_.findall(r"<!--(.*?)-->", src377, re_.S)]
     check("377 source: the page holds no 'THROWAWAY' and no '(prototype)' (any case), and no HTML comment names an agent seat",
-          "throwaway" not in src377.lower() and "(prototype)" not in src377.lower() and not any(n in c for c in comments for n in SEATS),
-          str([n for c in comments for n in SEATS if n in c] + (["THROWAWAY"] if "throwaway" in src377.lower() else []) + (["(prototype)"] if "(prototype)" in src377.lower() else [])))
+          "throwaway" not in src377.lower() and "(prototype)" not in src377.lower() and not any(seat_re.search(c) for c in comments),
+          str([m.group(1) for c in comments for m in seat_re.finditer(c)] + (["THROWAWAY"] if "throwaway" in src377.lower() else []) + (["(prototype)"] if "(prototype)" in src377.lower() else [])))
     check("377 source: the made-up div is served empty (the script fills it)", re_.search(r'<div id="made"></div>', src377) is not None, (re_.search(r'<div id="made">[^<]*</div>', src377) or [""])[0])
     pt = Pg(p, "sample=v3&ops=%2BO11", 390, 844); pt.ev("window.__star.xp.setTray(1)"); k_ = pt.ev("window.__star.D.keys[0].star"); pt.ev(f"window.__star.xp.choose({k_})"); pt.settle(400)
     check("v7.4 card: with no mark the Mark button reads 'Mark…' and its name is 'Mark'", pt.ev("document.querySelector('.xmark').getAttribute('aria-label')") == "Mark" and pt.ev("document.querySelector('.xmark').selectedOptions[0].textContent") == "Mark…")
