@@ -871,6 +871,7 @@ with sync_playwright() as pw:
     check("v5 edges: a base64 block changed by one group of characters fails the sha256 check (an error line, not a wrong picture)", "does not match its sha256" in pg.ev("document.getElementById('xbody').innerText"), pg.ev("document.getElementById('xbody').innerText")[:200]); pg.close(); open(bad, "w").write(good)
     # the sample page (no data file) still shows its own warning, in the tray
     pg = Pg(p, "sample=v3", 390, 844); check("v5 banner: with made-up positions the warning stays where it can be seen", pg.ev("getComputedStyle(document.getElementById('made')).display") != "none", ""); pg.close()
+    pg = Pg(p, "sample=v3", 390, 844); check("377 sample: with made-up positions and no data file the warning says 'made-up positions'", pg.ev("document.getElementById('made').textContent") == "made-up positions", pg.ev("document.getElementById('made').textContent")); pg.close()
     # v7.10 feedback links (Feedback buttons v1.2): two links and one line at the end of the Key panel. The expected hrefs are Luria's fixture, one file for the website and the sky
     # (test/fixtures/feedback-hrefs.json; the PR names its sha256). Cell numbers are the spec's: 1 exact hrefs, 2 only the allowed keys, 3 nothing from the profile, 3a a copy from disk, 3b encoding, 5 new tab, 6 words.
     import urllib.parse as _up
