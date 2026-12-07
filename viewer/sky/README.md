@@ -6,6 +6,7 @@ hand except through a reviewed change that also changes the pin below.
 | File | What it is |
 |---|---|
 | `explorer.html` | The page. `const PUBLISHED = false;` is its one build switch. |
+| `DESIGN.md` | The design notes that were the page's top comment (the look, the address options), moved out of the page in issue 377 so they do not ship to readers. |
 | `make_sky.py` | Pins the page's sha256 (`PAGE_SHA256`), refuses another file, and makes the published form of it: nine edits, each refused unless its target is in the page exactly once, then the site's navigation pill (`data/galaxy/pill.html`, a pinned input) appended. |
 | `add_depth.py`, `add_read.py` | Set the star file's `depth`, and its `read` flag and first-visit `start` star, with their own refusals. They write a data file the page reads. |
 | `test_sky.py`, `test_add_depth.py`, `test_add_read.py` | Cells that need only `python3`: `python3 -I -B viewer/sky/test_sky.py -v`. They include the move's acceptance cell: the built sky page is byte for byte what the website builds today (sha256 and size printed). |

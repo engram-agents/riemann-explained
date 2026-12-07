@@ -147,8 +147,9 @@ class Numbers(unittest.TestCase):
 #   126,391 bytes, f12c4df8171578bde2f99d3bc7199ecaeb79f84f5cf267619906d0061a18bb8d: with the rule that keeps the subtitle clear of the site's pill (v7.9, 67 bytes more than the build before it, 126,324); the earlier lines are older builds.
 #   126,557 bytes, feed91acb1aa0139a37be58f7bd36eeb98085ec9be9bbd322688425a2a510c89: (superseded before merge) the subtitle was not shown at 400 px and narrower, with the Key holding its sentence.
 #   126,506 bytes, 594e7d306f2d346d90e738311a2eb7ff962072c3bed6165ea8d900bb0ec1b26f: the subtitle is not shown at 600 px and narrower, and the Key holds its sentence as its first line (v7.9 QA fold, Ariadne 49489, 49578 and 49831).
-BUILT_SKY_SHA256 = "594e7d306f2d346d90e738311a2eb7ff962072c3bed6165ea8d900bb0ec1b26f"
-BUILT_SKY_BYTES = 126506
+#   124,168 bytes, 500d555af1c0467cfe104ee1a2d972026845e703b16e6572d86b13c14c7c1bba: issue 377, this value: the title is the published one, a description and og head, the top comment moved to DESIGN.md, the made-up line served empty and no longer saying "prototype".
+BUILT_SKY_SHA256 = "500d555af1c0467cfe104ee1a2d972026845e703b16e6572d86b13c14c7c1bba"
+BUILT_SKY_BYTES = 124168
 
 
 class Acceptance(unittest.TestCase):
