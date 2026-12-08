@@ -474,6 +474,9 @@ with sync_playwright() as pw:
     check("377 head: a non-empty description, og:title and og:description in the served head", all([meta("name", "description"), meta("property", "og:title"), meta("property", "og:description")]),
           str({k: meta(a, k) for a, k in (("name", "description"), ("property", "og:title"), ("property", "og:description"))}))
     check("377 head: the served <head> says 'prototype' nowhere (any case), so no link preview can show it", "prototype" not in heads.lower(), re_.findall(r".{0,40}prototype.{0,40}", heads, re_.I)[:3])
+    ruled = "A reader's map of a Lean proof of the Riemann hypothesis: a star for every result, in clouds by part of the proof. Tap a star to see what it uses and what uses it."      # Ariadne's ruled words
+    check("377 head: the description is the ruled sentence, and og:description says the same", meta("name", "description") == ruled and meta("property", "og:description") == ruled,
+          str((meta("name", "description"), meta("property", "og:description"))))
     check("377 head: og:title is the served title", meta("property", "og:title") == (served.group(1) if served else None), meta("property", "og:title"))
     SEATS = ("ariadne", "halley", "kepler", "borges", "luria", "clio", "zephyr", "mira", "aleph", "menard", "sol", "lei")      # whole words: "sol" must not fire on "console"
     seat_re = re_.compile(r"\b(" + "|".join(SEATS) + r")\b")
