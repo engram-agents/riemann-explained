@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 # The site's navigation pill is the website's chrome. Here it is a pinned input (data/galaxy/PROVENANCE.md: who made it, from what, sha256).
 PILL = os.path.join(HERE, "..", "..", "data", "galaxy", "pill.html")
 # The sha256 of explorer.html. A new page means a new value here (the file and this value change in one PR).
-PAGE_SHA256 = "0117cb6510a3f7a1869e0e2dd561108ccfe2279425e37217b6cccf224012e6c7"
+PAGE_SHA256 = "e6801d17d2c369a364c572778cd5dd807c3141aacacde09badcd2beae6c4dd17"
 WANTED_ADDRESS = "api/wanted"      # this release asks for nothing there, and the built page may not name it
 # The site's pill is fixed at 64 px from the top (its own CSS) and is 34 px high, so it ends at 98 px; at 600 px and narrower the page's subtitle wraps into that box and lies under it.
 # Moving the subtitle below the pill puts it over the sky, where the sky draws its labels (Luria's QA, 12-04, with the real star file). Ariadne's rulings (crossings 49489, 49578, 49831):

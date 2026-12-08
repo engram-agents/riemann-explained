@@ -3,29 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The proof, from above (prototype)</title>
+<title>Sky · Riemann Proof Reader</title>
+<meta name="description" content="A reader's map of a Lean proof of the Riemann hypothesis: a star for every result, in clouds by part of the proof. Tap a star to see what it uses and what uses it.">
+<meta property="og:title" content="Sky · Riemann Proof Reader">
+<meta property="og:description" content="A reader's map of a Lean proof of the Riemann hypothesis: a star for every result, in clouds by part of the proof. Tap a star to see what it uses and what uses it.">
 <link rel="icon" href="data:,">
-<!--
-  THROWAWAY PROTOTYPE of the bird's-eye view of the proof as a star field: one self-contained page, our own code, no library.
-  Not part of the viewer and not through the gate. Made-up positions unless a data file is given:  index.html?data=stars.json
-
-  THE LOOK, v3 (Ariadne's look v1.2): anything star-shaped is a declaration (no decorative background dots); decoration varies all stars alike.
-    star colour = its kind (theorem #ffd166, lemma #7aa2ff, definition #5eead4, structure #c4a1ff, other #b9bfd0); the HUE belongs to the cloud only
-    size = log of how many results cite it (1.5 to 9 px) and brightness in four steps (40/60/80/100%) by the same number
-    filled disc = an argument, ring = a library result;  a white point in the centre (from 3 px up) = we have read it
-    four-point spikes (fixed screen size) + the name = the main result of a part, and the sun (the final theorem); a cloud = a pre-blurred density image of one part's stars
-    a constellation = a named result and its steps two levels down (at most 12 stars) with the true-use lines; shown only when selected or nearest the centre at box zoom
-    decoration only (all off with reduced motion): the haze, the cloud breathing, the +-5% twinkle of the 200 largest stars, the pulse along a constellation line
-    FALLBACK: a file without stars.kindname AND stars.cites gets v2's look (colour = part, size = uses, brightness = read) and v2's Key lines; the Key is paired with the look.
-
-  DATA SHAPE (arrays of one length N under `stars`; world coordinates roughly -1..1, y up):
-    { "parts":    [ { "name": "..." } ... ],                                            // one per cloud (any number)
-      "lib": 9, "notused": 8,                                                           // OPTIONAL: which clouds are the library and the names the final theorem does not use (absent: 9 and 8); hues go by index modulo the nine-hue palette
-      "stars":    { "x": [..], "y": [..], "kind": [..], "part": [..], "uses": [..], "read": [..], "kindname": [..], "cites": [..] },   // kind 0 argument, 1 library, 2 the final theorem; kindname 0 theorem 1 lemma 2 definition 3 structure 4 other
-      "keys":     [ { "star": i, "name": "..." } ... ],                                // the main result of each part that has one (eight in the real file)
-      "clusters": [ { "star": i, "name": "...", "members": [i..], "edges": [[a,b]..] } ... ] }        // a named result and its steps (<= 12 stars)
-    Samples without a file (prototype only):  ?sample=v3 (default, ten clouds)   ?sample=v2 (no kindname/cites)   ?sample=compact (24 clouds, lib 22 and notused 23 in the data)   ?sample=ring (as v3, the key stars in a tight ring round the sun, as in the real files)   ?sample=ringtight (the ring so tight that no free place is left for the sun's name)
--->
+<!-- Design notes, the look and the address options: viewer/sky/DESIGN.md in the riemann-explained repository. -->
 <style>
   :root { --bg:#070b1a; --fg:#e8ecff; --muted:#a3acd0; --chip:#10162d; --chip-b:#2b3560; --focus:#ffd479; }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow:hidden; overscroll-behavior:none; }
@@ -74,7 +57,7 @@
 </head>
 <body>
 <header><h1>The proof, from above</h1><p>Drag to move, pinch or scroll to zoom, tap a cloud or a star.</p></header>
-<div id="made">made-up positions (prototype)</div>
+<div id="made"></div>
 <div id="tools"><button id="keybtn" class="btn" type="button" aria-expanded="false" aria-controls="keypanel">Key</button><button id="fit" class="btn" type="button" aria-label="Show the whole sky">Whole sky</button></div>
 <section id="keypanel" role="region" aria-label="Key to the sky"><h2>Key</h2><ul id="keylist"></ul><div id="feedback"><p><a data-feedback="broken" target="_blank" rel="noopener noreferrer">Report a problem</a><a data-feedback="wish" target="_blank" rel="noopener noreferrer">Ask for something</a></p><p class="fbline">Opens a public issue on GitHub in a new tab. You need a GitHub account.</p></div><button id="keyclose" class="btn" type="button">Close</button></section>
 <div id="stage"><canvas id="bg" aria-hidden="true"></canvas><canvas id="gl" aria-hidden="true"></canvas>
@@ -772,9 +755,9 @@
   const CONFIG = PUBLISHED ? { edges: "edges", edgesB64: true, open: "read.html#s{i}", nav: true, title: "Sky · Riemann Proof Reader", wanted: "/api/wanted", intro: true, introRead: "read.html#s{i}", introAbout: "index.html" } : { edges: "", edgesB64: false, open: "", nav: false, title: "", wanted: "", intro: false, introRead: "", introAbout: "" };      // v5: where the edge files are (a folder beside the page); ?edges=URL overrides it; empty: no edge files, the page works without them. edgesB64: the files are kept as <name>.b64.txt (the page then asks for those first, so no request fails)
   async function load() {
     const q = PUBLISHED ? "stars.json" : new URLSearchParams(location.search).get("data"); let raw = null;
-    if (q) { try { const r = await fetch(q); if (!r.ok) throw new Error(r.status); raw = await r.json(); if (PUBLISHED) $("made").textContent = "prototype \u00b7 real positions from the built proof \u00b7 star names are drafts"; else $("made").hidden = true; }
+    if (q) { try { const r = await fetch(q); if (!r.ok) throw new Error(r.status); raw = await r.json(); if (PUBLISHED) $("made").textContent = "Real positions from the built proof; star names are working titles."; else $("made").hidden = true; }
              catch (e) { console.warn("data file failed, using made-up positions:", e); $("made").dataset.warn = "1"; if (PUBLISHED) $("made").textContent = "the data file did not load: MADE-UP positions and names"; } }
-    if (!raw) $("made").dataset.warn = "1"; const rawUse = raw || makeUp3(PUBLISHED ? "v3" : (new URLSearchParams(location.search).get("sample") || "v3")), dd = normalise(rawUse); dd.raw = rawUse; return dd;
+    if (!raw) { $("made").dataset.warn = "1"; if (!$("made").textContent) $("made").textContent = "made-up positions"; } const rawUse = raw || makeUp3(PUBLISHED ? "v3" : (new URLSearchParams(location.search).get("sample") || "v3")), dd = normalise(rawUse); dd.raw = rawUse; return dd;
   }
   /* the Key: its lines are paired with the look, so a file without kindname/cites (v2's look) never shows v3's lines, and the other way round */
   /* KEY_LAYOUT BEGIN (built from key-layout.txt by build_key.py; one string, not typed twice) */ const KEY_LAYOUT = ["Where a result sits is a choice we made: the direction round the centre says which part of the proof it belongs to, and the distance from the centre says how many steps of 'uses' it is from the final theorem.", "After that, a gentle pull moves each result a short way towards the results it uses and the results that use it, so close neighbours often depend on each other, but two results far apart can still be linked.", "Results from the repository's own library folder, which the proof uses, are drawn in the outer clouds."]; /* KEY_LAYOUT END */

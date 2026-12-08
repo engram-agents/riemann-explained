@@ -10,6 +10,7 @@ All changes to the Riemann Proof Reader that a visitor would notice, newest firs
 
 ### Changed
 
+- The sky's browser tab reads "Sky · Riemann Proof Reader", and its Key no longer calls the map a prototype: it says "Real positions from the built proof; star names are working titles." A link to the sky shared elsewhere now carries a title and a one-line description.
 - Some readings were revised. A mark on a step whose text changed is still saved but is no longer shown. A note on such a step is still listed on Home, but cannot yet be opened, edited or deleted there. A link to a step by its number may now open a rewritten step.
 
 ### Fixed

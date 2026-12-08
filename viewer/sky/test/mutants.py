@@ -184,6 +184,7 @@ M = [
  ('v7.13 search rows: the full Lean path comes back as a second line', 'res.forEach((r) => ul.appendChild(row(r.id, null)));', 'res.forEach((r) => ul.appendChild(row(r.id, r.repo !== r.name ? r.repo : null)));', 'v7.13 search rows'),
  ('v7.13 search rows: the title is the Lean path, not the display', 'const nm_ = mk("span", { class: "xname", text: nameOf(i) });', 'const nm_ = mk("span", { class: "xname", text: repoName(i) });', 'v7.13 search rows'),
  ('v7.13 search rows: the Lean path moves into the title line', 'res.forEach((r) => ul.appendChild(row(r.id, null)));', 'res.forEach((r) => ul.appendChild(row(r.id, r.repo)));', 'v7.13 search rows'),
+ ("377: the old prototype title is served again", "<title>Sky · Riemann Proof Reader</title>", "<title>The proof, from above (prototype)</title>", "377 title"),
 ]
 
 M = M[int(os.environ.get("MUT_FROM", "0")):int(os.environ.get("MUT_TO", str(len(M))))]

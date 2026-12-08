@@ -373,7 +373,7 @@ with sync_playwright() as pw:
     check("v5 edges: the page's own config key finds the edge files, kept as base64 text, and the sha256 check passes on the decoded bytes", pg.ev("window.__star.xp.Edges.status") == "ok" and "O5" in pg.ev("window.__star.xp.active"), pg.ev("window.__star.xp.Edges.status + ' ' + window.__star.xp.Edges.why"))
     pg.ev("window.__star.xp.choose(window.__star.D.keys[0].star)"); pg.settle(600)
     check("v5 edges: a use list is drawn from the base64 blocks", pg.ev("document.querySelectorAll('#xbody ul[data-list] li').length") > 0 and not pg.errs, "; ".join(pg.errs)[:200])
-    check("v5 banner: the draft line is one line in the Key, not a bar in the tray", pg.ev("getComputedStyle(document.getElementById('made')).display") == "none" and pg.ev("[...document.querySelectorAll('#keylist li')].some(l => l.dataset.xkey === 'draft' && /star names are drafts/.test(l.textContent))"), pg.ev("document.getElementById('made').textContent"))
+    check("v5 banner: the draft line is one line in the Key, not a bar in the tray", pg.ev("getComputedStyle(document.getElementById('made')).display") == "none" and pg.ev("[...document.querySelectorAll('#keylist li')].some(l => l.dataset.xkey === 'draft' && /star names are working titles/.test(l.textContent))"), pg.ev("document.getElementById('made').textContent"))
     # v6: the one-site form (Kepler's patched copy, folded in as configuration of the one source)
     ks = pg.ev("window.__star.D.keys[0].star")
     pg.ev("window.__star.xp.setTray(2)"); pg.settle(300)
@@ -456,6 +456,35 @@ with sync_playwright() as pw:
     pg = Pg(p, "", 390, 844, path="test/fx5d/pub.html"); pg.ev("window.__star.xp.choose(window.__star.D.keys[0].star)"); pg.settle(400)
     check("v6 display: a display list of the wrong length is ignored (the old names stay), never half used", "shown name" not in pg.ev("document.getElementById('xtray').innerText") and not pg.errs, "; ".join(pg.errs)[:200]); pg.close()
     pt = Pg(p, "", 390, 844, path="test/fx5/pub.html"); check("v7 title: the published page is 'Sky · Riemann Proof Reader' (shell words, section 1)", pt.ev("document.title") == "Sky · Riemann Proof Reader", pt.ev("document.title")); pt.close()
+    # 377 (the first screen of a shared link): what a link preview, a view-source and the Key show must not say "prototype"
+    import re as re_
+    src377 = open(PAGE, encoding="utf-8").read(); served = re_.search(r"<title>([^<]*)</title>", src377)
+    pt = Pg(p, "", 390, 844, path="test/fx5/pub.html"); after = pt.ev("document.title")
+    check("377 title: the served <title> equals the title the published page sets after load", bool(served) and served.group(1) == after, f"served {served.group(1) if served else None!r}, after load {after!r}")
+    pt.ev("document.getElementById('keybtn').click()"); pt.settle(300)
+    keyrows = pt.ev("[...document.querySelectorAll('#keylist li')].map((li) => li.textContent)"); seen = pt.ev("document.body.innerText")
+    check("377 Key: after the data loads, no Key row and no shown text says 'prototype'", not any("prototype" in r.lower() for r in keyrows) and "prototype" not in seen.lower(), str([r for r in keyrows if "prototype" in r.lower()])[:200])
+    check("377 Key: the draft row reads 'Real positions from the built proof; star names are working titles.'", "Real positions from the built proof; star names are working titles." in keyrows, str(keyrows)[:300]); pt.close()
+    fw = os.path.join(ROOT, "test", "fx5w"); shutil.rmtree(fw, ignore_errors=True); shutil.copytree(fx, fw); os.remove(os.path.join(fw, "stars.json"))
+    pt = Pg(p, "", 390, 844, path="test/fx5w/pub.html"); made = pt.ev("(() => { const m = document.getElementById('made'); return { warn: m.dataset.warn || '', text: m.textContent }; })()")
+    check("377 warning: with no data file the published page still says 'the data file did not load: MADE-UP positions and names'", made["warn"] == "1" and made["text"] == "the data file did not load: MADE-UP positions and names", str(made)); pt.close()
+    heads = re_.search(r"<head>(.*?)</head>", src377, re_.S); heads = heads.group(1) if heads else ""
+    def meta(attr, key):
+        m = re_.search(r'<meta\s+' + attr + r'="' + re_.escape(key) + r'"\s+content="([^"]*)"', heads); return m.group(1).strip() if m else ""
+    check("377 head: a non-empty description, og:title and og:description in the served head", all([meta("name", "description"), meta("property", "og:title"), meta("property", "og:description")]),
+          str({k: meta(a, k) for a, k in (("name", "description"), ("property", "og:title"), ("property", "og:description"))}))
+    check("377 head: the served <head> says 'prototype' nowhere (any case), so no link preview can show it", "prototype" not in heads.lower(), re_.findall(r".{0,40}prototype.{0,40}", heads, re_.I)[:3])
+    ruled = "A reader's map of a Lean proof of the Riemann hypothesis: a star for every result, in clouds by part of the proof. Tap a star to see what it uses and what uses it."      # Ariadne's ruled words
+    check("377 head: the description is the ruled sentence, and og:description says the same", meta("name", "description") == ruled and meta("property", "og:description") == ruled,
+          str((meta("name", "description"), meta("property", "og:description"))))
+    check("377 head: og:title is the served title", meta("property", "og:title") == (served.group(1) if served else None), meta("property", "og:title"))
+    SEATS = ("ariadne", "halley", "kepler", "borges", "luria", "clio", "zephyr", "mira", "aleph", "menard", "sol", "lei")      # whole words: "sol" must not fire on "console"
+    seat_re = re_.compile(r"\b(" + "|".join(SEATS) + r")\b")
+    comments = [c.lower() for c in re_.findall(r"<!--(.*?)-->", src377, re_.S)]
+    check("377 source: the page holds no 'THROWAWAY' and no '(prototype)' (any case), and no HTML comment names an agent seat",
+          "throwaway" not in src377.lower() and "(prototype)" not in src377.lower() and not any(seat_re.search(c) for c in comments),
+          str([m.group(1) for c in comments for m in seat_re.finditer(c)] + (["THROWAWAY"] if "throwaway" in src377.lower() else []) + (["(prototype)"] if "(prototype)" in src377.lower() else [])))
+    check("377 source: the made-up div is served empty (the script fills it)", re_.search(r'<div id="made"></div>', src377) is not None, (re_.search(r'<div id="made">[^<]*</div>', src377) or [""])[0])
     pt = Pg(p, "sample=v3&ops=%2BO11", 390, 844); pt.ev("window.__star.xp.setTray(1)"); k_ = pt.ev("window.__star.D.keys[0].star"); pt.ev(f"window.__star.xp.choose({k_})"); pt.settle(400)
     check("v7.4 card: with no mark the Mark button reads 'Mark…' and its name is 'Mark'", pt.ev("document.querySelector('.xmark').getAttribute('aria-label')") == "Mark" and pt.ev("document.querySelector('.xmark').selectedOptions[0].textContent") == "Mark…")
     got = {}
@@ -845,6 +874,7 @@ with sync_playwright() as pw:
     check("v5 edges: a base64 block changed by one group of characters fails the sha256 check (an error line, not a wrong picture)", "does not match its sha256" in pg.ev("document.getElementById('xbody').innerText"), pg.ev("document.getElementById('xbody').innerText")[:200]); pg.close(); open(bad, "w").write(good)
     # the sample page (no data file) still shows its own warning, in the tray
     pg = Pg(p, "sample=v3", 390, 844); check("v5 banner: with made-up positions the warning stays where it can be seen", pg.ev("getComputedStyle(document.getElementById('made')).display") != "none", ""); pg.close()
+    pg = Pg(p, "sample=v3", 390, 844); check("377 sample: with made-up positions and no data file the warning says 'made-up positions'", pg.ev("document.getElementById('made').textContent") == "made-up positions", pg.ev("document.getElementById('made').textContent")); pg.close()
     # v7.10 feedback links (Feedback buttons v1.2): two links and one line at the end of the Key panel. The expected hrefs are Luria's fixture, one file for the website and the sky
     # (test/fixtures/feedback-hrefs.json; the PR names its sha256). Cell numbers are the spec's: 1 exact hrefs, 2 only the allowed keys, 3 nothing from the profile, 3a a copy from disk, 3b encoding, 5 new tab, 6 words.
     import urllib.parse as _up
