@@ -897,9 +897,49 @@ with sync_playwright() as pw:
     check("feedback cell 1 (live): on the test server's own origin the two anchors carry the fixture's 'another origin' hrefs", sorted((k, h) for k, h, *_ in served) == sorted(here_c["links"].items()), str(served))
     check("feedback cell 5: each feedback anchor opens a new tab with no opener and no referrer", len(served) == 2 and all(t == "_blank" and "noopener" in r.split() and "noreferrer" in r.split() for _, _, t, r, _ in served), str(served))
     pg.page.click("#keybtn"); pg.settle(250)
+    # 377 C (Ariadne's ruling): the whole feedback block sits in one closed tray; the cells below read it open
+    pg.page.click("#feedback details.fbmail summary"); pg.settle(150)
     shown = pg.ev("(() => { const k = document.getElementById('keypanel'); const t = document.body.innerText; const n = (w) => t.split(w).length - 1; return { on: k.classList.contains('on'), a: n(%s), b: n(%s), line: n(%s), order: [...k.children].map((e) => e.id || e.tagName.toLowerCase()) }; })()" % (json.dumps(W["broken"]), json.dumps(W["wish"]), json.dumps(W["line"])))
     check("feedback cell 6: with the Key open, 'Report a problem', 'Ask for something' and the one line each appear exactly once", shown["on"] and (shown["a"], shown["b"], shown["line"]) == (1, 1, 1), str(shown))
     check("feedback placement: the block is the last thing in the Key panel before Close", shown["order"][-2:] == ["feedback", "keyclose"], str(shown["order"]))
+    # v7.14 feedback by email (website issue 150; website PR 160 wrote it in the website's copy of this page, riemann-explained 377 C brought it here): beside each GitHub link the
+    # words '(GitHub account required)' and an '(email)' link of the same kind, and one more line that names the address. The expected mailto is built HERE from the fixture's
+    # `mail` spec with Python's quote (safe=""), an encoder independent of the page's fbEnc; the address each case carries is read back out of that case's GitHub link.
+    import re as _re714
+    M = FB["mail"]; SKYCOMP = M["components"]["sky"]
+    def want_mail(kind, address, to, headings=None):
+        lab = M["anchor_labels"][kind]; hs = M["headings"][kind] if headings is None else headings
+        lines = [W["mail_body_notice"], "", f"{lab['component']}: {SKYCOMP}"] + ([f"{lab['address']}: {address}"] if "address" in lab else [])
+        if hs: lines.append("")
+        for h in hs: lines += [h, ""]
+        subj = M["subject"].format(site=M["site"], kind=M["kind_words"][kind], component=SKYCOMP)
+        return "mailto:" + to + "?subject=" + _up.quote(subj, safe="") + "&body=" + _up.quote("\r\n".join(lines), safe="")
+    def addr_of(case): return dict(_up.parse_qsl(_up.urlsplit(case["links"]["broken"]).query))["address"]
+    to = pg.ev("(() => { const s = document.querySelector('#keypanel [data-feedback-addr]'); return s ? s.textContent : null; })()") or ""
+    check("v7.14 email: the Key panel names one email address in plain text, a real-looking one and not the fixture's placeholder", _re714.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", to) is not None and to != M["placeholder_address"], repr(to))
+    for c in SKYC:
+        got = pg.ev("(window.__star.feedbackMails ? window.__star.feedbackMails(%s) : null)" % json.dumps(c["here"]))
+        for kind in ("broken", "wish"):
+            check(f"v7.14 email: {c['name']}: the '{kind}' mailto equals the one built from the fixture's spec", got is not None and got.get(kind) == want_mail(kind, addr_of(c), to), f"{(got or {}).get(kind)!r}\n != {want_mail(kind, addr_of(c), to)!r}")
+    bad = []
+    for hp in M["hostile_paths"]:
+        got = pg.ev("window.__star.feedbackMails ? window.__star.feedbackMails({origin: 'https://engram-agents.org', pathname: %s}) : null" % json.dumps(hp))
+        for kind in ("broken", "wish"):
+            h = (got or {}).get(kind, "")
+            head, _, query = h.partition("?"); parts = query.split("&")
+            subj = M["subject"].format(site=M["site"], kind=M["kind_words"][kind], component=SKYCOMP)
+            if head != "mailto:" + to or [x.split("=", 1)[0] for x in parts] != ["subject", "body"] or _up.unquote(parts[0][len("subject="):]) != subj or len(h) > M["max_href"]: bad.append((hp, kind, h[:160]))
+    check("v7.14 email: a hostile path (& cc= bcc= ? # a line break, + and %20) leaves each mailto with only subject and body, the subject the fixed words, the href within the bound", not bad, str(bad[:2]))
+    longp = "/riemann-galaxy/" + "a" * 1600
+    got = pg.ev("window.__star.feedbackMails ? window.__star.feedbackMails({origin: 'https://engram-agents.org', pathname: %s}) : null" % json.dumps(longp))
+    full = want_mail("broken", "https://engram-agents.org" + longp, to)
+    check("v7.14 email: over the bound (1800) the question headings go first and the notice and both anchor lines stay whole", len(full) > M["max_href"] and got is not None and got.get("broken") == want_mail("broken", "https://engram-agents.org" + longp, to, headings=[]), str(len((got or {}).get("broken", ""))))
+    mails = pg.ev("[...document.querySelectorAll('#keypanel a[data-feedback-mail]')].map((a) => [a.dataset.feedbackMail, a.getAttribute('href'), a.getAttribute('aria-label'), a.textContent])")
+    check("v7.14 email: the panel has two '(email)' links, 'broken' then 'wish', each with its spoken label, on the test server holding the 'another origin' mailtos", [m[0] for m in mails] == ["broken", "wish"] and all(m[3] == W["email"] and m[2] == W["mail_aria"][m[0]] and m[1] == want_mail(m[0], addr_of(here_c), to) for m in mails), str(mails))
+    seq = pg.ev("[...document.querySelectorAll('#feedback summary + p > a, #feedback summary + p')].length && (() => { const p = document.querySelector('#feedback summary + p'); return [...p.childNodes].map((n) => n.nodeType === 1 ? (n.dataset.feedback ? 'gh:' + n.dataset.feedback : n.dataset.feedbackMail ? 'mail:' + n.dataset.feedbackMail : n.tagName) : n.textContent.trim()).filter((x) => x); })()")
+    check("v7.14 email: in the links line each GitHub link is followed by '(GitHub account required)' and then its own email link, and the panel holds no other link", seq == ["gh:broken", W["github_suffix"], "mail:broken", "gh:wish", W["github_suffix"], "mail:wish"] and pg.ev("document.querySelectorAll('#keypanel a').length") == 4, str(seq))
+    tline = W["mail_line_before"] + to + W["mail_line_after"]
+    check("v7.14 email: with the Key open the address line is shown exactly once, in the fixture's words", pg.ev("document.body.innerText.split(%s).length - 1" % json.dumps(tline)) == 1, tline[:80])
     keys_ok = True; allowed_tpl = set(FB["forms"].keys()); bad = []
     for c in FB["cases"]:
         for h in c["links"].values():
@@ -936,6 +976,11 @@ with sync_playwright() as pw:
         check("feedback cell 3: the two hrefs exist and none holds a storage key name, a stored value, the address-bar hash or search, or a local address", len(got) == 2 and not leaks, str(leaks) + " " + blob[:300])
         keys3 = [[k for k, _ in _up.parse_qsl(_up.urlsplit(h).query)] for _, h in got]
         check("feedback cell 2 (live): the two live hrefs carry no key beyond template, component, address", len(keys3) == 2 and all(set(k) <= {"template", "component", "address"} for k in keys3), str(keys3))
+        gm = page.evaluate("[...document.querySelectorAll('#keypanel a[data-feedback-mail]')].map((a) => [a.dataset.feedbackMail, a.getAttribute('href')])")
+        to_d = page.evaluate("(() => { const s = document.querySelector('#keypanel [data-feedback-addr]'); return s ? s.textContent : ''; })()")
+        mblob = " ".join(h for _, h in gm); mlow = _up.unquote(mblob)
+        mleaks = [w for w in ["CANARY", "abc123def456", "#c5", "SEARCH", "sample=v3", "rdesk", "sky.marks", "sky.intro", "localhost", "127.0.0.1", "null", "file:"] if w in mblob or w in mlow]
+        check("v7.14 email (deployed): the two mailtos equal the ones built for 'Sky, deployed' and hold no storage key or value, no hash or search, no local address", [k for k, _ in gm] == ["broken", "wish"] and all(h == want_mail(k, addr_of(dep), to_d) for k, h in gm) and not mleaks, str(mleaks) + " " + mblob[:300])
     ctx.close()
     # v7.11 the Key as a legend (issue 472): each row is a drawn marker and a few words. The numbers that issue asks to measure again are checked here: rows, words, markers, the share of the screen, one tap to close.
     kp = Pg(p, "sample=v3", 390, 800); kp.page.click("#keybtn"); kp.settle(300)
@@ -946,6 +991,14 @@ with sync_playwright() as pw:
     shape = kp.ev("(() => { const k = document.getElementById('keypanel'), r = k.getBoundingClientRect(), d = k.querySelector('li.kmade details'); return { share: Math.round(r.height / innerHeight * 100), side: document.documentElement.scrollWidth - document.documentElement.clientWidth, markers: k.querySelectorAll('canvas, svg').length, tray: !!d && d.open === false && d.querySelectorAll('p').length === 3 && d.querySelector('summary').textContent === 'How this sky was made', trayInside: !!d }; })()")
     # with the lines row: 65% with a narrow system font (macOS), 68.5% with a wide one (DejaVu Sans on Linux, QA's run); before that row 68% and 71%. The limit is set above the wide case, well under the 78% it replaces
     check("Key legend: at 390 x 800 the Key is 72% of the screen or less (65% on a narrow system font, 68.5% on a wide one, with the lines row; it was 78%), no sideways scroll, at least 12 drawn markers (it had 0), and the three layout sentences sit in a tray that is closed", shape["share"] <= 72 and shape["side"] == 0 and shape["markers"] >= 12 and shape["tray"], str(shape))
+    # 377 C (Ariadne's ruling): the whole feedback block is one tray, closed when the Key opens, its summary naming both paths; one tap shows the two GitHub links with their
+    # '(GitHub account required)' words, the two '(email)' links, the public-issue line, and the address with its privacy notice, all inside the same tray
+    addr = kp.ev("document.querySelector('#keypanel [data-feedback-addr]').textContent")
+    mt = "(() => { const d = document.querySelector('#feedback details.fbmail'); if (!d) return null; const t = document.body.innerText; const n = (w) => t.split(w).length - 1; const vis = (a) => a.checkVisibility(); return { open: d.open, summary: d.querySelector('summary').textContent, links: [...document.querySelectorAll('#keypanel a')].filter(vis).length, inside: [...document.querySelectorAll('#keypanel a')].every((a) => d.contains(a)) && d.contains(document.querySelector('#keypanel [data-feedback-addr]')), suffix: n(%s), line: n(%s), addr: n(%s), notice: n(%s) }; })()" % (json.dumps(W["github_suffix"]), json.dumps(W["line"]), json.dumps(addr), json.dumps(W["mail_body_notice"]))
+    closed = kp.ev(mt)
+    kp.page.click("#feedback details.fbmail summary"); kp.settle(150); opened = kp.ev(mt); kp.page.click("#feedback details.fbmail summary"); kp.settle(150)
+    check("377 C feedback tray: closed when the Key opens, summary 'Send feedback (GitHub or email)', and while closed no feedback link, line, address or notice is shown", closed is not None and not closed["open"] and closed["summary"] == "Send feedback (GitHub or email)" and (closed["links"], closed["suffix"], closed["line"], closed["addr"], closed["notice"]) == (0, 0, 0, 0, 0), str(closed))
+    check("377 C feedback tray: one tap shows all four links, both '(GitHub account required)', the public-issue line, and the address with its privacy notice, every one inside the tray", opened is not None and opened["open"] and opened["inside"] and (opened["links"], opened["suffix"], opened["line"], opened["addr"], opened["notice"]) == (4, 2, 1, 1, 1), str(opened))
     mk = "(() => { const s = document.querySelector('#keypanel li.kmade summary'); return getComputedStyle(s, '::before').content; })()"
     shut = kp.ev(mk); kp.page.click("#keypanel li.kmade summary"); kp.settle(150); opened = kp.ev(mk); kp.page.click("#keypanel li.kmade summary"); kp.settle(150)
     check("Key legend: the closed tray shows a right-pointing marker, the open one a down-pointing marker, and a second tap closes it again", shut == '"▸"' and opened == '"▾"' and not kp.ev("document.querySelector('#keypanel li.kmade details').open"), str((shut, opened)))

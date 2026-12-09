@@ -29,7 +29,7 @@
   #keypanel { position:fixed; z-index:7; left:12px; right:12px; max-width:26rem; margin:0 auto; top:calc(62px + env(safe-area-inset-top, 0px)); max-height:calc(100dvh - 140px); overflow:auto; padding:12px 14px; border-radius:14px; border:1px solid var(--chip-b); background:rgba(16,22,45,.97); font-size:13px; display:none; }
   #keypanel .kmark { position:static; inset:auto; flex:none; display:block; border-radius:4px; } #keypanel .kmarks { display:flex; gap:3px; align-items:center; flex:none; width:80px; } #keypanel li.krow, #keypanel li.kxrow { align-items:center; flex-wrap:nowrap; margin-bottom:4px; min-height:28px; } #keypanel li.krow > span:not(.kmarks), #keypanel li.kxrow > span:not(.kmarks) { min-width:0; } #keypanel li.kmade { display:block; } #keypanel li.kmade summary { cursor:pointer; color:var(--muted); min-height:40px; display:flex; align-items:center; } #keypanel li.kmade summary::before { content:"\25B8"; margin-right:6px; } #keypanel li.kmade details[open] > summary::before { content:"\25BE"; } #keypanel li.kmade p { margin:6px 0 0; color:var(--muted); }
   #keypanel.on { display:block; } #keypanel h2 { margin:0 0 6px; font-size:14px; } #keypanel ul { margin:0 0 10px; padding:0; list-style:none; } #keypanel li { margin:0 0 7px; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
-  #feedback { margin:8px 0 10px; } #feedback p { margin:0 0 4px; } #feedback a { display:inline-block; min-height:40px; box-sizing:border-box; padding:11px 0; margin-right:18px; color:var(--fg); text-decoration:underline; } #feedback .fbline { color:var(--muted); font-size:12px; margin:0; }
+  #feedback { margin:8px 0 10px; } #feedback p { margin:0 0 4px; } #feedback a { display:inline-block; min-height:40px; box-sizing:border-box; padding:11px 0; margin-right:18px; color:var(--fg); text-decoration:underline; } #feedback .fbline { color:var(--muted); font-size:12px; margin:0; } #feedback details.fbmail summary { cursor:pointer; color:var(--muted); font-size:12px; min-height:40px; display:flex; align-items:center; } #feedback details.fbmail summary::before { content:"\25B8"; margin-right:6px; } #feedback details.fbmail[open] > summary::before { content:"\25BE"; }
   /* the explorer's tray: phone = one tray at the bottom with three heights; 1024 and wider = a side panel */
   #xtray { box-sizing:border-box; position:fixed; z-index:6; left:0; right:0; bottom:0; display:none; flex-direction:column; background:rgba(12,17,38,.97); border-top:1px solid var(--chip-b); border-radius:14px 14px 0 0; padding-bottom:env(safe-area-inset-bottom, 0px); }
   body.xp #xtray { display:flex; } body.xp #chips, body.xp #fit, body.xp #card { display:none; } body.xp #made:not([data-warn]) { display:none; } body.xp #made[data-warn] { position:static; padding:2px 12px 0; pointer-events:auto; }
@@ -59,7 +59,7 @@
 <header><h1>The proof, from above</h1><p>Drag to move, pinch or scroll to zoom, tap a cloud or a star.</p></header>
 <div id="made"></div>
 <div id="tools"><button id="keybtn" class="btn" type="button" aria-expanded="false" aria-controls="keypanel">Key</button><button id="fit" class="btn" type="button" aria-label="Show the whole sky">Whole sky</button></div>
-<section id="keypanel" role="region" aria-label="Key to the sky"><h2>Key</h2><ul id="keylist"></ul><div id="feedback"><p><a data-feedback="broken" target="_blank" rel="noopener noreferrer">Report a problem</a><a data-feedback="wish" target="_blank" rel="noopener noreferrer">Ask for something</a></p><p class="fbline">Opens a public issue on GitHub in a new tab. You need a GitHub account.</p></div><button id="keyclose" class="btn" type="button">Close</button></section>
+<section id="keypanel" role="region" aria-label="Key to the sky"><h2>Key</h2><ul id="keylist"></ul><div id="feedback"><details class="fbmail"><summary>Send feedback (GitHub or email)</summary><p><a data-feedback="broken" target="_blank" rel="noopener noreferrer">Report a problem</a> (GitHub account required) <a data-feedback-mail="broken" aria-label="Report a problem, by email">(email)</a><a data-feedback="wish" target="_blank" rel="noopener noreferrer">Ask for something</a> (GitHub account required) <a data-feedback-mail="wish" aria-label="Ask for something, by email">(email)</a></p><p class="fbline">The GitHub links open a public issue in a new tab. You need a GitHub account.</p><p class="fbline" data-feedback-line hidden>Or write to <span data-feedback-addr></span>. If your device has a mail program set up, the email link opens it with the page and the questions filled in. What you write is posted as a public issue on GitHub, without your name or email address. Please do not include personal details.</p></details></div><button id="keyclose" class="btn" type="button">Close</button></section>
 <div id="stage"><canvas id="bg" aria-hidden="true"></canvas><canvas id="gl" aria-hidden="true"></canvas>
   <canvas id="fg" role="img" aria-label="A sky of about twenty-four thousand stars, one for each result of the proof, in nine coloured clouds, one for each part. The buttons at the bottom fly to each part's major star."></canvas></div>
 <div id="card" role="status" aria-live="polite"><div id="cardtext"></div><button id="flyin" class="btn" type="button" hidden>Fly in</button></div>
@@ -819,7 +819,28 @@
     const address = live ? here.origin + here.pathname : FEEDBACK.disk;
     return { broken: FEEDBACK.base + "?" + fbQuery({ template: "1-broken.yml", component: FEEDBACK.component, address }), wish: FEEDBACK.base + "?" + fbQuery({ template: "4-wish.yml", component: FEEDBACK.component }) };
   }
+  // v7.14 feedback by email (website issue 150; written in the website's copy of this page by website PR 160, brought here by 377 C): beside each GitHub link a second link, "(email)", opens the reader's mail program with the page and the form's questions
+  // filled in. The subject holds only strings written here; the page address goes in the body. This copy must equal reader/feedback.js's feedbackMailto (a cell compares them),
+  // and FEEDBACK_EMAIL must equal that file's constant. Href length bound: 1800 characters (some mail programs cut a mailto at about 2000); over it the question headings go first
+  // and the two anchor lines are never cut.
+  const FEEDBACK_EMAIL = "sol.montaigne@engram-agent.org";
+  // The first line of every email body (website PR 160), equal to reader/feedback.js's FEEDBACK_MAIL_NOTICE; the fallback keeps it too.
+  const FEEDBACK_MAIL_NOTICE = "What you write is posted as a public issue on GitHub, without your name or email address. Please do not include personal details.";
+  function feedbackMails(here) {
+    const live = !!here && here.origin === FEEDBACK.site && typeof here.pathname === "string" && here.pathname.startsWith("/");
+    const address = live ? here.origin + here.pathname : FEEDBACK.disk;
+    const mail = (word, anchors, headings) => {
+      const href = (hs) => { const lines = [FEEDBACK_MAIL_NOTICE, "", ...anchors]; if (hs.length) lines.push(""); for (const h of hs) lines.push(h, ""); return "mailto:" + FEEDBACK_EMAIL + "?subject=" + fbEnc(FEEDBACK.site.replace(/^https:\/\//, "") + " feedback: " + word + " (" + FEEDBACK.component + ")") + "&body=" + fbEnc(lines.join("\r\n")); };
+      const full = href(headings);
+      return full.length <= 1800 ? full : href([]);
+    };
+    return {
+      broken: mail("problem", ["Where: " + FEEDBACK.component, "The page address: " + address], ["What you did, and what happened", "Browser and device (optional)"]),
+      wish: mail("wish", ["Where: " + FEEDBACK.component], ["What would help, and why"]),
+    };
+  }
   { const fb = feedbackLinks({ origin: location.origin, pathname: location.pathname }); for (const a of document.querySelectorAll("#feedback a[data-feedback]")) a.setAttribute("href", fb[a.dataset.feedback]); }
+  { const fm = feedbackMails({ origin: location.origin, pathname: location.pathname }); for (const a of document.querySelectorAll("#feedback a[data-feedback-mail]")) a.setAttribute("href", fm[a.dataset.feedbackMail]); for (const s of document.querySelectorAll("#feedback [data-feedback-addr]")) { s.textContent = FEEDBACK_EMAIL; const line = s.closest("[data-feedback-line]"); if (line) line.removeAttribute("hidden"); } }
   const setKey = (on) => { $("keypanel").classList.toggle("on", on); $("keybtn").setAttribute("aria-expanded", String(on)); };
   $("keybtn").addEventListener("click", () => setKey(!$("keypanel").classList.contains("on"))); $("keyclose").addEventListener("click", () => setKey(false));
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") setKey(false); });
@@ -832,7 +853,7 @@
       const dot = document.createElement("i"); dot.style.color = partHex(pi); b.appendChild(dot); b.appendChild(document.createTextNode(k.name));
       b.addEventListener("click", () => { cardPart = -1; sel = k.star; selCluster = -1; starCard(k.star); flightToStar(k.star); needDraw = true; }); chipsEl.appendChild(b); });
     const keyTexts = buildKey(); fg.setAttribute("aria-label", `A sky of ${d.N.toLocaleString("en")} stars, one for each result of the proof, in ${d.parts.filter((p) => p.n).length} coloured clouds. ${V3 ? "Stars with four rays are the main result of a part. " : ""}The buttons at the bottom fly to each part's major star.`);
-    window.__star = { feedbackLinks, joinFacts, pulseDot, markRing, markBrackets, select, cam, flyTo, D, pick: pickAny, cloudAt, get stars() { return nStars; }, get shown() { return fg._shown; }, get z() { return cam.k / baseK; }, get mode() { return V3 ? "v3" : "v2"; }, keyLines: keyTexts, get marks() { return marks; }, get labels() { return labels; }, get exposure() { return { n: inView, t: lift, target: exposureTarget(inView), steps: BRIGHT.map((B) => liftOf(B, lift)) }; }, get special() { return { lib: LIBI, notused: NOTI }; }, partHex };
+    window.__star = { feedbackLinks, feedbackMails, joinFacts, pulseDot, markRing, markBrackets, select, cam, flyTo, D, pick: pickAny, cloudAt, get stars() { return nStars; }, get shown() { return fg._shown; }, get z() { return cam.k / baseK; }, get mode() { return V3 ? "v3" : "v2"; }, keyLines: keyTexts, get marks() { return marks; }, get labels() { return labels; }, get exposure() { return { n: inView, t: lift, target: exposureTarget(inView), steps: BRIGHT.map((B) => liftOf(B, lift)) }; }, get special() { return { lib: LIBI, notused: NOTI }; }, partHex };
     requestAnimationFrame(frame);
     startExplorer(d, d.raw).then(() => { window.__star.xp = xpApi; arrive(); showIntro(); });
     if (CONFIG.nav) {      // v6, one-site form: the three links that lead out of the sky
