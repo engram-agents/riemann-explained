@@ -1,13 +1,25 @@
 {
- "about": "Expected feedback links (feedback buttons v1.1, Ariadne's spec, Office thing c53b14f5). The same file is used by the website cells and by Clio's sky cells. Do not edit a string here without changing the spec.",
+ "about": "Expected feedback links (feedback buttons v1.1, Ariadne's spec, Office thing c53b14f5). The same file is used by the website cells and by Clio's sky cells. Do not edit a string here without changing the spec. Feedback email v1 (website issue 150): the reading form lives in riemann-readings, and every feedback point has a second, email choice.",
  "site_origin": "https://engram-agents.org",
  "base": "https://github.com/engram-agents/riemann-explained/issues/new",
  "copy_text": "a downloaded copy",
  "forms_pinned_from": {
-  "repo": "engram-agents/riemann-explained",
-  "commit": "2d3b08e92fb47c3fece7969185f5db3921b7d4e1",
+  "pins": {
+   "1-broken.yml": {
+    "repo": "engram-agents/riemann-explained",
+    "commit": "2d3b08e92fb47c3fece7969185f5db3921b7d4e1"
+   },
+   "2-reading.yml": {
+    "repo": "engram-agents/riemann-readings",
+    "commit": "ca055ebacceb6f5c966f387874f258bb8d75036d"
+   },
+   "4-wish.yml": {
+    "repo": "engram-agents/riemann-explained",
+    "commit": "2d3b08e92fb47c3fece7969185f5db3921b7d4e1"
+   }
+  },
   "path": ".github/ISSUE_TEMPLATE/",
-  "note": "ids and dropdown option texts copied by hand from the four form files at this commit; the sha256 below is of the canonical JSON of `forms` (keys sorted, no spaces). A cell in riemann-explained is to fail when a form changes without this copy changing.",
+  "note": "ids and dropdown option texts copied by hand from the three form files, each at the commit named for it in `pins` (the reading form moved to riemann-readings, PR 237 merge commit); the sha256 below is of the canonical JSON of `forms` (keys sorted, no spaces). A cell in riemann-explained is to fail when a form changes without this copy changing.",
   "forms_sha256": "0a250c40da1cf067a8445e27cf752c1af550144efa28b692dc4769bb7a48efb8",
   "definition": {
    "files": [
@@ -18,7 +30,7 @@
    "per_file": "{title: the yml top-level `name`, fields: {<id>: {type: <body item type>, options: [<attributes.options in file order>] only when type is dropdown}}}; body items of type markdown are skipped; no labels, descriptions or validations are kept; 3-note.yml and config.yml are not part of the copy",
    "outer": "{<file name>: <per_file>} for the three files",
    "canonical_json": "json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False), encoded UTF-8; sha256 hex of that",
-   "reference_script": "tools/galaxy/fixtures/rebuild-forms.py (run in a riemann-explained clone, prints the hash for the pinned commit; measured equal to forms_sha256)"
+   "reference_script": "tools/galaxy/fixtures/rebuild-forms.py <riemann-explained clone> <riemann-readings clone> (reads each form from the repo and commit named for it in `pins`, prints the hash; measured equal to forms_sha256)"
   }
  },
  "forms": {
@@ -93,7 +105,17 @@
   "broken": "Report a problem",
   "wish": "Ask for something",
   "reading": "This reading is wrong or unclear",
-  "line": "Opens a public issue on GitHub in a new tab. You need a GitHub account."
+  "line": "The GitHub links open a public issue in a new tab. You need a GitHub account.",
+  "github_suffix": "(GitHub account required)",
+  "email": "(email)",
+  "mail_line_before": "Or write to ",
+  "mail_line_after": ". If your device has a mail program set up, the email link opens it with the page and the questions filled in. What you write is posted as a public issue on GitHub, without your name or email address. Please do not include personal details.",
+  "mail_body_notice": "What you write is posted as a public issue on GitHub, without your name or email address. Please do not include personal details.",
+  "mail_aria": {
+   "broken": "Report a problem, by email",
+   "wish": "Ask for something, by email",
+   "reading": "Say this reading is wrong or unclear, by email"
+  }
  },
  "cases": [
   {
@@ -120,8 +142,8 @@
     "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=A%20reading"
    },
    "readings": {
-    "c1": "https://github.com/engram-agents/riemann-explained/issues/new?template=2-reading.yml&reading=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fread%23c1",
-    "c24": "https://github.com/engram-agents/riemann-explained/issues/new?template=2-reading.yml&reading=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fread%23c24"
+    "c1": "https://github.com/engram-agents/riemann-readings/issues/new?template=2-reading.yml&reading=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fread%23c1",
+    "c24": "https://github.com/engram-agents/riemann-readings/issues/new?template=2-reading.yml&reading=https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fread%23c24"
    }
   },
   {
@@ -148,7 +170,7 @@
     "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=A%20reading"
    },
    "readings": {
-    "c1": "https://github.com/engram-agents/riemann-explained/issues/new?template=2-reading.yml&reading=a%20downloaded%20copy%23c1"
+    "c1": "https://github.com/engram-agents/riemann-readings/issues/new?template=2-reading.yml&reading=a%20downloaded%20copy%23c1"
    }
   },
   {
@@ -223,5 +245,85 @@
     "wish": "https://github.com/engram-agents/riemann-explained/issues/new?template=4-wish.yml&component=The%20sky%20%28the%20map%20of%20stars%29"
    }
   }
- ]
+ ],
+ "reading_base": "https://github.com/engram-agents/riemann-readings/issues/new",
+ "mail": {
+  "note": "Email choice at every feedback point. The subject is built from code-controlled strings only (site address, kind word, component); anything read off the page goes in the body. Each value is percent-encoded with encodeURIComponent, never URLSearchParams (a space is %20, never +). Lines of the body end \\r\\n (RFC 6068). The expected strings in `cases` were made by an independent encoder (Python urllib.parse.quote), not by the page's code; {ADDR} stands for FEEDBACK_EMAIL. The body starts with words.mail_body_notice and a blank line (website PR 160: every email body says first that what is written is posted as a public issue).",
+  "placeholder_address": "address-not-named@placeholder.invalid",
+  "max_href": 1800,
+  "site": "engram-agents.org",
+  "kind_words": {
+   "broken": "problem",
+   "wish": "wish",
+   "reading": "reading"
+  },
+  "subject": "{site} feedback: {kind} ({component})",
+  "anchor_labels": {
+   "broken": {
+    "component": "Where",
+    "address": "The page address"
+   },
+   "wish": {
+    "component": "Where"
+   },
+   "reading": {
+    "reading": "Which reading"
+   }
+  },
+  "headings": {
+   "broken": [
+    "What you did, and what happened",
+    "Browser and device (optional)"
+   ],
+   "wish": [
+    "What would help, and why"
+   ],
+   "reading": [
+    "Which step (optional)",
+    "What is the matter",
+    "What it says, and what you think is right"
+   ]
+  },
+  "components": {
+   "home": "Home",
+   "read": "A reading",
+   "sky": "The sky (the map of stars)"
+  },
+  "hostile_paths": [
+   "/riemann-galaxy/a b&cc=x@y.z&bcc=x@y.z?subject=evil#frag",
+   "/riemann-galaxy/line\nbreak&to=x@y.z",
+   "/riemann-galaxy/a+b%20c&body=evil"
+  ],
+  "cases": [
+   {
+    "name": "Home, deployed, problem",
+    "case": "Home, deployed",
+    "kind": "broken",
+    "page": "home",
+    "mailto": "mailto:{ADDR}?subject=engram-agents.org%20feedback%3A%20problem%20%28Home%29&body=What%20you%20write%20is%20posted%20as%20a%20public%20issue%20on%20GitHub%2C%20without%20your%20name%20or%20email%20address.%20Please%20do%20not%20include%20personal%20details.%0D%0A%0D%0AWhere%3A%20Home%0D%0AThe%20page%20address%3A%20https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fhome%0D%0A%0D%0AWhat%20you%20did%2C%20and%20what%20happened%0D%0A%0D%0ABrowser%20and%20device%20%28optional%29%0D%0A"
+   },
+   {
+    "name": "Home, deployed, wish",
+    "case": "Home, deployed",
+    "kind": "wish",
+    "page": "home",
+    "mailto": "mailto:{ADDR}?subject=engram-agents.org%20feedback%3A%20wish%20%28Home%29&body=What%20you%20write%20is%20posted%20as%20a%20public%20issue%20on%20GitHub%2C%20without%20your%20name%20or%20email%20address.%20Please%20do%20not%20include%20personal%20details.%0D%0A%0D%0AWhere%3A%20Home%0D%0A%0D%0AWhat%20would%20help%2C%20and%20why%0D%0A"
+   },
+   {
+    "name": "readings view, deployed, reading c24",
+    "case": "readings view, deployed",
+    "kind": "reading",
+    "page": "read",
+    "cid": "c24",
+    "mailto": "mailto:{ADDR}?subject=engram-agents.org%20feedback%3A%20reading%20%28A%20reading%29&body=What%20you%20write%20is%20posted%20as%20a%20public%20issue%20on%20GitHub%2C%20without%20your%20name%20or%20email%20address.%20Please%20do%20not%20include%20personal%20details.%0D%0A%0D%0AWhich%20reading%3A%20https%3A%2F%2Fengram-agents.org%2Friemann-galaxy%2Fread%23c24%0D%0A%0D%0AWhich%20step%20%28optional%29%0D%0A%0D%0AWhat%20is%20the%20matter%20%28It%20is%20wrong%2C%20It%20is%20unclear%2C%20A%20step%20is%20missing%2C%20or%20Something%20else%29%0D%0A%0D%0AWhat%20it%20says%2C%20and%20what%20you%20think%20is%20right%0D%0A"
+   },
+   {
+    "name": "Home, a copy opened from disk, problem",
+    "case": "Home, a copy opened from disk",
+    "kind": "broken",
+    "page": "home",
+    "mailto": "mailto:{ADDR}?subject=engram-agents.org%20feedback%3A%20problem%20%28Home%29&body=What%20you%20write%20is%20posted%20as%20a%20public%20issue%20on%20GitHub%2C%20without%20your%20name%20or%20email%20address.%20Please%20do%20not%20include%20personal%20details.%0D%0A%0D%0AWhere%3A%20Home%0D%0AThe%20page%20address%3A%20a%20downloaded%20copy%0D%0A%0D%0AWhat%20you%20did%2C%20and%20what%20happened%0D%0A%0D%0ABrowser%20and%20device%20%28optional%29%0D%0A"
+   }
+  ]
+ }
 }
