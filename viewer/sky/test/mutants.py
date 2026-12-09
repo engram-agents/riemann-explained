@@ -185,6 +185,10 @@ M = [
  ('v7.13 search rows: the title is the Lean path, not the display', 'const nm_ = mk("span", { class: "xname", text: nameOf(i) });', 'const nm_ = mk("span", { class: "xname", text: repoName(i) });', 'v7.13 search rows'),
  ('v7.13 search rows: the Lean path moves into the title line', 'res.forEach((r) => ul.appendChild(row(r.id, null)));', 'res.forEach((r) => ul.appendChild(row(r.id, r.repo)));', 'v7.13 search rows'),
  ("377: the old prototype title is served again", "<title>Sky · Riemann Proof Reader</title>", "<title>The proof, from above (prototype)</title>", "377 title"),
+ ('377 C tray: the feedback tray starts open', '<details class="fbmail">', '<details class="fbmail" open>', '377 C feedback tray'),
+ ('377 C tray: the address line sits in a second tray', '<p class="fbline" data-feedback-line hidden>', '</details><details class="fbmail"><p class="fbline" data-feedback-line hidden>', '377 C feedback tray'),
+ ('377 C tray: the summary says other words', '<summary>Send feedback (GitHub or email)</summary>', '<summary>Feedback</summary>', '377 C feedback tray'),
+ ('377 C tray: no tray, the block is open in the Key', '<details class="fbmail"><summary>Send feedback (GitHub or email)</summary>', '<details class="fbmail" open><summary hidden>Send feedback (GitHub or email)</summary>', 'Key legend: at 390 x 800'),
 ]
 
 M = M[int(os.environ.get("MUT_FROM", "0")):int(os.environ.get("MUT_TO", str(len(M))))]
