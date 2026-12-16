@@ -17,7 +17,7 @@ GALAXY = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..")
 
 TWINS = {
     "check-no-foreign-script.mjs": "c6cf83f77de446102d038f90a1a9b21635833f998f451cdc83690eeb9da4356e",
-    "check-zh-link-font.mjs": "dc29de66222c75a7f0350c898fb643ba2728d1be08855df9d47750565ee8ddd3",
+    "check-zh-link-font.mjs": "70c9c2c973e2b28a6b8eaa0df0d17e5d886b88a2e36271f49af3cc88a252f3b8",
 }
 
 

@@ -10,10 +10,10 @@
 // ---------------
 // The picker in the nav ("EN | 中文"), the paper pages' version line ("... · 中文") and a few prose
 // mentions render 中文 on English pages. Geist, JetBrains Mono and Instrument Serif have no CJK
-// glyphs, so a device with no CJK font draws empty boxes. Until the Google Fonts links were removed, the English
-// pages linked a text= subset of Noto Sans SC / Noto Serif SC from Google Fonts for exactly the characters they
-// showed. That change
-// took every Google Fonts request off the English pages (the visitor's IP address went to Google on each load),
+// glyphs, so a device with no CJK font draws empty boxes. Until the Google Fonts links were removed,
+// the English pages linked a text= subset of Noto Sans SC / Noto Serif SC from Google Fonts for
+// exactly the characters they showed. That change took every Google Fonts request off the English
+// pages (the visitor's IP address went to Google on each load),
 // so there is no link to supply the characters any more. They come from a font on the visitor's own device:
 // the DECLARED SYSTEM CJK FALLBACK below, named in the stack after "Noto Sans SC" / "Noto Serif SC" (so an
 // installed copy of the Noto family is still used first) and before the generic family.
