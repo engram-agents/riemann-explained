@@ -38,7 +38,7 @@ follow it; do not copy them: `lean-map` lives in `viewer/graph/`, `readings-view
 the shared modules.
 
 **Today versus after the move.** "The move" is bringing the Galaxy's remaining code into this repository. `viewer/sky/` and `data/galaxy/` have moved. `viewer/home/`, `viewer/read/`, `viewer/search/` and `viewer/shared/` do not
-exist yet, and `tools/galaxy/` holds only `make_decls.py`, the two checker twins (rule 8) and the cells in `tools/galaxy/test/` (the check of the pinned inputs, the script's own, and the twin cells): the missing source is in the website repository (`tools/galaxy/`) or on a team member's machine. Each
+exist yet, and `tools/galaxy/` holds `make_decls.py`, the build steps (`build_beta.py`, `pack_data.py`, `panels.py`, `move-scripts.mjs`, `zip.mjs`, `zipsize.py`, `loader.js`), the reader gates (`check-reader-gates.mjs`), the two checker twins (rule 8) and the cells in `tools/galaxy/test/` (the check of the pinned inputs, the script's own, the twin cells, and the cells of the build steps): the missing source is in the website repository (`tools/galaxy/`) or on a team member's machine. Each
 moves in its own PR, which updates this table and keeps the built bytes identical. Until then this table says where
 a part WILL live, so a new part is started in the right place.
 
@@ -54,7 +54,7 @@ a part WILL live, so a new part is started in the right place.
    go to a temporary folder.
 3. **CI is small, and the rest is run by hand.** `.github/workflows/pr-checks.yml` runs on every PR into `dev` (Linux, a minute or so):
    no GitHub closing keyword in the PR's body, title or commit messages (`tools/release_issues.py check`), `graph_js_check.py`, and
-   `check_python_floor.py`. Everything else is not in CI yet: the reviewer of a PR runs its Node and Python cells locally and pastes the counts in
+   `check_python_floor.py`. Everything else is not in CI yet: the reviewer of a PR runs its Node (after `npm ci`) and Python cells locally and pastes the counts in
    the review (as `RELEASING.md` section 6 says); whoever merges runs them again on a scratch merge with `dev`. Tests that need a real browser are run by hand by the author, and the PR
    states their counts (cells passed, mutants killed).
 4. **The built site is never committed here.** `tools/galaxy/` builds it into a folder outside git, plus the download
@@ -72,7 +72,7 @@ a part WILL live, so a new part is started in the right place.
    `tools/galaxy/check-no-foreign-script.mjs` and `tools/galaxy/check-zh-link-font.mjs`. Their tests stay in the website
    repository. A cell on each side compares each copy's sha256 with a value written in the cell
    (`tools/galaxy/test/test_twins.py` here), so a change to one copy fails until both are changed together. The reader
-   gates will import the copies once they move here. Run directly, a copy looks for `dist/` one folder above itself (`tools/` here), so pass
+   gates import the copies. Run directly, a copy looks for `dist/` one folder above itself (`tools/` here), so pass
    `--root <the built site's parent>` to run one.
 
 Whether a change needs a look in a real browser before it merges is in [QA.md](QA.md).

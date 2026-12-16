@@ -1,2 +1,4 @@
 # Python bytecode caches written when the tools run
 __pycache__/
+# Node packages installed by npm ci
+node_modules/
