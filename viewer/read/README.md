@@ -1,6 +1,6 @@
 # The reading page (`read.html`, `readings.json`)
 
-This folder holds the reading page's maker (`make.py`, `make_list.py`), its shell (`shell.html`), its `desk/` files and its cells (`test/`). The Home page's maker is in `viewer/home/`; the browser files both pages use are in `viewer/shared/`. The steps that run them are in `tools/galaxy/`.
+This folder holds the reading page's maker (`make.py`, `make_list.py`), its shell (`shell.html`), its `desk/` files, `rests.js` and its cells (`test/`). The Home page's maker is in `viewer/home/`; the browser files both pages use are in `viewer/shared/`. The steps that run them are in `tools/galaxy/`.
 
     GRH_DIR=... RIEMANN_EXPLAINED_DIR=... MATHLIB_DIR=... READINGS_DIR=... \
       python3 -I -B tools/galaxy/refresh.py <pub in> <pub out>
@@ -16,6 +16,8 @@ folders are described at the top of `refresh.py`; it stops with the variable's n
 may belong to another user: git is told it is safe in the environment of that one process, never in a config file.
 
 (`-I` makes Python ignore `PYTHONDONTWRITEBYTECODE`; `-B` is what stops it writing `__pycache__`.)
+
+`rests.js` is the reading page's decoder of the mechanical "rests on" and "used by" lists. It was written by hand to the EDG1 edge-block contract: it decodes `edges/header.json` and the `edges/edges-NNN.bin.b64.txt` blocks, and no program makes it. It moved here byte for byte from the website's served copy. The build copies it into the package (`tools/galaxy/build_beta.py`), and `tools/galaxy/check-reader-gates.mjs` pins its sha256.
 
 ## Where the side panels live
 

@@ -1,0 +1,18 @@
+[
+ {
+  "statement": "New.LFunction_ne_zero_of_primeRemainder_le",
+  "file": "lean-reduction-zeros-criterion",
+  "text_path": "readings/lean-reduction-zeros-criterion-new-lfunction-ne-zero-of-p-301c28.md",
+  "by": "Halley",
+  "second_read_by": "Kepler",
+  "date": "2026-11-27"
+ },
+ {
+  "statement": "New.eventually_abs_primeRemainder_le",
+  "file": "lean-reduction-zeros-prime-number-theorem",
+  "text_path": "readings/lean-reduction-zeros-prime-number-theorem-new-eventually-999988.md",
+  "by": "Kepler",
+  "second_read_by": "Halley",
+  "date": "2026-11-27"
+ }
+]
