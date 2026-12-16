@@ -3,8 +3,8 @@
 
   add_read.py STARS.json READINGS.json -o OUT.json
 
-READINGS.json is a JSON list; each entry has `s` (the Lean name, the join key) and may have `cid` ('c1', 'c2', ...) and `i` (the star's index in the star file it was written for; only a cross-check here, because an index is valid for one star file only).
-A star file's `names[i]` is the Lean name of star i; a private declaration is listed there as `_private.<module>.0.<name>`, and the join compares names with that prefix removed (on both sides; any two stars that become one name are refused, whether or not a reading names them). The result has stars.read[i] = 1 for each star named by a reading and 0 for every other, and `start` = the star of the first reading on the path (the entry with the smallest cid number; with no cid on any entry, the first in the list).
+READINGS.json is a JSON list in page order; each entry has `s` (the Lean name, the join key) and may have `cid` ('c1', 'c2', ...) and `i` (the star's index in the star file it was written for; only a cross-check here, because an index is valid for one star file only).
+A star file's `names[i]` is the Lean name of star i; a private declaration is listed there as `_private.<module>.0.<name>`, and the join compares names with that prefix removed (on both sides; any two stars that become one name are refused, whether or not a reading names them). The result has stars.read[i] = 1 for each star named by a reading and 0 for every other, and `start` = the star of the first reading in page order, that is, the first entry of the list. A cid names a card in a link and says nothing about its place, so it does not decide `start`.
 It REFUSES (exit 2, nothing written) when: a reading has no `s`; two readings share an `s`; a reading's `s` names no star; any two stars carry one name (after the prefix is removed; the join would be a guess); the star file has no names list of the right length; cids are present on some entries only, or two entries share a cid number.
 Prints one line per kind of finding and a summary; `index-drift` counts readings whose own `i` differs from the star found by name (the flag would have pointed at the wrong star)."""
 import json, re, sys
@@ -38,8 +38,7 @@ def build(raw, readings):
     if all(cids):
         nums = [int(m.group(1)) for m in cids]
         if len(set(nums)) != len(nums): raise ValueError("two readings share a cid number")
-        first = found[nums.index(min(nums))][1]
-    else: first = found[0][1]
+    first = found[0][1]      # page order is the list's order
     read = [0] * n
     for _, i in found: read[i] = 1
     out = json.loads(json.dumps(raw)); out["stars"]["read"] = read; out["start"] = first

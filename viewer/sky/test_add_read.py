@@ -12,8 +12,9 @@ N = ["A.final", "B.one", "B.two", "C.three", "C.four", "D.five"]
 rd = [{"s": "B.two", "cid": "c2", "i": 2}, {"s": "B.one", "cid": "c1", "i": 1}, {"s": "D.five", "cid": "c3", "i": 5}]
 out, info = add_read.build(raw(N), rd)
 check("the flag is set by name: the three named stars are 1, every other 0 (the old flag is replaced)", out["stars"]["read"] == [0, 1, 1, 0, 0, 1], str(out["stars"]["read"]))
-check("start is the star of the smallest cid number, not the first in the list", out["start"] == 1 and info["start"] == 1, str(out["start"]))
-check("a reordered readings list leaves start unchanged (the lowest cid number decides, not the position)", all(add_read.build(raw(N), list(o))[0]["start"] == 1 for o in (rd, rd[::-1], rd[1:] + rd[:1])))
+check("start is the star of the first reading in page order, not of the smallest cid number nor the smallest star index", out["start"] == 2 and info["start"] == 2, str(out["start"]))
+starts = [add_read.build(raw(N), list(o))[0]["start"] for o in (rd, rd[::-1], rd[1:] + rd[:1])]
+check("start follows the list's order, whatever the cid numbers say", starts == [2, 5, 1], str(starts))
 out2, _ = add_read.build(raw(N), [{"s": "C.four"}, {"s": "B.one"}]); check("without cids, start is the first reading in the list", out2["start"] == 4, str(out2["start"]))
 check("a rebuilt star file with the same names in another order: the flag follows the names (an index would not)", add_read.build(raw(list(reversed(N))), rd)[0]["stars"]["read"] == [1, 0, 0, 1, 1, 0] and add_read.build(raw(list(reversed(N))), rd)[1]["index-drift"] == 3, str(add_read.build(raw(list(reversed(N))), rd)[1]))
 check("index-drift is 0 when every reading's own i is right", info["index-drift"] == 0, str(info))
@@ -37,7 +38,7 @@ check("a private-looking name without the '.0.' part is left alone and does not 
 r0 = raw(N); r0c = copy.deepcopy(r0); add_read.build(r0, rd); check("the input is not changed", r0 == r0c)
 _td = tempfile.TemporaryDirectory(); d = _td.name; sp, rp, op = (os.path.join(d, f) for f in ("s.json", "r.json", "o.json")); json.dump(raw(N), open(sp, "w")); json.dump(rd, open(rp, "w"))
 cp = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "add_read.py"), sp, rp, "-o", op], capture_output=True, text=True)
-check("the command writes the file and prints the summary line", cp.returncode == 0 and json.load(open(op))["stars"]["read"] == [0, 1, 1, 0, 0, 1] and "readings 3" in cp.stdout and "start 1" in cp.stdout, cp.stdout + cp.stderr)
+check("the command writes the file and prints the summary line", cp.returncode == 0 and json.load(open(op))["stars"]["read"] == [0, 1, 1, 0, 0, 1] and "readings 3" in cp.stdout and "start 2" in cp.stdout, cp.stdout + cp.stderr)
 json.dump([{"s": "Nope"}], open(rp, "w")); os.remove(op)
 cp = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "add_read.py"), sp, rp, "-o", op], capture_output=True, text=True)
 check("on a refusal the command exits 2 and writes nothing", cp.returncode == 2 and not os.path.exists(op) and "REFUSED" in cp.stderr, cp.stdout + cp.stderr)
