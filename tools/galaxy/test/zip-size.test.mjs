@@ -1,4 +1,4 @@
-// Cells for the download zip's size on the reader's Home page (website item 1b).
+// Cells for the download zip's size on the reader's Home page (website item 1b; the way ruled by Ariadne, 2026-12-07).
 // Home is itself inside the zip, so the size it states is a fixed point that build_beta.py checks (zipsize.py): zip,
 // write the size, zip again, and refuse if the figure moved. MB means 10^6 bytes, a whole number rounded half up,
 // written "about N MB". Needs python3; the build cell also needs node's dev dependencies, as build.test.mjs does.
