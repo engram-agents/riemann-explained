@@ -38,7 +38,7 @@ follow it; do not copy them: `lean-map` lives in `viewer/graph/`, `readings-view
 the shared modules.
 
 **Today versus after the move.** "The move" is bringing the Galaxy's remaining code into this repository. `viewer/sky/` and `data/galaxy/` have moved. `viewer/home/`, `viewer/read/`, `viewer/search/` and `viewer/shared/` do not
-exist yet, and `tools/galaxy/` holds only `make_decls.py` and the cells in `tools/galaxy/test/` (the check of the pinned inputs, and the script's own): the missing source is in the website repository (`tools/galaxy/`) or on a team member's machine. Each
+exist yet, and `tools/galaxy/` holds only `make_decls.py`, the two checker twins (rule 8) and the cells in `tools/galaxy/test/` (the check of the pinned inputs, the script's own, and the twin cells): the missing source is in the website repository (`tools/galaxy/`) or on a team member's machine. Each
 moves in its own PR, which updates this table and keeps the built bytes identical. Until then this table says where
 a part WILL live, so a new part is started in the right place.
 
@@ -64,14 +64,16 @@ a part WILL live, so a new part is started in the right place.
    folder `edges/` has one line, and its files are listed in `data/galaxy/edges.sha256`). A check compares every such
    file with its line: `python3 -I -B tools/galaxy/test/test_pins.py -v` (`pins.json`, below, needs no line). Outside code (the Lean source, Mathlib) is named by a commit sha,
    never a branch, in `data/galaxy/pins.json`.
-   **Checker twins.** Two checkers of the website repository are kept here as byte-identical copies,
-   `tools/galaxy/check-no-foreign-script.mjs` and `tools/galaxy/check-zh-link-font.mjs`. Their tests stay in the website
-   repository. A cell on each side compares each copy's sha256 with a value written in the cell
-   (`tools/galaxy/test/test_twins.py` here), so a change to one copy fails until both are changed together.
 6. **Words a reader sees** go in a strings file under `site/` when the page reads one. Pages that keep their words in
    the code keep them until they next change.
 7. **Addresses on the site are permanent.** A reading's card id (`#cN`), a star's key and a step's address never move.
    A page that moves leaves a redirect.
+8. **Checker twins.** Two checkers of the website repository are kept here as byte-identical copies,
+   `tools/galaxy/check-no-foreign-script.mjs` and `tools/galaxy/check-zh-link-font.mjs`. Their tests stay in the website
+   repository. A cell on each side compares each copy's sha256 with a value written in the cell
+   (`tools/galaxy/test/test_twins.py` here), so a change to one copy fails until both are changed together. The reader
+   gates import the copies. Run directly, a copy looks for `dist/` one folder above itself (`tools/` here), so pass
+   `--root <the built site's parent>` to run one.
 
 Whether a change needs a look in a real browser before it merges is in [QA.md](QA.md).
 
