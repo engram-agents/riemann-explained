@@ -1,0 +1,13 @@
+{
+  "name": "riemann-explained-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:galaxy": "node --test \"tools/galaxy/test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "acorn": "8.19.0",
+    "css-tree": "3.2.1",
+    "parse5": "7.3.0"
+  }
+}
