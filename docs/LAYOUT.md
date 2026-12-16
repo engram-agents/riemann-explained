@@ -27,6 +27,7 @@ one test case.
 | `readings-view` | `viewer/read/` | `viewer/read/test/` | `riemann-galaxy/read.html` |
 | `lean-map` | `viewer/graph/` (the `engine/` and `page/` folders and `shell.html`), built by `tools/build_grh_skeleton.py` and `tools/assemble_grh_site.py` from the Lean source, which is OUTSIDE this repository (lsernau/grh-lean) and named by a commit sha: today in `third-party/grh-lean/README.md` and passed to the builds as `--pin`; after the move, in `data/galaxy/pins.json`, which the build reads | `viewer/graph/*/test/`, the tools' `--selftest` | `riemann-galaxy/lean/` |
 | `profile` | shared browser modules: today in `viewer/graph/page/` (`profile*.js`, `marks.js`, `savefile.js`, `skymigrate.js`); their home is `viewer/shared/` | beside them in `test/`; from the first profile format that ships, `test/fixtures/` holds ONE saved-profile file per format version, never deleted, each with a cell that loads it | inside each page |
+| `search` | `viewer/search/` (the matcher, today `tools/galaxy/search/match.js` in the website repository); its index is built by `tools/galaxy/search/build_index.py` (today in `tools/galaxy/search/` in the website repository) | `viewer/search/test/` for the matcher, `tools/galaxy/search/test/` for the build step (tests sit beside what they test) | not shipped yet: no page loads the index today |
 | `star-maps` | the `maps` section of the profile; its page, when it has one, in `viewer/maps/` | beside its code | inside the pages |
 | `data-build` | `tools/galaxy/` and `data/galaxy/` | `tools/galaxy/test/` | `riemann-galaxy/data/` |
 | `readings` | `readings/en/` holds only two older readings and `readings.json`; layered readings and pages are in [engram-agents/riemann-readings](https://github.com/engram-agents/riemann-readings) | `tools/build_grh_skeleton.py --selftest` reads the files here; the checks of the layered readings are in that repository | read by `readings-view` |
@@ -36,7 +37,7 @@ one test case.
 follow it; do not copy them: `lean-map` lives in `viewer/graph/`, `readings-view` in `viewer/read/`, and `profile` in
 the shared modules.
 
-**Today versus after the move.** "The move" is bringing the Galaxy's remaining code into this repository. `viewer/sky/` and `data/galaxy/` have moved. `viewer/home/`, `viewer/read/` and `viewer/shared/` do not
+**Today versus after the move.** "The move" is bringing the Galaxy's remaining code into this repository. `viewer/sky/` and `data/galaxy/` have moved. `viewer/home/`, `viewer/read/`, `viewer/search/` and `viewer/shared/` do not
 exist yet, and `tools/galaxy/` holds only `make_decls.py` and the cells in `tools/galaxy/test/` (the check of the pinned inputs, and the script's own): the missing source is in the website repository (`tools/galaxy/`) or on a team member's machine. Each
 moves in its own PR, which updates this table and keeps the built bytes identical. Until then this table says where
 a part WILL live, so a new part is started in the right place.
@@ -46,7 +47,8 @@ a part WILL live, so a new part is started in the right place.
 1. **A component's own code lives in its own folder**: its page, its own build step, its tests. Code that two or more
    components use lives in `tools/` (Python) or in `viewer/shared/` (browser). The shared browser modules that exist
    today are still in `viewer/graph/page/`, because the map came first; they move to `viewer/shared/` in their own PR
-   after the move into this repository, byte for byte. New shared browser code starts in `viewer/shared/` now.
+   after the move into this repository, byte for byte. New shared browser code starts in `viewer/shared/` now. Browser test helpers that the tests of several components use go in
+   `viewer/shared/test/` (today `browser-pipe.mjs`, `mini-dom.mjs` and `save-harness.mjs`, in `tools/galaxy/` of the website repository).
 2. **Tests sit beside what they test**, in a `test/` folder, written before the code when the behaviour can be stated
    (the contract first). Fixtures go in `test/fixtures/`. A test never writes inside the repository: generated files
    go to a temporary folder.
@@ -62,6 +64,10 @@ a part WILL live, so a new part is started in the right place.
    folder `edges/` has one line, and its files are listed in `data/galaxy/edges.sha256`). A check compares every such
    file with its line: `python3 -I -B tools/galaxy/test/test_pins.py -v` (`pins.json`, below, needs no line). Outside code (the Lean source, Mathlib) is named by a commit sha,
    never a branch, in `data/galaxy/pins.json`.
+   **Checker twins.** Two checkers of the website repository are kept here as byte-identical copies,
+   `tools/galaxy/check-no-foreign-script.mjs` and `tools/galaxy/check-zh-link-font.mjs`. Their tests stay in the website
+   repository. A cell on each side compares each copy's sha256 with a value written in the cell
+   (`tools/galaxy/test/test_twins.py` here), so a change to one copy fails until both are changed together.
 6. **Words a reader sees** go in a strings file under `site/` when the page reads one. Pages that keep their words in
    the code keep them until they next change.
 7. **Addresses on the site are permanent.** A reading's card id (`#cN`), a star's key and a step's address never move.
