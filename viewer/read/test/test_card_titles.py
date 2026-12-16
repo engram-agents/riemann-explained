@@ -185,6 +185,10 @@ class TitleOrder(unittest.TestCase):
         got = self.entries(beta0, ["a", "b", "m", "z"])
         self.assertEqual([d for d, _ in got], ["b", "m", "a", "z"])
 
+    def test_rows_with_no_number_sort_by_their_words_without_case_first(self):  # casefold: "alpha" before "Beta"; a plain sort puts "Beta" first
+        got = self.entries([], ["Beta", "alpha"])
+        self.assertEqual([d for d, _ in got], ["alpha", "Beta"])
+
 
 if __name__ == "__main__":
     unittest.main()
