@@ -1,4 +1,4 @@
-"""Move the side panels of the built reading page into data files (website issue 152).
+"""Move the side panels of the built reading page into data files.
 
 reader/make.py writes each panel into the page as <template id="pN" data-kind data-title>body</template>, and
 build_beta.py calls split() on the built folder: the templates leave read.html and each distinct body is stored once.

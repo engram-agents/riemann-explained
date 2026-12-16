@@ -1,4 +1,4 @@
-"""The download zip's size, stated on the reader's Home page (website item 1b).
+"""The download zip's size, stated on the reader's Home page.
 
 home.html is itself inside the zip, so the size it states is a fixed point. fill() is called after a first zip: it
 writes that zip's size where the mark stands, has the zip written again, and refuses when the second zip's size rounds

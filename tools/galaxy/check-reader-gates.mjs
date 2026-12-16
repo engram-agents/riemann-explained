@@ -92,20 +92,20 @@ export const PINNED_URL_TEXT = [
   { file: "read.script-2.js", where: "string", value: "repository https://github.com/lsernau/grh-lean , folder grh/, commit ", count: 1 },
   // The feedback links (feedback.js, filled into both pages). The issue-form base is only the base of a new URL() whose result is
   // set as the href of an <a target="_blank" rel="noopener noreferrer">; it is never fetched. The site origin is only compared with
-  // location.origin; it is never loaded. Reviewed and ruled by the security seat; the same two values are in fixtures/feedback-hrefs.json.
+  // location.origin; it is never loaded. The same two values are in viewer/sky/test/fixtures/feedback-hrefs.json.
   { file: "home.script-1.js", where: "string", value: "https://github.com/engram-agents/riemann-explained/issues/new", count: 1 },
   { file: "read.script-2.js", where: "string", value: "https://github.com/engram-agents/riemann-explained/issues/new", count: 1 },
   { file: "home.script-1.js", where: "string", value: "https://engram-agents.org", count: 1 },
   { file: "read.script-2.js", where: "string", value: "https://engram-agents.org", count: 1 },
   // The sky page's two feedback links (sky/explorer.html v7.10, filled by the page's own script): the same two values, used the same way as
   // in the pages above: the origin is only compared with location.origin, the issue-form base is only the start of an href; neither is fetched.
-  // The reading form lives in riemann-readings (website issue 150): the builder in the Home and reading scripts holds that base too, used the same way (the start of an href, never fetched).
+  // The reading form lives in riemann-readings: the builder in the Home and reading scripts holds that base too, used the same way (the start of an href, never fetched).
   // The sky has no reading link and holds no such base.
   { file: "home.script-1.js", where: "string", value: "https://github.com/engram-agents/riemann-readings/issues/new", count: 1 },
   { file: "read.script-2.js", where: "string", value: "https://github.com/engram-agents/riemann-readings/issues/new", count: 1 },
   { file: "index.script-1.js", where: "string", value: "https://github.com/engram-agents/riemann-explained/issues/new", count: 1 },
   { file: "index.script-1.js", where: "string", value: "https://engram-agents.org", count: 1 },
-  // The email links (website issue 150): the word "mailto:" starts the href of an <a> that the builder sets when the page opens (feedbackMailto in
+  // The email links: the word "mailto:" starts the href of an <a> that the builder sets when the page opens (feedbackMailto in
   // feedback.js, built into the Home and reading scripts; feedbackMails in the sky page). The reader's own mail program is opened by a click; nothing
   // is fetched, loaded or sent by the page. One use in each of the three scripts.
   { file: "home.script-1.js", where: "string", value: "mailto:", count: 1 },

@@ -119,7 +119,7 @@ test("build: takes only <pub> <out>; output has moved scripts and a zip pair, pa
   assert.equal(a.get("data/edges/header.json.js").toString(), '__atlasData("edges/header.json", {"block": 256,"note": "a b","files": [1]});\n');
 });
 
-// The readings' source (website PR 126): refresh.py records the riemann commit and folder in riemann-source.json; build_beta.py checks that they stand in the served pages once each.
+// The readings' source: refresh.py records the riemann commit and folder in riemann-source.json; build_beta.py checks that they stand in the served pages once each.
 const SHA = "0123456789abcdef0123456789abcdef01234567";
 function pubWithCommit(t, record) {
   const d = scratch(t);
