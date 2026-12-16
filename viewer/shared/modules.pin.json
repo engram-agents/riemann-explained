@@ -1,0 +1,21 @@
+{
+  "repo": "engram-agents/riemann-explained",
+  "commit": "815090e08eab3b182da65e2fa148e81d1e262b29",
+  "modules": [
+    "privatenotes",
+    "dom",
+    "marks",
+    "savefile",
+    "notesio",
+    "noteeditor",
+    "noteshome",
+    "profilescan",
+    "profile",
+    "profilemerge",
+    "profilestore",
+    "pagemigrate",
+    "skymigrate",
+    "maps"
+  ],
+  "sha256": "b72daf2b2d7867fd097ffc2cde6100b859ca57b085cf6bda07a5ecd25c00a8ba"
+}

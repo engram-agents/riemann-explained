@@ -1,0 +1,62 @@
+
+/* The reader's side (marks and private notes): a private preview. Marks follow the step-reactions design v1.2. */
+:root { --obj:#a23a2a; --fol:#2f5d8a; --ask:#8a5a14; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --obj:#f0a090; --fol:#9cc3ea; --ask:#e8c27a; } }
+:root[data-theme="dark"] { --obj:#f0a090; --fol:#9cc3ea; --ask:#e8c27a; }
+.vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.rm { flex:none; position:relative; width:26px; height:26px; margin-top:0; padding:0; border-radius:50%; border:1.5px solid var(--muted); background:transparent; color:var(--card); font:700 .85rem/1 system-ui, sans-serif; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+.rm::after { content:""; position:absolute; inset:-7px; }             /* the hit area is 40 px, the circle stays light */
+.rm[data-m="follow"] { background:var(--fol); border-color:var(--fol); }
+.rm[data-m="question"] { background:var(--ask); border-color:var(--ask); }
+.rm[data-m="object"] { background:var(--obj); border-color:var(--obj); }
+.rm:focus-visible, .note-text:focus-visible, .note-actions button:focus-visible, .note-del:focus-visible, .desk a:focus-visible { outline:2px solid var(--lean); outline-offset:2px; }
+span.rm { cursor:default; width:20px; height:20px; font-size:.7rem; }
+span.rm::after { content:none; }
+.mk.nt { color:var(--muted); background:transparent; border-style:dashed; }
+.mk.nt.has { color:var(--fg); background:var(--stmt); border-style:solid; }
+.agg { color:var(--muted); font-size:.88rem; margin:-4px 0 10px; min-height:1.4em; }   /* the line is there before the first mark: no shift on the first tap */
+.noteslot { margin:6px 0 10px; }
+.note-head { color:var(--muted); font-size:.85rem; margin:0 0 4px; }
+.note-text { display:block; width:100%; min-height:6rem; font:inherit; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); }
+.note-actions button, .note-del { font:inherit; font-size:.9rem; min-height:36px; padding:0 14px; border-radius:18px; border:1px solid var(--line); background:var(--bg); color:var(--fg); margin:6px 8px 0 0; cursor:pointer; }
+.note-actions button.note-save { background:var(--fol); border-color:var(--fol); color:var(--card); }
+.note-del { color:var(--muted); }
+.note-msg { color:var(--ask); margin:6px 0 0; font-size:.9rem; }
+details.desk { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:4px 14px; margin:0 0 22px; }
+details.desk > summary { cursor:pointer; min-height:40px; display:flex; align-items:center; gap:6px; list-style:none; }
+details.desk[open] { padding-bottom:12px; }
+.desk p { margin:6px 0; }
+.desk .small { color:var(--muted); font-size:.85rem; }
+.desk ul { margin:4px 0 6px; padding-left:1.2rem; }
+.desk li { margin:8px 0; }
+.desk a { color:var(--lean); }
+.desk .row2 { display:block; color:var(--muted); font-size:.85rem; }
+.revised { font-style:italic; color:var(--muted); }   /* a message from the site: muted and italic */
+.wholemark { font-style:italic; color:var(--muted); }
+li.step.flash > .line, article.card.flash > h2 { background:var(--stmt); border-radius:6px; }
+.note-ok { color:var(--muted); font-size:.85rem; margin:6px 0 0; min-height:1.3em; }
+@media (pointer:coarse) { .mk { height:34px; min-width:44px; } .mks { gap:8px; } .rm { margin-right:4px; } }   /* thumbs: larger chips, more room between them */
+.note-block + .note-block { margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); }
+.rm::before { content:"\200b"; }   /* gives an empty mark a text baseline, so the step number lines up with the circle, not with its bottom edge */
+/* the contents list at the top of the Readings page: filter buttons, then one row per reading */
+.toc { margin:0 0 22px; }
+.toc-filters { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px; }
+.mk.tf { color:var(--fg); background:var(--card); border-color:var(--line); cursor:pointer; }
+.mk.tf[aria-pressed="true"] { background:var(--stmt); border-color:var(--muted); }
+.toc ul { list-style:none; margin:0; padding:0; }
+.toc li { margin:8px 0; overflow-wrap:anywhere; }
+.toc a { color:var(--lean); }
+.toc-st { display:block; color:var(--muted); font-size:.85rem; }
+.toc-empty, .toc-order, .toc-nonum { font-style:italic; color:var(--muted); font-size:.9rem; margin:16px 0 8px; }   /* a message from the site: muted and italic */
+.back { margin:-6px 0 8px; } .back a { color:var(--lean); }
+.toc-more { display:none; }
+@media (max-width:600px) {
+  .toc:not(.open) .over { display:none; }
+  .toc-more { display:block; }
+  .toc-filters .mk { min-height:44px; }   /* thumbs; the 8 px between lines of buttons is the gap above */
+  /* thumbs: "Show all", and these controls of one reading (the Lean button beside its statement among them) or of the card of a result without one. The controls of a proof step, the other Lean buttons, an open note's buttons and a card's mark circle are not in these rules. */
+  .toc-more .mk { min-height:44px; }
+  .stmt .mk.lean, .mk.bm, .mk.dis, .maps .mk, .mk.nt.wide, .mk.ai.wide { box-sizing:border-box; min-width:44px; min-height:44px; }   /* border-box: the map link is as high as the buttons beside it */
+  .maps select { min-height:44px; max-width:calc(100% - 52px); }   /* a long map name: the list leaves the control beside it its 44 and the 8 between them */
+  .skylink, .back a, a.fb[data-fb="reading"], a.fb[data-fbmail="reading"] { display:inline-flex; align-items:center; min-height:44px; }
+}

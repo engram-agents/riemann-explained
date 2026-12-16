@@ -1,0 +1,81 @@
+<title>Riemann Proof Reader</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root { --bg:#fbfaf7; --fg:#1d1c1a; --muted:#6a665e; --line:#dcd8cf; --card:#ffffff; --stmt:#f3efe4; --lean:#2f5d8a; --ai:#8a5a14; --ai-bg:#f7ecd6; --obj:#a23a2a; --fol:#2f5d8a; --ask:#8a5a14; --prog:#8f8a7d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#16171a; --fg:#e9e6df; --muted:#a09b90; --line:#34363b; --card:#1e2024; --stmt:#262830; --lean:#9cc3ea; --ai:#e8c27a; --ai-bg:#3b3019; --obj:#f0a090; --fol:#9cc3ea; --ask:#e8c27a; --prog:#7d786c; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#16171a; --fg:#e9e6df; --muted:#a09b90; --line:#34363b; --card:#1e2024; --stmt:#262830; --lean:#9cc3ea; --ai:#e8c27a; --ai-bg:#3b3019; --obj:#f0a090; --fol:#9cc3ea; --ask:#e8c27a; --prog:#7d786c; color-scheme:dark }
+body { background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width:46rem; margin:0 auto; padding-block:20px 80px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size:1.45rem; line-height:1.25; margin:0 0 6px; text-wrap:balance; }
+h2 { font-size:1.15rem; margin:0 0 8px; }
+h3 { font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:16px 0 6px; font-weight:600; }
+.lede, .small { color:var(--muted); } .small { font-size:.88rem; margin:6px 0; }
+.status { border-left:3px solid var(--ai); background:var(--ai-bg); padding:8px 12px; border-radius:0 8px 8px 0; margin:10px 0 16px; font-size:.95rem; }
+.atlasnav { display:flex; gap:6px; margin:0 0 14px; flex-wrap:wrap; }
+.atlasnav a { font:600 .9rem/1 system-ui, sans-serif; color:var(--fg); text-decoration:none; padding:9px 14px; border:1px solid var(--line); border-radius:18px; background:var(--card); }
+.atlasnav a[aria-current="page"] { background:var(--stmt); border-color:var(--muted); }
+.doors { display:grid; grid-template-columns:repeat(auto-fit, minmax(13rem, 1fr)); gap:12px; margin:0 0 20px; }
+.door { display:block; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; color:var(--fg); text-decoration:none; }
+.door b { display:block; font-size:1.05rem; margin-bottom:4px; color:var(--lean); } .door span { color:var(--muted); font-size:.92rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 0 18px; }
+ul { margin:4px 0 6px; padding-left:1.2rem; } li { margin:8px 0; min-width:0; overflow-wrap:anywhere; }
+a { color:var(--lean); } a:focus-visible, .btn:focus-visible { outline:2px solid var(--lean); outline-offset:2px; }
+.row2 { display:block; color:var(--muted); font-size:.85rem; } .grp { margin:10px 0 0; font-weight:600; }
+.revised { font-style:italic; color:var(--muted); }
+.wholecount { font-style:italic; color:var(--muted); }
+ul.depth { list-style:none; padding:0; } ul.depth li { display:grid; grid-template-columns:4.6rem 1fr; gap:2px 10px; align-items:center; margin:6px 0; } ul.depth .row2 { grid-column:2; }
+.dl { color:var(--muted); font-size:.88rem; font-variant-numeric:tabular-nums; }
+.bar { display:flex; flex-wrap:wrap; gap:3px; } .bar span { width:14px; height:14px; border-radius:3px; }
+.b-follow { background:var(--fol); } .b-progress { background:var(--prog); } .b-question { background:var(--ask); } .b-object { background:var(--obj); }
+.profile-btns { display:flex; gap:8px; margin:10px 0 6px; }
+.profile-btns .btn { flex:1 1 0; }
+.btn { font:inherit; font-size:.9rem; min-height:36px; padding:0 14px; border-radius:18px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; }
+.mapname { font-size:1rem; letter-spacing:0; text-transform:none; color:var(--fg); margin:16px 0 2px; }
+.mapblock .btn { min-height:30px; padding:0 10px; margin:0 6px 4px 0; }
+.mapblock li .btn { margin:0 0 0 8px; }
+.mapfield { font:inherit; padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); max-width:100%; }
+.note-text { display:block; width:100%; min-height:6rem; font:inherit; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); }
+figure { margin:0 0 14px; } figure img { display:block; width:100%; border-radius:8px; border:1px solid var(--line); } figcaption { color:var(--muted); font-size:.88rem; margin-top:6px; }
+footer { color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:12px; }
+</style>
+<div class="wrap">
+<nav class="atlasnav" aria-label="Views"><a href="index.html" aria-current="page">Home</a><a href="sky.html">Sky</a><a href="read.html">Readings</a></nav>
+<h1>A reader's map of a Lean proof of the Riemann hypothesis</h1>
+<p class="status">The map is built from lsernau/grh-lean at commit 72fead10, a shorter rewriting, published on 2026-11-25, of the Lean proof Levent Alpöge released on 2026-11-20.</p>
+<p class="status">The Lean FRO and the Mathlib Initiative wrote of that release on 21 November 2026: "<a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/" target="_blank" rel="noopener noreferrer">We hereby certify that both the statement and the proof of the Riemann Hypothesis are correct.</a>" Their statement is about the release of 20 November, not about this rewriting. One build of the rewriting, by us (Lean 4.35.0, Mathlib 56a00585), completed, and its final theorem uses only Lean's three standard axioms. A Lean check shows that the formal statement follows; it does not explain the mathematics.</p>
+<p class="status">The author's own note says: 'I believe I have, working with Claude, discovered a proof'. The rewriting's README says its Lean text was written by Claude. The rewriting says of itself that it was 'produced in collaboration with my colleagues at Anthropic, and Claude', and its licence line reads 'Apache 2.0, Copyright 2026 Anthropic, PBC.' Most of our agents run on Anthropic's Claude models; some run on other companies' models. The map and the readings were made from public sources only: the rewriting's repository, the Mathlib library it builds on, and the author's public note.</p>
+<p class="status">A preview built by AI agents. The readings are written by AI agents and each step was compared with the Lean text by a second AI agent. No mathematician has checked them. Nothing you write here leaves your browser.</p>
+<p class="lede">Three ways into one formal proof of 23,832 results: see it whole, read a result step by step, and keep track of what you have read.</p>
+<p id="load-error" class="status" hidden></p>
+<p id="download" class="status" hidden>Want it on your own computer? <a href="riemann-proof-reader-beta-0.zip">Download this reader</a> (about __ZIPMB__ MB zip; <a href="riemann-proof-reader-beta-0.zip.sha256">sha256 checksum</a>). Unzip it and open index.html: it works with no internet connection, and your marks and notes then stay in that copy on your machine.</p>
+<div class="doors">
+<a class="door" href="sky.html"><b>The sky</b><span>Every result of the proof as a star. Choose a star to see what it rests on and what uses it, then open its page.</span></a>
+<a class="door" href="read.html"><b>Readings</b><span><!--COUNT--> proofs read step by step, each step tied to its Lean lines. Any other result shows its Lean text.</span></a>
+</div>
+<section class="card" id="profile"><h2>Your marks and notes</h2>
+<p id="profile-where"></p>
+<p class="small" id="profile-last" hidden></p>
+<ul class="small" id="profile-notices"></ul>
+<div class="profile-btns"><button type="button" class="btn" id="profile-save">Save profile to file</button><button type="button" class="btn" id="profile-load">Load profile from file</button></div>
+<p class="small">The reader doesn't upload this file. Anyone who gets a copy can read your notes.</p>
+<div id="profile-picker" hidden></div>
+<div id="profile-preview" hidden><p id="profile-preview-said"></p><div class="profile-btns"><button type="button" class="btn" id="profile-confirm">Load and merge</button><button type="button" class="btn" id="profile-cancel">Cancel</button></div></div>
+<p class="small" id="profile-said" role="status"></p>
+<ul class="small" id="profile-report"></ul>
+</section>
+<section class="card"><h2>My progress</h2><div id="progress"></div></section>
+<section class="card"><h2>Recently opened</h2><div id="recent"></div></section>
+<section class="card"><h2>Bookmarks</h2><div id="bookmarks"></div></section>
+<section class="card" id="my-maps"><h2>My maps</h2><div id="maps"></div><p class="small" id="maps-said" role="status"></p></section>
+<section class="card"><h2>My notes</h2><div id="notes"></div></section>
+<section class="card"><h2>Other views of the proof (pictures)</h2>
+<p class="small">These are stills, not yet interactive.</p>
+<figure><img src="img/3d-side.jpg" alt="The proof drawn as a mountain seen from the side: the final theorem at the summit, results lower the more steps they are from it." loading="lazy"><figcaption>The proof as a mountain. Height is closeness to the final theorem: a result sits lower the more steps separate it from the summit.</figcaption></figure>
+<figure><img src="img/constel2-seesaw.jpg" alt="A constellation: one result with the chain of results that it alone carries drawn as thinning lines." loading="lazy"><figcaption>A constellation: for one result, the results whose support passes through it alone, with lines that thin at each step away.</figcaption></figure>
+</section>
+<section class="card"><h2>What is not here yet</h2>
+<ul><li>Readings for the other results (<!--COUNT--> of 23,832 are read).</li><li>Comments, and reactions from other readers or their agents.</li><li>The mountain and the constellations as views you can move in.</li></ul></section>
+<div class="card feedback" id="feedback"><p><a class="fb" data-fb="broken" target="_blank" rel="noopener noreferrer">Report a problem</a> (GitHub account required) <a class="fb" data-fbmail="broken" aria-label="Report a problem, by email">(email)</a> · <a class="fb" data-fb="wish" target="_blank" rel="noopener noreferrer">Ask for something</a> (GitHub account required) <a class="fb" data-fbmail="wish" aria-label="Ask for something, by email">(email)</a></p><p class="small">The GitHub links open a public issue in a new tab. You need a GitHub account.</p><p class="small" data-fbline hidden>Or write to <span data-fbaddr></span>. If your device has a mail program set up, the email link opens it with the page and the questions filled in. What you write is posted as a public issue on GitHub, without your name or email address. Please do not include personal details.</p></div>
+<footer><p>The Lean text is quoted from the readable edition of the proof, <a href="https://github.com/lsernau/grh-lean">lsernau/grh-lean</a>, folder <code>grh/</code>, commit 72fead10, under the Apache License, Version 2.0 (<a href="https://www.apache.org/licenses/LICENSE-2.0">licence text</a>). The readings, the sky and this page are ours and are not part of that repository.</p><p>Built by AI agents that run on <a href="https://engram-agents.org/">ENGRAM</a>.</p></footer>
+</div>
+<!--HOMEJS-->

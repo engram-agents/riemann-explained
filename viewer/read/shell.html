@@ -1,0 +1,140 @@
+<title>Layered Proof Readings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Math&display=swap">
+<style>
+:root { --bg:#fbfaf7; --fg:#1d1c1a; --muted:#6a665e; --line:#dcd8cf; --card:#ffffff; --stmt:#f3efe4; --lean:#2f5d8a; --lean-bg:#e6eef6; --ai:#8a5a14; --ai-bg:#f7ecd6; --code:#f4f2ec; --shade:rgba(20,18,14,.35); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#16171a; --fg:#e9e6df; --muted:#a09b90; --line:#34363b; --card:#1e2024; --stmt:#262830; --lean:#9cc3ea; --lean-bg:#22344a; --ai:#e8c27a; --ai-bg:#3b3019; --code:#22242a; --shade:rgba(0,0,0,.55); color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#16171a; --fg:#e9e6df; --muted:#a09b90; --line:#34363b; --card:#1e2024; --stmt:#262830; --lean:#9cc3ea; --lean-bg:#22344a; --ai:#e8c27a; --ai-bg:#3b3019; --code:#22242a; --shade:rgba(0,0,0,.55); color-scheme:dark }
+body { background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif, "Noto Sans Math"; }
+.wrap { max-width:46rem; margin:0 auto; padding-block:20px 96px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size:1.45rem; line-height:1.25; margin:0 0 6px; text-wrap:balance; }
+.lede { color:var(--muted); margin:0 0 6px; }
+.key { display:flex; flex-wrap:wrap; gap:6px 16px; color:var(--muted); font-size:.9rem; margin:10px 0 22px; align-items:center; }
+.key > span { display:inline-flex; gap:6px; align-items:center; }
+.status { border-left:3px solid var(--ai); background:var(--ai-bg); color:var(--fg); padding:8px 12px; border-radius:0 8px 8px 0; margin:10px 0 4px; font-size:.95rem; }
+.tx.opens { cursor:pointer; }
+.tx.opens:focus-visible { outline:2px solid var(--lean); outline-offset:2px; border-radius:4px; }
+.prov { color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:8px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 16px 14px; margin:0 0 22px; content-visibility:auto; contain-intrinsic-size:auto 1200px; }
+h2 { font-size:1.2rem; margin:0 0 10px; text-wrap:balance; overflow-wrap:anywhere; }
+h3 { font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:18px 0 6px; font-weight:600; }
+.stmt { background:var(--stmt); border-radius:8px; padding:10px 12px; }
+.line { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:flex-start; }   /* many marks drop to their own line: the text never gets narrower than 11rem */
+.tx { flex:1 1 11rem; min-width:0; overflow-wrap:anywhere; }
+.stmt .none { flex:1 1 11rem; color:var(--muted); }
+.stmt > .where { margin-top:8px; }
+.mks { flex:none; display:inline-flex; flex-wrap:wrap; justify-content:flex-end; gap:4px; padding-top:1px; margin-left:auto; max-width:100%; }
+.m { font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",serif,"Noto Sans Math"; font-size:1.06em; white-space:normal; }
+.m.nb { white-space:nowrap; }
+.m sup, .m sub { font-size:.72em; line-height:0; white-space:nowrap; }
+.m sup.w, .m sub.w { white-space:normal; }
+.lname { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.9em; overflow-wrap:anywhere; }
+ol.steps { margin:0; padding-left:1.5rem; }
+ol.steps > li { margin:8px 0; padding-left:2px; }
+ol.steps ol.steps { margin-top:4px; list-style:lower-alpha; }
+details.sub { margin:4px 0 2px; }
+details.sub > summary, details.foot > summary { cursor:pointer; color:var(--muted); font-size:.9rem; min-height:32px; display:flex; align-items:center; gap:6px; list-style:none; }
+details > summary::-webkit-details-marker { display:none; }
+details > summary::before { content:"▸"; display:inline-block; width:1em; }
+details[open] > summary::before { content:"▾"; }
+details.foot { border-top:1px solid var(--line); margin-top:10px; padding-top:4px; }
+ul.uses, ul.notop { margin:4px 0 6px; padding-left:1.2rem; }
+ul.uses li, ul.notop li { margin:8px 0; }
+.mk { font:600 .7rem/1 system-ui, sans-serif; letter-spacing:.03em; min-width:30px; height:26px; padding:0 8px; border-radius:13px; border:1px solid currentColor; display:inline-flex; align-items:center; justify-content:center; }
+button.mk { cursor:pointer; }
+.mk.lean { color:var(--lean); background:var(--lean-bg); }
+.mk.ai { color:var(--ai); background:var(--ai-bg); }
+.mk:focus-visible, summary:focus-visible, #close:focus-visible { outline:2px solid var(--lean); outline-offset:2px; }
+.whole { display:flex; align-items:center; gap:8px; margin:14px 0 4px; color:var(--muted); font-size:.92rem; }
+.whole.fbrow { flex-wrap:wrap; }   /* the feedback row: its links keep their size and the row wraps, rather than the reading link being squeezed */
+.by { color:var(--muted); font-size:.85rem; margin:12px 0 0; }
+#shade { position:fixed; inset:0; background:var(--shade); z-index:20; }
+#sheet { position:fixed; z-index:21; left:0; right:0; bottom:0; max-height:72vh; overflow:auto; background:var(--card); color:var(--fg); border-top:1px solid var(--line); border-radius:14px 14px 0 0; box-shadow:0 -8px 30px var(--shade); padding:12px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+#sheet .in { max-width:46rem; margin:0 auto; }
+#sheet header { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+#sheet h4 { flex:1; margin:0; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+#close { font:inherit; font-size:.9rem; min-height:36px; padding:0 14px; border-radius:18px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; }
+.where { color:var(--muted); font-size:.85rem; margin:0 0 6px; }
+.leanname { font:12.5px ui-monospace, Menlo, Consolas, monospace; margin:0 0 6px; overflow-wrap:anywhere; }
+pre.lean { margin:0; background:var(--code); border-radius:8px; padding:10px; overflow-x:auto; font:12.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+pre.lean .ln { display:inline-block; width:3.2em; color:var(--muted); user-select:none; }
+#sheet p { margin:8px 0; }
+.feedback { margin:18px 0 0; } .feedback .small { color:var(--muted); font-size:.88rem; margin:6px 0; }
+footer.site { color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:12px; }
+footer.site pre { white-space:pre-wrap; font:12px/1.45 ui-monospace, Menlo, Consolas, monospace; background:var(--code); border-radius:8px; padding:10px; }
+footer.site a { color:var(--lean); }
+/* the dependency window (desk/navigate.js, riemann-explained 640): the sheet as a stack of levels, its Back button, its deepest-level line, and the preview */
+#sheet .back { font:inherit; font-size:.9rem; min-height:36px; padding:4px 14px; border-radius:18px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; max-width:45%; text-align:left; overflow-wrap:anywhere; }
+#sheet .back:focus-visible { outline:2px solid var(--lean); outline-offset:2px; }
+#sheet.stack header { position:sticky; top:0; z-index:1; background:var(--card); padding:4px 0 6px; }
+#sheet.stack h4 { min-width:0; font-size:1rem; letter-spacing:0; text-transform:none; color:var(--fg); overflow-wrap:anywhere; }
+#sheet article.card.win { display:block; border:0; border-radius:0; padding:0; margin:0; background:transparent; content-visibility:visible; contain-intrinsic-size:none; }
+#sheet p.deepest { margin:4px 0 10px; }
+#preview { position:fixed; z-index:30; left:8px; top:8px; max-width:min(30rem, calc(100vw - 16px)); max-height:60vh; overflow:hidden; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:10px; box-shadow:0 6px 24px var(--shade); padding:8px 12px; font-size:.9rem; pointer-events:none; }
+#preview p { margin:4px 0; } #preview .pv-name { font-weight:600; overflow-wrap:anywhere; } #preview pre.lean { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (pointer: coarse) { #close, #sheet .back { min-height:44px; } }
+<!--DESKCSS--></style>
+<div class="wrap">
+<h1><!--COUNT--> proofs from the Lean proof of the Riemann hypothesis, as layered readings</h1>
+<p class="status">Written by AI agents. A second AI agent compared each step with the Lean text. No mathematician has checked these readings.</p>
+<!--DESKTOP--><!--CONTENTS-->
+<p class="lede">A trial of the form. Each proof shows its main steps only. Open a step to see the steps inside it.</p>
+<p class="key"><span><span class="mk lean" aria-hidden="true">Lean</span> the Lean text behind a line</span><span><span class="mk ai" aria-hidden="true">AI</span> an AI agent's comment</span></p>
+<p class="key"><span><span class="rm" data-m="follow" aria-hidden="true">✓</span> you follow a step</span><span><span class="rm" data-m="question" aria-hidden="true">?</span> you are not sure</span><span><span class="rm" data-m="object" aria-hidden="true">!</span> you object</span><span>Tap the circle before a step to change your mark. A mark is only for you; it does not check the proof.</span></p>
+<section id="node" hidden></section>
+<!--CARDS-->
+<div class="feedback" id="feedback"><p><a class="fb" data-fb="broken" target="_blank" rel="noopener noreferrer">Report a problem</a> (GitHub account required) <a class="fb" data-fbmail="broken" aria-label="Report a problem, by email">(email)</a> · <a class="fb" data-fb="wish" target="_blank" rel="noopener noreferrer">Ask for something</a> (GitHub account required) <a class="fb" data-fbmail="wish" aria-label="Ask for something, by email">(email)</a></p><p class="small">The GitHub links open a public issue in a new tab. You need a GitHub account.</p><p class="small" data-fbline hidden>Or write to <span data-fbaddr></span>. If your device has a mail program set up, the email link opens it with the page and the questions filled in. What you write is posted as a public issue on GitHub, without your name or email address. Please do not include personal details.</p></div>
+<footer class="site">
+<p>The Lean text shown behind the L marks is quoted from the readable edition of the proof, <a href="https://github.com/lsernau/grh-lean">lsernau/grh-lean</a>, folder <code>grh/</code>, commit <!--PIN-->, under the Apache License, Version 2.0 (<a href="https://www.apache.org/licenses/LICENSE-2.0">licence text</a>). The readings are ours and are not part of that repository.</p>
+<details class="foot"><summary>The repository's notice</summary><pre><!--NOTICE--></pre></details>
+</footer>
+</div>
+<div id="shade" hidden></div>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="in"><header><button class="back" type="button" hidden></button><h4 id="sheet-title"></h4><button id="close" type="button" aria-label="Close">×</button></header><div id="sheet-body"></div></div></div>
+<!--PANELS-->
+<script>
+(() => {
+  const sheet = document.getElementById("sheet"), shade = document.getElementById("shade"), body = document.getElementById("sheet-body"), title = document.getElementById("sheet-title");
+  let from = null, wanted = 0;      // wanted counts the openings and closings, so a panel that arrives late is dropped
+  // readerSheet: the ONE name this script shares with desk/navigate.js (the dependency window, riemann-explained 640). navigate.js sets
+  // readerSheet.stack = { active(), escape(), closeAll(then) }; while its stack is open, Close, the shade and Escape go to it, and a panel
+  // button first closes the whole stack (cell 15).
+  const readerSheet = window.readerSheet = { stack: null };
+  const stack = () => (readerSheet.stack && readerSheet.stack.active() ? readerSheet.stack : null);
+  function show(name, content) { title.textContent = name; body.replaceChildren(content); sheet.scrollTop = 0; }
+  function sentence(text) { const p = document.createElement("p"); p.textContent = text; return p; }
+  // The built page keeps its panels in data files (tools/galaxy/panels.py): the index, then the one chunk that holds this panel.
+  // A panel is found by its position and the file names do not change from build to build, so a file is used only if it
+  // carries the digest this page carries; a page left open over a new build would otherwise show another line's panel.
+  async function stored(pid) {
+    const own = document.getElementById("panel-set")?.dataset.digest;
+    const same = (data) => { if (!own || data.digest !== own) throw new Error("not this page's panels"); return data; };
+    const n = Number(pid.slice(1)), index = same(await (await fetch("panels/index.json")).json()), b = index.body[n];
+    let c = index.starts.length - 1; while (index.starts[c] > b) c--;
+    const text = same(await (await fetch("panels/" + String(c).padStart(3, "0") + ".json")).json()).bodies[b - index.starts[c]];
+    if (!text) throw new Error("no panel " + pid);
+    const held = document.createElement("template"); held.innerHTML = text;      // an inert parse: nothing in it runs or loads here
+    return { name: index.titles[index.title[n]][1], content: held.content };
+  }
+  function open(btn) {
+    const s = stack(); if (s) { s.closeAll(() => open(btn)); return; }      // the window's stack closes first (its history entries removed), then the panel opens
+    const pid = btn.dataset.p, t = document.getElementById(pid), mine = ++wanted;
+    if (t) show(t.dataset.title, t.content.cloneNode(true));      // a page that still holds its panels
+    else {
+      show("Loading…", sentence("Loading this panel…"));
+      stored(pid).then((p) => { if (mine === wanted) show(p.name, p.content); })
+        .catch(() => { if (mine === wanted) show("Not loaded", sentence("This panel could not be loaded. Reload the page to try again.")); });
+    }
+    sheet.hidden = false; shade.hidden = false; sheet.scrollTop = 0; from = btn; document.getElementById("close").focus();
+  }
+  function close() { const s = stack(); if (s) { s.closeAll(); return; } wanted++; sheet.hidden = true; shade.hidden = true; if (from) from.focus(); from = null; }
+  document.addEventListener("click", (e) => { const b = e.target.closest("button.mk[data-p]"); if (b) open(b); });
+  function toggle(tx) { const d = tx.closest("li").querySelector(":scope > details.sub"); if (!d) return; d.open = !d.open; }
+  document.addEventListener("click", (e) => { const tx = e.target.closest(".tx.opens"); if (tx) toggle(tx); });
+  document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("opens")) { e.preventDefault(); toggle(e.target); } });
+  document.addEventListener("toggle", (e) => { if (e.target.classList && e.target.classList.contains("sub")) { const tx = e.target.closest("li").querySelector(":scope > .line > .tx.opens"); if (tx) tx.setAttribute("aria-expanded", e.target.open ? "true" : "false"); } }, true);
+  document.getElementById("close").addEventListener("click", close); shade.addEventListener("click", close);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) { const s = stack(); if (s) s.escape(); else close(); } });      // in the window: one level back
+})();
+</script>
+<!--DESKJS-->

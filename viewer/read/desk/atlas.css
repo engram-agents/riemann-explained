@@ -1,0 +1,24 @@
+body { margin:0; } [hidden] { display:none !important; } img { max-width:100%; }
+.atlasnav { display:flex; gap:6px; margin:0 0 14px; flex-wrap:wrap; }
+.atlasnav a { font:600 .9rem/1 system-ui, sans-serif; color:var(--fg); text-decoration:none; padding:9px 14px; border:1px solid var(--line); border-radius:18px; background:var(--card); }
+.atlasnav a[aria-current="page"] { background:var(--stmt); border-color:var(--muted); }
+.atlasnav a:focus-visible, .skylink:focus-visible { outline:2px solid var(--lean); outline-offset:2px; }
+.tools { flex-wrap:wrap; }
+.mk.bm, .mk.dis { color:var(--fg); background:transparent; cursor:pointer; }
+.mk.bm.has { background:var(--ai-bg); color:var(--ai); }
+.skylink { color:var(--lean); font-size:.9rem; }
+.small { color:var(--muted); font-size:.88rem; margin:4px 0; }
+.said { min-height:0; }
+.nodecard code { font:12.5px ui-monospace, Menlo, Consolas, monospace; overflow-wrap:anywhere; }
+.nodecard pre.lean { margin:6px 0 10px; }
+#node { margin-bottom:22px; }
+
+.useref { font-weight:600; overflow-wrap:anywhere; margin-left:.25em; }
+details.rests a, ul.uses a { overflow-wrap:anywhere; }
+
+/* one star, one page */
+body.one article.card:not(.sel) { display:none; }
+body.one .onlylist { display:none; }
+body.one details.desk { display:none; }      /* a star's page shows that star's notes in its own slots; the whole list lives on Home */
+.rests .row2 { display:block; color:var(--muted); font-size:.85rem; } .rests h3 { margin:12px 0 4px; }
+body.one h1, body.one .lede, body.one .legend { display:none; }      /* the list's heading, intro and key belong to the list of readings, not to one star's page */
