@@ -72,7 +72,7 @@ a part WILL live, so a new part is started in the right place.
    `tools/galaxy/check-no-foreign-script.mjs` and `tools/galaxy/check-zh-link-font.mjs`. Their tests stay in the website
    repository. A cell on each side compares each copy's sha256 with a value written in the cell
    (`tools/galaxy/test/test_twins.py` here), so a change to one copy fails until both are changed together. The reader
-   gates import the copies. Run directly, a copy looks for `dist/` one folder above itself (`tools/` here), so pass
+   gates will import the copies once they move here. Run directly, a copy looks for `dist/` one folder above itself (`tools/` here), so pass
    `--root <the built site's parent>` to run one.
 
 Whether a change needs a look in a real browser before it merges is in [QA.md](QA.md).
