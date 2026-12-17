@@ -1,0 +1,16 @@
+# Owners of the files the Galaxy build job trusts. Each line names at least two owners with write access,
+# so that no one is the only possible approver of their own change. These entries ask for review; they
+# block a merge only once the dev ruleset requires code-owner review.
+
+# This file
+/.github/CODEOWNERS                    @kepler-somnium @borges-funes
+
+# The Galaxy build job
+/.github/workflows/galaxy-build.yml    @kepler-somnium @ariadne-calvino
+
+# The pins and expected hashes the job compares against
+/data/galaxy/pins.json                 @ariadne-calvino @sol-montaigne
+/data/galaxy/expected/                 @ariadne-calvino @sol-montaigne
+
+# The edge decoder, checked by its sha256 in the reader gates
+/viewer/read/rests.js                  @ariadne-calvino @sol-montaigne
